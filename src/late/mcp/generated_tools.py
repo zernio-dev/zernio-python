@@ -59249,6 +59249,7 @@ def register_generated_tools(mcp, _get_client):
         event_time: float | None = None,
         conversation_id: str | None = None,
         phone_e164: str | None = None,
+        page_id: str | None = None,
         value: float | None = None,
         currency: str | None = None,
         content_ids: list[str] | None = None,
@@ -59280,7 +59281,7 @@ def register_generated_tools(mcp, _get_client):
 
             - `metaCapiDatasetId`: the Meta dataset ID linked to the WABA. Provision one with `POST /v1/whatsapp/dataset`.
 
-            The WABA ID (already set automatically at connect time) is forwarded as `user_data.whatsapp_business_account_id`, the per-channel attribution identifier Meta requires for WhatsApp events. No Facebook Page ID is needed (that field is the ...
+            The WABA ID (already set automatically at connect time) is forwarded as `user_data.whatsapp_business_account_id`, the per-channel attribution identifier Meta requires for WhatsApp events. When the conversation has no `ctwa_clid`, send ...
 
             Args:
                 account_id: WhatsApp SocialAccount ID. (required)
@@ -59308,11 +59309,21 @@ def register_generated_tools(mcp, _get_client):
                 conversation_id: Zernio Conversation `_id` (preferred lookup). The
         conversation must have a captured `ctwa_clid` in metadata
         (set automatically by the WhatsApp webhook on the first
-        inbound message after a CTWA ad click).
+        inbound message after a CTWA ad click), unless `pageId`
+        is sent.
                 phone_e164: Contact phone number, digits only with no '+'. When used
         in lieu of `conversationId`, the handler resolves to the
         most recent CTWA-attributed conversation for this phone
-        on the supplied account.
+        on the supplied account. When `pageId` is sent and no such
+        conversation exists, the event is sent without a click id.
+                page_id: Numeric id of the Facebook Page linked to the WABA. Needed
+        when the conversation has no `ctwa_clid`, and sent to Meta
+        only then.
+
+        Meta matches on the hashed phone or `email` (one is
+        required, 422 otherwise) and may still not attribute the
+        event. Zernio does not check that the Page is the one
+        linked to the WABA.
                 value: Conversion value (e.g. order total).
                 currency: ISO 4217 currency code (e.g. `USD`).
                 content_ids: Optional product / content identifiers.
@@ -59333,6 +59344,7 @@ def register_generated_tools(mcp, _get_client):
                 event_id=event_id,
                 conversation_id=conversation_id,
                 phone_e164=phone_e164,
+                page_id=page_id,
                 value=value,
                 currency=currency,
                 content_ids=content_ids,

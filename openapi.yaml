@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.872.0"
+  version: "1.873.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -27225,7 +27225,12 @@ components:
             channel: { type: string, enum: [whatsapp, messenger, instagram_direct] }
             wabaId: { type: string, description: 'WhatsApp only. WhatsApp Business Account id, sent as `whatsapp_business_account_id`.' }
             ctwaClid: { type: string, description: 'WhatsApp only. Click-to-WhatsApp click id from the first inbound message referral, sent as `ctwa_clid`.' }
-            pageId: { type: string, description: 'Messenger: Facebook Page id, sent as `page_id`. Instagram Direct: when `instagramBusinessAccountId` is absent, Zernio reads the Instagram professional account linked to this Page and sends its id as `ig_account_id`; if none is linked or the lookup fails, `page_id` is sent instead.' }
+            pageId:
+              type: string
+              description: |
+                WhatsApp: sent as `page_id` next to `whatsapp_business_account_id` only when `ctwaClid` is absent, which Meta then needs together with at least one hashed identifier in `user`.
+
+                Messenger: Facebook Page id, sent as `page_id`. Instagram Direct: when `instagramBusinessAccountId` is absent, Zernio reads the Instagram professional account linked to this Page and sends its id as `ig_account_id`; if none is linked or the lookup fails, `page_id` is sent instead.
             instagramBusinessAccountId: { type: string, description: 'Instagram Direct only. Instagram professional account id (`instagram_business_account` on the Page), sent as `ig_account_id` next to `ig_sid`.' }
             pageScopedUserId: { type: string, description: 'Messenger only. The page-scoped user id (PSID) your Messenger webhook gives for the person, sent as `page_scoped_user_id` next to `page_id`.' }
             instagramScopedUserId: { type: string, description: 'Instagram Direct only. The Instagram-scoped user id (IGSID) your Instagram messaging webhook gives for the person, sent as `ig_sid`.' }
@@ -117869,13 +117874,15 @@ paths:
 
         - `metaCapiDatasetId`: the Meta dataset ID linked to the WABA. Provision one with `POST /v1/whatsapp/dataset`.
 
-        The WABA ID (already set automatically at connect time) is forwarded as `user_data.whatsapp_business_account_id`, the per-channel attribution identifier Meta requires for WhatsApp events. No Facebook Page ID is needed (that field is the Messenger-branch identifier).
+        The WABA ID (already set automatically at connect time) is forwarded as `user_data.whatsapp_business_account_id`, the per-channel attribution identifier Meta requires for WhatsApp events. When the conversation has no `ctwa_clid`, send `pageId` (the Facebook Page linked to the WABA); it is forwarded as `user_data.page_id`.
 
         ### Identifying the conversation
 
         Identify the conversation by either `conversationId` (preferred) or `phoneE164` (digits only, no `+`). At least one is required.
 
-        If the conversation has no captured `ctwa_clid`, the request returns 422 because there is nothing to attribute.
+        If the conversation has no captured `ctwa_clid` and no `pageId` is sent, the request returns 422.
+
+        With `pageId` the event is sent without a click id. Meta then matches on the hashed phone and may still not attribute it. With `phoneE164`, a missing CTWA conversation is also accepted when `pageId` is sent.
 
         ### Token and dataset coupling
 
@@ -117942,7 +117949,8 @@ paths:
                     Zernio Conversation `_id` (preferred lookup). The
                     conversation must have a captured `ctwa_clid` in metadata
                     (set automatically by the WhatsApp webhook on the first
-                    inbound message after a CTWA ad click).
+                    inbound message after a CTWA ad click), unless `pageId`
+                    is sent.
                 phoneE164:
                   type: string
                   minLength: 1
@@ -117950,7 +117958,20 @@ paths:
                     Contact phone number, digits only with no '+'. When used
                     in lieu of `conversationId`, the handler resolves to the
                     most recent CTWA-attributed conversation for this phone
-                    on the supplied account.
+                    on the supplied account. When `pageId` is sent and no such
+                    conversation exists, the event is sent without a click id.
+                pageId:
+                  type: string
+                  pattern: '^\d+$'
+                  description: |
+                    Numeric id of the Facebook Page linked to the WABA. Needed
+                    when the conversation has no `ctwa_clid`, and sent to Meta
+                    only then.
+
+                    Meta matches on the hashed phone or `email` (one is
+                    required, 422 otherwise) and may still not attribute the
+                    event. Zernio does not check that the Page is the one
+                    linked to the WABA.
                 value:
                   type: number
                   description: Conversion value (e.g. order total).
