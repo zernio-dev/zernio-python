@@ -129,6 +129,20 @@ class AccountSettingsResource:
             f"/v1/accounts/{account_id}/facebook-page-info", data=payload
         )
 
+    def list_facebook_albums(
+        self, account_id: str, *, limit: int | None = 25, cursor: str | None = None
+    ) -> dict[str, Any]:
+        """List a Facebook Page's photo albums"""
+        params = self._build_query(
+            {
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return self._client._get(
+            f"/v1/accounts/{account_id}/facebook-albums", params=params
+        )
+
     def list_facebook_blocked_users(
         self, account_id: str, *, limit: int | None = 25, cursor: str | None = None
     ) -> dict[str, Any]:
@@ -329,6 +343,20 @@ class AccountSettingsResource:
         )
         return await self._client._apatch(
             f"/v1/accounts/{account_id}/facebook-page-info", data=payload
+        )
+
+    async def alist_facebook_albums(
+        self, account_id: str, *, limit: int | None = 25, cursor: str | None = None
+    ) -> dict[str, Any]:
+        """List a Facebook Page's photo albums (async)"""
+        params = self._build_query(
+            {
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return await self._client._aget(
+            f"/v1/accounts/{account_id}/facebook-albums", params=params
         )
 
     async def alist_facebook_blocked_users(

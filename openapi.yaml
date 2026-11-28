@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.879.0"
+  version: "1.880.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -16429,6 +16429,16 @@ components:
           properties:
             id: { type: string }
             name: { type: [string, "null"] }
+
+    FacebookAlbum:
+      type: object
+      required: [id, name, description, count, createdTime]
+      properties:
+        id: { type: string, description: Facebook album ID. }
+        name: { type: [string, "null"], description: Album title. }
+        description: { type: [string, "null"] }
+        count: { type: [integer, "null"], description: Approximate number of photos in the album as Meta counts them. }
+        createdTime: { type: [string, "null"], description: 'Creation time as Meta returns it (ISO 8601).' }
 
     FacebookBlockedUser:
       type: object
@@ -61589,6 +61599,79 @@ paths:
         '403':
           x-summary: "The API key is not scoped to this account, or Meta refused the edit: use a permitted key or an editing account."
           description: 'The API key is not scoped to this account, or Meta refused the edit (`platform_api_error`, for example a Page role that cannot edit the Page).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The account is not reachable by the caller (`account_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '422':
+          x-summary: "The connection has no Facebook Page selected: select a Page or reconnect the account."
+          description: The connection has no Facebook Page selected (`linked_account_required`). Select a Page or reconnect the account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /v1/accounts/{accountId}/facebook-albums:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: listFacebookAlbums
+      tags: [Account Settings]
+      summary: List a Facebook Page's photo albums
+      description: |
+        Returns the photo albums of the Page selected on a `facebook` account, as Meta
+        returns them from the Page's `albums` edge.
+
+        Cursor-paginated: pass `nextCursor` from the previous response as `cursor` to read
+        the next page. `nextCursor` is null when there are no more pages. Meta does not say
+        whether a page is the last one, so the final page can come back empty with
+        `nextCursor` null.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: The ID of a connected Facebook account.
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: cursor
+          in: query
+          required: false
+          description: The `nextCursor` of the previous page.
+          schema: { type: string, minLength: 1, maxLength: 1000 }
+      responses:
+        '200':
+          description: One page of the Page's albums
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, nextCursor]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/FacebookAlbum' }
+                  nextCursor:
+                    type: [string, "null"]
+                    description: Pass as `cursor` to read the next page. Null when there are no more pages.
+        '400':
+          x-summary: "A parameter is invalid, the account is on another platform, or Meta refused the request."
+          description: 'Invalid accountId, limit or cursor, an account on another platform (`platform_not_supported`), or Meta refused the request (`platform_api_error`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          x-summary: "The API key is not scoped to this account, or Meta refused the request: use a permitted key or a Page role that can manage the Page."
+          description: 'The API key is not scoped to this account, or Meta refused the request (`platform_api_error`, for example a missing permission).'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }

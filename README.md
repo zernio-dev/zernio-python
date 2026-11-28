@@ -508,6 +508,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Account Settings
 | Method | Description |
 |--------|-------------|
+| `account_settings.list_facebook_albums()` | List a Facebook Page's photo albums |
 | `account_settings.list_facebook_blocked_users()` | List the people blocked on a Facebook Page |
 | `account_settings.get_facebook_page_info()` | Get a Facebook Page's public info |
 | `account_settings.get_instagram_ice_breakers()` | Get IG ice breakers |
