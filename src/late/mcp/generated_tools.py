@@ -11331,6 +11331,7 @@ def register_generated_tools(mcp, _get_client):
         location_targeting_type: Literal["presence", "presence_or_interest"]
         | None = None,
         raw_targeting: dict[str, Any] | None = None,
+        meta_saved_audience_id: str | None = None,
         bid_strategy: Literal[
             "LOWEST_COST_WITHOUT_CAP",
             "LOWEST_COST_WITH_BID_CAP",
@@ -11461,6 +11462,11 @@ def register_generated_tools(mcp, _get_client):
         - Array values (`flexible_spec`, ...) are replaced as a whole key, never element-merged.
 
         **`targeting_automation`.** When `rawTargeting` is present, Zernio no longer emits its usual `advantage_audience: 0` default, so it cannot clobber a `targeting_automation` in the raw spec. Meta requires `targeting_automation` on ad set creation: include it in the raw spec, or send `targeting.advantage_audience` (0/1 or false/true), merged over raw as `targeting_automation`.
+                meta_saved_audience_id: Meta only. The id of a Meta saved audience on `adAccountId` (made in Ads Manager, listed by `GET /v1/ads/saved-audiences`).
+
+        Its targeting is read live from Meta and used as `rawTargeting` for the ad set the boost creates, so `targeting` merges on top of it exactly as it does on `rawTargeting`. Also applied with `validateOnly`.
+
+        Returns 404 when the id is not on the ad account, 400 `mutually_exclusive_fields` with `rawTargeting`, and 400 with `adSetId` (an existing ad set keeps its targeting) or on another network. Meta requires `targeting_automation` on create: send `targeting.advantage_audience` when the saved audience does not carry it.
                 bid_strategy: Deprecated: send it inside `platformSpecificData` instead (Meta today; TikTok's nested shape is planned). The flat field keeps working during the deprecation window; sending both shapes returns a 400.
 
         Meta bid strategy applied to the ad set. On TikTok, mapped to
@@ -11682,6 +11688,7 @@ def register_generated_tools(mcp, _get_client):
                 targeting=targeting,
                 location_targeting_type=location_targeting_type,
                 raw_targeting=raw_targeting,
+                meta_saved_audience_id=meta_saved_audience_id,
                 bid_strategy=bid_strategy,
                 bid_amount=bid_amount,
                 roas_average_floor=roas_average_floor,
