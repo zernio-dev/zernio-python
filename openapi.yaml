@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.878.1"
+  version: "1.879.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -20526,12 +20526,12 @@ components:
         saves: { type: integer, example: 0, description: 'Number of saves/bookmarks (Instagram, Pinterest, X)' }
         clicks: { type: integer, example: 0, description: 'Link clicks where the platform reports them. Always 0 on Facebook Page stories: Meta exposes no link-click metric for stories.' }
         views: { type: integer, example: 0 }
-        follows: { type: [integer, "null"], example: 0, description: "Accounts that started following from this post.\n\n- Reported for Instagram feed posts and stories (organic follows), Facebook Reels (Meta post_video_followers) and the TikTok business lane.\n- Null on Instagram Reels and non-Reels video, and on Facebook posts that are not Reels, where Meta does not expose this metric for the media.\n- 0 for other platforms." }
+        follows: { type: [integer, "null"], example: 0, description: "Accounts that started following from this post.\n\n- Reported for Instagram feed posts and stories (organic follows), Facebook Reels (Meta post_video_followers), the TikTok business lane and LinkedIn personal posts.\n- Null on Instagram Reels and non-Reels video, and on Facebook posts that are not Reels, where Meta does not expose this metric for the media.\n- 0 for other platforms." }
         igReelsAvgWatchTime: { type: integer, example: 0, description: 'Average watch time per play, in milliseconds, for Instagram Reels, Facebook Reels and TikTok videos (business accounts). On Facebook it includes replays within a play, so it can exceed the Reel length. 0 for other media and platforms, including regular Facebook videos.' }
         igReelsVideoViewTotalTime: { type: integer, example: 0, description: 'Total watch time including replays, in milliseconds, for Instagram Reels, Facebook Reels and TikTok videos (business accounts). 0 for other media and platforms, including regular Facebook videos.' }
         reelsSkipRate: { type: number, example: 48.8, description: "Instagram Reels only: percentage (0-100) of initial views that skipped the reel within its first 3 seconds, as reported by Meta.\n\n- Meta labels the metric estimated and in development, so it can move between syncs.\n- 0 for non-Reels media and other platforms.\n- For a post published to several accounts, the aggregate is weighted by views." }
         completionRate: { type: number, example: 0, description: "Share of viewers who watched the video to the end, 0 to 1, as TikTok reports it. Only for TikTok accounts connected through the TikTok for Business app.\n\n- Delayed T+24-48h, and only for posts active in the last 7 days.\n- 0 for other platforms.\n- For a post published to several accounts, the aggregate is weighted by views." }
-        profileViews: { type: integer, example: 0, description: 'Instagram feed posts (images and carousels; 0 on Reels and Stories) and TikTok accounts connected through the TikTok for Business app: profile views from users who reached the profile through this post (TikTok T+24-48h). 0 for other platforms.' }
+        profileViews: { type: integer, example: 0, description: "Profile views from users who reached the profile through this post.\n\n- Instagram feed posts (images and carousels; 0 on Reels and Stories).\n- TikTok accounts connected through the TikTok for Business app (T+24-48h).\n- LinkedIn personal posts (0 on organization posts).\n- 0 for other platforms." }
         websiteClicks: { type: integer, example: 0, description: 'TikTok accounts connected through the TikTok for Business app only: clicks on the profile website link attributed to this post (T+24-48h). Also counted inside `clicks`, which sums every profile-link type (website, phone, email, address, app download). 0 for other platforms.' }
         impressionSources:
           type: object
@@ -20846,13 +20846,13 @@ components:
             sends: { type: integer }
             clicks: { type: integer }
             views: { type: integer }
-            follows: { type: integer, description: 'Follows attributed to this post (Instagram feed and stories, Facebook Reels, TikTok business lane)' }
+            follows: { type: integer, description: 'Follows attributed to this post (Instagram feed and stories, Facebook Reels, TikTok business lane, LinkedIn personal posts; 0 on LinkedIn organization posts)' }
             igReelsAvgWatchTime: { type: integer, description: 'Average watch time per play, in milliseconds (Instagram Reels, Facebook Reels, TikTok business videos)' }
             igReelsVideoViewTotalTime: { type: integer, description: 'Total watch time including replays, in milliseconds (Instagram Reels, Facebook Reels, TikTok business videos)' }
             reposts: { type: integer }
             reelsSkipRate: { type: number, description: 'Instagram Reels skip rate, 0 to 1' }
             completionRate: { type: number, description: 'TikTok business lane: share of viewers who watched to the end, 0 to 1' }
-            profileViews: { type: integer, description: 'Instagram feed posts (images and carousels; 0 on Reels and Stories) and TikTok business lane: profile views attributed to the post' }
+            profileViews: { type: integer, description: 'Instagram feed posts (images and carousels; 0 on Reels and Stories), TikTok business lane and LinkedIn personal posts: profile views attributed to the post' }
             websiteClicks: { type: integer, description: 'TikTok business lane: website-link clicks attributed to the post (also inside clicks)' }
             impressionSources: { type: object, additionalProperties: { type: number }, description: 'TikTok business lane: share of views by surface (forYou, follow, search, personalProfile, sound, directMessage, other), fractions 0 to 1. Empty object elsewhere.' }
             audienceTypes: { type: object, additionalProperties: { type: number }, description: 'TikTok business lane: follower / nonFollower and newViewer / returnViewer shares, fractions 0 to 1. Empty object elsewhere.' }
@@ -43740,9 +43740,9 @@ paths:
                         saves: { type: integer, description: "Total saves on this date" }
                         clicks: { type: integer, description: "Total clicks on this date" }
                         views: { type: integer, description: "Total views on this date" }
-                        follows: { type: [integer, "null"], description: 'Follows attributed to the post on this date (Instagram feed and stories, Facebook Reels, TikTok business lane). Null on Instagram Reels and video and on Facebook posts that are not Reels, where Meta has no follows metric; 0 on other platforms.' }
+                        follows: { type: [integer, "null"], description: 'Follows attributed to the post on this date (Instagram feed and stories, Facebook Reels, TikTok business lane, LinkedIn personal posts). Null on Instagram Reels and video and on Facebook posts that are not Reels, where Meta has no follows metric; 0 on other platforms.' }
                         completionRate: { type: number, description: "TikTok business lane: share of viewers who watched to the end on this date, 0 to 1; 0 elsewhere" }
-                        profileViews: { type: integer, description: 'Instagram feed posts (images and carousels; 0 on Reels and Stories) and TikTok business lane: profile views attributed to the post on this date; 0 elsewhere' }
+                        profileViews: { type: integer, description: 'Instagram feed posts (images and carousels; 0 on Reels and Stories), TikTok business lane and LinkedIn personal posts: profile views attributed to the post on this date; 0 elsewhere' }
                         websiteClicks: { type: integer, description: "TikTok business lane: website-link clicks attributed to the post on this date (also inside clicks); 0 elsewhere" }
                         impressionSources: { type: object, additionalProperties: { type: number }, description: "TikTok business lane: share of views by surface on this date (forYou, follow, search, personalProfile, sound, directMessage, other), fractions 0 to 1; empty object elsewhere" }
                         audienceTypes: { type: object, additionalProperties: { type: number }, description: "TikTok business lane: follower / nonFollower and newViewer / returnViewer shares on this date, fractions 0 to 1; empty object elsewhere" }
@@ -61877,7 +61877,7 @@ paths:
       operationId: getLinkedInPostAnalytics
       tags: [Analytics]
       summary: Get LinkedIn post stats
-      description: Returns analytics for a specific LinkedIn post by URN. Works for both personal and organization accounts. Saves and sends are only populated for personal accounts (LinkedIn does not expose these metrics on the organization analytics endpoint).
+      description: Returns analytics for a specific LinkedIn post by URN. Works for both personal and organization accounts. Saves, sends, profile views and follows are only populated for personal accounts (LinkedIn does not expose these metrics on the organization analytics endpoint).
       parameters:
         - name: accountId
           in: path
@@ -61913,7 +61913,9 @@ paths:
                       shares: { type: integer, description: Reshares of the post }
                       saves: { type: integer, description: Times the post was saved (personal accounts only; 0 for organization accounts) }
                       sends: { type: integer, description: Times the post was sent via LinkedIn messaging (personal accounts only; 0 for organization accounts) }
-                      clicks: { type: integer, description: Clicks on the post (organization accounts only) }
+                      clicks: { type: integer, description: 'Organization accounts: all clicks on the post (LinkedIn clickCount). Personal accounts: clicks on links in the post.' }
+                      profileViews: { type: integer, description: 'Profile views that came from the post (personal accounts only; 0 for organization accounts)' }
+                      follows: { type: integer, description: 'Follows gained from the post (personal accounts only; 0 for organization accounts)' }
                       views: { type: integer, description: Video views (video posts only) }
                       engagementRate: { type: number, description: "Engagement rate, as a percentage rounded to 2 decimals: (likes + comments + shares + clicks + saves + sends) / impressions * 100.\n\nUnlike PostAnalytics.engagementRate on GET /v1/analytics, this one DOES count clicks and has no fallback denominator, so it is 0 whenever impressions is 0.\n\nFor organization accounts the value is the rate LinkedIn returns, not one computed here." }
                   lastUpdated: { type: string, format: date-time }
@@ -61931,9 +61933,11 @@ paths:
                   shares: 12
                   saves: 48
                   sends: 9
-                  clicks: 0
+                  clicks: 31
+                  profileViews: 14
+                  follows: 3
                   views: 1250
-                  engagementRate: 6.22
+                  engagementRate: 5.15
                 lastUpdated: "2025-01-15T10:30:00.000Z"
         '400':
           description: Invalid request

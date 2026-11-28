@@ -18206,7 +18206,7 @@ def register_generated_tools(mcp, _get_client):
     def analytics_get_linked_in_post_analytics(account_id: str, urn: str) -> str:
         """Get LinkedIn post stats
 
-        Returns analytics for a specific LinkedIn post by URN. Works for both personal and organization accounts. Saves and sends are only populated for personal accounts (LinkedIn does not expose these metrics on the organization analytics endpoint).
+        Returns analytics for a specific LinkedIn post by URN. Works for both personal and organization accounts. Saves, sends, profile views and follows are only populated for personal accounts (LinkedIn does not expose these metrics on the organization analytics endpoint).
 
         Args:
             account_id: The ID of the LinkedIn account (required)
