@@ -1194,6 +1194,27 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/klaviyo/credentials", data=payload)
 
+    def connect_mailchimp_credentials(
+        self,
+        api_key: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Mailchimp account"""
+        payload = self._build_body(
+            {
+                "apiKey": api_key,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/mailchimp/credentials", data=payload)
+
     def connect_attentive_credentials(
         self,
         api_key: str,
@@ -3242,6 +3263,29 @@ class ConnectResource:
         )
         return await self._client._apost(
             "/v1/connect/klaviyo/credentials", data=payload
+        )
+
+    async def aconnect_mailchimp_credentials(
+        self,
+        api_key: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Mailchimp account (async)"""
+        payload = self._build_body(
+            {
+                "apiKey": api_key,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/mailchimp/credentials", data=payload
         )
 
     async def aconnect_attentive_credentials(
