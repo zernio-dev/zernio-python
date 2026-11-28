@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.873.0"
+  version: "1.874.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -11902,7 +11902,7 @@ components:
 
         On Instagram Click-to-Direct, Meta usually delivers the ad post first as an attachment-only `share` / `ig_post` message with no referral, then attaches the referral to the next message.
 
-        WhatsApp exception: when Meta omits `ctwa_clid` from the referral, a later Meta automatic event can supply it and refresh `ctwa_captured_at`. Treat `ctwa_captured_at` as when Zernio stored the value, not when the click happened.
+        WhatsApp exception: when Meta omits `ctwa_clid` from the referral, a later Meta automatic event can supply it; `ctwa_captured_at` keeps the time the referral was stored.
 
         **Two key families, one per surface, never together:**
 
@@ -11947,6 +11947,9 @@ components:
           type: string
           format: date-time
           description: "WhatsApp only. When Zernio stored this referral. Always present when a WhatsApp referral was captured."
+        ctwa_message_id:
+          type: string
+          description: "WhatsApp only. The wamid of the inbound message the referral arrived on, the `id` of that message in the messages list. When only a Meta automatic event supplied the click id, the message Meta flagged."
         meta_ad_id:
           type: string
           description: "Instagram and Facebook only. The Meta ad ID the user clicked. Present for ad clicks; absent when the capture came from an ig.me / m.me ref link."
@@ -117791,6 +117794,8 @@ paths:
         It mirrors the structured log we write on every successful send:
 
         - `eventName`
+        - `eventId`
+        - `hasClickId`
         - `conversationId`
         - `eventsReceived`
         - `eventsFailed`
@@ -117830,6 +117835,12 @@ paths:
                         eventName:
                           type: string
                           description: 'One of LeadSubmitted, QualifiedLead, Purchase, AddToCart, InitiateCheckout, ViewContent, OrderCreated, OrderCanceled, OrderReturned.'
+                        eventId:
+                          type: [string, "null"]
+                          description: The eventId sent on the POST. Null for events sent before it was recorded.
+                        hasClickId:
+                          type: [boolean, "null"]
+                          description: Whether the event carried a ctwa_clid. Null for events sent before it was recorded.
                         conversationId:
                           type: [string, "null"]
                         eventsReceived:
@@ -117894,6 +117905,8 @@ paths:
         - use a dataset already in the same Business as the WABA.
       security:
         - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
         required: true
         content:
@@ -118008,6 +118021,8 @@ paths:
             Event submitted to Meta. Inspect `eventsFailed` and `failures[]`
             to detect partial failures. A 200 does not mean Meta accepted the
             event; the status reflects "request reached Meta" only.
+
+            A retry with the same `Idempotency-Key` replays the first answer, failed events included, so send a new key to resend. A cut-off request's key can be used again after 15 minutes.
           content:
             application/json:
               schema:
@@ -118062,12 +118077,14 @@ paths:
         '400': { x-summary: "The body is invalid, for example `test_event_code` is empty or conflicts with the test code: fix it and resend.", description: 'Invalid body, including a `test_event_code` that is not a non-empty string, or `testCode` and `test_event_code` with different values (`param: test_event_code`).' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Conversation not found. }
+        '409': { $ref: '#/components/responses/IdempotencyKeyInFlight' }
         '422':
-          x-summary: "The account has no Meta dataset or the conversation has no click ID: set the dataset or use another conversation."
+          x-summary: "The account has no Meta dataset, the conversation has no click ID, or the Idempotency-Key was reused with a different body: fix the request or use a new key."
           description: |
             Configuration missing (no `metaCapiDatasetId` on the account, set
             it via POST /v1/whatsapp/dataset) OR the resolved conversation has
-            no captured `ctwa_clid`.
+            no captured `ctwa_clid`, OR the `Idempotency-Key` was reused with a
+            different body.
 
   /v1/ads/messaging:
     post:

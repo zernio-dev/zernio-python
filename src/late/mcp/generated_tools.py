@@ -59205,6 +59205,8 @@ def register_generated_tools(mcp, _get_client):
         It mirrors the structured log we write on every successful send:
 
         - `eventName`
+        - `eventId`
+        - `hasClickId`
         - `conversationId`
         - `eventsReceived`
         - `eventsFailed`
@@ -59256,6 +59258,7 @@ def register_generated_tools(mcp, _get_client):
         email: str | None = None,
         external_id: str | None = None,
         test_code: str | None = None,
+        idempotency_key: str | None = None,
     ) -> str:
         """Send WhatsApp conversion event
 
@@ -59334,7 +59337,8 @@ def register_generated_tools(mcp, _get_client):
         (a root-level `test_event_code` is accepted as an alias). The
         event shows in Events Manager's Test Events tab for the
         dataset whose current test code matches. Meta still
-        processes it like any other event, so remove it in production."""
+        processes it like any other event, so remove it in production.
+                idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
         client = _get_client()
         try:
             response = client.whatsapp.send_whats_app_conversion(
@@ -59351,6 +59355,7 @@ def register_generated_tools(mcp, _get_client):
                 email=email,
                 external_id=external_id,
                 test_code=test_code,
+                idempotency_key=idempotency_key,
             )
             return _format_response(response)
         except Exception as e:

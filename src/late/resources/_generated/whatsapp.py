@@ -816,6 +816,7 @@ class WhatsappResource:
         event_name: str,
         event_id: str,
         *,
+        idempotency_key: str | None = None,
         event_time: float | None = None,
         conversation_id: str | None = None,
         phone_e164: str | None = None,
@@ -845,7 +846,12 @@ class WhatsappResource:
                 "testCode": test_code,
             }
         )
-        return self._client._post("/v1/whatsapp/conversions", data=payload)
+        headers: dict[str, str] = {}
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
+        return self._client._post(
+            "/v1/whatsapp/conversions", data=payload, headers=headers
+        )
 
     async def aregister_whats_app_number(
         self, account_id: str, *, pin: str | None = None
@@ -1580,6 +1586,7 @@ class WhatsappResource:
         event_name: str,
         event_id: str,
         *,
+        idempotency_key: str | None = None,
         event_time: float | None = None,
         conversation_id: str | None = None,
         phone_e164: str | None = None,
@@ -1609,4 +1616,9 @@ class WhatsappResource:
                 "testCode": test_code,
             }
         )
-        return await self._client._apost("/v1/whatsapp/conversions", data=payload)
+        headers: dict[str, str] = {}
+        if idempotency_key is not None:
+            headers["Idempotency-Key"] = idempotency_key
+        return await self._client._apost(
+            "/v1/whatsapp/conversions", data=payload, headers=headers
+        )
