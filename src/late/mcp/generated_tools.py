@@ -2905,6 +2905,53 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Get Shopify or WooCommerce store settings",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def accounts_get_store_settings(account_id: str) -> str:
+        """Get Shopify or WooCommerce store settings
+
+        Read whether a connected Shopify store's or WordPress (WooCommerce) site's orders go to the ad platforms.
+
+        Args:
+            account_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.get_store_settings(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Update Shopify or WooCommerce store settings",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def accounts_update_store_settings(account_id: str, forward_orders: bool) -> str:
+        """Update Shopify or WooCommerce store settings
+
+        Turn sending a store's paid orders to the ad platforms on or off. Orders are always stored and counted in campaign results; this only decides whether they are also forwarded. Meta and TikTok get them only from a forwarding rule whose sources list the store (`shopify` or `woocommerce`).
+
+        Args:
+            account_id: (required)
+            forward_orders: Send each paid order as `Purchase` through the profile's forwarding rules that take the store's source. A Shopify order goes with the event id the Zernio Shopify pixel uses for it, so a platform counts the pair once. (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.update_store_settings(
+                account_id=account_id, forward_orders=forward_orders
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Get Slack account settings",
             readOnlyHint=True,
             destructiveHint=False,
@@ -62192,6 +62239,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "accounts_get_store_settings": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "accounts_get_stripe_settings": (
         "accounts:read",
         "accounts:write",
@@ -62249,6 +62300,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "accounts_update_hub_spot_settings": ("accounts:write",),
     "accounts_update_salesforce_settings": ("accounts:write",),
     "accounts_update_slack_settings": ("accounts:write",),
+    "accounts_update_store_settings": ("accounts:write",),
     "accounts_update_stripe_settings": ("accounts:write",),
     "accounts_verify_gohighlevel_funnel_tracking": ("ads:write",),
     "ad_accounts_add_account_callouts": ("ads:write",),

@@ -220,6 +220,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.get_linked_in_mentions()` | Resolve LinkedIn mention |
 | `accounts.get_salesforce_settings()` | Get Salesforce account settings |
 | `accounts.get_slack_settings()` | Get Slack account settings |
+| `accounts.get_store_settings()` | Get Shopify or WooCommerce store settings |
 | `accounts.get_stripe_settings()` | Get Stripe account settings |
 | `accounts.get_tik_tok_creator_info()` | Get TikTok creator info |
 | `accounts.update_account()` | Update account |
@@ -228,6 +229,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.update_hub_spot_settings()` | Update HubSpot account settings |
 | `accounts.update_salesforce_settings()` | Update Salesforce account settings |
 | `accounts.update_slack_settings()` | Update Slack account settings |
+| `accounts.update_store_settings()` | Update Shopify or WooCommerce store settings |
 | `accounts.update_stripe_settings()` | Update Stripe account settings |
 | `accounts.delete_account()` | Disconnect account |
 | `accounts.delete_google_business_review_reply()` | Delete a review reply |
