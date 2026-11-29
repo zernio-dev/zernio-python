@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.880.0"
+  version: "1.881.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -16092,6 +16092,15 @@ components:
         pageId:
           type: string
           description: Target Facebook Page ID for multi-page posting. If omitted, uses the default page. Use GET /v1/accounts/{id}/facebook-page to list pages.
+        albumId:
+          type: string
+          pattern: '^\d+$'
+          description: |
+            Numeric ID of the Facebook album to add the photo to. Use GET /v1/accounts/{accountId}/facebook-albums to list the albums of the default Page. The album must belong to the Page the post goes to.
+
+            Only for feed posts with exactly one photo: a text, video, multi-photo, carousel, story or reel post returns 400, and so does facebookSettings.draft.
+
+            Zernio drafts (isDraft) are stored without this check, which runs at the latest when they are published.
         geoRestriction:
           $ref: '#/components/schemas/GeoRestriction'
         collaborators:
