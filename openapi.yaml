@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.881.1"
+  version: "1.881.2"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -10121,9 +10121,8 @@ components:
           required: [partnershipAds]
           properties:
             partnershipAds: { type: boolean, description: 'Whether creator identity on Instagram (Partnership Ads) is available to the caller. It is a limited release while Meta reviews the permission it needs.' }
-    CreatorCampaignCaps:
+    CreatorCampaignCapsInput:
       type: object
-      required: [authenticityThreshold]
       properties:
         maxParticipants: { type: integer, minimum: 1, description: 'Invites and joins past this count answer 403.' }
         maxSubmissionsPerParticipantPerDay: { type: integer, minimum: 1, description: 'Posts one participant can submit to this campaign per UTC day, counting every submission whatever its status. The next submit that day answers 409 invalid_resource_state.' }
@@ -10141,7 +10140,11 @@ components:
           type: number
           minimum: 0
           maximum: 100
-          description: 'A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create.'
+          description: 'A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create, whether `caps` is left out or sent without it.'
+    CreatorCampaignCaps:
+      allOf:
+        - $ref: '#/components/schemas/CreatorCampaignCapsInput'
+      required: [authenticityThreshold]
     CreatorCampaignBranding:
       type: object
       description: 'Branding of the hosted join page, in the connect-link branding shape.'
@@ -10235,8 +10238,8 @@ components:
         economics: { $ref: '#/components/schemas/CreatorCampaignEconomics' }
         caps:
           allOf:
-            - $ref: '#/components/schemas/CreatorCampaignCaps'
-          description: 'Omitted, the campaign starts with authenticityThreshold 40 and no other caps.'
+            - $ref: '#/components/schemas/CreatorCampaignCapsInput'
+          description: 'Omitted, the campaign starts with authenticityThreshold 40 and no other caps. Sent without `authenticityThreshold`, that one starts at 40 too.'
         platforms:
           type: array
           items: { type: string, enum: [tiktok, instagram, youtube, threads, pinterest, facebook, twitter] }
