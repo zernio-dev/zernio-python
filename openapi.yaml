@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.881.2"
+  version: "1.881.3"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -113197,7 +113197,7 @@ paths:
                         - organic_video: `ORGANIC VIDEO PLAY 2S`, `ORGANIC VIDEO PLAY 6S`, `ORGANIC VIDEO PLAY OVER`, `ORGANIC VIDEO ENGAGEMENT`.
                         - live_video: `LIVE VIDEO VIEW`, `LIVE VIDEO ENGAGEMENT`.
                         - business_account: `BUSINESS ACCOUNT PROFILE FOLLOW`, `BUSINESS ACCOUNT PROFILE VISIT`, `BUSINESS ACCOUNT ENGAGEMENT`, `BUSINESS ACCOUNT PLAY 2S`, `BUSINESS ACCOUNT PLAY 6S`, `BUSINESS ACCOUNT PLAY OVER`.
-                    sourceAudienceId: { type: string, description: Required for lookalike audiences }
+                    sourceAudienceId: { type: string, description: "Required for lookalike audiences. The seed audience: its id on the ad platform, or the Zernio audience id this endpoint returned (it must be in the same ad account and already exist on the platform)." }
                     country: { type: string, description: "2-letter code, required for lookalike audiences" }
                     ratio: { type: number, minimum: 0.01, maximum: 0.20, description: "lookalike on Meta (0.01-0.20) and Pinterest (0.01-0.10, whole percents). Rejected on TikTok and Google." }
                     size: { type: string, enum: [narrow, balanced, broad], description: "lookalike on TikTok and Google: audience breadth. Rejected on Meta and Pinterest." }
