@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.882.0"
+  version: "1.882.1"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -72450,8 +72450,11 @@ paths:
                               id: { type: string }
                               type:
                                 type: string
-                                enum: [image, video, audio, file, sticker, share, template, unsupported_type]
-                                description: 'On Instagram and Facebook a shared reel, post or ad reaches Zernio with no type of its own (Meta''s `unsupported_type`) and is resolved from the media''s Content-Type at ingest into `image`, `video`, `audio` or `file` with `originalType: "unsupported_type"`. `unsupported_type` is returned only when the CDN could not be classified in time.'
+                                examples: [image, video, audio, file, sticker, share, template, unsupported_type]
+                                description: |
+                                  Usually one of `image`, `video`, `audio`, `file`, `sticker`, `share`, `template` or `unsupported_type`, but treat it as an open string: on Instagram and Facebook a Meta attachment type Zernio does not map is returned verbatim, such as `ephemeral` (view-once media) or `fallback`.
+
+                                  On Instagram and Facebook a shared reel, post or ad reaches Zernio with no type of its own (Meta's `unsupported_type`) and is resolved from the media's Content-Type at ingest into `image`, `video`, `audio` or `file` with `originalType: "unsupported_type"`. `unsupported_type` is returned only when the CDN could not be classified in time.
                               originalType:
                                 type: string
                                 description: |
