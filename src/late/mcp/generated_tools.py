@@ -35905,6 +35905,9 @@ def register_generated_tools(mcp, _get_client):
         store_account_id: str | None = None,
         sample_product_ids: list[str] | None = None,
         sample_content_due_days: int = 14,
+        creator_return_origins: list[str] | None = None,
+        hosted_join_page: bool = True,
+        creator_portal_url: str | None = None,
         idempotency_key: str | None = None,
     ) -> str:
         """Create creator campaign
@@ -35941,6 +35944,11 @@ def register_generated_tools(mcp, _get_client):
         On any campaign creators can ask for free samples of its products (`sampleProductIds`). Changing it without `sampleProductIds` clears the sample products; null removes the store and the products.
                 sample_product_ids: Product ids in the store that creators can ask a free sample of. Each is read from the store and saved as `sampleProducts`; an unknown product answers 404 `product_not_found`. Needs a store, otherwise 400 `missing_required_field` (`param: storeAccountId`).
                 sample_content_due_days: Days after a sample is approved before a creator with no post since shows as owing content.
+                creator_return_origins: Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).
+
+        Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
+                hosted_join_page: Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.
+                creator_portal_url: Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).
                 idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
         client = _get_client()
         try:
@@ -35967,6 +35975,9 @@ def register_generated_tools(mcp, _get_client):
                 store_account_id=store_account_id,
                 sample_product_ids=sample_product_ids,
                 sample_content_due_days=sample_content_due_days,
+                creator_return_origins=creator_return_origins,
+                hosted_join_page=hosted_join_page,
+                creator_portal_url=creator_portal_url,
                 idempotency_key=idempotency_key,
             )
             return _format_response(response)
@@ -36073,6 +36084,9 @@ def register_generated_tools(mcp, _get_client):
         store_account_id: str | None = None,
         sample_product_ids: list[str] | None = None,
         sample_content_due_days: int | None = None,
+        creator_return_origins: list[str] | None = None,
+        hosted_join_page: bool | None = None,
+        creator_portal_url: str | None = None,
     ) -> str:
         """Update creator campaign
 
@@ -36105,7 +36119,12 @@ def register_generated_tools(mcp, _get_client):
 
         On any campaign creators can ask for free samples of its products (`sampleProductIds`). Changing it without `sampleProductIds` clears the sample products; null removes the store and the products.
                 sample_product_ids: Product ids in the store that creators can ask a free sample of. Each is read from the store and saved as `sampleProducts`; an unknown product answers 404 `product_not_found`. Needs a store, otherwise 400 `missing_required_field` (`param: storeAccountId`).
-                sample_content_due_days: Days after a sample is approved before a creator with no post since shows as owing content."""
+                sample_content_due_days: Days after a sample is approved before a creator with no post since shows as owing content.
+                creator_return_origins: Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).
+
+        Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
+                hosted_join_page: Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.
+                creator_portal_url: Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`)."""
         client = _get_client()
         try:
             response = client.creator_campaigns.update_creator_campaign(
@@ -36131,6 +36150,9 @@ def register_generated_tools(mcp, _get_client):
                 store_account_id=store_account_id,
                 sample_product_ids=sample_product_ids,
                 sample_content_due_days=sample_content_due_days,
+                creator_return_origins=creator_return_origins,
+                hosted_join_page=hosted_join_page,
+                creator_portal_url=creator_portal_url,
             )
             return _format_response(response)
         except Exception as e:
@@ -37760,7 +37782,10 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def creator_portal_start_creator_connect(
-        token: str, platform: str, window_url: str | None = None
+        token: str,
+        platform: str,
+        window_url: str | None = None,
+        return_url: str | None = None,
     ) -> str:
         """Start connecting a creator account
 
@@ -37772,14 +37797,29 @@ def register_generated_tools(mcp, _get_client):
         The creator comes back to their participant page, or to the connect window's result screen
         when `windowUrl` is sent.
 
+        With `returnUrl` the creator ends on your site instead, once the account is saved. We add
+        `zernio_status` (`connected` or `failed`), `zernio_platform` and, on a failure,
+        `zernio_error` (a short code such as `access_denied` or `connect_expired`).
+
+        Treat them as a hint for what to show: read the portal (`GET /public/creator-campaigns/{token}`)
+        for the connected accounts. The origin is checked again at that moment, so a `returnUrl`
+        whose origin you removed from the campaign ends on our participant page.
+
+        While the campaign's `hostedJoinPage` is false, a connect without `returnUrl` ends on the
+        campaign's `creatorPortalUrl` ...
+
         Args:
             token: A participant token or an open invite token. A malformed token answers 404 like an unknown one. (required)
             platform: One of the campaign's platforms, for example tiktok. (required)
-            window_url: The Zernio connect window the participant page opened (`/connect/complete` with its `window` id). Any other URL answers 400 `invalid_field_value`."""
+            window_url: The Zernio connect window the participant page opened (`/connect/complete` with its `window` id). Any other URL answers 400 `invalid_field_value`.
+            return_url: Where to send the creator when the connect is done: a URL on one of the campaign's `creatorReturnOrigins`. Any other URL, or both `returnUrl` and `windowUrl`, answers 400 `invalid_field_value` (`param: returnUrl`)."""
         client = _get_client()
         try:
             response = client.creator_portal.start_creator_connect(
-                token=token, platform=platform, window_url=window_url
+                token=token,
+                platform=platform,
+                window_url=window_url,
+                return_url=return_url,
             )
             return _format_response(response)
         except Exception as e:
@@ -38047,7 +38087,10 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def creator_portal_start_creator_payouts(
-        token: str, action: Literal["onboard"], country: str | None = None
+        token: str,
+        action: Literal["onboard"],
+        country: str | None = None,
+        return_url: str | None = None,
     ) -> str:
         """Start payout onboarding
 
@@ -38059,11 +38102,12 @@ def register_generated_tools(mcp, _get_client):
         Args:
             token: A participant token or an open invite token. A malformed token answers 404 like an unknown one. (required)
             action: (required)
-            country: ISO 3166-1 alpha-2 country the creator lives in. Required on the first call."""
+            country: ISO 3166-1 alpha-2 country the creator lives in. Required on the first call.
+            return_url: Where to send the creator after Stripe: a URL on one of the campaign's `creatorReturnOrigins`, which gets `zernio_payouts=complete` (details submitted) or `zernio_payouts=pending`. Stripe itself returns to Zernio first, which renews an expired link and checks the origin again. Any other URL answers 400 `invalid_field_value` (`param: returnUrl`)."""
         client = _get_client()
         try:
             response = client.creator_portal.start_creator_payouts(
-                token=token, action=action, country=country
+                token=token, action=action, country=country, return_url=return_url
             )
             return _format_response(response)
         except Exception as e:

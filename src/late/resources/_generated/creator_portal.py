@@ -130,13 +130,19 @@ class CreatorPortalResource:
         return self._client._post(f"/public/creator-campaigns/{token}", data=payload)
 
     def start_creator_connect(
-        self, token: str, platform: str, *, window_url: str | None = None
+        self,
+        token: str,
+        platform: str,
+        *,
+        window_url: str | None = None,
+        return_url: str | None = None,
     ) -> dict[str, Any]:
         """Start connecting a creator account"""
         payload = self._build_body(
             {
                 "platform": platform,
                 "windowUrl": window_url,
+                "returnUrl": return_url,
             }
         )
         return self._client._post(
@@ -251,13 +257,19 @@ class CreatorPortalResource:
         )
 
     def start_creator_payouts(
-        self, token: str, action: str, *, country: str | None = None
+        self,
+        token: str,
+        action: str,
+        *,
+        country: str | None = None,
+        return_url: str | None = None,
     ) -> dict[str, Any]:
         """Start payout onboarding"""
         payload = self._build_body(
             {
                 "action": action,
                 "country": country,
+                "returnUrl": return_url,
             }
         )
         return self._client._post(
@@ -309,13 +321,19 @@ class CreatorPortalResource:
         )
 
     async def astart_creator_connect(
-        self, token: str, platform: str, *, window_url: str | None = None
+        self,
+        token: str,
+        platform: str,
+        *,
+        window_url: str | None = None,
+        return_url: str | None = None,
     ) -> dict[str, Any]:
         """Start connecting a creator account (async)"""
         payload = self._build_body(
             {
                 "platform": platform,
                 "windowUrl": window_url,
+                "returnUrl": return_url,
             }
         )
         return await self._client._apost(
@@ -432,13 +450,19 @@ class CreatorPortalResource:
         )
 
     async def astart_creator_payouts(
-        self, token: str, action: str, *, country: str | None = None
+        self,
+        token: str,
+        action: str,
+        *,
+        country: str | None = None,
+        return_url: str | None = None,
     ) -> dict[str, Any]:
         """Start payout onboarding (async)"""
         payload = self._build_body(
             {
                 "action": action,
                 "country": country,
+                "returnUrl": return_url,
             }
         )
         return await self._client._apost(

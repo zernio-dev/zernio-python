@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.881.3"
+  version: "1.882.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -10167,7 +10167,7 @@ components:
         withdrawn: { type: integer }
     CreatorCampaign:
       type: object
-      required: [id, userId, profileId, kind, name, brandName, status, type, currency, platforms, contentRules, startsAt, endsAt, trackingDays, holdDays, maxPostAgeMinutes, settlement, economics, caps, branding, budgetExhaustedAt, closedAt, activatedAt, payableScannedAt, joinApproval, requireDraftApproval, storeAccountId, sampleProducts, sampleContentDueDays, createdAt, updatedAt, hasOpenInvite, consumedCents, participantCount, submissionCounts, payableCents, pendingParticipantCount, draftCounts, sampleCounts]
+      required: [id, userId, profileId, kind, name, brandName, status, type, currency, platforms, contentRules, startsAt, endsAt, trackingDays, holdDays, maxPostAgeMinutes, settlement, economics, caps, branding, budgetExhaustedAt, closedAt, activatedAt, payableScannedAt, joinApproval, requireDraftApproval, storeAccountId, sampleProducts, sampleContentDueDays, creatorReturnOrigins, hostedJoinPage, creatorPortalUrl, createdAt, updatedAt, hasOpenInvite, consumedCents, participantCount, submissionCounts, payableCents, pendingParticipantCount, draftCounts, sampleCounts]
       properties:
         id: { type: string }
         userId: { type: string, description: 'The workspace billing owner the campaign belongs to.' }
@@ -10212,6 +10212,12 @@ components:
           description: 'Products creators can ask a free sample of.'
           items: { $ref: '#/components/schemas/CreatorCampaignSampleProduct' }
         sampleContentDueDays: { type: integer, minimum: 1, maximum: 365, description: 'Days after a sample is approved before a creator with no post since shows as owing content (`contentOwed`).' }
+        creatorReturnOrigins:
+          type: array
+          items: { type: string }
+          description: 'Origins (`https://brand.com`) the creator portal endpoints may send a creator back to with `returnUrl`.'
+        hostedJoinPage: { type: boolean, description: 'False when you run your own creator area: our join pages then only point creators to `creatorPortalUrl`.' }
+        creatorPortalUrl: { type: [string, "null"], description: 'Your creator area, linked from our join pages while `hostedJoinPage` is false.' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         hasOpenInvite: { type: boolean, description: 'True once an open invite link was created. The link itself is returned only when it is created.' }
@@ -10276,6 +10282,16 @@ components:
           items: { type: string, minLength: 1, maxLength: 64 }
           description: 'Product ids in the store that creators can ask a free sample of. Each is read from the store and saved as `sampleProducts`; an unknown product answers 404 `product_not_found`. Needs a store, otherwise 400 `missing_required_field` (`param: storeAccountId`).'
         sampleContentDueDays: { type: integer, minimum: 1, maximum: 365, default: 14, description: 'Days after a sample is approved before a creator with no post since shows as owing content.' }
+        creatorReturnOrigins:
+          type: array
+          maxItems: 5
+          items: { type: string, maxLength: 300 }
+          description: |
+            Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).
+
+            Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
+        hostedJoinPage: { type: boolean, default: true, description: 'Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.' }
+        creatorPortalUrl: { type: [string, "null"], format: uri, maxLength: 2000, description: 'Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).' }
     CreatorCampaignAutoPayout:
       type: object
       required: [enabled, cadence]
@@ -10326,6 +10342,16 @@ components:
           items: { type: string, minLength: 1, maxLength: 64 }
           description: 'Product ids in the store that creators can ask a free sample of. Each is read from the store and saved as `sampleProducts`; an unknown product answers 404 `product_not_found`. Needs a store, otherwise 400 `missing_required_field` (`param: storeAccountId`).'
         sampleContentDueDays: { type: integer, minimum: 1, maximum: 365, description: 'Days after a sample is approved before a creator with no post since shows as owing content.' }
+        creatorReturnOrigins:
+          type: array
+          maxItems: 5
+          items: { type: string, maxLength: 300 }
+          description: |
+            Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).
+
+            Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
+        hostedJoinPage: { type: boolean, description: 'Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.' }
+        creatorPortalUrl: { type: [string, "null"], format: uri, maxLength: 2000, description: 'Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).' }
     CampaignParticipantBalances:
       type: object
       description: 'USD cents in each state. accruing: earned on posts not yet approved. owed: approved and on hold. payable: past the hold, ready to pay. settling: a treasury payout in progress, no longer payable and not reversible by a reject. settled: paid out.'
@@ -43087,6 +43113,17 @@ paths:
 
         The creator comes back to their participant page, or to the connect window's result screen
         when `windowUrl` is sent.
+
+        With `returnUrl` the creator ends on your site instead, once the account is saved. We add
+        `zernio_status` (`connected` or `failed`), `zernio_platform` and, on a failure,
+        `zernio_error` (a short code such as `access_denied` or `connect_expired`).
+
+        Treat them as a hint for what to show: read the portal (`GET /public/creator-campaigns/{token}`)
+        for the connected accounts. The origin is checked again at that moment, so a `returnUrl`
+        whose origin you removed from the campaign ends on our participant page.
+
+        While the campaign's `hostedJoinPage` is false, a connect without `returnUrl` ends on the
+        campaign's `creatorPortalUrl` with the same parameters.
       requestBody:
         required: true
         content:
@@ -43097,6 +43134,7 @@ paths:
               properties:
                 platform: { type: string, minLength: 1, maxLength: 40, description: 'One of the campaign''s platforms, for example tiktok.' }
                 windowUrl: { type: string, maxLength: 2000, description: 'The Zernio connect window the participant page opened (`/connect/complete` with its `window` id). Any other URL answers 400 `invalid_field_value`.' }
+                returnUrl: { type: string, maxLength: 1000, description: 'Where to send the creator when the connect is done: a URL on one of the campaign''s `creatorReturnOrigins`. Any other URL, or both `returnUrl` and `windowUrl`, answers 400 `invalid_field_value` (`param: returnUrl`).' }
       responses:
         '200':
           description: Authorization URL.
@@ -43108,8 +43146,8 @@ paths:
                 properties:
                   authUrl: { type: string, format: uri }
         '400':
-          x-summary: "The connect request is invalid because the platform is not in the campaign, the window URL is not ours, the account limit is reached, or the campaign ended."
-          description: 'The platform or `windowUrl` is not accepted (`invalid_field_value`), the campaign allows no more connected accounts, or the campaign has ended (`invalid_resource_state`).'
+          x-summary: "The connect request is invalid because the platform is not in the campaign, the window or return URL is not accepted, the account limit is reached, or the campaign ended."
+          description: 'The platform, `windowUrl` or `returnUrl` is not accepted (`invalid_field_value`), the campaign allows no more connected accounts, or the campaign has ended (`invalid_resource_state`).'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -43513,6 +43551,7 @@ paths:
               properties:
                 action: { type: string, enum: [onboard] }
                 country: { type: string, pattern: '^[A-Za-z]{2}$', description: 'ISO 3166-1 alpha-2 country the creator lives in. Required on the first call.' }
+                returnUrl: { type: string, maxLength: 1000, description: 'Where to send the creator after Stripe: a URL on one of the campaign''s `creatorReturnOrigins`, which gets `zernio_payouts=complete` (details submitted) or `zernio_payouts=pending`. Stripe itself returns to Zernio first, which renews an expired link and checks the origin again. Any other URL answers 400 `invalid_field_value` (`param: returnUrl`).' }
       responses:
         '200':
           description: Stripe onboarding link.
@@ -43522,7 +43561,7 @@ paths:
                 type: object
                 required: [url, clientSecret]
                 properties:
-                  url: { type: string, format: uri, description: 'Stripe-hosted onboarding page. Send the creator here; Stripe returns them to their Zernio creator page when done. Expires after a few minutes, so request it when the creator clicks.' }
+                  url: { type: string, format: uri, description: 'Stripe-hosted onboarding page. Send the creator here; when done they come back to `returnUrl`, or to their Zernio creator page without one. Expires after a few minutes, so request it when the creator clicks.' }
                   clientSecret: { type: string, description: "Account session secret for Stripe's embedded onboarding component. Only usable on Zernio's own creator page; integrations use `url`." }
         '400':
           x-summary: "The payout country is missing on the first call or differs from the saved one: send the correct country."

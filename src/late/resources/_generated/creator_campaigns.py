@@ -125,6 +125,9 @@ class CreatorCampaignsResource:
         store_account_id: Any | None = None,
         sample_product_ids: list[str] | None = None,
         sample_content_due_days: int | None = 14,
+        creator_return_origins: list[str] | None = None,
+        hosted_join_page: bool | None = True,
+        creator_portal_url: Any | None = None,
     ) -> dict[str, Any]:
         """Create creator campaign"""
         payload = self._build_body(
@@ -151,6 +154,9 @@ class CreatorCampaignsResource:
                 "storeAccountId": store_account_id,
                 "sampleProductIds": sample_product_ids,
                 "sampleContentDueDays": sample_content_due_days,
+                "creatorReturnOrigins": creator_return_origins,
+                "hostedJoinPage": hosted_join_page,
+                "creatorPortalUrl": creator_portal_url,
             }
         )
         headers: dict[str, str] = {}
@@ -210,6 +216,9 @@ class CreatorCampaignsResource:
         store_account_id: Any | None = None,
         sample_product_ids: list[str] | None = None,
         sample_content_due_days: int | None = None,
+        creator_return_origins: list[str] | None = None,
+        hosted_join_page: bool | None = None,
+        creator_portal_url: Any | None = None,
     ) -> dict[str, Any]:
         """Update creator campaign"""
         payload = self._build_body(
@@ -235,6 +244,9 @@ class CreatorCampaignsResource:
                 "storeAccountId": store_account_id,
                 "sampleProductIds": sample_product_ids,
                 "sampleContentDueDays": sample_content_due_days,
+                "creatorReturnOrigins": creator_return_origins,
+                "hostedJoinPage": hosted_join_page,
+                "creatorPortalUrl": creator_portal_url,
             }
         )
         return self._client._patch(f"/v1/creator-campaigns/{campaign_id}", data=payload)
@@ -931,6 +943,9 @@ class CreatorCampaignsResource:
         store_account_id: Any | None = None,
         sample_product_ids: list[str] | None = None,
         sample_content_due_days: int | None = 14,
+        creator_return_origins: list[str] | None = None,
+        hosted_join_page: bool | None = True,
+        creator_portal_url: Any | None = None,
     ) -> dict[str, Any]:
         """Create creator campaign (async)"""
         payload = self._build_body(
@@ -957,6 +972,9 @@ class CreatorCampaignsResource:
                 "storeAccountId": store_account_id,
                 "sampleProductIds": sample_product_ids,
                 "sampleContentDueDays": sample_content_due_days,
+                "creatorReturnOrigins": creator_return_origins,
+                "hostedJoinPage": hosted_join_page,
+                "creatorPortalUrl": creator_portal_url,
             }
         )
         headers: dict[str, str] = {}
@@ -1016,6 +1034,9 @@ class CreatorCampaignsResource:
         store_account_id: Any | None = None,
         sample_product_ids: list[str] | None = None,
         sample_content_due_days: int | None = None,
+        creator_return_origins: list[str] | None = None,
+        hosted_join_page: bool | None = None,
+        creator_portal_url: Any | None = None,
     ) -> dict[str, Any]:
         """Update creator campaign (async)"""
         payload = self._build_body(
@@ -1041,6 +1062,9 @@ class CreatorCampaignsResource:
                 "storeAccountId": store_account_id,
                 "sampleProductIds": sample_product_ids,
                 "sampleContentDueDays": sample_content_due_days,
+                "creatorReturnOrigins": creator_return_origins,
+                "hostedJoinPage": hosted_join_page,
+                "creatorPortalUrl": creator_portal_url,
             }
         )
         return await self._client._apatch(
