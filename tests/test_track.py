@@ -145,6 +145,51 @@ class TestRequestBody:
         assert info.value.field == "event_time"
 
     @respx.mock
+    def test_event_time_in_milliseconds_is_refused_before_sending(
+        self, client: Zernio
+    ) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        with pytest.raises(LateValidationError) as info:
+            client.track("Lead", profile_id=PROFILE, event_time=1798848000000)
+
+        assert info.value.field == "event_time"
+        assert "milliseconds" in str(info.value)
+        assert not route.called
+
+    @respx.mock
+    def test_event_time_at_the_seconds_ceiling_is_sent(self, client: Zernio) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        client.track("Lead", profile_id=PROFILE, event_time=100_000_000_000)
+
+        assert sent_event(route)["eventTime"] == 100_000_000_000
+
+    @respx.mock
+    def test_event_time_as_a_numeric_string_is_sent_as_seconds(
+        self, client: Zernio
+    ) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        client.track(
+            "Lead",
+            profile_id=PROFILE,
+            event_time="1798848000",  # type: ignore[arg-type]
+        )
+
+        assert sent_event(route)["eventTime"] == 1798848000
+
+    @respx.mock
+    def test_event_time_that_is_not_a_number_is_refused(self, client: Zernio) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        with pytest.raises(LateValidationError) as info:
+            client.track("Lead", profile_id=PROFILE, event_time=float("nan"))
+
+        assert info.value.field == "event_time"
+        assert not route.called
+
+    @respx.mock
     def test_blank_order_id_and_action_source_are_left_out(
         self, client: Zernio
     ) -> None:
@@ -247,6 +292,40 @@ class TestEventId:
         assert (
             client.track("Lead", profile_id=PROFILE, event_id="order_42") == "order_42"
         )
+
+    @respx.mock
+    def test_defaults_to_the_order_id(self, client: Zernio) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        event_id = client.track("Purchase", profile_id=PROFILE, order_id=" ord_7 ")
+
+        assert event_id == "ord_7"
+        assert sent_event(route)["eventId"] == "ord_7"
+        assert sent_event(route)["platformData"] == {"order_id": "ord_7"}
+
+    @respx.mock
+    def test_given_event_id_wins_over_the_order_id(self, client: Zernio) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        event_id = client.track(
+            "Purchase", profile_id=PROFILE, order_id="ord_7", event_id="evt_7"
+        )
+
+        assert event_id == "evt_7"
+        assert sent_event(route)["platformData"] == {"order_id": "ord_7"}
+
+    @respx.mock
+    def test_a_numeric_order_id_becomes_a_string_event_id(self, client: Zernio) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        event_id = client.track(
+            "Purchase",
+            profile_id=PROFILE,
+            order_id=1042,  # type: ignore[arg-type]
+        )
+
+        assert event_id == "1042"
+        assert sent_event(route)["eventId"] == "1042"
 
 
 class TestRetries:
@@ -560,3 +639,26 @@ class TestAsync:
 
         assert route.call_count == 3
         assert len(no_sleep) == 2
+
+    @respx.mock
+    async def test_atrack_defaults_the_event_id_to_the_order_id(
+        self, client: Zernio
+    ) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        event_id = await client.atrack("Purchase", profile_id=PROFILE, order_id="ord_8")
+
+        assert event_id == "ord_8"
+        assert sent_event(route)["eventId"] == "ord_8"
+
+    @respx.mock
+    async def test_atrack_refuses_milliseconds_before_sending(
+        self, client: Zernio
+    ) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        with pytest.raises(LateValidationError) as info:
+            await client.atrack("Lead", profile_id=PROFILE, event_time=1798848000000)
+
+        assert info.value.field == "event_time"
+        assert not route.called

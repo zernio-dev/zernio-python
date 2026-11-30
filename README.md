@@ -154,7 +154,7 @@ event_id = client.track("Purchase", value=49.9, currency="EUR", order_id="ord_1"
 ```
 
 - **User data:** send plain values (`email`, `phone`, `first_name`, `external_id`...). Zernio normalizes and hashes them with SHA-256 for each platform before they leave Zernio and stores only the hashes. Do not hash them yourself: each platform normalizes differently (Google drops Gmail dots, LinkedIn needs the raw external id, Klaviyo the raw email), so the API takes no pre-hashed email or phone, and `track()` refuses one. Click ids (`fbc`, `fbp`, `gclid`, `ttclid`, `li_fat_id`...) go in the same `user` dict.
-- **Dedup:** `event_id` defaults to a new UUID and is returned. Pass your own (e.g. the id your browser pixel used) so platforms count the event once.
+- **Dedup:** `event_id` defaults to `order_id`, else a new UUID, and is returned. Pass your own (e.g. the id your browser pixel used) so platforms count the event once.
 - **Retries:** 429, 5xx, timeouts and connection errors are retried up to 3 attempts with backoff and jitter, honoring `Retry-After`. Every attempt carries the same `Idempotency-Key`, so a retry never sends the event twice.
 - **Errors:** a refused event raises `ZernioTrackError` with `message`, `code` and `field`, the `track()` argument to fix (`currency`, `user.email`, `profile_id`...). A destination that did not take the event is logged as a warning on the `late.track` logger.
 - **Async:** `await client.atrack(...)` takes the same arguments.
