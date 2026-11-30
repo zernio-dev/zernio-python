@@ -72390,7 +72390,10 @@ paths:
                   - { $ref: '#/components/schemas/WhatsAppTemplateLookupError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
-          description: Inbox addon required, profile limit reached, or a sandbox send with a template other than the locked sandbox template
+          description: |
+            Inbox addon required, profile limit reached, or a sandbox send with a template other than the locked sandbox template.
+
+            A Bluesky account whose App Password lacks DM access returns code BAD_TOKEN_SCOPE: reconnect it with an App Password that has "Allow access to your direct messages" checked.
         '404':
           description: 'Account or recipient user not found (Reddit: PARTICIPANT_NOT_FOUND when the u/username does not exist)'
           content:
@@ -73869,8 +73872,11 @@ paths:
             Zernio does NOT retry a send internally: a message send is not idempotent, and an opaque upstream failure (e.g. WhatsApp 131000) does not say whether the message was delivered. Retrying may deliver the message twice, so retry only if your use case tolerates a duplicate.
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
-          x-summary: "The send was refused: enable the Inbox add-on, use the locked sandbox template, and send inside the messaging window."
-          description: 'Inbox addon required, a sandbox send with a template other than the locked sandbox template, or Meta rejected the send outside the messaging window (type platform_error, code platform_api_error, platform, platformError with code/subcode/fbtraceId/type)'
+          x-summary: "The send was refused: enable the Inbox add-on, use the locked sandbox template, send inside the messaging window, and give a Bluesky App Password DM access."
+          description: |
+            Inbox addon required, a sandbox send with a template other than the locked sandbox template, or Meta rejected the send outside the messaging window (type platform_error, code platform_api_error, platform, platformError with code/subcode/fbtraceId/type).
+
+            A Bluesky account whose App Password lacks DM access returns code BAD_TOKEN_SCOPE: reconnect it with an App Password that has "Allow access to your direct messages" checked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
