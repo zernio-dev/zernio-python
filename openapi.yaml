@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.885.0"
+  version: "1.885.1"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -22805,7 +22805,7 @@ components:
         jobFunctions: { type: array, items: { type: string }, description: "LinkedIn B2B only. Function URN id fragments, or the full urn:li:function:* URN from /v1/ads/targeting/search?dimension=jobFunction." }
         jobTitles: { type: array, items: { type: string }, description: "LinkedIn B2B only. Job title id fragments, or the full urn:li:title:* URN from /v1/ads/targeting/search?dimension=jobTitle. Values are ORed. Cannot be combined with seniorities or jobFunctions: POST /v1/ads/create and /v1/ads/boost return 400 mutually_exclusive_fields, and on targeting updates LinkedIn rejects the combination." }
         skills: { type: array, items: { type: string }, description: "LinkedIn B2B only. Member skills (e.g. Python, Recruiting): skill URN id fragments, or the full urn:li:skill:* URN from /v1/ads/targeting/search?dimension=skill. Values are ORed; the facet is ANDed with the other facets. On an ad set update an empty list removes the skills." }
-        audienceInclude: { type: array, items: { type: string }, description: "Platform audience IDs to include, as returned by GET /v1/ads/audiences:\n\n- Meta: custom audience ids.\n- TikTok: audience ids.\n- Pinterest: customer list ids.\n- LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400.\n- Google: user list ids.\n- X: custom audience ids.\n- Reddit: ids of custom audiences built in Reddit Ads Manager (GET /v1/ads/audiences does not list Reddit audiences).\n- OpenAI: not supported (400)." }
+        audienceInclude: { type: array, items: { type: string }, description: "Platform audience IDs to include, as returned by GET /v1/ads/audiences:\n\n- Meta: custom audience ids.\n- TikTok: audience ids.\n- Pinterest: customer list ids.\n- LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400.\n- Google: user list ids.\n- X: custom audience ids.\n- Reddit: custom audience ids, as returned by GET /v1/ads/audiences (audiences created through Zernio or in Reddit Ads Manager).\n- OpenAI: not supported (400)." }
         audienceExclude: { type: array, items: { type: string }, description: 'Platform audience IDs to exclude; same ID formats as audienceInclude. Not supported on OpenAI (400).' }
         communities: { type: array, items: { type: string, minLength: 1 }, description: "Reddit only (400 elsewhere). Subreddits to target, by name, with or without the `r/` prefix (e.g. `['marketing', 'r/startups']`), as returned by /v1/ads/targeting/search?dimension=community." }
         excludedCommunities: { type: array, items: { type: string, minLength: 1 }, description: "Reddit only (400 elsewhere). Subreddits to exclude, named like `communities`." }
@@ -113647,7 +113647,7 @@ paths:
             To fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
         '404': { $ref: '#/components/responses/NotFound' }
         '422':
-          description: "The audience is not a customer_list, is not on Meta or Reddit (code `feature_not_available`), or has no platform ID yet."
+          description: "The audience is not a customer_list, is on a network without member removal (code `feature_not_available`), or has no platform ID yet."
 
   /v1/ads/audiences/{audienceId}/companies:
     post:
