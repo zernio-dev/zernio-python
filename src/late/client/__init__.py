@@ -13,9 +13,11 @@ from .exceptions import (
     LateNotFoundError,
     LateRateLimitError,
     LateTimeoutError,
+    LateTrackError,
     LateValidationError,
 )
 from .rate_limiter import RateLimiter, RateLimitInfo
+from .track import TrackingClient, TrackUser
 
 __all__ = [
     "BaseClient",
@@ -28,7 +30,10 @@ __all__ = [
     "LateNotFoundError",
     "LateRateLimitError",
     "LateTimeoutError",
+    "LateTrackError",
     "LateValidationError",
     "RateLimitInfo",
     "RateLimiter",
+    "TrackUser",
+    "TrackingClient",
 ]

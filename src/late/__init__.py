@@ -16,6 +16,7 @@ from .client.exceptions import (
     LateNotFoundError,
     LateRateLimitError,
     LateTimeoutError,
+    LateTrackError,
     LateValidationError,
     ZernioAPIError,
     ZernioAuthenticationError,
@@ -25,9 +26,11 @@ from .client.exceptions import (
     ZernioNotFoundError,
     ZernioRateLimitError,
     ZernioTimeoutError,
+    ZernioTrackError,
     ZernioValidationError,
 )
 from .client.late_client import Late, Zernio
+from .client.track import TrackUser
 from .enums import (
     CaptionTone,
     DayOfWeek,
@@ -50,6 +53,7 @@ __all__ = [
     "Zernio",
     "Late",
     "BinaryResponse",
+    "TrackUser",
     # Enums - Core
     "Platform",
     "PostStatus",
@@ -74,6 +78,7 @@ __all__ = [
     "ZernioNotFoundError",
     "ZernioRateLimitError",
     "ZernioTimeoutError",
+    "ZernioTrackError",
     "ZernioValidationError",
     # Exceptions - Legacy (backwards-compatible)
     "LateAPIError",
@@ -84,5 +89,6 @@ __all__ = [
     "LateNotFoundError",
     "LateRateLimitError",
     "LateTimeoutError",
+    "LateTrackError",
     "LateValidationError",
 ]

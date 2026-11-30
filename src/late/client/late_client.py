@@ -102,10 +102,10 @@ from ..resources import (
     WorkflowsResource,
     WorkspacesResource,
 )
-from .base import BaseClient
+from .track import TrackingClient
 
 
-class Zernio(BaseClient):
+class Zernio(TrackingClient):
     """
     Zernio API client for scheduling social media posts.
 
@@ -132,6 +132,10 @@ class Zernio(BaseClient):
         >>> comments = client.comments.list_inbox_comments()
         >>> conversations = client.inbox.list_inbox_conversations()
         >>> reviews = client.reviews.list_inbox_reviews()
+        >>>
+        >>> # Send a conversion to every ad platform of the profile
+        >>> event_id = client.track("Purchase", value=49.9, currency="EUR",
+        ...                         user={"email": "ana@example.com"})
         >>>
         >>> # Async usage
         >>> async with Zernio(api_key="...") as client:

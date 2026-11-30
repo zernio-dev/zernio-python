@@ -117,6 +117,65 @@ class LateForbiddenError(LateAPIError):
         super().__init__(message, status_code=403, details=details)
 
 
+class LateTrackError(LateAPIError):
+    """``track()`` could not deliver the event to the Zernio API.
+
+    ``code`` is the API's machine-readable code, ``field`` the ``track()``
+    argument at fault (``currency``, ``user.email``, ``profile_id``...), and
+    ``status_code`` is None when the API could not be reached at all.
+    Resending with the same ``event_id`` is safe: an event is never counted twice.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        event_id: str,
+        attempts: int,
+        status_code: int | None = None,
+        details: dict[str, Any] | None = None,
+        field: str | None = None,
+        retry_after: float | None = None,
+    ) -> None:
+        super().__init__(message, status_code=status_code, details=details)
+        self.event_id = event_id
+        self.attempts = attempts
+        self.field = field
+        self.retry_after = retry_after
+        self.code: str | None = self.details.get("code")
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        # BaseException rebuilds from self.args alone, which lacks the
+        # keyword-only arguments: pickling (Celery, multiprocessing) would fail.
+        return (_rebuild_track_error, (self.__dict__,))
+
+    def __str__(self) -> str:
+        prefix = f"[{self.status_code}] " if self.status_code else ""
+        context = [f"field: {self.field}"] if self.field else []
+        if self.code:
+            context.append(f"code: {self.code}")
+        suffix = f" ({'; '.join(context)})" if context else ""
+        text = f"{prefix}{self.message}{suffix}. event_id={self.event_id}"
+        if self.attempts > 1:
+            text += f", gave up after {self.attempts} attempts"
+        if self.retry_after is not None:
+            text += f", retry after {math.ceil(self.retry_after)}s"
+        if (
+            self.status_code is None
+            or self.status_code in (409, 429)
+            or (self.status_code >= 500)
+        ):
+            text += ". Resending with the same event_id is safe"
+        return text
+
+
+def _rebuild_track_error(state: dict[str, Any]) -> LateTrackError:
+    error = LateTrackError.__new__(LateTrackError)
+    error.__dict__.update(state)
+    error.args = (state.get("message"),)
+    return error
+
+
 class LateValidationError(LateError):
     """Exception raised for client-side validation errors."""
 
@@ -149,3 +208,4 @@ ZernioForbiddenError = LateForbiddenError
 ZernioValidationError = LateValidationError
 ZernioConnectionError = LateConnectionError
 ZernioTimeoutError = LateTimeoutError
+ZernioTrackError = LateTrackError

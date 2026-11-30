@@ -144,6 +144,93 @@ async def main():
 asyncio.run(main())
 ```
 
+## Send conversions
+
+`track()` sends one conversion to every ad platform saved on the profile (Meta, Google Ads, TikTok, LinkedIn...) through [`POST /v1/events`](https://docs.zernio.com/products/conversions-api/send). It needs the Ads add-on.
+
+```python
+client = Zernio()  # reads ZERNIO_API_KEY; set ZERNIO_PROFILE_ID or pass profile_id=
+event_id = client.track("Purchase", value=49.9, currency="EUR", order_id="ord_1", user={"email": "ana@example.com"})
+```
+
+- **User data:** send plain values (`email`, `phone`, `first_name`, `external_id`...). Zernio normalizes and hashes them with SHA-256 for each platform before they leave Zernio and stores only the hashes. Do not hash them yourself: each platform normalizes differently (Google drops Gmail dots, LinkedIn needs the raw external id, Klaviyo the raw email), so the API takes no pre-hashed email or phone, and `track()` refuses one. Click ids (`fbc`, `fbp`, `gclid`, `ttclid`, `li_fat_id`...) go in the same `user` dict.
+- **Dedup:** `event_id` defaults to a new UUID and is returned. Pass your own (e.g. the id your browser pixel used) so platforms count the event once.
+- **Retries:** 429, 5xx, timeouts and connection errors are retried up to 3 attempts with backoff and jitter, honoring `Retry-After`. Every attempt carries the same `Idempotency-Key`, so a retry never sends the event twice.
+- **Errors:** a refused event raises `ZernioTrackError` with `message`, `code` and `field`, the `track()` argument to fix (`currency`, `user.email`, `profile_id`...). A destination that did not take the event is logged as a warning on the `late.track` logger.
+- **Async:** `await client.atrack(...)` takes the same arguments.
+
+### Django
+
+```python
+from django.http import JsonResponse
+from zernio import Zernio
+
+zernio = Zernio()
+
+
+def client_ip(request):
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
+    return forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR")
+
+
+def checkout_complete(request, order):
+    user = request.user if request.user.is_authenticated else None
+    zernio.track(
+        "Purchase",
+        value=float(order.total),
+        currency=order.currency,
+        order_id=str(order.id),
+        user={
+            "email": user.email if user else order.email,
+            "external_id": str(user.pk) if user else None,
+            "ip": client_ip(request),
+            "user_agent": request.META.get("HTTP_USER_AGENT"),
+            "fbp": request.COOKIES.get("_fbp"),
+            "fbc": request.COOKIES.get("_fbc"),
+        },
+        source_url=request.build_absolute_uri(),
+    )
+    return JsonResponse({"ok": True})
+```
+
+### FastAPI
+
+Send it after the response with a background task, so the customer never waits for the ad platforms:
+
+```python
+from fastapi import BackgroundTasks, FastAPI, Request
+from zernio import Zernio
+
+app = FastAPI()
+zernio = Zernio()
+
+
+def client_ip(request: Request) -> str | None:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else None
+
+
+@app.post("/signup")
+async def signup(body: dict, request: Request, background: BackgroundTasks):
+    background.add_task(
+        zernio.atrack,
+        "CompleteRegistration",
+        user={
+            "email": body["email"],
+            "ip": client_ip(request),
+            "user_agent": request.headers.get("user-agent"),
+            "fbp": request.cookies.get("_fbp"),
+            "fbc": request.cookies.get("_fbc"),
+        },
+        source_url=str(request.url),
+    )
+    return {"ok": True}
+```
+
+Empty values (`None`, `""`) are left out, so missing cookies need no checks.
+
 ## Error Handling
 
 ```python
