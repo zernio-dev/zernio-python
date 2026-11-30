@@ -28057,7 +28057,7 @@ def register_generated_tools(mcp, _get_client):
         4. `instagram_login_method_mismatch`: an Instagram Login authorization landed on a profile whose Instagram account is connected through Facebook Login, so nothing changed. To refresh it, connect again with `loginMethod=facebook_login`. To move it to Instagram Login, disconnect it first.
                 scopes: Comma-separated permission areas to request instead of the platform's full permission set.
 
-        **Values:** `posting`, `analytics`, `comments`, `messaging`, `ads`; on google and microsoft, `email`, `calendar`, `files`, `contacts`, `directory`; on microsoft only, `shared_mailboxes`. `directory` adds people search (Google: `directory.readonly` and `contacts.other.readonly`; Microsoft: `People.Read` and `User.ReadBasic.All`).
+        **Values:** `posting`, `analytics`, `comments`, `messaging`, `ads`, `ads_read`; on google and microsoft, `email`, `calendar`, `files`, `contacts`, `directory`; on microsoft only, `shared_mailboxes`. `directory` adds people search (Google: `directory.readonly` and `contacts.other.readonly`; Microsoft: `People.Read` and `User.ReadBasic.All`).
 
         `shared_mailboxes` (Microsoft only) adds `Mail.ReadWrite.Shared` and `Mail.Send.Shared`, so the account can add shared mailboxes it has access to with `POST /v1/email/shared-mailboxes`. Pass it next to `email`. To add it to a connected account, reconnect with `scopes=email,shared_mailboxes`.
 
@@ -28100,6 +28100,13 @@ def register_generated_tools(mcp, _get_client):
         | microsoft | `Mail.ReadWrite`, `Mail.Send` | `Calendars.ReadWrite` | `Files.ReadWrite` | `Contacts.Read` | `openid`, `profile`, `email`, `offline_access`, `User.Read` |
 
         Areas accumulate: reconnecting with more areas widens the grant, and `GET /v1/accounts/{accountId}/health` reports the result.
+
+        `ads_read` (facebook, linkedin, pinterest) connects ads read-only:
+
+        - It asks only for the ads read scopes: facebook `ads_read`; linkedin `r_ads` and `r_ads_reporting`; pinterest `ads:read` and `pins:read`. Nothing that can change ads or audiences, or read leads, is requested.
+        - Ad reads and insights work. Every ad write through a connection made with `ads_read` and without `ads` answers 403 `ads_connection_read_only`.
+        - Reconnect with `ads` to give it write access.
+        - To connect a Meta ad account read-only, use `GET /v1/connect/facebook/ads?scopes=ads_read`.
 
         On tiktok, a connect without `posting` returns 409 `INVALID_RESOURCE_STATE` (`param: scopes`) when the profile already holds an account from Zernio's older TikTok app: that account can only be replaced by a grant that includes posting.
                 login_hint: google and microsoft only: pre-fills the account picker with this address so the user lands on the right mailbox.
@@ -28297,6 +28304,7 @@ def register_generated_tools(mcp, _get_client):
         identity_provider: Literal["microsoft", "google"] = "microsoft",
         login_mode: Literal["classic", "business"] = "classic",
         permission_level: Literal["full", "advertise"] = "full",
+        scopes: Literal["ads", "ads_read"] = "ads",
         page_id: str | None = None,
         account_id: str | None = None,
         redirect_url: str | None = None,
@@ -28339,6 +28347,13 @@ def register_generated_tools(mcp, _get_client):
         - `advertise`: asks for Manage campaigns (ADVERTISE), enough for campaigns, ad sets, creatives, ads, media and reporting. For owners who will not grant billing-level control to an integration.
 
         Either way, Meta only lets a business admin complete the grant. 503 if the advertise configuration is not set up.
+                scopes: `ads_read` connects read-only: the platform is asked only for its ads read scopes (Meta `ads_read`, LinkedIn `r_ads` and `r_ads_reporting`, Pinterest `ads:read` and `pins:read`), and every ad write through the connection answers 403 `ads_connection_read_only`. Reads and insights work as usual.
+
+        Available on facebook, linkedin and pinterest with the standard login; 400 `INVALID_FIELD_VALUE` (`param: scopes`) elsewhere and with `loginMode=business`. For Meta use `facebook`: the Instagram variant of the login always asks for Page permissions, and both land on the same Meta ads connection.
+
+        A reconnect never narrows: `ads_read` on a full connection keeps it full, and `ads` (the default) on a read-only one gives it write access.
+
+        When the profile's posting account holds more than `ads_read` and must sign in again, the request answers 409 `INVALID_RESOURCE_STATE` (`param: scopes`). Add `ads_read` to that account first with `GET /v1/connect/{platform}?scopes=<its areas>,ads_read`.
                 page_id: Business login only. Facebook Page ID to select from the token grants for ad creatives and lead forms.
                 platform: Platform to connect ads for. Only platforms with ads support are accepted.
 
@@ -28443,6 +28458,7 @@ def register_generated_tools(mcp, _get_client):
                 identity_provider=identity_provider,
                 login_mode=login_mode,
                 permission_level=permission_level,
+                scopes=scopes,
                 page_id=page_id,
                 platform=platform,
                 profile_id=profile_id,
@@ -30084,6 +30100,7 @@ def register_generated_tools(mcp, _get_client):
         slack_signing_secret: str | None = None,
         scope_areas: list[Literal["posting", "analytics", "comments", "messaging"]]
         | None = None,
+        callback_on_connect_domain: bool = False,
     ) -> str:
         """Add an OAuth app
 
@@ -30106,7 +30123,8 @@ def register_generated_tools(mcp, _get_client):
             meta_app_id: Instagram only: the numeric ID of the Meta app your Instagram app lives in. Zernio uses it with `metaAppSecret` to register the webhook. Send both or neither.
             meta_app_secret: Instagram only: the secret of that Meta app. Never returned.
             slack_signing_secret: Slack only: the signing secret from the app's Basic Information page. Needed to receive events from your Slack app; any other platform is a 400.
-            scope_areas: Areas this app requests. Defaults to every area the platform supports; an area the platform cannot request separately is a 400."""
+            scope_areas: Areas this app requests. Defaults to every area the platform supports; an area the platform cannot request separately is a 400.
+            callback_on_connect_domain: Put the OAuth callback on your active connect domain, so the platform can verify your brand. Allow the returned `redirectUri` in your app's settings."""
         client = _get_client()
         try:
             response = client.connect.create_o_auth_app(
@@ -30118,6 +30136,7 @@ def register_generated_tools(mcp, _get_client):
                 meta_app_secret=meta_app_secret,
                 slack_signing_secret=slack_signing_secret,
                 scope_areas=scope_areas,
+                callback_on_connect_domain=callback_on_connect_domain,
             )
             return _format_response(response)
         except Exception as e:
@@ -30160,6 +30179,7 @@ def register_generated_tools(mcp, _get_client):
         slack_signing_secret: str | None = None,
         scope_areas: list[Literal["posting", "analytics", "comments", "messaging"]]
         | None = None,
+        callback_on_connect_domain: bool | None = None,
     ) -> str:
         """Update an OAuth app
 
@@ -30176,7 +30196,8 @@ def register_generated_tools(mcp, _get_client):
             meta_app_id: Instagram only: the numeric ID of the Meta app your Instagram app lives in. Zernio uses it with `metaAppSecret` to register the webhook. Send both or neither.
             meta_app_secret: Instagram only: the secret of that Meta app. Never returned.
             slack_signing_secret: Slack only: saves or replaces the signing secret from the app's Basic Information page; any other platform is a 400.
-            scope_areas: Replaces the areas new connects request. Accounts already connected keep what they were granted until they reconnect."""
+            scope_areas: Replaces the areas new connects request. Accounts already connected keep what they were granted until they reconnect.
+            callback_on_connect_domain: Move the OAuth callback to your active connect domain (true) or back to zernio.com (false). Allow the new `redirectUri` in your app's settings first, or connects fail."""
         client = _get_client()
         try:
             response = client.connect.update_o_auth_app(
@@ -30187,6 +30208,7 @@ def register_generated_tools(mcp, _get_client):
                 meta_app_secret=meta_app_secret,
                 slack_signing_secret=slack_signing_secret,
                 scope_areas=scope_areas,
+                callback_on_connect_domain=callback_on_connect_domain,
             )
             return _format_response(response)
         except Exception as e:

@@ -199,6 +199,7 @@ class ConnectResource:
         identity_provider: str | None = "microsoft",
         login_mode: str | None = "classic",
         permission_level: str | None = "full",
+        scopes: str | None = "ads",
         page_id: str | None = None,
         account_id: str | None = None,
         redirect_url: str | None = None,
@@ -218,6 +219,7 @@ class ConnectResource:
                 "identityProvider": identity_provider,
                 "loginMode": login_mode,
                 "permissionLevel": permission_level,
+                "scopes": scopes,
                 "pageId": page_id,
                 "profileId": profile_id,
                 "accountId": account_id,
@@ -869,6 +871,7 @@ class ConnectResource:
         meta_app_secret: str | None = None,
         slack_signing_secret: str | None = None,
         scope_areas: list[str] | None = None,
+        callback_on_connect_domain: bool | None = False,
     ) -> dict[str, Any]:
         """Add an OAuth app"""
         payload = self._build_body(
@@ -881,6 +884,7 @@ class ConnectResource:
                 "metaAppSecret": meta_app_secret,
                 "slackSigningSecret": slack_signing_secret,
                 "scopeAreas": scope_areas,
+                "callbackOnConnectDomain": callback_on_connect_domain,
             }
         )
         return self._client._post("/v1/connect/oauth-apps", data=payload)
@@ -899,6 +903,7 @@ class ConnectResource:
         meta_app_secret: str | None = None,
         slack_signing_secret: str | None = None,
         scope_areas: list[str] | None = None,
+        callback_on_connect_domain: bool | None = None,
     ) -> dict[str, Any]:
         """Update an OAuth app"""
         payload = self._build_body(
@@ -909,6 +914,7 @@ class ConnectResource:
                 "metaAppSecret": meta_app_secret,
                 "slackSigningSecret": slack_signing_secret,
                 "scopeAreas": scope_areas,
+                "callbackOnConnectDomain": callback_on_connect_domain,
             }
         )
         return self._client._patch(f"/v1/connect/oauth-apps/{app_id}", data=payload)
@@ -2282,6 +2288,7 @@ class ConnectResource:
         identity_provider: str | None = "microsoft",
         login_mode: str | None = "classic",
         permission_level: str | None = "full",
+        scopes: str | None = "ads",
         page_id: str | None = None,
         account_id: str | None = None,
         redirect_url: str | None = None,
@@ -2301,6 +2308,7 @@ class ConnectResource:
                 "identityProvider": identity_provider,
                 "loginMode": login_mode,
                 "permissionLevel": permission_level,
+                "scopes": scopes,
                 "pageId": page_id,
                 "profileId": profile_id,
                 "accountId": account_id,
@@ -2964,6 +2972,7 @@ class ConnectResource:
         meta_app_secret: str | None = None,
         slack_signing_secret: str | None = None,
         scope_areas: list[str] | None = None,
+        callback_on_connect_domain: bool | None = False,
     ) -> dict[str, Any]:
         """Add an OAuth app (async)"""
         payload = self._build_body(
@@ -2976,6 +2985,7 @@ class ConnectResource:
                 "metaAppSecret": meta_app_secret,
                 "slackSigningSecret": slack_signing_secret,
                 "scopeAreas": scope_areas,
+                "callbackOnConnectDomain": callback_on_connect_domain,
             }
         )
         return await self._client._apost("/v1/connect/oauth-apps", data=payload)
@@ -2994,6 +3004,7 @@ class ConnectResource:
         meta_app_secret: str | None = None,
         slack_signing_secret: str | None = None,
         scope_areas: list[str] | None = None,
+        callback_on_connect_domain: bool | None = None,
     ) -> dict[str, Any]:
         """Update an OAuth app (async)"""
         payload = self._build_body(
@@ -3004,6 +3015,7 @@ class ConnectResource:
                 "metaAppSecret": meta_app_secret,
                 "slackSigningSecret": slack_signing_secret,
                 "scopeAreas": scope_areas,
+                "callbackOnConnectDomain": callback_on_connect_domain,
             }
         )
         return await self._client._apatch(
