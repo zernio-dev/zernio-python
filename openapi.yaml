@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.884.0"
+  version: "1.885.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -6268,6 +6268,8 @@ components:
         displayName: { type: [string, "null"] }
         failureReason: { type: [string, "null"] }
         accountId: { type: [string, "null"], description: The messaging account created at activation }
+        callForwardingAvailable: { type: boolean, description: 'Whether callForwardingNumber can be set: true on phone senders ordered through Zernio, false on email senders and senders registered from your own provider account.' }
+        callForwardingNumber: { type: [string, "null"], description: 'E.164 number that calls to this sender are forwarded to; null when forwarding is off.' }
         createdAt: { type: string, format: date-time }
     ImessageSandboxContact:
       type: object
@@ -79309,7 +79311,12 @@ paths:
     patch:
       operationId: updateImessageSender
       summary: Update an iMessage sender
-      description: 'Display name (inbox and API responses) and the contact card (vCard) recipients see when they save the sender. The contact card is what a contactCard send shares.'
+      description: |
+        Updates what the sender shows and where its calls go:
+
+        - Display name, used in the inbox and API responses.
+        - Contact card (vCard) recipients see when they save the sender. It is also what a contactCard send shares.
+        - Call forwarding number. Available on phone senders ordered through Zernio (`callForwardingAvailable: true`); it must be in the same country as the sender.
       tags: [iMessage]
       security: [{ bearerAuth: [] }]
       parameters:
@@ -79329,6 +79336,11 @@ paths:
                     firstName: { type: string, maxLength: 64 }
                     lastName: { type: string, maxLength: 64 }
                     photoUrl: { type: string, format: uri, description: Square image }
+                callForwardingNumber:
+                  type: [string, "null"]
+                  pattern: '^\+[1-9]\d{6,14}$'
+                  description: 'E.164 number (leading +) that calls to this sender ring through to, in the same country as the sender. null turns forwarding off.'
+                  example: '+12025550199'
       responses:
         '200':
           description: Sender updated
@@ -79339,9 +79351,14 @@ paths:
                 properties:
                   success: { type: boolean }
                   sender: { $ref: '#/components/schemas/ImessageSenderLifecycle' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '400':
+          description: 'Invalid body, a callForwardingNumber outside the sender''s country (code: invalid_field_value), or call forwarding set on an email sender, a sender registered from your own provider account, or a canceled sender (code: imessage_call_forwarding_unavailable).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Sender not found }
+        '409': { description: 'callForwardingNumber was set while the sender is still being set up (code: imessage_sender_setting_up)' }
     delete:
       operationId: cancelImessageSender
       summary: Cancel an iMessage sender

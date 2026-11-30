@@ -41909,19 +41909,28 @@ def register_generated_tools(mcp, _get_client):
         sender_id: str,
         display_name: str | None = None,
         contact: dict[str, Any] | None = None,
+        call_forwarding_number: str | None = None,
     ) -> str:
         """Update an iMessage sender
 
-        Display name (inbox and API responses) and the contact card (vCard) recipients see when they save the sender. The contact card is what a contactCard send shares.
+        Updates what the sender shows and where its calls go:
+
+        - Display name, used in the inbox and API responses.
+        - Contact card (vCard) recipients see when they save the sender. It is also what a contactCard send shares.
+        - Call forwarding number. Available on phone senders ordered through Zernio (`callForwardingAvailable: true`); it must be in the same country as the sender.
 
         Args:
             sender_id: (required)
             display_name
-            contact: Object with keys: firstName (string, required); lastName (string); photoUrl (string) - Square image"""
+            contact: Object with keys: firstName (string, required); lastName (string); photoUrl (string) - Square image
+            call_forwarding_number: E.164 number (leading +) that calls to this sender ring through to, in the same country as the sender. null turns forwarding off."""
         client = _get_client()
         try:
             response = client.imessage.update_imessage_sender(
-                sender_id=sender_id, display_name=display_name, contact=contact
+                sender_id=sender_id,
+                display_name=display_name,
+                contact=contact,
+                call_forwarding_number=call_forwarding_number,
             )
             return _format_response(response)
         except Exception as e:
