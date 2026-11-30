@@ -218,6 +218,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.get_hub_spot_settings()` | Get HubSpot account settings |
 | `accounts.get_instagram_follow_status()` | Check whether an Instagram user follows the account |
 | `accounts.get_linked_in_mentions()` | Resolve LinkedIn mention |
+| `accounts.get_paddle_settings()` | Get Paddle sales settings |
 | `accounts.get_salesforce_settings()` | Get Salesforce account settings |
 | `accounts.get_slack_settings()` | Get Slack account settings |
 | `accounts.get_store_settings()` | Get Shopify or WooCommerce store settings |
@@ -227,6 +228,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.update_bluesky_settings()` | Update Bluesky account settings |
 | `accounts.update_gohighlevel_settings()` | Update HighLevel account settings |
 | `accounts.update_hub_spot_settings()` | Update HubSpot account settings |
+| `accounts.update_paddle_settings()` | Update Paddle sales settings |
 | `accounts.update_salesforce_settings()` | Update Salesforce account settings |
 | `accounts.update_slack_settings()` | Update Slack account settings |
 | `accounts.update_store_settings()` | Update Shopify or WooCommerce store settings |
@@ -466,6 +468,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.connect_mailchimp_credentials()` | Connect a Mailchimp account |
 | `connect.connect_open_ai_ads_credentials()` | Connect an OpenAI Ads account |
 | `connect.connect_outbrain_ads_credentials()` | Connect an Outbrain marketer |
+| `connect.connect_paddle_credentials()` | Connect a Paddle account |
 | `connect.connect_shopify_with_token()` | Connect a Shopify store with a custom-app Admin token |
 | `connect.connect_slack_channel()` | Connect a Slack channel |
 | `connect.connect_snapchat_ads_credentials()` | Connect a Snapchat Ads pixel |

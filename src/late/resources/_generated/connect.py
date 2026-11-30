@@ -1215,6 +1215,25 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/mailchimp/credentials", data=payload)
 
+    def connect_paddle_credentials(
+        self,
+        api_key: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Paddle account"""
+        payload = self._build_body(
+            {
+                "apiKey": api_key,
+                "name": name,
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/paddle/credentials", data=payload)
+
     def connect_attentive_credentials(
         self,
         api_key: str,
@@ -3287,6 +3306,25 @@ class ConnectResource:
         return await self._client._apost(
             "/v1/connect/mailchimp/credentials", data=payload
         )
+
+    async def aconnect_paddle_credentials(
+        self,
+        api_key: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Paddle account (async)"""
+        payload = self._build_body(
+            {
+                "apiKey": api_key,
+                "name": name,
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost("/v1/connect/paddle/credentials", data=payload)
 
     async def aconnect_attentive_credentials(
         self,

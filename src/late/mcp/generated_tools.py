@@ -1274,6 +1274,7 @@ def register_generated_tools(mcp, _get_client):
             "googletagmanager",
             "googlesearchconsole",
             "stripe",
+            "paddle",
             "campaignmanager360",
             "tradedeskads",
             "tradedeskdsp",
@@ -2980,6 +2981,55 @@ def register_generated_tools(mcp, _get_client):
         try:
             response = client.accounts.update_store_settings(
                 account_id=account_id, forward_orders=forward_orders
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get Paddle sales settings",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def accounts_get_paddle_settings(account_id: str) -> str:
+        """Get Paddle sales settings
+
+        Read whether a connected Paddle account's sales go to the ad platforms, and since when.
+
+        Args:
+            account_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.get_paddle_settings(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Update Paddle sales settings",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def accounts_update_paddle_settings(account_id: str, forward_sales: bool) -> str:
+        """Update Paddle sales settings
+
+        Turn sending a Paddle account's sales to the ad platforms on or off. Sales are always stored and counted in campaign results; this only decides whether they are also forwarded.
+
+        Turning it on sends only sales paid from then on: one-off sales as `Purchase` and a subscription's first payment as `Subscribe`. Renewals and refunds are never sent.
+
+        Args:
+            account_id: (required)
+            forward_sales: Send new sales through the profile's forwarding rules that take the `paddle` source. (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.update_paddle_settings(
+                account_id=account_id, forward_sales=forward_sales
             )
             return _format_response(response)
         except Exception as e:
@@ -30634,6 +30684,45 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Connect a Paddle account",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def connect_paddle_credentials(
+        api_key: str,
+        profile_id: str,
+        name: str | None = None,
+        redirect_url: str | None = None,
+    ) -> str:
+        """Connect a Paddle account
+
+        Connect Paddle Billing with an API key (Developer tools, Authentication) that has the Notification settings (write), Transactions (read) and Customers (read) permissions. A sandbox key connects the sandbox account.
+
+        Zernio checks the key, then registers its own webhook on the account and keeps the key and the webhook's signing secret encrypted. Disconnecting removes the webhook; connecting the same account again replaces both.
+
+        Paid sales and refunds are stored as `Purchase` events (source `paddle`) and counted in campaign results. They go to the ad platforms only once forwarding is turned on (`PATCH /v1/accounts/{accountId}/paddle-settings`).
+
+        Args:
+            api_key: Paddle Billing API key, starting with pdl_live_apikey_ (live) or pdl_sdbx_apikey_ (sandbox). (required)
+            name: Optional display name for the account.
+            profile_id: Your Zernio profile ID (required)
+            redirect_url: Optional URL to redirect to after a successful connection, echoed back as redirectUrl."""
+        client = _get_client()
+        try:
+            response = client.connect.connect_paddle_credentials(
+                api_key=api_key,
+                name=name,
+                profile_id=profile_id,
+                redirect_url=redirect_url,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Connect an Attentive company",
             readOnlyHint=False,
             destructiveHint=True,
@@ -34058,6 +34147,7 @@ def register_generated_tools(mcp, _get_client):
             "shopify",
             "woocommerce",
             "stripe",
+            "paddle",
             "web",
             "salesforce",
             "gohighlevel",
@@ -34596,6 +34686,7 @@ def register_generated_tools(mcp, _get_client):
                 "shopify",
                 "woocommerce",
                 "stripe",
+                "paddle",
                 "web",
                 "salesforce",
                 "gohighlevel",
@@ -62392,6 +62483,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "accounts_get_paddle_settings": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "accounts_get_salesforce_settings": (
         "accounts:read",
         "accounts:write",
@@ -62459,6 +62554,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "accounts_update_google_business_location_details": ("accounts:write",),
     "accounts_update_google_business_place_action": ("accounts:write",),
     "accounts_update_hub_spot_settings": ("accounts:write",),
+    "accounts_update_paddle_settings": ("accounts:write",),
     "accounts_update_salesforce_settings": ("accounts:write",),
     "accounts_update_slack_settings": ("accounts:write",),
     "accounts_update_store_settings": ("accounts:write",),
@@ -63805,6 +63901,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "connect_mailchimp_credentials": ("accounts:write",),
     "connect_open_ai_ads_credentials": ("accounts:write",),
     "connect_outbrain_ads_credentials": ("accounts:write",),
+    "connect_paddle_credentials": ("accounts:write",),
     "connect_resync_page_webhook_subscription": ("accounts:write",),
     "connect_search_google_business_locations": ("accounts:write",),
     "connect_select_campaign_manager_profile": ("accounts:write",),
