@@ -1275,6 +1275,7 @@ def register_generated_tools(mcp, _get_client):
             "googlesearchconsole",
             "stripe",
             "paddle",
+            "chargebee",
             "campaignmanager360",
             "tradedeskads",
             "tradedeskdsp",
@@ -3029,6 +3030,104 @@ def register_generated_tools(mcp, _get_client):
         client = _get_client()
         try:
             response = client.accounts.update_paddle_settings(
+                account_id=account_id, forward_sales=forward_sales
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get Whop sales settings",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def accounts_get_whop_settings(account_id: str) -> str:
+        """Get Whop sales settings
+
+        Read whether a connected Whop account's sales go to the ad platforms, and since when. The account is the Whop connection (platform `whopads`).
+
+        Args:
+            account_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.get_whop_settings(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Update Whop sales settings",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def accounts_update_whop_settings(account_id: str, forward_sales: bool) -> str:
+        """Update Whop sales settings
+
+        Turn sending a Whop account's sales to the ad platforms on or off. Sales are always stored and counted in campaign results; this only decides whether they are also forwarded.
+
+        Turning it on sends only sales paid from then on: one-off sales as `Purchase` and a subscription's first payment as `Subscribe`. Renewals and refunds are never sent.
+
+        Args:
+            account_id: (required)
+            forward_sales: Send new sales through the profile's forwarding rules that take the `whop` source. (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.update_whop_settings(
+                account_id=account_id, forward_sales=forward_sales
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get Chargebee sales settings",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def accounts_get_chargebee_settings(account_id: str) -> str:
+        """Get Chargebee sales settings
+
+        Read whether a connected Chargebee account's sales go to the ad platforms, and since when.
+
+        Args:
+            account_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.get_chargebee_settings(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Update Chargebee sales settings",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def accounts_update_chargebee_settings(account_id: str, forward_sales: bool) -> str:
+        """Update Chargebee sales settings
+
+        Turn sending a Chargebee account's sales to the ad platforms on or off. Sales are always stored and counted in campaign results; this only decides whether they are also forwarded.
+
+        Turning it on sends only sales paid from then on: one-off sales as `Purchase` and a subscription's first payment as `Subscribe`. Renewals and refunds are never sent.
+
+        Args:
+            account_id: (required)
+            forward_sales: Send new sales through the profile's forwarding rules that take the `chargebee` source. (required)"""
+        client = _get_client()
+        try:
+            response = client.accounts.update_chargebee_settings(
                 account_id=account_id, forward_sales=forward_sales
             )
             return _format_response(response)
@@ -30723,6 +30822,50 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Connect a Chargebee site",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def connect_chargebee_credentials(
+        site: str,
+        api_key: str,
+        profile_id: str,
+        name: str | None = None,
+        redirect_url: str | None = None,
+    ) -> str:
+        """Connect a Chargebee site
+
+        Connect a Chargebee site with its name (the part of its URL before `.chargebee.com`) and a Full-Access API key (Settings, Configure Chargebee, API Keys). A test site (`<name>-test`) connects the same way.
+
+        Zernio checks the key, then registers its own webhook endpoint on the site (`payment_succeeded`, `payment_refunded`, `credit_note_created`). A site holds at most five webhook endpoints.
+
+        Chargebee signs no webhook, so the endpoint is protected with basic auth: Zernio generates the password and keeps it and the key encrypted. Disconnecting removes the endpoint; connecting the same profile again replaces both.
+
+        Paid invoices and refunds are stored as `Purchase` events (source `chargebee`) and counted in campaign results. They go to the ad platforms only once forwarding is turned on (`PATCH /v1/accounts/{accountId}/chargebee-settings`).
+
+        Args:
+            site: The Chargebee site name, the part of its URL before .chargebee.com (e.g. acme or acme-test). (required)
+            api_key: A Full-Access Chargebee API key for that site. (required)
+            name: Optional display name for the account.
+            profile_id: Your Zernio profile ID (required)
+            redirect_url: Optional URL to redirect to after a successful connection, echoed back as redirectUrl."""
+        client = _get_client()
+        try:
+            response = client.connect.connect_chargebee_credentials(
+                site=site,
+                api_key=api_key,
+                name=name,
+                profile_id=profile_id,
+                redirect_url=redirect_url,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Connect an Attentive company",
             readOnlyHint=False,
             destructiveHint=True,
@@ -31066,10 +31209,17 @@ def register_generated_tools(mcp, _get_client):
         API keys). The key only has to be able to read its own account: Zernio calls
         `GET /accounts/me` once to learn the account id (`biz_...`) and name, then stores the key.
 
-        What the connection unlocks today is the Whop Pixel through the tracking-tags API: the
-        account id is the pixel, so `GET /v1/accounts/{accountId}/tracking-tags` lists it and
+        The connection unlocks the Whop Pixel through the tracking-tags API: the account id is the
+        pixel, so `GET /v1/accounts/{accountId}/tracking-tags` lists it and
         `POST .../tracking-tags/{biz_...}/install` puts it on a Shopify store or WordPress site.
         Whop campaigns are not managed through Zernio. One Whop account per profile.
+
+        It also counts Whop sales: when the key has the `developer:manage_webhook` permission, Zernio
+        registers its own webhook on the account (`payment.succeeded`, `refund.created`, `refund.updated`)
+        and keeps its signing secret encrypted. Disconnecting removes the webhook.
+
+        Payments and refunds are stored as `Purchase` events (source `whop`) and go to the ad platforms
+        once forwarding is turned on (`PATCH ...
 
         Args:
             api_key: Account API key from the Whop dashboard. (required)
@@ -34148,6 +34298,8 @@ def register_generated_tools(mcp, _get_client):
             "woocommerce",
             "stripe",
             "paddle",
+            "whop",
+            "chargebee",
             "web",
             "salesforce",
             "gohighlevel",
@@ -34687,6 +34839,8 @@ def register_generated_tools(mcp, _get_client):
                 "woocommerce",
                 "stripe",
                 "paddle",
+                "whop",
+                "chargebee",
                 "web",
                 "salesforce",
                 "gohighlevel",
@@ -62438,6 +62592,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "accounts_get_chargebee_settings": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "accounts_get_follower_stats": ("analytics:read",),
     "accounts_get_gmb_attribute_metadata": (
         "accounts:read",
@@ -62507,6 +62665,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "accounts_get_whop_settings": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "accounts_grant_business_partner": ("accounts:write",),
     "accounts_list_accounts": (
         "accounts:read",
@@ -62548,6 +62710,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "accounts_stop_gohighlevel_audience_sync": ("ads:write",),
     "accounts_update_account": ("accounts:write",),
     "accounts_update_bluesky_settings": ("accounts:write",),
+    "accounts_update_chargebee_settings": ("accounts:write",),
     "accounts_update_gohighlevel_settings": ("accounts:write",),
     "accounts_update_google_business_attributes": ("accounts:write",),
     "accounts_update_google_business_food_menus": ("accounts:write",),
@@ -62559,6 +62722,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "accounts_update_slack_settings": ("accounts:write",),
     "accounts_update_store_settings": ("accounts:write",),
     "accounts_update_stripe_settings": ("accounts:write",),
+    "accounts_update_whop_settings": ("accounts:write",),
     "accounts_verify_gohighlevel_funnel_tracking": ("ads:write",),
     "ad_accounts_add_account_callouts": ("ads:write",),
     "ad_accounts_add_account_sitelinks": ("ads:write",),
@@ -63690,6 +63854,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "connect_attentive_credentials": ("accounts:write",),
     "connect_awin_credentials": ("accounts:write",),
     "connect_bluesky_credentials": ("accounts:write",),
+    "connect_chargebee_credentials": ("accounts:write",),
     "connect_complete_telegram_connect": ("accounts:write",),
     "connect_complete_whats_app_phone_selection": ("accounts:write",),
     "connect_configure_tik_tok_ads_brand_identity": ("accounts:write",),

@@ -1234,6 +1234,27 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/paddle/credentials", data=payload)
 
+    def connect_chargebee_credentials(
+        self,
+        site: str,
+        api_key: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Chargebee site"""
+        payload = self._build_body(
+            {
+                "site": site,
+                "apiKey": api_key,
+                "name": name,
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/chargebee/credentials", data=payload)
+
     def connect_attentive_credentials(
         self,
         api_key: str,
@@ -3325,6 +3346,29 @@ class ConnectResource:
             }
         )
         return await self._client._apost("/v1/connect/paddle/credentials", data=payload)
+
+    async def aconnect_chargebee_credentials(
+        self,
+        site: str,
+        api_key: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Chargebee site (async)"""
+        payload = self._build_body(
+            {
+                "site": site,
+                "apiKey": api_key,
+                "name": name,
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/chargebee/credentials", data=payload
+        )
 
     async def aconnect_attentive_credentials(
         self,

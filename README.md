@@ -297,6 +297,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.get_account_health()` | Check account health |
 | `accounts.get_account_posts()` | List posts published on the platform |
 | `accounts.get_bluesky_settings()` | Get Bluesky account settings |
+| `accounts.get_chargebee_settings()` | Get Chargebee sales settings |
 | `accounts.get_follower_stats()` | Get follower stats |
 | `accounts.get_gohighlevel_funnel_tracking()` | Get HighLevel funnel tracking |
 | `accounts.get_gohighlevel_settings()` | Get HighLevel account settings |
@@ -311,8 +312,10 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.get_store_settings()` | Get Shopify or WooCommerce store settings |
 | `accounts.get_stripe_settings()` | Get Stripe account settings |
 | `accounts.get_tik_tok_creator_info()` | Get TikTok creator info |
+| `accounts.get_whop_settings()` | Get Whop sales settings |
 | `accounts.update_account()` | Update account |
 | `accounts.update_bluesky_settings()` | Update Bluesky account settings |
+| `accounts.update_chargebee_settings()` | Update Chargebee sales settings |
 | `accounts.update_gohighlevel_settings()` | Update HighLevel account settings |
 | `accounts.update_hub_spot_settings()` | Update HubSpot account settings |
 | `accounts.update_paddle_settings()` | Update Paddle sales settings |
@@ -320,6 +323,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.update_slack_settings()` | Update Slack account settings |
 | `accounts.update_store_settings()` | Update Shopify or WooCommerce store settings |
 | `accounts.update_stripe_settings()` | Update Stripe account settings |
+| `accounts.update_whop_settings()` | Update Whop sales settings |
 | `accounts.delete_account()` | Disconnect account |
 | `accounts.delete_google_business_review_reply()` | Delete a review reply |
 | `accounts.batch_get_google_business_reviews()` | Batch get reviews |
@@ -548,6 +552,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.connect_attentive_credentials()` | Connect an Attentive company |
 | `connect.connect_awin_credentials()` | Connect an Awin advertiser |
 | `connect.connect_bluesky_credentials()` | Connect Bluesky account |
+| `connect.connect_chargebee_credentials()` | Connect a Chargebee site |
 | `connect.connect_discord_channel()` | Connect a Discord channel |
 | `connect.connect_impact_credentials()` | Connect an Impact program |
 | `connect.connect_klaviyo_credentials()` | Connect a Klaviyo account |

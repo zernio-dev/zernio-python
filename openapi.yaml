@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.886.0"
+  version: "1.887.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -4756,7 +4756,7 @@ components:
       properties:
         eventId: { type: string }
         profileId: { type: string, description: The profile the event was stored under. }
-        source: { type: string, description: 'Where the event came from: `api`, `relay`, `web`, `shopify`, `woocommerce`, `stripe`, `paddle`, `hubspot`, `salesforce`, `gohighlevel`, `meta_leads`, `google_leads`, `linkedin_leads`, `tiktok_leads`, `form_leads` (a website form or `POST /v1/leads`) or `postback` (an affiliate network''s postback to a tracking link).' }
+        source: { type: string, description: 'Where the event came from: `api`, `relay`, `web`, `shopify`, `woocommerce`, `stripe`, `paddle`, `whop`, `chargebee`, `hubspot`, `salesforce`, `gohighlevel`, `meta_leads`, `google_leads`, `linkedin_leads`, `tiktok_leads`, `form_leads` (a website form or `POST /v1/leads`) or `postback` (an affiliate network''s postback to a tracking link).' }
         eventName: { type: string }
         eventTime: { type: string, format: date-time }
         receivedAt: { type: string, format: date-time }
@@ -11299,7 +11299,7 @@ components:
             eventName: { type: string }
             eventTime: { type: string, format: date-time }
             receivedAt: { type: string, format: date-time }
-            source: { type: string, description: 'Who sent it: `api`, `relay`, a lead form (`meta_leads`, `google_leads`, `linkedin_leads`, `tiktok_leads`, `form_leads`), a store (`shopify`, `woocommerce`), a billing platform (`stripe`, `paddle`), `hubspot`, `salesforce`, `gohighlevel`, `web` or `postback` (an affiliate network''s postback to a tracking link).' }
+            source: { type: string, description: 'Who sent it: `api`, `relay`, a lead form (`meta_leads`, `google_leads`, `linkedin_leads`, `tiktok_leads`, `form_leads`), a store (`shopify`, `woocommerce`), a billing platform (`stripe`, `paddle`, `whop`, `chargebee`), `hubspot`, `salesforce`, `gohighlevel`, `web` or `postback` (an affiliate network''s postback to a tracking link).' }
             actionSource: { type: [string, "null"] }
             value: { type: [number, "null"] }
             currency: { type: [string, "null"] }
@@ -19388,7 +19388,7 @@ components:
         forwardOrders:
           type: boolean
           description: Whether the store's paid orders go to the profile's forwarding rules.
-    PaddleSettings:
+    SalesSettings:
       type: object
       required:
         - _id
@@ -19398,10 +19398,10 @@ components:
       properties:
         _id:
           type: string
-          description: Zernio account ID of the Paddle connection.
+          description: 'Zernio account ID of the billing connection (Paddle, Whop or Chargebee).'
         platform:
           type: string
-          enum: [paddle]
+          enum: [paddle, whopads, chargebee]
         forwardSales:
           type: boolean
           description: Whether the account's sales go to the profile's forwarding rules.
@@ -19878,7 +19878,7 @@ components:
         _id: { type: string }
         platform:
           type: string
-          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, amazonads, gohighlevel]
+          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, amazonads, gohighlevel]
         profileId:
           oneOf:
             - type: string
@@ -26866,7 +26866,7 @@ components:
           description: 'Event names forwarded to this destination; null forwards every event.'
         sources:
           type: [array, "null"]
-          items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, web, salesforce, gohighlevel, postback, form_leads] }
+          items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
           description: 'Event sources forwarded to this destination; null forwards events from every source.'
         apiSecretVerified:
           type: boolean
@@ -50291,7 +50291,7 @@ paths:
           description: Filter by platform
           schema:
             type: string
-            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, campaignmanager360, tradedeskads, tradedeskdsp, amazonads]
+            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, campaignmanager360, tradedeskads, tradedeskdsp, amazonads]
         - name: status
           in: query
           description: Filter by health status
@@ -59625,6 +59625,91 @@ paths:
           description: >-
             Paddle could not confirm the key or did not accept the webhook right now (code platform_api_error). Retry
             in a minute.
+  /v1/connect/chargebee/credentials:
+    post:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: connectChargebeeCredentials
+      tags:
+        - Connect
+      summary: Connect a Chargebee site
+      description: >
+        Connect a Chargebee site with its name (the part of its URL before `.chargebee.com`) and a Full-Access API key
+        (Settings, Configure Chargebee, API Keys). A test site (`<name>-test`) connects the same way.
+
+
+        Zernio checks the key, then registers its own webhook endpoint on the site (`payment_succeeded`, `payment_refunded`,
+        `credit_note_created`). A site holds at most five webhook endpoints.
+
+
+        Chargebee signs no webhook, so the endpoint is protected with basic auth: Zernio generates the password and keeps
+        it and the key encrypted. Disconnecting removes the endpoint; connecting the same profile again replaces both.
+
+
+        Paid invoices and refunds are stored as `Purchase` events (source `chargebee`) and counted in campaign results.
+        They go to the ad platforms only once forwarding is turned on (`PATCH /v1/accounts/{accountId}/chargebee-settings`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - site
+                - apiKey
+                - profileId
+              properties:
+                site:
+                  type: string
+                  description: 'The Chargebee site name, the part of its URL before .chargebee.com (e.g. acme or acme-test).'
+                apiKey:
+                  type: string
+                  description: A Full-Access Chargebee API key for that site.
+                name:
+                  type: string
+                  maxLength: 100
+                  description: Optional display name for the account.
+                profileId:
+                  type: string
+                  description: Your Zernio profile ID
+                redirect_url:
+                  type: string
+                  description: Optional URL to redirect to after a successful connection, echoed back as redirectUrl.
+            example:
+              site: acme-test
+              apiKey: test_cdHG5wRtYk3eA9pXm2LqZs7vN4bJu8Fw
+              profileId: 6507a1b2c3d4e5f6a7b8c9d0
+      responses:
+        '200':
+          description: Chargebee site connected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accountId:
+                    type: string
+                  platformUserId:
+                    type: string
+                    description: The site name.
+                  accountName:
+                    type: string
+                  redirectUrl:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Unauthorized, or Chargebee did not accept the site and key (code invalid_credentials).
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          description: Write access required.
+        '409':
+          description: The profile already holds a different Chargebee site (code profile_platform_conflict).
+        '502':
+          description: >-
+            Chargebee could not confirm the key or did not accept the webhook endpoint right now, for example because the
+            site already holds five (code platform_api_error).
   /v1/connect/attentive/credentials:
     post:
       x-resource-group: "accounts"
@@ -60140,10 +60225,18 @@ paths:
         API keys). The key only has to be able to read its own account: Zernio calls
         `GET /accounts/me` once to learn the account id (`biz_...`) and name, then stores the key.
 
-        What the connection unlocks today is the Whop Pixel through the tracking-tags API: the
-        account id is the pixel, so `GET /v1/accounts/{accountId}/tracking-tags` lists it and
+        The connection unlocks the Whop Pixel through the tracking-tags API: the account id is the
+        pixel, so `GET /v1/accounts/{accountId}/tracking-tags` lists it and
         `POST .../tracking-tags/{biz_...}/install` puts it on a Shopify store or WordPress site.
         Whop campaigns are not managed through Zernio. One Whop account per profile.
+
+        It also counts Whop sales: when the key has the `developer:manage_webhook` permission, Zernio
+        registers its own webhook on the account (`payment.succeeded`, `refund.created`, `refund.updated`)
+        and keeps its signing secret encrypted. Disconnecting removes the webhook.
+
+        Payments and refunds are stored as `Purchase` events (source `whop`) and go to the ad platforms
+        once forwarding is turned on (`PATCH /v1/accounts/{accountId}/whop-settings`). A key without the
+        permission still connects, with `salesWebhookRegistered: false`.
       requestBody:
         required: true
         content:
@@ -60179,11 +60272,13 @@ paths:
                   accountId: { type: string, description: 'The Zernio account id (platform `whopads`) to use as `{accountId}` on the tracking-tags routes.' }
                   whopAccountId: { type: string, description: 'The Whop account id (`biz_...`), which is also the tracking tag id.' }
                   accountName: { type: string }
+                  salesWebhookRegistered: { type: boolean, description: 'Whether Zernio registered its sales webhook on the account. False when the key lacks the developer:manage_webhook permission: the pixel works and sales are not counted.' }
                   redirectUrl: { type: string }
               example:
                 accountId: "6507a1b2c3d4e5f6a7b8c9d0"
                 whopAccountId: "biz_Ab3dEf9hJk2mN"
                 accountName: "Shine Time Auto Detailing"
+                salesWebhookRegistered: true
         '400': { $ref: '#/components/responses/BadRequest' }
         '401':
           description: "Unauthorized, or the API key could not read its Whop account (code invalid_credentials)."
@@ -66404,7 +66499,7 @@ paths:
                 type: object
                 properties:
                   account:
-                    $ref: '#/components/schemas/PaddleSettings'
+                    $ref: '#/components/schemas/SalesSettings'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -66454,7 +66549,169 @@ paths:
                   message:
                     type: string
                   account:
-                    $ref: '#/components/schemas/PaddleSettings'
+                    $ref: '#/components/schemas/SalesSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Account not found
+  /v1/accounts/{accountId}/whop-settings:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getWhopSettings
+      tags:
+        - Accounts
+      summary: Get Whop sales settings
+      description: Read whether a connected Whop account's sales go to the ad platforms, and since when. The account is the Whop connection (platform `whopads`).
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sales settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  account:
+                    $ref: '#/components/schemas/SalesSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Account not found
+    patch:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateWhopSettings
+      tags:
+        - Accounts
+      summary: Update Whop sales settings
+      description: >-
+        Turn sending a Whop account's sales to the ad platforms on or off. Sales are always stored
+        and counted in campaign results; this only decides whether they are also forwarded.
+
+
+        Turning it on sends only sales paid from then on: one-off sales as `Purchase` and a subscription's first
+        payment as `Subscribe`. Renewals and refunds are never sent.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - forwardSales
+              properties:
+                forwardSales:
+                  type: boolean
+                  description: Send new sales through the profile's forwarding rules that take the `whop` source.
+      responses:
+        '200':
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  account:
+                    $ref: '#/components/schemas/SalesSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Account not found
+  /v1/accounts/{accountId}/chargebee-settings:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getChargebeeSettings
+      tags:
+        - Accounts
+      summary: Get Chargebee sales settings
+      description: Read whether a connected Chargebee account's sales go to the ad platforms, and since when.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sales settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  account:
+                    $ref: '#/components/schemas/SalesSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Account not found
+    patch:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateChargebeeSettings
+      tags:
+        - Accounts
+      summary: Update Chargebee sales settings
+      description: >-
+        Turn sending a Chargebee account's sales to the ad platforms on or off. Sales are always stored
+        and counted in campaign results; this only decides whether they are also forwarded.
+
+
+        Turning it on sends only sales paid from then on: one-off sales as `Purchase` and a subscription's first
+        payment as `Subscribe`. Renewals and refunds are never sent.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - forwardSales
+              properties:
+                forwardSales:
+                  type: boolean
+                  description: Send new sales through the profile's forwarding rules that take the `chargebee` source.
+      responses:
+        '200':
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  account:
+                    $ref: '#/components/schemas/SalesSettings'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -114981,7 +115238,7 @@ paths:
           in: query
           required: false
           description: 'Only events from this source, such as `stripe` for the payments of a connected Stripe account.'
-          schema: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, web, salesforce, gohighlevel, postback, form_leads] }
+          schema: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
         - name: platform
           in: query
           required: false
@@ -116083,7 +116340,7 @@ paths:
                 sources:
                   type: array
                   minItems: 1
-                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, web, salesforce, gohighlevel, postback, form_leads] }
+                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
                   description: 'Forward only events from these sources, such as only `web` for a tracked website. Leave it out to forward events from every source.'
                 eventNameMap: { $ref: '#/components/schemas/ForwardingRuleEventNameMap' }
                 valueOverride: { $ref: '#/components/schemas/ForwardingRuleValueOverride' }
