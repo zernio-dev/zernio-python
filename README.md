@@ -174,14 +174,15 @@ def client_ip(request):
 
 
 def checkout_complete(request, order):
+    user = request.user if request.user.is_authenticated else None
     zernio.track(
         "Purchase",
         value=float(order.total),
         currency=order.currency,
         order_id=str(order.id),
         user={
-            "email": request.user.email,
-            "external_id": str(request.user.pk),
+            "email": user.email if user else order.email,
+            "external_id": str(user.pk) if user else None,
             "ip": client_ip(request),
             "user_agent": request.META.get("HTTP_USER_AGENT"),
             "fbp": request.COOKIES.get("_fbp"),
@@ -204,6 +205,13 @@ app = FastAPI()
 zernio = Zernio()
 
 
+def client_ip(request: Request) -> str | None:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else None
+
+
 @app.post("/signup")
 async def signup(body: dict, request: Request, background: BackgroundTasks):
     background.add_task(
@@ -211,7 +219,7 @@ async def signup(body: dict, request: Request, background: BackgroundTasks):
         "CompleteRegistration",
         user={
             "email": body["email"],
-            "ip": request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip(),
+            "ip": client_ip(request),
             "user_agent": request.headers.get("user-agent"),
             "fbp": request.cookies.get("_fbp"),
             "fbc": request.cookies.get("_fbc"),

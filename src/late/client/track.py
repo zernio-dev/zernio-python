@@ -37,9 +37,12 @@ EVENTS_PATH = "/v1/events"
 TRACK_MAX_ATTEMPTS = 3
 _BACKOFF_BASE_SECONDS = 0.5
 _BACKOFF_CAP_SECONDS = 8.0
-# A Retry-After longer than this blocks the caller's request handler for too
-# long: raise instead and let the caller decide.
+# Waiting out a longer Retry-After would hold the caller's request handler on
+# top of up to 3 request timeouts: raise instead and let the caller decide.
 _MAX_RETRY_AFTER_SECONDS = 30.0
+# A 409 means the first attempt (often one that timed out client-side) still
+# runs on the server; retrying within a second would only collect more 409s.
+_IN_FLIGHT_BACKOFF_SECONDS = 5.0
 
 
 class TrackUser(TypedDict, total=False):
@@ -75,6 +78,16 @@ class TrackUser(TypedDict, total=False):
     msclkid: str
     sccid: str
     scid: str
+    aleid: str
+    alart: str
+    axwrt: str
+    tblci: str
+    ob_click_id: str
+    irclickid: str
+    awc: str
+    dclid: str
+    tdid: str
+    uid2: str
 
 
 _USER_FIELDS = {
@@ -95,35 +108,7 @@ _USER_FIELDS = {
     "visitor_id": "visitorId",
 }
 
-_CLICK_ID_FIELDS = frozenset(
-    {
-        "fbc",
-        "fbp",
-        "gclid",
-        "gbraid",
-        "wbraid",
-        "li_fat_id",
-        "ttclid",
-        "ttp",
-        "epik",
-        "rdt_cid",
-        "rdt_uuid",
-        "aleid",
-        "alart",
-        "axwrt",
-        "twclid",
-        "msclkid",
-        "sccid",
-        "scid",
-        "tblci",
-        "ob_click_id",
-        "irclickid",
-        "awc",
-        "dclid",
-        "tdid",
-        "uid2",
-    }
-)
+_CLICK_ID_FIELDS = TrackUser.__optional_keys__ - _USER_FIELDS.keys()
 
 _EVENT_FIELDS = {
     "eventName": "event_name",
@@ -187,6 +172,13 @@ def _unix_seconds(event_time: float | datetime | None) -> int:
     if event_time is None:
         return int(time.time())
     if isinstance(event_time, datetime):
+        if event_time.tzinfo is None:
+            raise LateValidationError(
+                "event_time is a datetime without a timezone, which Python reads as "
+                "this server's local time. Pass an aware datetime, e.g. "
+                "datetime.now(timezone.utc), or unix seconds.",
+                field="event_time",
+            )
         return int(event_time.timestamp())
     return int(event_time)
 
@@ -222,8 +214,8 @@ def build_events_body(
     """Return the event id and the ``POST /v1/events`` body for one event."""
     resolved_event_id = _clean(event_id) or str(uuid.uuid4())
     merged_platform_data = dict(platform_data or {})
-    if order_id:
-        merged_platform_data["order_id"] = order_id
+    if _clean(order_id):
+        merged_platform_data["order_id"] = _clean(order_id)
     event = {
         "eventName": event_name,
         "eventTime": _unix_seconds(event_time),
@@ -232,7 +224,7 @@ def build_events_body(
         "value": value,
         "currency": _clean(currency),
         "sourceUrl": _clean(source_url),
-        "actionSource": action_source,
+        "actionSource": _clean(action_source),
         "items": items,
         "consent": dict(consent) if consent else None,
         "platformData": merged_platform_data or None,
@@ -284,6 +276,8 @@ def retry_delay(
         return None
     if retry_after is not None:
         return None if retry_after > _MAX_RETRY_AFTER_SECONDS else float(retry_after)
+    if isinstance(error, LateAPIError) and error.status_code == 409:
+        return _IN_FLIGHT_BACKOFF_SECONDS * 2**attempt + random.uniform(0, 1)
     ceiling = min(_BACKOFF_CAP_SECONDS, _BACKOFF_BASE_SECONDS * 2**attempt)
     return random.uniform(0, ceiling)
 
@@ -309,21 +303,19 @@ def to_track_error(
             attempts=attempts,
             retry_after=retry_after,
         )
-    return LateTrackError(
-        f"Could not reach the Zernio API: {error}",
-        event_id=event_id,
-        attempts=attempts,
+    problem = (
+        "Could not reach the Zernio API"
+        if isinstance(error, httpx.TransportError)
+        else "Could not read the Zernio API's answer"
     )
+    return LateTrackError(f"{problem}: {error}", event_id=event_id, attempts=attempts)
 
 
 def _log_delivery_problems(event_id: str, response: dict[str, Any]) -> None:
     for warning in response.get("warnings") or []:
         logger.warning("track %s: %s", event_id, warning.get("message"))
     for destination in response.get("destinations") or []:
-        problem = destination.get("error") or (
-            destination.get("eventsFailed")
-            and (destination.get("failures") or [{}])[0].get("message")
-        )
+        problem = destination.get("error") or _failures_text(destination)
         if problem:
             logger.warning(
                 "track %s: %s destination %s did not take the event: %s",
@@ -332,6 +324,14 @@ def _log_delivery_problems(event_id: str, response: dict[str, Any]) -> None:
                 destination.get("destinationId"),
                 problem,
             )
+
+
+def _failures_text(destination: dict[str, Any]) -> str | None:
+    if not destination.get("eventsFailed"):
+        return None
+    messages = [f.get("message") for f in destination.get("failures") or []]
+    known = [m for m in messages if m]
+    return "; ".join(known) if known else f"{destination['eventsFailed']} failed"
 
 
 def _idempotent_headers() -> dict[str, str]:
@@ -419,7 +419,7 @@ class TrackingClient(BaseClient):
                     raw = http.post(EVENTS_PATH, json=body, headers=headers)
                     retry_after = _retry_after_seconds(raw.headers.get("Retry-After"))
                     response = self._handle_response(raw)
-                except (LateAPIError, httpx.TransportError) as error:
+                except (LateAPIError, httpx.HTTPError, ValueError) as error:
                     delay = retry_delay(error, attempt, retry_after)
                     if delay is None:
                         raise to_track_error(
@@ -477,7 +477,7 @@ class TrackingClient(BaseClient):
                     raw = await http.post(EVENTS_PATH, json=body, headers=headers)
                     retry_after = _retry_after_seconds(raw.headers.get("Retry-After"))
                     response = self._handle_response(raw)
-                except (LateAPIError, httpx.TransportError) as error:
+                except (LateAPIError, httpx.HTTPError, ValueError) as error:
                     delay = retry_delay(error, attempt, retry_after)
                     if delay is None:
                         raise to_track_error(

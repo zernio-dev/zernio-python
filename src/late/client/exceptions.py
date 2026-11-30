@@ -144,6 +144,11 @@ class LateTrackError(LateAPIError):
         self.retry_after = retry_after
         self.code: str | None = self.details.get("code")
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        # BaseException rebuilds from self.args alone, which lacks the
+        # keyword-only arguments: pickling (Celery, multiprocessing) would fail.
+        return (_rebuild_track_error, (self.__dict__,))
+
     def __str__(self) -> str:
         prefix = f"[{self.status_code}] " if self.status_code else ""
         context = [f"field: {self.field}"] if self.field else []
@@ -155,9 +160,20 @@ class LateTrackError(LateAPIError):
             text += f", gave up after {self.attempts} attempts"
         if self.retry_after is not None:
             text += f", retry after {math.ceil(self.retry_after)}s"
-        if self.status_code is None or self.status_code >= 429:
+        if (
+            self.status_code is None
+            or self.status_code in (409, 429)
+            or (self.status_code >= 500)
+        ):
             text += ". Resending with the same event_id is safe"
         return text
+
+
+def _rebuild_track_error(state: dict[str, Any]) -> LateTrackError:
+    error = LateTrackError.__new__(LateTrackError)
+    error.__dict__.update(state)
+    error.args = (state.get("message"),)
+    return error
 
 
 class LateValidationError(LateError):

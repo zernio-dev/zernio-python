@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import pickle
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -137,6 +138,32 @@ class TestRequestBody:
         )
 
         assert sent_event(route)["eventTime"] == 1798761600
+
+    def test_naive_datetime_is_refused(self, client: Zernio) -> None:
+        with pytest.raises(LateValidationError, match="timezone") as info:
+            client.track("Lead", profile_id=PROFILE, event_time=datetime(2027, 1, 1))
+        assert info.value.field == "event_time"
+
+    @respx.mock
+    def test_blank_order_id_and_action_source_are_left_out(
+        self, client: Zernio
+    ) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        client.track("Purchase", profile_id=PROFILE, order_id=" ", action_source="")
+
+        assert "platformData" not in sent_event(route)
+        assert "actionSource" not in sent_event(route)
+
+    @respx.mock
+    def test_every_click_id_of_track_user_goes_to_click_ids(
+        self, client: Zernio
+    ) -> None:
+        route = respx.post(EVENTS_URL).mock(return_value=httpx.Response(200, json=OK))
+
+        client.track("Lead", profile_id=PROFILE, user={"dclid": "d1", "uid2": "u2"})
+
+        assert sent_event(route)["user"] == {"clickIds": {"dclid": "d1", "uid2": "u2"}}
 
 
 class TestUserNormalization:
@@ -316,7 +343,9 @@ class TestRetries:
         assert route.call_count == 3
 
     @respx.mock
-    def test_retries_409_while_the_same_key_is_processing(self, client: Zernio) -> None:
+    def test_retries_409_while_the_same_key_is_processing(
+        self, client: Zernio, no_sleep: list[float]
+    ) -> None:
         route = respx.post(EVENTS_URL).mock(
             side_effect=[httpx.Response(409), httpx.Response(200, json=OK)]
         )
@@ -324,6 +353,29 @@ class TestRetries:
         client.track("Lead", profile_id=PROFILE)
 
         assert route.call_count == 2
+        assert 5 <= no_sleep[0] <= 6
+
+    @respx.mock
+    def test_409_after_retries_says_resending_is_safe(self, client: Zernio) -> None:
+        respx.post(EVENTS_URL).mock(return_value=httpx.Response(409))
+
+        with pytest.raises(LateTrackError) as info:
+            client.track("Lead", profile_id=PROFILE)
+
+        assert "same event_id is safe" in str(info.value)
+
+    @respx.mock
+    def test_unreadable_answer_raises_track_error(self, client: Zernio) -> None:
+        respx.post(EVENTS_URL).mock(
+            return_value=httpx.Response(
+                200, content=b"{trunc", headers={"content-type": "application/json"}
+            )
+        )
+
+        with pytest.raises(LateTrackError, match="Could not read") as info:
+            client.track("Lead", profile_id=PROFILE, event_id="e1")
+
+        assert info.value.event_id == "e1"
 
     @respx.mock
     def test_gives_up_after_three_attempts(self, client: Zernio) -> None:
@@ -408,6 +460,25 @@ class TestErrors:
     def test_api_params_map_to_track_arguments(self, param: str, field: str) -> None:
         assert track_module._sdk_field(param) == field
 
+    def test_track_error_survives_pickling(self) -> None:
+        error = LateTrackError(
+            "no",
+            event_id="e1",
+            attempts=2,
+            status_code=400,
+            details={"code": "invalid_field_value"},
+            field="currency",
+        )
+
+        copy = pickle.loads(pickle.dumps(error))
+
+        assert str(copy) == str(error)
+        assert (copy.event_id, copy.code, copy.field) == (
+            "e1",
+            "invalid_field_value",
+            "currency",
+        )
+
     @respx.mock
     def test_authentication_errors_keep_their_type(self, client: Zernio) -> None:
         route = respx.post(EVENTS_URL).mock(
@@ -441,6 +512,12 @@ class TestErrors:
                             "failures": [{"message": "Invalid parameter"}],
                         },
                         {
+                            "platform": "tiktokads",
+                            "destinationId": "tt_1",
+                            "eventsFailed": 2,
+                            "failures": [{"code": "x"}],
+                        },
+                        {
                             "platform": "googleads",
                             "destinationId": "ca_1",
                             "eventsSent": 1,
@@ -456,6 +533,7 @@ class TestErrors:
         assert [r.getMessage() for r in caplog.records] == [
             "track e1: No rule took it",
             "track e1: metaads destination px_1 did not take the event: Invalid parameter",
+            "track e1: tiktokads destination tt_1 did not take the event: 2 failed",
         ]
 
 
