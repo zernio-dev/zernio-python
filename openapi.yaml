@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.892.0"
+  version: "1.893.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -52650,6 +52650,8 @@ paths:
 
             Areas accumulate: reconnecting with more areas widens the grant, and `GET /v1/accounts/{accountId}/health` reports the result.
 
+            On amazonads, `scopes` takes `ads` or `ads_read`: the consent is unchanged and `ads_read` makes the connection read-only in Zernio. Left out, a reconnect keeps the connection's access.
+
             `ads_read` (facebook, linkedin, pinterest) connects ads read-only:
 
             - It asks only for the ads read scopes: facebook `ads_read`; linkedin `r_ads` and `r_ads_reporting`; pinterest `ads:read` and `pins:read`. Nothing that can change ads or audiences, or read leads, is requested.
@@ -53066,13 +53068,15 @@ paths:
           example: advertise
         - name: scopes
           in: query
-          schema: { type: string, enum: [ads, ads_read], default: ads }
+          schema: { type: string, enum: [ads, ads_read] }
           description: |
-            `ads_read` connects read-only: the platform is asked only for its ads read scopes (Meta `ads_read`, LinkedIn `r_ads` and `r_ads_reporting`, Pinterest `ads:read` and `pins:read`), and every ad write through the connection answers 403 `ads_connection_read_only`. Reads and insights work as usual.
+            `ads_read` connects read-only: every ad write through the connection answers 403 `ads_connection_read_only`, and reads and insights work as usual.
 
-            Available on facebook, linkedin and pinterest with the standard login; 400 `INVALID_FIELD_VALUE` (`param: scopes`) elsewhere and with `loginMode=business`. For Meta use `facebook`: the Instagram variant of the login always asks for Page permissions, and both land on the same Meta ads connection.
+            - facebook, linkedin and pinterest: the platform is asked only for its ads read scopes (Meta `ads_read`, LinkedIn `r_ads` and `r_ads_reporting`, Pinterest `ads:read` and `pins:read`).
+            - googleads, microsoftads, snapchatads, tiktok and twitter have no read-only OAuth scope: the consent screen is the same as for `ads`, and only Zernio enforces read-only. For Amazon Ads pass `scopes=ads_read` on `GET /v1/connect/amazonads`.
+            - 400 `INVALID_FIELD_VALUE` (`param: scopes`) on other platforms and with `loginMode=business`. For Meta use `facebook`: the Instagram variant of the login always asks for Page permissions, and both land on the same Meta ads connection.
 
-            A reconnect never narrows: `ads_read` on a full connection keeps it full, and `ads` (the default) on a read-only one gives it write access.
+            A reconnect never narrows: `ads_read` on a full connection keeps it full, and an explicit `ads` gives a read-only one write access. Leaving `scopes` out connects with full access the first time and keeps the connection's access on a reconnect.
 
             When the profile's posting account holds more than `ads_read` and must sign in again, the request answers 409 `INVALID_RESOURCE_STATE` (`param: scopes`). Add `ads_read` to that account first with `GET /v1/connect/{platform}?scopes=<its areas>,ads_read`.
           example: ads_read
@@ -76479,7 +76483,7 @@ paths:
       operationId: likeInboxComment
       summary: Like comment
       description: |
-        Like or upvote a comment on a post. Supported platforms: Facebook, X, Bluesky, Reddit, LinkedIn, TikTok, and Instagram in limited release (see below).
+        Like or upvote a comment on a post. Supported platforms: Facebook, X, Bluesky, Reddit, LinkedIn, TikTok, and Instagram (see below).
 
         ### Platform notes
 
@@ -76488,11 +76492,7 @@ paths:
         - LinkedIn: accounts connected before the social-feed scopes were requested get a 403 with code `linkedin_reconnect_required`.
         - TikTok: works only on accounts connected through the TikTok Business (Accounts API) connection. An account on the older developer-app connection gets a 400 with code `PLATFORM_LIMITATION`.
 
-        ### Instagram (limited release)
-
-        Instagram is in LIMITED RELEASE and not generally available. The call needs `instagram_manage_engagement`, which Meta has so far granted this app only under Standard Access.
-
-        It works for app admins, developers and testers of our Meta app, and returns a 403 with code `PLATFORM_BETA_RESTRICTED` for every other account. That restriction lifts when Meta App Review grants Advanced Access; the constraints below apply once it does.
+        ### Instagram
 
         Instagram covers comments and replies on feed posts, reels and carousels. Only an account connected through Facebook Login can be granted `instagram_manage_engagement`.
 
@@ -76557,11 +76557,11 @@ paths:
       summary: Unlike comment
       description: |
         Remove a like from a comment. Supported platforms: Facebook, X, Bluesky,
-        Reddit, LinkedIn, TikTok, and Instagram in limited release.
+        Reddit, LinkedIn, TikTok, and Instagram.
 
         - Bluesky: the likeUri query parameter is required.
         - TikTok: works only on accounts connected through the TikTok Business (Accounts API) connection. An account on the older developer-app connection gets a 400 with code `PLATFORM_LIMITATION`.
-        - Instagram: the same limited release, Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
+        - Instagram: the same Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
       tags: [Comments]
       security: [{ bearerAuth: [] }]
       parameters:
@@ -76611,7 +76611,7 @@ paths:
 
         ### Platform support
 
-        - Supported: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram in limited release (see below).
+        - Supported: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram (see below).
         - Threads, TikTok and Pinterest expose no like endpoint in their APIs and return 400.
         - Reddit returns 400 too, pointing at `POST /v1/accounts/{accountId}/reddit-vote`, which covers upvote, downvote and clear on both posts and comments.
 
@@ -76627,11 +76627,7 @@ paths:
 
         YouTube spends 50 quota units per call.
 
-        ### Instagram (limited release)
-
-        Instagram is in LIMITED RELEASE and not generally available. The call needs `instagram_manage_engagement`, which Meta has so far granted this app only under Standard Access.
-
-        So it works for app admins, developers and testers of our Meta app, and returns a 403 with code `PLATFORM_BETA_RESTRICTED` for every other account. That restriction lifts when Meta App Review grants Advanced Access; the constraints below apply once it does.
+        ### Instagram
 
         - Instagram covers feed images, reels and carousels (stories and private-account media are not likeable).
         - Only an account connected through Facebook Login can be granted `instagram_manage_engagement`. An Instagram Login connection returns a 400 with code `instagram_likes_require_facebook_login`.
@@ -76692,10 +76688,10 @@ paths:
       description: |
         Remove this account's like from a post.
 
-        Supported platforms: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram in limited release.
+        Supported platforms: LinkedIn, X, Facebook, YouTube, Bluesky, and Instagram.
 
         - YouTube: this clears the rating.
-        - Instagram: has the same limited release, Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
+        - Instagram: has the same Facebook Login, `instagram_manage_engagement` and burst-limit constraints as liking.
         - Bluesky: `likeUri` (returned when the post was liked) is required.
         - Reddit: uses `POST /v1/accounts/{accountId}/reddit-vote` with `direction: 0`.
       tags: [Comments]
