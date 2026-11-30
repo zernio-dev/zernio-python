@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.889.0"
+  version: "1.889.1"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -111851,6 +111851,8 @@ paths:
 
         By default the endpoint waits until Meta reports the video ready and answers 201. Chunked upload + transcode can take minutes; the handler runs up to 800 s.
 
+        When the transfer leaves too little of that time for Meta to finish processing, the endpoint answers 202 with `video.status: processing` and the video id instead of timing out. Then poll `GET /v1/ads/videos/{videoId}` until `status` is `ready`. No `ad.video.processed` webhook fires for a video uploaded without `async: true`.
+
         ### Async mode
 
         Send `async: true` to get a 202 as soon as Meta has accepted the bytes, with `video.status: processing`. Then either:
@@ -111897,7 +111899,7 @@ paths:
                       status: { type: string, enum: [ready] }
                       thumbnailUrl: { type: [string, "null"], description: "Meta-hosted poster URL if available; null when Meta has not produced a poster yet." }
         '202':
-          description: "async: true. Meta accepted the upload and is processing it"
+          description: "async: true, or the request ran out of time while Meta was still processing. Meta accepted the upload and is processing it"
           content:
             application/json:
               schema:
