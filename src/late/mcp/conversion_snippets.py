@@ -16,6 +16,8 @@ QUEUE_LINE = (
 )
 
 
+_INSTALLERS = {"googletagmanager": "its Google Tag Manager container"}
+
 _BROWSER_TRACK = [
     "```js",
     "zernio('track', 'Purchase', { eventId: 'order_' + order.id, value: order.total, currency: order.currency });",
@@ -30,10 +32,18 @@ def site_tag_snippet(site: dict[str, Any]) -> str:
     install = site.get("install") or {}
     method = install.get("method") or "snippet"
     if method != "snippet":
+        installer = _INSTALLERS.get(method, f"its {method} store app")
         return "\n".join(
             [
-                f"{_domain(site)} gets the Zernio tag from its {method} store app. Do not paste the tag again.",
-                "To send a conversion the store does not report, call this in the browser right after it:",
+                f"{_domain(site)} gets the Zernio tag from {installer}. Do not paste the tag again.",
+                "To send a conversion the store does not report, add this line inside <head> so a call made "
+                "before the tag loads is kept:",
+                "",
+                "```html",
+                QUEUE_LINE,
+                "```",
+                "",
+                "Then call this in the browser right after the conversion:",
                 "",
                 *_BROWSER_TRACK,
             ]

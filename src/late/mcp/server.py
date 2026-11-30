@@ -1479,6 +1479,8 @@ _SITES_PAGE_SIZE = 100
 # one is always sent, as the dashboard's Send test event does.
 _PLACEHOLDER_TEST_CODE = "ZERNIO_TEST"
 _TEST_EVENT_EMAIL = "test@zernio.com"
+# Meta refuses a website event without client_user_agent; the dashboard sends the browser's.
+_TEST_EVENT_USER_AGENT = "Mozilla/5.0 (compatible; ZernioMCP/1.0; +https://zernio.com)"
 _TEST_MODE_UNSUPPORTED = "TEST_MODE_UNSUPPORTED"
 
 
@@ -1529,6 +1531,8 @@ def _setup_next_step(sites: list[dict[str, Any]], rules: list[dict[str, Any]]) -
             "No tracking site yet. Create one with conversions_create_tracking_site (profileId and url), "
             "then get its tag with conversions_get_install_snippet."
         )
+    if all(s.get("status") == "paused" for s in sites):
+        return "Every tracking site is paused and records nothing: add a payment method in the Zernio dashboard."
     if not any(_script_check(s).get("status") == "passed" for s in sites):
         return "Install the tag: conversions_get_install_snippet with stack site_tag, then open the site once."
     if not rules:
@@ -1564,7 +1568,11 @@ def _test_event(
         "eventTime": int(time.time()),
         "eventId": event_id,
         "actionSource": "web",
-        "user": {"email": _TEST_EVENT_EMAIL, "externalId": event_id},
+        "user": {
+            "email": _TEST_EVENT_EMAIL,
+            "externalId": event_id,
+            "userAgent": _TEST_EVENT_USER_AGENT,
+        },
     }
     if source_url:
         event["sourceUrl"] = source_url
@@ -1590,6 +1598,10 @@ def _test_outcome(destination: dict[str, Any], event_name: str) -> str:
         return "not sent: this platform has no test mode, so Zernio sent nothing rather than record a real conversion"
     if destination.get("eventsSent"):
         return "sent in test mode"
+    if destination.get("retrying"):
+        return "not sent yet: the platform failed for now (error, timeout or rate limit), send the test again in a minute"
+    if destination.get("eventsDropped"):
+        return "not sent: left out for consent"
     return f"not sent: its forwarding rule does not take this {event_name} event (other event names, or a value condition)"
 
 
@@ -1602,6 +1614,8 @@ def conversions_send_test_event(
     test_code: str = "",
     source_url: str = "",
 ) -> str:
+    if not event_name.strip():
+        return "❌ Pass event_name, such as Purchase, Lead or CompleteRegistration."
     client = _get_client()
     if not source_url:
         source_url = _home_page(_profile_sites(client, profile_id)[0])
@@ -1629,7 +1643,10 @@ def conversions_send_test_event(
 def _pick_site(client: Late, *, profile_id: str, site_id: str) -> dict[str, Any] | str:
     """The site to install, or an LLM-readable reason to retry with other arguments."""
     if site_id:
-        return client.conversions.get_tracking_site(site_id=site_id)["site"]
+        site = client.conversions.get_tracking_site(site_id=site_id)["site"]
+        if site.get("status") == "removing":
+            return f"Tracking site {site_id} is being removed. Pick another site or create a new one."
+        return site
     if not profile_id:
         return "Pass profile_id or site_id."
     sites, _ = _profile_sites(client, profile_id)

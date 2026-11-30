@@ -175,7 +175,9 @@ async def test_test_event_sends_the_dashboard_request_and_reports_each_destinati
     assert body["mode"] == "sync"
     assert event["eventName"] == "Purchase"
     assert event["eventId"].startswith("zernio_test_")
-    assert event["user"] == {"email": "test@zernio.com", "externalId": event["eventId"]}
+    assert event["user"]["email"] == "test@zernio.com"
+    assert event["user"]["externalId"] == event["eventId"]
+    assert event["user"]["userAgent"]
     assert event["sourceUrl"] == "https://brand.com/"
     assert (event["value"], event["currency"]) == (80, "EUR")
     assert "metaads px_1 (account acc_1): sent in test mode" in out
@@ -306,4 +308,5 @@ async def test_a_store_installed_site_is_not_told_to_paste_the_tag_again():
 
     assert "from its shopify store app. Do not paste the tag again." in out
     assert SNIPPET not in out
+    assert QUEUE_LINE in out
     assert "zernio('track', 'Purchase'" in out
