@@ -50,11 +50,13 @@ from late.mcp.constants import (
     ENDPOINT_HEALTH,
     ENDPOINT_MCP,
     ENDPOINT_MESSAGES,
+    ENDPOINT_MUSE_CHALLENGE,
     ENDPOINT_OAUTH_PROTECTED_RESOURCE,
     ENDPOINT_OPENAI_APPS_CHALLENGE,
     ENDPOINT_ROOT,
     ENDPOINT_SSE,
     MCP_PUBLIC_URL,
+    MUSE_CHALLENGE_TOKEN,
     OAUTH_AUTHORIZATION_SERVER,
     OAUTH_SCOPES,
     OPENAI_APPS_CHALLENGE_TOKEN,
@@ -293,6 +295,20 @@ async def handle_openai_apps_challenge(_request: Request) -> PlainTextResponse:
     if not OPENAI_APPS_CHALLENGE_TOKEN:
         return PlainTextResponse("", status_code=404)
     return PlainTextResponse(OPENAI_APPS_CHALLENGE_TOKEN)
+
+
+@mcp.custom_route(ENDPOINT_MUSE_CHALLENGE, methods=["GET"])
+async def handle_muse_challenge(request: Request) -> PlainTextResponse:
+    """Muse connector platform server verification file (public, no auth).
+
+    Muse fetches /.well-known/muse-challenge/<token> and expects HTTP 200 with
+    the plain-text body ``muse-challenge=<token>``. Only the token Muse issued
+    is answered; any other token is a 404.
+    """
+    token = request.path_params.get("token", "")
+    if not MUSE_CHALLENGE_TOKEN or token != MUSE_CHALLENGE_TOKEN:
+        return PlainTextResponse("", status_code=404)
+    return PlainTextResponse(f"muse-challenge={MUSE_CHALLENGE_TOKEN}")
 
 
 class RootAliasMiddleware:
