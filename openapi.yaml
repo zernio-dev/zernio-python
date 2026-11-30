@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.882.1"
+  version: "1.883.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -22799,6 +22799,7 @@ components:
         companySizes: { type: array, items: { type: string }, description: "LinkedIn B2B only. Single-letter size codes (A to I), or the full urn:li:staffCountRange:* URN from /v1/ads/targeting/search?dimension=companySize." }
         seniorities: { type: array, items: { type: string }, description: "LinkedIn B2B only. Seniority URN id fragments, or the full urn:li:seniority:* URN from /v1/ads/targeting/search?dimension=seniority." }
         jobFunctions: { type: array, items: { type: string }, description: "LinkedIn B2B only. Function URN id fragments, or the full urn:li:function:* URN from /v1/ads/targeting/search?dimension=jobFunction." }
+        jobTitles: { type: array, items: { type: string }, description: "LinkedIn B2B only. Job title id fragments, or the full urn:li:title:* URN from LinkedIn's adTargetingEntities typeahead on the titles facet. /v1/ads/targeting/search has no title dimension. Values are ORed. Cannot be combined with seniorities or jobFunctions: POST /v1/ads/create and /v1/ads/boost return 400 mutually_exclusive_fields, and on targeting updates LinkedIn rejects the combination." }
         skills: { type: array, items: { type: string }, description: "LinkedIn B2B only. Member skills (e.g. Python, Recruiting): skill URN id fragments, or the full urn:li:skill:* URN from /v1/ads/targeting/search?dimension=skill. Values are ORed; the facet is ANDed with the other facets. On an ad set update an empty list removes the skills." }
         audienceInclude: { type: array, items: { type: string }, description: "Platform audience IDs to include, as returned by GET /v1/ads/audiences:\n\n- Meta: custom audience ids.\n- TikTok: audience ids.\n- Pinterest: customer list ids.\n- LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400.\n- Google: user list ids.\n- X: custom audience ids.\n- Reddit: ids of custom audiences built in Reddit Ads Manager (GET /v1/ads/audiences does not list Reddit audiences).\n- OpenAI: not supported (400)." }
         audienceExclude: { type: array, items: { type: string }, description: 'Platform audience IDs to exclude; same ID formats as audienceInclude. Not supported on OpenAI (400).' }
@@ -107813,6 +107814,7 @@ paths:
                     Same geo/demographic fields as the `TargetingSpec` used by /v1/ads/create. Geo keys (`regions`/`cities`/`zips`/`metros`) resolve via GET /v1/ads/targeting/search?dimension=geo.
 
                     - Meta only: city radius and lat/lng `customLocations`. They preserve the boosted post's social proof (the ad references the existing post).
+                    - LinkedIn: the B2B fields of `TargetingSpec` apply (`industries`, `companySizes`, `seniorities`, `jobFunctions`, `jobTitles`, `skills`).
                     - Reddit: the whole `TargetingSpec` applies, including `communities`, `excludedCommunities`, `conversationKeywords`, `excludedConversationKeywords`, `interests`, `audienceInclude` / `audienceExclude` and `excludedLocations`. Without any geo the ad targets the US.
                   properties:
                     ageMin: { type: integer, minimum: 13, maximum: 65 }
