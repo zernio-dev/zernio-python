@@ -777,6 +777,110 @@ Returns: pending (waiting for upload), completed (files ready), or expired (toke
 
 
 # =============================================================================
+# CONVERSIONS TOOLS
+# =============================================================================
+
+CONVERSIONS_GET_SETUP = ToolDef(
+    name="conversions_get_setup",
+    summary="See a profile's conversion tracking setup.",
+    description="""See where a profile's conversion tracking stands: its tracking sites (is the
+site tag live, which setup checks failed) and its forwarding rules (which ad
+platform destination receives which events).
+
+Call it first when asked to add, check or fix Zernio conversion tracking. It
+ends with the next step to take.""",
+    params=[
+        ParamDef(
+            name="profile_id",
+            type="str",
+            description="Profile whose setup to read (from profiles_list)",
+            required=True,
+        ),
+    ],
+)
+
+CONVERSIONS_SEND_TEST_EVENT = ToolDef(
+    name="conversions_send_test_event",
+    summary="Send a test conversion through the profile's forwarding rules.",
+    description="""Send one test conversion through the profile's forwarding rules, like the
+dashboard's Send test event button, and report each destination's outcome:
+sent in test mode, refused (with the platform's reason), no test mode, or not
+taken by its rule. The event is not stored and records no real conversion.
+
+Use it after installing tracking to prove events reach the ad platforms.""",
+    params=[
+        ParamDef(
+            name="profile_id",
+            type="str",
+            description="Profile whose forwarding rules receive the test event",
+            required=True,
+        ),
+        ParamDef(
+            name="event_name",
+            type="str",
+            description="Event to test, such as Purchase, Lead or CompleteRegistration",
+            default="Purchase",
+        ),
+        ParamDef(
+            name="value",
+            type="float",
+            description="Conversion value in currency units, not cents",
+        ),
+        ParamDef(
+            name="currency",
+            type="str",
+            description="ISO 4217 code, sent only with value",
+            default="USD",
+        ),
+        ParamDef(
+            name="test_code",
+            type="str",
+            description="The Meta test code (Events Manager > Test events) to see the event there. Without one a placeholder still keeps it out of real results",
+        ),
+        ParamDef(
+            name="source_url",
+            type="str",
+            description="Page the conversion happened on. Defaults to the home page of the profile's tracking site",
+        ),
+    ],
+)
+
+CONVERSIONS_GET_INSTALL_SNIPPET = ToolDef(
+    name="conversions_get_install_snippet",
+    summary="Get the code that installs Zernio conversions in a stack.",
+    description="""Get the exact code to add Zernio conversion tracking for one stack:
+
+- site_tag: the site's tag lines for <head> plus the browser zernio('track', ...) call.
+- node: track() with @zernio/node, for the backend.
+- python: track() with zernio-sdk, for the backend.
+- lovable: the prompt to paste in a Lovable app.
+
+A site with a backend needs both site_tag and its backend stack: send each
+conversion from both with the same eventId, so ad platforms count it once.
+Use the values returned as they are; never invent a tag, site key or profile id.
+The API key goes in the ZERNIO_API_KEY environment variable, never in code.""",
+    params=[
+        ParamDef(
+            name="stack",
+            type="str",
+            description="site_tag, node, python or lovable",
+            required=True,
+        ),
+        ParamDef(
+            name="profile_id",
+            type="str",
+            description="Profile to install; enough when it has one tracking site",
+        ),
+        ParamDef(
+            name="site_id",
+            type="str",
+            description="Tracking site to install, when the profile has several",
+        ),
+    ],
+)
+
+
+# =============================================================================
 # ALL TOOL DEFINITIONS REGISTRY
 # =============================================================================
 
@@ -808,6 +912,10 @@ TOOL_DEFINITIONS: dict[str, ToolDef] = {
     "docs_search": DOCS_SEARCH,
     # Support
     "support_ask": SUPPORT_ASK,
+    # Conversions
+    "conversions_get_setup": CONVERSIONS_GET_SETUP,
+    "conversions_send_test_event": CONVERSIONS_SEND_TEST_EVENT,
+    "conversions_get_install_snippet": CONVERSIONS_GET_INSTALL_SNIPPET,
 }
 
 
@@ -850,6 +958,11 @@ def generate_mdx_tools_reference() -> str:
         "Media": ["media_generate_upload_link", "media_check_upload_status"],
         "Docs": ["docs_search"],
         "Support": ["support_ask"],
+        "Conversions": [
+            "conversions_get_setup",
+            "conversions_send_test_event",
+            "conversions_get_install_snippet",
+        ],
     }
 
     for category, tool_names in categories.items():

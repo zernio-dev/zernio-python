@@ -30,6 +30,7 @@ import os
 import re
 import threading
 import time
+import uuid
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -50,6 +51,16 @@ from late.client.exceptions import LateAPIError, LateError, LateRateLimitError
 
 from .apps import APP_TOOLS, apps_enabled, register_apps
 from .auth import build_auth_provider, forget_rejected_token
+from .conversion_snippets import (
+    SETUP_DOCS_URL,
+    SITE_STACKS,
+    Stack,
+    lovable_prompt,
+    node_snippet,
+    python_snippet,
+    site_label,
+    site_tag_snippet,
+)
 from .idempotency import same_arguments_key
 from .media_items import media_item
 from .middleware import (
@@ -388,6 +399,13 @@ return an error containing the candidate list - read it, pick the right
 account, and retry with account_id set. Never guess. The legacy behaviour
 of silently picking the first matching account has been removed.
 
+CONVERSION TRACKING:
+To add Zernio conversion tracking to a project, call conversions_get_setup
+for the profile, then conversions_get_install_snippet for the site tag
+(stack site_tag) and for the backend (node or python). Use one eventId for
+both the site tag's zernio('track', ...) and the server's track() of the
+same conversion. Verify with conversions_send_test_event.
+
 FINDING TOOLS:
 Most tools are not listed up front. Call search_tools with what you want to
 do (e.g. "list inbox conversations"), then call_tool with the exact name and
@@ -442,6 +460,8 @@ _READ_ONLY_TOOLS = {
     "posts_list_failed",
     "media_check_upload_status",
     "docs_search",
+    "conversions_get_setup",
+    "conversions_get_install_snippet",
 }
 
 
@@ -1448,6 +1468,213 @@ async def support_ask(
     if run.get("status") not in _SUPPORT_TERMINAL:
         run["next"] = "Still running. Call support_assistant_get_support_answer with this runId after pollAfterSeconds. Calling support_ask again with the same arguments returns this same run."
     return json.dumps(run)
+
+
+# ============================================================================
+# CONVERSIONS
+# ============================================================================
+
+_SITES_PAGE_SIZE = 100
+# Meta, TikTok and Reddit mark an event as a test only when it carries a code, so
+# one is always sent, as the dashboard's Send test event does.
+_PLACEHOLDER_TEST_CODE = "ZERNIO_TEST"
+_TEST_EVENT_EMAIL = "test@zernio.com"
+# Meta refuses a website event without client_user_agent; the dashboard sends the browser's.
+_TEST_EVENT_USER_AGENT = "Mozilla/5.0 (compatible; ZernioMCP/1.0; +https://zernio.com)"
+_TEST_MODE_UNSUPPORTED = "TEST_MODE_UNSUPPORTED"
+
+
+def _profile_sites(client: Late, profile_id: str) -> tuple[list[dict[str, Any]], bool]:
+    """The profile's tracking sites (being removed ones left out), and whether more exist."""
+    response = client.conversions.list_tracking_sites(profile_id=profile_id, limit=_SITES_PAGE_SIZE)
+    sites = [s for s in response.get("sites") or [] if s.get("status") != "removing"]
+    return sites, bool((response.get("pagination") or {}).get("nextCursor"))
+
+
+def _script_check(site: dict[str, Any]) -> dict[str, Any]:
+    return next((c for c in site.get("checks") or [] if c.get("key") == "script"), {})
+
+
+def _tag_status(site: dict[str, Any]) -> str:
+    if site.get("status") == "paused":
+        return "paused: over the month's free website events with no payment method, records nothing"
+    check = _script_check(site)
+    if check.get("status") == "passed":
+        return "tag live"
+    if check.get("status") == "failed":
+        return f"tag failed: {check.get('detail') or 'see the dashboard'}"
+    return "tag not seen yet (no visit has loaded it)"
+
+
+def _site_lines(site: dict[str, Any]) -> list[str]:
+    method = (site.get("install") or {}).get("method") or "snippet"
+    setup = (site.get("setup") or {}).get("status") or "pending"
+    lines = [f"- {site_label(site)}: {_tag_status(site)}, setup {setup}, installed by {method}"]
+    for check in site.get("checks") or []:
+        if check.get("key") != "script" and check.get("status") == "failed":
+            lines.append(f"  - check {check.get('key')} failed: {check.get('detail') or 'no detail'}")
+    return lines
+
+
+def _rule_line(rule: dict[str, Any]) -> str:
+    events = ", ".join(rule.get("eventNames") or []) or "every event"
+    sources = ", ".join(rule.get("sources") or []) or "every source"
+    return (
+        f"- account {rule.get('accountId')} -> destination {rule.get('destinationId')} "
+        f"({events}; {sources}; rule_id: {rule.get('id')})"
+    )
+
+
+def _setup_next_step(sites: list[dict[str, Any]], rules: list[dict[str, Any]]) -> str:
+    if not sites:
+        return (
+            "No tracking site yet. Create one with conversions_create_tracking_site (profileId and url), "
+            "then get its tag with conversions_get_install_snippet."
+        )
+    if all(s.get("status") == "paused" for s in sites):
+        return "Every tracking site is paused and records nothing: add a payment method in the Zernio dashboard."
+    if not any(_script_check(s).get("status") == "passed" for s in sites):
+        return "Install the tag: conversions_get_install_snippet with stack site_tag, then open the site once."
+    if not rules:
+        return (
+            "No forwarding rule: events reach no ad platform. Connect an ad account, then add a rule with "
+            "conversions_create_forwarding_rule."
+        )
+    return "Check delivery with conversions_send_test_event."
+
+
+@tool_def("conversions_get_setup")
+def conversions_get_setup(profile_id: str) -> str:
+    client = _get_client()
+    sites, more_sites = _profile_sites(client, profile_id)
+    rules = client.conversions.list_forwarding_rules(profile_id=profile_id).get("forwardingRules") or []
+
+    lines = [f"Conversions setup for profile {profile_id}", "", f"Tracking sites ({len(sites)}):"]
+    lines.extend(line for site in sites for line in _site_lines(site))
+    if more_sites:
+        lines.append("  More sites exist: list them with conversions_list_tracking_sites.")
+    lines.extend(["", f"Forwarding rules ({len(rules)}):"])
+    lines.extend(_rule_line(rule) for rule in rules)
+    lines.extend(["", f"Next: {_setup_next_step(sites, rules)}", f"Guide: {SETUP_DOCS_URL}"])
+    return "\n".join(lines)
+
+
+def _test_event(
+    *, event_name: str, value: float | None, currency: str, source_url: str
+) -> dict[str, Any]:
+    event_id = f"zernio_test_{uuid.uuid4().hex[:8]}"
+    event: dict[str, Any] = {
+        "eventName": event_name.strip(),
+        "eventTime": int(time.time()),
+        "eventId": event_id,
+        "actionSource": "web",
+        "user": {
+            "email": _TEST_EVENT_EMAIL,
+            "externalId": event_id,
+            "userAgent": _TEST_EVENT_USER_AGENT,
+        },
+    }
+    if source_url:
+        event["sourceUrl"] = source_url
+    if value is not None:
+        event["value"] = value
+        event["currency"] = currency.strip().upper() or "USD"
+    return event
+
+
+def _home_page(sites: list[dict[str, Any]]) -> str:
+    domain = next((s["domains"][0] for s in sites if s.get("domains")), "")
+    return f"https://{domain}/" if domain else ""
+
+
+def _test_outcome(destination: dict[str, Any], event_name: str) -> str:
+    failures = destination.get("failures") or []
+    refusal = destination.get("error") or next(
+        (f.get("message") for f in failures if f.get("code") != _TEST_MODE_UNSUPPORTED), None
+    )
+    if refusal:
+        return f"refused: {refusal}"
+    if failures:
+        return "not sent: this platform has no test mode, so Zernio sent nothing rather than record a real conversion"
+    if destination.get("eventsSent"):
+        return "sent in test mode"
+    if destination.get("retrying"):
+        return "not sent yet: the platform failed for now (error, timeout or rate limit), send the test again in a minute"
+    if destination.get("eventsDropped"):
+        return "not sent: left out for consent"
+    return f"not sent: its forwarding rule does not take this {event_name} event (other event names, or a value condition)"
+
+
+@tool_def("conversions_send_test_event")
+def conversions_send_test_event(
+    profile_id: str,
+    event_name: str = "Purchase",
+    value: float | None = None,
+    currency: str = "USD",
+    test_code: str = "",
+    source_url: str = "",
+) -> str:
+    if not event_name.strip():
+        return "❌ Pass event_name, such as Purchase, Lead or CompleteRegistration."
+    client = _get_client()
+    if not source_url:
+        source_url = _home_page(_profile_sites(client, profile_id)[0])
+    event = _test_event(event_name=event_name, value=value, currency=currency, source_url=source_url)
+    response = client.conversions.send_events(
+        profile_id=profile_id,
+        events=[event],
+        test_code=test_code.strip() or _PLACEHOLDER_TEST_CODE,
+        mode="sync",
+    )
+    destinations = response.get("destinations") or []
+    if not destinations:
+        return (
+            "No destination took the test event: no forwarding rule on this profile takes events from your "
+            "backend. Add one with conversions_create_forwarding_rule, then send it again."
+        )
+    name = event["eventName"]
+    lines = [f"Test {name} event {event['eventId']}, not stored, no real conversion recorded:"]
+    for d in destinations:
+        target = f"{d.get('platform') or 'destination'} {d.get('destinationId')} (account {d.get('accountId')})"
+        lines.append(f"- {target}: {_test_outcome(d, name)}")
+    return "\n".join(lines)
+
+
+def _pick_site(client: Late, *, profile_id: str, site_id: str) -> dict[str, Any] | str:
+    """The site to install, or an LLM-readable reason to retry with other arguments."""
+    if site_id:
+        site = client.conversions.get_tracking_site(site_id=site_id)["site"]
+        if site.get("status") == "removing":
+            return f"Tracking site {site_id} is being removed. Pick another site or create a new one."
+        return site
+    if not profile_id:
+        return "Pass profile_id or site_id."
+    sites, _ = _profile_sites(client, profile_id)
+    if not sites:
+        return (
+            f"Profile {profile_id} has no tracking site. Create one with conversions_create_tracking_site "
+            "(profileId and the site's url), then call this tool again."
+        )
+    if len(sites) > 1:
+        listing = "\n".join(f"  - {site_label(s)}" for s in sites)
+        return f"Profile {profile_id} tracks several sites. Pass site_id and retry:\n{listing}"
+    return sites[0]
+
+
+@tool_def("conversions_get_install_snippet")
+def conversions_get_install_snippet(stack: Stack, profile_id: str = "", site_id: str = "") -> str:
+    if stack in SITE_STACKS or site_id:
+        site = _pick_site(_get_client(), profile_id=profile_id, site_id=site_id)
+        if isinstance(site, str):
+            return f"\u274c {site}"
+        if stack == "site_tag":
+            return site_tag_snippet(site)
+        if stack == "lovable":
+            return lovable_prompt(site)
+        profile_id = site["profileId"]
+    if not profile_id:
+        return "\u274c Pass profile_id: the server-side track() call names the profile its events belong to."
+    return node_snippet(profile_id) if stack == "node" else python_snippet(profile_id)
 
 
 # ============================================================================
