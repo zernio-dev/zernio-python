@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.891.0"
+  version: "1.892.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -75846,6 +75846,8 @@ paths:
                             username: { type: string }
                             picture: { type: [string, "null"] }
                             isOwner: { type: boolean }
+                            headline: { type: string, description: "LinkedIn only: the commenter's headline. Absent when LinkedIn does not return it." }
+                            profileUrl: { type: string, format: uri, description: "LinkedIn only: the commenter's public profile URL. Absent when LinkedIn does not return it." }
                             verifiedType:
                               type: [string, "null"]
                               enum: [blue, government, business, none]
@@ -101730,7 +101732,7 @@ paths:
       x-oauth-scopes: ["messaging:write", "messaging:read"]
       operationId: getAdComments
       tags: ["Ad Accounts"]
-      x-platforms: ["meta", "tiktok"]
+      x-platforms: ["meta", "tiktok", "linkedin"]
       summary: List comments on an ad
       description: |
         Lists the comments on an ad's post, including dark posts that never ran organically, so you can moderate ad engagement.
@@ -101802,6 +101804,18 @@ paths:
 
         Use the ad comment reply, hide and delete operations below to moderate TikTok comments.
 
+        ### LinkedIn
+
+        Comments are read from the post the ad promotes (the creative's post URN, stored during sync), through a connected LinkedIn account: the Company Page behind any of your team's ads connections to the ad account first, then a connected personal profile.
+
+        Each comment's `from` carries the commenter's `name`, `headline` and `profileUrl`.
+
+        - 400 `ad_not_commentable`: LinkedIn did not return the ad's post (common on paused or older ads).
+        - 422 `linked_account_required`: no connected LinkedIn account stands behind the ads connection.
+        - 403 `ad_not_commentable`: no connected account can read the post. A Company Page reads its own posts only, so a Thought Leader ad (a post written by a person) needs that person's LinkedIn profile connected.
+
+        `meta.postUrn` and `meta.linkedinAccountId` can be passed to /v1/inbox/comments/{postId} to reply or delete. `placement`, `since` and `until` do not apply.
+
         ### Other platforms
 
         Other platforms return feature_not_available.
@@ -101838,7 +101852,9 @@ paths:
                     type: object
                     required: [platform, adId, accountId, lastUpdated]
                     properties:
-                      platform: { type: string, enum: [facebook, instagram, tiktok], description: "Platform of the comments." }
+                      platform: { type: string, enum: [facebook, instagram, tiktok, linkedin], description: "Platform of the comments." }
+                      postUrn: { type: string, description: "LinkedIn-only. The post the ad promotes, whose comments these are." }
+                      linkedinAccountId: { type: string, description: "LinkedIn-only. The connected LinkedIn account (Company Page or personal profile) these comments were read through. Pass it as `accountId` (with `postUrn` as the postId) to /v1/inbox/comments to reply or delete." }
                       placement: { type: string, enum: [facebook, instagram], description: "The placement these comments are for, useful when you didn't pass ?placement= and want to know which one you got." }
                       adId: { type: string, description: "Internal Zernio ad ID." }
                       platformAdId: { type: string, description: "Platform ad ID." }
@@ -101899,14 +101915,18 @@ paths:
             underlying post (code ad_not_commentable).
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
-          x-summary: "Ads access is required, or the ad platform is not Meta or TikTok: use a supported ad."
-          description: Ads access required (legacy plans need the Ads add-on; included by default on usage-based plans), or ad platform is not Meta or TikTok (code feature_not_available).
+          x-summary: "Ads access is required, the ad platform is not supported, or no connected LinkedIn account can read the ad's post: use a supported ad or connect the post's author."
+          description: |
+            Ads access required (legacy plans need the Ads add-on; included by default on usage-based plans),
+            or ad platform is not Meta, TikTok or LinkedIn (code feature_not_available), or no connected
+            LinkedIn account can read the post a LinkedIn ad promotes (code ad_not_commentable).
         '404': { $ref: '#/components/responses/NotFound' }
         '422':
-          x-summary: "The ads account token is unavailable, or no connected Instagram account can read the ad's media: reconnect and retry."
+          x-summary: "The ads account token is unavailable, or no connected Instagram or LinkedIn account can read the ad's post: reconnect and retry."
           description: |
             Ads account token unavailable, or (for Instagram-placed ads) no connected
-            Instagram account on the profile can read the ad's media (code ads_connection_required).
+            Instagram account on the profile can read the ad's media (code ads_connection_required),
+            or (for LinkedIn ads) no connected LinkedIn account stands behind the ads connection (code linked_account_required).
 
   /v1/ads/{adId}/comments/{commentId}/reply:
     post:

@@ -3278,7 +3278,7 @@ def register_generated_tools(mcp, _get_client):
 
         An ad that runs on both Facebook feed and Instagram feed has two separate underlying posts with separate comment threads (the creative's ...
 
-        Platforms: meta, tiktok
+        Platforms: meta, tiktok, linkedin
 
         Args:
             ad_id: Internal Zernio ad ID or indexed platform ad/post ID. (required)
