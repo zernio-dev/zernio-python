@@ -122,6 +122,8 @@ _REQUEST_FIELDS = {"profileId": "profile_id", "testCode": "test_code"}
 _API_USER_FIELDS = {api: sdk for sdk, api in _USER_FIELDS.items()}
 
 _SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
+# The Node SDK refuses the same times: keep both SDKs on one threshold.
+_UNIX_SECONDS_CEILING = 1e11
 
 
 def _clean(value: Any) -> Any:
@@ -180,7 +182,20 @@ def _unix_seconds(event_time: float | datetime | None) -> int:
                 field="event_time",
             )
         return int(event_time.timestamp())
-    return int(event_time)
+    try:
+        seconds = int(event_time)
+    except (TypeError, ValueError, OverflowError):
+        raise LateValidationError(
+            f"event_time {event_time!r} is not a time. Pass unix seconds or an aware "
+            "datetime.",
+            field="event_time",
+        ) from None
+    if seconds > _UNIX_SECONDS_CEILING:
+        raise LateValidationError(
+            "event_time looks like milliseconds. Pass unix seconds or a datetime.",
+            field="event_time",
+        )
+    return seconds
 
 
 def _resolve_profile_id(profile_id: str | None) -> str:
@@ -212,10 +227,12 @@ def build_events_body(
     test_code: str | None,
 ) -> tuple[str, dict[str, Any]]:
     """Return the event id and the ``POST /v1/events`` body for one event."""
-    resolved_event_id = _clean(event_id) or str(uuid.uuid4())
+    order_id = _clean(order_id)
+    default_event_id = str(order_id) if order_id else str(uuid.uuid4())
+    resolved_event_id = _clean(event_id) or default_event_id
     merged_platform_data = dict(platform_data or {})
-    if _clean(order_id):
-        merged_platform_data["order_id"] = _clean(order_id)
+    if order_id:
+        merged_platform_data["order_id"] = order_id
     event = {
         "eventName": event_name,
         "eventTime": _unix_seconds(event_time),
@@ -372,9 +389,12 @@ class TrackingClient(BaseClient):
                         (default: the ZERNIO_PROFILE_ID environment variable)
             value: Conversion value, in ``currency``
             currency: ISO 4217 code, e.g. ``"EUR"``
-            order_id: Your order id, sent as ``platformData.order_id``
-            event_id: Dedup key shared with your pixel (default: a new UUID4)
-            event_time: When it happened, unix seconds or a datetime (default: now)
+            order_id: Your order id, sent as ``platformData.order_id``; also the
+                      default ``event_id``
+            event_id: Dedup key shared with your pixel
+                      (default: ``order_id``, else a new UUID4)
+            event_time: When it happened, unix seconds (not milliseconds) or an
+                        aware datetime (default: now)
             user: Who converted, plain values (see ``TrackUser``). Zernio hashes
                   email, phone and names per platform; never hash them yourself.
             source_url: Page where it happened, with its UTM tags and click ids
@@ -385,7 +405,7 @@ class TrackingClient(BaseClient):
             test_code: Send to each platform's test mode; the event is not stored
 
         Returns:
-            The event id, generated when you did not pass one.
+            The event id: yours, else ``order_id``, else a generated UUID4.
 
         Raises:
             LateValidationError: An argument is wrong before anything is sent.
