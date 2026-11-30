@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.887.1"
+  version: "1.888.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -62237,7 +62237,7 @@ paths:
       operationId: getLinkedInPostAnalytics
       tags: [Analytics]
       summary: Get LinkedIn post stats
-      description: Returns analytics for a specific LinkedIn post by URN. Works for both personal and organization accounts. Saves, sends, profile views and follows are only populated for personal accounts (LinkedIn does not expose these metrics on the organization analytics endpoint).
+      description: Returns analytics for a specific LinkedIn post by URN. Works for both personal and organization accounts. Saves, sends, profile views, follows and premium custom button clicks are only populated for personal accounts (LinkedIn does not expose these metrics on the organization analytics endpoint).
       parameters:
         - name: accountId
           in: path
@@ -62276,6 +62276,7 @@ paths:
                       clicks: { type: integer, description: 'Organization accounts: all clicks on the post (LinkedIn clickCount). Personal accounts: clicks on links in the post.' }
                       profileViews: { type: integer, description: 'Profile views that came from the post (personal accounts only; 0 for organization accounts)' }
                       follows: { type: integer, description: 'Follows gained from the post (personal accounts only; 0 for organization accounts)' }
+                      premiumCtaClicks: { type: integer, description: 'Clicks on the author''s LinkedIn Premium custom button from this post (personal accounts only; 0 for organization accounts)' }
                       views: { type: integer, description: Video views (video posts only) }
                       engagementRate: { type: number, description: "Engagement rate, as a percentage rounded to 2 decimals: (likes + comments + shares + clicks + saves + sends) / impressions * 100.\n\nUnlike PostAnalytics.engagementRate on GET /v1/analytics, this one DOES count clicks and has no fallback denominator, so it is 0 whenever impressions is 0.\n\nFor organization accounts the value is the rate LinkedIn returns, not one computed here." }
                   lastUpdated: { type: string, format: date-time }
@@ -62296,6 +62297,7 @@ paths:
                   clicks: 31
                   profileViews: 14
                   follows: 3
+                  premiumCtaClicks: 2
                   views: 1250
                   engagementRate: 5.15
                 lastUpdated: "2025-01-15T10:30:00.000Z"
