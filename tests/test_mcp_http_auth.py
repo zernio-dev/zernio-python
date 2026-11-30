@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from late.mcp import auth
-from late.mcp.constants import MCP_PUBLIC_URL
+from late.mcp.constants import MCP_PUBLIC_URL, MUSE_CHALLENGE_TOKEN
 from late.mcp.http_server import build_app
 
 pytestmark = pytest.mark.anyio
@@ -132,3 +132,21 @@ async def test_public_http_endpoints(path, status):
     if path == "/.well-known/oauth-protected-resource/mcp":
         assert response.json()["resource"] == f"{MCP_PUBLIC_URL}/mcp"
         assert response.json()["authorization_servers"]
+
+
+@pytest.mark.parametrize(
+    "token,status", [(MUSE_CHALLENGE_TOKEN, 200), ("0" * 64, 404)]
+)
+async def test_muse_challenge_file(token, status):
+    app = build_app()
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client,
+    ):
+        response = await client.get(f"/.well-known/muse-challenge/{token}")
+    assert response.status_code == status
+    if status == 200:
+        assert response.text == f"muse-challenge={MUSE_CHALLENGE_TOKEN}"
+        assert response.headers["content-type"].startswith("text/plain")

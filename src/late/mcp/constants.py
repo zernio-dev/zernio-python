@@ -34,6 +34,14 @@ ENDPOINT_CHATGPT = "/chatgpt"
 # and expects it as the bare body of this path on the MCP host.
 ENDPOINT_OPENAI_APPS_CHALLENGE = "/.well-known/openai-apps-challenge"
 OPENAI_APPS_CHALLENGE_TOKEN = os.getenv("OPENAI_APPS_CHALLENGE_TOKEN", "j_VHjxLGc6YGRVi1l8-L48C1espKIwoA9jCbPopWUH4")
+# Muse (Meta) connector platform server verification: the portal issues one
+# hex token per challenge and fetches /.well-known/muse-challenge/<token>,
+# expecting the plain-text body "muse-challenge=<token>" with HTTP 200.
+ENDPOINT_MUSE_CHALLENGE = "/.well-known/muse-challenge/{token}"
+MUSE_CHALLENGE_TOKEN = os.getenv(
+    "MUSE_CHALLENGE_TOKEN",
+    "d86b1ebf67cc8cb2fbfaa00176ba2981b871f8dddd03c3ac70593b969455f8ea",
+)
 
 # --- OAuth 2.0 protected-resource discovery (RFC 9728 / MCP authorization spec) ---
 # This MCP server is a *resource server*: it does not mint tokens, it accepts
