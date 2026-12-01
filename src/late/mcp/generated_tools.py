@@ -56822,17 +56822,28 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def voice_create_voice_web_inbound_session() -> str:
+    def voice_create_voice_web_inbound_session(
+        phone_number_id: str | None = None,
+    ) -> str:
         """Register a browser to receive calls
 
         Mints a login token for the `@telnyx/webrtc` SDK so a browser can receive inbound calls to numbers with `ringInBrowser` on.
 
-        The token belongs to one long-lived credential per number owner, so every registered tab (including teammates' with calls access) rings together. Tokens last about 24 hours; request a new one to re-register.
+        With an API key or OAuth token, `phoneNumberId` is required. The token then rings only for that number, so each of your users can take calls for their own number. Only the most recently registered tab of a number rings.
 
-        Dashboard sessions only: API keys and connector tokens get `403`. Returns `{ enabled: false }` when none of the owner's numbers ring in the browser."""
+        Recording and transcription follow the number's settings. An unanswered or unregistered browser falls back to the number's forward destination, then voicemail.
+
+        From a dashboard session without `phoneNumberId`, the token rings for every number of the owner that the member can take calls for. Tokens last about 24 hours; request a new one to register again. Connector tokens get `403`.
+
+        Returns `{ enabled: false }` when the number (or, owner-wide, every number) has Calls or `ringInBrowser` off.
+
+        Args:
+            phone_number_id: The phone number to ring this browser for (the `id` from GET /v1/phone-numbers). Required with an API key or OAuth token."""
         client = _get_client()
         try:
-            response = client.voice.create_voice_web_inbound_session()
+            response = client.voice.create_voice_web_inbound_session(
+                phone_number_id=phone_number_id
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -56925,7 +56936,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             id: Phone number record ID (from GET /v1/phone-numbers). (required)
             forward_to: tel:+E164, sip:..., or wss://... destination for inbound calls. Empty string clears the forward (outbound-only); omitted preserves the current one.
-            ring_in_browser: Ring the owner's open Zernio dashboard tabs first (registered via POST /v1/voice/calls/web/inbound). Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR.
+            ring_in_browser: Ring the browsers registered via POST /v1/voice/calls/web/inbound first: the number's own (registered with its phoneNumberId) and the owner's open Zernio dashboard tabs. Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR.
             recording_enabled
             transcription_enabled
             transcription_language

@@ -225,9 +225,16 @@ class VoiceResource:
         """Mint a browser softphone session"""
         return self._client._post("/v1/voice/calls/web")
 
-    def create_voice_web_inbound_session(self) -> dict[str, Any]:
+    def create_voice_web_inbound_session(
+        self, *, phone_number_id: str | None = None
+    ) -> dict[str, Any]:
         """Register a browser to receive calls"""
-        return self._client._post("/v1/voice/calls/web/inbound")
+        payload = self._build_body(
+            {
+                "phoneNumberId": phone_number_id,
+            }
+        )
+        return self._client._post("/v1/voice/calls/web/inbound", data=payload)
 
     def dial_voice_web_call(
         self,
@@ -474,9 +481,16 @@ class VoiceResource:
         """Mint a browser softphone session (async)"""
         return await self._client._apost("/v1/voice/calls/web")
 
-    async def acreate_voice_web_inbound_session(self) -> dict[str, Any]:
+    async def acreate_voice_web_inbound_session(
+        self, *, phone_number_id: str | None = None
+    ) -> dict[str, Any]:
         """Register a browser to receive calls (async)"""
-        return await self._client._apost("/v1/voice/calls/web/inbound")
+        payload = self._build_body(
+            {
+                "phoneNumberId": phone_number_id,
+            }
+        )
+        return await self._client._apost("/v1/voice/calls/web/inbound", data=payload)
 
     async def adial_voice_web_call(
         self,
