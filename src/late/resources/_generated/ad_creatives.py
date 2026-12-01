@@ -438,6 +438,44 @@ class AdCreativesResource:
         )
         return self._client._post("/v1/ads/partnership-permissions", data=payload)
 
+    def check_partnership_approved_creators(
+        self, account_id: str, creator_usernames: str
+    ) -> dict[str, Any]:
+        """Check approved creators"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "creatorUsernames": creator_usernames,
+            }
+        )
+        return self._client._get("/v1/ads/partnership-approved-creators", params=params)
+
+    def approve_partnership_creator(
+        self, account_id: str, creator_username: str
+    ) -> dict[str, Any]:
+        """Approve a creator"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+                "creatorUsername": creator_username,
+            }
+        )
+        return self._client._post("/v1/ads/partnership-approved-creators", data=payload)
+
+    def remove_partnership_approved_creator(
+        self, account_id: str, creator_username: str
+    ) -> dict[str, Any]:
+        """Remove an approved creator"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "creatorUsername": creator_username,
+            }
+        )
+        return self._client._delete(
+            "/v1/ads/partnership-approved-creators", params=params
+        )
+
     async def agenerate_ad_previews(
         self,
         account_id: str,
@@ -785,4 +823,46 @@ class AdCreativesResource:
         )
         return await self._client._apost(
             "/v1/ads/partnership-permissions", data=payload
+        )
+
+    async def acheck_partnership_approved_creators(
+        self, account_id: str, creator_usernames: str
+    ) -> dict[str, Any]:
+        """Check approved creators (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "creatorUsernames": creator_usernames,
+            }
+        )
+        return await self._client._aget(
+            "/v1/ads/partnership-approved-creators", params=params
+        )
+
+    async def aapprove_partnership_creator(
+        self, account_id: str, creator_username: str
+    ) -> dict[str, Any]:
+        """Approve a creator (async)"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+                "creatorUsername": creator_username,
+            }
+        )
+        return await self._client._apost(
+            "/v1/ads/partnership-approved-creators", data=payload
+        )
+
+    async def aremove_partnership_approved_creator(
+        self, account_id: str, creator_username: str
+    ) -> dict[str, Any]:
+        """Remove an approved creator (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "creatorUsername": creator_username,
+            }
+        )
+        return await self._client._adelete(
+            "/v1/ads/partnership-approved-creators", params=params
         )

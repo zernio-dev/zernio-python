@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.896.0"
+  version: "1.897.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -127111,6 +127111,159 @@ paths:
         "409": *a5
         "422":
           description: 'The advertiser Instagram Business Account could not be resolved.'
+  /v1/ads/partnership-approved-creators:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: 'checkPartnershipApprovedCreators'
+      summary: 'Check approved creators'
+      description: |
+        Tells which of the given creators are on your Instagram account's approved creators list, the creators allowed to tag your brand in branded content (private beta).
+
+        Instagram answers only about the creators you name, so the whole list cannot be read. A creator Instagram cannot find (private, personal or nonexistent account) comes back with a null id. Requires instagram_branded_content_brand permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - name: 'creatorUsernames'
+          in: 'query'
+          required: true
+          schema:
+            type: 'string'
+          description: 'Comma-separated creator usernames, between 1 and 25.'
+      responses:
+        "200":
+          description: 'The creators asked for and whether each is approved.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  creators:
+                    type: 'array'
+                    items: &a10
+                      type: 'object'
+                      properties:
+                        username:
+                          type: 'string'
+                        id:
+                          type: ['string', "null"]
+                          description: 'Instagram account ID. Null when Instagram cannot find a professional account with that username.'
+                        approved:
+                          type: 'boolean'
+              example:
+                creators:
+                  - username: 'example_creator'
+                    id: '17841400000000000'
+                    approved: true
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The brand Instagram Business Account could not be resolved.'
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: 'approvePartnershipCreator'
+      summary: 'Approve a creator'
+      description: |
+        Adds a creator to your Instagram account's approved creators list, so they can tag your brand in branded content (private beta).
+
+        Requires instagram_branded_content_brand permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: 'object'
+              required:
+                - 'accountId'
+                - 'creatorUsername'
+              properties:
+                accountId: *a7
+                creatorUsername:
+                  type: 'string'
+                  minLength: 1
+            example:
+              accountId: '507f1f77bcf86cd799439011'
+              creatorUsername: 'example_creator'
+      responses:
+        "201":
+          description: 'The creator is approved.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  creator: *a10
+              example:
+                creator:
+                  username: 'example_creator'
+                  id: '17841400000000000'
+                  approved: true
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The brand Instagram Business Account could not be resolved, or Instagram cannot find a professional account with that username.'
+    delete:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: 'removePartnershipApprovedCreator'
+      summary: 'Remove an approved creator'
+      description: |
+        Removes a creator from your Instagram account's approved creators list (private beta).
+
+        Requires instagram_branded_content_brand permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - name: 'creatorUsername'
+          in: 'query'
+          required: true
+          schema:
+            type: 'string'
+          description: 'Username of the creator to remove.'
+      responses:
+        "200":
+          description: 'The creator is no longer approved.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  creator: *a10
+              example:
+                creator:
+                  username: 'example_creator'
+                  id: '17841400000000000'
+                  approved: false
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The brand Instagram Business Account could not be resolved, or Instagram cannot find a professional account with that username.'
   /v1/media/prepare:
     post:
       x-resource-group: "publishing"

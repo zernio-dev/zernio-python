@@ -14613,6 +14613,99 @@ def register_generated_tools(mcp, _get_client):
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
 
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check approved creators",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_creatives_check_partnership_approved_creators(
+        account_id: str, creator_usernames: str
+    ) -> str:
+        """Check approved creators
+
+        Tells which of the given creators are on your Instagram account's approved creators list, the creators allowed to tag your brand in branded content (private beta).
+
+        Instagram answers only about the creators you name, so the whole list cannot be read. A creator Instagram cannot find (private, personal or nonexistent account) comes back with a null id. Requires instagram_branded_content_brand permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: Zernio SocialAccount ID. (required)
+            creator_usernames: Comma-separated creator usernames, between 1 and 25. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.check_partnership_approved_creators(
+                account_id=account_id, creator_usernames=creator_usernames
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Approve a creator",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_creatives_approve_partnership_creator(
+        account_id: str, creator_username: str
+    ) -> str:
+        """Approve a creator
+
+        Adds a creator to your Instagram account's approved creators list, so they can tag your brand in branded content (private beta).
+
+        Requires instagram_branded_content_brand permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: (required)
+            creator_username: (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.approve_partnership_creator(
+                account_id=account_id, creator_username=creator_username
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Remove an approved creator",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_creatives_remove_partnership_approved_creator(
+        account_id: str, creator_username: str
+    ) -> str:
+        """Remove an approved creator
+
+        Removes a creator from your Instagram account's approved creators list (private beta).
+
+        Requires instagram_branded_content_brand permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: Zernio SocialAccount ID. (required)
+            creator_username: Username of the creator to remove. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.remove_partnership_approved_creator(
+                account_id=account_id, creator_username=creator_username
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
     # AD_INSIGHTS
 
     @mcp.tool(
@@ -63157,6 +63250,11 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     ),
     "ad_changes_restage_ad_change": ("ads:write",),
     "ad_changes_update_ad_change": ("ads:write",),
+    "ad_creatives_approve_partnership_creator": ("ads:write",),
+    "ad_creatives_check_partnership_approved_creators": (
+        "ads:read",
+        "ads:write",
+    ),
     "ad_creatives_create_ad_creative": ("ads:write",),
     "ad_creatives_delete_ad_creative": ("ads:write",),
     "ad_creatives_delete_ad_video": ("ads:write",),
@@ -63201,6 +63299,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_creatives_remove_partnership_approved_creator": ("ads:write",),
     "ad_creatives_set_partnership_ad_permission": ("ads:write",),
     "ad_creatives_update_ad_creative": ("ads:write",),
     "ad_creatives_upload_ad_image": ("ads:write",),
