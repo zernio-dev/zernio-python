@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261201.205351"
+  version: "1.20261201.210229"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -98819,6 +98819,13 @@ paths:
 
                         Meta runs a schedule only on a lifetime budget. Before writing anything, Zernio takes `budget.type` from the same request or reads the ad set's budget (or its campaign's under Advantage campaign budget). A daily one is a 400 with `param: platformSpecificData.adSchedule`.
 
+                        After the write, Zernio reads `adset_schedule` back:
+
+                        - Meta can answer success yet keep the previous schedule on some ad sets (seen on delivering ad sets built in Ads Manager).
+                        - That is a 502 `platform_error` with `param: platformSpecificData.adSchedule` naming the schedule Meta kept, not a silent 200.
+                        - Other fields in the same request are already saved.
+                        - Change the schedule in Ads Manager, or create a new ad set with it.
+
                         Read it back with `GET /v1/ads/ad-sets/{adSetId}` (`adset_schedule`, `pacing_type`) or as `adSchedule` on `GET /v1/ads/accounts/live`.
                     promotedObject:
                       type: object
@@ -98890,7 +98897,7 @@ paths:
         '404': { description: Ad set not found }
         '409': { x-summary: "The ad set rejects this change and nothing changed: set budget or strategy on the campaign, or add an ad first.", description: "Conflict. Nothing is written.\n\n- Campaign is CBO: a budget, or a bidStrategy other than the campaign's (Meta), belongs on /v1/ads/campaigns/{campaignId}.\n- Code `invalid_resource_state`: the ad set has no ads yet and the request sends `status`, `budget`, `bidStrategy`, `bidAmount` or `roasAverageFloor`. These are written through its ads on every platform except Reddit, so add an ad first. A Reddit ad group with no ads takes these fields directly." }
         '422': { x-summary: "The bid strategy, Reddit budget or income tier is not supported here: change that field to a supported value.", description: "bidStrategy is LOWEST_COST_WITH_MIN_ROAS on OpenAI or Reddit (unsupported: no ROAS-based bidding), a Reddit budget that the ad group cannot take (campaign budget, or a daily/lifetime switch), or a `targeting.incomeTier` Meta has no income segment for" }
-        '502': { description: "Meta: the ad set's live targeting could not be read, so the placements or targeting update was not written" }
+        '502': { description: "Meta: the ad set's live targeting could not be read, so the placements or targeting update was not written; or Meta answered success to a platformSpecificData.adSchedule update but kept the previous schedule (param platformSpecificData.adSchedule)" }
         '501': { description: "bidStrategy not supported on the platform (Meta, TikTok, OpenAI and Reddit only)" }
     delete:
       x-resource-group: "ads"
