@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.918.0"
+  version: "1.919.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -20138,7 +20138,7 @@ components:
           description: True for the caller's own Personal workspace, which is never shared, renamed or deleted.
         role:
           type: string
-          enum: [owner, admin, billing_admin, member, viewer]
+          enum: [owner, admin, billing_admin, member, viewer, approver]
           description: The caller's role in this workspace.
         createdAt: { type: string, format: date-time }
         deletionScheduledAt:
@@ -48818,6 +48818,8 @@ paths:
 
         The decision, the optional `comment`, the reviewer's user id and the time are kept on the post as `metadata.review`.
         Returns 409 when the post is not `pending_approval`.
+
+        Any team member who can write in one of the post's profiles may review it, and so may an `approver` (a role that can only see and review posts in its profiles). A `viewer` cannot.
       parameters:
         - name: postId
           in: path
@@ -49534,7 +49536,7 @@ paths:
                   name: { type: string }
                   email: { type: string, description: 'Only returned to a dashboard session. Omitted for API keys.' }
                   image: { type: [string, "null"] }
-                  role: { type: [string, "null"], description: 'One of owner, admin, billing_admin, member or viewer. Always owner when isRoot is true.' }
+                  role: { type: [string, "null"], description: 'One of owner, admin, billing_admin, member, viewer or approver. Always owner when isRoot is true.' }
                   isRoot: { type: boolean, description: 'True when the user owns the account, false when they were invited to it.' }
                   invitedBy: { type: [string, "null"], description: 'Id of the user who invited this user. Null when isRoot is true.' }
                   invitedToProfile: { type: [string, "null"], description: 'Only present when isRoot is false.' }
@@ -52449,7 +52451,7 @@ paths:
                   description: Required if scope is 'profiles'. Array of profile IDs to grant access to.
                 role:
                   type: string
-                  enum: [admin, member, billing_admin, viewer]
+                  enum: [admin, member, billing_admin, viewer, approver]
                   default: member
                   description: |
                     Org role granted to the invitee. Defaults to 'member'.
@@ -52457,6 +52459,7 @@ paths:
                     - 'admin': manages the team (invite/remove members, change roles and access) and billing, but not ownership transfer or account deletion.
                     - 'billing_admin' (displayed as Billing Manager): manages billing only.
                     - 'viewer': a read-only member who can view everything in their profile scope but cannot perform any content mutation (publish, edit, delete, connect accounts).
+                    - 'approver': sees only the posts and calendar of their profile scope and approves or rejects posts in `pending_approval` there (`POST /v1/posts/{postId}/review`). Every other write is refused with 403, and so are reads outside publishing and accounts. Approvers are free: billing is per connected account, never per member.
                 disabledResourceGroups:
                   type: array
                   items:
@@ -52469,7 +52472,7 @@ paths:
                 readOnly:
                   type: boolean
                   deprecated: true
-                  description: Deprecated. Use role 'viewer' instead. When true, the invite is created with role 'viewer'. Cannot be combined with role 'billing_admin' or 'admin'.
+                  description: Deprecated. Use role 'viewer' instead. When true, the invite is created with role 'viewer'. Cannot be combined with role 'billing_admin', 'admin' or 'approver'.
             example:
               scope: "profiles"
               profileIds:

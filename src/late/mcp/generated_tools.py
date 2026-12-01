@@ -43743,7 +43743,9 @@ def register_generated_tools(mcp, _get_client):
     def invites_create_invite_token(
         scope: Literal["all", "profiles"],
         profile_ids: list[str] | None = None,
-        role: Literal["admin", "member", "billing_admin", "viewer"] = "member",
+        role: Literal[
+            "admin", "member", "billing_admin", "viewer", "approver"
+        ] = "member",
         disabled_resource_groups: list[
             Literal[
                 "publishing",
@@ -43781,10 +43783,11 @@ def register_generated_tools(mcp, _get_client):
         - 'admin': manages the team (invite/remove members, change roles and access) and billing, but not ownership transfer or account deletion.
         - 'billing_admin' (displayed as Billing Manager): manages billing only.
         - 'viewer': a read-only member who can view everything in their profile scope but cannot perform any content mutation (publish, edit, delete, connect accounts).
+        - 'approver': sees only the posts and calendar of their profile scope and approves or rejects posts in `pending_approval` there (`POST /v1/posts/{postId}/review`). Every other write is refused with 403, and so are reads outside publishing and accounts. Approvers are free: billing is per connected account, never per member.
                 disabled_resource_groups: Resource groups the invitee may not use once they join (the same groups as restricted API keys). Omitted or empty means full access.
 
         Their dashboard hides those sections, and every API request into a disabled group, with any credential they hold, is refused with 403. Groups the caller lacks themselves are always added.
-                read_only: Deprecated. Use role 'viewer' instead. When true, the invite is created with role 'viewer'. Cannot be combined with role 'billing_admin' or 'admin'."""
+                read_only: Deprecated. Use role 'viewer' instead. When true, the invite is created with role 'viewer'. Cannot be combined with role 'billing_admin', 'admin' or 'approver'."""
         client = _get_client()
         try:
             response = client.invites.create_invite_token(
@@ -50246,6 +50249,8 @@ def register_generated_tools(mcp, _get_client):
 
         The decision, the optional `comment`, the reviewer's user id and the time are kept on the post as `metadata.review`.
         Returns 409 when the post is not `pending_approval`.
+
+        Any team member who can write in one of the post's profiles may review it, and so may an `approver` (a role that can only see and review posts in its profiles). A `viewer` cannot.
 
         Args:
             post_id: (required)
