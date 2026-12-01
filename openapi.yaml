@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.908.0"
+  version: "1.910.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -99497,7 +99497,7 @@ paths:
 
                     - Meta + TikTok: demographics/interests.
                     - Google: keyword and device bid adjustment edits only.
-                    - LinkedIn: locations, B2B facets, audiences.
+                    - LinkedIn: locations, B2B facets, interests, behaviors, age, gender, languages, audiences. `interests` and `behaviors` take `{ id }` or a bare id; a malformed entry is a 400.
                     - Pinterest / X: return 501.
 
                     **Partial update** on Meta, TikTok and LinkedIn: every targeting setting you do not send is preserved.
@@ -99578,14 +99578,19 @@ paths:
                               items: { type: object, required: [key], properties: { key: { type: string }, name: { type: string } } }
                     languages: { type: array, items: { type: string }, description: "Google only. The FULL new language set for the campaign, as Google language codes (ISO 639-1, plus variants such as `zh_CN`). An unknown code returns 400." }
                     interests:
-                      type: array
-                      description: "Interest objects from /v1/ads/interests. Each must include id and name."
+                      type: [array, "null"]
+                      description: "Interests from GET /v1/ads/targeting/search, as `{ id, name? }` or a bare id. Empty or null clears them. A malformed entry returns 400."
                       items:
-                        type: object
-                        required: [id, name]
-                        properties:
-                          id: { type: string }
-                          name: { type: string }
+                        oneOf:
+                          - { type: string, minLength: 1 }
+                          - { type: object, required: [id], properties: { id: { type: string, minLength: 1 }, name: { type: string } } }
+                    behaviors:
+                      type: [array, "null"]
+                      description: "Behaviors from GET /v1/ads/targeting/search, as `{ id, name? }` or a bare id. Empty or null clears them. A malformed entry returns 400."
+                      items:
+                        oneOf:
+                          - { type: string, minLength: 1 }
+                          - { type: object, required: [id], properties: { id: { type: string, minLength: 1 }, name: { type: string } } }
                     advantage_audience: { oneOf: [{ type: integer, enum: [0, 1] }, { type: boolean }], description: "Meta only. Omit to preserve the existing setting on update. 0 or false = disabled, 1 or true = enabled (booleans are sent to Meta as 1/0). Also accepted as `advantageAudience`." }
                 creative:
                   type: object
@@ -111577,6 +111582,7 @@ paths:
       parameters:
         - { name: accountId, in: query, required: true, schema: { type: string }, description: "Connected Meta ads, Facebook, Instagram or LinkedIn ads account ID.\n\n- Meta ads connection: resolves its Page through the Facebook account linked to the same profile.\n- Instagram account: uses the Page its ads run under (its own linked Page, else the Facebook or business-login Meta ads account on the same profile)." }
         - { name: adAccountId, in: query, schema: { type: string }, description: "LinkedIn only: the LinkedIn ad account id (used to resolve the owning organization). Required for LinkedIn." }
+        - { name: pageId, in: query, required: false, schema: { type: string, pattern: '^[0-9]+$' }, description: "Meta only. Acts on this Facebook Page instead of the connection's default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page." }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: cursor, in: query, schema: { type: string } }
       responses:
@@ -111635,6 +111641,7 @@ paths:
               properties:
                 stage: { type: boolean, description: 'Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.' }
                 accountId: { type: string }
+                pageId: { type: string, pattern: '^[0-9]+$', description: "Meta only. Acts on this Facebook Page instead of the connection's default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages (a 400 otherwise). Omit it to use the default Page." }
                 name: { type: string, maxLength: 200 }
                 questions:
                   type: array
@@ -111803,6 +111810,7 @@ paths:
       parameters:
         - { name: formId, in: path, required: true, schema: { type: string }, description: "Numeric form id (Meta leadgen_form id or LinkedIn leadForm id)." }
         - { name: accountId, in: query, required: true, schema: { type: string }, description: "Connected Meta ads, facebook, instagram or linkedin ads account id (selects the platform).\n\n- Meta ads connection: resolves its Page through the Facebook account linked to the same profile.\n- Instagram account: uses the Page its ads run under (its own linked Page, else the Facebook or business-login Meta ads account on the same profile)." }
+        - { name: pageId, in: query, required: false, schema: { type: string, pattern: '^[0-9]+$' }, description: "Meta only. Acts on this Facebook Page instead of the connection's default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page." }
         - name: fields
           in: query
           schema: { type: string, maxLength: 2000 }
@@ -111846,6 +111854,7 @@ paths:
         - { name: stage, in: query, required: false, schema: { type: boolean }, description: 'Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.' }
         - { name: formId, in: path, required: true, schema: { type: string }, description: "Numeric form id (Meta leadgen_form id or LinkedIn leadForm id)." }
         - { name: accountId, in: query, required: true, schema: { type: string }, description: "Connected Meta ads, facebook, instagram or linkedin ads account id (selects the platform).\n\n- A Meta ads connection resolves its Page through the Facebook account linked to the same profile.\n- An Instagram account uses the Page its ads run under: its own linked Page, else the Facebook or business-login Meta ads account on the same profile." }
+        - { name: pageId, in: query, required: false, schema: { type: string, pattern: '^[0-9]+$' }, description: "Meta only. Acts on this Facebook Page instead of the connection's default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page." }
       responses:
         '200':
           description: Archived.
@@ -111928,6 +111937,7 @@ paths:
       parameters:
         - { name: formId, in: path, required: true, schema: { type: string } }
         - { name: accountId, in: query, required: true, schema: { type: string } }
+        - { name: pageId, in: query, required: false, schema: { type: string, pattern: '^[0-9]+$' }, description: "Meta only. Reads a form on this Facebook Page instead of the connection's default one, with that Page's token. Must be a Page the connection manages, else a 400, and the form must belong to it, else a 404." }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: cursor, in: query, schema: { type: string }, description: 'The pagination.cursor of the previous page.' }
         - { name: since, in: query, schema: { type: integer }, description: Unix seconds. }
