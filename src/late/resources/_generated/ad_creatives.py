@@ -476,6 +476,65 @@ class AdCreativesResource:
             "/v1/ads/partnership-approved-creators", params=params
         )
 
+    def list_partnership_creator_posts(self, account_id: str) -> dict[str, Any]:
+        """List creator posts"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+            }
+        )
+        return self._client._get("/v1/ads/partnership-creator-posts", params=params)
+
+    def create_partnership_ad_code(
+        self, account_id: str, media_id: str
+    ) -> dict[str, Any]:
+        """Create a partnership ad code"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+            }
+        )
+        return self._client._post("/v1/ads/partnership-ad-codes", data=payload)
+
+    def delete_partnership_ad_code(
+        self, account_id: str, media_id: str
+    ) -> dict[str, Any]:
+        """Delete a partnership ad code"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+            }
+        )
+        return self._client._delete("/v1/ads/partnership-ad-codes", params=params)
+
+    def list_partnership_boost_access(
+        self, account_id: str, media_id: str
+    ) -> dict[str, Any]:
+        """List brands allowed to boost a post"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+            }
+        )
+        return self._client._get("/v1/ads/partnership-boost-access", params=params)
+
+    def set_partnership_boost_access(
+        self, account_id: str, media_id: str, brand_username: str, allowed: bool
+    ) -> dict[str, Any]:
+        """Allow or stop a brand boosting a post"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+                "brandUsername": brand_username,
+                "allowed": allowed,
+            }
+        )
+        return self._client._post("/v1/ads/partnership-boost-access", data=payload)
+
     async def agenerate_ad_previews(
         self,
         account_id: str,
@@ -865,4 +924,71 @@ class AdCreativesResource:
         )
         return await self._client._adelete(
             "/v1/ads/partnership-approved-creators", params=params
+        )
+
+    async def alist_partnership_creator_posts(self, account_id: str) -> dict[str, Any]:
+        """List creator posts (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+            }
+        )
+        return await self._client._aget(
+            "/v1/ads/partnership-creator-posts", params=params
+        )
+
+    async def acreate_partnership_ad_code(
+        self, account_id: str, media_id: str
+    ) -> dict[str, Any]:
+        """Create a partnership ad code (async)"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+            }
+        )
+        return await self._client._apost("/v1/ads/partnership-ad-codes", data=payload)
+
+    async def adelete_partnership_ad_code(
+        self, account_id: str, media_id: str
+    ) -> dict[str, Any]:
+        """Delete a partnership ad code (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+            }
+        )
+        return await self._client._adelete(
+            "/v1/ads/partnership-ad-codes", params=params
+        )
+
+    async def alist_partnership_boost_access(
+        self, account_id: str, media_id: str
+    ) -> dict[str, Any]:
+        """List brands allowed to boost a post (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+            }
+        )
+        return await self._client._aget(
+            "/v1/ads/partnership-boost-access", params=params
+        )
+
+    async def aset_partnership_boost_access(
+        self, account_id: str, media_id: str, brand_username: str, allowed: bool
+    ) -> dict[str, Any]:
+        """Allow or stop a brand boosting a post (async)"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+                "mediaId": media_id,
+                "brandUsername": brand_username,
+                "allowed": allowed,
+            }
+        )
+        return await self._client._apost(
+            "/v1/ads/partnership-boost-access", data=payload
         )

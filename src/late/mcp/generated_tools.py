@@ -14706,6 +14706,159 @@ def register_generated_tools(mcp, _get_client):
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
 
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List creator posts",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_creatives_list_partnership_creator_posts(account_id: str) -> str:
+        """List creator posts
+
+        Lists the latest posts of a creator's own Instagram account, to pick the one a brand may run as a Partnership Ad (private beta).
+
+        Returns up to 25 posts, newest first. Use a post id with the ad code and boost access endpoints. Requires instagram_branded_content_creator permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: Zernio SocialAccount ID. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.list_partnership_creator_posts(
+                account_id=account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Create a partnership ad code",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_creatives_create_partnership_ad_code(account_id: str, media_id: str) -> str:
+        """Create a partnership ad code
+
+        Creates a partnership ad code for one of the creator's Instagram posts (private beta).
+
+        The creator shares the code with a brand, which can then run the post as a Partnership Ad. Instagram shows the code only when it is created. Requires instagram_branded_content_creator permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: (required)
+            media_id: Instagram media ID of one of the creator account posts. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.create_partnership_ad_code(
+                account_id=account_id, media_id=media_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Delete a partnership ad code",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_creatives_delete_partnership_ad_code(account_id: str, media_id: str) -> str:
+        """Delete a partnership ad code
+
+        Deletes the partnership ad code of one of the creator's Instagram posts, so brands can no longer use it for new ads (private beta).
+
+        Requires instagram_branded_content_creator permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: Zernio SocialAccount ID. (required)
+            media_id: Instagram media ID of one of the creator account posts. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.delete_partnership_ad_code(
+                account_id=account_id, media_id=media_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List brands allowed to boost a post",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_creatives_list_partnership_boost_access(
+        account_id: str, media_id: str
+    ) -> str:
+        """List brands allowed to boost a post
+
+        Lists the brands a creator allows to boost one of their branded content posts (private beta).
+
+        Brands come back as Instagram account IDs. Applies to posts that carry the paid partnership label. Requires instagram_branded_content_creator permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: Zernio SocialAccount ID. (required)
+            media_id: Instagram media ID of one of the creator account posts. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.list_partnership_boost_access(
+                account_id=account_id, media_id=media_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Allow or stop a brand boosting a post",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_creatives_set_partnership_boost_access(
+        account_id: str, media_id: str, brand_username: str, allowed: bool
+    ) -> str:
+        """Allow or stop a brand boosting a post
+
+        Lets a creator allow a brand to boost one of their branded content posts, or withdraw that (private beta).
+
+        Applies to posts that carry the paid partnership label. Requires instagram_branded_content_creator permission.
+
+        Platforms: meta
+
+        Args:
+            account_id: (required)
+            media_id: Instagram media ID of one of the creator account posts. (required)
+            brand_username: (required)
+            allowed: True lets the brand boost the post, false withdraws it. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_creatives.set_partnership_boost_access(
+                account_id=account_id,
+                media_id=media_id,
+                brand_username=brand_username,
+                allowed=allowed,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
     # AD_INSIGHTS
 
     @mcp.tool(
@@ -63256,8 +63409,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:write",
     ),
     "ad_creatives_create_ad_creative": ("ads:write",),
+    "ad_creatives_create_partnership_ad_code": ("ads:write",),
     "ad_creatives_delete_ad_creative": ("ads:write",),
     "ad_creatives_delete_ad_video": ("ads:write",),
+    "ad_creatives_delete_partnership_ad_code": ("ads:write",),
     "ad_creatives_generate_ad_previews": ("ads:write",),
     "ad_creatives_get_ad_creative": (
         "ads:read",
@@ -63299,8 +63454,17 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_creatives_list_partnership_boost_access": (
+        "ads:read",
+        "ads:write",
+    ),
+    "ad_creatives_list_partnership_creator_posts": (
+        "ads:read",
+        "ads:write",
+    ),
     "ad_creatives_remove_partnership_approved_creator": ("ads:write",),
     "ad_creatives_set_partnership_ad_permission": ("ads:write",),
+    "ad_creatives_set_partnership_boost_access": ("ads:write",),
     "ad_creatives_update_ad_creative": ("ads:write",),
     "ad_creatives_upload_ad_image": ("ads:write",),
     "ad_creatives_upload_ad_video": ("ads:write",),

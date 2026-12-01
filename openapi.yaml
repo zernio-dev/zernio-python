@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.897.0"
+  version: "1.898.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -127264,6 +127264,275 @@ paths:
         "409": *a5
         "422":
           description: 'The brand Instagram Business Account could not be resolved, or Instagram cannot find a professional account with that username.'
+  /v1/ads/partnership-creator-posts:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: 'listPartnershipCreatorPosts'
+      summary: 'List creator posts'
+      description: |
+        Lists the latest posts of a creator's own Instagram account, to pick the one a brand may run as a Partnership Ad (private beta).
+
+        Returns up to 25 posts, newest first. Use a post id with the ad code and boost access endpoints. Requires instagram_branded_content_creator permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+      responses:
+        "200":
+          description: 'The creator account posts.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  posts:
+                    type: 'array'
+                    items:
+                      type: 'object'
+                      properties:
+                        id:
+                          type: 'string'
+                        permalink:
+                          type: 'string'
+                        caption:
+                          type: 'string'
+                        mediaType:
+                          type: 'string'
+                        thumbnailUrl:
+                          type: 'string'
+                        publishedAt:
+                          type: 'string'
+                          format: 'date-time'
+              example:
+                posts: []
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The creator Instagram Business Account could not be resolved.'
+  /v1/ads/partnership-ad-codes:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: 'createPartnershipAdCode'
+      summary: 'Create a partnership ad code'
+      description: |
+        Creates a partnership ad code for one of the creator's Instagram posts (private beta).
+
+        The creator shares the code with a brand, which can then run the post as a Partnership Ad. Instagram shows the code only when it is created. Requires instagram_branded_content_creator permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: 'object'
+              required:
+                - 'accountId'
+                - 'mediaId'
+              properties:
+                accountId: *a7
+                mediaId:
+                  type: 'string'
+                  description: 'Instagram media ID of one of the creator account posts.'
+            example:
+              accountId: '507f1f77bcf86cd799439011'
+              mediaId: '17900000000000000'
+      responses:
+        "201":
+          description: 'The ad code of the post.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  mediaId:
+                    type: 'string'
+                  adCode:
+                    type: 'string'
+              example:
+                mediaId: '17900000000000000'
+                adCode: 'adcode-example'
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The creator Instagram Business Account could not be resolved.'
+    delete:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: 'deletePartnershipAdCode'
+      summary: 'Delete a partnership ad code'
+      description: |
+        Deletes the partnership ad code of one of the creator's Instagram posts, so brands can no longer use it for new ads (private beta).
+
+        Requires instagram_branded_content_creator permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - name: 'mediaId'
+          in: 'query'
+          required: true
+          schema:
+            type: 'string'
+          description: 'Instagram media ID of one of the creator account posts.'
+      responses:
+        "200":
+          description: 'The ad code is deleted.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  mediaId:
+                    type: 'string'
+                  deleted:
+                    type: 'boolean'
+              example:
+                mediaId: '17900000000000000'
+                deleted: true
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The creator Instagram Business Account could not be resolved.'
+  /v1/ads/partnership-boost-access:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: 'listPartnershipBoostAccess'
+      summary: 'List brands allowed to boost a post'
+      description: |
+        Lists the brands a creator allows to boost one of their branded content posts (private beta).
+
+        Brands come back as Instagram account IDs. Applies to posts that carry the paid partnership label. Requires instagram_branded_content_creator permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      parameters:
+        - *a1
+        - name: 'mediaId'
+          in: 'query'
+          required: true
+          schema:
+            type: 'string'
+          description: 'Instagram media ID of one of the creator account posts.'
+      responses:
+        "200":
+          description: 'The brands allowed to boost the post.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  mediaId:
+                    type: 'string'
+                  sponsorIds:
+                    type: 'array'
+                    items:
+                      type: 'string'
+              example:
+                mediaId: '17900000000000000'
+                sponsorIds: []
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The creator Instagram Business Account could not be resolved.'
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: 'setPartnershipBoostAccess'
+      summary: 'Allow or stop a brand boosting a post'
+      description: |
+        Lets a creator allow a brand to boost one of their branded content posts, or withdraw that (private beta).
+
+        Applies to posts that carry the paid partnership label. Requires instagram_branded_content_creator permission.
+      tags:
+        - 'Ad Creatives'
+      x-platforms:
+        - 'meta'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: 'object'
+              required:
+                - 'accountId'
+                - 'mediaId'
+                - 'brandUsername'
+                - 'allowed'
+              properties:
+                accountId: *a7
+                mediaId:
+                  type: 'string'
+                  description: 'Instagram media ID of one of the creator account posts.'
+                brandUsername:
+                  type: 'string'
+                  minLength: 1
+                allowed:
+                  type: 'boolean'
+                  description: 'True lets the brand boost the post, false withdraws it.'
+            example:
+              accountId: '507f1f77bcf86cd799439011'
+              mediaId: '17900000000000000'
+              brandUsername: 'example_brand'
+              allowed: true
+      responses:
+        "200":
+          description: 'The boost access now in place.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  mediaId:
+                    type: 'string'
+                  sponsorId:
+                    type: 'string'
+                    description: 'Instagram account ID of the brand.'
+                  allowed:
+                    type: 'boolean'
+              example:
+                mediaId: '17900000000000000'
+                sponsorId: '17841400000000000'
+                allowed: true
+        "400": *a2
+        "401": *a3
+        "403": *a6
+        "404": *a4
+        "409": *a5
+        "422":
+          description: 'The creator Instagram Business Account could not be resolved, or Instagram cannot find a professional account with that brand username.'
   /v1/media/prepare:
     post:
       x-resource-group: "publishing"

@@ -831,7 +831,10 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_creatives.list_ads_tik_tok_identities()` | List TikTok ad identities |
 | `ad_creatives.list_partnership_ad_content()` | List partnership ad content |
 | `ad_creatives.list_partnership_ad_permissions()` | List partnership permissions |
+| `ad_creatives.list_partnership_boost_access()` | List brands allowed to boost a post |
+| `ad_creatives.list_partnership_creator_posts()` | List creator posts |
 | `ad_creatives.create_ad_creative()` | Create a standalone creative |
+| `ad_creatives.create_partnership_ad_code()` | Create a partnership ad code |
 | `ad_creatives.get_ad_creative()` | Creative details |
 | `ad_creatives.get_ad_media()` | Direct video and image URLs for an ad |
 | `ad_creatives.get_ad_previews()` | Render previews of an existing ad |
@@ -839,11 +842,13 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_creatives.update_ad_creative()` | Rename a creative |
 | `ad_creatives.delete_ad_creative()` | Delete a creative |
 | `ad_creatives.delete_ad_video()` | Delete an ad video |
+| `ad_creatives.delete_partnership_ad_code()` | Delete a partnership ad code |
 | `ad_creatives.approve_partnership_creator()` | Approve a creator |
 | `ad_creatives.check_partnership_approved_creators()` | Check approved creators |
 | `ad_creatives.generate_ad_previews()` | Render pre-create ad previews |
 | `ad_creatives.remove_partnership_approved_creator()` | Remove an approved creator |
 | `ad_creatives.set_partnership_ad_permission()` | Set partnership permission |
+| `ad_creatives.set_partnership_boost_access()` | Allow or stop a brand boosting a post |
 | `ad_creatives.upload_ad_image()` | Upload an ad image from base64 |
 | `ad_creatives.upload_ad_video()` | Upload an ad video |
 
