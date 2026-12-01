@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.919.1"
+  version: "1.920.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -95730,6 +95730,8 @@ paths:
       description: |
         Your results summed per campaign over a date range, one entry per campaign with every metric it has, for the ad accounts your key can see. Each day counts its newest uploaded value only, plus the events sent to `POST /v1/events` that are tied to the campaign (`sales`, `revenue`, `leads`, `qualified_leads`).
 
+        Google Ads campaigns also carry the `google_*` conversion keys your formulas read, and only those (see `PUT /v1/ads/campaign-results/metrics/{key}`). They appear once Zernio has synced every day of the range; a key with no conversions is then 0.
+
         An event counts here up to 15 minutes after it arrives.
 
         Paginated by campaign: pass `nextCursor` back as `cursor` until it is null.
@@ -95828,6 +95830,8 @@ paths:
       summary: Get your results totals
       description: |
         Each metric you send summed over a date range across every campaign of the ad accounts your key can see, or of the ones you name. Each day counts its newest uploaded value only, plus the events sent to `POST /v1/events` that are tied to a campaign.
+
+        Google Ads accounts also add the `google_*` conversion keys your formulas read, and only those, once Zernio has synced every day of the range for every Google account in scope (see `PUT /v1/ads/campaign-results/metrics/{key}`).
 
         An event counts here up to 15 minutes after it arrives.
 
@@ -96057,6 +96061,38 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/CampaignResultMetric' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /v1/ads/campaign-results/conversion-actions:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listCampaignResultConversionActions
+      tags: ["Ad Campaign Results"]
+      x-platforms: ["google"]
+      summary: List Google conversion actions for formulas
+      description: |
+        The Google Ads conversion actions that counted conversions on the ad accounts your key can see, by name. Each `id` is the one in the `google_*_<id>` keys a formula reads (see `PUT /v1/ads/campaign-results/metrics/{key}`).
+
+        An action appears after the account's next sync records a conversion for it.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The conversion actions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversionActions]
+                properties:
+                  conversionActions:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name]
+                      properties:
+                        id: { type: string, example: '6543210987' }
+                        name: { type: string, example: 'Signup Quality (predicted 1st year revenue)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /v1/ads/campaign-results/metrics/{key}:
     put:
       x-resource-group: "ads"
@@ -96069,6 +96105,8 @@ paths:
         Sets a metric key's label and kind: `count` for things you count (leads, sales), `money` with its currency (revenue), `percent` or `ratio`.
 
         Send `formula` to make it a computed metric: `+ - * /` and parentheses over `spend`, `impressions`, `clicks`, `conversions`, `purchase_value` and the metrics you send, at most 200 characters. A formula cannot read another formula.
+
+        On Google Ads campaigns a formula can also read Google's conversions per conversion action: `google_conv_<id>`, `google_conv_value_<id>`, `google_all_conv_<id>` and `google_all_conv_value_<id>`, with the ids from `GET /v1/ads/campaign-results/conversion-actions`, and all conversions over every action as `google_all_conv` and `google_all_conv_value`. Keys starting with these names are taken.
 
         It is computed per campaign over the summed values of the range, and has no value when an input is missing or a division is by zero.
       security:

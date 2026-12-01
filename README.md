@@ -723,6 +723,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Ad Campaign Results
 | Method | Description |
 |--------|-------------|
+| `ad_campaign_results.list_campaign_result_conversion_actions()` | List Google conversion actions for formulas |
 | `ad_campaign_results.list_campaign_result_metrics()` | List your result metrics |
 | `ad_campaign_results.list_campaign_results()` | List your results per campaign |
 | `ad_campaign_results.get_campaign_result_events()` | List the events that count as campaign results |

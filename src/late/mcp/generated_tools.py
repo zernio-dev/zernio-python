@@ -7099,6 +7099,8 @@ def register_generated_tools(mcp, _get_client):
 
         Your results summed per campaign over a date range, one entry per campaign with every metric it has, for the ad accounts your key can see. Each day counts its newest uploaded value only, plus the events sent to `POST /v1/events` that are tied to the campaign (`sales`, `revenue`, `leads`, `qualified_leads`).
 
+        Google Ads campaigns also carry the `google_*` conversion keys your formulas read, and only those (see `PUT /v1/ads/campaign-results/metrics/{key}`). They appear once Zernio has synced every day of the range; a key with no conversions is then 0.
+
         An event counts here up to 15 minutes after it arrives.
 
         Paginated by campaign: pass `nextCursor` back as `cursor` until it is null.
@@ -7183,6 +7185,8 @@ def register_generated_tools(mcp, _get_client):
         """Get your results totals
 
         Each metric you send summed over a date range across every campaign of the ad accounts your key can see, or of the ones you name. Each day counts its newest uploaded value only, plus the events sent to `POST /v1/events` that are tied to a campaign.
+
+        Google Ads accounts also add the `google_*` conversion keys your formulas read, and only those, once Zernio has synced every day of the range for every Google account in scope (see `PUT /v1/ads/campaign-results/metrics/{key}`).
 
         An event counts here up to 15 minutes after it arrives.
 
@@ -7390,6 +7394,31 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="List Google conversion actions for formulas",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_campaign_results_list_campaign_result_conversion_actions() -> str:
+        """List Google conversion actions for formulas
+
+        The Google Ads conversion actions that counted conversions on the ad accounts your key can see, by name. Each `id` is the one in the `google_*_<id>` keys a formula reads (see `PUT /v1/ads/campaign-results/metrics/{key}`).
+
+        An action appears after the account's next sync records a conversion for it.
+
+        Platforms: google"""
+        client = _get_client()
+        try:
+            response = (
+                client.ad_campaign_results.list_campaign_result_conversion_actions()
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Name a result metric or define a formula",
             readOnlyHint=False,
             destructiveHint=True,
@@ -7408,6 +7437,8 @@ def register_generated_tools(mcp, _get_client):
         Sets a metric key's label and kind: `count` for things you count (leads, sales), `money` with its currency (revenue), `percent` or `ratio`.
 
         Send `formula` to make it a computed metric: `+ - * /` and parentheses over `spend`, `impressions`, `clicks`, `conversions`, `purchase_value` and the metrics you send, at most 200 characters. A formula cannot read another formula.
+
+        On Google Ads campaigns a formula can also read Google's conversions per conversion action: `google_conv_<id>`, `google_conv_value_<id>`, `google_all_conv_<id>` and `google_all_conv_value_<id>`, with the ids from `GET /v1/ads/campaign-results/conversion-actions`, and all conversions over every action as `google_all_conv` and `google_all_conv_value`. Keys starting with these names are taken.
 
         It is computed per campaign over the summed values of the range, and has no value when an input is missing or a division is by zero.
 
@@ -63337,6 +63368,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:write",
     ),
     "ad_campaign_results_get_tag_new_ads": (
+        "ads:read",
+        "ads:write",
+    ),
+    "ad_campaign_results_list_campaign_result_conversion_actions": (
         "ads:read",
         "ads:write",
     ),
