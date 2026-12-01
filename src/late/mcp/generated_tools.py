@@ -16703,7 +16703,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             post_id: Returns analytics for a single post. Accepts Zernio Post IDs, External Post IDs and the platform's native post ID. Zernio IDs are auto-resolved to External Post analytics.
-            platform: Filter by platform (default "all")
+            platform: Filter by platform (default "all"). Send one platform or a comma-separated list, such as instagram,twitter,linkedin.
             profile_id: Filter by profile ID (default "all"). With a native postId, selects that profile's copy of the post.
             account_id: Filter by account ID. With a native postId, selects that account's copy of the post.
             source: Filter by post source: late (posted via Zernio API), external (synced from platform), all (default)
@@ -49835,7 +49835,7 @@ def register_generated_tools(mcp, _get_client):
         Values stored in `metadata` cannot be filtered: set `externalId` on create or update to look a post up by your own id.
                 source: Which collection to read. `zernio` (default) returns posts authored through Zernio. `external` returns posts synced from the platform (existing/historical posts that were published outside Zernio). Combine with `accountId` and paginate via `page`/`limit` to walk the full synced history (we keep up to the last ~12 months per account).
                 status
-                platform
+                platform: Filter posts to those with at least one destination on one of these platforms. Send one platform or a comma-separated list. Unknown platform names are ignored; when none is known the list is empty.
                 profile_id: Filter posts to a specific profile (24-char hex ObjectId), including drafts filed under it without platforms. Omit it, or send `all` or an empty value, to list posts across every profile.
                 created_by: Filter posts to those created by a specific team user (24-char hex ObjectId).
                 from_date: Zero-padded YYYY-MM-DD, or a full ISO 8601 datetime. An empty value means no date filter; any other malformed value returns 400. The same name the other date-window filters use (ads, analytics).
