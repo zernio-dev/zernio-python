@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.905.0"
+  version: "1.905.1"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -217,7 +217,7 @@ x-documentation:
     - `review.restored` - A review reported by `review.deleted` is returned by Google again. Same payload as `review.new`.
     - `conversion.received` - Zernio stored an event sent to `POST /v1/events`, by the relay or by a connected source (lead forms, stores, HubSpot), new or a newer version. `conversion.campaign` is the campaign it counts for.
     - `tracking_site.ready` - A tracked website's tag is confirmed on it: by its store or Tag Manager install, or by its first real visit for a pasted line. `trackingSite` is the site as `GET /v1/tracking-sites/{siteId}` returns it.
-    - `lead.received` - New lead submitted against a Meta Lead Gen (Instant) Form or a Google Ads lead form (`account.platform` tells them apart). `lead.fields` is the question-key → answer map; `lead.formId`/`lead.adId` give provenance.
+    - `lead.received` - New lead from a Meta, TikTok, Google Ads or LinkedIn lead form, a tracked website form or `POST /v1/leads` (`lead.platform` names the source). `lead.fields` is the question-key → answer map; `lead.formId`/`lead.adId` give provenance.
     - `ad.status_changed` - Ad, ad set, or campaign changed status on the ad platform (Meta: `in_process_ad_objects` entry/exit and `with_issues_ad_objects` violations)
     - `ad.created` - An ad was created through Zernio (`source` is `zernio`) or detected by the sync (`source` is `platform`). Never for history loaded when an account connects, nor for ads older than 7 days
     - `ad.updated` - An ad was edited through Zernio (API, MCP or dashboard) or outside it. `changes` lists the edited fields. `source` is `zernio` for edits through Zernio, `platform` for edits the sync detected outside Zernio, up to one sync interval late. From the sync, `changes` covers only `name` and `status`. Budget, bid, schedule and targeting edits made outside Zernio are not announced on the ad. Never for history loaded when an account connects
@@ -11343,7 +11343,7 @@ components:
           description: 'UTC time at which Zernio generated this event.'
     WebhookPayloadLead:
       type: object
-      description: Webhook payload for lead.received events (Meta Lead Gen / Instant Forms).
+      description: Webhook payload for lead.received events (Meta, TikTok, Google Ads and LinkedIn lead forms, tracked website forms and POST /v1/leads).
       required: [id, event, lead, account, timestamp]
       properties:
         id:
@@ -11365,20 +11365,20 @@ components:
               description: Zernio lead ID (AdLead document ID)
             platform:
               type: [string, "null"]
-              enum: [meta, google, linkedin, tiktok, null]
-              description: The ad network the lead came from.
+              enum: [meta, google, linkedin, tiktok, web, null]
+              description: The ad network the lead came from, or `web` for a tracked website form or a lead sent to POST /v1/leads.
             leadgenId:
               type: string
-              description: "The network's lead id: Meta's leadgen_id, or the Google lead form submission id"
+              description: "The source's lead id: Meta's leadgen_id, the Google, LinkedIn or TikTok form submission id, or for a web lead the tracking hit id or the leadId sent to POST /v1/leads"
             formId:
               type: string
-              description: Lead Gen form ID the lead was submitted against
+              description: "ID of the form the lead was submitted against: the network's lead form ID, or for a web lead the website form's id (`form` when it has none) or the formId sent to POST /v1/leads (`api` when omitted)"
             formName:
               type: [string, "null"]
               description: Human-readable form name (best-effort; may be null)
             adId:
               type: [string, "null"]
-              description: Meta ad ID that drove the lead (null for organic/test leads)
+              description: The network's ad ID that drove the lead (null for organic, test and web leads)
             adsetId:
               type: [string, "null"]
             campaignId:
@@ -11400,20 +11400,21 @@ components:
             createdAt:
               type: string
               format: date-time
-              description: Meta's lead creation time (ISO 8601)
+              description: 'When the lead was submitted, as the source reports it (ISO 8601). For POST /v1/leads, the submittedAt sent, or when Zernio received the lead.'
         account:
           type: object
           required: [id, platform, profileId]
           properties:
             id:
               type: string
-              description: Account ID (the facebook account owning the Page)
+              description: 'Zernio id of what received the lead: the connected account (the Facebook account owning the Page, or the Google Ads, LinkedIn Ads or TikTok Ads connection), or for a web lead the tracking site, or the profile for POST /v1/leads.'
             accountId:
               type: string
               description: Account ID (same as id); canonical field for account filtering.
             platform:
               type: string
-              enum: [facebook]
+              enum: [facebook, googleads, linkedinads, tiktokads, web]
+              description: 'The connection platform behind `account.id`: `facebook` (Meta), `googleads`, `linkedinads`, `tiktokads`, or `web` for a tracked website form or POST /v1/leads.'
             profileId:
               type: [string, "null"]
               description: Profile ID of the account that received the lead. Null when the lead has no profile on record.
@@ -32480,9 +32481,15 @@ webhooks:
       operationId: onLeadReceived
       summary: Lead received event
       description: |
-        A new lead was submitted against a Meta Lead Gen (Instant) form or a TikTok Instant Form (both pushed by the network), or a Google Ads or LinkedIn lead form (read every 15 minutes). `lead.platform` names the network.
+        A new lead arrived from one of these sources:
 
-        Leads older than 7 days when Zernio first reads them are stored without this event.
+        - a Meta Lead Gen (Instant) form or a TikTok Instant Form, pushed by the network
+        - a Google Ads or LinkedIn lead form, read every 15 minutes
+        - a tracked website form with lead capture on, or `POST /v1/leads` (both `web`)
+
+        `lead.platform` names the source and `account.platform` the connection that received it.
+
+        Network leads older than 7 days when Zernio first reads them are stored without this event. Web leads always fire it.
 
         ### Payload notes
 
@@ -32490,7 +32497,7 @@ webhooks:
 
         ### Provenance
 
-        `lead.formId`, `lead.adId` and `lead.campaignId` give provenance. `lead.adId` is null for organic or test leads.
+        `lead.formId`, `lead.adId` and `lead.campaignId` give provenance. `lead.adId` is null for organic, test and web leads.
 
         ### Consents
 
@@ -32502,15 +32509,15 @@ webhooks:
 
         ### Deduplication
 
-        Deduplicate on `lead.leadgenId` (Meta's lead id) or the event `id`.
+        Deduplicate on the event `id`, or on `lead.leadgenId` together with `account.id`. `lead.leadgenId` alone is unique only per receiver: for `POST /v1/leads` it is the `leadId` you sent, unique per profile.
 
         ### Routing
 
-        `account.profileId` names the Zernio profile of the Facebook account that received the lead, for multi-tenant routing. Always present, `null` only when no profile is on record.
+        `account.profileId` names the Zernio profile that received the lead, for multi-tenant routing. Always present, `null` only when no profile is on record.
 
         ### Requires ads enabled
 
-        Needs ads enabled on the team. Zernio asks for `leads_retrieval` at Facebook consent only then; without it Meta refuses the Page's `leadgen` subscription. Accounts connected earlier need a reconnect.
+        Ad network leads and `POST /v1/leads` need ads enabled on the team; tracked website forms do not. Zernio asks for `leads_retrieval` at Facebook consent only then; without it Meta refuses the Page's `leadgen` subscription. Accounts connected earlier need a reconnect.
 
         ### Lost subscription
 
@@ -100827,23 +100834,32 @@ paths:
       x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: getAdPreviews
       tags: ["Ad Creatives"]
-      x-platforms: ["meta"]
+      x-platforms: ["meta", "linkedin", "pinterest", "x"]
       summary: Render previews of an existing ad
       description: |
-        Shows how an existing Meta ad looks in each placement, as embeddable previews.
+        Shows how an existing Meta, LinkedIn, Pinterest or X ad looks, as embeddable previews.
 
-        Renders an EXISTING ad per placement via Meta's `/{ad_id}/previews`. Each preview is an HTML
-        `<iframe>` snippet embeddable directly. Unknown `formats` values return Meta's 400 verbatim.
+        Each preview's `html` is an `<iframe>` snippet you can embed directly. Each network renders it with its own preview API:
+
+        | Network | Platform API | `format` values | Notes |
+        |---|---|---|---|
+        | Meta | `/{ad_id}/previews` | the `formats` you ask for (Meta `ad_format`) | Unknown `formats` values return Meta's 400 verbatim. |
+        | LinkedIn | `/rest/adPreviews` (`q=creative`) | `{placementName}_{contentPresentationType}`, e.g. `FEED_DESKTOP_WEBSITE`, `FEED_MOBILE_WEBSITE` | One preview per placement. The iframes expire after 3 hours. |
+        | Pinterest | `/ad_accounts/{id}/ad_previews`, from the ad's Pin | `PIN` | `url` carries the preview page, which expires after 7 days. |
+        | X | `/accounts/{id}/tweet_previews`, from the promoted post | `TWEET` | |
+
+        `formats` applies to Meta only; LinkedIn, Pinterest and X ignore it. Other ad networks (Google, TikTok, ...) answer 501.
 
         **Meta ads that are not synced yet.** Pass `accountId` with a Meta platform ad id that is not in
         Zernio's store to render it live through that connection; the response carries `synced: false`.
+        LinkedIn, Pinterest and X ads must be in Zernio's store.
       security:
         - bearerAuth: []
       parameters:
-        - { name: adId, in: path, required: true, schema: { type: string }, description: "Zernio ad id (24-char hex) or Meta platform ad id." }
+        - { name: adId, in: path, required: true, schema: { type: string }, description: "Zernio ad id (24-char hex), or a numeric Meta, LinkedIn or Pinterest platform ad id. X ads take the Zernio id." }
         - $ref: '#/components/parameters/UnsyncedMetaAdAccountId'
-        - { name: formats, in: query, schema: { type: string }, description: "Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD." }
-        - { name: productItemIds, in: query, schema: { type: string }, description: "Comma-separated Meta catalog product item ids or `catalog_id:base64url(retailer_id)` values (max 50) to render in a catalog ad, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the ad's product set." }
+        - { name: formats, in: query, schema: { type: string }, description: "Meta only. Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD." }
+        - { name: productItemIds, in: query, schema: { type: string }, description: "Meta only. Comma-separated Meta catalog product item ids or `catalog_id:base64url(retailer_id)` values (max 50) to render in a catalog ad, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the ad's product set." }
       responses:
         '409': { x-summary: "Several active connections reach this ad account, so the target is ambiguous: keep only one connected for this key.", description: "Several active connections on the API key's profiles reach the ad account of this ad (code `ambiguous_account`), so the connection to act with is ambiguous. Keep one of them connected or move the others to a profile this key cannot access." }
         '403': { $ref: '#/components/responses/AdAccountNotSelected' }
@@ -100855,19 +100871,23 @@ paths:
                 type: object
                 properties:
                   adId: { type: string }
+                  platform: { type: string, description: "The ad's platform: facebook, instagram, linkedin, pinterest or twitter (X)." }
                   synced: { type: boolean, description: "False when the ad was read live from Meta because it is not in Zernio's store (request made with `accountId`)." }
                   previews:
                     type: array
+                    description: "One entry per Meta format or LinkedIn placement, one entry on Pinterest and X. Empty when the ad has no Pin or post to preview."
                     items:
                       type: object
                       properties:
                         format: { type: string }
-                        html: { type: [string, "null"], description: "Meta's <iframe> snippet; null when Meta returned no preview for the format." }
-        '400': { description: "Invalid input, or Meta rejected the ad_format; the message carries Meta's error" }
+                        html: { type: [string, "null"], description: "The network's <iframe> snippet; null when it returned no preview." }
+                        url: { type: string, description: "Pinterest only: the preview page the iframe loads." }
+        '400': { description: "Invalid input, an ad not yet created on the platform, or Meta rejected the ad_format; the message carries the platform's error" }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Ad not found }
+        '422': { description: "No active connection can read this ad (code `linked_account_required`). Reconnect the account." }
         '429': { $ref: '#/components/responses/MetaRateLimited' }
-        '501': { x-summary: "Only Meta ads support this operation, and a non-Meta `accountId` also fails: use a Meta ad and connection.", description: "Only supported on Meta (facebook/instagram). `accountId` naming a connection that is not Meta also answers 501." }
+        '501': { x-summary: "Only Meta, LinkedIn, Pinterest and X ads have previews, and a non-Meta `accountId` also fails.", description: "Not supported on this ad's network (Google, TikTok, ...). `accountId` naming a connection that is not Meta also answers 501." }
 
   /v1/ads/{adId}/review:
     get:
@@ -114628,8 +114648,19 @@ paths:
                 properties:
                   platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp] }
                   eventsReceived: { type: integer, description: Events accepted by the platform. }
-                  eventsFailed: { type: integer, description: Events rejected (see failures). }
+                  eventsFailed: { type: integer, description: 'Events rejected (see failures). Events the platform refused only for now are queued instead (see `queued`).' }
                   eventsDropped: { type: integer, description: 'Events not sent because the visitor did not consent (see `consent`).' }
+                  eventsQueued: { type: integer, description: 'Events the platform refused only for now (rate limit, quota, an outage), which Zernio queued and sends again on its own. Do not resend them: a resend is not sent twice.' }
+                  queued:
+                    type: array
+                    description: 'The queued events, with the reason the platform gave for now. Their final outcome shows on `GET /v1/events/{id}`.'
+                    items:
+                      type: object
+                      properties:
+                        eventIndex: { type: integer, description: Index into the submitted events array. }
+                        eventId: { type: string }
+                        message: { type: string }
+                        code: { oneOf: [{ type: string }, { type: integer }] }
                   drops: { type: array, items: { $ref: '#/components/schemas/ConsentDrop' } }
                   failures:
                     type: array

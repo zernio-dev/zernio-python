@@ -13815,18 +13815,25 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Render previews of an existing ad
 
-            Shows how an existing Meta ad looks in each placement, as embeddable previews.
+            Shows how an existing Meta, LinkedIn, Pinterest or X ad looks, as embeddable previews.
 
-            Renders an EXISTING ad per placement via Meta's `/{ad_id}/previews`. Each preview is an HTML
-            `<iframe>` snippet embeddable directly. Unknown `formats` values return Meta's 400 verbatim.
+            Each preview's `html` is an `<iframe>` snippet you can embed directly. Each network renders it with its own preview API:
 
-            **Meta ads that are not synced yet.** Pass `accountId` with a Meta platform ad id that is not in
-            Zernio's store to render it live through that connection; the response carries `synced: false`.
+            | Network | Platform API | `format` values | Notes |
+            |---|---|---|---|
+            | Meta | `/{ad_id}/previews` | the `formats` you ask for (Meta `ad_format`) | Unknown `formats` values return Meta's 400 verbatim. |
+            | LinkedIn | `/rest/adPreviews` (`q=creative`) | `{placementName}_{contentPresentationType}`, e.g. `FEED_DESKTOP_WEBSITE`, `FEED_MOBILE_WEBSITE` | One preview per placement. The iframes expire after 3 hours. |
+            | Pinterest | `/ad_accounts/{id}/ad_previews`, from the ad's Pin | `PIN` | `url` carries the preview page, which expires after 7 days. |
+            | X | `/accounts/{id}/tweet_previews`, from the promoted post | `TWEET` | |
 
-            Platforms: meta
+            `formats` applies to Meta only; LinkedIn, Pinterest and X ignore it. Other ad networks (Google, TikTok, ...) answer 501.
+
+            **Meta ads that are not synced yet.** ...
+
+            Platforms: meta, linkedin, pinterest, x
 
             Args:
-                ad_id: Zernio ad id (24-char hex) or Meta platform ad id. (required)
+                ad_id: Zernio ad id (24-char hex), or a numeric Meta, LinkedIn or Pinterest platform ad id. X ads take the Zernio id. (required)
                 account_id: Meta only. A Zernio connection id (Meta Ads or Facebook connection) used when `{adId}` is a Meta ad not in Zernio's synced store, e.g. an Ads Manager ad on an ad account reached only through a Facebook connection.
 
         The ad is then read live from Meta through that connection, and the response carries `synced: false`. Ads Meta reports as DELETED are returned too, with their status.
@@ -13839,8 +13846,8 @@ def register_generated_tools(mcp, _get_client):
         - Connection that is not Meta: 501.
 
         Ignored when the ad is in the store (its own connection is used). Without it, an unsynced ad answers 404 `ad_not_found`. Writes (PUT, DELETE, status) still need the ad in the store.
-                formats: Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD.
-                product_item_ids: Comma-separated Meta catalog product item ids or `catalog_id:base64url(retailer_id)` values (max 50) to render in a catalog ad, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the ad's product set."""
+                formats: Meta only. Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD.
+                product_item_ids: Meta only. Comma-separated Meta catalog product item ids or `catalog_id:base64url(retailer_id)` values (max 50) to render in a catalog ad, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the ad's product set."""
         client = _get_client()
         try:
             response = client.ad_creatives.get_ad_previews(
