@@ -229,6 +229,10 @@ class AdCampaignResultsResource:
             f"/v1/ads/campaign-results/metrics/{key}", data=payload
         )
 
+    def delete_campaign_result_metric(self, key: str) -> dict[str, Any]:
+        """Delete a formula"""
+        return self._client._delete(f"/v1/ads/campaign-results/metrics/{key}")
+
     async def aupload_campaign_results(
         self, rows: list[dict[str, Any]], *, idempotency_key: str | None = None
     ) -> dict[str, Any]:
@@ -362,3 +366,7 @@ class AdCampaignResultsResource:
         return await self._client._aput(
             f"/v1/ads/campaign-results/metrics/{key}", data=payload
         )
+
+    async def adelete_campaign_result_metric(self, key: str) -> dict[str, Any]:
+        """Delete a formula (async)"""
+        return await self._client._adelete(f"/v1/ads/campaign-results/metrics/{key}")

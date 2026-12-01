@@ -730,6 +730,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_campaign_results.get_campaign_results_totals()` | Get your results totals |
 | `ad_campaign_results.get_campaign_results_upload()` | Check a results upload |
 | `ad_campaign_results.get_tag_new_ads()` | Get the Tag new ads setting |
+| `ad_campaign_results.delete_campaign_result_metric()` | Delete a formula |
 | `ad_campaign_results.set_campaign_result_events()` | Choose the events that count as campaign results |
 | `ad_campaign_results.set_campaign_result_metric()` | Name a result metric or define a formula |
 | `ad_campaign_results.set_campaign_result_profit()` | Set your margin and cost per order |
