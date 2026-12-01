@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.919.0"
+  version: "1.919.1"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -51299,7 +51299,7 @@ paths:
       parameters:
         - { name: accountId, in: path, required: true, schema: { type: string }, description: Instagram account ID }
         - { name: userId, in: path, required: true, schema: { type: string }, description: 'Instagram-scoped user id (IGSID) from a webhook payload' }
-        - { name: refresh, in: query, required: false, schema: { type: boolean }, description: Bypass the cache and re-query Meta }
+        - { name: refresh, in: query, required: false, schema: { type: boolean }, description: 'Re-query Meta even when it could not resolve this user in the last 2 minutes. A known follow status is always re-checked live.' }
       responses:
         '200':
           description: Follow status (fields are null when Meta would not resolve it)

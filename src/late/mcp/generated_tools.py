@@ -1421,7 +1421,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Instagram account ID (required)
             user_id: Instagram-scoped user id (IGSID) from a webhook payload (required)
-            refresh: Bypass the cache and re-query Meta"""
+            refresh: Re-query Meta even when it could not resolve this user in the last 2 minutes. A known follow status is always re-checked live."""
         client = _get_client()
         try:
             response = client.accounts.get_instagram_follow_status(
