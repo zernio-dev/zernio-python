@@ -14522,7 +14522,7 @@ def register_generated_tools(mcp, _get_client):
 
         Lists a creator's Instagram posts you can run as Partnership Ads, looked up by creator or post link (private beta).
 
-        Lists creator Instagram posts available to the advertiser for Partnership Ads. Supply creatorUsername or postUrl. Requires instagram_branded_content_ads_brand permission and an advertiser Instagram Business Account.
+        Lists creator Instagram posts available to the advertiser for Partnership Ads. Supply creatorUsername or postUrl. Requires instagram_branded_content_ads_brand permission and an advertiser Instagram Business Account whose Facebook Page belongs to a Meta business portfolio. Returns up to 50 posts.
 
         Platforms: meta
 
@@ -14530,7 +14530,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount ID. (required)
             creator_username: Creator username. Required unless postUrl is supplied.
             post_url: Instagram post permalink. Required unless creatorUsername is supplied.
-            only_allowlisted: Return only creators with account-level permission."""
+            only_allowlisted: With creatorUsername, return only posts that are ready to run as ads. Ignored with postUrl."""
         client = _get_client()
         try:
             response = client.ad_creatives.list_partnership_ad_content(

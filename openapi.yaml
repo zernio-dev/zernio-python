@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.894.0"
+  version: "1.895.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -126936,7 +126936,7 @@ paths:
       description: |
         Lists a creator's Instagram posts you can run as Partnership Ads, looked up by creator or post link (private beta).
 
-        Lists creator Instagram posts available to the advertiser for Partnership Ads. Supply creatorUsername or postUrl. Requires instagram_branded_content_ads_brand permission and an advertiser Instagram Business Account.
+        Lists creator Instagram posts available to the advertiser for Partnership Ads. Supply creatorUsername or postUrl. Requires instagram_branded_content_ads_brand permission and an advertiser Instagram Business Account whose Facebook Page belongs to a Meta business portfolio. Returns up to 50 posts.
       tags:
         - 'Ad Creatives'
       x-platforms:
@@ -126960,7 +126960,7 @@ paths:
           in: 'query'
           schema:
             type: 'boolean'
-          description: 'Return only creators with account-level permission.'
+          description: 'With creatorUsername, return only posts that are ready to run as ads. Ignored with postUrl.'
       responses:
         "200":
           description: 'Advertisable Instagram media.'
@@ -126982,14 +126982,19 @@ paths:
                           type: 'string'
                         hasPermissionForPartnershipAd:
                           type: 'boolean'
-                        isCreatorAllowlisted:
-                          type: 'boolean'
+                          description: 'True when Meta reports the post as AD_READY or NEEDS_ATTENTION.'
+                        adEligibility:
+                          type: 'string'
+                          description: "Meta's eligibility for the post: AD_READY, NEEDS_ATTENTION, INELIGIBLE or EXCLUDED."
+                        permissionType:
+                          type: 'string'
+                          description: "Meta's permission type for the post, passed through."
+                        permissionStatus:
+                          type: 'string'
+                          description: "Meta's permission status for the post, passed through."
                         eligibilityErrors:
                           type: 'array'
-                          items:
-                            type: 'string'
-                        recommendedCampaignObjectives:
-                          type: 'array'
+                          description: 'Why Meta will not run the post, or what needs attention.'
                           items:
                             type: 'string'
               example:
@@ -127002,7 +127007,7 @@ paths:
         "404": *a4
         "409": *a5
         "422":
-          description: 'The advertiser Instagram Business Account could not be resolved.'
+          description: 'The advertiser Instagram Business Account, its Facebook Page or the business portfolio that owns the Page could not be resolved.'
   /v1/ads/partnership-permissions:
     get:
       x-resource-group: "ads"
