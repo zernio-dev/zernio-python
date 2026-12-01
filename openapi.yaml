@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.912.0"
+  version: "1.913.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -17886,6 +17886,10 @@ components:
         protectContent:
           type: boolean
           description: Protect message content from forwarding and saving
+        messageThreadId:
+          type: integer
+          minimum: 1
+          description: Forum topic (message thread) id to post into, in a supergroup with topics.
       description: Text, images (up to 10), videos (up to 10), and mixed media albums. Captions up to 1024 chars for media, 4096 for text-only.
 
     SnapchatPlatformData:
