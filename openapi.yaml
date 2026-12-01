@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261201.222907"
+  version: "1.20261201.225828"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -13014,6 +13014,17 @@ components:
             noRenderableContent:
               type: boolean
               description: 'Instagram and Facebook Messenger only. Set when the sent message carries nothing an integrator can render: a `template` attachment with no text and no parseable content, a story reply with neither text nor attachments, or Meta''s `is_unsupported` flag. Absence means not flagged, never checked and renderable.'
+            storyReply:
+              type: object
+              description: 'Instagram only. The story this outgoing message replies to, set when the account answered a story from the native Instagram app. Same shape as `storyReply` on message.received. `storyUrl` is a Meta CDN link that expires about 24 hours after the story posted.'
+              required: [storyId]
+              properties:
+                storyId:
+                  type: string
+                  description: The Instagram story ID the reply answers.
+                storyUrl:
+                  type: string
+                  description: Meta CDN URL for the story media. Expires about 24 hours after the story posted.
             metaInteractive:
               type: object
               description: 'Instagram/Facebook only. The buttons, quickReplies and/or template this outgoing message carried, as sent (tracked urls included when link tracking wrapped a button). Absent when the send carried none.'
