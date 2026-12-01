@@ -53483,6 +53483,7 @@ def register_generated_tools(mcp, _get_client):
 
         - `smsCapable: false`: the number type can't do SMS at all.
         - `notReady: true`: the number is still provisioning at the carrier; try again once provisioning finishes.
+        - `pending: true`: the carrier refused to enable messaging on the number for now. SMS stays off, and we keep retrying and turn it on automatically once the carrier allows it.
 
         ### US registration
 
@@ -53490,7 +53491,7 @@ def register_generated_tools(mcp, _get_client):
 
         - `alreadyRegistered: true`: a prior registration still covers this number; SMS was reactivated.
         - `reusable` set: you have an approved registration this number can join in one click via `POST /v1/phone-numbers/{id}/sms/reuse-registration` (no new brand/campaign, no extra carrier fee).
-        - `needsRegistration: true` and no `reusable`: start one via `POST /v1/sms/registrations`.
+        - `needsRegistration: true` ...
 
         Args:
             id: Phone number record ID (from GET /v1/phone-numbers). (required)"""

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.893.1"
+  version: "1.893.2"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -86980,6 +86980,7 @@ paths:
 
         - `smsCapable: false`: the number type can't do SMS at all.
         - `notReady: true`: the number is still provisioning at the carrier; try again once provisioning finishes.
+        - `pending: true`: the carrier refused to enable messaging on the number for now. SMS stays off, and we keep retrying and turn it on automatically once the carrier allows it.
 
         ### US registration
 
@@ -86995,14 +86996,14 @@ paths:
       responses:
         '200':
           x-summary: "Check `enabled`: false means the number cannot do SMS or is not ready yet."
-          description: "Result. Check `enabled`: a 200 with `enabled: false` means the number can't do SMS (`smsCapable: false`) or isn't ready yet (`notReady: true`)."
+          description: "Result. Check `enabled`: a 200 with `enabled: false` means the number can't do SMS (`smsCapable: false`), isn't ready yet (`notReady: true`) or is waiting on the carrier (`pending: true`)."
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   enabled: { type: boolean }
-                  id: { type: string, description: The SMS account ID (present when enabled). }
+                  id: { type: string, description: The SMS account ID (present when enabled or pending). }
                   phoneNumber: { type: string }
                   isActive: { type: boolean, description: False for US numbers until their registration is approved. }
                   country: { type: string }
@@ -87010,6 +87011,7 @@ paths:
                   mmsCapable: { type: boolean }
                   domesticOnly: { type: boolean }
                   notReady: { type: boolean, description: Number is still provisioning at the carrier; retry shortly. }
+                  pending: { type: boolean, description: "The carrier refused to enable messaging on the number for now. SMS turns on automatically once it allows it." }
                   needsRegistration: { type: boolean, description: US only; a carrier registration is required before delivery. }
                   alreadyRegistered: { type: boolean, description: A prior non-rejected registration already covers this number; no re-submit needed. }
                   registrationStatus: { type: [string, "null"], enum: [pending, approved, rejected, null] }
