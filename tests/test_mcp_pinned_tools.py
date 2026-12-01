@@ -21,6 +21,12 @@ async def test_the_inbox_and_media_url_reads_are_listed_without_a_search() -> No
     } <= listed
 
 
+async def test_the_dm_send_tool_is_listed_without_a_search() -> None:
+    listed = {t.name for t in await server.mcp.list_tools()}
+
+    assert "messages_send_inbox_message" in listed
+
+
 async def test_an_unpinned_tool_is_found_by_search_and_not_listed_up_front() -> None:
     listed = {t.name for t in await server.mcp.list_tools()}
     async with Client(server.mcp) as client:

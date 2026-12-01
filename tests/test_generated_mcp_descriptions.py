@@ -230,3 +230,44 @@ def test_referenced_path_parameter_reaches_the_tool_and_the_sdk_call(generator):
     asyncio.run(mcp.call_tool("probe_tool", {"account_id": "acc_1"}))
 
     client.probe.probe.assert_called_once_with(account_id="acc_1")
+
+
+def test_agent_descriptions_replace_the_spec_reference_text(generator):
+    long_text = "word " * 400
+    params = [
+        {"name": "buttons", "description": long_text},
+        {"name": "subject", "description": long_text},
+    ]
+
+    trimmed = {p["name"]: p["description"] for p in generator._with_agent_descriptions("sendInboxMessage", params)}
+
+    assert trimmed["buttons"] == generator.AGENT_PARAM_DESCRIPTIONS["sendInboxMessage"]["buttons"]
+    assert len(trimmed["subject"]) <= generator.MAX_TRIMMED_PARAM_DESCRIPTION_CHARS + len(" ...")
+    assert generator._with_agent_descriptions("listPosts", params) == params
+
+
+def test_every_agent_param_description_names_a_real_parameter(generator):
+    import yaml
+
+    spec = yaml.safe_load((Path(__file__).resolve().parents[1] / "openapi.yaml").read_text())
+    operations = {
+        op["operationId"]: (op, path_item)
+        for path_item in spec["paths"].values()
+        for op in path_item.values()
+        if isinstance(op, dict) and "operationId" in op
+    }
+    for operation_id, overrides in generator.AGENT_PARAM_DESCRIPTIONS.items():
+        operation, path_item = operations[operation_id]
+        names = {p["name"] for p in generator.extract_parameters(operation, spec, path_item)}
+        assert set(overrides) <= names, operation_id
+
+
+def test_the_dm_send_tool_definition_stays_small():
+    from late.mcp.generated_tools import register_generated_tools
+
+    mcp = FastMCP("probe")
+    register_generated_tools(mcp, lambda: None)
+    tool = {t.name: t for t in asyncio.run(mcp.list_tools())}["messages_send_inbox_message"]
+
+    assert "https://docs.zernio.com/messages/send-inbox-message" in tool.description
+    assert len(tool.description) + len(str(tool.parameters)) < 10_000

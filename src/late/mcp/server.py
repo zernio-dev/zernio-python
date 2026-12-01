@@ -152,8 +152,9 @@ _PINNED_TOOLS = [
     # Account health
     "accounts_get_all_accounts_health", "accounts_get_account_health",
     "accounts_get_follower_stats",
-    # Inbox conversations
+    # Inbox conversations: read, then reply
     "messages_list_inbox_conversations", "messages_get_inbox_conversation_messages",
+    "messages_send_inbox_message",
     # Cross-platform analytics basics
     "analytics_get_analytics", "analytics_get_best_time_to_post",
     "analytics_get_daily_metrics", "analytics_get_post_timeline",
@@ -289,9 +290,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
 
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
-        # A generated description runs to ~15K characters, so BM25's length
-        # normalisation buried messages_send_inbox_message even for the query
-        # "send inbox message". A tool whose name the query spells out leads.
+        # Generated descriptions run to thousands of characters, and BM25's
+        # length normalisation buried messages_send_inbox_message (then ~15K)
+        # even for the query "send inbox message". A tool whose name the query
+        # spells out leads.
         by_text = await self._search_by_text(tools, query)
         named = _tools_named_by(query, tools)
         return list({t.name: t for t in [*named, *by_text]}.values())[: self._max_results]
@@ -424,8 +426,8 @@ of silently picking the first matching account has been removed.
 
 INBOX (DMs):
 To answer a DM, read it with messages_list_inbox_conversations and
-messages_get_inbox_conversation_messages, then send the reply with call_tool
-name messages_send_inbox_message (conversation_id, account_id, message).
+messages_get_inbox_conversation_messages, then send the reply with
+messages_send_inbox_message (conversation_id, account_id, message).
 
 CONVERSION TRACKING:
 To add Zernio conversion tracking to a project, call conversions_get_setup
