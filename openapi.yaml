@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.921.0"
+  version: "1.20261201.193852"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -25728,10 +25728,18 @@ components:
             - $ref: '#/components/schemas/AdRuleAutomationDefinition'
             - $ref: '#/components/schemas/AutomationRecord'
             - type: object
-              required: [limits]
+              required: [limits, timezone, timezoneSource]
               properties:
                 kind: { type: string, const: ad_rule }
                 graph: { $ref: '#/components/schemas/AutomationGraph' }
+                timezone:
+                  type: [string, 'null']
+                  example: America/Los_Angeles
+                  description: 'The IANA timezone `trigger.times` and `trigger.quietHours` run in. `UTC` when the ad account has no stored timezone. Null when the trigger has neither (an interval alone).'
+                timezoneSource:
+                  type: [string, 'null']
+                  enum: [ad_account, default_utc, null]
+                  description: '`ad_account` when `timezone` is the ad account''s own timezone, `default_utc` when the ad account has none stored so the schedule runs in UTC. Null with a null `timezone`.'
         - allOf:
             - $ref: '#/components/schemas/EventAutomationDefinition'
             - $ref: '#/components/schemas/AutomationRecord'
