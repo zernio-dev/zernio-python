@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.901.0"
+  version: "1.901.1"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -113821,7 +113821,7 @@ paths:
                         Required for meta_engagement audiences (Meta only): what people
                         engaged with. `page` = a Facebook Page, `instagram` = an IG
                         professional account, `video` = a video.
-                    sourceId: { type: string, description: "Required for meta_engagement: the Page / IG account / video id." }
+                    sourceId: { type: string, description: "Required for meta_engagement: the Page / IG account / video id, as a string (a JSON number above 2^53 is rounded before it reaches Zernio). For `video` without a `rule` it must be all digits." }
                     event:
                       type: string
                       maxLength: 100
