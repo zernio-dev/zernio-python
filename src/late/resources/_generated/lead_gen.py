@@ -166,6 +166,15 @@ class LeadGenResource:
         )
         return self._client._patch(f"/v1/ads/leads/{id}", data=payload)
 
+    def delete_lead(self, id: str, *, account_id: str | None = None) -> dict[str, Any]:
+        """Delete a Meta lead"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+            }
+        )
+        return self._client._delete(f"/v1/ads/leads/{id}", params=params)
+
     def create_lead(
         self,
         profile_id: str,
@@ -397,6 +406,17 @@ class LeadGenResource:
             }
         )
         return await self._client._apatch(f"/v1/ads/leads/{id}", data=payload)
+
+    async def adelete_lead(
+        self, id: str, *, account_id: str | None = None
+    ) -> dict[str, Any]:
+        """Delete a Meta lead (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+            }
+        )
+        return await self._client._adelete(f"/v1/ads/leads/{id}", params=params)
 
     async def acreate_lead(
         self,

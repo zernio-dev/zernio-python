@@ -11512,8 +11512,6 @@ def register_generated_tools(mcp, _get_client):
         end_date: str | None = None,
         schedule: dict[str, Any] | None = None,
         targeting: dict[str, Any] | None = None,
-        location_targeting_type: Literal["presence", "presence_or_interest"]
-        | None = None,
         raw_targeting: dict[str, Any] | None = None,
         meta_saved_audience_id: str | None = None,
         bid_strategy: Literal[
@@ -11590,7 +11588,7 @@ def register_generated_tools(mcp, _get_client):
 
             `accountId` may be the posting X account or its X Ads connection: either ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit
+            Platforms: meta, tiktok, linkedin, pinterest, x, reddit
 
             Args:
                 stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
@@ -11601,14 +11599,14 @@ def register_generated_tools(mcp, _get_client):
         - Reddit: the post id, with or without the `t3_` prefix.
         - Meta: a Page post id (`<pageId>_<postId>` or the bare post id) or an Instagram media id.
         - Meta Ads business-login connection (platform metaads): the id is resolved live. An Instagram media id is boosted as that media, running as the Instagram account that owns it.
-                account_id: Zernio account id. Normally the connected posting account (facebook, instagram, tiktok, linkedin, pinterest, twitter), a googleads account or a redditads account.
+                account_id: Zernio account id. Normally the connected posting account (facebook, instagram, tiktok, linkedin, pinterest, twitter) or a redditads account. A Google Ads account (googleads) is a 400: a Google ad needs its own images and copy, so create it with POST /v1/ads/create.
 
         TikTok: the TikTok Ads connection (platform tiktokads) is also accepted when the post brings its own authorization (sparkAuthCode or sparkPosts), so Spark ads need no organic TikTok account connected. Such a call cannot use a Zernio postId: send the TikTok item id (as platformPostId, or in postId). (required)
                 ad_account_id: Platform ad account ID (required)
                 name: (required)
                 campaign_name: Exact name for the campaign this boost provisions. Omitted keeps the default `<name> - Campaign`. Every platform: on LinkedIn it names the campaign group. Ignored on the Meta attach shape (`adSetId`), which creates no campaign.
-                ad_set_name: Exact name for the ad-group level this boost provisions. Omitted keeps the default `<name> - Ad Group`. Meta: ad set; TikTok, Pinterest, Google: ad group; X: line item; LinkedIn: the campaign under the campaign group. Ignored on the Meta attach shape.
-                goal: Available goals vary by platform. Meta (Facebook/Instagram) and TikTok support all 7. LinkedIn supports all except app_promotion. X supports engagement, traffic, awareness, video_views, app_promotion. Pinterest and Google Ads support only engagement, traffic, awareness, video_views. Reddit supports traffic, awareness, video_views, lead_generation and conversions. (required)
+                ad_set_name: Exact name for the ad-group level this boost provisions. Omitted keeps the default `<name> - Ad Group`. Meta: ad set; TikTok, Pinterest: ad group; X: line item; LinkedIn: the campaign under the campaign group. Ignored on the Meta attach shape.
+                goal: Available goals vary by platform. Meta (Facebook/Instagram) and TikTok support all 7. LinkedIn supports all except app_promotion. X supports engagement, traffic, awareness, video_views, app_promotion. Pinterest supports only engagement, traffic, awareness, video_views. Reddit supports traffic, awareness, video_views, lead_generation and conversions. (required)
                 ad_set_id: Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.
 
         - Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400.
@@ -11636,8 +11634,7 @@ def register_generated_tools(mcp, _get_client):
 
         Anything that is not an ISO 8601 date or date-time is a 400 on `endDate`.
                 schedule: Alias of the top-level `startDate` / `endDate`, kept for existing callers. Sending both forms with differing values is a 400. Object with keys: startDate (string) - Alias of startDate, kept for existing callers; endDate (string) - Alias of endDate, kept for existing callers
-                targeting: Same geo/demographic fields as the `TargetingSpec` used by /v1/ads/create. Geo keys (`regions`/`cities`/`zips`/`metros`) resolve via GET /v1/ads/targeting/search?dimension=geo. - Meta only: city radius and lat/lng `customLocations`. They preserve the boosted post's social proof (the ad references the existing post). - LinkedIn: the B2B fields of `TargetingSpec` apply (`industries`, `companySizes`, `seniorities`, `jobFunctions`, `jobTitles`, `skills`). - Reddit: the whole `TargetingSpec` applies, including `communities`, `excludedCommunities`, `conversationKeywords`, `excludedConversationKeywords`, `interests`, `audienceInclude` / `audienceExclude` and `excludedLocations`. Without any geo the ad targets the US. Object with keys: ageMin (integer); ageMax (integer); gender (one of: all, male, female) - Applied on Meta, TikTok, Pinterest and Reddit. Ignored on Google, LinkedIn and X.; languages (list of string) - Language codes, the same format as `languages` on POST /v1/ads/create. - Meta: ISO 639-1 codes. A bare code targets all regional variants (\"en\" = all ...; countries (list of string) - ISO country codes. Required for TikTok boosts (TikTok's ad group requires location_ids); optional on other platforms.; regions (list of objects with keys key, name) - Region/state targeting. `key` from /v1/ads/targeting/search?dimension=geo&geoType=region.; cities (list of objects with keys key, name, radius, distanceUnit) - City targeting. Optional `radius` + `distanceUnit` extend beyond the city limits (both set together, Meta only).; zips (list of objects with keys key, name) - Postal/ZIP targeting. `key` is the platform's postal location ID (e.g. Meta `US:94304`).; metros (list of objects with keys key, name) - DMA / metro-area targeting. `key` is the platform's metro ID (e.g. Meta `DMA:807`).; customLocations (list of objects with keys latitude, longitude, radius, distanceUnit, name, address) - Point-radius (lat/lng) targeting (Meta custom_locations). No geo `key` lookup needed.; interests (list of objects with keys id, name) - Interest objects from /v1/ads/interests. Each must include id and name.; advantage_audience (any) - Meta only. 0 or false = disabled (default), 1 or true = enabled (booleans are sent to Meta as 1/0).
-                location_targeting_type: Google only (400 elsewhere). Written on the campaign the boost creates.
+                targeting: Same geo/demographic fields as the `TargetingSpec` used by /v1/ads/create. Geo keys (`regions`/`cities`/`zips`/`metros`) resolve via GET /v1/ads/targeting/search?dimension=geo. - Meta only: city radius and lat/lng `customLocations`. They preserve the boosted post's social proof (the ad references the existing post). - LinkedIn: the B2B fields of `TargetingSpec` apply (`industries`, `companySizes`, `seniorities`, `jobFunctions`, `jobTitles`, `skills`). - Reddit: the whole `TargetingSpec` applies, including `communities`, `excludedCommunities`, `conversationKeywords`, `excludedConversationKeywords`, `interests`, `audienceInclude` / `audienceExclude` and `excludedLocations`. Without any geo the ad targets the US. Object with keys: ageMin (integer); ageMax (integer); gender (one of: all, male, female) - Applied on Meta, TikTok, Pinterest and Reddit. Ignored on LinkedIn and X.; languages (list of string) - Language codes, the same format as `languages` on POST /v1/ads/create. - Meta: ISO 639-1 codes. A bare code targets all regional variants (\"en\" = all ...; countries (list of string) - ISO country codes. Required for TikTok boosts (TikTok's ad group requires location_ids); optional on other platforms.; regions (list of objects with keys key, name) - Region/state targeting. `key` from /v1/ads/targeting/search?dimension=geo&geoType=region.; cities (list of objects with keys key, name, radius, distanceUnit) - City targeting. Optional `radius` + `distanceUnit` extend beyond the city limits (both set together, Meta only).; zips (list of objects with keys key, name) - Postal/ZIP targeting. `key` is the platform's postal location ID (e.g. Meta `US:94304`).; metros (list of objects with keys key, name) - DMA / metro-area targeting. `key` is the platform's metro ID (e.g. Meta `DMA:807`).; customLocations (list of objects with keys latitude, longitude, radius, distanceUnit, name, address) - Point-radius (lat/lng) targeting (Meta custom_locations). No geo `key` lookup needed.; interests (list of objects with keys id, name) - Interest objects from /v1/ads/interests. Each must include id and name.; advantage_audience (any) - Meta only. 0 or false = disabled (default), 1 or true = enabled (booleans are sent to Meta as 1/0).
                 raw_targeting: Meta only. A Meta-native targeting spec (e.g. `{ "geo_locations": { "cities": [{ "key": "...", "radius": 15, "distance_unit": "kilometer" }] } }`). Sent alone, it is forwarded unchanged. Use it for advanced fields the structured object does not expose (flexible_spec, excluded audiences, business places, user_os, wireless_carrier).
 
         **With `targeting`:** rawTargeting is the BASE layer and the built camelCase spec is merged on top, key by key (camelCase wins on collision).
@@ -11710,7 +11707,7 @@ def register_generated_tools(mcp, _get_client):
 
         **Reddit**: the ad's `click_url`, where a click on the promoted post lands.
 
-        Ignored on LinkedIn / Pinterest / X / Google, which infer the destination
+        Ignored on LinkedIn / Pinterest / X, which infer the destination
         from the boosted post.
                 call_to_action: CTA button label. Non-messaging CTAs require `linkUrl`.
         WHATSAPP_MESSAGE, MESSAGE_PAGE, and INSTAGRAM_MESSAGE do not
@@ -11774,7 +11771,7 @@ def register_generated_tools(mcp, _get_client):
         Rejected with a 400 alongside `adSetId` or `existingCampaignId`, where no campaign is created (change an existing one with PUT /v1/ads/campaigns/{campaignId}/status).
                 ad_set_status: Every platform, same semantics as POST /v1/ads/create. Sets the switch of the new ad set alone and overrides `status` for it. Omitted, it follows `status`.
 
-        The ad set is the ad group on Google, TikTok and Pinterest; the campaign on LinkedIn (it stays DRAFT when held); the line item on X.
+        The ad set is the ad group on TikTok and Pinterest; the campaign on LinkedIn (it stays DRAFT when held); the line item on X.
 
         **Precedence.** A level status (`campaignStatus`, `adSetStatus`, `adStatus`) always wins for its level. `status: PAUSED` then holds the top-most new object without a level status, only when no level status is PAUSED; every other new object is switched on.
 
@@ -11870,7 +11867,6 @@ def register_generated_tools(mcp, _get_client):
                 end_date=end_date,
                 schedule=schedule,
                 targeting=targeting,
-                location_targeting_type=location_targeting_type,
                 raw_targeting=raw_targeting,
                 meta_saved_audience_id=meta_saved_audience_id,
                 bid_strategy=bid_strategy,
@@ -43928,6 +43924,40 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Delete a Meta lead",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def lead_gen_delete_lead(id: str, account_id: str | None = None) -> str:
+        """Delete a Meta lead
+
+        Permanently erases one Meta lead from Zernio, with its answers, consent responses and status, and asks Meta to delete it too. Use it for a data erasure request.
+
+        Zernio's copy is erased whatever Meta answers. `metaDeletion` says what happened on Meta:
+
+        - `deleted`: Meta removed the lead.
+        - `not_found`: Meta no longer has the lead, or the connection can no longer read it.
+        - `kept`: Meta refused and still holds the lead. Meta deletes test leads through the API but can keep real ones until its own retention expires them. Delete it in Meta's Leads Center too. Until then, a lead among the form's newest can be stored again by the next lead sync.
+        - `failed`: Meta could not be reached (an expired token or a disconnected Page, for example). `metaError` carries the reason. The lead may still be on Meta, so a later lead sync can store it again, as with `kept`.
+
+        Contacts, conversations and conversion events created from the lead are not erased. `lead.received` webhooks already delivered stay ...
+
+        Platforms: meta
+
+        Args:
+            id: Zernio lead id, or the Meta leadgenId (then accountId is required). (required)
+            account_id: Required when `{id}` is a Meta leadgenId: the facebook or metaads account that received the lead."""
+        client = _get_client()
+        try:
+            response = client.lead_gen.delete_lead(id=id, account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Create a lead from your own form",
             readOnlyHint=False,
             destructiveHint=True,
@@ -64979,6 +65009,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "lead_gen_create_lead": ("automations:write",),
     "lead_gen_create_lead_form": ("ads:write",),
     "lead_gen_create_test_lead": ("automations:write",),
+    "lead_gen_delete_lead": ("automations:write",),
     "lead_gen_delete_test_lead": ("automations:write",),
     "lead_gen_get_lead_form": (
         "ads:read",
