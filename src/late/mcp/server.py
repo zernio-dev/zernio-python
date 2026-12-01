@@ -279,7 +279,7 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
     # The catalog last passed to FastMCP's _search, whose index is still current.
     _indexed_tools: Sequence[Tool] = ()
 
-    async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
+    async def _search_by_text(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
         if tools is not self._indexed_tools:
             results = await super()._search(tools, query)
             self._indexed_tools = tools
@@ -287,6 +287,14 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             return results
         indices = self._index.query(query, self._max_results)
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
+
+    async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
+        # A generated description runs to ~15K characters, so BM25's length
+        # normalisation buried messages_send_inbox_message even for the query
+        # "send inbox message". A tool whose name the query spells out leads.
+        by_text = await self._search_by_text(tools, query)
+        named = _tools_named_by(query, tools)
+        return list({t.name: t for t in [*named, *by_text]}.values())[: self._max_results]
 
     async def closest_tools(self, name: str, ctx: Context | None) -> list[str]:
         """Real tool names nearest a mistyped or guessed one, pinned tools included."""
@@ -305,6 +313,21 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             if n
         ]
         return list(dict.fromkeys(interleaved))[:_MAX_TOOL_SUGGESTIONS]
+
+
+def _tools_named_by(query: str, tools: Sequence[Tool]) -> list[Tool]:
+    """Tools whose name, past its area prefix, is three or more words all in the query."""
+    query_words = {_singular(w) for w in re.findall(r"[a-z0-9]+", query.lower())}
+    named = []
+    for tool in tools:
+        action_words = {_singular(w) for w in tool.name.split("_")[1:]}
+        if len(action_words) >= 3 and action_words <= query_words:
+            named.append(tool)
+    return named
+
+
+def _singular(word: str) -> str:
+    return word[:-1] if word.endswith("s") and not word.endswith("ss") else word
 
 
 def _names_sharing_words(guess: str, names: Sequence[str]) -> list[str]:
@@ -398,6 +421,11 @@ If account_id is omitted and the selection is ambiguous, the write tools
 return an error containing the candidate list - read it, pick the right
 account, and retry with account_id set. Never guess. The legacy behaviour
 of silently picking the first matching account has been removed.
+
+INBOX (DMs):
+To answer a DM, read it with messages_list_inbox_conversations and
+messages_get_inbox_conversation_messages, then send the reply with call_tool
+name messages_send_inbox_message (conversation_id, account_id, message).
 
 CONVERSION TRACKING:
 To add Zernio conversion tracking to a project, call conversions_get_setup
