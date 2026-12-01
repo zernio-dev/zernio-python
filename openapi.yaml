@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.911.0"
+  version: "1.912.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -4650,13 +4650,14 @@ components:
       type: object
       description: 'A tracking site''s page views over a period, as approximate distinct counts.'
       properties:
-        visits: { type: integer, description: Page views without bots. }
+        visits: { type: integer, description: Page views without bots or hits held as suspicious. }
         bots: { type: integer, description: Page views from bots. }
+        held: { type: integer, description: 'Hits of any event held as suspicious (an automated browser, or a form bot that filled a hidden field), bots aside: stored, never sent to ad platforms and never counted in `visits`, `purchases`, `leads` or `checkouts`.' }
         consented: { type: integer, description: 'Page views with ad storage consent, at most `visits`.' }
-        purchases: { type: integer, description: Purchases recorded on the site. }
+        purchases: { type: integer, description: Purchases recorded on the site without hits held as suspicious. }
         recovered: { type: integer, description: 'Purchases with ad consent for which no browser pixel fired, so only the server reported them.' }
-        leads: { type: integer, description: Leads recorded on the site without bots. }
-        checkouts: { type: integer, description: Checkouts started on the site without bots. }
+        leads: { type: integer, description: Leads recorded on the site without bots or hits held as suspicious. }
+        checkouts: { type: integer, description: Checkouts started on the site without bots or hits held as suspicious. }
     SmsOptOutRequest:
       type: object
       required: [accountId, phone]
