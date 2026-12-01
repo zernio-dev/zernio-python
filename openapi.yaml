@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.902.0"
+  version: "1.903.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -100793,6 +100793,12 @@ paths:
                   type: object
                   additionalProperties: true
                   description: "Raw Meta creative spec forwarded to /generatepreviews. Mutually exclusive with existingCreativeId. An `object_story_spec` without `page_id` or `instagram_user_id`, and a `source_instagram_media_id` spec without `instagram_user_id`, get the connection's Facebook Page and Instagram account, as a create would."
+                productItemIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items: { type: string, pattern: '^[0-9]+(:[A-Za-z0-9_-]+=*)?$' }
+                  description: "Meta catalog product item ids (or `catalog_id:base64url(retailer_id)`) to render in a catalog (Advantage+ catalog) creative, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the creative's product set."
       responses:
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
@@ -100837,6 +100843,7 @@ paths:
         - { name: adId, in: path, required: true, schema: { type: string }, description: "Zernio ad id (24-char hex) or Meta platform ad id." }
         - $ref: '#/components/parameters/UnsyncedMetaAdAccountId'
         - { name: formats, in: query, schema: { type: string }, description: "Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD." }
+        - { name: productItemIds, in: query, schema: { type: string }, description: "Comma-separated Meta catalog product item ids or `catalog_id:base64url(retailer_id)` values (max 50) to render in a catalog ad, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the ad's product set." }
       responses:
         '409': { x-summary: "Several active connections reach this ad account, so the target is ambiguous: keep only one connected for this key.", description: "Several active connections on the API key's profiles reach the ad account of this ad (code `ambiguous_account`), so the connection to act with is ambiguous. Keep one of them connected or move the others to a profile this key cannot access." }
         '403': { $ref: '#/components/responses/AdAccountNotSelected' }
@@ -112291,7 +112298,7 @@ paths:
 
         Results are scoped to the advertiser's targetable markets (pass `adAccountId` when the connection holds several advertisers). A two-letter `q` also matches a country by ISO code (`q=GB` returns the United Kingdom first).
 
-        A `country` result's id is its ISO 3166-1 alpha-2 code, for `targeting.countries`. Every other id is TikTok's numeric location id, usable in `regions`/`cities`/`metros` keys on `POST /v1/ads/create`.
+        A `country` result's id is its ISO 3166-1 alpha-2 code, for `targeting.countries`. Every other id is TikTok's numeric location id, usable in `regions`/`cities`/`metros` keys on `POST /v1/ads/create`, `POST /v1/ads/boost` and `PUT /v1/ads/{adId}`.
 
         ### LinkedIn geo
 

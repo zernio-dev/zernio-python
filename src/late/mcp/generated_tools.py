@@ -13768,6 +13768,7 @@ def register_generated_tools(mcp, _get_client):
         formats: list[str] | None = None,
         existing_creative_id: str | None = None,
         creative_spec: dict[str, Any] | None = None,
+        product_item_ids: list[str] | None = None,
     ) -> str:
         """Render pre-create ad previews
 
@@ -13786,7 +13787,8 @@ def register_generated_tools(mcp, _get_client):
             ad_account_id: Platform ad account id (Meta act_<n>, Google customer id, LinkedIn account id, ...). (required)
             formats: Meta ad_format values, one preview per format. Defaults to [DESKTOP_FEED_STANDARD].
             existing_creative_id: Preview an existing ad-account creative by id. Mutually exclusive with creativeSpec.
-            creative_spec: Raw Meta creative spec forwarded to /generatepreviews. Mutually exclusive with existingCreativeId. An `object_story_spec` without `page_id` or `instagram_user_id`, and a `source_instagram_media_id` spec without `instagram_user_id`, get the connection's Facebook Page and Instagram account, as a create would."""
+            creative_spec: Raw Meta creative spec forwarded to /generatepreviews. Mutually exclusive with existingCreativeId. An `object_story_spec` without `page_id` or `instagram_user_id`, and a `source_instagram_media_id` spec without `instagram_user_id`, get the connection's Facebook Page and Instagram account, as a create would.
+            product_item_ids: Meta catalog product item ids (or `catalog_id:base64url(retailer_id)`) to render in a catalog (Advantage+ catalog) creative, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the creative's product set."""
         client = _get_client()
         try:
             response = client.ad_creatives.generate_ad_previews(
@@ -13795,6 +13797,7 @@ def register_generated_tools(mcp, _get_client):
                 formats=formats,
                 existing_creative_id=existing_creative_id,
                 creative_spec=creative_spec,
+                product_item_ids=product_item_ids,
             )
             return _format_response(response)
         except Exception as e:
@@ -13809,7 +13812,10 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def ad_creatives_get_ad_previews(
-        ad_id: str, account_id: str | None = None, formats: str | None = None
+        ad_id: str,
+        account_id: str | None = None,
+        formats: str | None = None,
+        product_item_ids: str | None = None,
     ) -> str:
         """Render previews of an existing ad
 
@@ -13837,11 +13843,15 @@ def register_generated_tools(mcp, _get_client):
         - Connection that is not Meta: 501.
 
         Ignored when the ad is in the store (its own connection is used). Without it, an unsynced ad answers 404 `ad_not_found`. Writes (PUT, DELETE, status) still need the ad in the store.
-                formats: Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD."""
+                formats: Comma-separated Meta ad_format values (max 10), one preview per format. Defaults to DESKTOP_FEED_STANDARD.
+                product_item_ids: Comma-separated Meta catalog product item ids or `catalog_id:base64url(retailer_id)` values (max 50) to render in a catalog ad, forwarded as Meta's `product_item_ids`. Without it Meta picks products from the ad's product set."""
         client = _get_client()
         try:
             response = client.ad_creatives.get_ad_previews(
-                ad_id=ad_id, account_id=account_id, formats=formats
+                ad_id=ad_id,
+                account_id=account_id,
+                formats=formats,
+                product_item_ids=product_item_ids,
             )
             return _format_response(response)
         except Exception as e:

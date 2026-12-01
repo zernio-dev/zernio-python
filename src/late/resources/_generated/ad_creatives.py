@@ -107,6 +107,7 @@ class AdCreativesResource:
         formats: list[str] | None = None,
         existing_creative_id: str | None = None,
         creative_spec: dict[str, Any] | None = None,
+        product_item_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         """Render pre-create ad previews"""
         payload = self._build_body(
@@ -116,18 +117,25 @@ class AdCreativesResource:
                 "formats": formats,
                 "existingCreativeId": existing_creative_id,
                 "creativeSpec": creative_spec,
+                "productItemIds": product_item_ids,
             }
         )
         return self._client._post("/v1/ads/preview", data=payload)
 
     def get_ad_previews(
-        self, ad_id: str, *, account_id: str | None = None, formats: str | None = None
+        self,
+        ad_id: str,
+        *,
+        account_id: str | None = None,
+        formats: str | None = None,
+        product_item_ids: str | None = None,
     ) -> dict[str, Any]:
         """Render previews of an existing ad"""
         params = self._build_query(
             {
                 "accountId": account_id,
                 "formats": formats,
+                "productItemIds": product_item_ids,
             }
         )
         return self._client._get(f"/v1/ads/{ad_id}/preview", params=params)
@@ -543,6 +551,7 @@ class AdCreativesResource:
         formats: list[str] | None = None,
         existing_creative_id: str | None = None,
         creative_spec: dict[str, Any] | None = None,
+        product_item_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         """Render pre-create ad previews (async)"""
         payload = self._build_body(
@@ -552,18 +561,25 @@ class AdCreativesResource:
                 "formats": formats,
                 "existingCreativeId": existing_creative_id,
                 "creativeSpec": creative_spec,
+                "productItemIds": product_item_ids,
             }
         )
         return await self._client._apost("/v1/ads/preview", data=payload)
 
     async def aget_ad_previews(
-        self, ad_id: str, *, account_id: str | None = None, formats: str | None = None
+        self,
+        ad_id: str,
+        *,
+        account_id: str | None = None,
+        formats: str | None = None,
+        product_item_ids: str | None = None,
     ) -> dict[str, Any]:
         """Render previews of an existing ad (async)"""
         params = self._build_query(
             {
                 "accountId": account_id,
                 "formats": formats,
+                "productItemIds": product_item_ids,
             }
         )
         return await self._client._aget(f"/v1/ads/{ad_id}/preview", params=params)
