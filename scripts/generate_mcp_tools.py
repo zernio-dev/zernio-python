@@ -106,6 +106,90 @@ IDEMPOTENCY_KEY_PARAM: dict[str, Any] = {
     "sdk_name": "idempotency_key",
 }
 
+# Agent-facing text for tools agents call often whose spec text is a full
+# platform reference (sendInboxMessage ran to ~15K characters). Every pinned
+# definition is sent on every turn, and a long description also sinks the tool
+# in search_tools' BM25 ranking. The docs page keeps the full reference.
+AGENT_DESCRIPTIONS: dict[str, str] = {
+    "sendInboxMessage": (
+        "Send a DM or reply in an inbox conversation on any messaging platform. Take "
+        "conversation_id and account_id from messages_list_inbox_conversations; to message "
+        "someone new use messages_create_inbox_conversation.\n"
+        "\n"
+        "Example: conversation_id=\"<id from the list>\", account_id=\"<account id>\", "
+        "message=\"Thanks! Your order ships today.\"\n"
+        "\n"
+        "Rejected sends:\n"
+        "- Instagram / Facebook: only within 24 hours of the person's last message; up to 7 days "
+        "with message_tag HUMAN_AGENT for a human-typed reply.\n"
+        "- WhatsApp: outside the 24-hour window, only template or category. About 10 messages a "
+        "minute per recipient (400 code 131056).\n"
+        "- WeChat: 48 hours, 5 messages. iMessage: new contacts are paced (429 new_contact_limit).\n"
+        "- Email threads: message required, no attachments or reply_to.\n"
+        "\n"
+        "Full reference: https://docs.zernio.com/messages/send-inbox-message"
+    ),
+}
+
+AGENT_PARAM_DESCRIPTIONS: dict[str, dict[str, str]] = {
+    "sendInboxMessage": {
+        "attachment_url": "Public URL of an image, video, audio or file to send.",
+        "category": (
+            "WhatsApp only. utility sends a business-initiated text without a template, e.g. "
+            "outside the 24-hour window. Fails when the account is not eligible for Direct Send. "
+            "Not combinable with template, attachments, location or contacts."
+        ),
+        "link_preview": "WhatsApp and iMessage. false sends links without a preview.",
+        "attachment_name": "WhatsApp only. File name shown for a document (attachment_type file), e.g. Report.pdf.",
+        "voice_note": "WhatsApp only. true sends an audio attachment as a voice note; the file must be .ogg with the OPUS codec.",
+        "channel": "iMessage only. Forces the delivery channel for this send; the sender needs the matching add-on.",
+        "shared_media_id": (
+            "Instagram only. Shares one of the account's own posts by its Instagram media id. "
+            "Sent on its own: not combinable with message, attachments, buttons, template or sticker."
+        ),
+        "sticker": "Instagram only. like_heart sends the heart sticker, on its own.",
+        "quick_replies": (
+            "Up to 13 quick replies, each {title (max 20 chars), payload}. "
+            "Not combinable with buttons."
+        ),
+        "buttons": (
+            "Up to 3 buttons, each {type: url | postback | phone, title (max 20 chars), url, payload, phone}. "
+            "Not combinable with quick_replies, nor with template on Instagram / Facebook, where "
+            "message must be 640 characters or less. WhatsApp renders reply buttons from title "
+            "and payload only."
+        ),
+        "template": (
+            "Instagram / Facebook: a carousel, {type: generic, elements: [{title, subtitle, imageUrl, buttons}]}, "
+            "up to 10 elements. WhatsApp: an approved template, the only message accepted outside the "
+            "24-hour window, {elements: [{name, language, components}]}."
+        ),
+        "interactive": (
+            "WhatsApp only, inside the 24-hour window. Meta's Cloud API interactive object for list, "
+            "cta_url, flow, location_request_message, request_contact_info, voice_call, product, "
+            "product_list, catalog_message, carousel and address_message. Use buttons for plain reply buttons."
+        ),
+        "reply_markup": "Telegram only. {type: inline_keyboard | reply_keyboard, keyboard: rows of buttons, oneTime}.",
+        "message_tag": (
+            "Instagram / Facebook. HUMAN_AGENT, with messaging_type MESSAGE_TAG, replies up to 7 days "
+            "after the person's last message, for human-typed replies only. Other tags are retired and fail."
+        ),
+        "reply_to": (
+            "Platform message id to quote-reply to (WhatsApp wamid, Telegram message id; threads on Slack). "
+            "Ignored on Instagram and Facebook."
+        ),
+        "location": "WhatsApp and iMessage. A pin, {latitude, longitude, name, address}.",
+        "contacts": "WhatsApp only. Contact cards, each {name: {formatted_name}, phones, emails}.",
+        "idempotency_key": (
+            "Optional key (e.g. a UUID), one per message. Retrying a timed-out send with the same key "
+            "within 24 hours returns the first result instead of sending twice."
+        ),
+    },
+}
+
+# Spec text for a parameter AGENT_PARAM_DESCRIPTIONS leaves out, so a field the
+# spec adds later cannot regrow a trimmed tool.
+MAX_TRIMMED_PARAM_DESCRIPTION_CHARS = 300
+
 # POSTs that only read (queries, reports, previews, validations, estimates), so their
 # tools are annotated read-only instead of as writes.
 READ_ONLY_OPERATIONS = {
@@ -639,6 +723,18 @@ def _with_agent_view(operation_id: str, params: list[dict[str, Any]]) -> list[di
     )
 
 
+def _with_agent_descriptions(operation_id: str, params: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if operation_id not in AGENT_DESCRIPTIONS:
+        return params
+    overrides = AGENT_PARAM_DESCRIPTIONS.get(operation_id, {})
+    for name in overrides.keys() - {p["name"] for p in params}:
+        print(f"Warning: {operation_id} has no `{name}` parameter; its agent description is unused.", file=sys.stderr)
+    return [
+        {**p, "description": overrides.get(p["name"]) or _truncate(p["description"], MAX_TRIMMED_PARAM_DESCRIPTION_CHARS)}
+        for p in params
+    ]
+
+
 def extract_parameters(
     operation: dict[str, Any],
     spec: dict[str, Any] | None = None,
@@ -783,13 +879,12 @@ def _extract_parameters(
 MAX_TOOL_DESCRIPTION_CHARS = 1000
 
 
-def _truncate_description(text: str) -> str:
-    """Cap the operation description so tool listings and search results stay
-    small; cuts at the last whitespace before the limit."""
+def _truncate(text: str, limit: int) -> str:
+    """Cut at the last whitespace before the limit, so tool listings and search results stay small."""
     text = text.strip()
-    if len(text) <= MAX_TOOL_DESCRIPTION_CHARS:
+    if len(text) <= limit:
         return text
-    cut = text[:MAX_TOOL_DESCRIPTION_CHARS].rsplit(None, 1)[0]
+    cut = text[:limit].rsplit(None, 1)[0]
     return f"{cut} ..."
 
 
@@ -833,7 +928,7 @@ def build_tool_description_lines(
     lines = [summary.rstrip()]
     if description.strip():
         lines.append("")
-        lines.extend(_escape_docstring_text(_truncate_description(description)).split("\n"))
+        lines.extend(_escape_docstring_text(_truncate(description, MAX_TOOL_DESCRIPTION_CHARS)).split("\n"))
     if platforms:
         lines.append("")
         platform_param = _platform_param_values(params or [])
@@ -1019,7 +1114,7 @@ def main() -> int:
                 "resource": resource,
                 "sdk_method": sdk_method,
                 "summary": summary,
-                "description": operation.get("description", ""),
+                "description": AGENT_DESCRIPTIONS.get(operation_id, operation.get("description", "")),
                 "platforms": operation.get("x-platforms", []),
                 "read_only": read_only,
                 "open_world": not read_only or operation_id in OPEN_WORLD_READ_OPERATIONS,
@@ -1027,9 +1122,12 @@ def main() -> int:
                 # Human-readable title for the annotation. First line of the
                 # OpenAPI summary, capped so it stays a short label.
                 "title": summary.split("\n")[0].strip()[:80],
-                "params": _with_agent_view(
+                "params": _with_agent_descriptions(
                     operation_id,
-                    _with_page_size(operation_id, _with_bounded_limit(operation_id, extract_parameters(operation, spec, path_item))),
+                    _with_agent_view(
+                        operation_id,
+                        _with_page_size(operation_id, _with_bounded_limit(operation_id, extract_parameters(operation, spec, path_item))),
+                    ),
                 ),
                 "idempotency_scope": tool_name if operation_id in SAME_ARGUMENTS_IDEMPOTENT_OPERATIONS else None,
             })

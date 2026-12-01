@@ -29,15 +29,16 @@ async def test_every_result_heading_is_a_tool_name():
         )
 
 
-async def test_send_inbox_message_section_lists_its_own_parameters():
-    text = await _search("send message")
+async def test_a_tool_section_lists_only_its_own_parameters():
+    # messages_send_inbox_message is pinned now, so the conversation-creating
+    # sibling, whose description also carries headings, holds the regression.
+    text = await _search("create inbox conversation")
     section = re.search(
-        r"^### messages_send_inbox_message\n(.*?)(?=^### |\Z)",
+        r"^### messages_create_inbox_conversation\n(.*?)(?=^### |\Z)",
         text,
         re.MULTILINE | re.DOTALL,
     )
     assert section is not None
     params = re.findall(r"^- `([a-z_]+)`", section.group(1), re.MULTILINE)
-    assert params[:3] == ["conversation_id", "account_id", "message"]
-    assert "participant_id" not in params
-    assert "**Platform support**" in text or "Platform support" not in text
+    assert params[:2] == ["account_id", "participant_id"]
+    assert "conversation_id" not in params

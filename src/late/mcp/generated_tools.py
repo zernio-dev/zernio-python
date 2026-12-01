@@ -45431,76 +45431,46 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Send message
 
-            Send a message in a conversation. Supports text, attachments, quick replies, buttons, templates, and message tags. Attachment and interactive message support varies by platform.
+        Send a DM or reply in an inbox conversation on any messaging platform. Take conversation_id and account_id from messages_list_inbox_conversations; to message someone new use messages_create_inbox_conversation.
 
-            ### Email threads (Google / Microsoft accounts)
+        Example: conversation_id=\"<id from the list>\", account_id=\"<account id>\", message=\"Thanks! Your order ships today.\"
 
-            The text is sent as a reply to the latest mail of the thread, in either direction, with its recipients and a \"Re:\" subject. `cc` adds recipients. `message` is required.
+        Rejected sends:
+        - Instagram / Facebook: only within 24 hours of the person's last message; up to 7 days with message_tag HUMAN_AGENT for a human-typed reply.
+        - WhatsApp: outside the 24-hour window, only template or category. About 10 messages a minute per recipient (400 code 131056).
+        - WeChat: 48 hours, 5 messages. iMessage: new contacts are paced (429 new_contact_limit).
+        - Email threads: message required, no attachments or reply_to.
 
-            - 400: attachments and `replyTo` are rejected here (use POST /v1/email/messages/{messageId}/reply for a reply with attachments)
-            - 412 `account_scope_missing`: the account was connected without the `email` area
-            - 409: the account is disconnected
-            - 402: a Gmail account without a card on file
+        Full reference: https://docs.zernio.com/messages/send-inbox-message
 
-            Mail sends count toward the mailbox's daily cap, never toward managed messages.
-
-            ### WhatsApp per-recipient rate limit
-
-            WhatsApp caps how many messages you may send to the same recipient in a short window. It rejects the excess with error code `131056` (\"Too many messages sent to this recipient\").
-
-            Pace ...
-
-            Args:
-                conversation_id: Opaque conversation identifier, accepted verbatim from the list endpoint or from the conversationId on inbox webhooks. Format not to be assumed. (required)
-                account_id: Account ID (required)
-                message: Message text
-                attachment_url: URL of the attachment to send (image, video, audio, or file). Must be publicly accessible. For binary file uploads, use multipart/form-data instead.
-
-        On WhatsApp, an image, video, or file combined with `buttons` renders as the header of one interactive reply-button message. Audio cannot be combined with buttons.
-                category: WhatsApp only (Meta Direct Send). Sends a business-initiated UTILITY message without an approved template, e.g. outside the 24-hour customer service window. Meta matches or auto-creates a template asynchronously.
-
-        - The WhatsApp Business Account must be eligible for Direct Send; otherwise the send fails, telling you to use an approved message template.
-        - Supported only for text messages (link preview ok) and interactive messages (reply buttons, CTA URL buttons, voice-call button, header of text/image/video/document).
-        - Cannot be combined with template, attachments, location, or contacts.
-        - Utility messages only; marketing content is not allowed.
-        - Accepted on the JSON body only, not on multipart requests.
-                link_preview: WhatsApp and iMessage. Set false to send the message without a link-preview thumbnail. Ignored on other platforms.
-
-        - WhatsApp: affects the first URL.
-        - iMessage: every link renders as plain text.
-
-        Defaults to true, which is how every WhatsApp text has been sent to date. Accepted on the JSON body only, not on multipart requests.
-                attachment_type: Type of attachment. Defaults to file if not specified.
-                attachment_name: WhatsApp only. Display name for a document sent via attachmentUrl with attachmentType: file (e.g. "Report.pdf"). Maps to the recipient's file name; without it WhatsApp derives the name from the URL and shows "Untitled". Ignored for image/video/audio and for binary uploads (which use the uploaded file's name).
-                voice_note: WhatsApp only. When `true` on an audio attachment, the message is sent as a voice message (PTT): the recipient sees the waveform + voice-note UI instead of a basic audio attachment. Ignored for non-audio attachments.
-
-        The audio file MUST be `.ogg` encoded with the OPUS codec (mono), per Meta's voice-message contract; other formats are rejected by WhatsApp.
-                subject: iMessage only (JSON body only). Bold title line rendered above the message text. Rejected with 400 on other platforms; ignored on voice-message sends.
-                cc: Email threads only (Google / Microsoft accounts, JSON body only). Extra recipients copied on the reply.
-                effect: iMessage only (JSON body only). Apple screen/bubble animation played when the message arrives. Rejected with 400 on other platforms.
-                contact_card: iMessage only (JSON body only). When `true`, attaches the sender's contact card (vCard) so the recipient can save the sender. Counts as message content on its own, so `message` becomes optional.
-                channel: iMessage only (JSON body only). Overrides the delivery channel for this one send; the provider otherwise picks it automatically. The sender must carry the matching add-on (SMS, RCS or WhatsApp), or the send fails. Not a default to set on every request. Rejected with 400 on other platforms.
-                shared_media_id: Instagram only (JSON body only; 400 on other platforms). Shares one of the account's own published posts in the DM, by its Instagram media id (the `id` returned by the media endpoints, not a permalink). Meta only accepts media the account owns.
-
-        Sent on its own: cannot be combined with `message`, attachments, `quickReplies`, `buttons`, `template` or `sticker` (400). `messageTag: HUMAN_AGENT` is allowed. Works on accounts connected with Instagram Login and with Facebook Login.
-                sticker: Instagram only (JSON body only). Sends a sticker instead of text; `like_heart` is the heart sticker. Sent on its own: cannot be combined with `message`, attachments, `quickReplies`, `buttons`, `template` or `sharedMediaId` (400). `messageTag: HUMAN_AGENT` is allowed. Rejected with 400 on other platforms.
-                quick_replies: Quick reply buttons. Mutually exclusive with buttons. Max 13 items. Each item is an object with keys: title (string, required) - Button label (max 20 chars); payload (string, required) - Payload sent back on tap; imageUrl (string) - Optional icon URL (Meta only)
-                buttons: Action buttons. Max 3 items. Mutually exclusive with quickReplies. **Instagram / Facebook.** Also mutually exclusive with `template`: a Meta message carries one body shape, so sending both is a 400 rather than a silent drop of the buttons. The buttons and `message` render as Meta's button_template (one bubble with the text and the buttons below it), so `message` must be 640 characters or less when buttons are attached (400 otherwise). **WhatsApp.** Buttons always render as interactive reply buttons. Only `title` and `payload` are used; `type`, `url`, and `phone` are ignored. WhatsApp has no URL/phone button in this field: use the `interactive` field with `type: cta_url` for a link button. `payload` becomes the button reply ID delivered on the `message.received` webhook when the user taps. For a simple reply-button message, provide `title` + `payload` and set `type: postback`, e.g. `{ "type": "postback", "title": "Yes", "payload": "yes" }`. Combine `buttons` with `attachmentUrl` and `attachmentType` `image`, `video`, or `file` to render one WhatsApp message with a media header, body text and reply buttons. Audio is not a supported interactive header and returns 400 when combined with buttons. Each item is an object with keys: type (one of: url, postback, phone; required) - Button type. phone is Facebook only. Ignored on WhatsApp (buttons always render as reply buttons).; title (string, required) - Button label (max 20 chars); url (string) - URL for url-type buttons (Facebook/Instagram only); payload (string) - Payload for postback-type buttons. On WhatsApp, this is the reply ID returned on the message.received webhook when the button is tapped.; phone (string) - Phone number for phone-type buttons (Facebook only)
-                template: Platform-dependent template payload. Ignored on Telegram. **Instagram / Facebook:** a generic template (carousel). Set `type: generic` and provide up to 10 `elements`, each with a `title` (required) and optional `subtitle`, `imageUrl`, and `buttons`. - Mutually exclusive with the top-level `buttons` field (sending both is a 400); put card buttons on its `elements`. - On Facebook, `imageAspectRatio` (`horizontal`, the default, or `square`) sets how Messenger renders element images. Instagram has no such setting and rejects it. **WhatsApp:** sends an approved template message, the only type WhatsApp accepts when the 24-hour customer-service window is closed. Provide exactly one element with the template reference (`type` is ignored): `{ "elements": [{ "name": "order_update", "language": "en_US", "components": [...] }] }` `components` is optional and forwarded unchanged as the `template.components` array of Meta's Cloud API send payload. Use it to fill body/header variables and button parameters, e.g. `[{ "type": "body", "parameters": [{ "type": "text", "text": "John" }] }]`. Templates with media headers (image, video, document) must include the header component with its media link at send time. To message a phone number with no conversation, or have media headers filled automatically, use the create-conversation endpoint (POST /v1/inbox/conversations). Object with keys: type (one of: generic) - Template type. Required for Instagram/Facebook generic templates; ignored on WhatsApp.; imageAspectRatio (one of: horizontal, square) - Facebook only. Aspect ratio Messenger renders element images at: horizontal (1.91:1, default) or square (1:1). A 400 on Instagram.; elements (list of objects with keys title, subtitle, imageUrl, buttons, name, language, components)
-                interactive: WhatsApp only. Rich interactive payload for list messages, CTA URL buttons, Flow prompts, location requests, voice-call buttons and commerce messages (single product, product list, catalog, carousel). The shape mirrors Meta's Cloud API `interactive` object for the types in the enum below. When set, it takes priority over `buttons` and `quickReplies`. For simple button replies (WhatsApp's `interactive.type: "button"`) use `buttons` / `quickReplies` instead: that abstraction caps at 3 buttons and handles the auto-conversion for you. Use this field only for the enum types. All interactive messages are session messages: they can only be sent inside the 24-hour customer service window opened by the user's last inbound message. Commerce types (`product`, `product_list`, `catalog_message`, and product carousels) require a Meta catalog connected to the WhatsApp Business Account in Commerce Manager. Media carousels (image/video cards) do not need a catalog. Rules per type: - `product`: `body` is optional (WhatsApp renders the product card itself) and `header` is not allowed (the product image is the header). - `product_list`: a `header` with `type: "text"` is required. - `carousel`: top-level `header`/`footer` are not supported; media goes on each card instead. - `voice_call`: renders WhatsApp's native call button; tapping it starts a voice call to your business number. Requires WhatsApp Business Calling on the sending number. The optional `parameters.payload` string is echoed back on the `calls` webhook (as `cta_payload`) for attribution. - `location_request_message`: `action` may be omitted (we default it to `{ "name": "send_location" }`). WhatsApp renders a localized "Send location" button; the reply arrives as a regular location message in the conversation. - `request_contact_info`: `action` may be omitted (we default it to `{ "name": "request_contact_info" }`). The localized share button cannot be relabelled, so put the reason for asking in `body.text`: this is a consent prompt, and a bare request converts badly. - `request_contact_info` reply: arrives as an inbound `contacts` message with `metadata.contactsOrigin` set to `contact_request`, and we fold the shared number back into the contact automatically. A `contacts` message with origin `other` is a card picked from the address book, NOT proof of the user's own number. - `catalog_message`: `action` may also be omitted (we default it to `{ "name": "catalog_message" }`). - `address_message`: `parameters.country` is required (Meta rejects the whole send without it); everything else in `parameters` (`values`, `saved_addresses`, `validation_errors`) is forwarded to Meta as-is. - `address_message` availability: Meta's native structured shipping-address capture, generally available in India as of 2026-08. Check Meta's documentation for current country availability before relying on it elsewhere. - `address_message` reply: the submitted address arrives as an `nfm_reply` on the `message.received` webhook, like a Flow submission, but with `metadata.nfmReplyName` set to `address_message` so you can tell the two apart. Tap events come back via the `message.received` webhook with `metadata.interactiveType` set to `list_reply` or `nfm_reply`. Carts submitted from commerce messages arrive as `metadata.order`; product inquiries arrive as `metadata.referredProduct`. Object with keys: type (one of: list, cta_url, flow, location_request_message, request_contact_info, voice_call, product, product_list, catalog_message, carousel, address_message; required) - Which interactive layout to render.; header (object with keys type, text, image, video, document) - Optional header shown above the body. Required with `type: \"text\"` for `product_list`; not allowed for `product` or `carousel`.; body (object with keys text) - Required for every type except `product`, where it is optional.; footer (object with keys text) - Optional footer shown below the action.; action (object with keys button, sections)
-                reply_markup: Telegram-native keyboard markup. Ignored on other platforms. Object with keys: type (one of: inline_keyboard, reply_keyboard) - Keyboard type; keyboard (list of array) - Array of rows, each row is an array of buttons; oneTime (boolean) - Hide keyboard after use (reply_keyboard only)
-                messaging_type: Facebook messaging type. Required when using messageTag.
-                message_tag: Facebook and Instagram. To reply after the 24h window, send HUMAN_AGENT with messagingType MESSAGE_TAG: it works up to 7 days after the person's last message, for replies typed by a person only (Meta does not allow it on automated messages). Meta retired the other tags, so they fail.
-                reply_to: Platform message ID to quote-reply to.
-
-        - WhatsApp: the wamid.
-        - Telegram: the Telegram message ID (message.platformMessageId on webhooks, and `id` on each entry of the list-messages endpoint).
-        - Slack: threads the reply (thread_ts) instead of quoting.
-        - Instagram and Facebook Messenger: no send-side quote replies. The message is sent without a quote and the successful response includes a warnings entry with code ignored_field and param replyTo.
-        - Other platforms without send-side reply support ignore this field.
-                location: WhatsApp and iMessage. Send a location pin (on iMessage it renders as a native map bubble). Object with keys: latitude (number, required) - Latitude in decimal degrees.; longitude (number, required) - Longitude in decimal degrees.; name (string) - Optional location name.; address (string) - Optional street address.
-                contacts: WhatsApp-only. Send one or more contact cards. Each item is an object with keys: name (object with keys formatted_name, first_name, last_name, required); phones (list of objects with keys phone, type); emails (list of objects with keys email, type)
-                idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
+        Args:
+            conversation_id: Opaque conversation identifier, accepted verbatim from the list endpoint or from the conversationId on inbox webhooks. Format not to be assumed. (required)
+            account_id: Account ID (required)
+            message: Message text
+            attachment_url: Public URL of an image, video, audio or file to send.
+            category: WhatsApp only. utility sends a business-initiated text without a template, e.g. outside the 24-hour window. Fails when the account is not eligible for Direct Send. Not combinable with template, attachments, location or contacts.
+            link_preview: WhatsApp and iMessage. false sends links without a preview.
+            attachment_type: Type of attachment. Defaults to file if not specified.
+            attachment_name: WhatsApp only. File name shown for a document (attachment_type file), e.g. Report.pdf.
+            voice_note: WhatsApp only. true sends an audio attachment as a voice note; the file must be .ogg with the OPUS codec.
+            subject: iMessage only (JSON body only). Bold title line rendered above the message text. Rejected with 400 on other platforms; ignored on voice-message sends.
+            cc: Email threads only (Google / Microsoft accounts, JSON body only). Extra recipients copied on the reply.
+            effect: iMessage only (JSON body only). Apple screen/bubble animation played when the message arrives. Rejected with 400 on other platforms.
+            contact_card: iMessage only (JSON body only). When `true`, attaches the sender's contact card (vCard) so the recipient can save the sender. Counts as message content on its own, so `message` becomes optional.
+            channel: iMessage only. Forces the delivery channel for this send; the sender needs the matching add-on.
+            shared_media_id: Instagram only. Shares one of the account's own posts by its Instagram media id. Sent on its own: not combinable with message, attachments, buttons, template or sticker.
+            sticker: Instagram only. like_heart sends the heart sticker, on its own.
+            quick_replies: Up to 13 quick replies, each {title (max 20 chars), payload}. Not combinable with buttons.
+            buttons: Up to 3 buttons, each {type: url | postback | phone, title (max 20 chars), url, payload, phone}. Not combinable with quick_replies, nor with template on Instagram / Facebook, where message must be 640 characters or less. WhatsApp renders reply buttons from title and payload only.
+            template: Instagram / Facebook: a carousel, {type: generic, elements: [{title, subtitle, imageUrl, buttons}]}, up to 10 elements. WhatsApp: an approved template, the only message accepted outside the 24-hour window, {elements: [{name, language, components}]}.
+            interactive: WhatsApp only, inside the 24-hour window. Meta's Cloud API interactive object for list, cta_url, flow, location_request_message, request_contact_info, voice_call, product, product_list, catalog_message, carousel and address_message. Use buttons for plain reply buttons.
+            reply_markup: Telegram only. {type: inline_keyboard | reply_keyboard, keyboard: rows of buttons, oneTime}.
+            messaging_type: Facebook messaging type. Required when using messageTag.
+            message_tag: Instagram / Facebook. HUMAN_AGENT, with messaging_type MESSAGE_TAG, replies up to 7 days after the person's last message, for human-typed replies only. Other tags are retired and fail.
+            reply_to: Platform message id to quote-reply to (WhatsApp wamid, Telegram message id; threads on Slack). Ignored on Instagram and Facebook.
+            location: WhatsApp and iMessage. A pin, {latitude, longitude, name, address}.
+            contacts: WhatsApp only. Contact cards, each {name: {formatted_name}, phones, emails}.
+            idempotency_key: Optional key (e.g. a UUID), one per message. Retrying a timed-out send with the same key within 24 hours returns the first result instead of sending twice."""
         client = _get_client()
         try:
             response = client.messages.send_inbox_message(

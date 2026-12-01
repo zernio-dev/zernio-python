@@ -16,10 +16,10 @@ async def _search_names(query: str) -> list[str]:
 
 @pytest.mark.parametrize(
     "query",
-    ["send inbox message", "send message to inbox conversation", "send inbox messages"],
+    ["edit inbox message", "edit a message in an inbox conversation", "edit inbox messages"],
 )
-async def test_a_query_spelling_out_the_dm_send_tool_finds_it_first(query):
-    assert (await _search_names(query))[0] == "messages_send_inbox_message"
+async def test_a_query_spelling_out_a_hidden_tool_finds_it_first(query):
+    assert (await _search_names(query))[0] == "messages_edit_inbox_message"
 
 
 async def test_two_word_actions_keep_the_text_ranking():
