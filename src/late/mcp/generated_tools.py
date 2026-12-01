@@ -50091,7 +50091,7 @@ def register_generated_tools(mcp, _get_client):
             scheduled_for
             publish_now
             is_draft: When omitted, the post keeps its current draft status. Send `false` to promote a draft to scheduled (combined with `scheduledFor`, `publishNow`, or a queue).
-            requires_approval: Send true on a draft to submit it for approval: it becomes pending_approval and publishes only after POST /v1/posts/{postId}/review approves it. Cannot be combined with isDraft, publishNow, queuedFromProfile or queueId. Returns 409 when the post is not a draft.
+            requires_approval: Send true on a draft to submit it for approval: it becomes pending_approval and publishes only after POST /v1/posts/{postId}/review approves it, and fires the post.pending_approval webhook. Cannot be combined with isDraft, publishNow, queuedFromProfile or queueId. Returns 409 when the post is not a draft.
             timezone
             visibility
             tags
@@ -50241,6 +50241,8 @@ def register_generated_tools(mcp, _get_client):
         Approves or rejects a post saved with `requiresApproval: true` (status `pending_approval`).
         `approve` schedules the post for its `scheduledFor` and fires the `post.scheduled` webhook. When that time has already passed, the post publishes within a couple of minutes.
         `reject` returns the post to `draft`.
+
+        Team members who can approve a post get one email every 15 minutes listing the posts sent for their approval.
 
         The decision, the optional `comment`, the reviewer's user id and the time are kept on the post as `metadata.review`.
         Returns 409 when the post is not `pending_approval`.
@@ -57560,6 +57562,7 @@ def register_generated_tools(mcp, _get_client):
         events: list[
             Literal[
                 "post.scheduled",
+                "post.pending_approval",
                 "post.published",
                 "post.failed",
                 "post.partial",
@@ -57806,6 +57809,7 @@ def register_generated_tools(mcp, _get_client):
         events: list[
             Literal[
                 "post.scheduled",
+                "post.pending_approval",
                 "post.published",
                 "post.failed",
                 "post.partial",
@@ -58193,6 +58197,7 @@ def register_generated_tools(mcp, _get_client):
         webhook_id: str,
         event: Literal[
             "post.scheduled",
+            "post.pending_approval",
             "post.published",
             "post.failed",
             "post.partial",
