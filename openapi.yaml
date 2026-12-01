@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.906.0"
+  version: "1.908.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -16952,7 +16952,8 @@ components:
 
             - `awareness`: `MAX_IMPRESSION`.
             - `video_views`: `MAX_VIDEO_VIEW`.
-            - Every other goal: `MAX_CLICK`. That includes `lead_generation` and `conversions`, because `MAX_LEAD` and `MAX_CONVERSION` need a lead gen form or a conversion rule that neither creation flow attaches.
+            - `lead_generation`: `MAX_LEAD`.
+            - Every other goal: `MAX_CLICK`. That includes `conversions`, because `MAX_CONVERSION` needs a conversion rule on the campaign and `conversionRuleIds` are linked only after the campaign is created.
 
             The default applies only to `SPONSORED_UPDATES` campaigns (every boost, and the image, video and carousel standalone ads), never to the `TEXT_AD`, `DYNAMIC` and `SPONSORED_INMAILS` campaigns the other creative formats produce.
 
@@ -16970,6 +16971,15 @@ components:
         connectedTelevisionOnly:
           type: boolean
           description: Restrict delivery to Connected TV inventory.
+        conversionRuleIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string, pattern: '^(urn:lla:llaPartnerConversion:)?[0-9]+$' }
+          description: |
+            LinkedIn conversion rules (ids or `urn:lla:llaPartnerConversion:N` URNs, as listed by GET /v1/ads/conversions/destinations) linked to the Campaign that POST /v1/ads/create makes for `goal: "conversions"`. Optional: without it the campaign is created with no conversion, as LinkedIn allows.
+
+            If LinkedIn refuses a rule, nothing is created and the 400 names it. Returns 400 on another goal, when attaching to an existing Campaign (`adSetId`) and on boost.
         imageLinkFormat:
           type: string
           enum: [article, single_image]
@@ -98741,12 +98751,12 @@ paths:
       x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: getAdSetTargeting
       tags: ["Ad Campaigns"]
-      x-platforms: ["reddit", "amazon", "snapchat"]
+      x-platforms: ["reddit", "amazon", "snapchat", "linkedin"]
       summary: Read an ad group's targeting and schedule
       description: |
         Shows a Reddit ad group's live targeting and schedule in the same shape PUT /v1/ads/ad-sets/{adSetId} takes, so you can prefill an editor.
 
-        It is read live from the platform on every call. Reddit and Amazon only; every other platform returns 501.
+        It is read live from the platform on every call. Reddit, Amazon, Snapchat and LinkedIn; every other platform returns 501.
 
         ### How fields come back
 
@@ -98758,11 +98768,24 @@ paths:
         ### Amazon
 
         On Amazon it reads the ad group's live targets and negative targets in Amazon's own expression shape: `targeting` is `{ product, targets, negativeTargets }`, each target with `targetId`, `state`, `expressionType`, `expression` and `bid`. Keywords are read through `GET /v1/ads/keywords`. Editing Amazon targets is not available yet.
+
+        ### LinkedIn
+
+        On LinkedIn the ad set is the LinkedIn campaign. `targeting` comes back in the shape `PUT /v1/ads/{adId}` takes as `targeting` for any ad in the ad set, and sending it back leaves the campaign's targeting unchanged.
+
+        - Countries `countries` accepts come back as ISO codes. Every other location, including a country without a built-in code, comes back under `regions` as `{ key }` with the LinkedIn geo URN. Excluded locations map to `excludedLocations.countries` only when every one is such a country, otherwise they stay in `unmappedTargeting`.
+        - Industries, company sizes, seniorities, job functions, job titles, skills, interests and behaviors come back as LinkedIn URNs, which an update takes as they are.
+        - `ageMin` / `ageMax` cover LinkedIn's age buckets (no `ageMax` when the oldest bucket is included). `languages` are ISO 639-1 codes. `audienceInclude` / `audienceExclude` are ad segment ids, retargeting and list audiences alike.
+        - Targeting the fields cannot rebuild exactly (other facets, OR groups that mix facets, an age span with a gap, profile locations) comes back verbatim under `unmappedTargeting` and is never in `targeting`. An update keeps it.
+
+        `creatives` lists the ad set's ads, each with `platformAdId` (usable as `{adId}`), its LinkedIn `status`, and `creative` in the shape `PUT /v1/ads/{adId}` takes.
+
+        `creative` is null for formats the creative update cannot rebuild (carousel, document, event, text, lead-gen and other ads). `imageUrl` and `videoUrl` are LinkedIn's signed download links, which expire: download the media before sending it back.
       security:
         - bearerAuth: []
       parameters:
-        - { name: adSetId, in: path, required: true, schema: { type: string }, description: Reddit ad group ID }
-        - { name: platform, in: query, schema: { type: string, enum: [reddit, amazon, snapchat] }, description: "Disambiguates when the same adSetId string exists on more than one connected platform." }
+        - { name: adSetId, in: path, required: true, schema: { type: string }, description: "Reddit ad group ID, or the LinkedIn campaign ID" }
+        - { name: platform, in: query, schema: { type: string, enum: [reddit, amazon, snapchat, linkedin] }, description: "Disambiguates when the same adSetId string exists on more than one connected platform." }
       responses:
         '200':
           description: Current ad group targeting and schedule
@@ -98777,10 +98800,41 @@ paths:
                     description: "Only the keys the ad group sets. `regions`, `metros`, `cities` and `zips` entries carry `{ key, name }`; `interests` carry `{ id, name }`."
                   startDate: { type: [string, "null"], description: "The ad group's start_time, null when it has none." }
                   endDate: { type: [string, "null"], description: "The ad group's end_time, null when it runs continuously." }
+                  unmappedTargeting:
+                    type: [object, "null"]
+                    description: "LinkedIn only. Live targeting facets `targeting` cannot express, in LinkedIn's targetingCriteria shape (`include.and` OR clauses, `exclude.or`). Null when everything maps."
+                    properties:
+                      include:
+                        type: object
+                        properties:
+                          and: { type: array, items: { type: object, properties: { or: { type: object, additionalProperties: { type: array, items: { type: string } } } } } }
+                      exclude:
+                        type: object
+                        properties:
+                          or: { type: object, additionalProperties: { type: array, items: { type: string } } }
+                  creatives:
+                    type: array
+                    description: LinkedIn only. The ad set's ads, read live.
+                    items:
+                      type: object
+                      properties:
+                        platformAdId: { type: string, description: "The LinkedIn creative id, accepted as {adId}." }
+                        status: { type: [string, "null"], description: "LinkedIn's intendedStatus, e.g. ACTIVE, PAUSED, DRAFT." }
+                        creative:
+                          type: [object, "null"]
+                          description: The creative fields PUT /v1/ads/{adId} takes. Null for a format the creative update cannot rebuild.
+                          properties:
+                            headline: { type: string }
+                            body: { type: string }
+                            description: { type: string }
+                            callToAction: { type: string }
+                            linkUrl: { type: string }
+                            imageUrl: { type: string, description: "Signed LinkedIn download link; it expires." }
+                            videoUrl: { type: string, description: "Signed LinkedIn download link; it expires." }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: Ad set not found }
-        '501': { description: "The platform has no ad set targeting read (every platform but Reddit and Amazon)" }
+        '501': { description: "The platform has no ad set targeting read (every platform but Reddit, Amazon, Snapchat and LinkedIn)" }
   /v1/ads/ad-sets/{adSetId}/status:
     put:
       x-resource-group: "ads"
@@ -109568,7 +109622,8 @@ paths:
 
         LinkedIn creates an ad backed by a Direct Sponsored Content "dark post" authored by a Company Page (see `organizationId`). An `imageUrl` with `linkUrl` publishes an article link ad by default; set `platformSpecificData.imageLinkFormat: "single_image"` for a Single Image Ad. A `video` publishes a Single Video Ad.
 
-        - Supported goals: engagement, traffic, awareness, and video_views.
+        - Supported goals: engagement, traffic, awareness, video_views, lead_generation, job_applicants and conversions.
+        - `conversions` creates a `WEBSITE_CONVERSION` campaign; `platformSpecificData.conversionRuleIds` links your conversion rules to it.
         - Video ads use the `video` field; video_views requires a video.
         - Traffic ads require `linkUrl`.
 
@@ -109700,7 +109755,8 @@ paths:
                     - `engagement`, `traffic`, `awareness`, `video_views`: standalone Direct Sponsored Content ads. `traffic` requires `linkUrl`; `video_views` requires `video`.
                     - `lead_generation`: requires `leadGenFormId` (an adForm ID from POST /v1/ads/lead-forms). Sets the campaign objective to MAX_LEAD and the creative's `leadgenCallToAction` destination to `urn:li:adForm:{id}`.
                     - `job_applicants`: requires a `platformSpecificData.jobs` creative.
-                    - `conversions` or promoting an existing post: use POST /v1/ads/boost.
+                    - `conversions`: a `WEBSITE_CONVERSION` campaign. Optional `platformSpecificData.conversionRuleIds` links your conversion rules to it.
+                    - Promoting an existing post: use POST /v1/ads/boost.
 
                     **OpenAI Ads**
 
