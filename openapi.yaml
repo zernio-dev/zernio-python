@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.895.0"
+  version: "1.896.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -126982,16 +126982,10 @@ paths:
                           type: 'string'
                         hasPermissionForPartnershipAd:
                           type: 'boolean'
-                          description: 'True when Meta reports the post as AD_READY or NEEDS_ATTENTION.'
+                          description: 'True when Meta reports the post as AD_READY or NEEDS_ATTENTION, false for INELIGIBLE or EXCLUDED. Absent when Meta reports no eligibility for the post.'
                         adEligibility:
                           type: 'string'
                           description: "Meta's eligibility for the post: AD_READY, NEEDS_ATTENTION, INELIGIBLE or EXCLUDED."
-                        permissionType:
-                          type: 'string'
-                          description: "Meta's permission type for the post, passed through."
-                        permissionStatus:
-                          type: 'string'
-                          description: "Meta's permission status for the post, passed through."
                         eligibilityErrors:
                           type: 'array'
                           description: 'Why Meta will not run the post, or what needs attention.'
