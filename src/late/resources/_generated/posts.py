@@ -300,11 +300,14 @@ class PostsResource:
         )
         return self._client._post(f"/v1/posts/{post_id}/retry", data=payload)
 
-    def review_post(self, post_id: str, decision: str) -> dict[str, Any]:
+    def review_post(
+        self, post_id: str, decision: str, *, comment: str | None = None
+    ) -> dict[str, Any]:
         """Approve or reject a post"""
         payload = self._build_body(
             {
                 "decision": decision,
+                "comment": comment,
             }
         )
         return self._client._post(f"/v1/posts/{post_id}/review", data=payload)
@@ -622,11 +625,14 @@ class PostsResource:
         )
         return await self._client._apost(f"/v1/posts/{post_id}/retry", data=payload)
 
-    async def areview_post(self, post_id: str, decision: str) -> dict[str, Any]:
+    async def areview_post(
+        self, post_id: str, decision: str, *, comment: str | None = None
+    ) -> dict[str, Any]:
         """Approve or reject a post (async)"""
         payload = self._build_body(
             {
                 "decision": decision,
+                "comment": comment,
             }
         )
         return await self._client._apost(f"/v1/posts/{post_id}/review", data=payload)

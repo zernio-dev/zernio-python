@@ -6928,7 +6928,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Hashing it yourself
 
-        Hash the normalized value, or it will not match: email trimmed and lowercased; first and last name lowercased without punctuation; `birthYear` as `YYYY`, `birthMonth` and `birthDay` as two digits; `gender` as `m` or `f`; `country` as a lowercase ISO 3166-1 alpha-2 code.
+        Hash the normalized value, or it will not match: email trimmed and lowercased; first and last name lowercased without punctuation; `birthYear` as `YYYY`, `birthMonth` and `birthDay` as two digits; `gender` as `m` or `f`; `country` as a lowercase ISO 3166-1 alpha-2 code; `xHandle` lowercased without the `@`.
 
         Phone is the one key the platforms disagree on: Meta hashes the digits with the country code and no `+` (`14155551234`), Google wants E.164 with the `+` (`+14155551234`). Send phones in plaintext to match on both; a hashed phone is sent unchanged to each platform.
 
@@ -6936,14 +6936,14 @@ def register_generated_tools(mcp, _get_client):
 
         | Platform | Keys used |
         |---|---|
-        | Meta | every key |
-        | Google | `email`, `phone`, and the address (`firstName`, `lastName`, `country`, `zip`) when all four are present with ...
+        | Meta | every key except `xHandle` |
+        | Google | `email`, `phone`, and the address (`firstName`, ...
 
         Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat
 
         Args:
             audience_id: The Zernio audience id (the id field of GET /v1/ads/audiences), not the platform segment id. (required)
-            users: Each item is an object with keys: email (string) - Email, or SHA-256 of it trimmed and lowercased.; phone (string) - Phone with country code. Plaintext matches on Meta and Google; see the endpoint description before sending it hashed.; firstName (string); lastName (string); birthYear (string) - YYYY. Meta only.; birthMonth (string) - MM (01-12). Meta only.; birthDay (string) - DD (01-31). Meta only.; gender (string) - m or f. Meta only.; city (string) - Meta only.; state (string) - Meta only.; zip (string); country (string) - ISO 3166-1 alpha-2 code.; externalId (string) - Your own id for the person. Meta only.; region (string) - Where the person is (ISO country, or US-CA). With no granted consent, EEA, UK and CH people are dropped before upload.; consent (object with keys adUserData, adPersonalization) (required)"""
+            users: Each item is an object with keys: email (string) - Email, or SHA-256 of it trimmed and lowercased.; phone (string) - Phone with country code. Plaintext matches on Meta and Google; see the endpoint description before sending it hashed.; firstName (string); lastName (string); birthYear (string) - YYYY. Meta only.; birthMonth (string) - MM (01-12). Meta only.; birthDay (string) - DD (01-31). Meta only.; gender (string) - m or f. Meta only.; city (string) - Meta only.; state (string) - Meta only.; zip (string); country (string) - ISO 3166-1 alpha-2 code.; externalId (string) - Your own id for the person. Meta only.; xHandle (string) - The person's X @handle (with or without the @), or SHA-256 of it without the @ and lowercased. X only.; region (string) - Where the person is (ISO country, or US-CA). With no granted consent, EEA, UK and CH people are dropped before upload.; consent (object with keys adUserData, adPersonalization) (required)"""
         client = _get_client()
         try:
             response = client.ad_audiences.add_users_to_ad_audience(
@@ -6980,7 +6980,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             audience_id: The Zernio audience id (the id field of GET /v1/ads/audiences), not the platform segment id. (required)
-            users: Each item is an object with keys: email (string) - Email, or SHA-256 of it trimmed and lowercased.; phone (string) - Phone with country code. Plaintext matches on Meta and Google; see the endpoint description before sending it hashed.; firstName (string); lastName (string); birthYear (string) - YYYY. Meta only.; birthMonth (string) - MM (01-12). Meta only.; birthDay (string) - DD (01-31). Meta only.; gender (string) - m or f. Meta only.; city (string) - Meta only.; state (string) - Meta only.; zip (string); country (string) - ISO 3166-1 alpha-2 code.; externalId (string) - Your own id for the person. Meta only.; region (string) - Where the person is (ISO country, or US-CA). With no granted consent, EEA, UK and CH people are dropped before upload.; consent (object with keys adUserData, adPersonalization) (required)"""
+            users: Each item is an object with keys: email (string) - Email, or SHA-256 of it trimmed and lowercased.; phone (string) - Phone with country code. Plaintext matches on Meta and Google; see the endpoint description before sending it hashed.; firstName (string); lastName (string); birthYear (string) - YYYY. Meta only.; birthMonth (string) - MM (01-12). Meta only.; birthDay (string) - DD (01-31). Meta only.; gender (string) - m or f. Meta only.; city (string) - Meta only.; state (string) - Meta only.; zip (string); country (string) - ISO 3166-1 alpha-2 code.; externalId (string) - Your own id for the person. Meta only.; xHandle (string) - The person's X @handle (with or without the @), or SHA-256 of it without the @ and lowercased. X only.; region (string) - Where the person is (ISO country, or US-CA). With no granted consent, EEA, UK and CH people are dropped before upload.; consent (object with keys adUserData, adPersonalization) (required)"""
         client = _get_client()
         try:
             response = client.ad_audiences.remove_users_from_ad_audience(
@@ -50233,20 +50233,27 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def posts_review_post(post_id: str, decision: Literal["approve", "reject"]) -> str:
+    def posts_review_post(
+        post_id: str, decision: Literal["approve", "reject"], comment: str | None = None
+    ) -> str:
         """Approve or reject a post
 
         Approves or rejects a post saved with `requiresApproval: true` (status `pending_approval`).
         `approve` schedules the post for its `scheduledFor` and fires the `post.scheduled` webhook. When that time has already passed, the post publishes within a couple of minutes.
         `reject` returns the post to `draft`.
+
+        The decision, the optional `comment`, the reviewer's user id and the time are kept on the post as `metadata.review`.
         Returns 409 when the post is not `pending_approval`.
 
         Args:
             post_id: (required)
-            decision: approve schedules the post; reject returns it to draft. (required)"""
+            decision: approve schedules the post; reject returns it to draft. (required)
+            comment: Optional note for the post author, for example what to change. Stored as metadata.review.comment."""
         client = _get_client()
         try:
-            response = client.posts.review_post(post_id=post_id, decision=decision)
+            response = client.posts.review_post(
+                post_id=post_id, decision=decision, comment=comment
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
