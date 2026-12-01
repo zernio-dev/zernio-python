@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.898.0"
+  version: "1.899.0"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -9478,12 +9478,14 @@ components:
               description: Consecutive failed sync attempts on the ad account's ads.
             errorCategory:
               type: string
-              enum: [ad_account_not_listed, sync_error, stale]
+              enum: [ad_account_not_listed, ad_account_inactive, sync_error, stale]
               description: |
-                ad_account_not_listed = the platform no longer returns the ad account to this
-                connection (access removed, or a platform-side change); sync_error = the platform
-                returned an error, see `error`; stale = no sync succeeded and no error was
-                recorded. New values may be added.
+                Why the ad account stopped syncing. New values may be added.
+
+                - `ad_account_not_listed`: the platform no longer returns the ad account to this connection (access removed, or a platform-side change).
+                - `ad_account_inactive`: the platform still returns the ad account but reports it disabled, closed or restricted. Resolve it with the platform; a reconnect does not help.
+                - `sync_error`: the platform returned an error, see `error`.
+                - `stale`: no sync succeeded and no error was recorded.
             error:
               type: string
               description: Human-readable detail, for display and debugging. Branch on errorCategory.
@@ -30574,7 +30576,7 @@ webhooks:
 
         ### Error categories
 
-        Branch on `sync.errorCategory`: `ad_account_not_listed` (access removed or platform change; check permissions, reconnect), `sync_error` (see `sync.error`) or `stale` (no error recorded; retries usually clear it). New values may be added.
+        Branch on `sync.errorCategory`: `ad_account_not_listed` (access removed or platform change; check permissions, reconnect), `ad_account_inactive` (the platform disabled, closed or restricted the ad account; resolve it with the platform, a reconnect does not help), `sync_error` (see `sync.error`) or `stale` (no error recorded; retries usually clear it). New values may be added.
 
         ### When it does not fire
 
