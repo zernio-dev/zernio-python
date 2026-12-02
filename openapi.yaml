@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.132548"
+  version: "1.20261202.133813"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -73451,7 +73451,7 @@ paths:
 
         Only successful (2xx) responses are stored for replay. If the request throws or returns a non-2xx status, the key is released so the same key can be retried once the problem is fixed. The header therefore protects the "request succeeded but the response was lost" case.
 
-        Exception: a WhatsApp send that Meta answers with a server error (5xx, e.g. code 131000) is stored and replayed as its `502`, since the message may have been delivered. Send it again with a new key only if a duplicate is acceptable.
+        Exception: a WhatsApp, Facebook or Instagram send that Meta answers with a server error (5xx, e.g. WhatsApp code 131000) is stored and replayed as its `502`, since the message may have been delivered. Send it again with a new key only if a duplicate is acceptable.
 
         For an ambiguous failure (a 5xx or a network timeout), reconcile before retrying. A failure after the platform already accepted the message also releases the key, so a blind retry could send it twice.
 
@@ -74152,10 +74152,10 @@ paths:
                   - { $ref: '#/components/schemas/WhatsAppTemplateLookupError' }
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
         '502':
-          x-summary: "The WhatsApp template could not be looked up (nothing sent), the platform failed upstream, or Meta answered a WhatsApp send with a server error and the message may have been delivered."
+          x-summary: "The WhatsApp template could not be looked up (nothing sent), the platform failed upstream, or Meta answered a WhatsApp, Facebook or Instagram send with a server error and the message may have been delivered."
           description: |
             - The WhatsApp account has no Business Account ID, or the platform returned an upstream failure (a template with no approved variant in that language is a 400). No WhatsApp template message is sent when definition lookup fails.
-            - A WhatsApp send that Meta answers with a server error (5xx, e.g. code 131000) is a `502` `platform_api_error` that may have reached the recipient: Meta did not say whether it was delivered.
+            - A WhatsApp, Facebook or Instagram send that Meta answers with a server error (5xx, e.g. WhatsApp code 131000) is a `502` `platform_api_error` that may have reached the recipient: Meta did not say whether it was delivered.
             - Sending it again can deliver it twice, so retry only if a duplicate is acceptable. A retry with the same Idempotency-Key replays this `502` without sending, so a resend needs a new key.
           content:
             application/json:
