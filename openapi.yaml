@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.1519"
+  version: "1.20261202.3247"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -5132,7 +5132,7 @@ components:
         bonusCents: { type: [integer, "null"], description: 'Bonus credit added with this payment and not taken back, in cents. Null when there is none.' }
     AutoRecharge:
       type: object
-      required: [enabled, belowCents, toCents, monthlyLimitCents, alertBelowCents, disabledReason, disabledCause, retryCount, nextRetryAt, monthRechargedCents]
+      required: [enabled, belowCents, toCents, monthlyLimitCents, alertBelowCents, disabledReason, disabledCause, retryCount, nextRetryAt, monthRechargedCents, awaitsFirstPayment]
       properties:
         enabled: { type: boolean, description: 'Whether auto top-up is on. Charges happen only when this is true and disabledReason is null.' }
         belowCents: { type: integer, description: 'The below amount, in cents: when the balance drops below this, auto top-up brings it back to toCents.' }
@@ -5144,6 +5144,7 @@ components:
         retryCount: { type: integer, description: 'Failed charges in a row; 0 once one goes through.' }
         nextRetryAt: { type: [string, "null"], format: date-time, description: 'When a declined auto top-up is tried again; null when none is waiting.' }
         monthRechargedCents: { type: integer, description: 'Auto top-ups this calendar month (UTC), paid or being paid, before tax.' }
+        awaitsFirstPayment: { type: boolean, description: 'True while auto top-up is on but will not charge the saved card until the billing owner adds funds once (paying from the dashboard funding step, which shows the auto top-up line, also counts). Until then a balance at $0 answers 402 `insufficient_balance`.' }
     PayoutBatchItem:
       type: object
       required: [id, participantId, creator, amountCents, feeCents, totalCents, status, failureReason, transferId, refundedCents]
@@ -42708,7 +42709,7 @@ paths:
 
         A bank asking for 3D Secure counts as a decline that is not retried: the charge happens while you are away, so the email asks you to update the card in Billing.
 
-        A pay-per-use request that finds the balance at $0 runs the auto top-up first (with the rule on, a saved card and no retry pending) and goes through when the charge lands, so a new balance at $0 is charged on first use.
+        A pay-per-use request that finds the balance at $0 runs the auto top-up first (with the rule on, a saved card, no retry pending and `awaitsFirstPayment` false) and goes through when the charge lands, so a new balance at $0 is charged on first use.
 
         When this month's auto top-ups plus the next one would pass `monthlyLimitCents`, the card is not charged and you get one email that month. At $0, pay-per-use then answers 402 `usage_limit_reached`.
 
