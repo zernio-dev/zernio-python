@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.145126"
+  version: "1.20261202.150920"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -110407,7 +110407,7 @@ paths:
         - Accepted language codes: sq, bg, hr, cs, da, nl, en, et, fi, fr, de, el, hu, it, ja, lv, lt, mt, no, nb, pl, pt, ro, sk, sl, es, sv, zh-TW and zh-Hant.
         - `excludedLocations` returns 422.
         - Negative keywords match `exact` or `phrase` (a bare string is `phrase`); `broad` returns 422.
-        - Bid fields, sitelinks, callouts, structured snippets, `businessName`, `longHeadline` and a `campaignType` other than `search` return 422.
+        - Bid fields, sitelinks, callouts, structured snippets, call assets, `businessName`, `longHeadline` and a `campaignType` other than `search` return 422.
 
         Without `status`, every level is switched on and the campaign spends once Microsoft approves the ad: send `status: PAUSED` to create it paused. A failed step deletes the campaign the call created.
 
@@ -111460,6 +111460,17 @@ paths:
                         minItems: 3
                         maxItems: 10
                         items: { type: string, minLength: 1, maxLength: 25 }
+                callAssets:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    $ref: '#/components/schemas/GoogleCallAsset'
+                  description: |
+                    Google Search only (other campaign types return 422). Phone numbers shown with the ad. Each becomes one
+                    Asset (`call_asset`) plus a CampaignAsset link with field_type CALL, in the
+                    same mutate as the other extensions. Response's creative.callAssets[] echoes
+                    each input plus its Google resourceName.
                 advantageAudience: { oneOf: [{ type: integer, enum: [0, 1] }, { type: boolean }], description: "Meta only. Controls the Advantage audience feature (targeting_automation). 0 or false = disabled (default), 1 or true = enabled (booleans are sent to Meta as 1/0). Meta Marketing API requires this field on all ad set creation requests." }
                 attributionSpec:
                   type: array
