@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.150920"
+  version: "1.20261202.154126"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -31045,6 +31045,10 @@ webhooks:
 
         Button and list taps, flow responses and orders arrive under `metadata` (`interactiveType`, `interactiveId`, `flowResponseData`, `order`). Only a referral that arrives without a message becomes `referral.received`.
 
+        ### Routing to your tenant
+
+        `profiles[0].externalId` is the externalId you set on the account's profile. `profiles` and `account.profileId` are absent together, only when the account has no profile (such as the shared WhatsApp sandbox).
+
         ### Platform notes
 
         New email from Google, Microsoft and IMAP mailboxes arrives as this event.
@@ -48153,6 +48157,57 @@ paths:
             X-RateLimit-Reset:
               description: Unix timestamp (seconds since epoch) when the next slot frees up in the sliding window
               schema: { type: integer }
+  /v1/external-posts:
+    get:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:read", "posts:write"]
+      operationId: listExternalPosts
+      tags: [Analytics]
+      summary: List an account's synced posts
+      description: |
+        Lists the posts Zernio synced from one connected account, newest first, with each post's platform ids. Deleted posts are left out. About the last 12 months are kept per account.
+
+        Use `platformPostId` wherever an endpoint asks for the platform's post id, such as `platformPostId` on POST /v1/comment-automations. On Instagram it is the media id, not the code in an instagram.com link.
+
+        A post published a moment ago may not be listed yet: call POST /v1/posts/sync-external to fetch it on demand.
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: accountId, in: query, required: true, schema: { type: string }, description: The connected account to list. }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, default: 50 }, description: 'Page size. Values above 200 are treated as 200.' }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 }, description: '1-based page number.' }
+      responses:
+        '200':
+          description: One page of synced posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/ExternalPostSummary'
+                        - type: object
+                          properties:
+                            _id: { type: string, description: Zernio id of the synced post. }
+                            contentNotRetained: { type: boolean, description: 'True when the team does not retain content, so `content` is null.' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+              example:
+                posts:
+                  - _id: 6720b1c4e8a9f0d2c3b4a5e7
+                    platform: instagram
+                    platformPostId: '17912345678901234'
+                    platformPostUrl: https://www.instagram.com/p/C1a2b3c4d5e/
+                    content: Spring collection is live
+                    publishedAt: '2026-11-28T10:00:00.000Z'
+                    mediaType: image
+                    thumbnailUrl: https://example.com/thumb.jpg
+                    mediaProductType: FEED
+                pagination: { page: 1, limit: 50, total: 1, pages: 1 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /v1/posts/sync-external:
     post:
       x-resource-group: "publishing"
@@ -49867,6 +49922,8 @@ paths:
         ### Idempotency
 
         Send an Idempotency-Key header to make retries safe. A retried create with the same key and body replays the original 201 (same _id) instead of conflicting.
+
+        While the first request is still running, a retry gets 409 with code idempotency_conflict and a Retry-After header, with no existingProfileId. Wait and retry.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
@@ -49917,7 +49974,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403': { description: Profile limit exceeded }
-        '409': { x-summary: "A profile with this name or external ID already exists, or the same idempotency key is still processing: use `details.existingProfileId`.", description: 'A profile with this name (code: profile_name_conflict) or this externalId (code: profile_external_id_conflict) already exists; details.existingProfileId carries the id of the existing profile. Also returned while a request with the same Idempotency-Key is still processing.' }
+        '409': { x-summary: "A profile with this name or external ID already exists (use `details.existingProfileId`), or the same idempotency key is still processing (`idempotency_conflict`).", description: 'A profile with this name (code: profile_name_conflict) or this externalId (code: profile_external_id_conflict) already exists; details.existingProfileId carries the id of the existing profile. Also returned with code idempotency_conflict and Retry-After while a request with the same Idempotency-Key is still processing.' }
         '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
   /v1/profiles/{profileId}:
     get:
@@ -73962,7 +74019,7 @@ paths:
                 messagingType:
                   type: string
                   enum: [RESPONSE, UPDATE, MESSAGE_TAG]
-                  description: Facebook messaging type. Required when using messageTag.
+                  description: 'Facebook messaging type. Send MESSAGE_TAG with messageTag on Facebook. Instagram ignores it and needs only messageTag.'
                 messageTag:
                   type: string
                   enum: [CONFIRMED_EVENT_UPDATE, POST_PURCHASE_UPDATE, ACCOUNT_UPDATE, HUMAN_AGENT]
@@ -74060,10 +74117,12 @@ paths:
                   description: JSON string of replyMarkup object (same schema as application/json body)
                 messagingType:
                   type: string
-                  description: Messaging type (Facebook only). RESPONSE, UPDATE, or MESSAGE_TAG.
+                  enum: [RESPONSE, UPDATE, MESSAGE_TAG]
+                  description: 'Facebook messaging type. Send MESSAGE_TAG with messageTag on Facebook. Instagram ignores it and needs only messageTag.'
                 messageTag:
                   type: string
-                  description: Message tag (requires messagingType MESSAGE_TAG)
+                  enum: [CONFIRMED_EVENT_UPDATE, POST_PURCHASE_UPDATE, ACCOUNT_UPDATE, HUMAN_AGENT]
+                  description: 'Facebook and Instagram. HUMAN_AGENT replies after the 24h window, up to 7 days after the last message, for replies typed by a person only. Same as the application/json field.'
                 replyTo:
                   type: string
                   description: |
@@ -91661,6 +91720,10 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
+                  warnings:
+                    type: array
+                    items: { type: string }
+                    description: 'Settings saved on the automation that will not take effect, such as actions.likeComment on Instagram, where Meta keeps liking comments in limited release. Present only when there is one.'
                   automation:
                     type: object
                     properties:
@@ -91868,6 +91931,10 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
+                  warnings:
+                    type: array
+                    items: { type: string }
+                    description: 'Settings saved on the automation that will not take effect, such as actions.likeComment on Instagram, where Meta keeps liking comments in limited release. Present only when there is one.'
                   automation:
                     type: object
                     properties:
@@ -113533,7 +113600,7 @@ paths:
 
         **LinkedIn coverage.** Ads served after June 1 2023, worldwide, kept for a year after their last impression. EU-delivered ads carry impression ranges and the disclosed targeting facets.
 
-        Pages are capped at 25 ads (`limit` > 25 is a 400). `after` is the next offset.
+        LinkedIn pages are capped at 25 ads (`limit` > 25 is a 400), and `after` is the next offset. Meta takes up to 100, or 25 with `includeMedia`.
 
         ### Which params apply
 
@@ -113572,7 +113639,7 @@ paths:
             - `media` and `destination_urls` are `null` when Meta would not render the snapshot for that ad. `media` is `[]` for a text-only ad, `destination_urls` is `[]` for an ad with no outbound link (lead forms, messages).
             - Every ad is rendered in a browser, so responses take several seconds longer, and `limit` is capped at 25 (`limit` > 25 is a 400).
             - With a `fields` override, include `ad_snapshot_url` or no row gets `media` or `destination_urls`.
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 }, description: "Rows per page. LinkedIn accepts at most 25." }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 }, description: "Rows per page, up to 100 on Meta. LinkedIn and `includeMedia=true` accept at most 25 (400 above that)." }
         - { name: after, in: query, schema: { type: string }, description: "paging.after of the previous page." }
       responses:
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }

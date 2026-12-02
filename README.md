@@ -351,6 +351,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Analytics
 | Method | Description |
 |--------|-------------|
+| `analytics.list_external_posts()` | List an account's synced posts |
 | `analytics.list_facebook_tagged_posts()` | List the posts a Facebook Page is tagged in |
 | `analytics.list_facebook_visitor_posts()` | List visitor posts on a Facebook Page |
 | `analytics.list_google_search_console_sitemaps()` | List Google Search Console sitemaps |

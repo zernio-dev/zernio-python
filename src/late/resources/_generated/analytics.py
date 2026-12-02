@@ -892,6 +892,19 @@ class AnalyticsResource:
             "/v1/analytics/googlebusiness/search-keywords", params=params
         )
 
+    def list_external_posts(
+        self, account_id: str, *, limit: int | None = 50, page: int | None = 1
+    ) -> dict[str, Any]:
+        """List an account's synced posts"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "limit": limit,
+                "page": page,
+            }
+        )
+        return self._client._get("/v1/external-posts", params=params)
+
     def sync_external_posts(
         self, account_id: str, *, url: str | None = None, post_id: str | None = None
     ) -> dict[str, Any]:
@@ -1819,6 +1832,19 @@ class AnalyticsResource:
         return await self._client._aget(
             "/v1/analytics/googlebusiness/search-keywords", params=params
         )
+
+    async def alist_external_posts(
+        self, account_id: str, *, limit: int | None = 50, page: int | None = 1
+    ) -> dict[str, Any]:
+        """List an account's synced posts (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "limit": limit,
+                "page": page,
+            }
+        )
+        return await self._client._aget("/v1/external-posts", params=params)
 
     async def async_external_posts(
         self, account_id: str, *, url: str | None = None, post_id: str | None = None

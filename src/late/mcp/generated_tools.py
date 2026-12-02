@@ -15921,7 +15921,7 @@ def register_generated_tools(mcp, _get_client):
         - `media` and `destination_urls` are `null` when Meta would not render the snapshot for that ad. `media` is `[]` for a text-only ad, `destination_urls` is `[]` for an ad with no outbound link (lead forms, messages).
         - Every ad is rendered in a browser, so responses take several seconds longer, and `limit` is capped at 25 (`limit` > 25 is a 400).
         - With a `fields` override, include `ad_snapshot_url` or no row gets `media` or `destination_urls`.
-                limit: Rows per page. LinkedIn accepts at most 25.
+                limit: Rows per page, up to 100 on Meta. LinkedIn and `includeMedia=true` accept at most 25 (400 above that).
                 after: paging.after of the previous page."""
         client = _get_client()
         try:
@@ -18787,6 +18787,38 @@ def register_generated_tools(mcp, _get_client):
                 start_month=start_month,
                 end_month=end_month,
                 page_token=page_token,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List an account's synced posts",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def analytics_list_external_posts(
+        account_id: str, limit: int = 50, page: int = 1
+    ) -> str:
+        """List an account's synced posts
+
+        Lists the posts Zernio synced from one connected account, newest first, with each post's platform ids. Deleted posts are left out. About the last 12 months are kept per account.
+
+        Use `platformPostId` wherever an endpoint asks for the platform's post id, such as `platformPostId` on POST /v1/comment-automations. On Instagram it is the media id, not the code in an instagram.com link.
+
+        A post published a moment ago may not be listed yet: call POST /v1/posts/sync-external to fetch it on demand.
+
+        Args:
+            account_id: The connected account to list. (required)
+            limit: Page size. Values above 200 are treated as 200.
+            page: 1-based page number."""
+        client = _get_client()
+        try:
+            response = client.analytics.list_external_posts(
+                account_id=account_id, limit=limit, page=page
             )
             return _format_response(response)
         except Exception as e:
@@ -45674,7 +45706,7 @@ def register_generated_tools(mcp, _get_client):
             template: Instagram / Facebook: a carousel, {type: generic, elements: [{title, subtitle, imageUrl, buttons}]}, up to 10 elements. WhatsApp: an approved template, the only message accepted outside the 24-hour window, {elements: [{name, language, components}]}.
             interactive: WhatsApp only, inside the 24-hour window. Meta's Cloud API interactive object for list, cta_url, flow, location_request_message, request_contact_info, voice_call, product, product_list, catalog_message, carousel and address_message. Use buttons for plain reply buttons.
             reply_markup: Telegram only. {type: inline_keyboard | reply_keyboard, keyboard: rows of buttons, oneTime}.
-            messaging_type: Facebook messaging type. Required when using messageTag.
+            messaging_type: Facebook messaging type. Send MESSAGE_TAG with messageTag on Facebook. Instagram ignores it and needs only messageTag.
             message_tag: Instagram / Facebook. HUMAN_AGENT, with messaging_type MESSAGE_TAG, replies up to 7 days after the person's last message, for human-typed replies only. Other tags are retired and fail.
             reply_to: Platform message id to quote-reply to (WhatsApp wamid, Telegram message id; threads on Slack). Ignored on Instagram and Facebook.
             location: WhatsApp and iMessage. A pin, {latitude, longitude, name, address}.
@@ -51781,6 +51813,8 @@ def register_generated_tools(mcp, _get_client):
         ### Idempotency
 
         Send an Idempotency-Key header to make retries safe. A retried create with the same key and body replays the original 201 (same _id) instead of conflicting.
+
+        While the first request is still running, a retry gets 409 with code idempotency_conflict and a Retry-After header, with no existingProfileId. Wait and retry.
 
         Args:
             name: (required)
@@ -63937,6 +63971,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "analytics_get_you_tube_demographics": ("analytics:read",),
     "analytics_get_you_tube_video_retention": ("analytics:read",),
     "analytics_inspect_google_search_console_url": ("analytics:read",),
+    "analytics_list_external_posts": (
+        "posts:read",
+        "posts:write",
+    ),
     "analytics_list_facebook_tagged_posts": ("analytics:read",),
     "analytics_list_facebook_visitor_posts": ("analytics:read",),
     "analytics_list_google_search_console_sitemaps": ("analytics:read",),
