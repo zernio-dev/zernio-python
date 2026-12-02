@@ -859,7 +859,7 @@ class AdCampaignsResource:
         *,
         stage: bool | None = None,
     ) -> dict[str, Any]:
-        """Edit a Google campaign's device, location, excluded location, or language targeting"""
+        """Edit a Google campaign's device, location, excluded location, language, or user list targeting"""
         payload = self._build_body(
             {
                 "stage": stage,
@@ -3013,7 +3013,7 @@ class AdCampaignsResource:
         *,
         stage: bool | None = None,
     ) -> dict[str, Any]:
-        """Edit a Google campaign's device, location, excluded location, or language targeting (async)"""
+        """Edit a Google campaign's device, location, excluded location, language, or user list targeting (async)"""
         payload = self._build_body(
             {
                 "stage": stage,

@@ -788,7 +788,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_campaigns.update_campaign_ad_schedule()` | Replace a campaign's ad schedule (dayparting) |
 | `ad_campaigns.update_campaign_assets()` | Update campaign assets |
 | `ad_campaigns.update_campaign_conversion_goals()` | Update campaign conversion goals |
-| `ad_campaigns.update_campaign_targeting()` | Edit a Google campaign's device, location, excluded location, or language targeting |
+| `ad_campaigns.update_campaign_targeting()` | Edit a Google campaign's device, location, excluded location, language, or user list targeting |
 | `ad_campaigns.update_google_asset_group()` | Update a Performance Max asset group |
 | `ad_campaigns.delete_ad()` | Cancel an ad |
 | `ad_campaigns.delete_ad_campaign()` | Delete a campaign |
