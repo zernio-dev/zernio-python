@@ -2572,16 +2572,16 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Get HighLevel account settings",
+            title="Get LeadConnector account settings",
             readOnlyHint=True,
             destructiveHint=False,
             openWorldHint=False,
         )
     )
     def accounts_get_gohighlevel_settings(account_id: str) -> str:
-        """Get HighLevel account settings
+        """Get LeadConnector account settings
 
-        Read a connected HighLevel sub-account and what Zernio relays from it and writes back to it.
+        Read a connected LeadConnector sub-account and what Zernio relays from it and writes back to it.
 
         Platforms: gohighlevel
 
@@ -2596,7 +2596,7 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Update HighLevel account settings",
+            title="Update LeadConnector account settings",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
@@ -2613,22 +2613,22 @@ def register_generated_tools(mcp, _get_client):
         sync_ad_leads: bool | None = None,
         mirror_conversations: bool | None = None,
     ) -> str:
-        """Update HighLevel account settings
+        """Update LeadConnector account settings
 
-        Turn the conversion relay, the write-back to HighLevel contacts, forwarding to the profile's ad platforms, contact sync, conversation logging, delivery marks or the ad lead sync on or off for a connected HighLevel sub-account. Send at least one field; omitted fields keep their value. Settings survive reconnecting the same sub-account.
+        Turn the conversion relay, the write-back to LeadConnector contacts, forwarding to the profile's ad platforms, contact sync, conversation logging, delivery marks or the ad lead sync on or off for a connected LeadConnector sub-account. Send at least one field; omitted fields keep their value. Settings survive reconnecting the same sub-account.
 
         Platforms: gohighlevel
 
         Args:
             account_id: (required)
-            relay_conversions: Relay HighLevel CRM events (new contacts, won opportunities, appointments, paid invoices and orders) as conversions with `source` `gohighlevel`.
-            write_back_attribution: Write each relayed conversion onto the `Zernio Conversions` custom field of the HighLevel contact.
+            relay_conversions: Relay LeadConnector CRM events (new contacts, won opportunities, appointments, paid invoices and orders) as conversions with `source` `gohighlevel`.
+            write_back_attribution: Write each relayed conversion onto the `Zernio Conversions` custom field of the LeadConnector contact.
             report_to_ads: Also forward relayed conversions to the profile's ad platform destinations. Off stores them only.
-            sync_contacts: Match inbox contacts to HighLevel contacts (phone, then email) and create the ones that do not exist.
-            log_messages: Log inbox messages from every channel on the matched HighLevel contact, one note per channel and UTC day.
+            sync_contacts: Match inbox contacts to LeadConnector contacts (phone, then email) and create the ones that do not exist.
+            log_messages: Log inbox messages from every channel on the matched LeadConnector contact, one note per channel and UTC day.
             log_delivery_status: Mark sent, delivered, read and failed on logged outgoing messages.
-            sync_ad_leads: Create or update a HighLevel contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
-            mirror_conversations: Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a HighLevel user reads and answers them there. Off logs them as notes."""
+            sync_ad_leads: Create or update a LeadConnector contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
+            mirror_conversations: Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a LeadConnector user reads and answers them there. Off logs them as notes."""
         client = _get_client()
         try:
             response = client.accounts.update_gohighlevel_settings(
@@ -2648,21 +2648,21 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="List HighLevel tag audience syncs",
+            title="List LeadConnector tag audience syncs",
             readOnlyHint=True,
             destructiveHint=False,
             openWorldHint=False,
         )
     )
     def accounts_list_gohighlevel_audience_syncs(account_id: str) -> str:
-        """List HighLevel tag audience syncs
+        """List LeadConnector tag audience syncs
 
-        List the tags of a connected HighLevel sub-account that Zernio keeps as customer list audiences on Meta and Reddit ad accounts, the ad accounts a tag can sync to (`targetChoices`), and the sub-account's tags. Pass a `targetChoices` entry to `startGohighlevelAudienceSync` to start a sync.
+        List the tags of a connected LeadConnector sub-account that Zernio keeps as customer list audiences on Meta and Reddit ad accounts, the ad accounts a tag can sync to (`targetChoices`), and the sub-account's tags. Pass a `targetChoices` entry to `startGohighlevelAudienceSync` to start a sync.
 
         Platforms: gohighlevel
 
         Args:
-            account_id: The HighLevel account id from `listAccounts`. (required)"""
+            account_id: The LeadConnector account id from `listAccounts`. (required)"""
         client = _get_client()
         try:
             response = client.accounts.list_gohighlevel_audience_syncs(
@@ -2674,7 +2674,7 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Sync a HighLevel tag to ad audiences",
+            title="Sync a LeadConnector tag to ad audiences",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
@@ -2686,9 +2686,9 @@ def register_generated_tools(mcp, _get_client):
         targets: list[dict[str, Any]] | None,
         audience_name: str | None = None,
     ) -> str:
-        """Sync a HighLevel tag to ad audiences
+        """Sync a LeadConnector tag to ad audiences
 
-        Keep every HighLevel contact with a tag as a customer list audience on one or more Meta or Reddit ad accounts of the profile. Take `targets` from `targetChoices` of `listGohighlevelAudienceSyncs`.
+        Keep every LeadConnector contact with a tag as a customer list audience on one or more Meta or Reddit ad accounts of the profile. Take `targets` from `targetChoices` of `listGohighlevelAudienceSyncs`.
 
         Zernio creates one audience per ad account and fills it within a few minutes. A contact joins or leaves as soon as the tag is added to or removed from it, and every 6 hours Zernio re-reads the tag. Emails and phones are hashed before upload.
 
@@ -2697,8 +2697,8 @@ def register_generated_tools(mcp, _get_client):
         Platforms: gohighlevel
 
         Args:
-            account_id: The HighLevel account id from `listAccounts`. (required)
-            tag: The HighLevel tag, matched case-insensitively. (required)
+            account_id: The LeadConnector account id from `listAccounts`. (required)
+            tag: The LeadConnector tag, matched case-insensitively. (required)
             targets: The ad accounts to keep the audience on, each one of `targetChoices`. Each item is an object with keys: accountId (string, required) - The Zernio ads connection id (`targetChoices[].accountId`).; adAccountId (string, required) - The ad account on that connection, such as `act_123456789` for Meta. (required)
             audience_name: The audience name on the ad accounts. Default `CRM tag: <tag>`."""
         client = _get_client()
@@ -2715,21 +2715,21 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Stop a HighLevel tag audience sync",
+            title="Stop a LeadConnector tag audience sync",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
         )
     )
     def accounts_stop_gohighlevel_audience_sync(account_id: str, sync_id: str) -> str:
-        """Stop a HighLevel tag audience sync
+        """Stop a LeadConnector tag audience sync
 
         Stop keeping a tag in sync. Its audiences stay on the ad accounts with their current members, so running ads keep their targeting; delete an audience with `deleteAdAudience`. Needs a read-write key.
 
         Platforms: gohighlevel
 
         Args:
-            account_id: The HighLevel account id from `listAccounts`. (required)
+            account_id: The LeadConnector account id from `listAccounts`. (required)
             sync_id: The sync id from `listGohighlevelAudienceSyncs`. (required)"""
         client = _get_client()
         try:
@@ -2742,23 +2742,23 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Get HighLevel funnel tracking",
+            title="Get LeadConnector funnel tracking",
             readOnlyHint=True,
             destructiveHint=False,
             openWorldHint=False,
         )
     )
     def accounts_get_gohighlevel_funnel_tracking(account_id: str) -> str:
-        """Get HighLevel funnel tracking
+        """Get LeadConnector funnel tracking
 
-        Get the Zernio tag for a connected HighLevel sub-account's funnels and websites, created on the first call, and the line to paste into each funnel's tracking code (the funnel's Settings, then Head tracking code).
+        Get the Zernio tag for a connected LeadConnector sub-account's funnels and websites, created on the first call, and the line to paste into each funnel's tracking code (the funnel's Settings, then Head tracking code).
 
-        Each funnel and website says whether it already carries the tag, and `live` whether the tag has sent its first visit. Visits on tagged pages tie ad clicks to the leads and sales HighLevel records.
+        Each funnel and website says whether it already carries the tag, and `live` whether the tag has sent its first visit. Visits on tagged pages tie ad clicks to the leads and sales LeadConnector records.
 
         Platforms: gohighlevel
 
         Args:
-            account_id: The HighLevel account id from `listAccounts`. (required)"""
+            account_id: The LeadConnector account id from `listAccounts`. (required)"""
         client = _get_client()
         try:
             response = client.accounts.get_gohighlevel_funnel_tracking(
@@ -2770,14 +2770,14 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Check the Zernio tag on a HighLevel funnel page",
+            title="Check the Zernio tag on a LeadConnector funnel page",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
         )
     )
     def accounts_verify_gohighlevel_funnel_tracking(account_id: str, url: str) -> str:
-        """Check the Zernio tag on a HighLevel funnel page
+        """Check the Zernio tag on a LeadConnector funnel page
 
         Load a live funnel or website page and report whether it carries the sub-account's Zernio tag. A page that does adds its domain to the tag's domains, so visits there are tied to the contacts who fill its forms.
 
@@ -2786,7 +2786,7 @@ def register_generated_tools(mcp, _get_client):
         Platforms: gohighlevel
 
         Args:
-            account_id: The HighLevel account id from `listAccounts`. (required)
+            account_id: The LeadConnector account id from `listAccounts`. (required)
             url: The full address of a live funnel or website page (http or https). (required)"""
         client = _get_client()
         try:
@@ -2799,16 +2799,16 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Send past HighLevel won deals as conversions",
+            title="Send past LeadConnector won deals as conversions",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
         )
     )
     def accounts_send_gohighlevel_past_won_deals(account_id: str) -> str:
-        """Send past HighLevel won deals as conversions
+        """Send past LeadConnector won deals as conversions
 
-        Send the opportunities a connected HighLevel sub-account won in the last 90 days through the conversion relay. Each is stored as a Purchase conversion and forwarded to the profile's ad platforms when `reportToAds` is on.
+        Send the opportunities a connected LeadConnector sub-account won in the last 90 days through the conversion relay. Each is stored as a Purchase conversion and forwarded to the profile's ad platforms when `reportToAds` is on.
 
         Each call sends up to 50 and skips deals Zernio already holds, so calling again goes on with the rest. `remaining` says how many are left. A deal that fails is picked again on the next call, so stop when a call sends none.
 
@@ -2817,7 +2817,7 @@ def register_generated_tools(mcp, _get_client):
         Platforms: gohighlevel
 
         Args:
-            account_id: The HighLevel account id from `listAccounts`. (required)"""
+            account_id: The LeadConnector account id from `listAccounts`. (required)"""
         client = _get_client()
         try:
             response = client.accounts.send_gohighlevel_past_won_deals(
@@ -29421,7 +29421,7 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Get HighLevel OAuth connect URL",
+            title="Get LeadConnector OAuth connect URL",
             readOnlyHint=True,
             destructiveHint=False,
             openWorldHint=False,
@@ -29432,14 +29432,14 @@ def register_generated_tools(mcp, _get_client):
         redirect_url: str | None = None,
         reconnect_account_id: str | None = None,
     ) -> str:
-        """Get HighLevel OAuth connect URL
+        """Get LeadConnector OAuth connect URL
 
-        Initiates OAuth (authorization code, no PKCE) for the Zernio HighLevel Marketplace app. Each HighLevel sub-account (location) becomes one connected account with `platform: gohighlevel`. An agency that installs the app across its sub-accounts gets one connected account per installed sub-account.
+        Initiates OAuth (authorization code, no PKCE) for the Zernio LeadConnector Marketplace app. Each LeadConnector sub-account (location) becomes one connected account with `platform: gohighlevel`. An agency that installs the app across its sub-accounts gets one connected account per installed sub-account.
 
         ### Flow
 
-        1. Redirect the user to `authUrl` (HighLevel's install screen).
-        2. After the install, HighLevel returns the browser to Zernio's callback.
+        1. Redirect the user to `authUrl` (LeadConnector's install screen).
+        2. After the install, LeadConnector returns the browser to Zernio's callback.
         3. Zernio redirects to `redirect_url` (or the dashboard when omitted).
 
         On success the redirect carries `connected=gohighlevel`, `profileId` and `accountId`. On failure it carries `error` (`gohighlevel_access_denied`, `gohighlevel_invalid_state` or `gohighlevel_connection_failed`), `platform=gohighlevel` and `error_message`.
@@ -29451,7 +29451,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             profile_id: Your Zernio profile ID (get from /v1/profiles). (required)
             redirect_url: Custom redirect after connection. Must be an absolute http(s) URL or custom app scheme such as `myapp://callback`; relative and unsafe URLs return 400.
-            reconnect_account_id: The GoHighLevel location connection being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same location."""
+            reconnect_account_id: The LeadConnector location connection being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same location."""
         client = _get_client()
         try:
             response = client.connect.get_gohighlevel_connect_url(
@@ -38827,21 +38827,21 @@ def register_generated_tools(mcp, _get_client):
 
         Find people in the connected CRM by free text, email or phone. Send exactly one of `q`, `email` or `phone`.
 
-        HubSpot searches contacts. Salesforce searches Contacts and Leads that are not converted (`objectType` tells which), newest change first. HighLevel searches the location's contacts.
+        HubSpot searches contacts. Salesforce searches Contacts and Leads that are not converted (`objectType` tells which), newest change first. LeadConnector searches the location's contacts.
 
         - `email` is an exact match.
         - `phone` takes an international number and matches it however the CRM stored it (\"+44 7911 123456\", \"07911 123456\").
         - `q` searches names, emails, phones and company. On Salesforce, `q` and `phone` use the search index, so a record saved in the last few minutes may not show yet; `email` never lags.
-        - On HighLevel, `email` and `phone` use the location's duplicate check: at most one contact, with no next page.
+        - On LeadConnector, `email` and `phone` use the location's duplicate check: at most one contact, with no next page.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
             q: Free text, at least 2 characters.
             email
             phone: International number with its country code, for example `+14155550100`.
-            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On HighLevel, a field of the record (`source`, `status`), or a custom field by id or key.
+            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
             include_raw: Also return the CRM's own record as `raw`.
             limit
             cursor: The `nextCursor` of the previous page, unchanged."""
@@ -38886,14 +38886,14 @@ def register_generated_tools(mcp, _get_client):
 
         Salesforce requires `lastName` on both, and `company` on a Lead (`[not provided]` when you send none). A Contact takes its company from its Account: set `properties.AccountId` instead.
 
-        HighLevel creates a contact in the connected location. A location that does not allow duplicates answers 409 with the existing contact.
+        LeadConnector creates a contact in the connected location. A location that does not allow duplicates answers 409 with the existing contact.
 
         Anything the CRM refuses (a required field, a validation rule, a duplicate rule) comes back as 422 or 409 with the CRM's own errors in `details.errors`.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
             first_name
             last_name
             email
@@ -38901,7 +38901,7 @@ def register_generated_tools(mcp, _get_client):
             company
             owner_id: An id from `GET /v1/crm/{accountId}/owners`.
             properties
-            create_as: Salesforce only. Defaults to the connection's `createAs` setting. Ignored on HubSpot and HighLevel."""
+            create_as: Salesforce only. Defaults to the connection's `createAs` setting. Ignored on HubSpot and LeadConnector."""
         client = _get_client()
         try:
             response = client.crm.create_crm_contact(
@@ -38940,9 +38940,9 @@ def register_generated_tools(mcp, _get_client):
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
-            contact_id: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or HighLevel contact id. (required)
-            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On HighLevel, a field of the record (`source`, `status`), or a custom field by id or key.
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            contact_id: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or LeadConnector contact id. (required)
+            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
             include_raw: Also return the CRM's own record as `raw`."""
         client = _get_client()
         try:
@@ -38984,8 +38984,8 @@ def register_generated_tools(mcp, _get_client):
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
-            contact_id: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or HighLevel contact id. (required)
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            contact_id: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or LeadConnector contact id. (required)
             first_name
             last_name
             email
@@ -39043,17 +39043,17 @@ def register_generated_tools(mcp, _get_client):
 
         - HubSpot: a Communication on the contact's timeline for `channel` `whatsapp` or `sms`, otherwise a Note. The subject and direction lead the text.
         - Salesforce: a completed Task on the Contact or Lead (`WhoId`), dated `occurredAt`, with `body` as its comments. `channel: call` logs a call.
-        - HighLevel: a plain-text note on the contact. HighLevel dates a note when it is logged, so the subject (or channel), direction and `occurredAt` lead its text.
+        - LeadConnector: a plain-text note on the contact. LeadConnector dates a note when it is logged, so the subject (or channel), direction and `occurredAt` lead its text.
 
         To log inbox conversations automatically instead, turn on `logMessages` in the CRM settings.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
-            contact_id: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or HighLevel contact id. (required)
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            contact_id: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or LeadConnector contact id. (required)
             body: The text to log. (required)
-            subject: Salesforce Task subject (default `<Channel> activity (<direction>)`); on HubSpot, the bold first line; on HighLevel, the note's first line.
+            subject: Salesforce Task subject (default `<Channel> activity (<direction>)`); on HubSpot, the bold first line; on LeadConnector, the note's first line.
             channel
             direction
             occurred_at: When it happened. Defaults to now."""
@@ -39091,17 +39091,17 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """List CRM deals
 
-        List deals (HubSpot) or Opportunities (Salesforce), most recently changed first, or a HighLevel location's opportunities in HighLevel's own order.
+        List deals (HubSpot) or Opportunities (Salesforce), most recently changed first, or a LeadConnector location's opportunities in LeadConnector's own order.
 
-        HubSpot needs the portal to have granted `crm.objects.deals.read`; otherwise 403 `crm_scope_missing`. HighLevel cannot filter by update time: `updatedSince` answers 400 there.
+        HubSpot needs the portal to have granted `crm.objects.deals.read`; otherwise 403 `crm_scope_missing`. LeadConnector cannot filter by update time: `updatedSince` answers 400 there.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
-            stage: Only deals in this stage. HubSpot takes the stage's internal id (`closedwon`, `appointmentscheduled`); Salesforce the `StageName` (`Closed Won`); HighLevel the pipeline stage id.
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            stage: Only deals in this stage. HubSpot takes the stage's internal id (`closedwon`, `appointmentscheduled`); Salesforce the `StageName` (`Closed Won`); LeadConnector the pipeline stage id.
             updated_since: Only deals changed at or after this time. HubSpot and Salesforce only.
-            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On HighLevel, a field of the record (`source`, `status`), or a custom field by id or key.
+            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
             include_raw: Also return the CRM's own record as `raw`.
             limit
             cursor: The `nextCursor` of the previous page, unchanged."""
@@ -39136,14 +39136,14 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Get a CRM deal
 
-        Read one deal (HubSpot), Opportunity (Salesforce) or opportunity (HighLevel) with its contacts.
+        Read one deal (HubSpot), Opportunity (Salesforce) or opportunity (LeadConnector) with its contacts.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
-            deal_id: HubSpot deal id, Salesforce Opportunity id (`006...`) or HighLevel opportunity id. (required)
-            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On HighLevel, a field of the record (`source`, `status`), or a custom field by id or key.
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            deal_id: HubSpot deal id, Salesforce Opportunity id (`006...`) or LeadConnector opportunity id. (required)
+            properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
             include_raw: Also return the CRM's own record as `raw`."""
         client = _get_client()
         try:
@@ -39182,17 +39182,17 @@ def register_generated_tools(mcp, _get_client):
 
         HubSpot needs `crm.objects.deals.write`, an optional scope portals approve when they connect; without it, 403 `crm_scope_missing` asks to reconnect HubSpot. `currency` only works on multi-currency HubSpot portals and Salesforce orgs.
 
-        HighLevel: `stage` is the pipeline stage id, `amount` the opportunity value, and `properties.status` (`open`, `won`, `lost`, `abandoned`) marks it won or lost. Its opportunities have no close date or currency of their own: `closeDate` and `currency` answer 400.
+        LeadConnector: `stage` is the pipeline stage id, `amount` the opportunity value, and `properties.status` (`open`, `won`, `lost`, `abandoned`) marks it won or lost. Its opportunities have no close date or currency of their own: `closeDate` and `currency` answer 400.
 
-        Updating needs `opportunities.write`, which the Zernio HighLevel app does not request yet, so this call answers 403 `crm_scope_missing` on HighLevel for now.
+        Updating needs `opportunities.write`, which the Zernio LeadConnector app does not request yet, so this call answers 403 `crm_scope_missing` on LeadConnector for now.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
-            deal_id: HubSpot deal id, Salesforce Opportunity id (`006...`) or HighLevel opportunity id. (required)
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            deal_id: HubSpot deal id, Salesforce Opportunity id (`006...`) or LeadConnector opportunity id. (required)
             name
-            stage: HubSpot stage id, Salesforce `StageName` or HighLevel pipeline stage id.
+            stage: HubSpot stage id, Salesforce `StageName` or LeadConnector pipeline stage id.
             amount
             currency: ISO 4217 code. Multi-currency HubSpot portals and Salesforce orgs only.
             close_date
@@ -39231,14 +39231,14 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """List CRM owners
 
-        List the users records can be assigned to: HubSpot owners, active standard Salesforce users, or the HighLevel location's users. Use an `id` as `ownerId` on contacts and deals.
+        List the users records can be assigned to: HubSpot owners, active standard Salesforce users, or the LeadConnector location's users. Use an `id` as `ownerId` on contacts and deals.
 
-        HubSpot needs `crm.objects.owners.read`, an optional scope portals approve when they connect; without it, 403 `crm_scope_missing` asks to reconnect HubSpot. HighLevel needs `users.readonly`: a location installed before Zernio asked for it answers 403 `crm_scope_missing` until it reconnects.
+        HubSpot needs `crm.objects.owners.read`, an optional scope portals approve when they connect; without it, 403 `crm_scope_missing` asks to reconnect HubSpot. LeadConnector needs `users.readonly`: a location installed before Zernio asked for it answers 403 `crm_scope_missing` until it reconnects.
 
         Platforms: hubspot, salesforce, gohighlevel
 
         Args:
-            account_id: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
+            account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
             include_raw: Also return the CRM's own record as `raw`.
             limit
             cursor: The `nextCursor` of the previous page, unchanged."""

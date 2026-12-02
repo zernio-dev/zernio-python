@@ -467,7 +467,7 @@ class ConnectResource:
         redirect_url: str | None = None,
         reconnect_account_id: str | None = None,
     ) -> dict[str, Any]:
-        """Get HighLevel OAuth connect URL"""
+        """Get LeadConnector OAuth connect URL"""
         params = self._build_query(
             {
                 "profileId": profile_id,
@@ -2562,7 +2562,7 @@ class ConnectResource:
         redirect_url: str | None = None,
         reconnect_account_id: str | None = None,
     ) -> dict[str, Any]:
-        """Get HighLevel OAuth connect URL (async)"""
+        """Get LeadConnector OAuth connect URL (async)"""
         params = self._build_query(
             {
                 "profileId": profile_id,

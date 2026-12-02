@@ -777,7 +777,7 @@ class AccountsResource:
         )
 
     def get_gohighlevel_settings(self, account_id: str) -> dict[str, Any]:
-        """Get HighLevel account settings"""
+        """Get LeadConnector account settings"""
         return self._client._get(f"/v1/accounts/{account_id}/gohighlevel-settings")
 
     def update_gohighlevel_settings(
@@ -793,7 +793,7 @@ class AccountsResource:
         sync_ad_leads: bool | None = None,
         mirror_conversations: bool | None = None,
     ) -> dict[str, Any]:
-        """Update HighLevel account settings"""
+        """Update LeadConnector account settings"""
         payload = self._build_body(
             {
                 "relayConversions": relay_conversions,
@@ -811,7 +811,7 @@ class AccountsResource:
         )
 
     def list_gohighlevel_audience_syncs(self, account_id: str) -> dict[str, Any]:
-        """List HighLevel tag audience syncs"""
+        """List LeadConnector tag audience syncs"""
         return self._client._get(f"/v1/accounts/{account_id}/gohighlevel-audiences")
 
     def start_gohighlevel_audience_sync(
@@ -822,7 +822,7 @@ class AccountsResource:
         *,
         audience_name: str | None = None,
     ) -> dict[str, Any]:
-        """Sync a HighLevel tag to ad audiences"""
+        """Sync a LeadConnector tag to ad audiences"""
         payload = self._build_body(
             {
                 "tag": tag,
@@ -837,13 +837,13 @@ class AccountsResource:
     def stop_gohighlevel_audience_sync(
         self, account_id: str, sync_id: str
     ) -> dict[str, Any]:
-        """Stop a HighLevel tag audience sync"""
+        """Stop a LeadConnector tag audience sync"""
         return self._client._delete(
             f"/v1/accounts/{account_id}/gohighlevel-audiences/{sync_id}"
         )
 
     def get_gohighlevel_funnel_tracking(self, account_id: str) -> dict[str, Any]:
-        """Get HighLevel funnel tracking"""
+        """Get LeadConnector funnel tracking"""
         return self._client._get(
             f"/v1/accounts/{account_id}/gohighlevel-funnel-tracking"
         )
@@ -851,7 +851,7 @@ class AccountsResource:
     def verify_gohighlevel_funnel_tracking(
         self, account_id: str, url: str
     ) -> dict[str, Any]:
-        """Check the Zernio tag on a HighLevel funnel page"""
+        """Check the Zernio tag on a LeadConnector funnel page"""
         payload = self._build_body(
             {
                 "url": url,
@@ -863,7 +863,7 @@ class AccountsResource:
         )
 
     def send_gohighlevel_past_won_deals(self, account_id: str) -> dict[str, Any]:
-        """Send past HighLevel won deals as conversions"""
+        """Send past LeadConnector won deals as conversions"""
         return self._client._post(
             f"/v1/accounts/{account_id}/gohighlevel-won-deals-backfill"
         )
@@ -1710,7 +1710,7 @@ class AccountsResource:
         )
 
     async def aget_gohighlevel_settings(self, account_id: str) -> dict[str, Any]:
-        """Get HighLevel account settings (async)"""
+        """Get LeadConnector account settings (async)"""
         return await self._client._aget(
             f"/v1/accounts/{account_id}/gohighlevel-settings"
         )
@@ -1728,7 +1728,7 @@ class AccountsResource:
         sync_ad_leads: bool | None = None,
         mirror_conversations: bool | None = None,
     ) -> dict[str, Any]:
-        """Update HighLevel account settings (async)"""
+        """Update LeadConnector account settings (async)"""
         payload = self._build_body(
             {
                 "relayConversions": relay_conversions,
@@ -1746,7 +1746,7 @@ class AccountsResource:
         )
 
     async def alist_gohighlevel_audience_syncs(self, account_id: str) -> dict[str, Any]:
-        """List HighLevel tag audience syncs (async)"""
+        """List LeadConnector tag audience syncs (async)"""
         return await self._client._aget(
             f"/v1/accounts/{account_id}/gohighlevel-audiences"
         )
@@ -1759,7 +1759,7 @@ class AccountsResource:
         *,
         audience_name: str | None = None,
     ) -> dict[str, Any]:
-        """Sync a HighLevel tag to ad audiences (async)"""
+        """Sync a LeadConnector tag to ad audiences (async)"""
         payload = self._build_body(
             {
                 "tag": tag,
@@ -1774,13 +1774,13 @@ class AccountsResource:
     async def astop_gohighlevel_audience_sync(
         self, account_id: str, sync_id: str
     ) -> dict[str, Any]:
-        """Stop a HighLevel tag audience sync (async)"""
+        """Stop a LeadConnector tag audience sync (async)"""
         return await self._client._adelete(
             f"/v1/accounts/{account_id}/gohighlevel-audiences/{sync_id}"
         )
 
     async def aget_gohighlevel_funnel_tracking(self, account_id: str) -> dict[str, Any]:
-        """Get HighLevel funnel tracking (async)"""
+        """Get LeadConnector funnel tracking (async)"""
         return await self._client._aget(
             f"/v1/accounts/{account_id}/gohighlevel-funnel-tracking"
         )
@@ -1788,7 +1788,7 @@ class AccountsResource:
     async def averify_gohighlevel_funnel_tracking(
         self, account_id: str, url: str
     ) -> dict[str, Any]:
-        """Check the Zernio tag on a HighLevel funnel page (async)"""
+        """Check the Zernio tag on a LeadConnector funnel page (async)"""
         payload = self._build_body(
             {
                 "url": url,
@@ -1800,7 +1800,7 @@ class AccountsResource:
         )
 
     async def asend_gohighlevel_past_won_deals(self, account_id: str) -> dict[str, Any]:
-        """Send past HighLevel won deals as conversions (async)"""
+        """Send past LeadConnector won deals as conversions (async)"""
         return await self._client._apost(
             f"/v1/accounts/{account_id}/gohighlevel-won-deals-backfill"
         )

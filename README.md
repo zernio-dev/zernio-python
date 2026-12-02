@@ -291,7 +291,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.get_all_accounts_health()` | Check accounts health |
 | `accounts.list_accounts()` | List accounts |
 | `accounts.list_business_partners()` | List partner businesses of the Page |
-| `accounts.list_gohighlevel_audience_syncs()` | List HighLevel tag audience syncs |
+| `accounts.list_gohighlevel_audience_syncs()` | List LeadConnector tag audience syncs |
 | `accounts.list_hub_spot_contact_properties()` | List HubSpot contact properties |
 | `accounts.list_tik_tok_commercial_music()` | List trending commercial music |
 | `accounts.get_account()` | Get account |
@@ -300,8 +300,8 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.get_bluesky_settings()` | Get Bluesky account settings |
 | `accounts.get_chargebee_settings()` | Get Chargebee sales settings |
 | `accounts.get_follower_stats()` | Get follower stats |
-| `accounts.get_gohighlevel_funnel_tracking()` | Get HighLevel funnel tracking |
-| `accounts.get_gohighlevel_settings()` | Get HighLevel account settings |
+| `accounts.get_gohighlevel_funnel_tracking()` | Get LeadConnector funnel tracking |
+| `accounts.get_gohighlevel_settings()` | Get LeadConnector account settings |
 | `accounts.get_google_business_review()` | Get a review |
 | `accounts.get_google_business_reviews()` | Get reviews |
 | `accounts.get_hub_spot_settings()` | Get HubSpot account settings |
@@ -317,7 +317,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.update_account()` | Update account |
 | `accounts.update_bluesky_settings()` | Update Bluesky account settings |
 | `accounts.update_chargebee_settings()` | Update Chargebee sales settings |
-| `accounts.update_gohighlevel_settings()` | Update HighLevel account settings |
+| `accounts.update_gohighlevel_settings()` | Update LeadConnector account settings |
 | `accounts.update_hub_spot_settings()` | Update HubSpot account settings |
 | `accounts.update_paddle_settings()` | Update Paddle sales settings |
 | `accounts.update_salesforce_settings()` | Update Salesforce account settings |
@@ -333,10 +333,10 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `accounts.reply_to_google_business_review()` | Reply to a review |
 | `accounts.revoke_business_partner()` | Revoke a partner business from the Page |
 | `accounts.search_tik_tok_locations()` | Search TikTok location tags |
-| `accounts.send_gohighlevel_past_won_deals()` | Send past HighLevel won deals as conversions |
-| `accounts.start_gohighlevel_audience_sync()` | Sync a HighLevel tag to ad audiences |
-| `accounts.stop_gohighlevel_audience_sync()` | Stop a HighLevel tag audience sync |
-| `accounts.verify_gohighlevel_funnel_tracking()` | Check the Zernio tag on a HighLevel funnel page |
+| `accounts.send_gohighlevel_past_won_deals()` | Send past LeadConnector won deals as conversions |
+| `accounts.start_gohighlevel_audience_sync()` | Sync a LeadConnector tag to ad audiences |
+| `accounts.stop_gohighlevel_audience_sync()` | Stop a LeadConnector tag audience sync |
+| `accounts.verify_gohighlevel_funnel_tracking()` | Check the Zernio tag on a LeadConnector funnel page |
 
 ### Profiles
 | Method | Description |
@@ -505,7 +505,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.get_email_connect_url()` | Get a hosted link to connect any mailbox |
 | `connect.get_facebook_pages()` | List Facebook pages |
 | `connect.get_gmb_locations()` | List Google Business Profile locations |
-| `connect.get_gohighlevel_connect_url()` | Get HighLevel OAuth connect URL |
+| `connect.get_gohighlevel_connect_url()` | Get LeadConnector OAuth connect URL |
 | `connect.get_google_analytics_connect_url()` | Get Google Analytics OAuth connect URL |
 | `connect.get_google_search_console_connect_url()` | Get Google Search Console OAuth connect URL |
 | `connect.get_hub_spot_connect_url()` | Get HubSpot OAuth connect URL |

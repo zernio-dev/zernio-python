@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.130152"
+  version: "1.20261202.132548"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -979,24 +979,24 @@ components:
       in: path
       required: true
       schema: { type: string }
-      description: The connected HubSpot, Salesforce or HighLevel account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`).
+      description: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`).
     CrmContactId:
       name: contactId
       in: path
       required: true
       schema: { type: string, pattern: '^[A-Za-z0-9]{1,40}$' }
-      description: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or HighLevel contact id.
+      description: The CRM's own id. HubSpot contact id, Salesforce Contact (`003...`) or Lead (`00Q...`) id, or LeadConnector contact id.
     CrmDealId:
       name: dealId
       in: path
       required: true
       schema: { type: string, pattern: '^[A-Za-z0-9]{1,40}$' }
-      description: HubSpot deal id, Salesforce Opportunity id (`006...`) or HighLevel opportunity id.
+      description: HubSpot deal id, Salesforce Opportunity id (`006...`) or LeadConnector opportunity id.
     CrmProperties:
       name: properties
       in: query
       schema: { type: string }
-      description: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On HighLevel, a field of the record (`source`, `status`), or a custom field by id or key.
+      description: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
     CrmIncludeRaw:
       name: includeRaw
       in: query
@@ -1234,7 +1234,7 @@ components:
     CrmForbidden:
       x-summary: "The CRM refused: reconnect it to grant a missing scope (`crm_scope_missing`), or fix the connected user's access (`crm_access_denied`)."
       description: |-
-        `crm_scope_missing`: the connection did not grant a scope this call needs (`details.scope`), typically a HubSpot optional scope added after the portal connected, or a HighLevel scope (such as `users.readonly`) added after the location installed the app. Reconnect the CRM and approve it; the account id stays the same.
+        `crm_scope_missing`: the connection did not grant a scope this call needs (`details.scope`), typically a HubSpot optional scope added after the portal connected, or a LeadConnector scope (such as `users.readonly`) added after the location installed the app. Reconnect the CRM and approve it; the account id stays the same.
 
         `crm_access_denied`: the CRM refused the connected user (Salesforce field-level security or sharing, a HubSpot permission). `details.errors` holds the CRM's own errors.
       content:
@@ -1262,7 +1262,7 @@ components:
     CrmConflict:
       x-summary: "The CRM already has this person (`crm_duplicate_record`), or the account needs reconnecting (`account_disconnected`)."
       description: |-
-        `crm_duplicate_record`: the CRM refused a duplicate (HubSpot: the email belongs to another contact; Salesforce: a duplicate rule; HighLevel: a location that does not allow duplicate contacts). `details.existingId` is the existing record when the CRM names it.
+        `crm_duplicate_record`: the CRM refused a duplicate (HubSpot: the email belongs to another contact; Salesforce: a duplicate rule; LeadConnector: a location that does not allow duplicate contacts). `details.existingId` is the existing record when the CRM names it.
 
         `account_disconnected`: the CRM account needs reconnecting; see AccountDisconnected.
       content:
@@ -1293,7 +1293,7 @@ components:
                   fields: [LastName]
     CrmRateLimited:
       x-summary: "The CRM connection's API budget is spent for now: wait for Retry-After seconds, then retry."
-      description: 'Zernio paces every connection inside its CRM limits (HubSpot per portal, Salesforce per org, HighLevel per location, shared with the conversation sync). Code `rate_limited`; wait for `Retry-After` seconds.'
+      description: 'Zernio paces every connection inside its CRM limits (HubSpot per portal, Salesforce per org, LeadConnector per location, shared with the conversation sync). Code `rate_limited`; wait for `Retry-After` seconds.'
       headers:
         Retry-After:
           schema: { type: integer, example: 10 }
@@ -4523,13 +4523,13 @@ components:
     CrmNativeProperties:
       type: object
       maxProperties: 50
-      description: Native fields by internal name (HubSpot `lifecyclestage`, Salesforce `LeadSource` or `Industry__c`). On HighLevel, a record field (`source`, an opportunity `status`) or else a custom field id or key. A unified field of the same request wins over its native twin. `null` clears a field.
+      description: Native fields by internal name (HubSpot `lifecyclestage`, Salesforce `LeadSource` or `Industry__c`). On LeadConnector, a record field (`source`, an opportunity `status`) or else a custom field id or key. A unified field of the same request wins over its native twin. `null` clears a field.
       additionalProperties:
         type: [string, number, boolean, 'null']
     CrmContactInput:
       type: object
       minProperties: 1
-      description: 'Unified fields, mapped to HubSpot `firstname`, `lastname`, `email`, `phone`, `company`, `hubspot_owner_id`, Salesforce `FirstName`, `LastName`, `Email`, `Phone`, `Company` (Leads), `OwnerId` and HighLevel `firstName`, `lastName`, `email`, `phone`, `companyName`, `assignedTo`.'
+      description: 'Unified fields, mapped to HubSpot `firstname`, `lastname`, `email`, `phone`, `company`, `hubspot_owner_id`, Salesforce `FirstName`, `LastName`, `Email`, `Phone`, `Company` (Leads), `OwnerId` and LeadConnector `firstName`, `lastName`, `email`, `phone`, `companyName`, `assignedTo`.'
       properties:
         firstName: { type: [string, 'null'], maxLength: 80 }
         lastName: { type: [string, 'null'], maxLength: 80 }
@@ -4543,7 +4543,7 @@ components:
           $ref: '#/components/schemas/CrmNativeProperties'
     CrmContact:
       type: object
-      description: A person in the connected CRM, in the same shape for HubSpot, Salesforce and HighLevel.
+      description: A person in the connected CRM, in the same shape for HubSpot, Salesforce and LeadConnector.
       required: [id, objectType, firstName, lastName, email, phone, company, ownerId, createdAt, updatedAt, url, properties]
       properties:
         id:
@@ -4561,7 +4561,7 @@ components:
           description: The phone, else the mobile phone, as stored in the CRM.
         company:
           type: [string, 'null']
-          description: HubSpot `company`; Salesforce Lead `Company` or Contact Account name; HighLevel `companyName`.
+          description: HubSpot `company`; Salesforce Lead `Company` or Contact Account name; LeadConnector `companyName`.
         ownerId: { type: [string, 'null'] }
         createdAt: { type: [string, 'null'], format: date-time }
         updatedAt: { type: [string, 'null'], format: date-time }
@@ -4585,7 +4585,7 @@ components:
         objectType:
           type: string
           enum: [note, communication, task]
-          description: HubSpot `note` or `communication` (WhatsApp, SMS); Salesforce `task`; HighLevel `note`.
+          description: HubSpot `note` or `communication` (WhatsApp, SMS); Salesforce `task`; LeadConnector `note`.
         contactId: { type: string }
         channel:
           type: string
@@ -4597,10 +4597,10 @@ components:
         url:
           type: string
           format: uri
-          description: The Salesforce Task, or the HubSpot or HighLevel contact whose record shows it.
+          description: The Salesforce Task, or the HubSpot or LeadConnector contact whose record shows it.
     CrmDeal:
       type: object
-      description: A HubSpot deal, a Salesforce Opportunity or a HighLevel opportunity.
+      description: A HubSpot deal, a Salesforce Opportunity or a LeadConnector opportunity.
       required: [id, objectType, name, stage, amount, currency, closeDate, ownerId, contactIds, createdAt, updatedAt, url, properties]
       properties:
         id: { type: string }
@@ -4608,20 +4608,20 @@ components:
         name: { type: [string, 'null'] }
         stage:
           type: [string, 'null']
-          description: HubSpot stage id (`closedwon`), Salesforce `StageName` (`Closed Won`) or HighLevel pipeline stage id. A HighLevel opportunity's won or lost `status` is a native field (`properties=status`).
+          description: HubSpot stage id (`closedwon`), Salesforce `StageName` (`Closed Won`) or LeadConnector pipeline stage id. A LeadConnector opportunity's won or lost `status` is a native field (`properties=status`).
         amount: { type: [number, 'null'] }
         currency:
           type: [string, 'null']
-          description: ISO 4217. HubSpot sets it on multi-currency portals only. Salesforce gives the Opportunity's currency on multi-currency orgs, else the org currency read from its Currency Locale. Null on HighLevel.
+          description: ISO 4217. HubSpot sets it on multi-currency portals only. Salesforce gives the Opportunity's currency on multi-currency orgs, else the org currency read from its Currency Locale. Null on LeadConnector.
         closeDate:
           type: [string, 'null']
           format: date
-          description: Null on HighLevel, whose opportunities have no close date.
+          description: Null on LeadConnector, whose opportunities have no close date.
         ownerId: { type: [string, 'null'] }
         contactIds:
           type: array
           items: { type: string }
-          description: Associated HubSpot contacts, the Opportunity's contact roles (primary first), or the HighLevel opportunity's contact.
+          description: Associated HubSpot contacts, the Opportunity's contact roles (primary first), or the LeadConnector opportunity's contact.
         createdAt: { type: [string, 'null'], format: date-time }
         updatedAt: { type: [string, 'null'], format: date-time }
         url: { type: string, format: uri }
@@ -7132,14 +7132,14 @@ components:
             - Saves `{ id, type, created }` (`type` is `Lead` or `Contact`), or `{ error }`, to `vars[saveAs]` (default `salesforceContact`).
             - Edges: `'success'` | `'error'` (Salesforce not connected, or Salesforce refused the write, such as a validation rule or a required field).
 
-            **gohighlevel_upsert_contact**: `{ email, phone, firstName, lastName, tags, properties, saveAs }`. Creates or updates the run contact in the profile's connected HighLevel sub-account.
+            **gohighlevel_upsert_contact**: `{ email, phone, firstName, lastName, tags, properties, saveAs }`. Creates or updates the run contact in the profile's connected LeadConnector sub-account.
 
             - Updates the contact already linked by inbox sync, else one matching by email, then phone; otherwise creates one.
             - An existing contact gets only the fields the node sets (a value that resolves to an empty string is skipped). `tags` are added, never replaced.
             - A new one also takes the Zernio contact's name, email and phone for anything left out.
             - `properties` maps standard contact fields (`companyName`, `source`, `city`, `state`, `country`, `postalCode`, `address1`, `website`, `timezone`, `dateOfBirth`, `assignedTo`) or custom field keys to values (at most 50).
             - Saves `{ id, created }`, or `{ error }`, to `vars[saveAs]` (default `gohighlevelContact`).
-            - Edges: `'success'` | `'error'` (HighLevel not connected, or HighLevel refused the write).
+            - Edges: `'success'` | `'error'` (LeadConnector not connected, or LeadConnector refused the write).
 
             **CRM record steps** (`crm_upsert_deal`, `crm_add_note`, `crm_create_task`) take `crm` (`hubspot` | `salesforce` | `gohighlevel`) and write to the profile's connected CRM.
 
@@ -7157,7 +7157,7 @@ components:
 
             **crm_add_note**: `{ crm, contactId, dealId, subject, body, includeTranscript, transcriptMessages, saveAs }`. Logs a note on the contact, or on `dealId` (HubSpot and Salesforce).
 
-            - HubSpot logs a note. Salesforce logs a completed Task, and HighLevel a contact note.
+            - HubSpot logs a note. Salesforce logs a completed Task, and LeadConnector a contact note.
             - `includeTranscript` appends the last `transcriptMessages` (1 to 50, default 20) messages of the run's conversation.
             - A profile that keeps no message content gets the note without them, and a note that would be empty is not written (`vars[saveAs]` is `{ skipped }`).
             - Needs `body` or `includeTranscript`. Saves `{ id, contactId }` or `{ id, dealId }` to `vars[saveAs]` (default `crmNote`).
@@ -7226,7 +7226,7 @@ components:
             - **webhook**: `'success'` (2xx) | `'error'` (non-2xx / fetch failed)
             - **hubspot_upsert_contact**: `'success'` | `'error'` (not connected / HubSpot refused)
             - **salesforce_upsert_contact**: `'success'` | `'error'` (not connected / Salesforce refused)
-            - **gohighlevel_upsert_contact**: `'success'` | `'error'` (not connected / HighLevel refused)
+            - **gohighlevel_upsert_contact**: `'success'` | `'error'` (not connected / LeadConnector refused)
             - **crm_upsert_deal**, **crm_add_note**, **crm_create_task**: `'success'` | `'error'` (not connected / the CRM refused)
             - **ai**: `'success'` (text/JSON response) | `'tool:<toolName>'` (model invoked that tool) | `'error'` (upstream failure / non-JSON in JSON mode)
             - **agent**: `'complete'` | `'handoff'` (only with `handoffPolicy: follow_edge`) | `'timeout'` | `'error'`
@@ -19513,7 +19513,7 @@ components:
           enum: [gohighlevel]
         locationId:
           type: string
-          description: The HighLevel sub-account (location) id.
+          description: The LeadConnector sub-account (location) id.
         companyId:
           type: [string, "null"]
           description: The agency that owns the sub-account, null for a sub-account under no agency.
@@ -19521,39 +19521,39 @@ components:
           type: [string, "null"]
         installedBy:
           type: [string, "null"]
-          description: The HighLevel user who installed the app.
+          description: The LeadConnector user who installed the app.
         relayConversions:
           type: boolean
           description: CRM events are relayed as conversions. Default true.
         writeBackAttribution:
           type: boolean
-          description: Relayed conversions are written back onto the HighLevel contact. Default true.
+          description: Relayed conversions are written back onto the LeadConnector contact. Default true.
         reportToAds:
           type: boolean
-          description: "Relayed conversions are forwarded to the profile's ad platforms. A new connection starts with this on when its profile already sends events to an ad account, else off; reconnecting keeps the value. Saving a forwarding rule that takes HighLevel events turns it on, unless it was set through this endpoint."
+          description: "Relayed conversions are forwarded to the profile's ad platforms. A new connection starts with this on when its profile already sends events to an ad account, else off; reconnecting keeps the value. Saving a forwarding rule that takes LeadConnector events turns it on, unless it was set through this endpoint."
         syncContacts:
           type: boolean
-          description: Inbox contacts are matched to HighLevel contacts by phone, then email, and created there when none matches. Default true.
+          description: Inbox contacts are matched to LeadConnector contacts by phone, then email, and created there when none matches. Default true.
         logMessages:
           type: boolean
-          description: Inbox messages from every channel (both directions) are logged on the HighLevel contact as one note per channel and day. Default true.
+          description: Inbox messages from every channel (both directions) are logged on the LeadConnector contact as one note per channel and day. Default true.
         logDeliveryStatus:
           type: boolean
           description: Logged outgoing messages show their delivery status (sent, delivered, read, failed) on their note line. Default true.
         syncAdLeads:
           type: boolean
-          description: Leads from the profile's ad network lead forms become HighLevel contacts, deduplicated by email, then phone. Default true.
+          description: Leads from the profile's ad network lead forms become LeadConnector contacts, deduplicated by email, then phone. Default true.
         mirrorConversations:
           type: boolean
-          description: Telegram, LINE, WeChat, iMessage and RCS messages go into the contact's Conversations thread under the Zernio channel (answerable from HighLevel) instead of a note. Default true.
+          description: Telegram, LINE, WeChat, iMessage and RCS messages go into the contact's Conversations thread under the Zernio channel (answerable from LeadConnector) instead of a note. Default true.
         adsSetup:
           type: object
-          description: "What stands between this connection's conversions and the profile's ad accounts. The ad platforms are read only while no forwarding rule takes HighLevel events."
+          description: "What stands between this connection's conversions and the profile's ad accounts. The ad platforms are read only while no forwarding rule takes LeadConnector events."
           required: [ruleTakesGohighlevel, hasAdAccount, adAccountsToChoose]
           properties:
             ruleTakesGohighlevel:
               type: boolean
-              description: "A forwarding rule of the profile takes HighLevel events (its sources include gohighlevel, or it has no sources filter)."
+              description: "A forwarding rule of the profile takes LeadConnector events (its sources include gohighlevel, or it has no sources filter)."
             hasAdAccount:
               type: boolean
               description: "The profile has an ad account that can receive conversions. Always true while ruleTakesGohighlevel is true."
@@ -19581,7 +19581,7 @@ components:
           type: string
         tag:
           type: string
-          description: The HighLevel tag, lowercased.
+          description: The LeadConnector tag, lowercased.
         status:
           type: string
           enum: [syncing, ready, error]
@@ -19610,7 +19610,7 @@ components:
       properties:
         tags:
           type: [array, "null"]
-          description: The sub-account's tags, null when HighLevel does not let Zernio read them. Any tag still syncs.
+          description: The sub-account's tags, null when LeadConnector does not let Zernio read them. Any tag still syncs.
           items:
             type: string
         targetChoices:
@@ -54505,14 +54505,14 @@ paths:
       tags:
         - Connect
       x-platforms: [gohighlevel]
-      summary: Get HighLevel OAuth connect URL
+      summary: Get LeadConnector OAuth connect URL
       description: |
-        Initiates OAuth (authorization code, no PKCE) for the Zernio HighLevel Marketplace app. Each HighLevel sub-account (location) becomes one connected account with `platform: gohighlevel`. An agency that installs the app across its sub-accounts gets one connected account per installed sub-account.
+        Initiates OAuth (authorization code, no PKCE) for the Zernio LeadConnector Marketplace app. Each LeadConnector sub-account (location) becomes one connected account with `platform: gohighlevel`. An agency that installs the app across its sub-accounts gets one connected account per installed sub-account.
 
         ### Flow
 
-        1. Redirect the user to `authUrl` (HighLevel's install screen).
-        2. After the install, HighLevel returns the browser to Zernio's callback.
+        1. Redirect the user to `authUrl` (LeadConnector's install screen).
+        2. After the install, LeadConnector returns the browser to Zernio's callback.
         3. Zernio redirects to `redirect_url` (or the dashboard when omitted).
 
         On success the redirect carries `connected=gohighlevel`, `profileId` and `accountId`. On failure it carries `error` (`gohighlevel_access_denied`, `gohighlevel_invalid_state` or `gohighlevel_connection_failed`), `platform=gohighlevel` and `error_message`.
@@ -54539,7 +54539,7 @@ paths:
           in: query
           schema:
             type: string
-          description: 'The GoHighLevel location connection being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same location.'
+          description: 'The LeadConnector location connection being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same location.'
       responses:
         '200':
           description: OAuth authorization URL and authenticated state
@@ -54554,7 +54554,7 @@ paths:
                   authUrl:
                     type: string
                     format: uri
-                    description: HighLevel URL to open in the user agent.
+                    description: LeadConnector URL to open in the user agent.
                   state:
                     type: string
                     description: Authenticated, expiring OAuth state handled by the callback.
@@ -54567,7 +54567,7 @@ paths:
         '404':
           description: Profile not found or access denied.
         '503':
-          description: HighLevel OAuth is not configured.
+          description: LeadConnector OAuth is not configured.
   /v1/connect/salesforce:
     get:
       x-resource-group: "accounts"
@@ -65581,8 +65581,8 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Get HighLevel account settings
-      description: Read a connected HighLevel sub-account and what Zernio relays from it and writes back to it.
+      summary: Get LeadConnector account settings
+      description: Read a connected LeadConnector sub-account and what Zernio relays from it and writes back to it.
       parameters:
         - name: accountId
           in: path
@@ -65591,7 +65591,7 @@ paths:
             type: string
       responses:
         '200':
-          description: HighLevel settings
+          description: LeadConnector settings
           content:
             application/json:
               schema:
@@ -65612,10 +65612,10 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Update HighLevel account settings
+      summary: Update LeadConnector account settings
       description: >-
-        Turn the conversion relay, the write-back to HighLevel contacts, forwarding to the profile's ad platforms,
-        contact sync, conversation logging, delivery marks or the ad lead sync on or off for a connected HighLevel sub-account. Send at least one field; omitted fields keep
+        Turn the conversion relay, the write-back to LeadConnector contacts, forwarding to the profile's ad platforms,
+        contact sync, conversation logging, delivery marks or the ad lead sync on or off for a connected LeadConnector sub-account. Send at least one field; omitted fields keep
         their value. Settings survive reconnecting the same sub-account.
       parameters:
         - name: accountId
@@ -65632,28 +65632,28 @@ paths:
               properties:
                 relayConversions:
                   type: boolean
-                  description: Relay HighLevel CRM events (new contacts, won opportunities, appointments, paid invoices and orders) as conversions with `source` `gohighlevel`.
+                  description: Relay LeadConnector CRM events (new contacts, won opportunities, appointments, paid invoices and orders) as conversions with `source` `gohighlevel`.
                 writeBackAttribution:
                   type: boolean
-                  description: Write each relayed conversion onto the `Zernio Conversions` custom field of the HighLevel contact.
+                  description: Write each relayed conversion onto the `Zernio Conversions` custom field of the LeadConnector contact.
                 reportToAds:
                   type: boolean
                   description: Also forward relayed conversions to the profile's ad platform destinations. Off stores them only.
                 syncContacts:
                   type: boolean
-                  description: Match inbox contacts to HighLevel contacts (phone, then email) and create the ones that do not exist.
+                  description: Match inbox contacts to LeadConnector contacts (phone, then email) and create the ones that do not exist.
                 logMessages:
                   type: boolean
-                  description: Log inbox messages from every channel on the matched HighLevel contact, one note per channel and UTC day.
+                  description: Log inbox messages from every channel on the matched LeadConnector contact, one note per channel and UTC day.
                 logDeliveryStatus:
                   type: boolean
                   description: Mark sent, delivered, read and failed on logged outgoing messages.
                 syncAdLeads:
                   type: boolean
-                  description: Create or update a HighLevel contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
+                  description: Create or update a LeadConnector contact for every lead from the profile's ad network lead forms (Meta, TikTok, LinkedIn, Google), tagged with the network, campaign and form.
                 mirrorConversations:
                   type: boolean
-                  description: Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a HighLevel user reads and answers them there. Off logs them as notes.
+                  description: Put Telegram, LINE, WeChat, iMessage and RCS messages into the contact's Conversations thread under the Zernio channel, so a LeadConnector user reads and answers them there. Off logs them as notes.
       responses:
         '200':
           description: Updated settings
@@ -65680,16 +65680,16 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: List HighLevel tag audience syncs
+      summary: List LeadConnector tag audience syncs
       description: >-
-        List the tags of a connected HighLevel sub-account that Zernio keeps as customer list audiences on Meta and Reddit ad accounts,
+        List the tags of a connected LeadConnector sub-account that Zernio keeps as customer list audiences on Meta and Reddit ad accounts,
         the ad accounts a tag can sync to (`targetChoices`), and the sub-account's tags. Pass a `targetChoices` entry to
         `startGohighlevelAudienceSync` to start a sync.
       parameters:
         - name: accountId
           in: path
           required: true
-          description: The HighLevel account id from `listAccounts`.
+          description: The LeadConnector account id from `listAccounts`.
           schema:
             type: string
       responses:
@@ -65712,9 +65712,9 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Sync a HighLevel tag to ad audiences
+      summary: Sync a LeadConnector tag to ad audiences
       description: |-
-        Keep every HighLevel contact with a tag as a customer list audience on one or more Meta or Reddit ad accounts of the profile. Take `targets` from `targetChoices` of `listGohighlevelAudienceSyncs`.
+        Keep every LeadConnector contact with a tag as a customer list audience on one or more Meta or Reddit ad accounts of the profile. Take `targets` from `targetChoices` of `listGohighlevelAudienceSyncs`.
 
         Zernio creates one audience per ad account and fills it within a few minutes. A contact joins or leaves as soon as the tag is added to or removed from it, and every 6 hours Zernio re-reads the tag. Emails and phones are hashed before upload.
 
@@ -65723,7 +65723,7 @@ paths:
         - name: accountId
           in: path
           required: true
-          description: The HighLevel account id from `listAccounts`.
+          description: The LeadConnector account id from `listAccounts`.
           schema:
             type: string
       requestBody:
@@ -65737,7 +65737,7 @@ paths:
                 tag:
                   type: string
                   maxLength: 100
-                  description: The HighLevel tag, matched case-insensitively.
+                  description: The LeadConnector tag, matched case-insensitively.
                 targets:
                   type: array
                   minItems: 1
@@ -65795,7 +65795,7 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Stop a HighLevel tag audience sync
+      summary: Stop a LeadConnector tag audience sync
       description: >-
         Stop keeping a tag in sync. Its audiences stay on the ad accounts with their current members, so running ads keep
         their targeting; delete an audience with `deleteAdAudience`. Needs a read-write key.
@@ -65803,7 +65803,7 @@ paths:
         - name: accountId
           in: path
           required: true
-          description: The HighLevel account id from `listAccounts`.
+          description: The LeadConnector account id from `listAccounts`.
           schema:
             type: string
         - name: syncId
@@ -65840,16 +65840,16 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Get HighLevel funnel tracking
+      summary: Get LeadConnector funnel tracking
       description: |-
-        Get the Zernio tag for a connected HighLevel sub-account's funnels and websites, created on the first call, and the line to paste into each funnel's tracking code (the funnel's Settings, then Head tracking code).
+        Get the Zernio tag for a connected LeadConnector sub-account's funnels and websites, created on the first call, and the line to paste into each funnel's tracking code (the funnel's Settings, then Head tracking code).
 
-        Each funnel and website says whether it already carries the tag, and `live` whether the tag has sent its first visit. Visits on tagged pages tie ad clicks to the leads and sales HighLevel records.
+        Each funnel and website says whether it already carries the tag, and `live` whether the tag has sent its first visit. Visits on tagged pages tie ad clicks to the leads and sales LeadConnector records.
       parameters:
         - name: accountId
           in: path
           required: true
-          description: The HighLevel account id from `listAccounts`.
+          description: The LeadConnector account id from `listAccounts`.
           schema:
             type: string
       responses:
@@ -65873,7 +65873,7 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Check the Zernio tag on a HighLevel funnel page
+      summary: Check the Zernio tag on a LeadConnector funnel page
       description: |-
         Load a live funnel or website page and report whether it carries the sub-account's Zernio tag. A page that does adds its domain to the tag's domains, so visits there are tied to the contacts who fill its forms.
 
@@ -65882,7 +65882,7 @@ paths:
         - name: accountId
           in: path
           required: true
-          description: The HighLevel account id from `listAccounts`.
+          description: The LeadConnector account id from `listAccounts`.
           schema:
             type: string
       requestBody:
@@ -65923,9 +65923,9 @@ paths:
       tags:
         - Accounts
       x-platforms: [gohighlevel]
-      summary: Send past HighLevel won deals as conversions
+      summary: Send past LeadConnector won deals as conversions
       description: |-
-        Send the opportunities a connected HighLevel sub-account won in the last 90 days through the conversion relay. Each is stored as a Purchase conversion and forwarded to the profile's ad platforms when `reportToAds` is on.
+        Send the opportunities a connected LeadConnector sub-account won in the last 90 days through the conversion relay. Each is stored as a Purchase conversion and forwarded to the profile's ad platforms when `reportToAds` is on.
 
         Each call sends up to 50 and skips deals Zernio already holds, so calling again goes on with the rest. `remaining` says how many are left. A deal that fails is picked again on the next call, so stop when a call sends none.
 
@@ -65934,7 +65934,7 @@ paths:
         - name: accountId
           in: path
           required: true
-          description: The HighLevel account id from `listAccounts`.
+          description: The LeadConnector account id from `listAccounts`.
           schema:
             type: string
       responses:
@@ -66084,12 +66084,12 @@ paths:
       description: |-
         Find people in the connected CRM by free text, email or phone. Send exactly one of `q`, `email` or `phone`.
 
-        HubSpot searches contacts. Salesforce searches Contacts and Leads that are not converted (`objectType` tells which), newest change first. HighLevel searches the location's contacts.
+        HubSpot searches contacts. Salesforce searches Contacts and Leads that are not converted (`objectType` tells which), newest change first. LeadConnector searches the location's contacts.
 
         - `email` is an exact match.
         - `phone` takes an international number and matches it however the CRM stored it ("+44 7911 123456", "07911 123456").
         - `q` searches names, emails, phones and company. On Salesforce, `q` and `phone` use the search index, so a record saved in the last few minutes may not show yet; `email` never lags.
-        - On HighLevel, `email` and `phone` use the location's duplicate check: at most one contact, with no next page.
+        - On LeadConnector, `email` and `phone` use the location's duplicate check: at most one contact, with no next page.
       parameters:
         - $ref: '#/components/parameters/CrmAccountId'
         - name: q
@@ -66165,7 +66165,7 @@ paths:
 
         Salesforce requires `lastName` on both, and `company` on a Lead (`[not provided]` when you send none). A Contact takes its company from its Account: set `properties.AccountId` instead.
 
-        HighLevel creates a contact in the connected location. A location that does not allow duplicates answers 409 with the existing contact.
+        LeadConnector creates a contact in the connected location. A location that does not allow duplicates answers 409 with the existing contact.
 
         Anything the CRM refuses (a required field, a validation rule, a duplicate rule) comes back as 422 or 409 with the CRM's own errors in `details.errors`.
       parameters:
@@ -66182,7 +66182,7 @@ paths:
                     createAs:
                       type: string
                       enum: [lead, contact]
-                      description: Salesforce only. Defaults to the connection's `createAs` setting. Ignored on HubSpot and HighLevel.
+                      description: Salesforce only. Defaults to the connection's `createAs` setting. Ignored on HubSpot and LeadConnector.
             example:
               firstName: Maria
               lastName: Garcia
@@ -66320,7 +66320,7 @@ paths:
 
         - HubSpot: a Communication on the contact's timeline for `channel` `whatsapp` or `sms`, otherwise a Note. The subject and direction lead the text.
         - Salesforce: a completed Task on the Contact or Lead (`WhoId`), dated `occurredAt`, with `body` as its comments. `channel: call` logs a call.
-        - HighLevel: a plain-text note on the contact. HighLevel dates a note when it is logged, so the subject (or channel), direction and `occurredAt` lead its text.
+        - LeadConnector: a plain-text note on the contact. LeadConnector dates a note when it is logged, so the subject (or channel), direction and `occurredAt` lead its text.
 
         To log inbox conversations automatically instead, turn on `logMessages` in the CRM settings.
       parameters:
@@ -66342,7 +66342,7 @@ paths:
                 subject:
                   type: string
                   maxLength: 255
-                  description: Salesforce Task subject (default `<Channel> activity (<direction>)`); on HubSpot, the bold first line; on HighLevel, the note's first line.
+                  description: Salesforce Task subject (default `<Channel> activity (<direction>)`); on HubSpot, the bold first line; on LeadConnector, the note's first line.
                 channel:
                   type: string
                   enum: [whatsapp, sms, email, call, meeting, instagram, messenger, telegram, other]
@@ -66395,14 +66395,14 @@ paths:
       x-platforms: [hubspot, salesforce, gohighlevel]
       summary: List CRM deals
       description: |-
-        List deals (HubSpot) or Opportunities (Salesforce), most recently changed first, or a HighLevel location's opportunities in HighLevel's own order.
+        List deals (HubSpot) or Opportunities (Salesforce), most recently changed first, or a LeadConnector location's opportunities in LeadConnector's own order.
 
-        HubSpot needs the portal to have granted `crm.objects.deals.read`; otherwise 403 `crm_scope_missing`. HighLevel cannot filter by update time: `updatedSince` answers 400 there.
+        HubSpot needs the portal to have granted `crm.objects.deals.read`; otherwise 403 `crm_scope_missing`. LeadConnector cannot filter by update time: `updatedSince` answers 400 there.
       parameters:
         - $ref: '#/components/parameters/CrmAccountId'
         - name: stage
           in: query
-          description: Only deals in this stage. HubSpot takes the stage's internal id (`closedwon`, `appointmentscheduled`); Salesforce the `StageName` (`Closed Won`); HighLevel the pipeline stage id.
+          description: Only deals in this stage. HubSpot takes the stage's internal id (`closedwon`, `appointmentscheduled`); Salesforce the `StageName` (`Closed Won`); LeadConnector the pipeline stage id.
           schema: { type: string, maxLength: 100 }
         - name: updatedSince
           in: query
@@ -66450,7 +66450,7 @@ paths:
         - CRM
       x-platforms: [hubspot, salesforce, gohighlevel]
       summary: Get a CRM deal
-      description: Read one deal (HubSpot), Opportunity (Salesforce) or opportunity (HighLevel) with its contacts.
+      description: Read one deal (HubSpot), Opportunity (Salesforce) or opportunity (LeadConnector) with its contacts.
       parameters:
         - $ref: '#/components/parameters/CrmAccountId'
         - $ref: '#/components/parameters/CrmDealId'
@@ -66493,9 +66493,9 @@ paths:
 
         HubSpot needs `crm.objects.deals.write`, an optional scope portals approve when they connect; without it, 403 `crm_scope_missing` asks to reconnect HubSpot. `currency` only works on multi-currency HubSpot portals and Salesforce orgs.
 
-        HighLevel: `stage` is the pipeline stage id, `amount` the opportunity value, and `properties.status` (`open`, `won`, `lost`, `abandoned`) marks it won or lost. Its opportunities have no close date or currency of their own: `closeDate` and `currency` answer 400.
+        LeadConnector: `stage` is the pipeline stage id, `amount` the opportunity value, and `properties.status` (`open`, `won`, `lost`, `abandoned`) marks it won or lost. Its opportunities have no close date or currency of their own: `closeDate` and `currency` answer 400.
 
-        Updating needs `opportunities.write`, which the Zernio HighLevel app does not request yet, so this call answers 403 `crm_scope_missing` on HighLevel for now.
+        Updating needs `opportunities.write`, which the Zernio LeadConnector app does not request yet, so this call answers 403 `crm_scope_missing` on LeadConnector for now.
       parameters:
         - $ref: '#/components/parameters/CrmAccountId'
         - $ref: '#/components/parameters/CrmDealId'
@@ -66511,7 +66511,7 @@ paths:
                 stage:
                   type: string
                   maxLength: 100
-                  description: HubSpot stage id, Salesforce `StageName` or HighLevel pipeline stage id.
+                  description: HubSpot stage id, Salesforce `StageName` or LeadConnector pipeline stage id.
                 amount: { type: [number, 'null'] }
                 currency:
                   type: string
@@ -66565,9 +66565,9 @@ paths:
       x-platforms: [hubspot, salesforce, gohighlevel]
       summary: List CRM owners
       description: |-
-        List the users records can be assigned to: HubSpot owners, active standard Salesforce users, or the HighLevel location's users. Use an `id` as `ownerId` on contacts and deals.
+        List the users records can be assigned to: HubSpot owners, active standard Salesforce users, or the LeadConnector location's users. Use an `id` as `ownerId` on contacts and deals.
 
-        HubSpot needs `crm.objects.owners.read`, an optional scope portals approve when they connect; without it, 403 `crm_scope_missing` asks to reconnect HubSpot. HighLevel needs `users.readonly`: a location installed before Zernio asked for it answers 403 `crm_scope_missing` until it reconnects.
+        HubSpot needs `crm.objects.owners.read`, an optional scope portals approve when they connect; without it, 403 `crm_scope_missing` asks to reconnect HubSpot. LeadConnector needs `users.readonly`: a location installed before Zernio asked for it answers 403 `crm_scope_missing` until it reconnects.
       parameters:
         - $ref: '#/components/parameters/CrmAccountId'
         - $ref: '#/components/parameters/CrmIncludeRaw'
