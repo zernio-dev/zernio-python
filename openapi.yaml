@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.104254"
+  version: "1.20261202.110647"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -97768,6 +97768,8 @@ paths:
                     type: [string, "null"]
                     enum: [presence, presence_or_interest, null]
                     description: "Who the location targeting reaches, see GoogleLocationTargetingType. Null when Google reports a legacy value (SEARCH_INTEREST) this API does not set."
+                  audienceInclude: { type: array, items: { type: string }, description: 'Google Ads user list ids the campaign includes (the value PUT `audienceInclude` replaces).' }
+                  audienceExclude: { type: array, items: { type: string }, description: 'Google Ads user list ids the campaign excludes (the value PUT `audienceExclude` replaces).' }
                   cachedAt: { type: [string, "null"], format: date-time, description: "When this targeting was fetched from Google. Null when it was never served from cache." }
                   stale: { type: boolean, description: "True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read." }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -97824,7 +97826,7 @@ paths:
         - A list cannot be both included and excluded: 400 before anything is written. Moving one between the sides in the same request is atomic.
         - On Search, an included list observes (adjusts bids) rather than restricts.
         - Not available on Performance Max (asset group signals) or Demand Gen (ad group audiences).
-        - Not stageable yet: `stage: true` returns 400 `staging_not_supported`.
+        - GET returns the current sets as `audienceInclude` / `audienceExclude`, so a client can add one list to what is there.
 
         Example: `{ "platform": "google", "targeting": { "audienceExclude": ["9353377531"] } }`.
 
@@ -97832,7 +97834,7 @@ paths:
 
         The removes and the creates go out in ONE Google `googleAds:mutate`, so a failed edit leaves the campaign's previous set intact rather than a half-applied one.
 
-        The response includes the refreshed `devices`/`locations`/`excludedLocations`/`languages` state read back from Google after the edit. It also invalidates the cached copy `GET` on this campaign would otherwise keep serving.
+        The response includes the refreshed `devices`/`locations`/`excludedLocations`/`languages`/`audienceInclude`/`audienceExclude` state read back from Google after the edit. It also invalidates the cached copy `GET` on this campaign would otherwise keep serving.
 
         ### Demand Gen
 
@@ -97848,7 +97850,7 @@ paths:
 
         Send `stage: true` to store the edit as an ad change of type `campaign_targeting` instead of applying it. The answer is `202` with the change.
 
-        Its diff has one entry per value under `targeting`. `before` comes from the campaign's devices, locations, excluded locations, languages and location targeting type, read live from Google.
+        Its diff has one entry per value under `targeting`. `before` comes from the campaign's devices, locations, excluded locations, languages, location targeting type and user lists, read live from Google.
 
         Confirm reads them again and answers `409` if any of them changed.
 
@@ -97939,7 +97941,9 @@ paths:
                 properties:
                   campaignId: { type: string }
                   adGroupId: { type: string, description: "Demand Gen only: the ad group that received the locations and languages." }
-                  updated: { type: array, items: { type: string, enum: [devices, locations, excludedLocations, languages, locationTargetingType] }, description: "Which targeting fields were applied." }
+                  updated: { type: array, items: { type: string, enum: [devices, locations, excludedLocations, languages, locationTargetingType, audienceInclude, audienceExclude] }, description: "Which targeting fields were applied." }
+                  audienceInclude: { type: array, items: { type: string }, description: 'User list ids the campaign includes, read back from Google after the edit.' }
+                  audienceExclude: { type: array, items: { type: string }, description: 'User list ids the campaign excludes, read back from Google after the edit.' }
                   locationTargetingType:
                     type: [string, "null"]
                     enum: [presence, presence_or_interest, null]
