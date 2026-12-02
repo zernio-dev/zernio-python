@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.124036"
+  version: "1.20261202.130152"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -6998,14 +6998,15 @@ components:
         type:
           type: string
           description: >
-            Node kind. The 23 supported types break into four groups:
-              messaging (send_message),
+            Node kind. The 24 supported types break into four groups:
+              messaging (send_message, reply_to_comment),
               control flow (trigger, condition, delay, wait_for_reply, a_b_split, end),
               data ops (set_variable, set_field, add_tag, remove_tag, enroll_sequence),
               integrations (webhook, hubspot_upsert_contact, salesforce_upsert_contact, gohighlevel_upsert_contact, crm_upsert_deal, crm_add_note, crm_create_task, ai, agent, handoff, start_call).
           enum:
             - trigger
             - send_message
+            - reply_to_comment
             - wait_for_reply
             - condition
             - set_variable
@@ -7190,6 +7191,10 @@ components:
             **enroll_sequence**: `{ sequenceId, saveAs }`. Enrolls the run's contact into a Sequence. Edges: `'success'`, `'error'`.
 
             **add_tag** / **remove_tag**: `{ tag }`. Push or pull a tag on the Contact. No-op on `api_call` runs.
+
+            **reply_to_comment**: `{ text, variations? }` (each 1-2200 characters, up to 20 variations). Posts a public reply under the comment that started a comment-triggered run, picking at random among `text` and `variations`.
+
+            A refused reply is recorded on the step and the run continues. On a run not started by a comment the node is skipped. Single output.
 
             **end**: no config. Terminates the run as `completed`.
         position:
@@ -72664,11 +72669,18 @@ paths:
                       code: { type: string, enum: [rate_limited, new_contact_limit] }
                   - { $ref: '#/components/schemas/WhatsAppTemplateLookupError' }
         '502':
-          x-summary: "The WhatsApp account has no Business Account ID, so the template definition cannot be looked up and no message was sent."
-          description: The WhatsApp account has no Business Account ID, so the template definition cannot be looked up (a template with no approved variant in that language is a 400). No message was sent.
+          x-summary: "The WhatsApp template could not be looked up (nothing sent), or Meta answered the send with a server error and the message may have been delivered."
+          description: |
+            Both WhatsApp cases carry code `platform_api_error`; only the lookup failure has `details.phase: template_lookup`:
+
+            - The template definition could not be looked up: the WhatsApp account has no Business Account ID, or Meta's lookup failed upstream (a template with no approved variant in that language is a 400). No message was sent.
+            - No `details.phase`: Meta answered the send with a server error (5xx, e.g. code 131000) and did not say whether the message was delivered, so it may have reached the recipient. Sending it again can deliver the template twice: retry only if a duplicate is acceptable.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/WhatsAppTemplateLookupError' }
+              schema:
+                anyOf:
+                  - { $ref: '#/components/schemas/ErrorResponse' }
+                  - { $ref: '#/components/schemas/WhatsAppTemplateLookupError' }
         default:
           x-summary: "Meta rejected the WhatsApp template-definition lookup with an upstream status, and no message was sent: retry later."
           description: Meta rejected the WhatsApp template-definition lookup with another upstream status. No message was sent.
@@ -74092,7 +74104,7 @@ paths:
         '500':
           x-summary: "The platform rejected or failed the send: Zernio does not retry, so retry only if your use case tolerates a duplicate message."
           description: |
-            The platform rejected or failed the send. Meta 5xx failures also arrive as a platform_error envelope (code platform_api_error, with platform and platformError set).
+            The platform rejected or failed the send. Meta 5xx failures arrive as a `502` platform_error envelope instead (code platform_api_error, with platform and platformError set).
 
             Zernio does NOT retry a send internally: a message send is not idempotent, and an opaque upstream failure (e.g. WhatsApp 131000) does not say whether the message was delivered. Retrying may deliver the message twice, so retry only if your use case tolerates a duplicate.
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -74140,8 +74152,11 @@ paths:
                   - { $ref: '#/components/schemas/WhatsAppTemplateLookupError' }
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
         '502':
-          x-summary: "The WhatsApp account has no Business Account ID, or the platform failed upstream, and no template message was sent."
-          description: The WhatsApp account has no Business Account ID, or the platform returned an upstream failure (a template with no approved variant in that language is a 400). No WhatsApp template message is sent when definition lookup fails.
+          x-summary: "The WhatsApp template could not be looked up (nothing sent), the platform failed upstream, or Meta answered a WhatsApp send with a server error and the message may have been delivered."
+          description: |
+            - The WhatsApp account has no Business Account ID, or the platform returned an upstream failure (a template with no approved variant in that language is a 400). No WhatsApp template message is sent when definition lookup fails.
+            - A WhatsApp send that Meta answers with a server error (5xx, e.g. code 131000) is a `502` `platform_api_error` that may have reached the recipient: Meta did not say whether it was delivered.
+            - Sending it again can deliver it twice, so retry only if a duplicate is acceptable. A retry with the same Idempotency-Key replays this `502` without sending, so a resend needs a new key.
           content:
             application/json:
               schema:
