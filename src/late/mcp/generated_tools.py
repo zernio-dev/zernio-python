@@ -1292,6 +1292,10 @@ def register_generated_tools(mcp, _get_client):
 
         An account the platform has restricted or banned (for example a WhatsApp number Meta reports as BANNED) is `error`, with the platform's reason in `issues`. `needsReconnect` stays false, since reconnecting does not lift it.
 
+        A WhatsApp number whose incoming messages stopped reaching Zernio (seen by the hourly check of the number at Meta) adds an entry to `issues` and is at least `warning`.
+
+        When Meta routes the number through a WhatsApp Business Account Zernio cannot access (another provider took it), it is `error` and the issue says to reconnect the number in Zernio.
+
         Args:
             profile_id: Filter by profile ID
             platform: Filter by platform
