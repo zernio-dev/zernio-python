@@ -12831,6 +12831,7 @@ def register_generated_tools(mcp, _get_client):
 
         - `conversions`: OUTCOME_SALES. Requires `promotedObject.pixelId` and `promotedObject.customEventType` with a commerce event (e.g. PURCHASE, START_TRIAL). Alternatives: `promotedObject.customConversionId` for a Custom Conversion, or `customEventType: OTHER` + `customEventStr` for a pixel custom event.
         - `lead_conversion`: OUTCOME_LEADS optimizing website pixel leads. Same pixel and event fields, with a leads-class event (LEAD, SUBMIT_APPLICATION, SCHEDULE, CONTACT) or `promotedObject.customConversionId`. Meta gates conversion events by objective, so leads-class events are rejected under `conversions`.
+        - `lead_conversion` with `leadGenFormId` + `linkUrl`: Ads Manager's "Website and instant forms" conversion location. The ad set gets destination_type WEBSITE_AND_LEAD_FORM, each ad opens the instant form and its thank-you screen sends people to `linkUrl`, where the pixel event counts the result.
         - `lead_generation`: OUTCOME_LEADS with instant forms. Requires `leadGenFormId`. `promotedObject.pageId` is optional and auto-filled from the connected Page.
         - `app_promotion`: requires `promotedObject.applicationId` and `promotedObject.objectStoreUrl`.
         - `catalog_sales`: Advantage+ catalog ads (e.g. vehicle inventory). Requires `promotedObject.productSetId`, `promotedObject.pixelId` and `promotedObject.customEventType`. Builds a catalog TEMPLATE creative from the copy fields, which may carry template tags like {{product.name}} or {{vehicle.make}}.
@@ -13055,6 +13056,7 @@ def register_generated_tools(mcp, _get_client):
 
         - Meta (facebook/instagram): the leadgen_forms ID. The ad set's promoted_object.page_id, LEAD_GENERATION optimization and destination_type ON_AD are derived automatically from the goal.
         - Meta: also required on every ATTACH (`adSetId`) call targeting an Instant Form lead ad set (the form attaches per-ad; Meta rejects a formless ad in a lead ad set, so Zernio returns a 400 naming `leadGenFormId` before uploading anything). This includes a carousel attached with `carouselCards`.
+        - Meta: with `goal: lead_conversion` (pixel + leads-class event) the ad set is created as "Website and instant forms" (destination_type WEBSITE_AND_LEAD_FORM) instead of ON_AD, and `linkUrl` (the website the form's thank-you screen opens) is required and kept as the ad's link. Attaching to an existing WEBSITE_AND_LEAD_FORM ad set needs both `leadGenFormId` and `linkUrl`.
         - Meta: `placementAssets`, `dynamicCreative` and `carouselCards` (multi-card Instant-Form lead ad) ARE supported on instant-form lead ads. `linkUrl` and per-card `linkUrl` are optional, forwarded as real destinations when sent, else falling back to Meta's lead-form link.
         - LinkedIn: the adForm ID. The creative's `leadgenCallToAction.destination` is set to `urn:li:adForm:{id}` and the campaign objective to MAX_LEAD. Forms must be owned by the sponsoredAccount (not the organization) for the URN to resolve.
         - Reddit: rejected with 400 on every goal (Reddit retired its native lead forms).
@@ -43901,6 +43903,70 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="List the collaboration invites an Instagram account received",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def instagram_list_instagram_collaboration_invites(
+        account_id: str, limit: int = 25, cursor: str | None = None
+    ) -> str:
+        """List the collaboration invites an Instagram account received
+
+        Returns the pending invites to co-author other accounts' feed posts, Reels and carousels. Stories are not supported.
+
+        Cursor-paginated: pass `nextCursor` as `cursor` to read the next page.
+
+        Requires Facebook Login. Instagram Login accounts get a 400 (`instagram_collaboration_invites_require_facebook_login`).
+
+        Args:
+            account_id: The ID of a connected Instagram account (Facebook Login). (required)
+            limit: Page size.
+            cursor: The `nextCursor` of the previous page."""
+        client = _get_client()
+        try:
+            response = client.instagram.list_instagram_collaboration_invites(
+                account_id=account_id, limit=limit, cursor=cursor
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Accept or decline an Instagram collaboration invite",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def instagram_respond_to_instagram_collaboration_invite(
+        account_id: str, media_id: str, action: Literal["accept", "decline"]
+    ) -> str:
+        """Accept or decline an Instagram collaboration invite
+
+        Accepts or declines a pending collaboration invite. Accepting shows the post on the account's profile as a co-author.
+
+        Meta allows 50 responses per account every 24 hours.
+
+        Requires Facebook Login. Instagram Login accounts get a 400 (`instagram_collaboration_invites_require_facebook_login`).
+
+        Args:
+            account_id: The ID of a connected Instagram account (Facebook Login). (required)
+            media_id: The `mediaId` of a pending invite (digits only). (required)
+            action: accept to co-author the post, decline to refuse the invite. (required)"""
+        client = _get_client()
+        try:
+            response = client.instagram.respond_to_instagram_collaboration_invite(
+                account_id=account_id, media_id=media_id, action=action
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Get a post that mentions an Instagram account in its caption",
             readOnlyHint=True,
             destructiveHint=False,
@@ -65325,6 +65391,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:write",
     ),
     "instagram_get_instagram_story_insights": ("analytics:read",),
+    "instagram_list_instagram_collaboration_invites": (
+        "posts:read",
+        "posts:write",
+    ),
     "instagram_list_instagram_live_media": ("analytics:read",),
     "instagram_list_instagram_media_collaborators": (
         "posts:read",
@@ -65332,6 +65402,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     ),
     "instagram_list_instagram_stories": ("analytics:read",),
     "instagram_list_instagram_tagged_media": ("analytics:read",),
+    "instagram_respond_to_instagram_collaboration_invite": ("posts:write",),
     "instagram_search_instagram_audio": (
         "accounts:read",
         "accounts:write",

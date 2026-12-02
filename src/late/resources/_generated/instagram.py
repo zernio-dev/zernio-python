@@ -197,6 +197,34 @@ class InstagramResource:
             f"/v1/accounts/{account_id}/instagram/tags", params=params
         )
 
+    def list_instagram_collaboration_invites(
+        self, account_id: str, *, limit: int | None = 25, cursor: str | None = None
+    ) -> dict[str, Any]:
+        """List the collaboration invites an Instagram account received"""
+        params = self._build_query(
+            {
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return self._client._get(
+            f"/v1/accounts/{account_id}/instagram/collaboration-invites", params=params
+        )
+
+    def respond_to_instagram_collaboration_invite(
+        self, account_id: str, media_id: str, action: str
+    ) -> dict[str, Any]:
+        """Accept or decline an Instagram collaboration invite"""
+        payload = self._build_body(
+            {
+                "action": action,
+            }
+        )
+        return self._client._post(
+            f"/v1/accounts/{account_id}/instagram/collaboration-invites/{media_id}",
+            data=payload,
+        )
+
     def get_instagram_mentioned_media(
         self, account_id: str, media_id: str
     ) -> dict[str, Any]:
@@ -321,6 +349,34 @@ class InstagramResource:
         )
         return await self._client._aget(
             f"/v1/accounts/{account_id}/instagram/tags", params=params
+        )
+
+    async def alist_instagram_collaboration_invites(
+        self, account_id: str, *, limit: int | None = 25, cursor: str | None = None
+    ) -> dict[str, Any]:
+        """List the collaboration invites an Instagram account received (async)"""
+        params = self._build_query(
+            {
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return await self._client._aget(
+            f"/v1/accounts/{account_id}/instagram/collaboration-invites", params=params
+        )
+
+    async def arespond_to_instagram_collaboration_invite(
+        self, account_id: str, media_id: str, action: str
+    ) -> dict[str, Any]:
+        """Accept or decline an Instagram collaboration invite (async)"""
+        payload = self._build_body(
+            {
+                "action": action,
+            }
+        )
+        return await self._client._apost(
+            f"/v1/accounts/{account_id}/instagram/collaboration-invites/{media_id}",
+            data=payload,
         )
 
     async def aget_instagram_mentioned_media(

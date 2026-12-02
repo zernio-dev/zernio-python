@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.193127"
+  version: "1.20261202.204052"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -16476,6 +16476,15 @@ components:
           type: [string, "null"]
           description: 'accepted or pending. Any other value Meta adds later is passed through in lowercase.'
           example: accepted
+
+    InstagramCollaborationInvite:
+      type: object
+      required: [mediaId, mediaOwnerUsername, caption, mediaUrl]
+      properties:
+        mediaId: { type: string, description: Instagram media ID of the post the account is invited to. Pass it to accept or decline., example: '18063237463112345' }
+        mediaOwnerUsername: { type: [string, "null"], description: Instagram handle of the account that sent the invite. }
+        caption: { type: [string, "null"], description: Caption of the post. }
+        mediaUrl: { type: [string, "null"], description: 'URL of the media. Meta omits it for some videos, for example with copyrighted audio.' }
 
     InstagramLiveMedia:
       type: object
@@ -63665,6 +63674,151 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '409':
           $ref: '#/components/responses/AccountConnectionRequired'
+  /v1/accounts/{accountId}/instagram/collaboration-invites:
+    get:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:read", "posts:write"]
+      operationId: listInstagramCollaborationInvites
+      tags: [Instagram]
+      summary: List the collaboration invites an Instagram account received
+      description: |
+        Returns the pending invites to co-author other accounts' feed posts, Reels and carousels. Stories are not supported.
+
+        Cursor-paginated: pass `nextCursor` as `cursor` to read the next page.
+
+        Requires Facebook Login. Instagram Login accounts get a 400 (`instagram_collaboration_invites_require_facebook_login`).
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: The ID of a connected Instagram account (Facebook Login).
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema: { type: integer, minimum: 1, maximum: 50, default: 25 }
+        - name: cursor
+          in: query
+          required: false
+          description: The `nextCursor` of the previous page.
+          schema: { type: string, minLength: 1, maxLength: 1000 }
+      responses:
+        '200':
+          description: One page of pending collaboration invites
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, nextCursor]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InstagramCollaborationInvite'
+                  nextCursor:
+                    type: [string, "null"]
+                    description: Pass as `cursor` to read the next page. Null when there are no more pages.
+        '400':
+          x-summary: "A parameter is invalid, the account is on another platform, or it uses Instagram Login: fix the request or use Facebook Login."
+          description: 'Invalid accountId, limit or cursor, an account on another platform (`platform_not_supported`) or an account connected with Instagram Login (`instagram_collaboration_invites_require_facebook_login`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          x-summary: "The API key is not scoped to this account, or the connection lacks instagram_basic: reconnect the account with Facebook Login."
+          description: 'The API key is not scoped to this account, or Meta refused the call for a missing permission (`reconnect_required`, with `details.requiredPermissions`). Reconnect the account with Facebook Login.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The account is not reachable by the caller (`account_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          $ref: '#/components/responses/AccountConnectionRequired'
+  /v1/accounts/{accountId}/instagram/collaboration-invites/{mediaId}:
+    post:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:write"]
+      operationId: respondToInstagramCollaborationInvite
+      tags: [Instagram]
+      summary: Accept or decline an Instagram collaboration invite
+      description: |
+        Accepts or declines a pending collaboration invite. Accepting shows the post on the account's profile as a co-author.
+
+        Meta allows 50 responses per account every 24 hours.
+
+        Requires Facebook Login. Instagram Login accounts get a 400 (`instagram_collaboration_invites_require_facebook_login`).
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: The ID of a connected Instagram account (Facebook Login).
+          schema:
+            type: string
+        - name: mediaId
+          in: path
+          required: true
+          description: The `mediaId` of a pending invite (digits only).
+          schema: { type: string, pattern: '^[0-9]+$', maxLength: 32, example: '18063237463112345' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [accept, decline]
+                  description: accept to co-author the post, decline to refuse the invite.
+            example:
+              action: accept
+      responses:
+        '200':
+          description: Meta recorded the response to the invite
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, mediaId, action]
+                properties:
+                  success: { type: boolean, description: Always true. }
+                  mediaId: { type: string, description: The media ID of the invite. }
+                  action: { type: string, enum: [accept, decline] }
+        '400':
+          x-summary: "The mediaId or action is invalid, the account is on another platform, or it uses Instagram Login: fix the request or use Facebook Login."
+          description: 'Invalid accountId, mediaId or action, an account on another platform (`platform_not_supported`) or an account connected with Instagram Login (`instagram_collaboration_invites_require_facebook_login`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          x-summary: "The API key is not scoped to this account, or the connection lacks instagram_basic: reconnect the account with Facebook Login."
+          description: 'The API key is not scoped to this account, or Meta refused the call for a missing permission (`reconnect_required`, with `details.requiredPermissions`). Reconnect the account with Facebook Login.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          x-summary: "The account is not reachable by the caller, or the media has no invite for this account: check both IDs."
+          description: 'The account is not reachable by the caller (`account_not_found`), or the media does not exist or has no collaboration invite for this account (`resource_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          $ref: '#/components/responses/AccountConnectionRequired'
+        '502':
+          description: Meta did not confirm the response (`platform_api_error`). List the pending invites before retrying.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
   /v1/accounts/{accountId}/instagram/mentions/media/{mediaId}:
     get:
       x-resource-group: "engagement"
@@ -91607,7 +91761,7 @@ paths:
 
         Comments on Instagram and Facebook arrive by webhook. Every 10 minutes Zernio also reads the latest comments and replies back and runs any comment the webhook did not deliver, so a dropped webhook still fires.
 
-        That read covers the bound post, or for an account-wide automation the 5 newest posts plus up to 5 older Instagram posts whose comment count grew, up to 20 Graph reads per account per run.
+        That read covers the bound post, or for an account-wide automation the 5 newest posts plus up to 5 older Instagram or Facebook posts whose comment count grew, up to 20 Graph reads per account per run.
 
         A post not fully read is picked up again on the next run. A comment is answered at most once, whichever path sees it first.
 
@@ -110568,6 +110722,7 @@ paths:
 
                     - `conversions`: OUTCOME_SALES. Requires `promotedObject.pixelId` and `promotedObject.customEventType` with a commerce event (e.g. PURCHASE, START_TRIAL). Alternatives: `promotedObject.customConversionId` for a Custom Conversion, or `customEventType: OTHER` + `customEventStr` for a pixel custom event.
                     - `lead_conversion`: OUTCOME_LEADS optimizing website pixel leads. Same pixel and event fields, with a leads-class event (LEAD, SUBMIT_APPLICATION, SCHEDULE, CONTACT) or `promotedObject.customConversionId`. Meta gates conversion events by objective, so leads-class events are rejected under `conversions`.
+                    - `lead_conversion` with `leadGenFormId` + `linkUrl`: Ads Manager's "Website and instant forms" conversion location. The ad set gets destination_type WEBSITE_AND_LEAD_FORM, each ad opens the instant form and its thank-you screen sends people to `linkUrl`, where the pixel event counts the result.
                     - `lead_generation`: OUTCOME_LEADS with instant forms. Requires `leadGenFormId`. `promotedObject.pageId` is optional and auto-filled from the connected Page.
                     - `app_promotion`: requires `promotedObject.applicationId` and `promotedObject.objectStoreUrl`.
                     - `catalog_sales`: Advantage+ catalog ads (e.g. vehicle inventory). Requires `promotedObject.productSetId`, `promotedObject.pixelId` and `promotedObject.customEventType`. Builds a catalog TEMPLATE creative from the copy fields, which may carry template tags like {{product.name}} or {{vehicle.make}}.
@@ -110834,7 +110989,7 @@ paths:
                     - Single image ads, with or without `bodies` / `headlines`, also on the adSetId attach shape and with `validateOnly`. Required on a `GET_DIRECTIONS` image ad (400 without it).
                     - 400 with any other `callToAction`, with `video`, `carouselCards`, `creatives[]`, `dynamicCreative`, `placementAssets`, `translations`, catalog ads, `leadGenFormId`, goal `page_likes` or `existingCreativeId`, and on other networks.
                     - Stored on the ad and returned as `creative.callToActionLink`.
-                leadGenFormId: { type: string, description: "Lead Gen form ID to attach to the ad's creative. REQUIRED when `goal` is `lead_generation`. Create one via POST /v1/ads/lead-forms.\n\n- Meta (facebook/instagram): the leadgen_forms ID. The ad set's promoted_object.page_id, LEAD_GENERATION optimization and destination_type ON_AD are derived automatically from the goal.\n- Meta: also required on every ATTACH (`adSetId`) call targeting an Instant Form lead ad set (the form attaches per-ad; Meta rejects a formless ad in a lead ad set, so Zernio returns a 400 naming `leadGenFormId` before uploading anything). This includes a carousel attached with `carouselCards`.\n- Meta: `placementAssets`, `dynamicCreative` and `carouselCards` (multi-card Instant-Form lead ad) ARE supported on instant-form lead ads. `linkUrl` and per-card `linkUrl` are optional, forwarded as real destinations when sent, else falling back to Meta's lead-form link.\n- LinkedIn: the adForm ID. The creative's `leadgenCallToAction.destination` is set to `urn:li:adForm:{id}` and the campaign objective to MAX_LEAD. Forms must be owned by the sponsoredAccount (not the organization) for the URN to resolve.\n- Reddit: rejected with 400 on every goal (Reddit retired its native lead forms)." }
+                leadGenFormId: { type: string, description: "Lead Gen form ID to attach to the ad's creative. REQUIRED when `goal` is `lead_generation`. Create one via POST /v1/ads/lead-forms.\n\n- Meta (facebook/instagram): the leadgen_forms ID. The ad set's promoted_object.page_id, LEAD_GENERATION optimization and destination_type ON_AD are derived automatically from the goal.\n- Meta: also required on every ATTACH (`adSetId`) call targeting an Instant Form lead ad set (the form attaches per-ad; Meta rejects a formless ad in a lead ad set, so Zernio returns a 400 naming `leadGenFormId` before uploading anything). This includes a carousel attached with `carouselCards`.\n- Meta: with `goal: lead_conversion` (pixel + leads-class event) the ad set is created as \"Website and instant forms\" (destination_type WEBSITE_AND_LEAD_FORM) instead of ON_AD, and `linkUrl` (the website the form's thank-you screen opens) is required and kept as the ad's link. Attaching to an existing WEBSITE_AND_LEAD_FORM ad set needs both `leadGenFormId` and `linkUrl`.\n- Meta: `placementAssets`, `dynamicCreative` and `carouselCards` (multi-card Instant-Form lead ad) ARE supported on instant-form lead ads. `linkUrl` and per-card `linkUrl` are optional, forwarded as real destinations when sent, else falling back to Meta's lead-form link.\n- LinkedIn: the adForm ID. The creative's `leadgenCallToAction.destination` is set to `urn:li:adForm:{id}` and the campaign objective to MAX_LEAD. Forms must be owned by the sponsoredAccount (not the organization) for the URN to resolve.\n- Reddit: rejected with 400 on every goal (Reddit retired its native lead forms)." }
                 imageUrl: { type: string, format: uri, description: "Image creative for Meta/Google/Pinterest/LinkedIn on legacy + attach shapes. Mutually exclusive with `video`.\n\n- LinkedIn: required unless `video` is set. Uploaded to LinkedIn under the authoring Company Page (see `organizationId`); recommended ratio 1.91:1 (e.g. 1200×627).\n- Google: not required for Search campaigns. For Display, treated as the landscape image (alias of `images.landscape`); supply `images.square` alongside or the request is rejected.\n- TikTok: this field carries the VIDEO URL (the TikTok ads endpoint is video-only; the `imageUrl` name is kept for cross-platform consistency).\n- X: imageUrl + headline + linkUrl together build a website card (image, title and destination under the post; the URL is not added to the post text). Sending only some of them is a 400.\n- X: description, video and callToAction are rejected with 400 (promote a post that carries a video with POST /v1/ads/boost).\n- OpenAI Ads: required, uploaded as the chat card's image (OpenAI has no video ad format).\n- Reddit: builds an image ad (requires `linkUrl`). On a Reddit video ad it is the fallback for `video.thumbnailUrl`." }
                 images:
                   type: object

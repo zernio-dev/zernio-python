@@ -1558,6 +1558,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Instagram
 | Method | Description |
 |--------|-------------|
+| `instagram.list_instagram_collaboration_invites()` | List the collaboration invites an Instagram account received |
 | `instagram.list_instagram_live_media()` | List the live broadcasts of an Instagram account |
 | `instagram.list_instagram_media_collaborators()` | List the collaborators of an Instagram post |
 | `instagram.list_instagram_stories()` | List active Instagram stories |
@@ -1568,6 +1569,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `instagram.get_instagram_mentioned_media()` | Get a post that mentions an Instagram account in its caption |
 | `instagram.get_instagram_publishing_limit()` | Get Instagram publishing limit |
 | `instagram.get_instagram_story_insights()` | Get Instagram story insights |
+| `instagram.respond_to_instagram_collaboration_invite()` | Accept or decline an Instagram collaboration invite |
 | `instagram.search_instagram_audio()` | Search Instagram audio |
 | `instagram.search_instagram_hashtag()` | Search public Instagram media by hashtag |
 
