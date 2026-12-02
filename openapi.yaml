@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.154126"
+  version: "1.20261202.184925"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -7713,7 +7713,7 @@ components:
             - `lead_ads_terms_not_accepted`: the Facebook Page has not accepted the Lead Ads terms (subcode 1815089).
             - `verified_advertiser_required`: the market requires a verified beneficiary and payer; send `regionalRegulationIdentities` (subcode 3858634, 3858636, 3858442, 3858548, 3858495).
             - `ad_account_unusable`: the ad account is not active, or the business is restricted from advertising (subcode 1885316, 2446325, and 2490592, 4841021 below).
-            - `meta_security_check_required`: the Facebook user behind the connection is held at a security check (code 31).
+            - `meta_security_check_required`: the login behind the connection is held at a security check (code 31). When the connection records that login, `details.heldLogin` names it (`{ kind: "facebook_user", facebookUserId }` or `{ kind: "system_user", businessId }`) and `details.hint` says who clears it.
             - `meta_action_blocked`: Meta temporarily blocked the Facebook user from this action (subcode 2859015).
             - `meta_ad_consent_required`: the Page or Instagram owner chose Meta without ads or less personalized ads (subcode 3858231, 3858412).
             - `instagram_account_restricted`: Meta restricted the Instagram account the ad runs as (subcode 2207070).
@@ -91605,7 +91605,9 @@ paths:
 
         Comments on Instagram and Facebook arrive by webhook. Every 10 minutes Zernio also reads the latest comments and replies back and runs any comment the webhook did not deliver, so a dropped webhook still fires.
 
-        That read covers the bound post, or the 5 newest posts for an account-wide automation, up to 20 Graph reads per account per run. A post not fully read is picked up again on the next run. A comment is answered at most once, whichever path sees it first.
+        That read covers the bound post, or for an account-wide automation the 5 newest posts plus up to 5 older Instagram posts whose comment count grew, up to 20 Graph reads per account per run.
+
+        A post not fully read is picked up again on the next run. A comment is answered at most once, whichever path sees it first.
 
         An automation answers only comments posted while it is active. A comment posted before the automation was created, or before it was last switched on with `isActive: true`, never fires on either path, even when its webhook arrives late.
 
@@ -97119,7 +97121,7 @@ paths:
         | `networkSettings` | 400 | Search only | 400 |
         | `trackingUrlTemplate`, `finalUrlSuffix` | 400 | Yes | 400 |
         | `sharedBudgetId` | 400 | Yes | 400 |
-        | `budget` (CBO; ABO returns 409) | Yes | Daily only | OpenAI and Reddit: daily or lifetime; Amazon: daily, or the lifetime type a Sponsored Brands campaign was created with; The Trade Desk: lifetime, on the running flight (or the next one before the campaign starts); others 501 |
+        | `budget` (CBO; ABO returns 409) | Yes | Daily only | OpenAI and Reddit: daily or lifetime; Amazon: daily, or the lifetime type a Sponsored Brands campaign was created with; Pinterest: on a campaign with campaign budget optimization (409 when its ad groups hold the budgets); The Trade Desk: lifetime, on the running flight (or the next one before the campaign starts); others 501 |
         | `name` | Yes | Yes | Microsoft and OpenAI: 501; others Yes |
         | `platformSpecificData.spendCap` | Yes | 400 | 400 |
         | `accountId` (empty campaigns) | Yes | - | - |
@@ -97277,7 +97279,15 @@ paths:
             - `ad_account_not_selected` fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
-        '409': { x-summary: "The campaign budget setup blocks this update, or the connection is inactive: fix the request, or reconnect and reread the account ID.", description: 'Meta campaign is ABO, or the Google budget is shared without allowSharedBudgetUpdate=true, or sharing state cannot be verified. The account may also be inactive or need reconnection (code ads_connection_required). Reconnect it and read GET /v1/accounts for its current ID before retrying.' }
+        '409':
+          x-summary: "The campaign budget setup blocks this update, or the connection is inactive: fix the request, or reconnect and reread the account ID."
+          description: |-
+            The campaign budget setup blocks this update, or the connection is inactive:
+
+            - Meta campaign is ABO.
+            - A Pinterest campaign's ad groups hold the budgets: change them with PUT /v1/ads/ad-sets/{adSetId}.
+            - The Google budget is shared without allowSharedBudgetUpdate=true, or its sharing state cannot be verified.
+            - The account is inactive or needs reconnection (code ads_connection_required): reconnect it and read GET /v1/accounts for its current ID before retrying.
         '501': { description: Operation not supported on this platform }
 
     delete:
