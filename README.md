@@ -1250,6 +1250,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.create_conversion_destination()` | Create a conversion destination |
 | `conversions.create_custom_conversion_goal()` | Create a custom conversion goal |
 | `conversions.create_event_destination()` | Add an event destination |
+| `conversions.create_facebook_dataset()` | Get the Page dataset for Messenger events |
 | `conversions.create_forwarding_rule()` | Add a forwarding rule |
 | `conversions.create_tracking_site()` | Turn on server-side tracking for a website |
 | `conversions.get_ad_conversion_destination()` | Get a conversion destination |

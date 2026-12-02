@@ -33971,6 +33971,36 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Get the Page dataset for Messenger events",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_create_facebook_dataset(account_id: str) -> str:
+        """Get the Page dataset for Messenger events
+
+        Returns the dataset of a connected Facebook Page (Meta creates it the first time, a Page has one). Messenger
+        conversion events count only on this dataset: send them with `POST /v1/ads/conversions` using the Facebook Page
+        `accountId`, this `datasetId` as `destinationId`, `actionSource` `business_messaging` and `messaging.channel`
+        `messenger`. Requires the Ads add-on.
+
+        The Page must be connected, or reconnected, so it grants the `page_events` permission. Without it the endpoint
+        returns 422 asking the user to reconnect the Page.
+
+        Platforms: meta
+
+        Args:
+            account_id: Facebook Page account ID (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.create_facebook_dataset(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Get Event Match Quality",
             readOnlyHint=True,
             destructiveHint=False,
@@ -34043,7 +34073,7 @@ def register_generated_tools(mcp, _get_client):
             Platforms: meta, google, tiktok, linkedin, pinterest, reddit
 
             Args:
-                account_id: SocialAccount ID (metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, or redditads). (required)
+                account_id: SocialAccount ID (metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, or redditads). For Messenger events (`actionSource` `business_messaging` with `messaging.channel` `messenger`), the connected Facebook Page account instead, with the Page dataset from `POST /v1/facebook/dataset` as `destinationId`. (required)
                 destination_id: Platform destination identifier. For Meta, the pixel/dataset
         ID. For Google, the conversion action resource name. For
         LinkedIn, the conversion rule ID or full
@@ -64592,6 +64622,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "conversions_create_conversion_destination": ("ads:write",),
     "conversions_create_custom_conversion_goal": ("ads:write",),
     "conversions_create_event_destination": ("ads:write",),
+    "conversions_create_facebook_dataset": ("ads:write",),
     "conversions_create_forwarding_rule": ("ads:write",),
     "conversions_create_tracking_site": ("ads:write",),
     "conversions_delete_ad_conversion_destination": ("ads:write",),

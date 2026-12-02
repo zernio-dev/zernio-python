@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.3247"
+  version: "1.20261202.12328"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -27441,6 +27441,8 @@ components:
             - Each id lands in Meta's `user_data` unhashed. An id that does not belong to `channel` is ignored.
 
             Meta accepts only its business messaging event names here: `LeadSubmitted`, `QualifiedLead`, `Purchase`, `AddToCart`, `InitiateCheckout`, `ViewContent`, `OrderCreated`, `OrderShipped`, `OrderDelivered`, `OrderCanceled`, `OrderReturned`, `CartAbandoned`, `RatingProvided`, `ReviewProvided`. `eventName` is forwarded unchanged.
+
+            Messenger events count only on the Page's own dataset: send them with the Facebook Page `accountId` and the `datasetId` from `POST /v1/facebook/dataset`. The Page must be connected (or reconnected) so it grants `page_events`.
           required: [channel]
           properties:
             channel: { type: string, enum: [whatsapp, messenger, instagram_direct] }
@@ -83885,6 +83887,52 @@ paths:
         '422': { description: Account is missing `whatsapp_business_manage_events`. Reconnect required }
         '502': { description: Upstream Meta failure during provisioning }
 
+  /v1/facebook/dataset:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: createFacebookDataset
+      tags: [Conversions]
+      x-platforms: ["meta"]
+      summary: Get the Page dataset for Messenger events
+      description: |
+        Returns the dataset of a connected Facebook Page (Meta creates it the first time, a Page has one). Messenger
+        conversion events count only on this dataset: send them with `POST /v1/ads/conversions` using the Facebook Page
+        `accountId`, this `datasetId` as `destinationId`, `actionSource` `business_messaging` and `messaging.channel`
+        `messenger`. Requires the Ads add-on.
+
+        The Page must be connected, or reconnected, so it grants the `page_events` permission. Without it the endpoint
+        returns 422 asking the user to reconnect the Page.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountId]
+              properties:
+                accountId:
+                  type: string
+                  description: Facebook Page account ID
+      responses:
+        '200':
+          description: The Page dataset
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datasetId:
+                    type: string
+                    description: Meta dataset ID of the Page. Use it as `destinationId` on `POST /v1/ads/conversions`
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Facebook account not found }
+        '422': { description: The Page connection is missing `page_events`. Reconnect required }
+        '502': { description: Upstream Meta failure }
+
   # ──────────────────────────────────────────────────────────────────────────
   # PHONE NUMBERS
   # ──────────────────────────────────────────────────────────────────────────
@@ -114977,7 +115025,7 @@ paths:
               properties:
                 accountId:
                   type: string
-                  description: SocialAccount ID (metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, or redditads).
+                  description: 'SocialAccount ID (metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, or redditads). For Messenger events (`actionSource` `business_messaging` with `messaging.channel` `messenger`), the connected Facebook Page account instead, with the Page dataset from `POST /v1/facebook/dataset` as `destinationId`.'
                 destinationId:
                   type: string
                   description: |

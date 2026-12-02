@@ -101,6 +101,15 @@ class ConversionsResource:
 
         return self._build_body({to_camel(k): v for k, v in kwargs.items()})
 
+    def create_facebook_dataset(self, account_id: str) -> dict[str, Any]:
+        """Get the Page dataset for Messenger events"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+            }
+        )
+        return self._client._post("/v1/facebook/dataset", data=payload)
+
     def get_conversions_quality(
         self, account_id: str, destination_id: str
     ) -> dict[str, Any]:
@@ -1136,6 +1145,15 @@ class ConversionsResource:
             f"/v1/accounts/{account_id}/conversion-destinations/{destination_id}/metrics",
             params=params,
         )
+
+    async def acreate_facebook_dataset(self, account_id: str) -> dict[str, Any]:
+        """Get the Page dataset for Messenger events (async)"""
+        payload = self._build_body(
+            {
+                "accountId": account_id,
+            }
+        )
+        return await self._client._apost("/v1/facebook/dataset", data=payload)
 
     async def aget_conversions_quality(
         self, account_id: str, destination_id: str
