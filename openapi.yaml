@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.112144"
+  version: "1.20261202.124036"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -23168,6 +23168,7 @@ components:
           description: "Asset resource name returned by a list operation. Must belong to the selected customer."
         sitelinkAsset:
           type: object
+          additionalProperties: false
           properties:
             linkText:
               type: string
@@ -23201,7 +23202,8 @@ components:
               maxLength: 25
         structuredSnippetAsset:
           $ref: '#/components/schemas/GoogleStructuredSnippet'
-      description: "Supply fields for exactly one asset type per update. finalUrls may accompany sitelinkAsset. Shared asset edits affect every attachment using the asset."
+      additionalProperties: false
+      description: "Supply fields for exactly one asset type per update. finalUrls may accompany sitelinkAsset. Sitelink text goes inside sitelinkAsset: a top-level linkText, description1, description2 or any other unknown field returns 400 naming where it belongs. Shared asset edits affect every attachment using the asset."
 
     GoogleLocationTargetingType:
       type: string
@@ -23647,7 +23649,7 @@ components:
         text:
           type: string
           minLength: 1
-          maxLength: 30
+          description: "30 characters at most as Google counts them: a {KeyWord:default}, {LOCATION(City):default} or {CUSTOMIZER.name:default} tag counts its default text, an {=IF(...,text):default} function its longer branch, and a {COUNTDOWN(...)} 8 characters."
         pinnedField:
           type: string
           enum:
@@ -23663,7 +23665,7 @@ components:
         text:
           type: string
           minLength: 1
-          maxLength: 90
+          description: "90 characters at most as Google counts them: a {KeyWord:default}, {LOCATION(City):default} or {CUSTOMIZER.name:default} tag counts its default text, an {=IF(...,text):default} function its longer branch, and a {COUNTDOWN(...)} 8 characters."
         pinnedField:
           type: string
           enum:
@@ -110912,7 +110914,7 @@ paths:
                     oneOf:
                     - type: string
                       minLength: 1
-                      maxLength: 30
+                      description: "30 characters at most as Google counts them: a {KeyWord:default}, {LOCATION(City):default} or {CUSTOMIZER.name:default} tag counts its default text, an {=IF(...,text):default} function its longer branch, and a {COUNTDOWN(...)} 8 characters."
                     - $ref: '#/components/schemas/GoogleRsaHeadline'
                   description: |
                     Google Search RSA only. Extra text assets, as strings or objects with text and optional pinnedField. String input remains supported.
@@ -110930,7 +110932,7 @@ paths:
                     oneOf:
                     - type: string
                       minLength: 1
-                      maxLength: 90
+                      description: "90 characters at most as Google counts them: a {KeyWord:default}, {LOCATION(City):default} or {CUSTOMIZER.name:default} tag counts its default text, an {=IF(...,text):default} function its longer branch, and a {COUNTDOWN(...)} 8 characters."
                     - $ref: '#/components/schemas/GoogleRsaDescription'
                   description: |
                     Google Search RSA only. Extra text assets, as strings or objects with text and optional pinnedField. Existing string input remains supported.
