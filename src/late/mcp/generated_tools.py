@@ -5519,6 +5519,168 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="List account call assets",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_list_account_call_assets(
+        account_id: str,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> str:
+        """List account call assets
+
+        Lists the call assets (phone numbers) attached at account level in Google Ads, which can show on ads across all campaigns.
+
+        Fresh reads are cached for 10 minutes; exhausted quota may return the last successful read with stale=true. Inherited assets are not included.
+
+        Platforms: google
+
+        Args:
+            account_id: (required)
+            ad_account_id
+            customer_id"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.list_account_call_assets(
+                account_id=account_id,
+                ad_account_id=ad_account_id,
+                customer_id=customer_id,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Add account call assets",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_add_account_call_assets(
+        account_id: str,
+        call_assets: list[dict[str, Any]] | None,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> str:
+        """Add account call assets
+
+        Creates call assets (phone numbers) and attaches them at account level in Google Ads so they can show on ads across all campaigns.
+
+        Creates assets and customer_asset links for this Google customer. Links apply at account level.
+
+        Platforms: google
+
+        Args:
+            stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
+            account_id: Zernio Google Ads connection id. (required)
+            ad_account_id: Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers.
+            customer_id: Alias of adAccountId, kept for existing callers
+            call_assets: Each item is an object with keys: countryCode (string, required) - Two-letter ISO 3166-1 alpha-2 country code of the phone number, such as US. Sent to Google in upper case.; phoneNumber (string, required) - The phone number people call, as you would dial it. Digits, spaces, +, -, . and parentheses.; conversionReportingState (one of: USE_ACCOUNT_LEVEL_CALL_CONVERSION_ACTION, USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, DISABLED) - How calls from this asset count as conversions: the account's call conversion setting, the conversion action in conversionAction, or not at all. Google uses ...; conversionAction (string) - Conversion action resource name that counts calls from this asset. Required when conversionReportingState is USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, and ...; adSchedule (list of objects with keys dayOfWeek, startHour, startMinute, endHour, endMinute) - When the call asset can show. It shows at all times when omitted. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.add_account_call_assets(
+                stage=stage,
+                account_id=account_id,
+                ad_account_id=ad_account_id,
+                customer_id=customer_id,
+                call_assets=call_assets,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Update account call assets",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_update_account_call_assets(
+        account_id: str,
+        updates: list[dict[str, Any]] | None,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> str:
+        """Update account call assets
+
+        Edits existing Google Ads call assets in place; the change applies everywhere that call asset is used.
+
+        Send updates with assetResourceName and the fields to change. An asset is shared: changes affect every attachment using it. Send countryCode and phoneNumber on every update. Omitted optional fields stay unchanged. The operation consumes the Google operations budget and invalidates affected cached lists.
+
+        Platforms: google
+
+        Args:
+            stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
+            account_id: Zernio Google Ads connection id. (required)
+            ad_account_id: Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers.
+            customer_id: Alias of adAccountId, kept for existing callers
+            updates: Each item is an object with keys: assetResourceName (string, required) - Asset resource name returned by a list operation. Must belong to the selected customer.; callAsset (object with keys countryCode, phoneNumber, conversionReportingState, conversionAction, adSchedule) (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.update_account_call_assets(
+                stage=stage,
+                account_id=account_id,
+                ad_account_id=ad_account_id,
+                customer_id=customer_id,
+                updates=updates,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Remove account call asset",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_remove_account_call_asset(
+        account_id: str,
+        asset_id: str,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> str:
+        """Remove account call asset
+
+        Detaches a call asset from the Google Ads account level, leaving it on any campaigns or ad groups that still use it.
+
+        Removes the customer_asset attachment only. The underlying shared asset and its campaign or ad-group attachments remain. Fields go in the query string. A JSON body with the same fields is also accepted and, when sent, the query string is ignored.
+
+        Platforms: google
+
+        Args:
+            stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.
+            account_id: Zernio Google Ads connection id. (required)
+            ad_account_id: Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers.
+            customer_id: Alias of adAccountId, kept for existing callers
+            asset_id: Numeric Google Ads asset id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.remove_account_call_asset(
+                stage=stage,
+                account_id=account_id,
+                ad_account_id=ad_account_id,
+                customer_id=customer_id,
+                asset_id=asset_id,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Get manager account hierarchy",
             readOnlyHint=True,
             destructiveHint=False,
@@ -8903,7 +9065,7 @@ def register_generated_tools(mcp, _get_client):
                 final_url_suffix: **Google only.** campaign.final_url_suffix; an empty string clears it.
                 shared_budget_id: **Google only.** Move the campaign onto this shared budget (id from GET /v1/ads/shared-budgets), or null to move it back onto a budget of its own sized by `budget`.
                 budget: Meta CBO, Google daily, or OpenAI Ads or Reddit Ads daily or lifetime campaign budget, in whole currency units. Object with keys: amount (number, required) - Budget amount in the ad account's currency; type (one of: daily, lifetime; required)
-                name: **Meta, Reddit and AppLovin.** Rename the campaign.
+                name: Rename the campaign. Every network except Microsoft and OpenAI (501 there).
                 platform_specific_data: **Meta only.** Platform implied by the `platform` body param, same convention as POST /v1/ads/create. Object with keys: spendCap (number) - Campaign lifetime spend cap, in the ad account's currency (Meta `spend_cap`). Pass null to remove the cap; 0 is rejected by Meta.
                 idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
         client = _get_client()
@@ -10838,13 +11000,14 @@ def register_generated_tools(mcp, _get_client):
         sitelinks: list[dict[str, Any]] | None = None,
         callouts: list[str] | None = None,
         structured_snippets: list[dict[str, Any]] | None = None,
+        call_assets: list[dict[str, Any]] | None = None,
         images: list[str] | None = None,
     ) -> str:
         """Attach campaign assets
 
-        Adds sitelinks, callouts, structured snippets and images to a Google campaign in one step.
+        Adds sitelinks, callouts, structured snippets, call assets (phone numbers) and images to a Google campaign in one step.
 
-        Creates and attaches sitelinks, callouts, structured snippets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+        Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
 
         Platforms: google
 
@@ -10857,6 +11020,7 @@ def register_generated_tools(mcp, _get_client):
             sitelinks: Each item is an object with keys: text (string, required); linkUrl (string, required); description1 (string); description2 (string)
             callouts
             structured_snippets: Each item is an object with keys: header (one of: Amenities, Brands, Courses, Degree programs, Destinations, Featured hotels, Insurance coverage, Models, Neighborhoods, Service catalog, Shows, Styles, Types; required); values (list of string, required)
+            call_assets: Each item is an object with keys: countryCode (string, required) - Two-letter ISO 3166-1 alpha-2 country code of the phone number, such as US. Sent to Google in upper case.; phoneNumber (string, required) - The phone number people call, as you would dial it. Digits, spaces, +, -, . and parentheses.; conversionReportingState (one of: USE_ACCOUNT_LEVEL_CALL_CONVERSION_ACTION, USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, DISABLED) - How calls from this asset count as conversions: the account's call conversion setting, the conversion action in conversionAction, or not at all. Google uses ...; conversionAction (string) - Conversion action resource name that counts calls from this asset. Required when conversionReportingState is USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, and ...; adSchedule (list of objects with keys dayOfWeek, startHour, startMinute, endHour, endMinute) - When the call asset can show. It shows at all times when omitted.
             images: Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314) or square 1:1 (min 300x300), up to 5 MB each."""
         client = _get_client()
         try:
@@ -10869,6 +11033,7 @@ def register_generated_tools(mcp, _get_client):
                 sitelinks=sitelinks,
                 callouts=callouts,
                 structured_snippets=structured_snippets,
+                call_assets=call_assets,
                 images=images,
             )
             return _format_response(response)
@@ -10905,7 +11070,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio Google Ads connection id. (required)
             ad_account_id: Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers.
             customer_id: Alias of adAccountId, kept for existing callers
-            updates: Each item is an object with keys: assetResourceName (string, required) - Asset resource name returned by a list operation. Must belong to the selected customer.; sitelinkAsset (object with keys linkText, description1, description2, linkUrl); finalUrls (list of string); calloutAsset (object with keys calloutText); structuredSnippetAsset (object with keys header, values) (required)"""
+            updates: Each item is an object with keys: assetResourceName (string, required) - Asset resource name returned by a list operation. Must belong to the selected customer.; sitelinkAsset (object with keys linkText, description1, description2, linkUrl); finalUrls (list of string); calloutAsset (object with keys calloutText); structuredSnippetAsset (object with keys header, values); callAsset (object with keys countryCode, phoneNumber, conversionReportingState, conversionAction, adSchedule) (required)"""
         client = _get_client()
         try:
             response = client.ad_campaigns.update_campaign_assets(
@@ -11024,13 +11189,14 @@ def register_generated_tools(mcp, _get_client):
         sitelinks: list[dict[str, Any]] | None = None,
         callouts: list[str] | None = None,
         structured_snippets: list[dict[str, Any]] | None = None,
+        call_assets: list[dict[str, Any]] | None = None,
         images: list[str] | None = None,
     ) -> str:
         """Attach ad-group assets
 
-        Creates sitelinks, callouts, structured snippets or image assets and attaches them to a Google ad group in one step.
+        Creates sitelinks, callouts, structured snippets, call assets (phone numbers) or image assets and attaches them to a Google ad group in one step.
 
-        Creates and attaches sitelinks, callouts, structured snippets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+        Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
 
         Platforms: google
 
@@ -11043,6 +11209,7 @@ def register_generated_tools(mcp, _get_client):
             sitelinks: Each item is an object with keys: text (string, required); linkUrl (string, required); description1 (string); description2 (string)
             callouts
             structured_snippets: Each item is an object with keys: header (one of: Amenities, Brands, Courses, Degree programs, Destinations, Featured hotels, Insurance coverage, Models, Neighborhoods, Service catalog, Shows, Styles, Types; required); values (list of string, required)
+            call_assets: Each item is an object with keys: countryCode (string, required) - Two-letter ISO 3166-1 alpha-2 country code of the phone number, such as US. Sent to Google in upper case.; phoneNumber (string, required) - The phone number people call, as you would dial it. Digits, spaces, +, -, . and parentheses.; conversionReportingState (one of: USE_ACCOUNT_LEVEL_CALL_CONVERSION_ACTION, USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, DISABLED) - How calls from this asset count as conversions: the account's call conversion setting, the conversion action in conversionAction, or not at all. Google uses ...; conversionAction (string) - Conversion action resource name that counts calls from this asset. Required when conversionReportingState is USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, and ...; adSchedule (list of objects with keys dayOfWeek, startHour, startMinute, endHour, endMinute) - When the call asset can show. It shows at all times when omitted.
             images: Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314) or square 1:1 (min 300x300), up to 5 MB each."""
         client = _get_client()
         try:
@@ -11055,6 +11222,7 @@ def register_generated_tools(mcp, _get_client):
                 sitelinks=sitelinks,
                 callouts=callouts,
                 structured_snippets=structured_snippets,
+                call_assets=call_assets,
                 images=images,
             )
             return _format_response(response)
@@ -11091,7 +11259,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio Google Ads connection id. (required)
             ad_account_id: Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers.
             customer_id: Alias of adAccountId, kept for existing callers
-            updates: Each item is an object with keys: assetResourceName (string, required) - Asset resource name returned by a list operation. Must belong to the selected customer.; sitelinkAsset (object with keys linkText, description1, description2, linkUrl); finalUrls (list of string); calloutAsset (object with keys calloutText); structuredSnippetAsset (object with keys header, values) (required)"""
+            updates: Each item is an object with keys: assetResourceName (string, required) - Asset resource name returned by a list operation. Must belong to the selected customer.; sitelinkAsset (object with keys linkText, description1, description2, linkUrl); finalUrls (list of string); calloutAsset (object with keys calloutText); structuredSnippetAsset (object with keys header, values); callAsset (object with keys countryCode, phoneNumber, conversionReportingState, conversionAction, adSchedule) (required)"""
         client = _get_client()
         try:
             response = client.ad_campaigns.update_ad_group_assets(
@@ -13093,7 +13261,7 @@ def register_generated_tools(mcp, _get_client):
                 carousel_cards: Carousel cards. Behavior per platform: **Reddit:** builds a carousel ad. Each card has its image, destination (card `linkUrl`, falling back to top-level `linkUrl`; 400 when neither is set), call to action (card `callToAction`, falling back to the top-level one) and caption (card `headline`, else `description`). `headline` is still required. **Meta only:** a hand-built carousel of 2-10 authored cards, sent in order as the creative's `link_data.child_attachments`. Unlike `dynamicCreative`, you author every card's copy and link. - Meta may still reorder cards for performance (`multi_share_optimized` defaults to true); send `optimizeCardOrder: false` to keep your order. - Requires top-level `body` and `callToAction`; `linkUrl` too UNLESS `leadGenFormId` is set. These become the ad's Destination and button (`link_data.link` / `link_data.call_to_action`) and the per-card fallback. - Each card is an image card (`imageUrl`) or a video card (`video`), never both. Image and video cards can be mixed. - With `leadGenFormId` it builds a carousel Instant-Form lead ad: `linkUrl` and per-card `linkUrl` become OPTIONAL, forwarded as real destinations when sent; when omitted, the destination falls back to Meta's lead-form link. - With `adSetId` it adds one carousel ad to that existing ad set, which keeps its budget, schedule, targeting and optimization. An Instant Form ad set (destination ON_AD, LEAD_GENERATION or QUALITY_LEAD optimization) needs `leadGenFormId` on every ad: without it the request is a 400 naming `leadGenFormId`. - Also works with `existingCampaignId` and `optimizeCardOrder`. - Mutually exclusive with `imageUrl`/`video`, `creatives[]`, `dynamicCreative`, `placementAssets`, `existingCreativeId`, `bodies`/`headlines`, `translations` and catalog template creatives (goal `catalog_sales`, or `promotedObject.productSetId`). The 400 names the conflicting field. - `validateOnly` dry-runs image cards and `video.id` cards without uploading; a card with `video.url` is a 400 there. Each item is an object with keys: imageUrl (string) - Image card: the card image, uploaded to the ad account and referenced by hash.; video (object with keys url, id, thumbnailUrl) - Meta only (a 400 on Reddit, whose carousels are images only). Video card, sent as the card's `video_id`. Needs `url` or `id`.; linkUrl (string) - Card destination URL. Defaults to the top-level linkUrl, or Meta's lead-form link when leadGenFormId is set and neither is provided.; headline (string) - Card headline, shown below the card image.; description (string) - Card description, shown under the headline.; callToAction (string) - Card CTA override. Defaults to the top-level callToAction; same enum.
                 optimize_card_order: Meta only (a 400 on any other platform), and only with `carouselCards` (a 400 without them). Sets the creative's `link_data.multi_share_optimized`.
 
-        - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400.
+        - `false`: keeps the cards in the order given (up to 10, as with `true`).
         - `true`: Meta picks and reorders the cards for performance (up to 10).
         - Omitted: nothing is sent and Meta's default (`true`) applies.
                 default_locale: Meta only. Language the top-level copy is written in (e.g. `en`, `pt_BR`), used by the `translations` default rule. Defaults to `en`. Meta rejects a language asset feed whose default rule carries no locales of its own. Must NOT also appear as an entry in `translations`.
@@ -14147,7 +14315,7 @@ def register_generated_tools(mcp, _get_client):
         - Omitted, it uses the account linked to the Page. When the ad account has no access to that one, it retries once with an authorized Instagram account, or returns 422 on `instagramAccountId` when there is none.
                 optimize_card_order: Only with `carouselCards` (a 400 without them). Sets `link_data.multi_share_optimized`:
 
-        - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 cards is a 400.
+        - `false`: keeps the cards in the order given (up to 10).
         - `true`: lets Meta reorder them for performance.
         - Omitted: nothing is sent and Meta's default (`true`) applies.
                 url_tags: Appended to every outbound URL (e.g. utm_source=fb).
@@ -46380,7 +46548,7 @@ def register_generated_tools(mcp, _get_client):
                 carousel_cards: Messaging and CTWA only (a 400 on POST /v1/ads/call). A hand-built carousel of 2-10 image or video cards, sent to Meta in the given order as `link_data.child_attachments`. - Meta may reorder cards for performance, since `multi_share_optimized` defaults to true; `optimizeCardOrder: false` keeps your order. - Every card (and the carousel) carries the destination's messaging call to action (WHATSAPP_MESSAGE, MESSAGE_PAGE or INSTAGRAM_MESSAGE), so a tap on any card opens the conversation. - Replaces `imageUrl` / `video` (sending either is a 400). - `body` is required as the primary text. `headline` is optional and only names the creative (each card has its own `headline`). A top-level `description` is a 400 (set it per card). - `welcomeMessage`, `whatsappPhoneNumber` and `destinations` apply as on a single-image ad. - Also a 400 with `placementAssets`, `platformPostId`, `existingPostId` or `objectStoryId`. - Single-creative shape; for `creatives[]` set it per entry. Each item is an object with keys: imageUrl (string) - Image card. Uploaded to the ad account and sent as the card image_hash (by URL on validateOnly).; video (object with keys url, id, thumbnailUrl) - Video card, sent as the card's `video_id`. Needs `url` or `id`. On validateOnly only `id` works, since `url` needs an upload first.; headline (string) - Card title (Meta name).; description (string) - Card description, under the title.; callToAction (string) - Optional. Must equal the destination's messaging call to action (WHATSAPP_MESSAGE for whatsapp, MESSAGE_PAGE for messenger, INSTAGRAM_MESSAGE for ...; linkUrl (string) - Not accepted: a 400. The card tap opens the conversation, not a website.
                 optimize_card_order: Only with `carouselCards` (a 400 without them). Single-creative shape; for `creatives[]` set it per entry. Sets the creative's `link_data.multi_share_optimized`.
 
-        - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400.
+        - `false`: keeps the cards in the order given (up to 10, as with `true`).
         - `true`: lets Meta pick and reorder the cards for performance (up to 10).
         - Omitted: nothing is sent and Meta's default (`true`) applies.
                 creatives: Multi-creative shape: N CTWA ads under one campaign + one ad set, sharing budget and targeting. Fresh and existing creatives can be mixed. Each entry supplies headline, body, and image/video, or a platformPostId or objectStoryId reference. Mutually exclusive with the top-level single-creative fields (`headline` / `body` / `imageUrl` / `video`): setting both is a 400. This differs from `POST /v1/ads/create`, where the top-level fields are silently ignored in multi-creative mode. Each item is an object with keys: platformPostId (string) - Messaging and CTWA only. Platform post or reel ID, the same input boostPost takes as platformPostId. Mutually exclusive with objectStoryId and fresh creative ...; existingPostId (string) - Alias of platformPostId, kept for existing callers. Sending both with different values is a 400.; objectStoryId (string) - Messaging and CTWA only. Raw Facebook pageId_postId reference, used as object_story_id even with an Instagram account. Mutually exclusive with platformPostId ...; creativeFeatures (object) - Replaces the top-level creativeFeatures map for this item. Omit to inherit; an empty object clears inherited enrollment choices.; headline (string); body (string) - Primary text shown above the image / video.; imageUrl (string) - Image asset. Mutually exclusive with this entry's `video`. Required if neither `video` nor an existing post reference is supplied.; video (object with keys url, id, thumbnailUrl) - Video creative. Mutually exclusive with this entry's `imageUrl`. Required if neither `imageUrl` nor an existing post reference is supplied.; welcomeMessage (object with keys text, prefillText, quickReplies) - Custom chat welcome message for this entry: `text` plus exactly one of `prefillText` or `quickReplies` (400 otherwise). Same shape as the top-level ...; carouselCards (list of objects with keys imageUrl, video, headline, description, callToAction, linkUrl) - A 2-10 card carousel for this entry instead of `imageUrl` / `video`; `body` is required. Same rules as the top-level `carouselCards`. Carousel and ...
@@ -46934,7 +47102,7 @@ def register_generated_tools(mcp, _get_client):
                 carousel_cards: Messaging and CTWA only (a 400 on POST /v1/ads/call). A hand-built carousel of 2-10 image or video cards, sent to Meta in the given order as `link_data.child_attachments`. - Meta may reorder cards for performance, since `multi_share_optimized` defaults to true; `optimizeCardOrder: false` keeps your order. - Every card (and the carousel) carries the destination's messaging call to action (WHATSAPP_MESSAGE, MESSAGE_PAGE or INSTAGRAM_MESSAGE), so a tap on any card opens the conversation. - Replaces `imageUrl` / `video` (sending either is a 400). - `body` is required as the primary text. `headline` is optional and only names the creative (each card has its own `headline`). A top-level `description` is a 400 (set it per card). - `welcomeMessage`, `whatsappPhoneNumber` and `destinations` apply as on a single-image ad. - Also a 400 with `placementAssets`, `platformPostId`, `existingPostId` or `objectStoryId`. - Single-creative shape; for `creatives[]` set it per entry. Each item is an object with keys: imageUrl (string) - Image card. Uploaded to the ad account and sent as the card image_hash (by URL on validateOnly).; video (object with keys url, id, thumbnailUrl) - Video card, sent as the card's `video_id`. Needs `url` or `id`. On validateOnly only `id` works, since `url` needs an upload first.; headline (string) - Card title (Meta name).; description (string) - Card description, under the title.; callToAction (string) - Optional. Must equal the destination's messaging call to action (WHATSAPP_MESSAGE for whatsapp, MESSAGE_PAGE for messenger, INSTAGRAM_MESSAGE for ...; linkUrl (string) - Not accepted: a 400. The card tap opens the conversation, not a website.
                 optimize_card_order: Only with `carouselCards` (a 400 without them). Single-creative shape; for `creatives[]` set it per entry. Sets the creative's `link_data.multi_share_optimized`.
 
-        - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400.
+        - `false`: keeps the cards in the order given (up to 10, as with `true`).
         - `true`: lets Meta pick and reorder the cards for performance (up to 10).
         - Omitted: nothing is sent and Meta's default (`true`) applies.
                 creatives: Multi-creative shape: N CTWA ads under one campaign + one ad set, sharing budget and targeting. Fresh and existing creatives can be mixed. Each entry supplies headline, body, and image/video, or a platformPostId or objectStoryId reference. Mutually exclusive with the top-level single-creative fields (`headline` / `body` / `imageUrl` / `video`): setting both is a 400. This differs from `POST /v1/ads/create`, where the top-level fields are silently ignored in multi-creative mode. Each item is an object with keys: platformPostId (string) - Messaging and CTWA only. Platform post or reel ID, the same input boostPost takes as platformPostId. Mutually exclusive with objectStoryId and fresh creative ...; existingPostId (string) - Alias of platformPostId, kept for existing callers. Sending both with different values is a 400.; objectStoryId (string) - Messaging and CTWA only. Raw Facebook pageId_postId reference, used as object_story_id even with an Instagram account. Mutually exclusive with platformPostId ...; creativeFeatures (object) - Replaces the top-level creativeFeatures map for this item. Omit to inherit; an empty object clears inherited enrollment choices.; headline (string); body (string) - Primary text shown above the image / video.; imageUrl (string) - Image asset. Mutually exclusive with this entry's `video`. Required if neither `video` nor an existing post reference is supplied.; video (object with keys url, id, thumbnailUrl) - Video creative. Mutually exclusive with this entry's `imageUrl`. Required if neither `imageUrl` nor an existing post reference is supplied.; welcomeMessage (object with keys text, prefillText, quickReplies) - Custom chat welcome message for this entry: `text` plus exactly one of `prefillText` or `quickReplies` (400 otherwise). Same shape as the top-level ...; carouselCards (list of objects with keys imageUrl, video, headline, description, callToAction, linkUrl) - A 2-10 card carousel for this entry instead of `imageUrl` / `video`; `body` is required. Same rules as the top-level `carouselCards`. Carousel and ...
@@ -47449,7 +47617,7 @@ def register_generated_tools(mcp, _get_client):
                 carousel_cards: Messaging and CTWA only (a 400 on POST /v1/ads/call). A hand-built carousel of 2-10 image or video cards, sent to Meta in the given order as `link_data.child_attachments`. - Meta may reorder cards for performance, since `multi_share_optimized` defaults to true; `optimizeCardOrder: false` keeps your order. - Every card (and the carousel) carries the destination's messaging call to action (WHATSAPP_MESSAGE, MESSAGE_PAGE or INSTAGRAM_MESSAGE), so a tap on any card opens the conversation. - Replaces `imageUrl` / `video` (sending either is a 400). - `body` is required as the primary text. `headline` is optional and only names the creative (each card has its own `headline`). A top-level `description` is a 400 (set it per card). - `welcomeMessage`, `whatsappPhoneNumber` and `destinations` apply as on a single-image ad. - Also a 400 with `placementAssets`, `platformPostId`, `existingPostId` or `objectStoryId`. - Single-creative shape; for `creatives[]` set it per entry. Each item is an object with keys: imageUrl (string) - Image card. Uploaded to the ad account and sent as the card image_hash (by URL on validateOnly).; video (object with keys url, id, thumbnailUrl) - Video card, sent as the card's `video_id`. Needs `url` or `id`. On validateOnly only `id` works, since `url` needs an upload first.; headline (string) - Card title (Meta name).; description (string) - Card description, under the title.; callToAction (string) - Optional. Must equal the destination's messaging call to action (WHATSAPP_MESSAGE for whatsapp, MESSAGE_PAGE for messenger, INSTAGRAM_MESSAGE for ...; linkUrl (string) - Not accepted: a 400. The card tap opens the conversation, not a website.
                 optimize_card_order: Only with `carouselCards` (a 400 without them). Single-creative shape; for `creatives[]` set it per entry. Sets the creative's `link_data.multi_share_optimized`.
 
-        - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400.
+        - `false`: keeps the cards in the order given (up to 10, as with `true`).
         - `true`: lets Meta pick and reorder the cards for performance (up to 10).
         - Omitted: nothing is sent and Meta's default (`true`) applies.
                 creatives: Multi-creative shape: N CTWA ads under one campaign + one ad set, sharing budget and targeting. Fresh and existing creatives can be mixed. Each entry supplies headline, body, and image/video, or a platformPostId or objectStoryId reference. Mutually exclusive with the top-level single-creative fields (`headline` / `body` / `imageUrl` / `video`): setting both is a 400. This differs from `POST /v1/ads/create`, where the top-level fields are silently ignored in multi-creative mode. Each item is an object with keys: platformPostId (string) - Messaging and CTWA only. Platform post or reel ID, the same input boostPost takes as platformPostId. Mutually exclusive with objectStoryId and fresh creative ...; existingPostId (string) - Alias of platformPostId, kept for existing callers. Sending both with different values is a 400.; objectStoryId (string) - Messaging and CTWA only. Raw Facebook pageId_postId reference, used as object_story_id even with an Instagram account. Mutually exclusive with platformPostId ...; creativeFeatures (object) - Replaces the top-level creativeFeatures map for this item. Omit to inherit; an empty object clears inherited enrollment choices.; headline (string); body (string) - Primary text shown above the image / video.; imageUrl (string) - Image asset. Mutually exclusive with this entry's `video`. Required if neither `video` nor an existing post reference is supplied.; video (object with keys url, id, thumbnailUrl) - Video creative. Mutually exclusive with this entry's `imageUrl`. Required if neither `imageUrl` nor an existing post reference is supplied.; welcomeMessage (object with keys text, prefillText, quickReplies) - Custom chat welcome message for this entry: `text` plus exactly one of `prefillText` or `quickReplies` (400 otherwise). Same shape as the top-level ...; carouselCards (list of objects with keys imageUrl, video, headline, description, callToAction, linkUrl) - A 2-10 card carousel for this entry instead of `imageUrl` / `video`; `body` is required. Same rules as the top-level `carouselCards`. Carousel and ...
@@ -63164,6 +63332,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "accounts_update_stripe_settings": ("accounts:write",),
     "accounts_update_whop_settings": ("accounts:write",),
     "accounts_verify_gohighlevel_funnel_tracking": ("ads:write",),
+    "ad_accounts_add_account_call_assets": ("ads:write",),
     "ad_accounts_add_account_callouts": ("ads:write",),
     "ad_accounts_add_account_sitelinks": ("ads:write",),
     "ad_accounts_add_account_structured_snippets": ("ads:write",),
@@ -63232,6 +63401,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_hide_ad_comment": ("messaging:write",),
     "ad_accounts_invite_ad_account_to_manager": ("ads:write",),
     "ad_accounts_invite_ad_account_user": ("ads:write",),
+    "ad_accounts_list_account_call_assets": (
+        "ads:read",
+        "ads:write",
+    ),
     "ad_accounts_list_account_callouts": (
         "ads:read",
         "ads:write",
@@ -63316,6 +63489,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_accounts_remove_account_call_asset": ("ads:write",),
     "ad_accounts_remove_account_callout": ("ads:write",),
     "ad_accounts_remove_account_sitelink": ("ads:write",),
     "ad_accounts_remove_account_structured_snippet": ("ads:write",),
@@ -63326,6 +63500,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_reply_to_ad_comment": ("messaging:write",),
     "ad_accounts_revoke_ad_account_user_invitation": ("ads:write",),
     "ad_accounts_set_up_ad_account_billing": ("ads:write",),
+    "ad_accounts_update_account_call_assets": ("ads:write",),
     "ad_accounts_update_account_callouts": ("ads:write",),
     "ad_accounts_update_account_sitelinks": ("ads:write",),
     "ad_accounts_update_account_structured_snippets": ("ads:write",),

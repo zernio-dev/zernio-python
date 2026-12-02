@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.133813"
+  version: "1.20261202.143141"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -6547,7 +6547,7 @@ components:
           description: |
             Only with `carouselCards` (a 400 without them). Single-creative shape; for `creatives[]` set it per entry. Sets the creative's `link_data.multi_share_optimized`.
 
-            - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400.
+            - `false`: keeps the cards in the order given (up to 10, as with `true`).
             - `true`: lets Meta pick and reorder the cards for performance (up to 10).
             - Omitted: nothing is sent and Meta's default (`true`) applies.
         creatives:
@@ -23162,6 +23162,85 @@ components:
             type: string
             minLength: 1
             maxLength: 25
+    GoogleCallAssetScheduleWindow:
+      type: object
+      additionalProperties: false
+      required:
+      - dayOfWeek
+      - startHour
+      - endHour
+      properties:
+        dayOfWeek:
+          type: string
+          enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+        startHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        startMinute:
+          type: integer
+          enum: [0, 15, 30, 45]
+          default: 0
+        endHour:
+          type: integer
+          minimum: 0
+          maximum: 24
+          description: "24 means midnight at the end of the day, and then endMinute must be 0."
+        endMinute:
+          type: integer
+          enum: [0, 15, 30, 45]
+          default: 0
+      description: "A window when the call asset can show, in the ad account's time zone. It must end after it starts. Google accepts at most 6 non-overlapping windows per day."
+    GoogleCallAsset:
+      type: object
+      additionalProperties: false
+      required:
+      - countryCode
+      - phoneNumber
+      properties:
+        countryCode:
+          type: string
+          pattern: ^[A-Za-z]{2}$
+          description: "Two-letter ISO 3166-1 alpha-2 country code of the phone number, such as US. Sent to Google in upper case."
+          example: US
+        phoneNumber:
+          type: string
+          minLength: 1
+          description: "The phone number people call, as you would dial it. Digits, spaces, +, -, . and parentheses."
+          example: '(555) 123-4567'
+        conversionReportingState:
+          type: string
+          enum: [USE_ACCOUNT_LEVEL_CALL_CONVERSION_ACTION, USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, DISABLED]
+          description: "How calls from this asset count as conversions: the account's call conversion setting, the conversion action in conversionAction, or not at all. Google uses the account setting when omitted."
+        conversionAction:
+          type: string
+          pattern: ^customers/\d+/conversionActions/\d+$
+          description: "Conversion action resource name that counts calls from this asset. Required when conversionReportingState is USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION, and only allowed then."
+        adSchedule:
+          type: array
+          minItems: 1
+          maxItems: 42
+          items:
+            $ref: '#/components/schemas/GoogleCallAssetScheduleWindow'
+          description: "When the call asset can show. It shows at all times when omitted."
+      description: "A Google Ads call asset: a phone number shown with your ads."
+    GoogleListedCallAsset:
+      type: object
+      properties:
+        countryCode:
+          type: string
+        phoneNumber:
+          type: string
+        conversionReportingState:
+          type: string
+          description: "Empty when Google returned no setting."
+        conversionAction:
+          type: string
+          description: "Empty unless the asset uses its own conversion action."
+        adSchedule:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoogleCallAssetScheduleWindow'
     GoogleAssetUpdate:
       type: object
       required:
@@ -23207,6 +23286,8 @@ components:
               maxLength: 25
         structuredSnippetAsset:
           $ref: '#/components/schemas/GoogleStructuredSnippet'
+        callAsset:
+          $ref: '#/components/schemas/GoogleCallAsset'
       additionalProperties: false
       description: "Supply fields for exactly one asset type per update. finalUrls may accompany sitelinkAsset. Sitelink text goes inside sitelinkAsset: a top-level linkText, description1, description2 or any other unknown field returns 400 naming where it belongs. Shared asset edits affect every attachment using the asset."
 
@@ -26571,7 +26652,7 @@ components:
             operation:
               type: string
               description: 'The operationId of the staged write. Every write in this list accepts `stage: true` in its body, or `?stage=true` when it has no body.'
-              enum: [addAccountCallouts, addAccountSitelinks, addAccountStructuredSnippets, addAdKeywords, applyGoogleRecommendations, archiveLeadForm, assignAdAccountUser, assignPageUser, attachAdGroupAssets, attachAdLabel, attachCampaignAssets, boostPost, bulkUpdateAdCampaignStatus, createAdAudience, createAdCreative, createAdLabel, createAdNegativeKeywordList, createBidStrategy, createCallAd, createConversionAction, createCtwaAd, createCustomConversionGoal, createGoogleAssetGroup, createHighDemandPeriod, createLeadForm, createMessagingAd, createSharedBudget, createValueRuleSet, deleteAd, deleteAdAudience, deleteAdCampaign, deleteAdCreative, deleteAdNegativeKeywordList, deleteAdSet, deleteAdVideo, deleteValueRuleSet, detachAdLabel, dismissGoogleRecommendations, duplicateAd, duplicateAdCampaign, duplicateAdSet, editAdNegativeKeywordListKeywords, editCampaignNegativeKeywordLists, editCampaignNegativeKeywords, editGoogleAssetGroupAssets, inviteAdAccountToManager, inviteAdAccountUser, removeAccountCallout, removeAccountSitelink, removeAccountStructuredSnippet, removeAdAccountUser, removeAdGroupAssets, removeAdKeyword, removeAdLabel, removeCampaignAssets, removeCustomConversionGoal, removeGoogleAssetGroup, removePageUser, replaceAdAudienceCompanies, replaceAdNegativeKeywordListKeywords, replaceCampaignNegativeKeywordLists, replaceCampaignNegativeKeywords, replaceGoogleListingGroupFilters, revokeAdAccountUserInvitation, setPartnershipAdPermission, setUpAdAccountBilling, updateAccountCallouts, updateAccountSitelinks, updateAccountStructuredSnippets, updateAdAccount, updateAdAccountManagerLink, updateAdAudience, updateAdConversionGoals, updateAdCreative, updateAdGroupAssets, updateAdKeyword, updateAdLabel, updateAdNegativeKeywordList, updateAdTrackingTags, updateBidStrategy, updateCampaignAdSchedule, updateCampaignAssets, updateCampaignConversionGoals, updateConversionAction, updateCustomConversionGoal, updateGoogleAssetGroup, updateValueRuleSet, withdrawAdAccountUserInvitationApproval]
+              enum: [addAccountCallAssets, addAccountCallouts, addAccountSitelinks, addAccountStructuredSnippets, addAdKeywords, applyGoogleRecommendations, archiveLeadForm, assignAdAccountUser, assignPageUser, attachAdGroupAssets, attachAdLabel, attachCampaignAssets, boostPost, bulkUpdateAdCampaignStatus, createAdAudience, createAdCreative, createAdLabel, createAdNegativeKeywordList, createBidStrategy, createCallAd, createConversionAction, createCtwaAd, createCustomConversionGoal, createGoogleAssetGroup, createHighDemandPeriod, createLeadForm, createMessagingAd, createSharedBudget, createValueRuleSet, deleteAd, deleteAdAudience, deleteAdCampaign, deleteAdCreative, deleteAdNegativeKeywordList, deleteAdSet, deleteAdVideo, deleteValueRuleSet, detachAdLabel, dismissGoogleRecommendations, duplicateAd, duplicateAdCampaign, duplicateAdSet, editAdNegativeKeywordListKeywords, editCampaignNegativeKeywordLists, editCampaignNegativeKeywords, editGoogleAssetGroupAssets, inviteAdAccountToManager, inviteAdAccountUser, removeAccountCallAsset, removeAccountCallout, removeAccountSitelink, removeAccountStructuredSnippet, removeAdAccountUser, removeAdGroupAssets, removeAdKeyword, removeAdLabel, removeCampaignAssets, removeCustomConversionGoal, removeGoogleAssetGroup, removePageUser, replaceAdAudienceCompanies, replaceAdNegativeKeywordListKeywords, replaceCampaignNegativeKeywordLists, replaceCampaignNegativeKeywords, replaceGoogleListingGroupFilters, revokeAdAccountUserInvitation, setPartnershipAdPermission, setUpAdAccountBilling, updateAccountCallAssets, updateAccountCallouts, updateAccountSitelinks, updateAccountStructuredSnippets, updateAdAccount, updateAdAccountManagerLink, updateAdAudience, updateAdConversionGoals, updateAdCreative, updateAdGroupAssets, updateAdKeyword, updateAdLabel, updateAdNegativeKeywordList, updateAdTrackingTags, updateBidStrategy, updateCampaignAdSchedule, updateCampaignAssets, updateCampaignConversionGoals, updateConversionAction, updateCustomConversionGoal, updateGoogleAssetGroup, updateValueRuleSet, withdrawAdAccountUserInvitationApproval]
             method: { type: string, enum: [POST, PUT, PATCH, DELETE] }
             path: { type: string, description: 'The path of the write, for example /v1/ads/keywords.', example: /v1/ads/keywords }
             params: { type: object, additionalProperties: { type: string }, description: 'The path values of the staged request, by the names in `path`.', example: { labelId: '22292442088' } }
@@ -96972,7 +97053,7 @@ paths:
         | `trackingUrlTemplate`, `finalUrlSuffix` | 400 | Yes | 400 |
         | `sharedBudgetId` | 400 | Yes | 400 |
         | `budget` (CBO; ABO returns 409) | Yes | Daily only | OpenAI and Reddit: daily or lifetime; Amazon: daily, or the lifetime type a Sponsored Brands campaign was created with; The Trade Desk: lifetime, on the running flight (or the next one before the campaign starts); others 501 |
-        | `name` | Yes | 501 | Reddit, Amazon and The Trade Desk: Yes; others 501 |
+        | `name` | Yes | Yes | Microsoft and OpenAI: 501; others Yes |
         | `platformSpecificData.spendCap` | Yes | 400 | 400 |
         | `accountId` (empty campaigns) | Yes | - | - |
 
@@ -97076,7 +97157,7 @@ paths:
                   properties:
                     amount: { type: number, description: Budget amount in the ad account's currency }
                     type: { type: string, enum: [daily, lifetime] }
-                name: { type: string, maxLength: 255, description: "**Meta, Reddit and AppLovin.** Rename the campaign." }
+                name: { type: string, maxLength: 255, description: "Rename the campaign. Every network except Microsoft and OpenAI (501 there)." }
                 platformSpecificData:
                   type: object
                   description: "**Meta only.** Platform implied by the `platform` body param, same convention as POST /v1/ads/create."
@@ -100312,6 +100393,17 @@ paths:
                           type: array
                           items:
                             type: string
+                  callAssets:
+                    type: array
+                    items:
+                      allOf:
+                      - type: object
+                        properties:
+                          assetResourceName:
+                            type: string
+                          campaignAssetResourceName:
+                            type: string
+                      - $ref: '#/components/schemas/GoogleListedCallAsset'
                   images:
                     type: array
                     items:
@@ -100367,9 +100459,9 @@ paths:
       x-platforms:
       - google
       description: |
-        Adds sitelinks, callouts, structured snippets and images to a Google campaign in one step.
+        Adds sitelinks, callouts, structured snippets, call assets (phone numbers) and images to a Google campaign in one step.
 
-        Creates and attaches sitelinks, callouts, structured snippets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+        Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
       security:
       - bearerAuth: []
       parameters:
@@ -100423,6 +100515,12 @@ paths:
                     $ref: '#/components/schemas/GoogleStructuredSnippet'
                   minItems: 1
                   maxItems: 20
+                callAssets:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/GoogleCallAsset'
+                  minItems: 1
+                  maxItems: 20
                 images:
                   type: array
                   items:
@@ -100432,7 +100530,7 @@ paths:
                   maxItems: 20
                   description: "Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314)\
                     \ or square 1:1 (min 300x300), up to 5 MB each."
-              description: "Provide at least one of sitelinks, callouts, structuredSnippets or images. Sitelink description1\
+              description: "Provide at least one of sitelinks, callouts, structuredSnippets, callAssets or images. Sitelink description1\
                 \ and description2 must be supplied together."
             example:
               accountId: 64b1f0c8a1b2c3d4e5f60718
@@ -100470,6 +100568,10 @@ paths:
                     items:
                       type: string
                   structuredSnippetAssetResourceNames:
+                    type: array
+                    items:
+                      type: string
+                  callAssetResourceNames:
                     type: array
                     items:
                       type: string
@@ -100742,6 +100844,17 @@ paths:
                           type: array
                           items:
                             type: string
+                  callAssets:
+                    type: array
+                    items:
+                      allOf:
+                      - type: object
+                        properties:
+                          assetResourceName:
+                            type: string
+                          adGroupAssetResourceName:
+                            type: string
+                      - $ref: '#/components/schemas/GoogleListedCallAsset'
                   images:
                     type: array
                     items:
@@ -100796,9 +100909,9 @@ paths:
       x-platforms:
       - google
       description: |
-        Creates sitelinks, callouts, structured snippets or image assets and attaches them to a Google ad group in one step.
+        Creates sitelinks, callouts, structured snippets, call assets (phone numbers) or image assets and attaches them to a Google ad group in one step.
 
-        Creates and attaches sitelinks, callouts, structured snippets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+        Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
       security:
       - bearerAuth: []
       parameters:
@@ -100852,6 +100965,12 @@ paths:
                     $ref: '#/components/schemas/GoogleStructuredSnippet'
                   minItems: 1
                   maxItems: 20
+                callAssets:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/GoogleCallAsset'
+                  minItems: 1
+                  maxItems: 20
                 images:
                   type: array
                   items:
@@ -100861,7 +100980,7 @@ paths:
                   maxItems: 20
                   description: "Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314)\
                     \ or square 1:1 (min 300x300), up to 5 MB each."
-              description: "Provide at least one of sitelinks, callouts, structuredSnippets or images. Sitelink description1\
+              description: "Provide at least one of sitelinks, callouts, structuredSnippets, callAssets or images. Sitelink description1\
                 \ and description2 must be supplied together."
             example:
               accountId: 64b1f0c8a1b2c3d4e5f60718
@@ -100899,6 +101018,10 @@ paths:
                     items:
                       type: string
                   structuredSnippetAssetResourceNames:
+                    type: array
+                    items:
+                      type: string
+                  callAssetResourceNames:
                     type: array
                     items:
                       type: string
@@ -104376,7 +104499,7 @@ paths:
                   description: |
                     Only with `carouselCards` (a 400 without them). Sets `link_data.multi_share_optimized`:
 
-                    - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 cards is a 400.
+                    - `false`: keeps the cards in the order given (up to 10).
                     - `true`: lets Meta reorder them for performance.
                     - Omitted: nothing is sent and Meta's default (`true`) applies.
                 urlTags: { type: string, description: "Appended to every outbound URL (e.g. utm_source=fb)." }
@@ -107079,6 +107202,333 @@ paths:
       - google
       description: |
         Detaches a structured snippet from the Google Ads account level, leaving it on any campaigns or ad groups that still use it.
+
+        Removes the customer_asset attachment only. The underlying shared asset and its campaign or ad-group attachments remain. Fields go in the query string. A JSON body with the same fields is also accepted and, when sent, the query string is ignored.
+      security:
+      - bearerAuth: []
+      parameters:
+      - { name: stage, in: query, required: false, schema: { type: boolean }, description: 'Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.' }
+      - { name: accountId, in: query, required: true, schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }, description: 'Zernio Google Ads connection id.' }
+      - { name: adAccountId, in: query, schema: { type: string, pattern: '^\d+$' }, description: 'Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers.' }
+      - { name: customerId, in: query, deprecated: true, schema: { type: string, pattern: '^\d+$' }, description: 'Alias of adAccountId, kept for existing callers' }
+      - { name: assetId, in: query, required: true, schema: { type: string, pattern: '^\d+$' }, description: 'Numeric Google Ads asset id.' }
+      responses:
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '200':
+          description: "Assets returned."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  removed:
+                    type: boolean
+                  customerId:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
+          description: |
+            Ads access is required.
+
+            Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
+
+            To fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
+        '404': { $ref: '#/components/responses/AccountUnavailable' }
+
+        '429':
+          description: "Google Ads operations budget or platform quota exhausted."
+        '501':
+          description: "Only supported on Google Ads."
+
+  /v1/ads/accounts/call-assets:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listAccountCallAssets
+      summary: List account call assets
+      tags:
+      - Ad Accounts
+      x-platforms:
+      - google
+      description: |
+        Lists the call assets (phone numbers) attached at account level in Google Ads, which can show on ads across all campaigns.
+
+        Fresh reads are cached for 10 minutes; exhausted quota may return the last successful read with stale=true. Inherited assets are not included.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: accountId
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-fA-F0-9]{24}$
+          description: "Zernio Google Ads connection id."
+      - name: adAccountId
+        in: query
+        schema:
+          type: string
+          pattern: ^\d+$
+          description: "Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers."
+      - name: customerId
+        in: query
+        deprecated: true
+        schema:
+          type: string
+          pattern: ^\d+$
+          description: "Alias of adAccountId, kept for existing callers"
+      responses:
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '200':
+          description: "Assets returned."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customerId:
+                    type: string
+                  callAssets:
+                    type: array
+                    items:
+                      allOf:
+                      - type: object
+                        properties:
+                          assetId:
+                            type: string
+                          status:
+                            type: string
+                          assetResourceName:
+                            type: string
+                          customerAssetResourceName:
+                            type: string
+                      - $ref: '#/components/schemas/GoogleListedCallAsset'
+                  cachedAt:
+                    type:
+                    - string
+                    - 'null'
+                    format: date-time
+                    description: "Time of the cached Google read. Null when no cache was used."
+                  stale:
+                    type: boolean
+                    description: "True when exhausted quota required returning the last successful read."
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: "Ads access is required."
+        '404': { $ref: '#/components/responses/AccountUnavailable' }
+
+        '429':
+          description: "Google Ads operations budget or platform quota exhausted."
+        '501':
+          description: "Only supported on Google Ads."
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: addAccountCallAssets
+      summary: Add account call assets
+      tags:
+      - Ad Accounts
+      x-platforms:
+      - google
+      description: |
+        Creates call assets (phone numbers) and attaches them at account level in Google Ads so they can show on ads across all campaigns.
+
+        Creates assets and customer_asset links for this Google customer. Links apply at account level.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - accountId
+              - callAssets
+              properties:
+                stage: { type: boolean, description: 'Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.' }
+                accountId:
+                  type: string
+                  pattern: ^[a-fA-F0-9]{24}$
+                  description: "Zernio Google Ads connection id."
+                adAccountId:
+                  type: string
+                  pattern: ^\d+$
+                  description: "Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers."
+                customerId:
+                  type: string
+                  deprecated: true
+                  pattern: ^\d+$
+                  description: "Alias of adAccountId, kept for existing callers"
+                callAssets:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/GoogleCallAsset'
+                  minItems: 1
+                  maxItems: 20
+            example:
+              accountId: 64b1f0c8a1b2c3d4e5f60718
+              adAccountId: '1234567890'
+              callAssets:
+              - countryCode: US
+                phoneNumber: '(555) 123-4567'
+                conversionReportingState: USE_RESOURCE_LEVEL_CALL_CONVERSION_ACTION
+                conversionAction: customers/1234567890/conversionActions/987654
+                adSchedule:
+                - dayOfWeek: MONDAY
+                  startHour: 9
+                  endHour: 17
+      responses:
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '201':
+          description: "Assets created and attached."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customerId:
+                    type: string
+                  callAssets:
+                    type: array
+                    items:
+                      allOf:
+                      - type: object
+                        properties:
+                          assetId:
+                            type: string
+                      - $ref: '#/components/schemas/GoogleCallAsset'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
+          description: |
+            Ads access is required.
+
+            Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
+
+            Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
+        '404': { $ref: '#/components/responses/AccountUnavailable' }
+
+        '429':
+          description: "Google Ads operations budget or platform quota exhausted."
+        '501':
+          description: "Only supported on Google Ads."
+    put:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: updateAccountCallAssets
+      summary: Update account call assets
+      tags:
+      - Ad Accounts
+      x-platforms:
+      - google
+      description: |
+        Edits existing Google Ads call assets in place; the change applies everywhere that call asset is used.
+
+        Send updates with assetResourceName and the fields to change. An asset is shared: changes affect every attachment using it. Send countryCode and phoneNumber on every update. Omitted optional fields stay unchanged. The operation consumes the Google operations budget and invalidates affected cached lists.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - accountId
+              - updates
+              properties:
+                stage: { type: boolean, description: 'Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.' }
+                accountId:
+                  type: string
+                  pattern: ^[a-fA-F0-9]{24}$
+                  description: "Zernio Google Ads connection id."
+                adAccountId:
+                  type: string
+                  pattern: ^\d+$
+                  description: "Platform ad account ID (Google customer ID, digits only). Required when the connection has multiple customers."
+                customerId:
+                  type: string
+                  deprecated: true
+                  pattern: ^\d+$
+                  description: "Alias of adAccountId, kept for existing callers"
+                updates:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                    - assetResourceName
+                    properties:
+                      assetResourceName:
+                        type: string
+                        pattern: ^customers/\d+/assets/\d+$
+                        description: "Asset resource name returned by a list operation. Must belong to the selected\
+                          \ customer."
+                      callAsset:
+                        $ref: '#/components/schemas/GoogleCallAsset'
+                    description: "Provide at least one field belonging to this asset type."
+                  minItems: 1
+                  maxItems: 20
+            example:
+              accountId: 64b1f0c8a1b2c3d4e5f60718
+              adAccountId: '1234567890'
+              updates:
+              - assetResourceName: customers/1234567890/assets/123
+                callAsset:
+                  countryCode: US
+                  phoneNumber: '(555) 987-6543'
+      responses:
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '200':
+          description: "Assets returned."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: integer
+                  customerId:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
+          description: |
+            Ads access is required.
+
+            Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
+
+            Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.
+        '404': { $ref: '#/components/responses/AccountUnavailable' }
+
+        '429':
+          description: "Google Ads operations budget or platform quota exhausted."
+        '501':
+          description: "Only supported on Google Ads."
+    delete:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: removeAccountCallAsset
+      summary: Remove account call asset
+      tags:
+      - Ad Accounts
+      x-platforms:
+      - google
+      description: |
+        Detaches a call asset from the Google Ads account level, leaving it on any campaigns or ad groups that still use it.
 
         Removes the customer_asset attachment only. The underlying shared asset and its campaign or ad-group attachments remain. Fields go in the query string. A JSON body with the same fields is also accepted and, when sent, the query string is ignored.
       security:
@@ -110841,7 +111291,7 @@ paths:
                   description: |
                     Meta only (a 400 on any other platform), and only with `carouselCards` (a 400 without them). Sets the creative's `link_data.multi_share_optimized`.
 
-                    - `false`: keeps the cards in the order given. Meta then takes at most 5 cards, so `false` with more than 5 `carouselCards` is a 400.
+                    - `false`: keeps the cards in the order given (up to 10, as with `true`).
                     - `true`: Meta picks and reorders the cards for performance (up to 10).
                     - Omitted: nothing is sent and Meta's default (`true`) applies.
                 defaultLocale:

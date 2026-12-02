@@ -1115,6 +1115,86 @@ class AdAccountsResource:
             "/v1/ads/accounts/structured-snippets", params=params
         )
 
+    def list_account_call_assets(
+        self,
+        account_id: str,
+        *,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """List account call assets"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+            }
+        )
+        return self._client._get("/v1/ads/accounts/call-assets", params=params)
+
+    def add_account_call_assets(
+        self,
+        account_id: str,
+        call_assets: list[Any],
+        *,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Add account call assets"""
+        payload = self._build_body(
+            {
+                "stage": stage,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+                "callAssets": call_assets,
+            }
+        )
+        return self._client._post("/v1/ads/accounts/call-assets", data=payload)
+
+    def update_account_call_assets(
+        self,
+        account_id: str,
+        updates: list[dict[str, Any]],
+        *,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Update account call assets"""
+        payload = self._build_body(
+            {
+                "stage": stage,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+                "updates": updates,
+            }
+        )
+        return self._client._put("/v1/ads/accounts/call-assets", data=payload)
+
+    def remove_account_call_asset(
+        self,
+        account_id: str,
+        asset_id: str,
+        *,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Remove account call asset"""
+        params = self._build_query(
+            {
+                "stage": stage,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+                "assetId": asset_id,
+            }
+        )
+        return self._client._delete("/v1/ads/accounts/call-assets", params=params)
+
     def get_ad_account_hierarchy(
         self,
         account_id: str,
@@ -2568,6 +2648,88 @@ class AdAccountsResource:
         )
         return await self._client._adelete(
             "/v1/ads/accounts/structured-snippets", params=params
+        )
+
+    async def alist_account_call_assets(
+        self,
+        account_id: str,
+        *,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """List account call assets (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+            }
+        )
+        return await self._client._aget("/v1/ads/accounts/call-assets", params=params)
+
+    async def aadd_account_call_assets(
+        self,
+        account_id: str,
+        call_assets: list[Any],
+        *,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Add account call assets (async)"""
+        payload = self._build_body(
+            {
+                "stage": stage,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+                "callAssets": call_assets,
+            }
+        )
+        return await self._client._apost("/v1/ads/accounts/call-assets", data=payload)
+
+    async def aupdate_account_call_assets(
+        self,
+        account_id: str,
+        updates: list[dict[str, Any]],
+        *,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Update account call assets (async)"""
+        payload = self._build_body(
+            {
+                "stage": stage,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+                "updates": updates,
+            }
+        )
+        return await self._client._aput("/v1/ads/accounts/call-assets", data=payload)
+
+    async def aremove_account_call_asset(
+        self,
+        account_id: str,
+        asset_id: str,
+        *,
+        stage: bool | None = None,
+        ad_account_id: str | None = None,
+        customer_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Remove account call asset (async)"""
+        params = self._build_query(
+            {
+                "stage": stage,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "customerId": customer_id,
+                "assetId": asset_id,
+            }
+        )
+        return await self._client._adelete(
+            "/v1/ads/accounts/call-assets", params=params
         )
 
     async def aget_ad_account_hierarchy(

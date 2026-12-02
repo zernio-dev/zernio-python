@@ -1380,6 +1380,7 @@ class AdCampaignsResource:
         sitelinks: list[Any] | None = None,
         callouts: list[str] | None = None,
         structured_snippets: list[Any] | None = None,
+        call_assets: list[Any] | None = None,
         images: list[str] | None = None,
     ) -> dict[str, Any]:
         """Attach campaign assets"""
@@ -1392,6 +1393,7 @@ class AdCampaignsResource:
                 "sitelinks": sitelinks,
                 "callouts": callouts,
                 "structuredSnippets": structured_snippets,
+                "callAssets": call_assets,
                 "images": images,
             }
         )
@@ -1478,6 +1480,7 @@ class AdCampaignsResource:
         sitelinks: list[Any] | None = None,
         callouts: list[str] | None = None,
         structured_snippets: list[Any] | None = None,
+        call_assets: list[Any] | None = None,
         images: list[str] | None = None,
     ) -> dict[str, Any]:
         """Attach ad-group assets"""
@@ -1490,6 +1493,7 @@ class AdCampaignsResource:
                 "sitelinks": sitelinks,
                 "callouts": callouts,
                 "structuredSnippets": structured_snippets,
+                "callAssets": call_assets,
                 "images": images,
             }
         )
@@ -3542,6 +3546,7 @@ class AdCampaignsResource:
         sitelinks: list[Any] | None = None,
         callouts: list[str] | None = None,
         structured_snippets: list[Any] | None = None,
+        call_assets: list[Any] | None = None,
         images: list[str] | None = None,
     ) -> dict[str, Any]:
         """Attach campaign assets (async)"""
@@ -3554,6 +3559,7 @@ class AdCampaignsResource:
                 "sitelinks": sitelinks,
                 "callouts": callouts,
                 "structuredSnippets": structured_snippets,
+                "callAssets": call_assets,
                 "images": images,
             }
         )
@@ -3642,6 +3648,7 @@ class AdCampaignsResource:
         sitelinks: list[Any] | None = None,
         callouts: list[str] | None = None,
         structured_snippets: list[Any] | None = None,
+        call_assets: list[Any] | None = None,
         images: list[str] | None = None,
     ) -> dict[str, Any]:
         """Attach ad-group assets (async)"""
@@ -3654,6 +3661,7 @@ class AdCampaignsResource:
                 "sitelinks": sitelinks,
                 "callouts": callouts,
                 "structuredSnippets": structured_snippets,
+                "callAssets": call_assets,
                 "images": images,
             }
         )

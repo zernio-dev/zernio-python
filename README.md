@@ -633,6 +633,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Ad Accounts
 | Method | Description |
 |--------|-------------|
+| `ad_accounts.list_account_call_assets()` | List account call assets |
 | `ad_accounts.list_account_callouts()` | List account callouts |
 | `ad_accounts.list_account_sitelinks()` | List account sitelinks |
 | `ad_accounts.list_account_structured_snippets()` | List account snippets |
@@ -672,6 +673,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.get_dsa_recommendations()` | Get DSA recommendations |
 | `ad_accounts.get_ios_fourteen_campaign_limits()` | Get iOS 14 campaign limits |
 | `ad_accounts.get_value_rule_set()` | Read a value rule set |
+| `ad_accounts.update_account_call_assets()` | Update account call assets |
 | `ad_accounts.update_account_callouts()` | Update account callouts |
 | `ad_accounts.update_account_sitelinks()` | Update account sitelinks |
 | `ad_accounts.update_account_structured_snippets()` | Update account snippets |
@@ -683,6 +685,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.delete_ad_comment()` | Delete an ad comment |
 | `ad_accounts.delete_ad_negative_keyword_list()` | Delete a negative keyword list |
 | `ad_accounts.delete_value_rule_set()` | Delete a value rule set |
+| `ad_accounts.add_account_call_assets()` | Add account call assets |
 | `ad_accounts.add_account_callouts()` | Add account callouts |
 | `ad_accounts.add_account_sitelinks()` | Add account sitelinks |
 | `ad_accounts.add_account_structured_snippets()` | Add account snippets |
@@ -694,6 +697,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.hide_ad_comment()` | Hide or unhide an ad comment |
 | `ad_accounts.invite_ad_account_to_manager()` | Invite a client account to a manager |
 | `ad_accounts.invite_ad_account_user()` | Invite a user to an ad account by email |
+| `ad_accounts.remove_account_call_asset()` | Remove account call asset |
 | `ad_accounts.remove_account_callout()` | Remove account callout |
 | `ad_accounts.remove_account_sitelink()` | Remove account sitelink |
 | `ad_accounts.remove_account_structured_snippet()` | Remove account snippet |
