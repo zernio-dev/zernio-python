@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.3759"
+  version: "1.20261203.15157"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -27098,6 +27098,9 @@ components:
         apiSecretVerified:
           type: boolean
           description: 'Only when an `apiSecret` was saved by this request. Google Analytics never confirms a Measurement Protocol API secret, so it is `false` there: the first events in GA4 Realtime prove the secret is right.'
+        trackingTagProblem:
+          type: string
+          description: 'Only when the destination needs a tracking tag Zernio could not set up for it (OpenAI Ads sends with the Conversions API key of the account tag, which this request mints for the rule pixel when missing). The rule is saved, but its events fail until the tag exists.'
         eventNameMap:
           type: [object, "null"]
           additionalProperties: { type: string }
