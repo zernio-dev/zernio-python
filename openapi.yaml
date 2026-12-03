@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.144329"
+  version: "1.20261203.153442"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -7736,6 +7736,7 @@ components:
             - `invalid_field_value` on `startDate`: an ad set that already started cannot change its start time (subcode 1487057).
             - `invalid_field_value` on `platformSpecificData`: a published ad set cannot change its pixel, conversion event or optimization; create a new ad set with `POST /v1/ads/ad-sets` (subcode 3260011).
             - `invalid_field_value` on `callToAction`: the button is not allowed for the objective in a dynamic creative ad set (subcode 1885396).
+            - `invalid_field_value` on `promotedObject.customEventType`: Meta does not offer this conversion event for the campaign's objective (subcode 2446814).
             - `meta_object_not_accessible`: Meta cannot load an object the request names (wrong ID, deleted, or no access); `platformError.message` names the ID (subcode 33, on ads routes only).
 
             Meta's own error stays in the message and in `platformError`.
@@ -92172,7 +92173,32 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '409': { x-summary: "An active per-post automation already exists for this post, so manage the existing one instead of creating another.", description: "Active per-post automation already exists for this platformPostId. Does not apply to account-wide automations." }
+        '409':
+          x-summary: An active per-post automation already exists for this post. Treat it as already created and manage that automation instead of retrying.
+          description: |
+            An active per-post automation already exists for this platformPostId. Account-wide automations never conflict.
+            The body carries `code: invalid_resource_state`, `param: platformPostId` and `details.existingAutomationId`.
+            Treat this answer as "already exists": read or update that automation, or deactivate it first. Retrying the same create returns the same 409.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - type: object
+                    properties:
+                      details:
+                        type: object
+                        properties:
+                          existingAutomationId:
+                            type: string
+                            description: The active automation that already owns this post.
+              example:
+                error: An active automation already exists for this post. Deactivate it first or edit it.
+                type: invalid_request_error
+                code: invalid_resource_state
+                param: platformPostId
+                details:
+                  existingAutomationId: 6a1f0c2e9b4d7a3f5c8e1d20
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
 
   /v1/comment-automations/{automationId}:
@@ -96874,7 +96900,7 @@ paths:
         - { name: toDate, in: query, schema: { type: string, format: date }, description: "End of metrics date range (YYYY-MM-DD, inclusive). Defaults to today. Max 730-day range." }
         - { name: hasDelivery, in: query, schema: { type: boolean }, description: "Return only campaigns that delivered between `fromDate` and `toDate`: spend above zero, or impressions served at zero spend.\n\nUnlike `status`, which reads a campaign's CURRENT state, this filters on what happened inside the window. It filters the campaign set itself, so `pagination.total` counts only matching campaigns. Mirrors the same filter on /v1/ads/tree." }
         - { name: minSpend, in: query, schema: { type: number, minimum: 0 }, description: "Return only campaigns whose spend between `fromDate` and `toDate` reaches this amount, in each campaign's OWN currency (the `currency` field on the campaign). Implies `hasDelivery`; `minSpend=0` applies no filter. Mirrors the same filter on /v1/ads/tree." }
-        - { name: includeMetrics, in: query, schema: { type: boolean, default: true }, description: "Set `false` to list the campaigns without metrics: no `metrics` field, no metrics read and no reach overlay, newest campaign first. A delivery filter (`hasDelivery=true`, or `minSpend` above 0) needs metrics and answers 400 with it." }
+        - { name: includeMetrics, in: query, schema: { type: boolean, default: true }, description: "Set `false` to skip metrics: no `metrics` field, no metrics read, no reach overlay. Campaigns then sort by their newest ad's creation date, newest first; one with no ads (`includeEmpty`) by its own platform creation date, undated last. A delivery filter (`hasDelivery=true`, or `minSpend` above 0) answers 400." }
         - $ref: '#/components/parameters/LiveStatusRead'
       responses:
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }
@@ -97003,6 +97029,7 @@ paths:
                 specialAdCategories:
                   type: array
                   items: { type: string, enum: [HOUSING, EMPLOYMENT, CREDIT, ISSUES_ELECTIONS_POLITICS, FINANCIAL_PRODUCTS_SERVICES, ONLINE_GAMBLING_AND_GAMING] }
+                  description: "Meta and Reddit only (400 elsewhere). Reddit takes HOUSING, EMPLOYMENT and CREDIT, sent as `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`; other values return 400."
                 budgetAmount: { type: number, description: "Campaign-level (CBO) budget in WHOLE currency units (USD: 50 = $50.00), NOT cents. Meta's own Marketing API takes this same number in minor units, so it is an easy and expensive mix-up. Requires budgetType." }
                 budgetType: { type: string, enum: [daily, lifetime] }
                 status: { type: string, enum: [ACTIVE, PAUSED], default: PAUSED }
@@ -109979,6 +110006,7 @@ paths:
                     - TikTok targeting: a 400 names the field for ZIP codes (`targeting.locations.zips`), gender, ages under 18 (`targeting.ageMin`), interest keywords (`keyword:` ids in `targeting.interests`) and hashtag behaviors.
                     - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group targets 18+.
                     - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus` or `existingCampaignId`.
+                    - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400.
                   items: { type: string, enum: [HOUSING, EMPLOYMENT, CREDIT, FINANCIAL_PRODUCTS_SERVICES, ISSUES_ELECTIONS_POLITICS, ONLINE_GAMBLING_AND_GAMING] }
                 specialAdCategoryCountry:
                   type: array
@@ -111088,6 +111116,9 @@ paths:
                     - Omitted or false: keeps Meta's default.
                     - Applies to new creatives (single, creatives[] and adSetId attach); rejected with existingCreativeId.
                     - Meta rejects it when the campaign uses Website and App conversion locations.
+                allowComments:
+                  type: boolean
+                  description: "Reddit only (400 elsewhere). `false` creates the ad post with comments turned off. Defaults to true. Applies to every Reddit create shape, since each one creates a new ad post."
                 retryOnServerError:
                   type: boolean
                   description: |
@@ -111608,6 +111639,9 @@ paths:
                       targets 18+.
                     - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus`,
                       `existingCampaignId` or `adSetId`.
+                    - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's
+                      `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400. Reddit sets it at
+                      campaign creation, so it is a 400 with `existingCampaignId` or `adSetId`.
                   items: { type: string, enum: [HOUSING, EMPLOYMENT, CREDIT, FINANCIAL_PRODUCTS_SERVICES, ISSUES_ELECTIONS_POLITICS, ONLINE_GAMBLING_AND_GAMING] }
                 specialAdCategoryCountry:
                   type: array
