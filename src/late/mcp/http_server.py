@@ -23,11 +23,13 @@ import logging
 import os
 import re
 import sys
+import time
 import urllib.parse
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import anyio
+import httpx
 import uvicorn
 from fastmcp import FastMCP
 from starlette.applications import Starlette
@@ -53,6 +55,7 @@ from late.mcp.constants import (
     ENDPOINT_MCP,
     ENDPOINT_MESSAGES,
     ENDPOINT_MUSE_CHALLENGE,
+    ENDPOINT_OAUTH_AUTHORIZATION_SERVER,
     ENDPOINT_OAUTH_PROTECTED_RESOURCE,
     ENDPOINT_OPENAI_APPS_CHALLENGE,
     ENDPOINT_ROOT,
@@ -61,6 +64,7 @@ from late.mcp.constants import (
     MCP_PUBLIC_URL,
     MUSE_CHALLENGE_TOKEN,
     OAUTH_AUTHORIZATION_SERVER,
+    OAUTH_AUTHORIZATION_SERVER_METADATA_URL,
     OAUTH_SCOPES,
     OPENAI_APPS_CHALLENGE_TOKEN,
     SERVICE_NAME,
@@ -285,6 +289,49 @@ async def handle_oauth_protected_resource_legacy(_request: Request) -> RedirectR
     """
     return RedirectResponse(
         f"{ENDPOINT_OAUTH_PROTECTED_RESOURCE}{ENDPOINT_MCP}", status_code=308
+    )
+
+
+# Relayed authorization-server metadata, cached so discovery bursts don't each
+# hit zernio.com. (fetched_at, body); body is None until the first success.
+_AS_METADATA_TTL_SECONDS = 300
+_as_metadata_cache: tuple[float, dict | None] = (0.0, None)
+
+
+async def _fetch_authorization_server_metadata() -> dict | None:
+    global _as_metadata_cache
+    fetched_at, body = _as_metadata_cache
+    if body is not None and time.monotonic() - fetched_at < _AS_METADATA_TTL_SECONDS:
+        return body
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get(OAUTH_AUTHORIZATION_SERVER_METADATA_URL)
+            response.raise_for_status()
+            fresh = response.json()
+    except (httpx.HTTPError, ValueError):
+        # Serve the last good copy if there is one; otherwise the caller redirects.
+        return body
+    if not isinstance(fresh, dict):
+        return body
+    _as_metadata_cache = (time.monotonic(), fresh)
+    return fresh
+
+
+@mcp.custom_route(ENDPOINT_OAUTH_AUTHORIZATION_SERVER, methods=["GET"])
+async def handle_oauth_authorization_server(_request: Request) -> Response:
+    """RFC 8414 authorization-server metadata at the MCP origin (public, no auth).
+
+    Tokens are issued by zernio.com, and RFC 9728 discovery points there. Some
+    MCP clients (HubSpot's agent connector) instead fetch this document from the
+    domain root of the MCP URL and don't follow redirects reliably, so relay
+    zernio.com's document verbatim (issuer unchanged). Falls back to a redirect
+    when zernio.com can't be reached and nothing is cached.
+    """
+    body = await _fetch_authorization_server_metadata()
+    if body is None:
+        return RedirectResponse(OAUTH_AUTHORIZATION_SERVER_METADATA_URL, status_code=307)
+    return JSONResponse(
+        body, headers={"Cache-Control": f"public, max-age={_AS_METADATA_TTL_SECONDS}"}
     )
 
 

@@ -73,6 +73,15 @@ MCP_PUBLIC_URL = os.getenv("MCP_PUBLIC_URL", "https://mcp.zernio.com")
 # The Zernio authorization server that issues OAuth tokens for this resource.
 OAUTH_AUTHORIZATION_SERVER = "https://zernio.com"
 
+# RFC 8414 authorization-server metadata path. Clients that skip RFC 9728 and
+# look for it at the domain root of the MCP URL (HubSpot's MCP connector does:
+# it fetches https://mcp.zernio.com/.well-known/oauth-authorization-server)
+# get the authorization server's document relayed verbatim from this origin.
+ENDPOINT_OAUTH_AUTHORIZATION_SERVER = "/.well-known/oauth-authorization-server"
+OAUTH_AUTHORIZATION_SERVER_METADATA_URL = (
+    f"{OAUTH_AUTHORIZATION_SERVER}{ENDPOINT_OAUTH_AUTHORIZATION_SERVER}"
+)
+
 # OAuth scopes advertised in protected-resource metadata. Mirrors the set the
 # authorization server defines at zernio.com/.well-known/oauth-authorization-server
 # (kept in sync with libs/oauth/scopes.ts in the main app). Clients such as
