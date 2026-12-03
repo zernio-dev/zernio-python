@@ -37,6 +37,7 @@ from starlette.responses import (
     JSONResponse,
     PlainTextResponse,
     RedirectResponse,
+    Response,
 )
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -47,6 +48,7 @@ from late.mcp.config import ServerConfig, validate_environment
 from late.mcp.constants import (
     DOCS_URL,
     ENDPOINT_CHATGPT,
+    ENDPOINT_GOOGLE_CONNECTED_APPS,
     ENDPOINT_HEALTH,
     ENDPOINT_MCP,
     ENDPOINT_MESSAGES,
@@ -55,6 +57,7 @@ from late.mcp.constants import (
     ENDPOINT_OPENAI_APPS_CHALLENGE,
     ENDPOINT_ROOT,
     ENDPOINT_SSE,
+    GOOGLE_CONNECTED_APPS_CHALLENGE,
     MCP_PUBLIC_URL,
     MUSE_CHALLENGE_TOKEN,
     OAUTH_AUTHORIZATION_SERVER,
@@ -309,6 +312,20 @@ async def handle_muse_challenge(request: Request) -> PlainTextResponse:
     if not MUSE_CHALLENGE_TOKEN or token != MUSE_CHALLENGE_TOKEN:
         return PlainTextResponse("", status_code=404)
     return PlainTextResponse(f"muse-challenge={MUSE_CHALLENGE_TOKEN}")
+
+
+@mcp.custom_route(ENDPOINT_GOOGLE_CONNECTED_APPS, methods=["GET"])
+async def handle_google_connected_apps_challenge(_request: Request) -> Response:
+    """Google Connected Apps Platform domain verification (public, no auth).
+
+    Google Connected Console issues a JSON challenge token file and fetches it
+    from this path on the MCP domain, expecting HTTP 200 with no redirects.
+    The body is served exactly as issued (GOOGLE_CONNECTED_APPS_CHALLENGE);
+    404 until it is set.
+    """
+    if not GOOGLE_CONNECTED_APPS_CHALLENGE:
+        return PlainTextResponse("", status_code=404)
+    return Response(GOOGLE_CONNECTED_APPS_CHALLENGE, media_type="application/json")
 
 
 class RootAliasMiddleware:

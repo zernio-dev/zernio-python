@@ -42,6 +42,12 @@ MUSE_CHALLENGE_TOKEN = os.getenv(
     "MUSE_CHALLENGE_TOKEN",
     "d86b1ebf67cc8cb2fbfaa00176ba2981b871f8dddd03c3ac70593b969455f8ea",
 )
+# Google Connected Apps Platform (Gemini) domain verification: Google Connected
+# Console issues a JSON challenge token file that must be served verbatim at
+# this path on the MCP server's domain, with HTTP 200 and no redirects. Set the
+# env var to the exact file body the console shows; unset answers 404.
+ENDPOINT_GOOGLE_CONNECTED_APPS = "/.well-known/google-connected-apps"
+GOOGLE_CONNECTED_APPS_CHALLENGE = os.getenv("GOOGLE_CONNECTED_APPS_CHALLENGE", "")
 
 # --- OAuth 2.0 protected-resource discovery (RFC 9728 / MCP authorization spec) ---
 # This MCP server is a *resource server*: it does not mint tokens, it accepts
