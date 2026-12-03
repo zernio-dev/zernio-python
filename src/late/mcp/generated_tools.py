@@ -7802,7 +7802,7 @@ def register_generated_tools(mcp, _get_client):
                 profile_id: Profile ID
                 campaign_id: Platform campaign ID (filter ads within a campaign)
                 ad_set_id: Platform ad set ID (filter ads within an ad set, the /{adset_id}/ads read of an adset-centric dashboard).
-                platform_ad_id: Meta ad ID. Returns the ad with this platform-side ad ID.
+                platform_ad_id: Platform ad ID, or up to 100 comma-separated (`?platformAdId=120,121`). Returns the ads with these platform-side ad IDs.
                 effective_object_story_id: Facebook `{pageId}_{postId}` of the post the ad's engagement lives on (Meta `effective_object_story_id`). Use to map a Business-Manager-visible post back to the Zernio ad.
                 effective_instagram_media_id: Instagram media ID of the boosted post (Meta `effective_instagram_media_id`). Use to map a Business-Manager-visible IG post back to the Zernio ad. For a boosted reel it can differ from the media ID you boosted (`platformPostId`), so filter by the ID shown on the ad, not the original reel ID.
                 from_date: Start of metrics date range (YYYY-MM-DD). Defaults to 90 days ago.
@@ -8539,7 +8539,7 @@ def register_generated_tools(mcp, _get_client):
                 platform
                 status: Filter by derived campaign status (post-aggregation). `not_deleted` keeps every status except `cancelled`.
                 ad_account_id: Platform ad account ID (e.g. act_123 for Meta)
-                campaign_id: Platform campaign ID (the `platformCampaignId` on each returned campaign). Returns only that campaign, or an empty list when it is not visible to the caller. Mirrors the same filter on /v1/ads and /v1/ads/tree.
+                campaign_id: Platform campaign ID (the `platformCampaignId` on each returned campaign), or up to 100 comma-separated (`?campaignId=123,456`). Returns only those campaigns, or an empty list when none is visible to the caller. Same list format as on /v1/ads/tree.
                 page_id: Meta only: Facebook Page ID. Campaigns have no Page of their own, so this keeps campaigns having at least one ad backed by this Page, with adCount and metrics computed over those ads only. Mirrors the same filter on /v1/ads and /v1/ads/tree.
                 account_id: Account ID
                 profile_id: Profile ID
@@ -9713,7 +9713,7 @@ def register_generated_tools(mcp, _get_client):
                 account_id: Account ID
                 ad_account_id: Platform ad account id (Meta act_<n>). Lists every synced ad set of that ad account; no campaignId needed.
                 campaign_id: Platform campaign ID
-                ad_set_id: Platform ad set ID
+                ad_set_id: Platform ad set ID, or up to 100 comma-separated (`?adSetId=123,456`).
                 platform
                 status: Filter by the ad set's stored `status`, the value each row returns. A live read does not change it. Rows whose `status` is null match no filter.
                 page
