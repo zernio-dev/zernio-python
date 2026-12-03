@@ -6932,6 +6932,7 @@ def register_generated_tools(mcp, _get_client):
             "xads",
             "redditads",
             "snapchatads",
+            "microsoftads",
         ]
         | None = None,
         type: Literal[
@@ -6950,12 +6951,12 @@ def register_generated_tools(mcp, _get_client):
 
         Lists the custom audiences in an ad account so you can reuse them for targeting.
 
-        Supports Meta, Google, TikTok, Pinterest, LinkedIn, X, and Reddit.
+        Supports Meta, Google, TikTok, Pinterest, LinkedIn, X, Reddit, Snapchat and Microsoft Ads.
 
         On Reddit, `size` is the lower bound of Reddit's matched-users range, and `status` is `too_small`
         while the list has matched fewer than 1,000 people.
 
-        Platforms (the platform parameter takes): facebook, instagram, googleads, tiktok, tiktokads, pinterest, linkedin, linkedinads, twitter, xads, redditads, snapchatads
+        Platforms (the platform parameter takes): facebook, instagram, googleads, tiktok, tiktokads, pinterest, linkedin, linkedinads, twitter, xads, redditads, snapchatads, microsoftads
 
         Args:
             account_id: Account ID (required)
@@ -6989,8 +6990,8 @@ def register_generated_tools(mcp, _get_client):
 
         ### Audience types by platform
 
-        - `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, and Reddit.
-        - `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, and Reddit.
+        - `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, Reddit, Snapchat and Microsoft Ads.
+        - `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, Reddit and Microsoft Ads.
         - `lookalike`: Meta, TikTok, Pinterest and Google (Reddit's API cannot create one).
         - `meta_engagement`: Meta-only.
         - `tiktok_engagement`: TikTok-only.
@@ -7002,9 +7003,9 @@ def register_generated_tools(mcp, _get_client):
         ### Per-platform rules for `website`
 
         - Meta: `pixelId` required, `retentionDays` 1-180, optional `urlContains` or raw `rule`. `event` is not accepted.
-        - TikTok: `pixelId` required, `retentionDays` one of 7, 14, 30, 60, 90, 180. `event` is a TikTok pixel event (see below), optional ...
+        - TikTok: `pixelId` required, `retentionDays` one of 7, 14, 30, 60, 90, 180. `event` is a ...
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat, microsoft
 
         Args:
             body: Full request body as documented in the API reference. (required)"""
@@ -7030,7 +7031,7 @@ def register_generated_tools(mcp, _get_client):
 
         Returns the local audience record and fresh data from Meta (if available).
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat, microsoft
 
         Args:
             audience_id: The Zernio audience id (the id field of GET /v1/ads/audiences), not the platform segment id. (required)"""
@@ -7112,7 +7113,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### By platform
 
-        - Deleted: Meta, Google, TikTok, LinkedIn list and engagement segments, X, and Reddit.
+        - Deleted: Meta, Google, TikTok, LinkedIn list and engagement segments, X, Reddit, Snapchat and Microsoft Ads.
         - Archived (how those platforms remove them): Pinterest audiences and LinkedIn `website_retargeting` segments.
         - Local only: `saved_targeting` audiences exist only on Zernio, so only the local record is removed.
 
@@ -7122,7 +7123,7 @@ def register_generated_tools(mcp, _get_client):
 
         If the platform refuses, the error is returned and the Zernio record is kept, so a retry is safe. An audience the platform no longer has counts as removed.
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat, microsoft
 
         Args:
             stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.
@@ -7164,7 +7165,7 @@ def register_generated_tools(mcp, _get_client):
         | Meta | every key except `xHandle` |
         | Google | `email`, `phone`, and the address (`firstName`, ...
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat, microsoft
 
         Args:
             audience_id: The Zernio audience id (the id field of GET /v1/ads/audiences), not the platform segment id. (required)
@@ -7191,7 +7192,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Remove users from audience
 
-        Removes people from a customer list audience on Meta, Google Ads, TikTok, LinkedIn, Pinterest, X, Reddit or Snapchat. Same body as
+        Removes people from a customer list audience on Meta, Google Ads, TikTok, LinkedIn, Pinterest, X, Reddit, Snapchat or Microsoft Ads. Same body as
         `POST /v1/ads/audiences/{audienceId}/users`: plaintext keys are normalized and SHA-256 hashed
         exactly like an upload and hashed keys are sent as is, so a row removes the person it added.
 
@@ -7199,9 +7200,9 @@ def register_generated_tools(mcp, _get_client):
         - Max 10,000 users per request. The platform applies the removal asynchronously, so the audience size does not drop immediately.
         - TikTok, LinkedIn, Pinterest and Reddit match on email only: a row without an email counts in `invalid`, and a request with no email at all returns 400. X matches on email and `xHandle`, Google on email, phone and name with address, and Snapchat on email and phone, like the upload.
         - TikTok refuses a removal that would leave the audience under 1,000 people.
-        - LinkedIn removes them right away. On ...
+        - LinkedIn removes them ...
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, snapchat, microsoft
 
         Args:
             audience_id: The Zernio audience id (the id field of GET /v1/ads/audiences), not the platform segment id. (required)

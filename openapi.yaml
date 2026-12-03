@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.155704"
+  version: "1.20261203.163329"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -23031,7 +23031,7 @@ components:
         jobFunctions: { type: array, items: { type: string }, description: "LinkedIn B2B only. Function URN id fragments, or the full urn:li:function:* URN from /v1/ads/targeting/search?dimension=jobFunction." }
         jobTitles: { type: array, items: { type: string }, description: "LinkedIn B2B only. Job title id fragments, or the full urn:li:title:* URN from /v1/ads/targeting/search?dimension=jobTitle. Values are ORed. Cannot be combined with seniorities or jobFunctions: POST /v1/ads/create and /v1/ads/boost return 400 mutually_exclusive_fields, and on targeting updates LinkedIn rejects the combination." }
         skills: { type: array, items: { type: string }, description: "LinkedIn B2B only. Member skills (e.g. Python, Recruiting): skill URN id fragments, or the full urn:li:skill:* URN from /v1/ads/targeting/search?dimension=skill. Values are ORed; the facet is ANDed with the other facets. On an ad set update an empty list removes the skills." }
-        audienceInclude: { type: array, items: { type: string }, description: "Platform audience IDs to include, as returned by GET /v1/ads/audiences:\n\n- Meta: custom audience ids.\n- TikTok: audience ids.\n- Pinterest: customer list ids.\n- LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400.\n- Google: user list ids.\n- X: custom audience ids.\n- Reddit: custom audience ids, as returned by GET /v1/ads/audiences (audiences created through Zernio or in Reddit Ads Manager).\n- OpenAI: not supported (400)." }
+        audienceInclude: { type: array, items: { type: string }, description: "Platform audience IDs to include, as returned by GET /v1/ads/audiences:\n\n- Meta: custom audience ids.\n- TikTok: audience ids.\n- Pinterest: customer list ids.\n- LinkedIn: segment ids (the platformAudienceId from GET /v1/ads/audiences). Zernio resolves it to the targetable LinkedIn ad segment; an unknown id returns 400.\n- Google: user list ids.\n- X: custom audience ids.\n- Reddit: custom audience ids, as returned by GET /v1/ads/audiences (audiences created through Zernio or in Reddit Ads Manager).\n- Microsoft Ads: numeric customer list ids (platformAudienceId). On a new ad group, included audiences are target and bid: its ads serve only to those audiences. Excluded ones become negative audiences.\n- OpenAI: not supported (400)." }
         audienceExclude: { type: array, items: { type: string }, description: 'Platform audience IDs to exclude; same ID formats as audienceInclude. Not supported on OpenAI (400).' }
         communities: { type: array, items: { type: string, minLength: 1 }, description: "Reddit only (400 elsewhere). Subreddits to target, by name, with or without the `r/` prefix (e.g. `['marketing', 'r/startups']`), as returned by /v1/ads/targeting/search?dimension=community." }
         excludedCommunities: { type: array, items: { type: string, minLength: 1 }, description: "Reddit only (400 elsewhere). Subreddits to exclude, named like `communities`." }
@@ -115139,12 +115139,12 @@ paths:
       x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: listAdAudiences
       tags: ["Ad Audiences"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat", "microsoft"]
       summary: List custom audiences
       description: |
         Lists the custom audiences in an ad account so you can reuse them for targeting.
 
-        Supports Meta, Google, TikTok, Pinterest, LinkedIn, X, and Reddit.
+        Supports Meta, Google, TikTok, Pinterest, LinkedIn, X, Reddit, Snapchat and Microsoft Ads.
 
         On Reddit, `size` is the lower bound of Reddit's matched-users range, and `status` is `too_small`
         while the list has matched fewer than 1,000 people.
@@ -115153,7 +115153,7 @@ paths:
       parameters:
         - { name: accountId, in: query, required: true, schema: { type: string }, description: Account ID }
         - { name: adAccountId, in: query, required: true, schema: { type: string }, description: Platform ad account ID }
-        - { name: platform, in: query, schema: { type: string, enum: [facebook, instagram, googleads, tiktok, tiktokads, pinterest, linkedin, linkedinads, twitter, xads, redditads, snapchatads] } }
+        - { name: platform, in: query, schema: { type: string, enum: [facebook, instagram, googleads, tiktok, tiktokads, pinterest, linkedin, linkedinads, twitter, xads, redditads, snapchatads, microsoftads] } }
         - { name: type, in: query, required: false, schema: { type: string, enum: [customer_list, company_list, engagement, meta_engagement, website, website_retargeting, lookalike, saved_targeting] }, description: "Filter to one audience type. `saved_targeting` returns stored TargetingSpec audiences and needs no adAccountId; the other types keep only the platform audiences of that type (an empty list when the platform has none). Meta ENGAGEMENT audiences are `meta_engagement`." }
       responses:
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }
@@ -115196,15 +115196,15 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: createAdAudience
       tags: ["Ad Audiences"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat", "microsoft"]
       summary: Create custom audience
       description: |
         Creates a custom audience from a customer list, website visitors, a lookalike, or people who engaged with your content.
 
         ### Audience types by platform
 
-        - `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, and Reddit.
-        - `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, and Reddit.
+        - `customer_list`: Meta, Google, X, LinkedIn, TikTok, Pinterest, Reddit, Snapchat and Microsoft Ads.
+        - `website` (pixel/tag visitors): Meta, TikTok, Pinterest, Google, Reddit and Microsoft Ads.
         - `lookalike`: Meta, TikTok, Pinterest and Google (Reddit's API cannot create one).
         - `meta_engagement`: Meta-only.
         - `tiktok_engagement`: TikTok-only.
@@ -115220,6 +115220,7 @@ paths:
         - Pinterest: `pixelId` is the Pinterest tag id, `retentionDays` 1-540, optional `event` (e.g. `checkout`, `addtocart`). Pinterest matches URLs exactly, so `urlContains` is a 400 there.
         - Google: no `pixelId` (the account's Google tag is used), `retentionDays` 1-540, `urlContains` defaults to `/` (all visitors). Built as a rule-based user list with prepopulation requested.
         - Reddit: `pixelId` is the Reddit pixel id, `retentionDays` 1-90. `event` is a Reddit conversion event (see below); any other value is sent as a custom event name. `urlContains` and `rule` are a 400.
+        - Microsoft Ads: `pixelId` is the numeric UET tag id, `retentionDays` 1-180, optional `urlContains` (default `/`, every page). Built as a remarketing list with a page-visitors rule. `event` and `rule` are a 400.
 
         TikTok pixel events: `PAGE BROWSE` (default), `CLICK BUTTON`, `PIXEL SUBMIT FORM`, `CONTACT`, `DOWNLOAD`, `PIXEL ADD PAYMENT INFO`, `COMPLETE PAYMENT`, `INITIATE CHECKOUT`, `COMPLETE REGISTRATION`, `PRODUCT DETAIL PAGE BROWSE`, `PIXEL SEARCH`, `PIXEL ADD TO CART`, `PLACE AN ORDER`, `PIXEL ADD TO WISHLIST`, `PIXEL SUBSCRIBE`.
 
@@ -115450,7 +115451,7 @@ paths:
       x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: getAdAudience
       tags: ["Ad Audiences"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat", "microsoft"]
       summary: Get audience details
       description: |
         Shows a custom audience's details, including its latest data from the ad platform when available.
@@ -115551,7 +115552,7 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: deleteAdAudience
       tags: ["Ad Audiences"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat", "microsoft"]
       summary: Delete custom audience
       description: |
         Removes a custom audience from its ad platform (archiving it where the platform does not delete).
@@ -115560,7 +115561,7 @@ paths:
 
         ### By platform
 
-        - Deleted: Meta, Google, TikTok, LinkedIn list and engagement segments, X, and Reddit.
+        - Deleted: Meta, Google, TikTok, LinkedIn list and engagement segments, X, Reddit, Snapchat and Microsoft Ads.
         - Archived (how those platforms remove them): Pinterest audiences and LinkedIn `website_retargeting` segments.
         - Local only: `saved_targeting` audiences exist only on Zernio, so only the local record is removed.
 
@@ -115602,7 +115603,7 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: addUsersToAdAudience
       tags: ["Ad Audiences"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat", "microsoft"]
       summary: Add users to audience
       description: |
         Uploads people to a customer list audience. Send each match key in plaintext or already SHA-256 hashed (64 hex characters): plaintext is normalized and hashed server-side, a hash is sent as is. Max 10,000 users per request.
@@ -115620,9 +115621,11 @@ paths:
         | Meta | every key except `xHandle` |
         | Google | `email`, `phone`, and the address (`firstName`, `lastName`, `country`, `zip`) when all four are present with `country` and `zip` in plaintext |
         | X | `email`, `xHandle` |
-        | TikTok, LinkedIn, Pinterest, Reddit | `email` |
+        | TikTok, LinkedIn, Pinterest, Reddit, Microsoft Ads | `email` |
 
         Keys a platform does not use are ignored. A row with none of the keys that platform uses counts in `numInvalid`.
+
+        Microsoft Ads only accepts uploads once the ad account has accepted Microsoft's Customer Match terms in Microsoft Advertising (Tools > Audiences). Zernio never accepts them for you. Until then an upload answers 400 `custom_audience_terms_not_accepted` with a hint.
 
         ### Large lists
 
@@ -115689,10 +115692,10 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: removeUsersFromAdAudience
       tags: ["Ad Audiences"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "x", "reddit", "snapchat", "microsoft"]
       summary: Remove users from audience
       description: |
-        Removes people from a customer list audience on Meta, Google Ads, TikTok, LinkedIn, Pinterest, X, Reddit or Snapchat. Same body as
+        Removes people from a customer list audience on Meta, Google Ads, TikTok, LinkedIn, Pinterest, X, Reddit, Snapchat or Microsoft Ads. Same body as
         `POST /v1/ads/audiences/{audienceId}/users`: plaintext keys are normalized and SHA-256 hashed
         exactly like an upload and hashed keys are sent as is, so a row removes the person it added.
 
