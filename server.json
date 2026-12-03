@@ -12,6 +12,10 @@
     {
       "type": "streamable-http",
       "url": "https://mcp.zernio.com/mcp"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.zernio.com/v2/mcp"
     }
   ]
 }

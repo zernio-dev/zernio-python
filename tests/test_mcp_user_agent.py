@@ -46,6 +46,12 @@ def test_requests_on_the_chatgpt_endpoint_name_the_chatgpt_surface(monkeypatch):
     assert mcp_user_agent() == "zernio-mcp (chatgpt; openai-mcp)"
 
 
+def test_requests_on_the_v2_endpoint_name_the_v2_surface(monkeypatch):
+    _incoming(monkeypatch, "/v2/mcp", "Cursor/1.7.0 (linux)")
+
+    assert mcp_user_agent() == "zernio-mcp (v2; Cursor)"
+
+
 def test_names_only_the_surface_when_the_client_sends_no_user_agent(monkeypatch):
     _incoming(monkeypatch, "/mcp", None)
 

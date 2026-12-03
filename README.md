@@ -2087,6 +2087,13 @@ The SDK includes a Model Context Protocol (MCP) server for integration with Clau
 pip install zernio-sdk[mcp]
 ```
 
+Hosted endpoints:
+
+| URL | Serves |
+|-----|--------|
+| `https://mcp.zernio.com/mcp` | The v1 API tools |
+| `https://mcp.zernio.com/v2/mcp` | The v2 API: pinned tools plus `search_operations` / `call_operation` (available from December 7, 2026) |
+
 ## Requirements
 
 - Python 3.10+

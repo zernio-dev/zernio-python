@@ -175,6 +175,7 @@ async def handle_root(request: Request) -> HTMLResponse | JSONResponse:
             "transport": TRANSPORT_TYPE,
             "endpoints": {
                 "mcp": f"{ENDPOINT_MCP} (POST) - Streamable HTTP transport (recommended)",
+                "v2": f"{ENDPOINT_V2_MCP} (POST) - API v2, available from December 7, 2026",
                 "health": f"{ENDPOINT_HEALTH} (GET) - Health check",
             },
             "documentation": DOCS_URL,
@@ -200,6 +201,11 @@ async def handle_health(_request: Request) -> JSONResponse:
     )
 
 
+_REMOTES = [
+    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
+    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_V2_MCP}"},
+]
+
 _SERVER_CARD = {
     "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/schema/server-card.schema.json",
     "name": "zernio",
@@ -212,7 +218,7 @@ _SERVER_CARD = {
     "icon": "https://media.zernio.com/site-assets/brand/icon-primary.png",
     "websiteUrl": "https://zernio.com",
     "repository": {"url": "https://github.com/zernio-dev/zernio-python", "source": "github"},
-    "remotes": [{"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"}],
+    "remotes": _REMOTES,
     "serverInfo": {
         "name": "zernio",
         "title": "Zernio Social Media API",
@@ -267,7 +273,7 @@ async def handle_registry_manifest(_request: Request) -> JSONResponse:
             "description": "Schedule, publish, and analyze social media across 15+ platforms, plus inbox, ads, and analytics.",
             "version": "1.0.0",
             "repository": {"url": "https://github.com/zernio-dev/zernio-python", "source": "github"},
-            "remotes": [{"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"}],
+            "remotes": _REMOTES,
         },
         headers={"Cache-Control": "public, max-age=3600"},
     )
