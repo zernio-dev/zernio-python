@@ -117,7 +117,9 @@ def _portable(node: object) -> JsonObject:
 def _is_openapi_only(key: str, value: object) -> bool:
     if key == "pattern":
         return isinstance(value, str)
-    return key == "discriminator" and isinstance(value, dict) and "propertyName" in value
+    return (
+        key == "discriminator" and isinstance(value, dict) and "propertyName" in value
+    )
 
 
 def _portable_value(node: object) -> object:

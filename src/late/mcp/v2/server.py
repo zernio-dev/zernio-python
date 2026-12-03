@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
@@ -13,9 +13,20 @@ from pydantic import Field, PrivateAttr
 from late.mcp.auth import build_auth_provider
 from late.mcp.middleware import WellFormedOutputMiddleware
 from late.mcp.response_format import format_payload
-from late.mcp.v2.execute import answer_text, prepare_request, send
+from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
 from late.mcp.v2.input_schema import InputSchemas, tool_name
-from late.mcp.v2.spec import JsonObject, LoadedSpec, Operation, load_spec
+from late.mcp.v2.spec import (
+    SNAPSHOT_SOURCE,
+    JsonObject,
+    LoadedSpec,
+    Operation,
+    index_spec,
+    load_spec,
+    read_snapshot,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Container
 
 PINNED_OPERATIONS = (
     "listPosts",
@@ -50,6 +61,7 @@ CATALOG_OPERATION = "listOperations"
 MAX_SEARCH_ROWS = 25
 _SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
 _READ_METHODS = frozenset({"GET"})
+_OVERWRITING_METHODS = frozenset({"PATCH", "PUT", "DELETE"})
 
 INSTRUCTIONS = """
 Zernio API v2: social posting, inbox, comments, analytics, ads and more, over one REST API.
@@ -97,10 +109,9 @@ def annotations_of(operation: Operation) -> ToolAnnotations:
     return ToolAnnotations(
         title=operation.summary[:80],
         readOnlyHint=reads,
-        destructiveHint=operation.method == "DELETE",
-        idempotentHint=reads
-        or operation.method in ("PUT", "DELETE")
-        or operation.needs_idempotency_key,
+        destructiveHint=operation.method in _OVERWRITING_METHODS
+        or operation.cost_class == "send",
+        idempotentHint=reads or operation.method in ("PUT", "DELETE"),
         openWorldHint=True,
     )
 
@@ -168,20 +179,23 @@ class OperationTool(Tool):
         return ToolResult(content=[TextContent(type="text", text=text)])
 
 
-def search_rows(body: object) -> JsonObject:
+def search_rows(body: object, *, known: Container[str]) -> JsonObject:
     rows = body.get("data") if isinstance(body, dict) else None
     if not isinstance(rows, list):
         return {"data": []}
-    compact = [
-        {name: row.get(name) for name in _SEARCH_ROW_FIELDS}
-        for row in rows
-        if isinstance(row, dict)
-    ]
+    compact = [_search_row(row, known=known) for row in rows if isinstance(row, dict)]
     answer: JsonObject = {"data": compact[:MAX_SEARCH_ROWS]}
     if len(compact) > MAX_SEARCH_ROWS:
         answer["more"] = len(compact) - MAX_SEARCH_ROWS
         answer["next"] = "More operations match; search with more specific words."
     return answer
+
+
+def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
+    compact = {name: row.get(name) for name in _SEARCH_ROW_FIELDS}
+    if row.get("operationId") not in known:
+        compact["callable"] = False
+    return compact
 
 
 def build_v2_server(spec: LoadedSpec) -> FastMCP:
@@ -233,7 +247,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         request = prepare_request(catalog, {"q": query})
         response = await send(request, bearer=caller_bearer())
         answer_text(response, request)
-        return format_payload(search_rows(response.json()))
+        return format_payload(search_rows(body_of(response), known=spec.operations))
 
     @server.tool(
         name=CALL_OPERATION_TOOL,
@@ -265,7 +279,9 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         operation = executor.resolve(operation_id)
         if operation is None:
             raise ToolError(
-                f"Unknown operation {operation_id!r}. Find it with search_operations."
+                f"Unknown operation {operation_id!r}: this server's copy of the v2 "
+                "spec does not have it. Find operations with search_operations; "
+                "rows marked callable: false are newer than this copy."
             )
         try:
             return await executor.run(operation, arguments or {})
@@ -278,5 +294,17 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
     return server
 
 
-v2_spec = load_spec()
-v2_mcp = build_v2_server(v2_spec)
+def _build_default_server() -> FastMCP:
+    spec = load_spec()
+    try:
+        return build_v2_server(spec)
+    except (KeyError, TypeError, AttributeError, ValueError) as exc:
+        logger.warning(
+            "v2 spec at %s cannot build the tools (%s), using the snapshot",
+            spec.source,
+            exc,
+        )
+        return build_v2_server(index_spec(read_snapshot(), source=SNAPSHOT_SOURCE))
+
+
+v2_mcp = _build_default_server()

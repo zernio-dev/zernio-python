@@ -262,6 +262,63 @@ async def test_a_202_answers_the_job_at_once():
 
 
 @respx.mock
+async def test_a_202_whose_body_is_the_post_answers_the_job_from_the_location_header():
+    respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(
+            202,
+            json={"id": "post_1", "status": "publishing"},
+            headers={"Location": "/v2/jobs/job_9"},
+        )
+    )
+    result = await _call("create_post", {"body": {"content": "hi"}})
+    answer = json.loads(_text(result))
+    assert answer["data"] == {"id": "post_1", "status": "publishing"}
+    assert answer["job"] == {"id": "job_9"}
+    assert "jobId job_9" in answer["next"]
+
+
+@respx.mock
+async def test_a_202_staged_ad_change_answers_the_change_as_sent():
+    change = {
+        "id": "chg_1",
+        "object": "ad_change",
+        "status": "staged",
+        "preview": {"budget": 10},
+    }
+    respx.delete(f"{API}/campaigns/c1").mock(
+        return_value=httpx.Response(
+            202, json=change, headers={"Location": "/v2/ads/changes/chg_1"}
+        )
+    )
+    result = await _call(
+        "call_operation",
+        {"operation_id": "deleteCampaign", "arguments": {"campaignId": "c1"}},
+    )
+    assert json.loads(_text(result)) == change
+
+
+@respx.mock
+async def test_a_file_answer_names_its_type_and_size_instead_of_its_bytes():
+    respx.get(url__startswith=f"{API}/files/").mock(
+        return_value=httpx.Response(
+            200,
+            content=b"\x89PNG\r\n\x00\xff",
+            headers={"Content-Type": "application/octet-stream"},
+        )
+    )
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": "downloadFile",
+            "arguments": {"fileId": "f1", "accountId": "a1"},
+        },
+    )
+    answer = json.loads(_text(result))
+    assert answer["contentType"] == "application/octet-stream"
+    assert answer["bytes"] == 8
+
+
+@respx.mock
 async def test_get_job_follows_a_job():
     respx.get(f"{API}/jobs/job_1").mock(
         return_value=httpx.Response(200, json={"id": "job_1", "status": "running"})
@@ -302,8 +359,22 @@ async def test_search_operations_answers_compact_rows_from_the_live_catalog():
         "path": "/v2/op0",
         "summary": "An operation",
         "costClass": "list",
+        "callable": False,
     }
     assert answer["more"] == 5
+
+
+@respx.mock
+async def test_search_operations_marks_only_operations_missing_from_the_spec():
+    known = {"operationId": "listPosts", "method": "GET", "path": "/v2/posts"}
+    newer = {"operationId": "createFoo", "method": "POST", "path": "/v2/foo"}
+    respx.get(f"{API}/operations").mock(
+        return_value=httpx.Response(200, json={"data": [known, newer]})
+    )
+    result = await _call("search_operations", {"query": "o"})
+    rows = json.loads(_text(result))["data"]
+    assert "callable" not in rows[0]
+    assert rows[1]["callable"] is False
 
 
 @respx.mock

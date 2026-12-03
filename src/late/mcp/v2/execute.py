@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -34,6 +35,8 @@ MAX_RETRY_WAIT_SECONDS = 10.0
 _ALWAYS_RETRIED_STATUSES = frozenset({429})
 _REPLAY_SAFE_RETRIED_STATUSES = frozenset({429, 503})
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_JOB_LOCATION = re.compile(r"/jobs/([^/?#]+)/?(?:[?#]|$)")
+_TEXT_CONTENT_TYPES = ("application/json", "+json", "text/")
 _ERROR_FIELDS = (
     "code",
     "type",
@@ -183,7 +186,7 @@ def _lost_answer_message(exc: httpx.TransportError, request: PreparedRequest) ->
     )
 
 
-def _body_of(response: httpx.Response) -> object:
+def body_of(response: httpx.Response) -> object:
     if not response.content:
         return None
     try:
@@ -193,7 +196,7 @@ def _body_of(response: httpx.Response) -> object:
 
 
 def _error_of(response: httpx.Response) -> JsonObject:
-    body = _body_of(response)
+    body = body_of(response)
     error = body.get("error") if isinstance(body, dict) else None
     return error if isinstance(error, dict) else {}
 
@@ -201,12 +204,39 @@ def _error_of(response: httpx.Response) -> JsonObject:
 def answer_text(response: httpx.Response, request: PreparedRequest) -> str:
     if response.status_code >= 400:
         raise ToolError(_error_text(response, request))
-    body = _body_of(response)
-    if response.status_code == 202 and isinstance(body, dict) and "id" in body:
-        return format_payload(_job_answer(body))
+    if _is_file(response):
+        return format_payload(_file_answer(response))
+    body = body_of(response)
+    if response.status_code == 202:
+        return format_payload(_accepted_answer(response, body))
     if body is None:
         return format_payload({"status": response.status_code})
     return format_payload(body)
+
+
+def _is_file(response: httpx.Response) -> bool:
+    content_type = response.headers.get("Content-Type", "").lower()
+    if not response.content or not content_type:
+        return False
+    return not any(marker in content_type for marker in _TEXT_CONTENT_TYPES)
+
+
+def _file_answer(response: httpx.Response) -> JsonObject:
+    return {
+        "status": response.status_code,
+        "contentType": response.headers.get("Content-Type"),
+        "bytes": len(response.content),
+        "next": "This operation answers a file, which a tool cannot return. Download it from the REST API.",
+    }
+
+
+def _accepted_answer(response: httpx.Response, body: object) -> object:
+    if isinstance(body, dict) and "id" in body and "progress" in body:
+        return _job_answer(body)
+    match = _JOB_LOCATION.search(response.headers.get("Location", ""))
+    if match is None:
+        return {"status": response.status_code} if body is None else body
+    return {"data": body, **_job_answer({"id": match.group(1)})}
 
 
 def _job_answer(job: JsonObject) -> JsonObject:

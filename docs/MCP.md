@@ -118,7 +118,7 @@ Available from December 7, 2026: `https://mcp.zernio.com/v2/mcp` serves the Zern
 - `search_operations(query)` searches the live catalog (`GET /v2/operations?q=`) and answers operationId, method, path, summary and cost class.
 - `call_operation(operation_id, arguments)` runs any operation: `arguments` holds the path and query parameters by name and `body` for the JSON body. Arguments are checked against the operation's schema before anything is sent.
 - Writes that need an `Idempotency-Key` get a generated one unless `idempotencyKey` is passed; pass the same key to retry safely.
-- An operation that starts background work answers its job at once; follow it with `get_job`.
-- No `limit` is sent unless the agent passes one, so lists answer the API default of 50 rows.
+- An operation that starts background work answers its job at once (from the body, or from the `Location` header when the body is the resource); follow it with `get_job`. A staged ad change answers the change itself.
+- No `limit` is sent unless the agent passes one, so lists answer the API's default page size (50 rows for most lists).
 
 The server reads the spec from `ZERNIO_V2_SPEC_URL` (default `https://zernio.com/openapi-v2.json`) at start and falls back to the snapshot in the package; `ZERNIO_V2_API_URL` overrides the API base URL.
