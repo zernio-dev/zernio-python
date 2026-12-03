@@ -28,6 +28,9 @@ async def _search_names(query: str) -> list[str]:
         "create a Meta lead ad with an instant form",
         "leadGenFormId",
         "standalone ad",
+        "create ad",
+        "create_ad",
+        "Create ad",
     ],
 )
 async def test_lead_form_ad_queries_find_the_general_ad_create(query):
