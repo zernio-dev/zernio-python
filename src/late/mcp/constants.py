@@ -30,6 +30,7 @@ ENDPOINT_MESSAGES = "/messages/"
 # own Streamable HTTP endpoint. OpenAI freezes the origin of a published
 # plugin, so this path is the permanent address of the listing.
 ENDPOINT_CHATGPT = "/chatgpt"
+ENDPOINT_V2_MCP = "/v2/mcp"
 # OpenAI plugin domain verification: the portal issues one token per plugin
 # and expects it as the bare body of this path on the MCP host.
 ENDPOINT_OPENAI_APPS_CHALLENGE = "/.well-known/openai-apps-challenge"
