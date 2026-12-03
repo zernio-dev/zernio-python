@@ -35772,6 +35772,30 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Check the tag on a tracking site's homepage",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_check_tracking_site_tag(site_id: str) -> str:
+        """Check the tag on a tracking site's homepage
+
+        Loads `https://<first domain>/` from Zernio's servers and says whether the site's tag is on it, before any visit arrives.
+
+        The load stops after 8 seconds and reads the first 2 MB. Redirects are followed only within the site's domains. A site is loaded at most once every 10 seconds: a call within that window gets the last answer.
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.check_tracking_site_tag(site_id=site_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List conversion destinations",
             readOnlyHint=True,
             destructiveHint=False,
@@ -64905,6 +64929,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "conversions_add_conversion_associations": ("ads:write",),
     "conversions_adjust_conversions": ("ads:write",),
     "conversions_check_tracking_site_proxy": ("ads:write",),
+    "conversions_check_tracking_site_tag": ("ads:write",),
     "conversions_create_ad_conversion_destination": ("ads:write",),
     "conversions_create_ad_custom_conversion": ("ads:write",),
     "conversions_create_conversion_action": ("ads:write",),

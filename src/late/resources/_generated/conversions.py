@@ -749,6 +749,10 @@ class ConversionsResource:
         """Check a tracking site's own-domain path"""
         return self._client._post(f"/v1/tracking-sites/{site_id}/proxy-check")
 
+    def check_tracking_site_tag(self, site_id: str) -> dict[str, Any]:
+        """Check the tag on a tracking site's homepage"""
+        return self._client._post(f"/v1/tracking-sites/{site_id}/tag-check")
+
     def list_ad_conversion_destinations(self, account_id: str) -> dict[str, Any]:
         """List conversion destinations"""
         params = self._build_query(
@@ -1807,6 +1811,10 @@ class ConversionsResource:
     async def acheck_tracking_site_proxy(self, site_id: str) -> dict[str, Any]:
         """Check a tracking site's own-domain path (async)"""
         return await self._client._apost(f"/v1/tracking-sites/{site_id}/proxy-check")
+
+    async def acheck_tracking_site_tag(self, site_id: str) -> dict[str, Any]:
+        """Check the tag on a tracking site's homepage (async)"""
+        return await self._client._apost(f"/v1/tracking-sites/{site_id}/tag-check")
 
     async def alist_ad_conversion_destinations(self, account_id: str) -> dict[str, Any]:
         """List conversion destinations (async)"""

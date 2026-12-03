@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.234348"
+  version: "1.20261203.3759"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -118141,6 +118141,70 @@ paths:
                 type: object
                 properties:
                   site: { $ref: '#/components/schemas/TrackingSite' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/tracking-sites/{siteId}/tag-check:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: checkTrackingSiteTag
+      tags: [Conversions]
+      summary: Check the tag on a tracking site's homepage
+      description: |
+        Loads `https://<first domain>/` from Zernio's servers and says whether the site's tag is on it, before any visit arrives.
+
+        The load stops after 8 seconds and reads the first 2 MB. Redirects are followed only within the site's domains. A site is loaded at most once every 10 seconds: a call within that window gets the last answer.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: What the homepage shows.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [result, url, form, failure, tagManagerIds, platform]
+                properties:
+                  result:
+                    type: string
+                    enum: [tag, tag-manager, store-pixel, missing, unreachable]
+                    description: |
+                      What the page shows:
+
+                      - `tag`: the site's tag is in the page.
+                      - `tag-manager`: the page loads Google Tag Manager and the tag is not visible. It may be inside the container, which the page does not show.
+                      - `store-pixel`: a Shopify store whose tag runs in the app's web pixel, which the page does not show.
+                      - `missing`: none of these.
+                      - `unreachable`: the page did not load (see `failure`).
+                  url: { type: string, description: The page that was loaded. }
+                  form:
+                    type: [string, "null"]
+                    enum: [script, own-path, own-subdomain, app, null]
+                    description: "How the tag found is installed: the pasted line, the site's own path (`proxyPath`), its own subdomain, or a store app (Shopify, WordPress, Wix, Webflow). Null unless `result` is `tag`."
+                  failure:
+                    type: [object, "null"]
+                    description: Why the page did not load. Null unless `result` is `unreachable`.
+                    required: [reason, status, redirectHost]
+                    properties:
+                      reason:
+                        type: string
+                        enum: [status, timeout, off-site-redirect, unreachable]
+                        description: "`status`: the page answered with an error status. `timeout`: no answer within 8 seconds. `off-site-redirect`: the page redirects to another domain. `unreachable`: no answer at all."
+                      status: { type: [integer, "null"], description: The HTTP status for `status`. }
+                      redirectHost: { type: [string, "null"], description: The host the page redirects to for `off-site-redirect`. }
+                  tagManagerIds:
+                    type: array
+                    items: { type: string }
+                    description: 'The Google Tag Manager containers the page loads (`GTM-XXXX`).'
+                  platform:
+                    type: [string, "null"]
+                    description: 'What the site is built with (shopify, webflow, wix, squarespace, framer, highlevel, wordpress, nextjs, lovable, vite), when recognized.'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
