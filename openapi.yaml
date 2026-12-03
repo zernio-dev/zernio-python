@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.90745"
+  version: "1.20261203.102055"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -213,7 +213,7 @@ x-documentation:
     - `comment.received` - New comment received on a post (Instagram, Facebook, Threads, YouTube, LinkedIn, Bluesky, Reddit, TikTok). X/Twitter does NOT fire this event
     - `mention.received` - Your account was mentioned in a post, caption or comment (Instagram, Facebook, LinkedIn)
     - `review.new` - New review posted on a connected account (Google Business Profile, Facebook Pages)
-    - `review.updated` - A Google Business Profile reviewer edited their review text or rating, or a reply was added, edited or removed. A reply posted through `POST /v1/inbox/reviews/{reviewId}/reply` fires immediately, and the periodic check reports it again with the full review payload, so expect a second delivery. A reply removed through the API, or written or removed in Google's own interface, is reported by the periodic check: for replies written in Google, usually within 6 hours for reviews updated in the last 30 days and usually within about 7 days for older ones. Only teams with a webhook subscribed to `review.updated` are checked. A removed reply fires with `hasReply: false`. On Facebook Pages it fires when the reviewer edits their review and when the Page adds, edits or removes a reply, with the review read live from the Page; a reply sent through the API may be followed by a second delivery.
+    - `review.updated` - A Google Business Profile reviewer edited their review text or rating, or a reply was added, edited or removed. A reply posted through `POST /v1/inbox/reviews/{reviewId}/reply` fires immediately, and the periodic check reports it again with the full review payload, so expect a second delivery. A reply removed through the API, or written or removed in Google's own interface, is reported by the periodic check: for replies written in Google, usually within 6 hours for reviews updated in the last 30 days and usually within about 7 days for older ones. Only teams with a webhook subscribed to `review.updated` are checked. A removed reply fires with `hasReply: false`. On Facebook Pages it fires when the reviewer edits their review and when anyone adds, edits or removes a comment on it, with the review read live from the Page and the whole thread in `replies`; a reply sent through the API may be followed by a second delivery.
     - `review.deleted` - Google Business Profile stopped returning this review, for example after Google's spam filter removed it. Detected by polling: fires usually 6 to 12 hours after the review disappears, only for locations covered by a webhook subscribed to `review.deleted` or `review.restored`. If the review comes back, `review.restored` fires. May arrive for a review id you never received `review.new` for. A review hidden and restored by Google may produce `review.deleted` followed by `review.restored`, and a `review.updated` can arrive for a review previously reported by `review.deleted` (it is restored on the next check). On Facebook Pages it fires when Meta reports a removed recommendation with its review id. Best effort: Meta does not document the id on removals, so some removals produce no event.
     - `review.restored` - A review reported by `review.deleted` is returned by Google again. Same payload as `review.new`.
     - `conversion.received` - Zernio stored an event sent to `POST /v1/events`, by the relay or by a connected source (lead forms, stores, HubSpot), new or a newer version. `conversion.campaign` is the campaign it counts for.
@@ -1818,6 +1818,7 @@ components:
         - `twitter_passthrough`: connecting an X account requires a card on file, even the 1st one, because X API calls are passed through per call. Prepaid-balance accounts never get it: they pay X calls from the balance.
         - `enterprise_required`: the team's enterprise contract sets a connected-account cap and it has been reached. Self-service teams have NO cap (the $1/account rate continues at any scale). The user already has a card on file; this gate is about contract terms.
         - `card_verification_required`: the card on file was flagged at add time (prepaid, or issued in a different country than the billing address). A one-time verification charge of `details.verification_amount_cents` (USD) is pending; it is credited to the team's usage balance, not a fee.
+        - `workspace_billing_required`: the profile belongs to a workspace that has no billing set up yet. `details.workspace_id` names it; billing is set up for that workspace in the dashboard.
 
         **What to do:** redirect the end-user to `dashboard_url`.
 
@@ -1839,7 +1840,7 @@ components:
                 description: Machine-readable error code. Stable across versions.
               reason:
                 type: string
-                enum: [free_tier_exceeded, twitter_passthrough, enterprise_required, card_verification_required]
+                enum: [free_tier_exceeded, twitter_passthrough, enterprise_required, card_verification_required, workspace_billing_required]
                 description: Discriminator for which gate fired.
               documentation_url:
                 type: string
@@ -11504,6 +11505,36 @@ components:
             createdAt:
               type: string
               format: date-time
+        replies:
+          type: array
+          description: "Facebook only: every comment on the review, the Page's own replies and the reviewer's answers alike, in thread order (each top-level comment, oldest first, followed by its answers).\n\nUp to 25 top-level comments and 25 answers to each. reply is the first top-level comment of the Page. Empty on review.new. Absent on Google Business Profile."
+          items:
+            type: object
+            required: [id, text, createdAt, parentId, fromPage, author]
+            properties:
+              id:
+                type: string
+                description: The Facebook comment id.
+              text:
+                type: string
+              createdAt:
+                type: string
+                format: date-time
+              parentId:
+                type: [string, "null"]
+                description: The comment this one answers, null for a comment on the review itself.
+              fromPage:
+                type: boolean
+                description: Whether the Page wrote it.
+              author:
+                type: object
+                required: [id, name]
+                properties:
+                  id:
+                    type: [string, "null"]
+                  name:
+                    type: [string, "null"]
+                    description: Null when Facebook hides the author.
     WebhookPayloadReviewNew:
       type: object
       description: Webhook payload for the review.new event (new review posted on a connected account).
@@ -11558,7 +11589,11 @@ components:
 
         When a reply is present, review.hasReply is true and review.reply is populated.
 
-        On Facebook Pages it fires when the reviewer edits their review and when the Page adds, edits or removes a reply, with the review read live from the Page. A reply sent through the API produces only the review.updated from Meta's webhook, with no immediate delivery.
+        On Facebook Pages it fires when the reviewer edits their review and when anyone adds, edits or removes a comment on it (the Page's replies and the reviewer's answers alike), with the review read live from the Page.
+
+        review.replies carries the whole thread.
+
+        It fires only when the review as sent changed (the reviewer photo, a signed URL, does not count), and its id names that change, so a retried delivery keeps its id. A reply sent through the API produces only the review.updated from Meta's webhook, with no immediate delivery.
       required: [id, event, review, account, timestamp]
       properties:
         id:
@@ -17796,12 +17831,11 @@ components:
         draft:
           type: boolean
           description: |
-            When true, sends the post to the TikTok Creator Inbox as a draft instead of publishing immediately. The creator gets an inbox notification to complete posting via TikTok's editing flow.
+            When true, sends the media to the creator's TikTok inbox (drafts) instead of publishing. The creator finishes the post in the TikTok app.
 
-            - true: maps to TikTok API post_mode: "MEDIA_UPLOAD" (photos) or the dedicated inbox endpoint (videos).
-            - false or omitted: publishes directly via post_mode: "DIRECT_POST".
+            Video drafts carry the video only: TikTok's video draft APIs do not apply the caption, cover, privacy or interaction settings, so the creator adds them in the app.
 
-            publish_type is not a supported field; use this field instead.
+            publish_type is not supported; use this field.
         privacyLevel:
           type: string
           description: 'One of the values returned by the TikTok creator info API for the account. Accounts connected through the TikTok for Business app publish videos as public only: a non-public value on a video post is rejected at creation unless draft is true (photo posts keep every level).'
@@ -24315,6 +24349,15 @@ components:
           additionalProperties: { type: number }
           description: Only with `results=true`. The values you sent for this campaign over the range, plus each formula they allow, by metric key. A metric with no value is absent.
           example: { revenue: 7800, sales: 4, cac_percent: 31.2, cost_per_sale: 608.5 }
+        resultStates:
+          type: object
+          additionalProperties: { type: string, enum: [loading, before_history] }
+          description: |
+            Only with `results=true`, on a Google campaign. Why a formula that reads Google Ads per-conversion-action values has no value in `results`, by metric key:
+
+            - `loading`: those values are still syncing for the range. They usually land within minutes of saving the formula.
+            - `before_history`: the range starts more than 90 days ago, and those values are not stored for it.
+          example: { signup_roas: loading }
         platformCampaignId: { type: string }
         platform: { type: string, enum: [facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon] }
         campaignName: { type: string }
@@ -32347,6 +32390,8 @@ webhooks:
       summary: Review new event
       description: |
         A new review was posted on a connected Google Business Profile account (in real time through Pub/Sub) or Facebook Page (from the Page ratings webhook).
+
+        On Facebook the review is read from the Page, so it carries the reviewer photo, `recommendationType` and `replies`. While Facebook does not list the new review yet, it comes from the webhook alone, without a photo.
       tags: [Webhook Events]
       requestBody:
         required: true
@@ -32401,7 +32446,11 @@ webhooks:
 
         ### Facebook Pages
 
-        Fires when the reviewer edits their review and when the Page adds, edits or removes a reply, with the review read live from the Page. A reply sent through the API produces only the review.updated from Meta's webhook, with no immediate delivery.
+        Fires when the reviewer edits their review and when anyone adds, edits or removes a comment on it (the Page's replies and the reviewer's answers alike), with the review read live from the Page.
+
+        `review.replies` carries the whole thread.
+
+        It fires only when the review as sent changed (the reviewer photo, a signed URL, does not count), and its id names that change, so a retried delivery keeps its id. A reply sent through the API produces only the review.updated from Meta's webhook, with no immediate delivery.
 
         ### Payload notes
 
@@ -51833,7 +51882,7 @@ paths:
                     description: "Display name of the credential's owner."
                   email:
                     type: [string, 'null']
-                    description: "Email of the credential's owner."
+                    description: "Email of the credential's owner. Null for an OAuth token whose grant lacks the email scope, unless the user approved it before 16 December 2026. Use GET /api/oauth/userinfo with the email scope to read it."
                   authType:
                     type: string
                     enum: [api_key, oauth, session]
@@ -52966,6 +53015,10 @@ paths:
             - `code_already_redeemed`: an earlier request already processed this authorization code and its result could not be replayed (a repeat from the same client gets that result instead). Not a failure: check GET /v1/accounts or wait for the `account.connected` webhook.
             - `missing_google_permissions` (YouTube, Google Business and Google Ads): the user unchecked permissions on Google's consent screen. Always with `is_user_fixable=true`. When Google reported granted scopes, `missing_scopes` lists the requested scopes not granted (comma-separated). Ask the user to connect again keeping every permission checked.
             - `no_youtube_channel`: Google authorized the account but it has no YouTube channel we can connect. Always with `is_user_fixable=true` and an `error_message`.
+            - `account_suspended`: the account owner is on a hold, so no account can be connected until it is lifted. Connecting again does not help.
+            - `platform_account_limit`: a legacy plan limited to N profiles already has N accounts of this platform connected.
+            - `oauth_app_unavailable`: the connect named one of your own OAuth apps (`oauthAppId`) that can no longer be used. Comes with `is_user_fixable=true` and an `error_message`.
+            - `oauth_app_scope_not_allowed`: the platform refused a requested scope for your own OAuth app (`invalid_scope`). Ask for fewer scopes or get the app approved for them.
 
             Usual causes of `no_youtube_channel`: the user picked their personal Google identity instead of the Brand Account in Google's account chooser, they only have YouTube Studio access (not Brand Account owner or manager), or the account has no channel yet.
 
@@ -52981,11 +53034,11 @@ paths:
 
             **Error values.** This list is NOT exhaustive and new values may be added at any time: treat an unrecognized value as a generic failure rather than matching exhaustively. Existing values are not renamed or removed without notice.
 
-            - OAuth and callback: `oauth_denied`, `invalid_callback`, `invalid_state`, `unsupported_platform`, `connection_failed`, `internal_error`, `token_exchange_failed`, `byok_config_error`, `personal_account_not_supported`, `missing_google_permissions`, `missing_tiktok_permissions`, `platform_requires_destination`, `reconnect_account_mismatch`, `account_mismatch`, `instagram_login_method_mismatch`, `invalid_request`, `code_already_redeemed`.
-            - Access and limits: `profile_not_found`, `invalid_profile_id`, `access_denied`, `account_limit_exceeded`, `profile_limit_exceeded`, `payment_required`.
+            - OAuth and callback: `oauth_denied`, `invalid_callback`, `invalid_state`, `unsupported_platform`, `connection_failed`, `internal_error`, `token_exchange_failed`, `byok_config_error`, `personal_account_not_supported`, `missing_google_permissions`, `missing_tiktok_permissions`, `platform_requires_destination`, `reconnect_account_mismatch`, `account_mismatch`, `instagram_login_method_mismatch`, `invalid_request`, `code_already_redeemed`, `oauth_app_unavailable`, `oauth_app_scope_not_allowed`.
+            - Access and limits: `profile_not_found`, `invalid_profile_id`, `access_denied`, `account_suspended`, `account_limit_exceeded`, `platform_account_limit`, `profile_limit_exceeded`, `payment_required`.
             - Destination selection: `no_facebook_pages`, `facebook_pages_error`, `no_google_locations`, `google_locations_error`, `google_permission_denied`, `no_snapchat_public_profiles`, `snapchat_profiles_error`, `no_youtube_channel`, `discord_no_guild`, `slack_no_team`.
             - WhatsApp: `whatsapp_error`, `one_whatsapp_per_profile`, `whatsapp_number_already_connected`, `whatsapp_number_pinned_to_profile`, `whatsapp_coexistence_not_registered`, `connection_cancelled`.
-            - Google Ads (platform=googleads): `google_ads_auth_failed`, `google_ads_invalid_state`, `google_ads_config_error`, `google_ads_token_failed`, `google_ads_quota_exhausted`, `google_ads_callback_error`.
+            - Google Ads (platform=googleads): `google_ads_auth_failed`, `google_ads_invalid_state`, `google_ads_access_denied`, `google_ads_config_error`, `google_ads_token_failed`, `google_ads_quota_exhausted`, `google_ads_no_ad_accounts`, `google_ads_callback_error`.
             - TikTok Ads (platform=tiktokads): `tiktok_ads_auth_failed`, `tiktok_ads_invalid_state`, `tiktok_ads_access_denied`, `tiktok_ads_config_error`, `tiktok_ads_token_failed`, `tiktok_ads_account_not_found`, `tiktok_ads_callback_error`.
             - X Ads (platform=xads): `x_ads_denied`, `x_ads_auth_failed`, `x_ads_config_error`, `x_ads_account_not_found`, `x_ads_state_error`, `x_ads_token_failed`, `x_ads_token_missing`, `x_ads_callback_error`.
             - Reddit Ads (platform=redditads): `reddit_ads_auth_failed`, `reddit_ads_invalid_state`, `reddit_ads_access_denied`, `reddit_ads_scope_not_granted`, `reddit_ads_no_ad_accounts`, `reddit_ads_callback_error`.
@@ -78279,6 +78332,24 @@ paths:
                             id: { type: string, description: Reply id. On Google Business Profile it is the review id. }
                             text: { type: string, description: Reply text. }
                             created: { type: string, format: date-time, description: 'When the reply was written (on Google Business Profile, last updated).' }
+                        replies:
+                          type: array
+                          description: "Facebook only: every comment on the review, the Page's own replies and the reviewer's answers alike, in thread order (each top-level comment, oldest first, followed by its answers).\n\nUp to 25 top-level comments and 25 answers to each. reply is the first top-level comment of the Page. Absent on Google Business Profile, which keeps a single reply."
+                          items:
+                            type: object
+                            required: [id, text, created, parentId, fromPage, author]
+                            properties:
+                              id: { type: string, description: The Facebook comment id. }
+                              text: { type: string }
+                              created: { type: string, format: date-time }
+                              parentId: { type: [string, "null"], description: 'The comment this one answers, null for a comment on the review itself.' }
+                              fromPage: { type: boolean, description: Whether the Page wrote it. }
+                              author:
+                                type: object
+                                required: [id, name]
+                                properties:
+                                  id: { type: [string, "null"] }
+                                  name: { type: [string, "null"], description: Null when Facebook hides the author. }
                         reviewUrl: { type: [string, "null"] }
                   pagination:
                     type: object
@@ -82776,7 +82847,7 @@ paths:
       description: |
         Appeals a rejected 10DLC campaign with the carrier registry. On success the registration returns to `pending`.
 
-        Only a registration that reached campaign creation can be appealed. A brand-level rejection should be fixed and re-verified instead.
+        Only a rejected registration that reached campaign creation can be appealed. A brand-level rejection should be fixed and re-verified instead.
 
         ### Fixing content in the same call
 
@@ -82814,6 +82885,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: 'The caller is a team member limited to specific profiles; registrations cover the whole account.' }
         '404': { description: Registration not found }
+        '409': { description: 'The registration is not rejected (code `invalid_resource_state`). Only a rejected campaign can be appealed.' }
 
   /v1/sms/registrations/{id}/respond:
     post:
