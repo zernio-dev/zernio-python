@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import os
 import re
+import time
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -13,6 +14,7 @@ import httpx
 from fastmcp.exceptions import ToolError
 
 from late.client.base import _retry_after_seconds
+from late.client.exceptions import LateAPIError
 from late.mcp.auth import forget_rejected_token
 from late.mcp.middleware.rate_limit import wait_hint
 from late.mcp.response_format import format_payload
@@ -30,9 +32,10 @@ if TYPE_CHECKING:
 API_URL_ENV = "ZERNIO_V2_API_URL"
 DEFAULT_API_URL = "https://api.zernio.com/v2"
 REQUEST_TIMEOUT_SECONDS = 30.0
+TOTAL_BUDGET_SECONDS = 55.0
+MIN_ATTEMPT_SECONDS = 5.0
 MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT_SECONDS = 10.0
-_ALWAYS_RETRIED_STATUSES = frozenset({429})
 _REPLAY_SAFE_RETRIED_STATUSES = frozenset({429, 503})
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _JOB_LOCATION = re.compile(r"/jobs/([^/?#]+)/?(?:[?#]|$)")
@@ -51,6 +54,7 @@ _ERROR_FIELDS = (
 )
 
 Sleep = Callable[[float], Awaitable[None]]
+Clock = Callable[[], float]
 
 
 @dataclass(frozen=True)
@@ -104,7 +108,11 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
 
 
 async def send(
-    request: PreparedRequest, *, bearer: str, sleep: Sleep = asyncio.sleep
+    request: PreparedRequest,
+    *,
+    bearer: str,
+    sleep: Sleep = asyncio.sleep,
+    clock: Clock = time.monotonic,
 ) -> httpx.Response:
     headers = {
         "Authorization": f"Bearer {bearer}",
@@ -112,9 +120,8 @@ async def send(
         "User-Agent": mcp_user_agent(),
         **request.headers,
     }
-    async with httpx.AsyncClient(
-        base_url=api_url(), timeout=REQUEST_TIMEOUT_SECONDS
-    ) as client:
+    deadline = clock() + TOTAL_BUDGET_SECONDS
+    async with httpx.AsyncClient(base_url=api_url()) as client:
         attempt = 1
         while True:
             try:
@@ -124,21 +131,31 @@ async def send(
                     params=request.params or None,
                     headers=headers,
                     json=request.body,
+                    timeout=min(REQUEST_TIMEOUT_SECONDS, deadline - clock()),
                 )
             except httpx.TransportError as exc:
-                if attempt >= MAX_ATTEMPTS or not _may_resend(exc, request):
+                wait = _backoff_seconds(attempt)
+                if not _may_resend(exc, request) or not _has_time(
+                    attempt=attempt, wait=wait, remaining=deadline - clock()
+                ):
                     raise ToolError(_lost_answer_message(exc, request)) from exc
-                await sleep(_backoff_seconds(attempt))
+                await sleep(wait)
                 attempt += 1
                 continue
-            wait = _retry_wait(response, request)
-            if wait is None or attempt >= MAX_ATTEMPTS:
+            wait_or_none = _retry_wait(response, request)
+            if wait_or_none is None or not _has_time(
+                attempt=attempt, wait=wait_or_none, remaining=deadline - clock()
+            ):
                 break
-            await sleep(wait)
+            await sleep(wait_or_none)
             attempt += 1
     if response.status_code == 401:
         forget_rejected_token(bearer)
     return response
+
+
+def _has_time(*, attempt: int, wait: float, remaining: float) -> bool:
+    return attempt < MAX_ATTEMPTS and remaining - wait >= MIN_ATTEMPT_SECONDS
 
 
 def _may_resend(exc: httpx.TransportError, request: PreparedRequest) -> bool:
@@ -159,14 +176,18 @@ def _retry_wait(response: httpx.Response, request: PreparedRequest) -> float | N
 
 
 def _is_retried(response: httpx.Response, request: PreparedRequest) -> bool:
-    if response.status_code in _ALWAYS_RETRIED_STATUSES:
+    if response.status_code == 429 and _refused_by_zernio_limit(response):
         return True
-    if not request.replay_safe or response.status_code < 500:
+    if not request.replay_safe:
         return False
-    return (
-        response.status_code in _REPLAY_SAFE_RETRIED_STATUSES
-        or _error_of(response).get("retryable") is True
-    )
+    if response.status_code in _REPLAY_SAFE_RETRIED_STATUSES:
+        return True
+    return response.status_code >= 500 and _error_of(response).get("retryable") is True
+
+
+def _refused_by_zernio_limit(response: httpx.Response) -> bool:
+    details = _error_of(response).get("details")
+    return isinstance(details, dict) and isinstance(details.get("scope"), str)
 
 
 def _lost_answer_message(exc: httpx.TransportError, request: PreparedRequest) -> str:
@@ -203,7 +224,7 @@ def _error_of(response: httpx.Response) -> JsonObject:
 
 def answer_text(response: httpx.Response, request: PreparedRequest) -> str:
     if response.status_code >= 400:
-        raise ToolError(_error_text(response, request))
+        raise ToolError(_error_text(response, request)) from _api_error(response)
     if _is_file(response):
         return format_payload(_file_answer(response))
     body = body_of(response)
@@ -245,6 +266,16 @@ def _job_answer(job: JsonObject) -> JsonObject:
         "job": kept,
         "next": f"The work runs in the background. Call get_job with jobId {job['id']} to follow it.",
     }
+
+
+def _api_error(response: httpx.Response) -> LateAPIError:
+    error = _error_of(response)
+    message = error.get("message")
+    return LateAPIError(
+        message if isinstance(message, str) else f"HTTP {response.status_code}",
+        status_code=response.status_code,
+        details=error,
+    )
 
 
 def _error_text(response: httpx.Response, request: PreparedRequest) -> str:

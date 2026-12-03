@@ -88,6 +88,9 @@ def _request_fields(arguments: dict[str, Any] | None) -> dict[str, Any]:
     limit = (arguments or {}).get("limit")
     if isinstance(limit, int):
         fields["limit"] = limit
+    operation_id = (arguments or {}).get("operation_id")
+    if isinstance(operation_id, str):
+        fields["operation_id"] = operation_id[:_MAX_ERROR_CODE_CHARS]
     client = calling_client()
     if client:
         fields["client"] = client

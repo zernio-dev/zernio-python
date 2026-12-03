@@ -114,9 +114,9 @@ For deployment and client setup, see the [HTTP Deployment Guide](HTTP_DEPLOYMENT
 
 Available from December 7, 2026: `https://mcp.zernio.com/v2/mcp` serves the Zernio API v2 (`https://api.zernio.com/v2`) with the same sign-in as `/mcp` (an API key or a Zernio OAuth access token as the bearer).
 
-- `tools/list` holds 25 pinned operations (posts, profiles, accounts, conversations, comments, metrics, jobs, media) named after their operationId in snake_case, plus `search_operations` and `call_operation`.
+- `tools/list` holds 23 pinned operations (posts, profiles, accounts, conversations, comments, metrics, jobs, media) named after their operationId in snake_case, plus `search_operations` and `call_operation`.
 - `search_operations(query)` searches the live catalog (`GET /v2/operations?q=`) and answers operationId, method, path, summary and cost class.
-- `call_operation(operation_id, arguments)` runs any operation: `arguments` holds the path and query parameters by name and `body` for the JSON body. Arguments are checked against the operation's schema before anything is sent.
+- `call_operation(operation_id, arguments)` runs any operation: `arguments` holds the path and query parameters by name and `body` for the JSON body. Arguments are checked against the operation's full schema before anything is sent; a refusal names each failing field and lists the top-level arguments. `create_post` lists a short destination shape (platform and accountId) and still checks the full one.
 - Writes that need an `Idempotency-Key` get a generated one unless `idempotencyKey` is passed; pass the same key to retry safely.
 - An operation that starts background work answers its job at once (from the body, or from the `Location` header when the body is the resource); follow it with `get_job`. A staged ad change answers the change itself.
 - No `limit` is sent unless the agent passes one, so lists answer the API's default page size (50 rows for most lists).

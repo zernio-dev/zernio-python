@@ -79,7 +79,7 @@ from late.mcp.telemetry import (
     quiet_routine_logs,
     ship_tool_calls_to_axiom,
 )
-from late.mcp.v2.server import v2_mcp
+from late.mcp.v2.server import log_spec_source, v2_mcp, v2_spec_source
 from late.mcp.workers import all_workers_ready, mark_worker_ready, worker_count
 
 mcp.add_middleware(ToolTelemetryMiddleware("mcp"))
@@ -178,6 +178,7 @@ async def handle_root(request: Request) -> HTMLResponse | JSONResponse:
                 "v2": f"{ENDPOINT_V2_MCP} (POST) - API v2, available from December 7, 2026",
                 "health": f"{ENDPOINT_HEALTH} (GET) - Health check",
             },
+            "v2_spec": v2_spec_source,
             "documentation": DOCS_URL,
             "authentication": "Required: 'Authorization: Bearer YOUR_API_KEY'",
         },
@@ -197,6 +198,7 @@ async def handle_health(_request: Request) -> JSONResponse:
             "version": SERVICE_VERSION,
             "transport": TRANSPORT_TYPE,
             "commit": os.getenv("RAILWAY_GIT_COMMIT_SHA"),
+            "v2_spec": v2_spec_source,
         }
     )
 
@@ -508,6 +510,7 @@ def _configure_process(debug: bool) -> None:
     ship_tool_calls_to_axiom()
     if not debug:
         quiet_routine_logs()
+    log_spec_source()
 
 
 def _drain_logs_on_shutdown(app: Starlette, pump: LogPump) -> None:

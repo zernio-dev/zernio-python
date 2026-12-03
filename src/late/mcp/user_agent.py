@@ -38,7 +38,7 @@ def mcp_user_agent() -> str:
     """User-Agent product token for every request this server sends to Zernio.
 
     `zernio-mcp (<surface>; <client>)`, where surface is the endpoint the
-    current request came in on (mcp, chatgpt) or stdio off HTTP. No version:
+    current request came in on (mcp, chatgpt, v2) or stdio off HTTP. No version:
     the hosted server runs one deployment at a time, so the deploy history
     already dates a request.
     """

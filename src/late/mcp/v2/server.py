@@ -14,7 +14,7 @@ from late.mcp.auth import build_auth_provider
 from late.mcp.middleware import WellFormedOutputMiddleware
 from late.mcp.response_format import format_payload
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
-from late.mcp.v2.input_schema import InputSchemas, tool_name
+from late.mcp.v2.input_schema import InputSchemas, tool_name, top_level_arguments
 from late.mcp.v2.spec import (
     SNAPSHOT_SOURCE,
     JsonObject,
@@ -32,9 +32,7 @@ PINNED_OPERATIONS = (
     "listPosts",
     "getPost",
     "createPost",
-    "updatePost",
     "deletePost",
-    "validatePost",
     "validatePostJob",
     "createPostRetry",
     "listProfiles",
@@ -61,7 +59,8 @@ CATALOG_OPERATION = "listOperations"
 MAX_SEARCH_ROWS = 25
 _SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
 _READ_METHODS = frozenset({"GET"})
-_OVERWRITING_METHODS = frozenset({"PATCH", "PUT", "DELETE"})
+_IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
+_VALIDATION_PATH_SUFFIX = "/validations"
 
 INSTRUCTIONS = """
 Zernio API v2: social posting, inbox, comments, analytics, ads and more, over one REST API.
@@ -104,14 +103,19 @@ def describe(operation: Operation) -> str:
     return " ".join(lines)
 
 
+def is_read_only(operation: Operation) -> bool:
+    return operation.method in _READ_METHODS or operation.path.endswith(
+        _VALIDATION_PATH_SUFFIX
+    )
+
+
 def annotations_of(operation: Operation) -> ToolAnnotations:
-    reads = operation.method in _READ_METHODS
+    reads = is_read_only(operation)
     return ToolAnnotations(
         title=operation.summary[:80],
         readOnlyHint=reads,
-        destructiveHint=operation.method in _OVERWRITING_METHODS
-        or operation.cost_class == "send",
-        idempotentHint=reads or operation.method in ("PUT", "DELETE"),
+        destructiveHint=not reads,
+        idempotentHint=reads or operation.method in _IDEMPOTENT_METHODS,
         openWorldHint=True,
     )
 
@@ -166,7 +170,7 @@ class OperationTool(Tool):
         tool = cls(
             name=tool_name(operation.operation_id),
             description=describe(operation),
-            parameters=executor.schemas.schema(operation.operation_id),
+            parameters=executor.schemas.listed_schema(operation.operation_id),
             annotations=annotations_of(operation),
             meta=oauth_meta(operation),
         )
@@ -287,24 +291,28 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             return await executor.run(operation, arguments or {})
         except InvalidArgumentsError as exc:
             schema = executor.schemas.schema(operation.operation_id)
-            raise ToolError(
-                f"{exc}\nExpected arguments: {format_payload(schema)}"
-            ) from exc
+            arguments_hint = format_payload(top_level_arguments(schema))
+            raise ToolError(f"{exc}\nArguments: {arguments_hint}") from exc
 
     return server
 
 
-def _build_default_server() -> FastMCP:
+def _build_default_server() -> tuple[FastMCP, str]:
     spec = load_spec()
     try:
-        return build_v2_server(spec)
+        return build_v2_server(spec), spec.source
     except (KeyError, TypeError, AttributeError, ValueError) as exc:
         logger.warning(
             "v2 spec at %s cannot build the tools (%s), using the snapshot",
             spec.source,
             exc,
         )
-        return build_v2_server(index_spec(read_snapshot(), source=SNAPSHOT_SOURCE))
+    snapshot = index_spec(read_snapshot(), source=SNAPSHOT_SOURCE)
+    return build_v2_server(snapshot), snapshot.source
 
 
-v2_mcp = _build_default_server()
+def log_spec_source() -> None:
+    logger.info("v2 MCP tools built from the spec at %s", v2_spec_source)
+
+
+v2_mcp, v2_spec_source = _build_default_server()
