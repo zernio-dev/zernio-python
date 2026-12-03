@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.15157"
+  version: "1.20261203.90745"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -5254,6 +5254,7 @@ components:
         adId: { type: [string, "null"] }
         adsetId: { type: [string, "null"] }
         campaignId: { type: [string, "null"], description: 'On LinkedIn, this is the LinkedIn Campaign id, which corresponds to platformAdSetId on GET /v1/ads (LinkedIn''s Campaign Group is Zernio''s campaign).' }
+        publisherPlatform: { type: [string, "null"], enum: [facebook, instagram, null], description: "Meta leads only: where the lead was submitted, read from the platform field of Meta's lead (`fb` or `ig`). Null for other networks, for leads stored before 2026-12-03, and when Meta does not return it." }
         isOrganic: { type: boolean }
         createdTime: { type: [string, "null"], description: ISO 8601. }
         fields: { type: [object, "null"], additionalProperties: { type: string }, description: 'Question key → answer. On LinkedIn, the key is the lowercased predefinedField, else the question name, else the numeric questionId; multiple-choice values are option labels (unlike Meta, which returns the option key).' }
@@ -11420,6 +11421,10 @@ components:
               allOf:
                 - $ref: '#/components/schemas/AdLeadConsents'
               description: 'Sent on every delivery since 2026-10-25. Absent when an older event is redelivered, since redeliveries replay the stored payload.'
+            publisherPlatform:
+              type: [string, "null"]
+              enum: [facebook, instagram, null]
+              description: "Meta leads only: where the lead was submitted, read from the platform field of Meta's lead (`fb` or `ig`). Null for other networks and when Meta does not return it. Absent on redeliveries of events sent before 2026-12-03."
             isOrganic:
               type: boolean
               description: True when the lead came from an organic post rather than a paid ad
@@ -32853,6 +32858,7 @@ webhooks:
                     isChecked: true
                   - checkboxKey: sms_rcs_consent
                     isChecked: false
+                publisherPlatform: instagram
                 isOrganic: false
                 createdAt: '2026-01-15T10:00:00.000Z'
               account:
@@ -112974,6 +112980,7 @@ paths:
                         fields: { type: object, additionalProperties: { type: string } }
                         fieldData: { type: array, items: { type: object } }
                         consents: { $ref: '#/components/schemas/AdLeadConsents' }
+                        publisherPlatform: { type: [string, "null"], enum: [facebook, instagram, null], description: "Where the lead was submitted, from the platform field of Meta's lead. Null when Meta does not return it, and on leads stored before 2026-12-03." }
                   pagination: { type: object, properties: { hasMore: { type: boolean }, cursor: { type: [string, "null"], description: 'Send it as cursor to read the next page. Absent when hasMore is false.' } } }
                   meta:
                     type: object
