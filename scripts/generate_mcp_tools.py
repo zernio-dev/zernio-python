@@ -719,7 +719,7 @@ def _with_agent_view(operation_id: str, params: list[dict[str, Any]]) -> list[di
         params,
         name="depth",
         value=AGENT_DEPTHS.get(operation_id),
-        hint="pass adset with campaign_id for one campaign's ad sets, or ad for everything.",
+        hint="pass adset with campaign_id for one campaign's ad sets, or ad for everything. At campaign every adSets[] is empty by design, not missing (the answer's depthNote says so).",
     )
 
 

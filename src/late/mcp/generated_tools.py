@@ -10565,7 +10565,7 @@ def register_generated_tools(mcp, _get_client):
 
         - `ad` (default): campaigns, their ad sets and each ad set's ads.
         - `adset`: campaigns and ad sets; every `ads[]` is empty and `adCount` still counts the ads.
-        - `campaign`: campaigns only; every `adSets[]` is empty and `adSetCount` / `adCount` still count them. Defaults to campaign here; pass adset with campaign_id for one campaign's ad sets, or ad for everything."""
+        - `campaign`: campaigns only; every `adSets[]` is empty and `adSetCount` / `adCount` still count them. Defaults to campaign here; pass adset with campaign_id for one campaign's ad sets, or ad for everything. At campaign every adSets[] is empty by design, not missing (the answer's depthNote says so)."""
         client = _get_client()
         try:
             response = client.ad_campaigns.get_ad_tree(
