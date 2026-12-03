@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.124603"
+  version: "1.20261203.135129"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -36179,7 +36179,7 @@ webhooks:
 
         ### Payload notes
 
-        `run.status` is `completed`, or `needs_human` when Ana handed the question to a person. `run.answer` holds the answer; `run.stopReason` says why it stopped (`answered` or `human_review`, among others).
+        `run.status` is `completed`, or `needs_human` when the Support Assistant handed the question to a person. `run.answer` holds the answer; `run.stopReason` says why it stopped (`answered` or `human_review`, among others).
       tags: [Webhook Events]
       requestBody:
         required: true
@@ -100469,7 +100469,8 @@ paths:
                     **TikTok**: patch-style. Pass any subset.
 
                     - `headline` is ignored (no headline slot).
-                    - `body` becomes the in-feed `ad_text`; `linkUrl` becomes `landing_page_url`; `videoUrl` triggers a fresh upload.
+                    - `body` becomes the in-feed `ad_text`; `videoUrl` triggers a fresh upload; `platformPostId` swaps the Spark post.
+                    - `callToAction`, `linkUrl` and `sparkAuthCode` return 400 `invalid_field_value`: TikTok's update cannot change them on an existing ad, so create a new ad in the same ad group instead.
                     - `description`, `videoId` and `existingCreativeId` are Meta-only and return 400.
 
                     **LinkedIn**: requires new media (image via `imageUrl` or video via `videoUrl`); a text-only update returns 400.
@@ -116060,6 +116061,14 @@ paths:
                   eventsReceived: { type: integer, description: Events accepted by the platform. }
                   eventsFailed: { type: integer, description: 'Events rejected (see failures). Events the platform refused only for now are queued instead (see `queued`).' }
                   eventsDropped: { type: integer, description: 'Events not sent because the visitor did not consent (see `consent`).' }
+                  warnings:
+                    type: array
+                    description: 'Left out when there is nothing to warn about. `consent_missing`: events whose visitor is in the EEA, UK or Switzerland were not sent because the request carries no consent; send `consent.adUserData` "GRANTED" when the visitor agreed to ads (`consent.analyticsStorage` for Google Analytics).'
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string, enum: [consent_missing] }
+                        message: { type: string }
                   eventsQueued: { type: integer, description: 'Events the platform refused only for now (rate limit, quota, an outage), which Zernio queued and sends again on its own. Do not resend them: a resend is not sent twice.' }
                   queued:
                     type: array
@@ -117010,11 +117019,15 @@ paths:
                   testCode: { type: [string, "null"], description: 'The test code forwarded to every destination, or `null` when the request carried none.' }
                   warnings:
                     type: array
-                    description: 'Left out when there is nothing to warn about. `no_destination`: no forwarding rule took the events, so they were stored but sent to no platform.'
+                    description: |-
+                      Left out when there is nothing to warn about.
+
+                      - `no_destination`: no forwarding rule took the events, so they were stored but sent to no platform.
+                      - `consent_missing`: events whose visitor is in the EEA, UK or Switzerland were not sent to some platforms because the request does not grant consent. Send `consent.adUserData` "GRANTED" (`consent.analyticsStorage` for Google Analytics), on the request or on each event, when the visitor agreed.
                     items:
                       type: object
                       properties:
-                        code: { type: string, enum: [no_destination] }
+                        code: { type: string, enum: [no_destination, consent_missing] }
                         message: { type: string }
                   destinations:
                     type: array
