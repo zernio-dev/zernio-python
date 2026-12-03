@@ -146,7 +146,7 @@ The server is an OAuth 2.0 **resource server** (FastMCP's resource-server model)
 - No shared credentials or server-wide API keys
 - Browser requests are checked against an Origin allowlist for DNS-rebinding protection (extend with `MCP_ALLOWED_ORIGINS`)
 - Health check, server info, and OAuth discovery endpoints are public (no auth required)
-- The MCP endpoints (`/mcp`, `/sse`, `/chatgpt`) require authentication
+- The MCP endpoints (`/mcp`, `/sse`, `/chatgpt`, `/v2/mcp`) require authentication
 
 ## Get Your Zernio API Key
 

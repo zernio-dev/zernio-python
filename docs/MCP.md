@@ -109,3 +109,16 @@ An unknown name in `?tools=` makes `tools/list` fail with the closest real names
 The remote MCP server speaks **Streamable HTTP** (`POST /mcp`) — the modern single-endpoint transport supported by all current MCP clients. It survives idle timeouts on proxies and bridges like `mcp-remote`. The legacy SSE transport is retired: `GET /sse` answers 410 with the `/mcp` URL, and `/sse` serves Streamable HTTP for clients that saved the old URL.
 
 For deployment and client setup, see the [HTTP Deployment Guide](HTTP_DEPLOYMENT.md).
+
+## API v2 (`/v2/mcp`)
+
+Available from December 7, 2026: `https://mcp.zernio.com/v2/mcp` serves the Zernio API v2 (`https://api.zernio.com/v2`) with the same sign-in as `/mcp` (an API key or a Zernio OAuth access token as the bearer).
+
+- `tools/list` holds 25 pinned operations (posts, profiles, accounts, conversations, comments, metrics, jobs, media) named after their operationId in snake_case, plus `search_operations` and `call_operation`.
+- `search_operations(query)` searches the live catalog (`GET /v2/operations?q=`) and answers operationId, method, path, summary and cost class.
+- `call_operation(operation_id, arguments)` runs any operation: `arguments` holds the path and query parameters by name and `body` for the JSON body. Arguments are checked against the operation's schema before anything is sent.
+- Writes that need an `Idempotency-Key` get a generated one unless `idempotencyKey` is passed; pass the same key to retry safely.
+- An operation that starts background work answers its job at once (from the body, or from the `Location` header when the body is the resource); follow it with `get_job`. A staged ad change answers the change itself.
+- No `limit` is sent unless the agent passes one, so lists answer the API's default page size (50 rows for most lists).
+
+The server reads the spec from `ZERNIO_V2_SPEC_URL` (default `https://zernio.com/openapi-v2.json`) at start and falls back to the snapshot in the package; `ZERNIO_V2_API_URL` overrides the API base URL.

@@ -2,7 +2,7 @@ import re
 
 from fastmcp.server.dependencies import get_http_headers, get_http_request
 
-from late.mcp.constants import ENDPOINT_CHATGPT
+from late.mcp.constants import ENDPOINT_CHATGPT, ENDPOINT_V2_MCP
 
 _CLIENT_NAME_MAX = 64
 _USER_AGENT_MAX = 200
@@ -29,6 +29,8 @@ def _surface() -> str:
         path = get_http_request().url.path
     except RuntimeError:
         return "stdio"
+    if path.startswith(ENDPOINT_V2_MCP):
+        return "v2"
     return "chatgpt" if path.startswith(ENDPOINT_CHATGPT) else "mcp"
 
 

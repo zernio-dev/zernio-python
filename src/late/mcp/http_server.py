@@ -55,6 +55,7 @@ from late.mcp.constants import (
     ENDPOINT_OPENAI_APPS_CHALLENGE,
     ENDPOINT_ROOT,
     ENDPOINT_SSE,
+    ENDPOINT_V2_MCP,
     MCP_PUBLIC_URL,
     MUSE_CHALLENGE_TOKEN,
     OAUTH_AUTHORIZATION_SERVER,
@@ -78,10 +79,12 @@ from late.mcp.telemetry import (
     quiet_routine_logs,
     ship_tool_calls_to_axiom,
 )
+from late.mcp.v2.server import v2_mcp
 from late.mcp.workers import all_workers_ready, mark_worker_ready, worker_count
 
 mcp.add_middleware(ToolTelemetryMiddleware("mcp"))
 chatgpt_mcp.add_middleware(ToolTelemetryMiddleware("chatgpt"))
+v2_mcp.add_middleware(ToolTelemetryMiddleware("v2"))
 
 _DISCONNECT_EXC_TYPES = (ClientDisconnect, anyio.ClosedResourceError, anyio.BrokenResourceError)
 _EMPTY_STREAM_EXCEPTION_MESSAGE = "Received exception from stream: "
@@ -172,6 +175,7 @@ async def handle_root(request: Request) -> HTMLResponse | JSONResponse:
             "transport": TRANSPORT_TYPE,
             "endpoints": {
                 "mcp": f"{ENDPOINT_MCP} (POST) - Streamable HTTP transport (recommended)",
+                "v2": f"{ENDPOINT_V2_MCP} (POST) - API v2, available from December 7, 2026",
                 "health": f"{ENDPOINT_HEALTH} (GET) - Health check",
             },
             "documentation": DOCS_URL,
@@ -197,6 +201,11 @@ async def handle_health(_request: Request) -> JSONResponse:
     )
 
 
+_REMOTES = [
+    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
+    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_V2_MCP}"},
+]
+
 _SERVER_CARD = {
     "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/schema/server-card.schema.json",
     "name": "zernio",
@@ -209,7 +218,7 @@ _SERVER_CARD = {
     "icon": "https://media.zernio.com/site-assets/brand/icon-primary.png",
     "websiteUrl": "https://zernio.com",
     "repository": {"url": "https://github.com/zernio-dev/zernio-python", "source": "github"},
-    "remotes": [{"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"}],
+    "remotes": _REMOTES,
     "serverInfo": {
         "name": "zernio",
         "title": "Zernio Social Media API",
@@ -264,7 +273,7 @@ async def handle_registry_manifest(_request: Request) -> JSONResponse:
             "description": "Schedule, publish, and analyze social media across 15+ platforms, plus inbox, ads, and analytics.",
             "version": "1.0.0",
             "repository": {"url": "https://github.com/zernio-dev/zernio-python", "source": "github"},
-            "remotes": [{"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"}],
+            "remotes": _REMOTES,
         },
         headers={"Cache-Control": "public, max-age=3600"},
     )
@@ -343,6 +352,7 @@ _ORIGIN_GUARDED_PATHS = (
     ENDPOINT_MCP.rstrip("/"),
     ENDPOINT_SSE.rstrip("/"),
     ENDPOINT_CHATGPT.rstrip("/"),
+    ENDPOINT_V2_MCP.rstrip("/"),
 )
 
 
@@ -473,6 +483,7 @@ def build_app() -> Starlette:
     )
     _graft_streamable_endpoint(app, mcp, ENDPOINT_SSE)
     _graft_streamable_endpoint(app, chatgpt_mcp, ENDPOINT_CHATGPT)
+    _graft_streamable_endpoint(app, v2_mcp, ENDPOINT_V2_MCP)
 
     # add_middleware order: last added runs first. RootAlias must rewrite the
     # path before OriginGuard matches on it. FastMCP authenticates all MCP
