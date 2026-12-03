@@ -8528,11 +8528,15 @@ def register_generated_tools(mcp, _get_client):
             Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat
 
             Args:
-                include_empty: Meta only. Set true to also list campaigns with ZERO ads, with `adCount: 0` and zeroed metrics.
+                include_empty: Set true to also list campaigns with ZERO ads, on every ads network, with `adCount: 0` and zeroed metrics. They come from the campaigns each network's sync stores and those created through Zernio.
 
-        Campaign reads aggregate over ad documents, so such campaigns are normally invisible. The two-step create (campaign, then ads via `existingCampaignId`) leaves one behind whenever Meta rejects the ad step.
+        Campaign reads aggregate over ads, so such campaigns are normally invisible. The two-step create (campaign, then ads via `existingCampaignId`) leaves one behind whenever the network rejects the ad step.
 
-        Requires `accountId` and `adAccountId`, since an empty campaign has no ad row to resolve a token or ad account from.
+        At most 500 campaigns with zero ads are added: the newest by the platform's creation date first, then those without one (most Google, Microsoft Ads and OpenAI campaigns), newest stored in Zernio first.
+
+        In the answer they sort with the others by spend, so they come after every campaign that spent in the range.
+
+        `pageId` matches none of them, since a campaign with no ads has no Page. With a delivery filter (`hasDelivery=true`, or `minSpend` above 0), only campaigns that delivered in the range stay.
                 page: Page number (1-based)
                 limit
                 source: `all` (default) returns both Zernio-created ads and those discovered from the platform's ad manager. Matches the web UI's default view. Pass `zernio` to restrict to isExternal=false only. Status is NOT filtered by default; use the `status` param for that.
