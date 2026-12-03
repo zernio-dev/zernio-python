@@ -282,6 +282,65 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Get a Facebook Page's profile picture and cover",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def account_settings_get_facebook_page_images(account_id: str) -> str:
+        """Get a Facebook Page's profile picture and cover
+
+        Returns the profile picture and cover photo of the Page selected on a `facebook`
+        account, as Meta returns them from the Page node. Image URLs are temporary
+        Facebook CDN links.
+
+        Args:
+            account_id: The ID of a connected Facebook account. (required)"""
+        client = _get_client()
+        try:
+            response = client.account_settings.get_facebook_page_images(
+                account_id=account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Set a Facebook Page's profile picture or cover",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def account_settings_update_facebook_page_images(
+        account_id: str, picture_url: str | None = None, cover_url: str | None = None
+    ) -> str:
+        """Set a Facebook Page's profile picture or cover
+
+        Sets the profile picture, the cover photo, or both, of the Page selected on a
+        `facebook` account from public image URLs that Meta downloads. The cover is
+        uploaded as an unpublished Page photo, then set as the cover.
+
+        Returns the images read back from Meta. The picture is set first, so a refused
+        cover leaves the new picture in place. Meta refusals come back as `platform_api_error`.
+
+        Args:
+            account_id: The ID of a connected Facebook account. (required)
+            picture_url: Public http(s) URL of the new profile picture. Square images of at least 180x180 work best.
+            cover_url: Public http(s) URL of the new cover photo. Facebook recommends 851x315 or larger."""
+        client = _get_client()
+        try:
+            response = client.account_settings.update_facebook_page_images(
+                account_id=account_id, picture_url=picture_url, cover_url=cover_url
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List a Facebook Page's photo albums",
             readOnlyHint=True,
             destructiveHint=False,
@@ -7705,6 +7764,7 @@ def register_generated_tools(mcp, _get_client):
         from_date: str | None = None,
         to_date: str | None = None,
         view: Literal["full", "summary"] = "summary",
+        include_metrics: bool = True,
     ) -> str:
         """List ads
 
@@ -7755,7 +7815,8 @@ def register_generated_tools(mcp, _get_client):
         - `creative` with only `headline`, `body` (cut to 200 characters), `linkUrl`, `callToAction` and `effectiveObjectStoryId`.
         - `metrics` without `costPerAction` and without any metric that is 0: an absent metric means 0.
 
-        Read one ad with `platformAdId` and `view=full` for the rest. Defaults to summary here; pass full for everything."""
+        Read one ad with `platformAdId` and `view=full` for the rest. Defaults to summary here; pass full for everything.
+                include_metrics: Set `false` to read the ads without metrics: no `metrics` field, no metrics read and no metrics backfill, so a call that only needs names and ids is cheap."""
         client = _get_client()
         try:
             response = client.ad_campaigns.list_ads(
@@ -7776,6 +7837,7 @@ def register_generated_tools(mcp, _get_client):
                 from_date=from_date,
                 to_date=to_date,
                 view=view,
+                include_metrics=include_metrics,
             )
             return _format_response(response)
         except Exception as e:
@@ -8444,6 +8506,7 @@ def register_generated_tools(mcp, _get_client):
         to_date: str | None = None,
         has_delivery: bool | None = None,
         min_spend: float | None = None,
+        include_metrics: bool = True,
         live: bool = False,
     ) -> str:
         """List campaigns
@@ -8486,6 +8549,7 @@ def register_generated_tools(mcp, _get_client):
 
         Unlike `status`, which reads a campaign's CURRENT state, this filters on what happened inside the window. It filters the campaign set itself, so `pagination.total` counts only matching campaigns. Mirrors the same filter on /v1/ads/tree.
                 min_spend: Return only campaigns whose spend between `fromDate` and `toDate` reaches this amount, in each campaign's OWN currency (the `currency` field on the campaign). Implies `hasDelivery`; `minSpend=0` applies no filter. Mirrors the same filter on /v1/ads/tree.
+                include_metrics: Set `false` to list the campaigns without metrics: no `metrics` field, no metrics read and no reach overlay, newest campaign first. A delivery filter (`hasDelivery=true`, or `minSpend` above 0) needs metrics and answers 400 with it.
                 live: Read the on/off switches live from the platform instead of returning synced values. See "Status freshness" in the operation description.
 
         - The fresh values are stored (later reads return them too), and the response carries `statusReadAt`, the time of the read.
@@ -8516,6 +8580,7 @@ def register_generated_tools(mcp, _get_client):
                 to_date=to_date,
                 has_delivery=has_delivery,
                 min_spend=min_spend,
+                include_metrics=include_metrics,
                 live=live,
             )
             return _format_response(response)
@@ -63260,6 +63325,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "account_settings_delete_messenger_ice_breakers": ("accounts:write",),
     "account_settings_delete_messenger_menu": ("accounts:write",),
     "account_settings_delete_telegram_commands": ("accounts:write",),
+    "account_settings_get_facebook_page_images": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "account_settings_get_facebook_page_info": (
         "accounts:read",
         "accounts:write",
@@ -63307,6 +63376,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "account_settings_set_messenger_menu": ("accounts:write",),
     "account_settings_set_telegram_commands": ("accounts:write",),
     "account_settings_unblock_facebook_user": ("accounts:write",),
+    "account_settings_update_facebook_page_images": ("accounts:write",),
     "account_settings_update_facebook_page_info": ("accounts:write",),
     "accounts_batch_get_google_business_reviews": ("messaging:write",),
     "accounts_create_google_business_media": ("accounts:write",),

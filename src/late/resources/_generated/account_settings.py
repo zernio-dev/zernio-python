@@ -129,6 +129,28 @@ class AccountSettingsResource:
             f"/v1/accounts/{account_id}/facebook-page-info", data=payload
         )
 
+    def get_facebook_page_images(self, account_id: str) -> dict[str, Any]:
+        """Get a Facebook Page's profile picture and cover"""
+        return self._client._get(f"/v1/accounts/{account_id}/facebook-page-images")
+
+    def update_facebook_page_images(
+        self,
+        account_id: str,
+        *,
+        picture_url: str | None = None,
+        cover_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Set a Facebook Page's profile picture or cover"""
+        payload = self._build_body(
+            {
+                "pictureUrl": picture_url,
+                "coverUrl": cover_url,
+            }
+        )
+        return self._client._patch(
+            f"/v1/accounts/{account_id}/facebook-page-images", data=payload
+        )
+
     def list_facebook_albums(
         self, account_id: str, *, limit: int | None = 25, cursor: str | None = None
     ) -> dict[str, Any]:
@@ -343,6 +365,30 @@ class AccountSettingsResource:
         )
         return await self._client._apatch(
             f"/v1/accounts/{account_id}/facebook-page-info", data=payload
+        )
+
+    async def aget_facebook_page_images(self, account_id: str) -> dict[str, Any]:
+        """Get a Facebook Page's profile picture and cover (async)"""
+        return await self._client._aget(
+            f"/v1/accounts/{account_id}/facebook-page-images"
+        )
+
+    async def aupdate_facebook_page_images(
+        self,
+        account_id: str,
+        *,
+        picture_url: str | None = None,
+        cover_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Set a Facebook Page's profile picture or cover (async)"""
+        payload = self._build_body(
+            {
+                "pictureUrl": picture_url,
+                "coverUrl": cover_url,
+            }
+        )
+        return await self._client._apatch(
+            f"/v1/accounts/{account_id}/facebook-page-images", data=payload
         )
 
     async def alist_facebook_albums(

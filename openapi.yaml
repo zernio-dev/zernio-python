@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.102055"
+  version: "1.20261203.115926"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -16201,6 +16201,10 @@ components:
             Optional first comment, posted right after publishing as a reply to the published post. With threadItems, it replies to the root post.
 
             Up to 500 characters (the Threads post limit). The reply is itself a Threads post, so it uses one of the 250 posts a profile may publish per 24 hours.
+        isAiGenerated:
+          type: boolean
+          default: false
+          description: 'When true, Threads shows its AI info label on the post. Forwarded as is_made_with_ai on text, image, video and carousel posts, and on every post in threadItems. false adds no disclosure and does not stop Threads labeling AI content on its own.'
         threadItems:
           type: array
           description: >
@@ -16233,7 +16237,7 @@ components:
         isAiGenerated:
           type: boolean
           default: false
-          description: 'When true, Facebook shows its AI-disclosure label on the post. Forwarded as is_ai_generated on Reels (contentType=reel) and video Stories (contentType=story with a video). Meta documents no such parameter for feed posts, feed videos or photo Stories, so the flag is accepted with a warning and no label there.'
+          description: 'When true, Facebook shows its AI-disclosure label on the video. Forwarded as is_ai_generated on feed videos, Reels and video Stories. Meta has no such parameter for photo or text posts and photo Stories, so the flag is accepted with a warning and no label there.'
         pageId:
           type: string
           description: Target Facebook Page ID for multi-page posting. If omitted, uses the default page. Use GET /v1/accounts/{id}/facebook-page to list pages.
@@ -16631,6 +16635,15 @@ components:
           type: object
           description: 'Opening hours keyed `{day}_{slot}_{open|close}`, for example `mon_1_open: "09:00"`. Empty when the Page has none.'
           additionalProperties: { type: string }
+
+    FacebookPageImages:
+      type: object
+      required: [pictureUrl, isDefaultPicture, coverPhotoId, coverUrl]
+      properties:
+        pictureUrl: { type: [string, "null"], description: 'Temporary Facebook CDN URL of the large profile picture.' }
+        isDefaultPicture: { type: boolean, description: "True while the Page shows Facebook's default avatar." }
+        coverPhotoId: { type: [string, "null"], description: 'Facebook photo ID of the cover, null when the Page has none.' }
+        coverUrl: { type: [string, "null"], description: 'Temporary Facebook CDN URL of the cover photo.' }
 
     InstagramTaggedMedia:
       type: object
@@ -62402,6 +62415,123 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
 
+  /v1/accounts/{accountId}/facebook-page-images:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getFacebookPageImages
+      tags: [Account Settings]
+      summary: Get a Facebook Page's profile picture and cover
+      description: |
+        Returns the profile picture and cover photo of the Page selected on a `facebook`
+        account, as Meta returns them from the Page node. Image URLs are temporary
+        Facebook CDN links.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: The ID of a connected Facebook account.
+          schema: { type: string }
+      responses:
+        '200':
+          description: The Page's profile picture and cover
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FacebookPageImages' }
+        '400':
+          description: 'Invalid accountId, an account on another platform (`platform_not_supported`), or Meta refused the request (`platform_api_error`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The API key is not scoped to this account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The account is not reachable by the caller (`account_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '422':
+          x-summary: "The connection has no Facebook Page selected: select a Page or reconnect the account."
+          description: The connection has no Facebook Page selected (`linked_account_required`). Select a Page or reconnect the account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+    patch:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateFacebookPageImages
+      tags: [Account Settings]
+      summary: Set a Facebook Page's profile picture or cover
+      description: |
+        Sets the profile picture, the cover photo, or both, of the Page selected on a
+        `facebook` account from public image URLs that Meta downloads. The cover is
+        uploaded as an unpublished Page photo, then set as the cover.
+
+        Returns the images read back from Meta. The picture is set first, so a refused
+        cover leaves the new picture in place. Meta refusals come back as `platform_api_error`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          description: The ID of a connected Facebook account.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                pictureUrl: { type: string, format: uri, maxLength: 2048, description: 'Public http(s) URL of the new profile picture. Square images of at least 180x180 work best.' }
+                coverUrl: { type: string, format: uri, maxLength: 2048, description: 'Public http(s) URL of the new cover photo. Facebook recommends 851x315 or larger.' }
+            example:
+              pictureUrl: https://cdn.example.com/logo.png
+              coverUrl: https://cdn.example.com/cover.jpg
+      responses:
+        '200':
+          description: The Page's profile picture and cover after the update
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FacebookPageImages' }
+        '400':
+          x-summary: "The request is invalid, the account is on another platform, or Meta refused the image: send a public image URL for a supported account."
+          description: 'Invalid accountId, an empty body, an unknown field or a URL that is not http(s), an account on another platform (`platform_not_supported`), or Meta refused the image (`platform_api_error`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          x-summary: "The API key is not scoped to this account, or Meta refused the edit: use a permitted key or an editing account."
+          description: 'The API key is not scoped to this account, or Meta refused the edit (`platform_api_error`, for example a Page role that cannot edit the Page).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: The account is not reachable by the caller (`account_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409': { $ref: '#/components/responses/AccountConnectionRequired' }
+        '422':
+          x-summary: "The connection has no Facebook Page selected: select a Page or reconnect the account."
+          description: The connection has no Facebook Page selected (`linked_account_required`). Select a Page or reconnect the account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '502':
+          description: Meta accepted the cover image but returned no photo ID, so the cover was not changed (`platform_api_error`). Retry the request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
   /v1/accounts/{accountId}/facebook-albums:
     get:
       x-resource-group: "accounts"
@@ -92343,6 +92473,7 @@ paths:
         - { name: fromDate, in: query, schema: { type: string, format: date }, description: "Start of metrics date range (YYYY-MM-DD). Defaults to 90 days ago." }
         - { name: toDate, in: query, schema: { type: string, format: date }, description: "End of metrics date range (YYYY-MM-DD). Defaults to today. Max 730-day range." }
         - { name: view, in: query, schema: { type: string, enum: [full, summary], default: full }, description: "`full` (default) returns every field. `summary` is about 80% smaller per ad and keeps only:\n\n- `_id`, `name`, `platform`, `status`, `platformStatus`, `servingStatuses` (left out when empty), `configuredStatus`, `reviewStatus`, `rejectionReason`, `goal`.\n- The platform ids, `accountId`, `profileId`, `campaignName`, `adSetName`, `budget`, `currency`, `isExternal`, `creativeType`, `platformCreatedAt`, `createdAt`.\n- `postId` as the post id, not the expanded post.\n- `creative` with only `headline`, `body` (cut to 200 characters), `linkUrl`, `callToAction` and `effectiveObjectStoryId`.\n- `metrics` without `costPerAction` and without any metric that is 0: an absent metric means 0.\n\nRead one ad with `platformAdId` and `view=full` for the rest." }
+        - { name: includeMetrics, in: query, schema: { type: boolean, default: true }, description: "Set `false` to read the ads without metrics: no `metrics` field, no metrics read and no metrics backfill, so a call that only needs names and ids is cheap." }
       responses:
         '200':
           description: Paginated ads
@@ -96724,6 +96855,7 @@ paths:
         - { name: toDate, in: query, schema: { type: string, format: date }, description: "End of metrics date range (YYYY-MM-DD, inclusive). Defaults to today. Max 730-day range." }
         - { name: hasDelivery, in: query, schema: { type: boolean }, description: "Return only campaigns that delivered between `fromDate` and `toDate`: spend above zero, or impressions served at zero spend.\n\nUnlike `status`, which reads a campaign's CURRENT state, this filters on what happened inside the window. It filters the campaign set itself, so `pagination.total` counts only matching campaigns. Mirrors the same filter on /v1/ads/tree." }
         - { name: minSpend, in: query, schema: { type: number, minimum: 0 }, description: "Return only campaigns whose spend between `fromDate` and `toDate` reaches this amount, in each campaign's OWN currency (the `currency` field on the campaign). Implies `hasDelivery`; `minSpend=0` applies no filter. Mirrors the same filter on /v1/ads/tree." }
+        - { name: includeMetrics, in: query, schema: { type: boolean, default: true }, description: "Set `false` to list the campaigns without metrics: no `metrics` field, no metrics read and no reach overlay, newest campaign first. A delivery filter (`hasDelivery=true`, or `minSpend` above 0) needs metrics and answers 400 with it." }
         - $ref: '#/components/parameters/LiveStatusRead'
       responses:
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }
