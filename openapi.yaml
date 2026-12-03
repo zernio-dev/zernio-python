@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.171649"
+  version: "1.20261203.191250"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -203,8 +203,8 @@ x-documentation:
     - `conversation.started` - A new conversation opened between one of your accounts and a contact, in either direction (any DM platform, and SMS); fires only the first time the thread appears
     - `conversation.control_changed` - Control of a conversation moved (Meta Business Agent on WhatsApp, Meta's conversation routing on Facebook and Instagram). WhatsApp: Meta Business Agent took it over or handed it to you; while `control.owner` is `ai_agent`, inbound messages arrive with `metadata.standby: true` and the agent answers them, and sending a message takes control back. Facebook and Instagram (Meta's conversation routing, which replaced the Handover Protocol for Instagram in October 2025): Meta told Zernio that another app passed the thread to it or took it from it; while you are not the owner, inbound arrive with `metadata.standby: true` and sends fail with `not_thread_owner` unless Meta lets Zernio take control (Facebook Login connections with a conversation routing default app and take-control permission; an Instagram Login connection cannot take and waits for the owner to pass it)
     - `message.sent` - DM sent via the API. `message.sentVia` says which Zernio surface produced it, and `automationId`, `workflowId` / `executionId`, `broadcastId` or `sequenceId` name the automation, workflow run, broadcast or sequence that sent it
-    - `message.edited` - A sender edited a message (Instagram, Messenger, Telegram, WhatsApp)
-    - `message.deleted` - A sender deleted ("unsent") a message (Instagram; WhatsApp in both directions, whether the business deleted a message it sent or the customer deleted one they sent). `message.direction` tells the two apart.
+    - `message.edited` - A sender edited a message (Instagram, Messenger, Telegram, WhatsApp Coexistence numbers)
+    - `message.deleted` - A sender deleted ("unsent") a message (Instagram, LINE; WhatsApp Coexistence numbers in both directions, whether the business deleted a message it sent or the customer deleted one they sent). `message.direction` tells the two apart.
     - `message.delivered` - An outgoing message was delivered (WhatsApp, Messenger, SMS, RCS)
     - `message.read` - An outgoing message was read by the recipient (WhatsApp, Messenger, Instagram, RCS)
     - `message.failed` - An outgoing message failed delivery (WhatsApp, SMS, RCS; on SMS the carrier's error code rides in `error`)
@@ -13210,7 +13210,8 @@ components:
         Webhook payload for message.deleted events. Fires when the sender deletes (unsends) a message. Read `message.direction` to tell the directions apart.
 
         - Instagram: incoming unsend.
-        - WhatsApp, both directions: an outgoing message the business deleted (via the Cloud API, or from the WhatsApp Business app on a Coexistence number), and an incoming message the customer deleted.
+        - LINE: incoming unsend.
+        - WhatsApp (Coexistence numbers), both directions: an outgoing message the business deleted from the WhatsApp Business app, and an incoming message the customer deleted.
 
         message.text and message.attachments retain the content from before the delete. The Zernio dashboard does not show it, but authorized API consumers may access it for moderation, compliance, or archival use.
       required: [id, event, message, deletedAt, conversation, account, timestamp]
@@ -23317,6 +23318,28 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GoogleCallAssetScheduleWindow'
+    GoogleLinkedAsset:
+      type: object
+      description: "A linked asset of a field type without its own list, such as one Google created automatically (LOGO, PROMOTION, PRICE, LEAD_FORM). Remove the link with its resource name."
+      properties:
+        assetResourceName:
+          type: string
+        assetId:
+          type: string
+        fieldType:
+          type: string
+          description: "Google Ads AssetFieldType of the link, e.g. LOGO or PROMOTION."
+        assetType:
+          type: [string, "null"]
+          description: "Google Ads AssetType, e.g. IMAGE or PROMOTION."
+        name:
+          type: [string, "null"]
+        text:
+          type: [string, "null"]
+          description: "Text of a text asset. Null for other asset types."
+        imageUrl:
+          type: [string, "null"]
+          description: "Google-hosted copy of an image asset. Null for other asset types."
     GoogleBusinessAssetReview:
       type: object
       description: "Where Google stands on a campaign's business name or logo. Google reviews them after the create: a new one is usually PENDING with ASSET_UNDER_REVIEW. A disapproved name or logo does not stop the ads: they show the display URL instead."
@@ -26314,7 +26337,7 @@ components:
         key: { type: string, description: 'The name to send the value under in `inputs`, for example `adAccount`.', example: adAccount }
         type:
           type: string
-          enum: [ad_account, profile, social_account, social_accounts, notify_destination, number, money, percent, choice]
+          enum: [ad_account, profile, social_account, social_accounts, notify_destination, number, money, percent, choice, text]
           description: >-
             What the value is. `ad_account`: `{ accountId, adAccountId }`. `profile`: a profile id. `social_account`:
             one social account id of that profile (a comment to DM or a sequence).
@@ -26322,7 +26345,7 @@ components:
 
             `social_accounts`: an array of social account ids. `notify_destination`: an array of `{ accountId, to?, channelId? }`.
             `number`, `money` (in the ad account's currency) and `percent`: a number within the bounds below. `choice`:
-            one of `options[].value`.
+            one of `options[].value`. `text`: a string of 1 to 500 characters, for example a lead form's consent checkbox key.
         label: { type: string, example: Ad account }
         optional: { type: boolean, description: 'True when an install may leave it out. A field that points at a left-out input is dropped.' }
         default: { type: [string, number], description: Used when an install leaves the input out. An input with a default is never missing. }
@@ -31772,11 +31795,24 @@ webhooks:
       operationId: onMessageEdited
       summary: Message edited event
       description: |
-        A sender edited a previously sent message on Instagram, Facebook Messenger, Telegram or WhatsApp.
+        A sender edited a message Zernio already stored, on WhatsApp, Instagram, Facebook Messenger or Telegram. The example is a WhatsApp customer edit.
+
+        ### Matching the original
+
+        `message.id` and `message.platformMessageId` are the same values `message.received` or `message.sent` carried for that message. On WhatsApp, `platformMessageId` is the original `wamid`.
 
         ### Payload notes
 
-        `editHistory` holds every prior version, oldest first. `message.text` is the latest version.
+        - `message.text` and `message.attachments` are the latest version.
+        - `editHistory` holds every prior version, oldest first. The first entry's `editedAt` is the original send time.
+        - `message.direction` is `incoming` for a customer edit and `outgoing` for a business edit.
+
+        ### Platform notes
+
+        - **WhatsApp:** [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers only, in both directions (customer edits, and business edits from the WhatsApp Business app). A media caption edit fires it too, with the new caption in `message.text`.
+        - **Instagram and Messenger:** either side's edit, when Meta reports it. Meta sends the new text only, so `attachments` keep the stored media.
+        - **Telegram:** edits in the connected group or channel. Edits by bots and in private chats do not fire it.
+        - An edit to a message Zernio never stored fires nothing.
       tags: [Webhook Events]
       requestBody:
         required: true
@@ -31789,16 +31825,16 @@ webhooks:
               message:
                 id: 507f1f77bcf86cd799439015
                 conversationId: 507f1f77bcf86cd799439014
-                platform: instagram
-                platformMessageId: aWdfZAG1zYW1wbGVfbWVzc2FnZQ
+                platform: whatsapp
+                platformMessageId: wamid.SAMPLE1234567890
                 direction: incoming
                 text: Hi! Is this still available in blue?
                 attachments: []
                 sender:
-                  id: '17841400000000001'
+                  id: '15555550101'
                   name: Sample Customer
-                  username: sample_customer
-                sentAt: '2026-01-15T10:00:00.000Z'
+                  contactId: 507f1f77bcf86cd799439016
+                sentAt: '2026-01-14T10:00:00.000Z'
                 isRead: false
               editHistory:
                 - text: Hi! Is this still available?
@@ -31808,18 +31844,16 @@ webhooks:
               editedAt: '2026-01-15T10:00:00.000Z'
               conversation:
                 id: 507f1f77bcf86cd799439014
-                platformConversationId: t_10000000000000001
-                participantId: '17841400000000001'
+                platformConversationId: '15555550101'
+                participantId: '15555550101'
                 participantName: Sample Customer
-                participantUsername: sample_customer
-                participantPicture: https://example.com/sample-avatar.jpg
                 status: active
                 contactId: 507f1f77bcf86cd799439016
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
-                platform: instagram
-                username: sample_brand
+                platform: whatsapp
+                username: '+15555550100'
                 displayName: Sample Brand
               profiles:
                 - id: 507f1f77bcf86cd799439012
@@ -31834,15 +31868,25 @@ webhooks:
       operationId: onMessageDeleted
       summary: Message deleted event
       description: |
-        A sender deleted (unsent) a message on Instagram or WhatsApp.
+        A sender deleted (unsent) a message Zernio already stored, on WhatsApp, Instagram or LINE. The example is a WhatsApp customer deletion.
 
-        ### Platform notes
+        ### Matching the original
 
-        Instagram reports incoming unsends. WhatsApp reports both directions, including business deletions through the Cloud API or a Coexistence app. `message.direction` tells them apart.
+        `message.id` and `message.platformMessageId` are the same values `message.received` or `message.sent` carried for that message. On WhatsApp, `platformMessageId` is the original `wamid`.
 
         ### Payload notes
 
-        The payload keeps the pre-delete `text` and `attachments` for moderation, compliance or archival. The Zernio dashboard does not show this content.
+        - `message` is the message as it was before the delete, `text` and `attachments` included. The Zernio dashboard hides that content.
+        - `deletedAt` is when the platform reported the delete. There is no separate deleted flag in the payload: the event itself is the signal.
+        - `message.direction` is `incoming` for a customer deletion and `outgoing` for a business deletion.
+
+        ### Platform notes
+
+        - **WhatsApp:** [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Customer deletions arrive as `incoming`. Business deletions from the WhatsApp Business app arrive as `outgoing`, matched by `wamid` whatever sent the message.
+        - **Instagram:** the customer unsent a message.
+        - **LINE:** the user unsent a message.
+        - Messenger and Telegram do not report deletes. Zernio cannot delete a message on WhatsApp, Instagram or Messenger ([Delete message](/messages/delete-inbox-message) returns `400`).
+        - A delete of a message Zernio never stored fires nothing.
       tags: [Webhook Events]
       requestBody:
         required: true
@@ -31855,32 +31899,30 @@ webhooks:
               message:
                 id: 507f1f77bcf86cd799439015
                 conversationId: 507f1f77bcf86cd799439014
-                platform: instagram
-                platformMessageId: aWdfZAG1zYW1wbGVfbWVzc2FnZQ
+                platform: whatsapp
+                platformMessageId: wamid.SAMPLE1234567890
                 direction: incoming
                 text: Hi! Is this still available?
                 attachments: []
                 sender:
-                  id: '17841400000000001'
+                  id: '15555550101'
                   name: Sample Customer
-                  username: sample_customer
-                sentAt: '2026-01-15T10:00:00.000Z'
+                  contactId: 507f1f77bcf86cd799439016
+                sentAt: '2026-01-14T10:00:00.000Z'
                 isRead: false
               deletedAt: '2026-01-15T10:00:00.000Z'
               conversation:
                 id: 507f1f77bcf86cd799439014
-                platformConversationId: t_10000000000000001
-                participantId: '17841400000000001'
+                platformConversationId: '15555550101'
+                participantId: '15555550101'
                 participantName: Sample Customer
-                participantUsername: sample_customer
-                participantPicture: https://example.com/sample-avatar.jpg
                 status: active
                 contactId: 507f1f77bcf86cd799439016
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
-                platform: instagram
-                username: sample_brand
+                platform: whatsapp
+                username: '+15555550100'
                 displayName: Sample Brand
               profiles:
                 - id: 507f1f77bcf86cd799439012
@@ -100980,6 +101022,16 @@ paths:
                             height:
                               type: integer
                         - $ref: '#/components/schemas/GoogleBusinessAssetReview'
+                  otherAssets:
+                    type: array
+                    description: "Every other linked asset, such as logos or promotions Google added automatically. Detach one with DELETE using its campaignAssetResourceName."
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            campaignAssetResourceName:
+                              type: string
+                        - $ref: '#/components/schemas/GoogleLinkedAsset'
                   cachedAt:
                     type:
                     - string
@@ -101018,9 +101070,15 @@ paths:
       x-platforms:
       - google
       description: |
-        Adds sitelinks, callouts, structured snippets, call assets (phone numbers) and images to a Google campaign in one step.
+        Adds sitelinks, callouts, structured snippets, call assets (phone numbers), images, and a Search campaign's business name and logo to a Google campaign in one step.
 
         Creates and attaches sitelinks, callouts, structured snippets, call assets and image assets in one Google mutation. Google shows images only on accounts it deems eligible (account age, policy history, vertical).
+
+        `businessName` and `businessLogo` are attached after that as the campaign's `BUSINESS_NAME` and `BUSINESS_LOGO` assets, with the same checks as `POST /v1/ads/create`. Google may refuse them (advertiser verification, policy):
+
+        - When anything else in the request was attached, a refused one is listed in `warnings` (`business_name_not_attached:`, `business_logo_not_attached:`).
+        - When nothing was attached, the request answers `422 invalid_field_value`.
+        - Read their approval status with GET and remove them with DELETE on this path.
       security:
       - bearerAuth: []
       parameters:
@@ -101089,7 +101147,16 @@ paths:
                   maxItems: 20
                   description: "Public image URLs, uploaded to Google as image assets. Landscape 1.91:1 (min 600x314)\
                     \ or square 1:1 (min 300x300), up to 5 MB each."
-              description: "Provide at least one of sitelinks, callouts, structuredSnippets, callAssets or images. Sitelink description1\
+                businessName:
+                  type: string
+                  minLength: 1
+                  maxLength: 25
+                  description: "Search campaigns: the business name Google shows next to the ads (`BUSINESS_NAME` campaign asset)."
+                businessLogo:
+                  type: string
+                  format: uri
+                  description: "Search campaigns: public URL of the business logo (`BUSINESS_LOGO` campaign asset). PNG or JPG, square, at least 128x128 (1200x1200 recommended), up to 5120 KB."
+              description: "Provide at least one of sitelinks, callouts, structuredSnippets, callAssets, images, businessName or businessLogo. Sitelink description1\
                 \ and description2 must be supplied together."
             example:
               accountId: 64b1f0c8a1b2c3d4e5f60718
@@ -101138,6 +101205,12 @@ paths:
                     type: array
                     items:
                       type: string
+                  businessNameAssetResourceName: { type: string, description: "Present when the business name was attached." }
+                  businessLogoAssetResourceName: { type: string, description: "Present when the business logo was attached." }
+                  warnings:
+                    type: array
+                    items: { type: string }
+                    description: "A business name or logo Google refused, while the rest of the request was attached."
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -101152,6 +101225,8 @@ paths:
             To fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
+        '422':
+          description: "Nothing was attached: the business name or logo, the only assets sent, was refused (`invalid_field_value`, `param` names the field)."
         '429':
           description: "Google Ads operations budget or platform quota exhausted."
         '501':
@@ -101431,6 +101506,16 @@ paths:
                           type: integer
                         height:
                           type: integer
+                  otherAssets:
+                    type: array
+                    description: "Every other linked asset, such as ones Google added automatically. Detach one with DELETE using its adGroupAssetResourceName."
+                    items:
+                      allOf:
+                        - type: object
+                          properties:
+                            adGroupAssetResourceName:
+                              type: string
+                        - $ref: '#/components/schemas/GoogleLinkedAsset'
                   cachedAt:
                     type:
                     - string
@@ -114243,17 +114328,16 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: estimateAdReach
       tags: ["Ad Targeting"]
-      x-platforms: ["meta", "linkedin", "pinterest", "x", "snapchat"]
+      x-platforms: ["meta", "linkedin", "pinterest", "snapchat"]
       summary: Estimate audience reach
       description: |
         Estimates how many people a targeting setup would reach before you create a campaign.
 
         Returns a normalized pre-flight audience-size estimate for a targeting spec,
         before any campaign is created. Backed by each platform's native reach API
-        (Meta `delivery_estimate`, LinkedIn `audienceCounts`, X `audience_summary`,
-        Pinterest `audience_sizing`).
+        (Meta `delivery_estimate`, LinkedIn `audienceCounts`, Pinterest `audience_sizing`).
 
-        Platforms without a usable pre-flight reach API (Google Search/Display, TikTok)
+        Platforms without a usable pre-flight reach API (Google Search/Display, TikTok, X)
         return `available: false` with no bounds, so clients can hide or grey out the
         estimate rather than treat the absence as an error.
       security:
@@ -114267,7 +114351,7 @@ paths:
               required: [accountId, adAccountId]
               properties:
                 accountId: { type: string, description: "Zernio account ID on the target ad platform (the estimate runs against its platform)." }
-                adAccountId: { type: string, description: "Required. The platform ad-account ID the reach call runs against (Meta act_..., LinkedIn numeric sponsoredAccount ID, Pinterest ad-account ID, X account ID) - every backing reach API is scoped to one ad account. Get it from GET /v1/ads/accounts." }
+                adAccountId: { type: string, description: "Required. The platform ad-account ID the reach call runs against (Meta act_..., LinkedIn numeric sponsoredAccount ID, Pinterest ad-account ID) - every backing reach API is scoped to one ad account. Get it from GET /v1/ads/accounts." }
                 spec:
                   allOf: [{ $ref: '#/components/schemas/TargetingSpec' }]
                   description: "The targeting spec to estimate. Same shape used by POST /v1/ads/create. Required unless `rawTargeting` is sent; with `rawTargeting` it can be omitted or minimal."

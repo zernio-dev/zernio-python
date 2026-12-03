@@ -1386,6 +1386,8 @@ class AdCampaignsResource:
         structured_snippets: list[Any] | None = None,
         call_assets: list[Any] | None = None,
         images: list[str] | None = None,
+        business_name: str | None = None,
+        business_logo: str | None = None,
     ) -> dict[str, Any]:
         """Attach campaign assets"""
         payload = self._build_body(
@@ -1399,6 +1401,8 @@ class AdCampaignsResource:
                 "structuredSnippets": structured_snippets,
                 "callAssets": call_assets,
                 "images": images,
+                "businessName": business_name,
+                "businessLogo": business_logo,
             }
         )
         return self._client._post(
@@ -3560,6 +3564,8 @@ class AdCampaignsResource:
         structured_snippets: list[Any] | None = None,
         call_assets: list[Any] | None = None,
         images: list[str] | None = None,
+        business_name: str | None = None,
+        business_logo: str | None = None,
     ) -> dict[str, Any]:
         """Attach campaign assets (async)"""
         payload = self._build_body(
@@ -3573,6 +3579,8 @@ class AdCampaignsResource:
                 "structuredSnippets": structured_snippets,
                 "callAssets": call_assets,
                 "images": images,
+                "businessName": business_name,
+                "businessLogo": business_logo,
             }
         )
         return await self._client._apost(
