@@ -31912,6 +31912,7 @@ def register_generated_tools(mcp, _get_client):
         connect_flow: str | None = None,
         user_profile: dict[str, Any] | None = None,
         redirect_url: str | None = None,
+        acknowledge_live_on_another_app: bool | None = None,
     ) -> str:
         """Complete number selection
 
@@ -31924,7 +31925,8 @@ def register_generated_tools(mcp, _get_client):
             temp_token: The temporary access token from the headless redirect. Required unless sent in the X-Temp-Token header.
             connect_flow: Set by the Zernio-hosted picker, whose user token stays in an httpOnly cookie. Integrators send tempToken instead.
             user_profile: Optional user profile data (passthrough)
-            redirect_url: Optional URL to receive the post-connection redirect target"""
+            redirect_url: Optional URL to receive the post-connection redirect target
+            acknowledge_live_on_another_app: Omit to connect and get a `warning` when the number is live on another app. Send false to get a 409 WHATSAPP_NUMBER_LIVE_ON_ANOTHER_APP instead, so you can ask the user first, then true once they confirm."""
         client = _get_client()
         try:
             response = client.connect.complete_whats_app_phone_selection(
@@ -31935,6 +31937,7 @@ def register_generated_tools(mcp, _get_client):
                 connect_flow=connect_flow,
                 user_profile=user_profile,
                 redirect_url=redirect_url,
+                acknowledge_live_on_another_app=acknowledge_live_on_another_app,
             )
             return _format_response(response)
         except Exception as e:

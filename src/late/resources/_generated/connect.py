@@ -1502,6 +1502,7 @@ class ConnectResource:
         connect_flow: str | None = None,
         user_profile: dict[str, Any] | None = None,
         redirect_url: str | None = None,
+        acknowledge_live_on_another_app: bool | None = None,
     ) -> dict[str, Any]:
         """Complete number selection"""
         payload = self._build_body(
@@ -1513,6 +1514,7 @@ class ConnectResource:
                 "connectFlow": connect_flow,
                 "userProfile": user_profile,
                 "redirect_url": redirect_url,
+                "acknowledgeLiveOnAnotherApp": acknowledge_live_on_another_app,
             }
         )
         headers: dict[str, str] = {}
@@ -3637,6 +3639,7 @@ class ConnectResource:
         connect_flow: str | None = None,
         user_profile: dict[str, Any] | None = None,
         redirect_url: str | None = None,
+        acknowledge_live_on_another_app: bool | None = None,
     ) -> dict[str, Any]:
         """Complete number selection (async)"""
         payload = self._build_body(
@@ -3648,6 +3651,7 @@ class ConnectResource:
                 "connectFlow": connect_flow,
                 "userProfile": user_profile,
                 "redirect_url": redirect_url,
+                "acknowledgeLiveOnAnotherApp": acknowledge_live_on_another_app,
             }
         )
         headers: dict[str, str] = {}

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261202.204052"
+  version: "1.20261202.234348"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -1921,6 +1921,13 @@ components:
                   effective_account_limit: 2000
                   current_account_count: 2000
   schemas:
+    WhatsAppConnectWarning:
+      type: object
+      description: "Present when the number is live on another app (Meta reports it CONNECTED on the Cloud API, or another app is subscribed on its WABA). The number is connected; show the message to the user."
+      required: [code, message]
+      properties:
+        code: { type: string, enum: [WHATSAPP_NUMBER_LIVE_ON_ANOTHER_APP] }
+        message: { type: string, example: 'This number is live on another app. Connecting it to Zernio can stop that app from sending.' }
     AudienceUploadUser:
       type: object
       description: "One person. Each key is plaintext or its SHA-256 hash (64 hex characters). At least one key is required; see the endpoint description for which keys each platform uses."
@@ -60970,6 +60977,9 @@ paths:
                 redirect_url:
                   type: string
                   description: Optional URL to receive the post-connection redirect target
+                acknowledgeLiveOnAnotherApp:
+                  type: boolean
+                  description: "Omit to connect and get a `warning` when the number is live on another app. Send false to get a 409 WHATSAPP_NUMBER_LIVE_ON_ANOTHER_APP instead, so you can ask the user first, then true once they confirm."
             example:
               profileId: "6507a1b2c3d4e5f6a7b8c9d0"
               phoneNumberId: "1875844705851813"
@@ -60985,6 +60995,7 @@ paths:
                 properties:
                   message: { type: string }
                   redirect_url: { type: string, description: 'Present only if redirect_url was provided in the request' }
+                  warning: { $ref: '#/components/schemas/WhatsAppConnectWarning' }
                   account:
                     type: object
                     properties:
@@ -61023,6 +61034,7 @@ paths:
 
             - **WHATSAPP_NUMBER_PINNED_TO_PROFILE:** the number is a Zernio-provisioned number pinned to a different profile. Connect it from that profile, or move it first with PATCH /v1/whatsapp/phone-numbers/{id}/profile.
             - **WHATSAPP_NUMBER_ALREADY_CONNECTED:** the number is already actively connected on another profile or team. Disconnect it there first.
+            - **WHATSAPP_NUMBER_LIVE_ON_ANOTHER_APP:** only when you sent `acknowledgeLiveOnAnotherApp: false`. Meta reports the number live on another app, and connecting it here can stop that app from sending. Nothing was written: confirm with the user and send `true`.
             - **WHATSAPP_COEXISTENCE_NOT_REGISTERED:** for a number connected from the WhatsApp Business app (coexistence), the phone never registered the number on the Cloud API. Meta reported it as platform_type ON_PREMISE and refused the contacts/history sync with error 133010.
 
             In the coexistence case no account is created. The customer opens WhatsApp Business on the phone, keeps it open and updated, and runs the same Embedded Signup again, which in practice succeeds on the second attempt.
@@ -61093,6 +61105,7 @@ paths:
                       isActive: { type: boolean }
                       selectedPhoneNumber: { type: string }
                   redirectUrl: { type: string, description: 'Present only when `redirect_url` was sent; also present on error responses.' }
+                  warning: { $ref: '#/components/schemas/WhatsAppConnectWarning' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/PaymentRequired' }
