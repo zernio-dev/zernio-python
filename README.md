@@ -555,6 +555,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.connect_awin_credentials()` | Connect an Awin advertiser |
 | `connect.connect_bluesky_credentials()` | Connect Bluesky account |
 | `connect.connect_chargebee_credentials()` | Connect a Chargebee site |
+| `connect.connect_custom_endpoint_credentials()` | Connect a custom endpoint |
 | `connect.connect_discord_channel()` | Connect a Discord channel |
 | `connect.connect_impact_credentials()` | Connect an Impact program |
 | `connect.connect_klaviyo_credentials()` | Connect a Klaviyo account |
@@ -1298,6 +1299,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.rotate_tracking_site_key()` | Rotate a tracking site's key |
 | `conversions.send_conversions()` | Send conversion events to one destination (legacy) |
 | `conversions.send_events()` | Send events to every destination |
+| `conversions.test_custom_endpoint()` | Send a test event to a custom endpoint |
 
 ### Creator Campaigns
 | Method | Description |

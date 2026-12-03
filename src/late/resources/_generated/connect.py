@@ -1261,6 +1261,33 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/chargebee/credentials", data=payload)
 
+    def connect_custom_endpoint_credentials(
+        self,
+        url: str,
+        profile_id: str,
+        *,
+        headers: dict[str, Any] | None = None,
+        signing_secret: str | None = None,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a custom endpoint"""
+        payload = self._build_body(
+            {
+                "url": url,
+                "headers": headers,
+                "signingSecret": signing_secret,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post(
+            "/v1/connect/custom-endpoint/credentials", data=payload
+        )
+
     def connect_attentive_credentials(
         self,
         api_key: str,
@@ -3382,6 +3409,33 @@ class ConnectResource:
         )
         return await self._client._apost(
             "/v1/connect/chargebee/credentials", data=payload
+        )
+
+    async def aconnect_custom_endpoint_credentials(
+        self,
+        url: str,
+        profile_id: str,
+        *,
+        headers: dict[str, Any] | None = None,
+        signing_secret: str | None = None,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a custom endpoint (async)"""
+        payload = self._build_body(
+            {
+                "url": url,
+                "headers": headers,
+                "signingSecret": signing_secret,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/custom-endpoint/credentials", data=payload
         )
 
     async def aconnect_attentive_credentials(

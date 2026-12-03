@@ -101,6 +101,10 @@ class ConversionsResource:
 
         return self._build_body({to_camel(k): v for k, v in kwargs.items()})
 
+    def test_custom_endpoint(self, account_id: str) -> dict[str, Any]:
+        """Send a test event to a custom endpoint"""
+        return self._client._post(f"/v1/accounts/{account_id}/custom-endpoint/test")
+
     def create_facebook_dataset(self, account_id: str) -> dict[str, Any]:
         """Get the Page dataset for Messenger events"""
         payload = self._build_body(
@@ -1148,6 +1152,12 @@ class ConversionsResource:
         return self._client._get(
             f"/v1/accounts/{account_id}/conversion-destinations/{destination_id}/metrics",
             params=params,
+        )
+
+    async def atest_custom_endpoint(self, account_id: str) -> dict[str, Any]:
+        """Send a test event to a custom endpoint (async)"""
+        return await self._client._apost(
+            f"/v1/accounts/{account_id}/custom-endpoint/test"
         )
 
     async def acreate_facebook_dataset(self, account_id: str) -> dict[str, Any]:

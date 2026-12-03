@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.220125"
+  version: "1.20261203.233211"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -20331,7 +20331,7 @@ components:
         _id: { type: string }
         platform:
           type: string
-          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, amazonads, gohighlevel]
+          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, amazonads, gohighlevel]
         profileId:
           oneOf:
             - type: string
@@ -51192,7 +51192,7 @@ paths:
           description: Filter by platform
           schema:
             type: string
-            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, campaignmanager360, tradedeskads, tradedeskdsp, amazonads]
+            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, campaignmanager360, tradedeskads, tradedeskdsp, amazonads]
         - name: status
           in: query
           description: Filter by health status
@@ -60652,6 +60652,123 @@ paths:
           description: >-
             Chargebee could not confirm the key or did not accept the webhook endpoint right now, for example because the
             site already holds five (code platform_api_error).
+  /v1/connect/custom-endpoint/credentials:
+    post:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: connectCustomEndpointCredentials
+      tags: [Connect]
+      summary: Connect a custom endpoint
+      description: |
+        Connect your own HTTP endpoint as a conversions destination. It then works like any other destination: `GET /v1/ads/conversions/destinations` lists it, forwarding rules send to it with their filters, value rules, dedup and consent, and every send shows in the delivery log.
+
+        The `url` must use https, resolve to a public address (private, loopback, link-local and cloud metadata addresses are refused, on every request) and answer without redirecting: redirects are never followed.
+
+        Before saving, Zernio posts a test event (`test: true`) to the URL. Nothing is saved unless the endpoint answers it with a 2xx.
+
+        Every request is a JSON batch of up to 100 events:
+
+        - Signed the Standard Webhooks way: `webhook-id`, `webhook-timestamp` and `webhook-signature` (`v1,` and the base64 HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{body}`, keyed with the signing secret).
+        - Emails, phone numbers, external ids, names and addresses arrive SHA-256 hashed after Meta's and Google's normalization.
+        - A 429, a 5xx or no answer is retried. A 2xx body `{"rejected":[{"eventId":"...","message":"..."}]}` fails just those events.
+
+        One connection per URL in a profile: connecting the same URL again replaces its headers and keeps its signing secret, which the response returns again.
+
+        Requires the Ads add-on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, profileId]
+              properties:
+                url:
+                  type: string
+                  maxLength: 2048
+                  description: 'The https URL the conversions are POSTed to, on port 443 (or 8443). No user or password in it.'
+                headers:
+                  type: object
+                  maxProperties: 10
+                  additionalProperties: { type: string, maxLength: 4096 }
+                  description: 'Headers sent with every request, such as `Authorization: Bearer <token>` or `X-Api-Key`. Stored encrypted. `Content-Type`, `User-Agent`, `Host` and the `webhook-*` headers are set by Zernio and cannot be replaced.'
+                signingSecret:
+                  type: string
+                  maxLength: 256
+                  description: 'The secret requests are signed with: `whsec_` and 24 to 64 base64-encoded bytes, the Standard Webhooks format. Leave it out to keep the endpoint''s current one, or to have Zernio make one.'
+                name:
+                  type: string
+                  maxLength: 100
+                  description: 'Optional display name. Defaults to the URL''s host.'
+                profileId:
+                  type: string
+                  description: Your Zernio profile ID
+                state:
+                  type: string
+                  description: Optional state passthrough for the connect flow.
+                redirect_url:
+                  type: string
+                  description: 'Optional URL to redirect to after a successful connection, echoed back as redirectUrl.'
+            example:
+              url: "https://example.com/zernio/conversions"
+              headers: { Authorization: "Bearer 3f9c1a7b2d4e" }
+              profileId: "6507a1b2c3d4e5f6a7b8c9d0"
+      responses:
+        '200':
+          description: Custom endpoint connected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accountId: { type: string }
+                  endpointId: { type: string, description: 'The destination id forwarding rules send to (`ep_...`).' }
+                  accountName: { type: string }
+                  signingSecret: { type: string, description: 'The secret every request is signed with.' }
+                  redirectUrl: { type: string }
+        '400':
+          description: 'Invalid request, or the endpoint did not accept the test event (code invalid_field_value, param url, with the reason).'
+        '401':
+          description: Unauthorized.
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '403':
+          description: Ads add-on required.
+
+  /v1/accounts/{accountId}/custom-endpoint/test:
+    post:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: testCustomEndpoint
+      tags: [Conversions]
+      summary: Send a test event to a custom endpoint
+      description: |
+        Posts one test event (`test: true`, `testCode: ZERNIO_TEST`) to a custom endpoint connection, signed like every delivery, and returns what the endpoint answered. Nothing is stored.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string }
+          description: The custom endpoint connection's account ID.
+      responses:
+        '200':
+          description: What the endpoint answered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [delivered, statusCode]
+                properties:
+                  delivered: { type: boolean, description: 'The endpoint answered with a 2xx.' }
+                  statusCode: { type: [integer, "null"], description: 'The HTTP status; null when the endpoint never answered.' }
+                  error: { type: string, description: 'Why the test event was not delivered.' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: 'Unauthorized, or the connection has no URL or signing secret (code reconnect_required).'
+        '403':
+          description: Ads add-on required.
+        '404':
+          description: Account not found.
+
   /v1/connect/attentive/credentials:
     post:
       x-resource-group: "accounts"
@@ -116409,6 +116526,7 @@ paths:
         - HubSpot (`hubspot`): the contact is found by email (created when new) and the conversion is logged as a note on it
         - Salesforce (`salesforce`): the Lead or Contact is found by email (a Lead is created when new) and the conversion is logged as a completed Task on it
         - Mailchimp (`mailchimp`): the email is added to the audience as a transactional contact (an existing member keeps its status), tagged with the event name, and the conversion is recorded as a contact event
+        - Custom endpoint (`customendpoint`): your own https URL gets a signed JSON batch (Standard Webhooks signature) with identifiers SHA-256 hashed, connected with `POST /v1/connect/custom-endpoint/credentials`
 
         ### `destinationId` per platform
 
@@ -116440,6 +116558,7 @@ paths:
         - Salesforce: the connection's org id. Each event needs an unhashed `email`, searched among Contacts and unconverted Leads; a new person is created the way the connection creates people (a Lead by default).
         - HubSpot and Salesforce never get back events whose source they are, and have no test mode: an event with `testCode` is not sent.
         - Mailchimp: an audience id (`GET /v1/ads/conversions/destinations` lists the key's audiences). Each event needs an unhashed `email`. No test mode: an event with `testCode` is not sent.
+        - Custom endpoint: the connection's endpoint id (`ep_...`). Any event is sent, with or without identifiers. With `testCode`, the batch is sent with `test: true` and `testCode` in its envelope.
         - Mailchimp event names keep letters, digits, `-` and `_` (anything else becomes `_`), cut to 30 characters, with `value`, `currency`, `source` and `event_id` as properties.
 
         Callers can list valid destinations via `GET /v1/ads/conversions/destinations`.
@@ -116594,7 +116713,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp] }
+                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                   eventsReceived: { type: integer, description: Events accepted by the platform. }
                   eventsFailed: { type: integer, description: 'Events rejected (see failures). Events the platform refused only for now are queued instead (see `queued`).' }
                   eventsDropped: { type: integer, description: 'Events not sent because the visitor did not consent (see `consent`).' }
@@ -117353,7 +117472,7 @@ paths:
     get:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write", "ads:read"]
-      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel]
+      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel]
       operationId: listEvents
       tags: [Conversions]
       summary: List stored events
@@ -117456,7 +117575,7 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: sendEvents
       tags: [Conversions]
-      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel]
+      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel]
       summary: Send events to every destination
       description: |
         The recommended way to send conversions. Sends conversion events once and forwards them to every ad platform destination saved for the profile (see `POST /v1/events/destinations`), or to the `destinations` given in the request. Requires the Ads add-on.
@@ -117573,7 +117692,7 @@ paths:
                       properties:
                         accountId: { type: string }
                         destinationId: { type: string }
-                        platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp] }
+                        platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                         eventsSent: { type: integer, description: Events the platform accepted. }
                         eventsFailed: { type: integer }
                         eventsDropped: { type: integer, description: 'Events this destination did not get because the visitor did not consent (see Consent above).' }
@@ -118214,7 +118333,7 @@ paths:
                       properties:
                         accountId: { type: string }
                         destinationId: { type: string }
-                        platform: { type: [string, "null"], enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, null] }
+                        platform: { type: [string, "null"], enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint, null] }
                         status: { type: string, enum: [sent, retrying, failed, dropped], description: '`dropped`: not sent because the visitor did not consent; `errorCode` says why (`consent_denied` or `consent_missing`).' }
                         attempt: { type: integer, description: 'Send attempt (1 = the first).' }
                         error: { type: [string, "null"] }
@@ -118480,7 +118599,7 @@ paths:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
       operationId: createForwardingRule
-      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel]
+      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel]
       tags: [Conversions]
       summary: Add a forwarding rule
       description: |
@@ -118507,7 +118626,7 @@ paths:
               properties:
                 profileId: { type: string }
                 accountId: { type: string, description: 'Connected ads account ID that owns the destination.' }
-                destinationId: { type: string, description: 'The platform destination: a pixel, a conversion action, a conversion rule, a GA4 web stream measurement id (`G-…`), a HubSpot portal id, a Salesforce org id or a Mailchimp audience id.' }
+                destinationId: { type: string, description: 'The platform destination: a pixel, a conversion action, a conversion rule, a GA4 web stream measurement id (`G-…`), a HubSpot portal id, a Salesforce org id, a Mailchimp audience id or a custom endpoint id (`ep_...`).' }
                 eventNames:
                   type: array
                   minItems: 1
@@ -119376,7 +119495,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp] }
+                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                   destinations:
                     type: array
                     items:
@@ -120134,7 +120253,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp] }
+                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                   destinations:
                     type: array
                     items:

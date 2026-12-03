@@ -1321,6 +1321,7 @@ def register_generated_tools(mcp, _get_client):
             "klaviyo",
             "attentive",
             "mailchimp",
+            "customendpoint",
             "impact",
             "awin",
             "hubspot",
@@ -31542,6 +31543,60 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Connect a custom endpoint",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def connect_custom_endpoint_credentials(
+        url: str,
+        profile_id: str,
+        headers: dict[str, Any] | None = None,
+        signing_secret: str | None = None,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> str:
+        """Connect a custom endpoint
+
+        Connect your own HTTP endpoint as a conversions destination. It then works like any other destination: `GET /v1/ads/conversions/destinations` lists it, forwarding rules send to it with their filters, value rules, dedup and consent, and every send shows in the delivery log.
+
+        The `url` must use https, resolve to a public address (private, loopback, link-local and cloud metadata addresses are refused, on every request) and answer without redirecting: redirects are never followed.
+
+        Before saving, Zernio posts a test event (`test: true`) to the URL. Nothing is saved unless the endpoint answers it with a 2xx.
+
+        Every request is a JSON batch of up to 100 events:
+
+        - Signed the Standard Webhooks way: `webhook-id`, `webhook-timestamp` and `webhook-signature` (`v1,` and the base64 HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{body}`, keyed with the signing secret).
+        - Emails, phone numbers, external ids, names and addresses arrive SHA-256 hashed after Meta's and Google's normalization.
+        - A ...
+
+        Args:
+            url: The https URL the conversions are POSTed to, on port 443 (or 8443). No user or password in it. (required)
+            headers: Headers sent with every request, such as `Authorization: Bearer <token>` or `X-Api-Key`. Stored encrypted. `Content-Type`, `User-Agent`, `Host` and the `webhook-*` headers are set by Zernio and cannot be replaced.
+            signing_secret: The secret requests are signed with: `whsec_` and 24 to 64 base64-encoded bytes, the Standard Webhooks format. Leave it out to keep the endpoint's current one, or to have Zernio make one.
+            name: Optional display name. Defaults to the URL's host.
+            profile_id: Your Zernio profile ID (required)
+            state: Optional state passthrough for the connect flow.
+            redirect_url: Optional URL to redirect to after a successful connection, echoed back as redirectUrl."""
+        client = _get_client()
+        try:
+            response = client.connect.connect_custom_endpoint_credentials(
+                url=url,
+                headers=headers,
+                signing_secret=signing_secret,
+                name=name,
+                profile_id=profile_id,
+                state=state,
+                redirect_url=redirect_url,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Connect an Attentive company",
             readOnlyHint=False,
             destructiveHint=True,
@@ -34294,6 +34349,28 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Send a test event to a custom endpoint",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_test_custom_endpoint(account_id: str) -> str:
+        """Send a test event to a custom endpoint
+
+        Posts one test event (`test: true`, `testCode: ZERNIO_TEST`) to a custom endpoint connection, signed like every delivery, and returns what the endpoint answered. Nothing is stored.
+
+        Args:
+            account_id: The custom endpoint connection's account ID. (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.test_custom_endpoint(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Get the Page dataset for Messenger events",
             readOnlyHint=False,
             destructiveHint=True,
@@ -35032,7 +35109,7 @@ def register_generated_tools(mcp, _get_client):
 
         Paginate with `cursor`: pass the `nextCursor` of the previous page until it comes back `null`.
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: The profile to list. Omit to cover every profile you can access.
@@ -35098,7 +35175,7 @@ def register_generated_tools(mcp, _get_client):
 
         - A signal left out counts as `DENIED`. Zernio has no ...
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
 
         Args:
             profile_id: Profile the events belong to. Its saved destinations receive the events. (required)
@@ -35577,12 +35654,12 @@ def register_generated_tools(mcp, _get_client):
 
         Each applies to this rule only: the event is stored, and sent to other rules, as received.
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: (required)
             account_id: Connected ads account ID that owns the destination. (required)
-            destination_id: The platform destination: a pixel, a conversion action, a conversion rule, a GA4 web stream measurement id (`G-…`), a HubSpot portal id, a Salesforce org id or a Mailchimp audience id. (required)
+            destination_id: The platform destination: a pixel, a conversion action, a conversion rule, a GA4 web stream measurement id (`G-…`), a HubSpot portal id, a Salesforce org id, a Mailchimp audience id or a custom endpoint id (`ep_...`). (required)
             event_names
             sources: Forward only events from these sources, such as only `web` for a tracked website. Leave it out to forward events from every source.
             event_name_map
@@ -64753,6 +64830,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "connect_create_pinterest_board": ("accounts:write",),
     "connect_create_platform_invite": ("accounts:write",),
     "connect_create_youtube_playlist": ("accounts:write",),
+    "connect_custom_endpoint_credentials": ("accounts:write",),
     "connect_delete_connect_custom_domain": ("accounts:write",),
     "connect_delete_o_auth_app": ("accounts:write",),
     "connect_delete_org_connection": ("accounts:write",),
@@ -65171,6 +65249,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "conversions_rotate_tracking_site_key": ("ads:write",),
     "conversions_send_conversions": ("ads:write",),
     "conversions_send_events": ("ads:write",),
+    "conversions_test_custom_endpoint": ("accounts:write",),
     "conversions_update_ad_conversion_destination": ("ads:write",),
     "conversions_update_ad_conversion_goals": ("ads:write",),
     "conversions_update_conversion_action": ("ads:write",),
