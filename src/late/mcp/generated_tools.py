@@ -28910,7 +28910,7 @@ def register_generated_tools(mcp, _get_client):
         identity_provider: Literal["microsoft", "google"] = "microsoft",
         login_mode: Literal["classic", "business"] = "classic",
         permission_level: Literal["full", "advertise"] = "full",
-        scopes: Literal["ads", "ads_read"] | None = None,
+        scopes: Literal["ads", "ads_read", "ads_only"] | None = None,
         page_id: str | None = None,
         account_id: str | None = None,
         redirect_url: str | None = None,
@@ -28953,7 +28953,15 @@ def register_generated_tools(mcp, _get_client):
         - `advertise`: asks for Manage campaigns (ADVERTISE), enough for campaigns, ad sets, creatives, ads, media and reporting. For owners who will not grant billing-level control to an integration.
 
         Either way, Meta only lets a business admin complete the grant. 503 if the advertise configuration is not set up.
-                scopes: `ads_read` connects read-only: every ad write through the connection answers 403 `ads_connection_read_only`, and reads and insights work as usual.
+                scopes: `ads_only` (facebook only) connects full ads access with a consent screen that asks only for the ads permissions. Leaving `scopes` out or passing `ads` keeps the full consent.
+
+        - Asked: `pages_show_list` and `pages_read_engagement` (the Page picker), `business_management`, `pages_manage_metadata` (Lead Ads webhooks), `ads_management`, `ads_read`, `leads_retrieval`, `pages_manage_ads` and `instagram_basic`.
+        - Left out: Page posting, comments, messaging and Page insights (`pages_manage_posts`, `pages_manage_engagement`, `pages_read_user_content`, `pages_messaging`, `page_events`, `read_insights`). Ad accounts, campaigns, audiences, lead forms and Instagram placements work as with `ads`.
+        - 400 `INVALID_FIELD_VALUE` (`param: scopes`) on other platforms and with `loginMode=business`. For Instagram ads use `facebook`: both land on the same Meta ads connection.
+        - 409 `INVALID_RESOURCE_STATE` (`param: scopes`) when the profile's Facebook account posts or holds more than ads and must sign in again (`force=true`, or a token that needs a reconnect). Connect with `scopes=ads` instead: without `force`, it reuses that account's token when the token already holds the ads permissions.
+        - A headless connect passes `scopes` from its `select_page` redirect on to `POST /v1/connect/facebook/select-page`.
+
+        `ads_read` connects read-only: every ad write through the connection answers 403 `ads_connection_read_only`, and reads and insights work as usual.
 
         - facebook, linkedin and pinterest: the platform is asked only for its ads read scopes (Meta `ads_read`, LinkedIn `r_ads` and `r_ads_reporting`, Pinterest `ads:read` and `pins:read`).
         - googleads, microsoftads, snapchatads, tiktok and twitter have no read-only OAuth scope: the consent screen is the same as for `ads`, and only Zernio enforces read-only. For Amazon Ads pass `scopes=ads_read` on `GET /v1/connect/amazonads`.

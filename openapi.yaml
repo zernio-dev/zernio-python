@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.115926"
+  version: "1.20261203.121126"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -53533,8 +53533,16 @@ paths:
           example: advertise
         - name: scopes
           in: query
-          schema: { type: string, enum: [ads, ads_read] }
+          schema: { type: string, enum: [ads, ads_read, ads_only] }
           description: |
+            `ads_only` (facebook only) connects full ads access with a consent screen that asks only for the ads permissions. Leaving `scopes` out or passing `ads` keeps the full consent.
+
+            - Asked: `pages_show_list` and `pages_read_engagement` (the Page picker), `business_management`, `pages_manage_metadata` (Lead Ads webhooks), `ads_management`, `ads_read`, `leads_retrieval`, `pages_manage_ads` and `instagram_basic`.
+            - Left out: Page posting, comments, messaging and Page insights (`pages_manage_posts`, `pages_manage_engagement`, `pages_read_user_content`, `pages_messaging`, `page_events`, `read_insights`). Ad accounts, campaigns, audiences, lead forms and Instagram placements work as with `ads`.
+            - 400 `INVALID_FIELD_VALUE` (`param: scopes`) on other platforms and with `loginMode=business`. For Instagram ads use `facebook`: both land on the same Meta ads connection.
+            - 409 `INVALID_RESOURCE_STATE` (`param: scopes`) when the profile's Facebook account posts or holds more than ads and must sign in again (`force=true`, or a token that needs a reconnect). Connect with `scopes=ads` instead: without `force`, it reuses that account's token when the token already holds the ads permissions.
+            - A headless connect passes `scopes` from its `select_page` redirect on to `POST /v1/connect/facebook/select-page`.
+
             `ads_read` connects read-only: every ad write through the connection answers 403 `ads_connection_read_only`, and reads and insights work as usual.
 
             - facebook, linkedin and pinterest: the platform is asked only for its ads read scopes (Meta `ads_read`, LinkedIn `r_ads` and `r_ads_reporting`, Pinterest `ads:read` and `pins:read`).
@@ -83015,7 +83023,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: 'The caller is a team member limited to specific profiles; registrations cover the whole account.' }
         '404': { description: Registration not found }
-        '409': { description: 'The registration is not rejected (code `invalid_resource_state`). Only a rejected campaign can be appealed.' }
+        '409': { description: 'The registration is not rejected, or its campaign is in a state the carriers take no appeal for, such as an expired campaign (code `invalid_resource_state`). Only a campaign the carriers rejected in review can be appealed.' }
 
   /v1/sms/registrations/{id}/respond:
     post:
