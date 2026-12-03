@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261203.135129"
+  version: "1.20261203.140116"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -7739,6 +7739,8 @@ components:
             - `meta_object_not_accessible`: Meta cannot load an object the request names (wrong ID, deleted, or no access); `platformError.message` names the ID (subcode 33, on ads routes only).
 
             Meta's own error stays in the message and in `platformError`.
+
+            **TikTok unpaid balance.** A TikTok create or boost refused because the advertiser has an outstanding payment or no valid payment method answers 422 `ad_account_payment_required` on `adAccountId`, with `details.hint` (settle the balance or add a payment method in TikTok Ads Manager). TikTok's own message stays in the message and in `platformError`.
 
             **Private replies.** The private-reply endpoint adds:
 
