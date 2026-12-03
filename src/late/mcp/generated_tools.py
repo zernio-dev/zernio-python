@@ -12863,6 +12863,10 @@ def register_generated_tools(mcp, _get_client):
 
             Creates a paid ad with your own creative, building the campaign and ad set it needs or adding it to existing ones.
 
+            This is the general create ad endpoint, also for lead ads and lead form ads (instant form ads on Meta, lead gen form ads on LinkedIn): create the lead form with POST /v1/ads/lead-forms, then pass its id as `leadGenFormId` with `goal: lead_generation` so the ad opens that form.
+
+            Click-to-Message ads use POST /v1/ads/messaging.
+
             Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT Ads), Reddit Ads, Microsoft Ads, Snapchat Ads and Amazon Ads (Sponsored Products, Sponsored Brands and Sponsored Display, see `AmazonAdsPlatformData`). Per-platform required fields, budget minimums, and video-ad rules are documented on each property below.
 
             ### Request shapes
@@ -12870,10 +12874,7 @@ def register_generated_tools(mcp, _get_client):
             The body selects one of these mutually exclusive shapes:
 
             - Legacy single-creative shape (all platforms, the default).
-            - Meta-only multi-creative shape via the creatives array: one ad set with N ads sharing budget and targeting.
-            - Attach shape via adSetId: adds one new ad to an existing ad set, inheriting its budget, targeting, and schedule (Meta, Google Ads, TikTok, and LinkedIn).
-
-            On LinkedIn, adSetId in the attach shape is the existing Campaign id, and the budget, schedule, targeting and bidding fields must be ...
+            - Meta-only multi-creative shape via the creatives array: one ad set with ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, x, openai, reddit, microsoft, amazon, snapchat
 
@@ -46691,7 +46692,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Create messaging ad
 
-            Creates a Meta ad that opens a chat with you on WhatsApp, Messenger or Instagram Direct when someone taps it.
+            Creates a Meta ad that opens a chat with you on WhatsApp, Messenger or Instagram Direct when someone taps it: a Click-to-Message ad (Click-to-WhatsApp, Click-to-Messenger, Click-to-Instagram Direct).
 
             ### Destinations
 
@@ -46711,8 +46712,7 @@ def register_generated_tools(mcp, _get_client):
 
             Supports single-creative and multi-creative shapes.
 
-            - Existing posts and reels are supported through `platformPostId` (alias `existingPostId`) or `objectStoryId`, either per creative or at the top level. Omit fresh media and copy for that creative.
-            - ...
+            - Existing posts and reels are supported through `platformPostId` (alias `existingPostId`) or `objectStoryId`, ...
 
             Platforms: meta
 
