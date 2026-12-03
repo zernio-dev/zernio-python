@@ -44,6 +44,7 @@ from fastmcp.exceptions import McpError
 from fastmcp.server.dependencies import get_access_token, get_http_request
 from fastmcp.server.transforms.search import BM25SearchTransform
 from fastmcp.server.transforms.search.base import serialize_tools_for_output_markdown
+from fastmcp.server.transforms.search.bm25 import _BM25Index
 from mcp.types import INVALID_PARAMS, ToolAnnotations
 
 from late import Late, PostStatus
@@ -277,15 +278,16 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             raise McpError(code=INVALID_PARAMS, message=message)
         return [by_name[name] for name in requested]
 
-    # The catalog last passed to FastMCP's _search, whose index is still current.
+    # The catalog the BM25 index was last built from.
     _indexed_tools: Sequence[Tool] = ()
 
     async def _search_by_text(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
         if tools is not self._indexed_tools:
-            results = await super()._search(tools, query)
+            index = _BM25Index(self._index.k1, self._index.b)
+            index.build([_searchable_text(t) for t in tools])
+            self._index, self._indexed_names = index, [t.name for t in tools]
             self._indexed_tools = tools
             self._indexed_by_name = {t.name: t for t in tools}
-            return results
         indices = self._index.query(query, self._max_results)
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
 
@@ -315,6 +317,22 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             if n
         ]
         return list(dict.fromkeys(interleaved))[:_MAX_TOOL_SUGGESTIONS]
+
+
+# The overview ends at the first heading ("### Request shapes") or the Args section.
+_END_OF_OVERVIEW = re.compile(r"^\s*(?:#{1,6}\s|Args:\s*$)", re.MULTILINE)
+
+
+def _searchable_text(tool: Tool) -> str:
+    """The tool's name and the overview of what it does.
+
+    FastMCP indexes the whole description plus every argument's description.
+    The ad create tools carry a full field reference (~100K characters for
+    ad_campaigns_create_standalone_ad, ~90x the average tool), so BM25's length
+    normalisation kept them out of the results even for "standalone ad" and
+    "lead form ad".
+    """
+    return f"{tool.name} {_END_OF_OVERVIEW.split(tool.description or '', maxsplit=1)[0]}"
 
 
 def _tools_named_by(query: str, tools: Sequence[Tool]) -> list[Tool]:

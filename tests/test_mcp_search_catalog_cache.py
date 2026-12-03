@@ -3,10 +3,10 @@ import re
 
 import pytest
 from fastmcp import Client
-from fastmcp.server.transforms.search import BM25SearchTransform, bm25
+from fastmcp.server.transforms.search import bm25
 from fastmcp.server.transforms.search.base import serialize_tools_for_output_json
 
-from late.mcp.server import mcp
+from late.mcp.server import _AnnotatedBM25SearchTransform, mcp
 
 QUERIES = [
     "create a post",
@@ -53,26 +53,26 @@ async def test_repeated_searches_read_the_tool_catalog_once(transform, monkeypat
 
 
 @pytest.mark.usefixtures("transform")
-async def test_repeated_searches_hash_the_tool_catalog_once(monkeypatch):
-    hashes = 0
-    hash_catalog = bm25._catalog_hash
+async def test_repeated_searches_build_the_index_once(monkeypatch):
+    builds = 0
+    build = bm25._BM25Index.build
 
-    def counting_hash(tools):
-        nonlocal hashes
-        hashes += 1
-        return hash_catalog(tools)
+    def counting_build(index, documents):
+        nonlocal builds
+        builds += 1
+        build(index, documents)
 
-    monkeypatch.setattr(bm25, "_catalog_hash", counting_hash)
+    monkeypatch.setattr(bm25._BM25Index, "build", counting_build)
 
     async with Client(mcp) as client:
         for query in QUERIES * 3:
             await _search_names(client, query)
 
-    assert hashes == 1
+    assert builds == 1
 
 
-async def test_cached_search_ranks_tools_like_fastmcp(transform):
-    uncached = BM25SearchTransform(max_results=transform._max_results)
+async def test_cached_search_ranks_tools_like_a_fresh_index(transform):
+    fresh = _AnnotatedBM25SearchTransform(max_results=transform._max_results)
 
     async with Client(mcp) as client:
         await _search_names(client, QUERIES[0])
@@ -80,7 +80,8 @@ async def test_cached_search_ranks_tools_like_fastmcp(transform):
         assert len(hidden) > 1000
 
         for query in QUERIES:
-            expected = [t.name for t in await uncached._search(hidden, query)]
+            fresh._indexed_tools = ()
+            expected = [t.name for t in await fresh._search(hidden, query)]
             assert await _search_names(client, query) == expected
 
 
