@@ -8914,7 +8914,7 @@ def register_generated_tools(mcp, _get_client):
                 to_date: End of metrics date range (YYYY-MM-DD). Defaults to today. Max 730-day range.
                 view: `full` (default) returns every field. `summary` is about 80% smaller per ad and keeps only:
 
-        - `_id`, `name`, `platform`, `status`, `platformStatus`, `servingStatuses` (left out when empty), `configuredStatus`, `reviewStatus`, `rejectionReason`, `goal`.
+        - `_id`, `name`, `platform`, `status`, `platformStatus`, `servingStatuses` (left out when empty), `configuredStatus`, `reviewStatus`, `issuesInfo` (left out when null), `rejectionReason`, `goal`.
         - The platform ids, `accountId`, `profileId`, `campaignName`, `adSetName`, `budget`, `currency`, `isExternal`, `creativeType`, `platformCreatedAt`, `createdAt`.
         - `postId` as the post id, not the expanded post.
         - `creative` with only `headline`, `body` (cut to 200 characters), `linkUrl`, `callToAction` and `effectiveObjectStoryId`.

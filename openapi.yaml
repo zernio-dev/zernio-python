@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.180337"
+  version: "1.20261204.181741"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -22032,7 +22032,7 @@ components:
       properties:
         ads:
           type: array
-          items: { $ref: '#/components/schemas/Ad' }
+          items: { $ref: '#/components/schemas/AdWithIssues' }
         pagination: { $ref: '#/components/schemas/Pagination' }
         backfillPending:
           type: boolean
@@ -24206,6 +24206,36 @@ components:
             subcode: { type: integer, example: 1815279 }
             message: { type: string }
             fbtraceId: { type: string }
+    AdWithIssues:
+      type: object
+      description: "An `Ad` with `issuesInfo`."
+      allOf:
+        - $ref: '#/components/schemas/Ad'
+        - type: object
+          properties:
+            issuesInfo:
+              type: [array, "null"]
+              maxItems: 10
+              items:
+                type: object
+                properties:
+                  level: { type: string, description: "Meta's `level`, verbatim." }
+                  error_code: { type: integer, format: int64 }
+                  error_type: { type: string }
+                  error_message: { type: string }
+                  error_summary: { type: string }
+              description: |
+                Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.
+
+                It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.
+
+                Returned by `GET /v1/ads`, `GET /v1/ads/{adId}` and the ad of the boost and update responses. The ads of `POST /v1/ads/create` carry it too, although that response schema does not list it. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.
+
+                `null` when that read found no issues, when no read has stored them yet, and on every other network.
+
+                The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.
+
+                A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
     Ad:
       type: object
       properties:
@@ -93795,7 +93825,7 @@ paths:
         - { name: effectiveInstagramMediaId, in: query, schema: { type: string }, description: "Instagram media ID of the boosted post (Meta `effective_instagram_media_id`). Use to map a Business-Manager-visible IG post back to the Zernio ad. For a boosted reel it can differ from the media ID you boosted (`platformPostId`), so filter by the ID shown on the ad, not the original reel ID." }
         - { name: fromDate, in: query, schema: { type: string, format: date }, description: "Start of metrics date range (YYYY-MM-DD). Defaults to 90 days ago." }
         - { name: toDate, in: query, schema: { type: string, format: date }, description: "End of metrics date range (YYYY-MM-DD). Defaults to today. Max 730-day range." }
-        - { name: view, in: query, schema: { type: string, enum: [full, summary], default: full }, description: "`full` (default) returns every field. `summary` is about 80% smaller per ad and keeps only:\n\n- `_id`, `name`, `platform`, `status`, `platformStatus`, `servingStatuses` (left out when empty), `configuredStatus`, `reviewStatus`, `rejectionReason`, `goal`.\n- The platform ids, `accountId`, `profileId`, `campaignName`, `adSetName`, `budget`, `currency`, `isExternal`, `creativeType`, `platformCreatedAt`, `createdAt`.\n- `postId` as the post id, not the expanded post.\n- `creative` with only `headline`, `body` (cut to 200 characters), `linkUrl`, `callToAction` and `effectiveObjectStoryId`.\n- `metrics` without `costPerAction` and without any metric that is 0: an absent metric means 0.\n\nRead one ad with `platformAdId` and `view=full` for the rest." }
+        - { name: view, in: query, schema: { type: string, enum: [full, summary], default: full }, description: "`full` (default) returns every field. `summary` is about 80% smaller per ad and keeps only:\n\n- `_id`, `name`, `platform`, `status`, `platformStatus`, `servingStatuses` (left out when empty), `configuredStatus`, `reviewStatus`, `issuesInfo` (left out when null), `rejectionReason`, `goal`.\n- The platform ids, `accountId`, `profileId`, `campaignName`, `adSetName`, `budget`, `currency`, `isExternal`, `creativeType`, `platformCreatedAt`, `createdAt`.\n- `postId` as the post id, not the expanded post.\n- `creative` with only `headline`, `body` (cut to 200 characters), `linkUrl`, `callToAction` and `effectiveObjectStoryId`.\n- `metrics` without `costPerAction` and without any metric that is 0: an absent metric means 0.\n\nRead one ad with `platformAdId` and `view=full` for the rest." }
         - { name: includeMetrics, in: query, schema: { type: boolean, default: true }, description: "Set `false` to read the ads without metrics: no `metrics` field, no metrics read and no metrics backfill, so a call that only needs names and ids is cheap." }
       responses:
         '200':
@@ -101413,7 +101443,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  ad: { $ref: '#/components/schemas/Ad' }
+                  ad: { $ref: '#/components/schemas/AdWithIssues' }
                   cachedAt: { type: [string, "null"], format: date-time, description: "Google RSA details cache timestamp." }
                   stale: { type: boolean, description: "Whether Google RSA details use the last successful cached response." }
                   statusReadAt: { type: [string, "null"], format: date-time, description: "With `live=true`, when the switches were read from the platform; null when the live read failed and the stored values were returned. Always set on an unsynced Meta ad read with `accountId`, the time of that read." }
@@ -101870,7 +101900,7 @@ paths:
                 properties:
                   validateOnly: { type: boolean, description: 'Present and true when the request was sent with validateOnly: nothing was changed. The other fields of a real update are then absent.' }
                   results: { type: array, description: 'validateOnly only: one entry, the object Meta validated.', items: { $ref: '#/components/schemas/AdWriteValidationResult' } }
-                  ad: { $ref: '#/components/schemas/Ad' }
+                  ad: { $ref: '#/components/schemas/AdWithIssues' }
                   message: { type: string }
         '400':
           x-summary: "The update is invalid: send a valid status change and budget, platform-required creative or targeting fields, and at least one updatable field."
@@ -112999,7 +113029,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  ad: { $ref: '#/components/schemas/Ad' }
+                  ad: { $ref: '#/components/schemas/AdWithIssues' }
                   message: { type: string }
                   instagramVideoFallback: { $ref: '#/components/schemas/InstagramVideoFallback' }
                   recoveredWrites: { $ref: '#/components/schemas/MetaRecoveredWrites' }
@@ -115125,7 +115155,7 @@ paths:
                         reason: { type: string, description: "Explanation for the node's result:\n\n- On skipped: why the node could not be validated.\n- On unverified: why the platform could not dry-run it although the other nodes passed (Meta), or what only a real create checks (TikTok).\n- On validated: what the dry run could not check, and what the request would do as sent. For example, a Performance Max validation with no location targeting reports here that the campaign would run worldwide." }
                   message: { type: string }
         '201':
-          description: Ad(s) created
+          description: "Ad(s) created. Each returned ad also carries `issuesInfo` (described on `AdWithIssues`), which this schema does not list."
           content:
             application/json:
               schema:
