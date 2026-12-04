@@ -26,16 +26,16 @@ def paginate(
 ) -> Iterator[object]:
     location = operation.cursor or "query"
     page_request = request
-    sent_cursor = cursor_of(request, location)
+    sent_cursors = {cursor_of(request, location)}
     while True:
         page = read_page(fetch_page(page_request))
         yield from page.items
         if page.next_cursor is None:
             return
         check_cursor_moved(
-            operation=operation, sent=sent_cursor, received=page.next_cursor
+            operation=operation, sent=sent_cursors, received=page.next_cursor
         )
-        sent_cursor = page.next_cursor
+        sent_cursors.add(page.next_cursor)
         page_request = with_cursor(
             request=request, location=location, cursor=page.next_cursor
         )
@@ -49,7 +49,7 @@ async def apaginate(
 ) -> AsyncIterator[object]:
     location = operation.cursor or "query"
     page_request = request
-    sent_cursor = cursor_of(request, location)
+    sent_cursors = {cursor_of(request, location)}
     while True:
         page = read_page(await fetch_page(page_request))
         for item in page.items:
@@ -57,9 +57,9 @@ async def apaginate(
         if page.next_cursor is None:
             return
         check_cursor_moved(
-            operation=operation, sent=sent_cursor, received=page.next_cursor
+            operation=operation, sent=sent_cursors, received=page.next_cursor
         )
-        sent_cursor = page.next_cursor
+        sent_cursors.add(page.next_cursor)
         page_request = with_cursor(
             request=request, location=location, cursor=page.next_cursor
         )
@@ -80,14 +80,14 @@ def read_page(page: object) -> Page:
 
 
 def check_cursor_moved(
-    *, operation: OperationSpec, sent: object, received: str
+    *, operation: OperationSpec, sent: set[object], received: str
 ) -> None:
-    if received == sent:
+    if received in sent:
         raise ZernioV2Error(
             status=0,
             code="repeated_cursor",
             type="api_error",
-            message=f"{operation.method} {operation.path} answered the cursor it was sent "
+            message=f"{operation.method} {operation.path} answered a cursor it was already sent "
             f"({received}); stopping to avoid an endless loop.",
             retryable=False,
             param="cursor",

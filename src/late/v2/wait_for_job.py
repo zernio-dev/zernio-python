@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
@@ -10,7 +11,7 @@ from .errors import ZernioV2Error, ZernioV2JobError
 from .send_request import Deadline, SentResponse, asleep, raise_if_cancelled, sleep
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable, Mapping
+    from collections.abc import Awaitable, Callable
 
     from ._generated.types import Job
     from .options import CancelToken
@@ -26,7 +27,7 @@ class WaitSettings:
     cancel: CancelToken | None
 
 
-@dataclass
+@dataclass(kw_only=True)
 class JobWait:
     job_id: str
     deadline_at: float
@@ -100,7 +101,8 @@ async def await_for_job(
 
 
 def job_id_of(job: str | Mapping[str, object]) -> str:
-    job_id = job if isinstance(job, str) else job.get("id")
+    source = job.get("job") if not isinstance(job, str) and "job" in job else job
+    job_id = source.get("id") if isinstance(source, Mapping) else source
     if not isinstance(job_id, str) or not job_id:
         raise ZernioV2Error(
             status=0,

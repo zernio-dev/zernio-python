@@ -68,7 +68,7 @@ class AliasBlock:
     annotation: str
 
 
-@dataclass
+@dataclass(kw_only=True)
 class OperationTypes:
     query: str | None = None
     query_required: bool = False
@@ -103,7 +103,12 @@ def pascal(name: str) -> str:
 
 
 def namespace_of(tag: str) -> str:
-    return "_".join(word.lower() for word in re.split(r"[\s-]+", tag) if word)
+    name = "_".join(word.lower() for word in re.split(r"[^A-Za-z0-9]+", tag) if word)
+    if keyword.iskeyword(name):
+        return f"{name}_"
+    if not name.isidentifier():
+        raise SystemExit(f"Tag {tag!r} does not give a Python namespace name")
+    return name
 
 
 def as_schema(value: object) -> Schema:
@@ -179,6 +184,8 @@ class TypeWriter:
         return name
 
     def define(self, name: str, schema: Schema) -> str:
+        if name in self.taken:
+            raise SystemExit(f"Two v2 types are both named {name}")
         self.taken.add(name)
         if self.is_typed_dict(schema):
             key = json.dumps(canonical({**schema, "type": "object"}), sort_keys=True)
@@ -304,6 +311,14 @@ def collect_operations(spec: Schema) -> list[Operation]:
             operation_id = operation.get("operationId")
             if not isinstance(operation_id, str):
                 raise SystemExit(f"{method.upper()} {path} has no operationId")
+            operation = {
+                **operation,
+                "parameters": merge_parameters(
+                    as_list(as_schema(item).get("parameters")),
+                    as_list(operation.get("parameters")),
+                ),
+            }
+            refuse_references(operation, f"{method.upper()} {path}")
             tags = as_list(operation.get("tags")) or ["Other"]
             namespace = namespace_of(str(tags[0]))
             if namespace in RESERVED_NAMESPACES:
@@ -320,6 +335,30 @@ def collect_operations(spec: Schema) -> list[Operation]:
                 )
             )
     return operations
+
+
+def merge_parameters(shared: list[object], own: list[object]) -> list[object]:
+    overridden = {
+        (as_schema(parameter).get("name"), as_schema(parameter).get("in"))
+        for parameter in own
+    }
+    inherited = [
+        parameter
+        for parameter in shared
+        if (as_schema(parameter).get("name"), as_schema(parameter).get("in"))
+        not in overridden
+    ]
+    return inherited + own
+
+
+def refuse_references(operation: Schema, label: str) -> None:
+    parts = [
+        *as_list(operation.get("parameters")),
+        operation.get("requestBody"),
+        *as_schema(operation.get("responses")).values(),
+    ]
+    if any("$ref" in as_schema(part) for part in parts):
+        raise SystemExit(f"{label} uses a $ref parameter, body or response")
 
 
 def parameters_of(operation: Operation, location: str) -> list[Schema]:

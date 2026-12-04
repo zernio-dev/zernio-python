@@ -93,6 +93,12 @@ def _check_header_value(name: str, value: str) -> None:
     offending character and position, never the value itself, and hides even
     the character for headers that carry secrets.
     """
+    message = _unsendable_header_message(name, value)
+    if message is not None:
+        raise LateValidationError(message, field=name)
+
+
+def _unsendable_header_message(name: str, value: str) -> str | None:
     bad = _UNSENDABLE_HEADER_CHAR.search(value)
     if bad:
         secret = any(hint in name.lower() for hint in _SECRET_HEADER_HINTS)
@@ -103,13 +109,12 @@ def _check_header_value(name: str, value: str) -> None:
     elif value[-1:] in (" ", "\t"):
         problem = "a value with trailing whitespace"
     else:
-        return
+        return None
     fix = _HEADER_VALUE_FIXES.get(name.lower(), "Use a plain ASCII value.")
-    raise LateValidationError(
+    return (
         f"{name} header value must contain only printable ASCII characters "
         f"(no accents, emoji, line breaks or leading/trailing spaces); got "
-        f"{problem}. {fix}",
-        field=name,
+        f"{problem}. {fix}"
     )
 
 

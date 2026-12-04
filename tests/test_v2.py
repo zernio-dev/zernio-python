@@ -159,6 +159,20 @@ def test_unsafe_path_parameters_are_refused_before_sending(
     assert not route.called
 
 
+@pytest.mark.parametrize("key", ["pedido-ñ", " leading", "trailing ", "line\nbreak"])
+def test_unsendable_header_values_are_refused_before_sending(
+    v2: V2Client, key: str
+) -> None:
+    with respx.mock(assert_all_called=False) as router:
+        route = router.post(url__regex=r".*").mock(return_value=httpx.Response(200))
+        with pytest.raises(ZernioV2Error) as caught:
+            v2.posts.create_post(body={"content": "x"}, idempotency_key=key)
+    assert caught.value.code == "invalid_header"
+    assert caught.value.param == "Idempotency-Key"
+    assert not caught.value.retryable
+    assert not route.called
+
+
 @respx.mock
 def test_body_is_json_and_binary_and_empty_answers_are_returned(v2: V2Client) -> None:
     created = respx.post(f"{BASE}/posts/validations").mock(
@@ -545,6 +559,21 @@ def test_iterator_refuses_a_repeated_cursor(v2: V2Client) -> None:
 
 
 @respx.mock
+def test_iterator_refuses_a_cursor_it_already_followed(v2: V2Client) -> None:
+    route = respx.get(f"{BASE}/posts").mock(
+        side_effect=[
+            page([{"id": 1}], "c1"),
+            page([{"id": 2}], "c2"),
+            page([{"id": 3}], "c1"),
+        ]
+    )
+    with pytest.raises(ZernioV2Error) as caught:
+        list(v2.posts.list_posts_all())
+    assert caught.value.code == "repeated_cursor"
+    assert route.call_count == 3
+
+
+@respx.mock
 def test_iterator_refuses_a_cursor_equal_to_the_one_the_caller_sent(
     v2: V2Client,
 ) -> None:
@@ -612,6 +641,24 @@ def test_wait_for_job_polls_with_interval_and_retry_after(
     assert finished["status"] == "succeeded"
     assert waits == [0.5, 4.0]
     assert route.call_count == 3
+
+
+@respx.mock
+def test_wait_for_job_follows_the_job_of_an_operation_answer(v2: V2Client) -> None:
+    route = respx.get(f"{BASE}/jobs/job_1").mock(
+        return_value=httpx.Response(200, json=job("succeeded"))
+    )
+    answer = {"id": "op_1", "status": "confirmed", "job": {"id": "job_1"}}
+    assert v2.wait_for_job(answer)["status"] == "succeeded"
+    assert route.call_count == 1
+
+
+def test_wait_for_job_refuses_an_operation_answer_without_a_job(
+    v2: V2Client,
+) -> None:
+    with pytest.raises(ZernioV2Error) as caught:
+        v2.wait_for_job({"id": "op_1", "status": "pending", "job": None})
+    assert caught.value.code == "invalid_job"
 
 
 @respx.mock

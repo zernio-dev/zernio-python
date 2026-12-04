@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import httpx
 
-from ..client.base import _retry_after_seconds
+from ..client.base import _retry_after_seconds, _unsendable_header_message
 from .errors import (
     ZernioV2Error,
     cancelled_error,
@@ -257,6 +257,16 @@ def query_value(value: object) -> str:
 
 def set_header(headers: dict[str, str], header: tuple[str, str]) -> None:
     name, value = header
+    problem = _unsendable_header_message(name, value)
+    if problem is not None:
+        raise ZernioV2Error(
+            status=0,
+            code="invalid_header",
+            type="invalid_request_error",
+            message=problem,
+            retryable=False,
+            param=name,
+        )
     for existing in [key for key in headers if key.lower() == name.lower()]:
         del headers[existing]
     headers[name] = value
