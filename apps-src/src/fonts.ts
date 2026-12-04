@@ -4,7 +4,7 @@
  * server serves them; it writes its own public URL over ZERNIO_ORIGIN when it
  * serves this bundle, and lists that origin in the resource's CSP.
  */
-const ORIGIN = "__ZERNIO_ORIGIN__";
+export const ORIGIN = "__ZERNIO_ORIGIN__";
 
 const FACES = [
   { family: "Geist", file: "Geist-Variable.woff2", weight: "100 900" },

@@ -31,7 +31,7 @@ import {
   type View,
   VIEW_TITLES,
 } from "./api";
-import { installFonts } from "./fonts";
+import { installFonts, ORIGIN } from "./fonts";
 import { Accounts } from "./screens/Accounts";
 import { Ads } from "./screens/Ads";
 import { Analytics } from "./screens/Analytics";
@@ -278,6 +278,26 @@ function ZernioApp() {
     }, RESULT_GRACE_MS);
     return () => clearTimeout(timer);
   }, [app, load]);
+
+  // Once per open: which host this is and whether it got Publish now, as an
+  // image beacon (no tool call, so no host prompt). Host names are
+  // undocumented; this is how we see the ones real hosts send.
+  const beaconSent = useRef(false);
+  useEffect(() => {
+    if (!app || !screen || beaconSent.current || ORIGIN.startsWith("__")) return;
+    beaconSent.current = true;
+    const host = app.getHostVersion();
+    const q = new URLSearchParams({
+      host: host?.name ?? "",
+      v: host?.version ?? "",
+      platform: app.getHostContext()?.platform ?? "",
+      publish: hostGuardsWrites(app) ? "1" : "0",
+      view: screen.view,
+    });
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = `${ORIGIN}/apps/opened?${q}`;
+  }, [app, screen]);
 
   // Tell Claude what the app shows, so "these accounts" resolves to them.
   useEffect(() => {
