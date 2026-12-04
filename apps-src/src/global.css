@@ -214,6 +214,8 @@ button.kpi:hover { background: var(--fill-hover); }
 .row-name > * { overflow: hidden; text-overflow: ellipsis; }
 .row-secondary { color: var(--text-tertiary); }
 .row-fix { min-width: 96px; display: flex; justify-content: flex-end; flex: none; }
+/* The fix column keeps states aligned across rows; a list with no fixes at all does not need it. */
+.rows:not(:has(.row-fix > *)) .row-fix { display: none; }
 .row-actions { display: inline-flex; align-items: center; gap: 4px; }
 .platform-tiles { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 
@@ -302,6 +304,8 @@ button.kpi:hover { background: var(--fill-hover); }
   .actions-sticky:not(:has(.actions-hint)) > .btn { flex: 1 1 auto; }
   .type-metric { font-size: 16px; line-height: 24px; }
   .row-fix { min-width: 0; }
+  /* Narrow: a row with a fix button lets the button speak (e.g. Connect); its pill would squeeze the name. */
+  .row:has(.row-fix .btn) > .status-pill { display: none; }
   .row-secondary { display: none; }
   .share-col { display: none; }
 }
