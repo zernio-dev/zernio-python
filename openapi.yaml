@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.134127"
+  version: "1.20261204.155514"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -23328,7 +23328,7 @@ components:
         Mapped to the creative's `asset_feed_spec` (`optimization_type: PLACEMENT`) + `asset_customization_rules`.
 
         - Each rule can pin one `headline`, `body` and `description`; omitted fields and unmatched placements use the request's top-level copy.
-        - Each rule's `placements` accepts the same fields as the top-level `placements` object. Meta enforces co-selection rules and returns an actionable error.
+        - Each rule's `placements` accepts the same fields as the top-level `placements` object. A rule's positions get their publisher platform added when `publisherPlatforms` leaves it out (`instagramPositions` adds `instagram`); Meta's other co-selection rules come back as its own error.
 
         A block is all-image OR all-video, never mixed (Meta's asset_feed_spec carries one ad format). Exactly one catch-all default is required.
 
@@ -59968,8 +59968,11 @@ paths:
         '403':
           description: The caller cannot change workspace settings (INSUFFICIENT_PERMISSIONS).
         '409':
-          x-summary: "The workspace already has an OAuth app with this client ID on this platform: update its secret instead, using `details.appId`."
-          description: 'The workspace already has an app with this client ID on this platform (OAUTH_APP_ALREADY_EXISTS); `details.appId` names it. Rotate its secret with PATCH instead.'
+          x-summary: "The workspace already has an OAuth app with this client ID on this platform: update its secret instead, using `details.appId`. For Facebook, Instagram, WhatsApp and Slack, it can also mean the app is in another of the owner's workspaces (no `details.appId`)."
+          description: |
+            The workspace already has an app with this client ID on this platform (OAUTH_APP_ALREADY_EXISTS); `details.appId` names it. Rotate its secret with PATCH instead.
+
+            Facebook, Instagram, WhatsApp and Slack send an app's webhooks to one URL, so their apps work in only one of the owner's workspaces: adding one already in another workspace returns this code without `details.appId`. Use a separate app for each workspace, or keep the app in one.
   /v1/connect/oauth-apps/{appId}:
     parameters:
       - name: appId
@@ -114506,7 +114509,7 @@ paths:
 
                     **Text.** Each rule can override `headline`, `body` and `description` with one string per field. Omitted fields and unmatched placements use the top-level copy; `linkUrl` and `callToAction` remain shared. Zernio emits labelled text with `optimization_type: PLACEMENT`. Multiple text options rotating within a placement are not supported by this input.
 
-                    **Placements.** Each rule's `placements` accepts the same fields as the top-level `placements` object; Meta enforces co-selection rules and returns an actionable error.
+                    **Placements.** Each rule's `placements` accepts the same fields as the top-level `placements` object. A rule's positions get their publisher platform added when `publisherPlatforms` leaves it out (`instagramPositions` adds `instagram`); Meta's other co-selection rules come back as its own error.
 
                     Meta controls text rendering by placement and format. Validation accepts these fields but does not prove that every field appears in delivery. Preview the ad, and put copy that must always be visible into the image or video itself.
 
