@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.175412"
+  version: "1.20261204.180337"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -6408,6 +6408,17 @@ components:
         creativeFeatures:
           $ref: '#/components/schemas/MetaCreativeFeatures'
           description: 'Meta enhancement settings for single or attached ads, and defaults for creatives[]. An item replaces the entire map, including with an empty object.'
+        aiDisclosure:
+          type: string
+          enum: [OPT_IN, OPT_OUT]
+          description: |
+            Meta's "Ad includes media created or edited with AI" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`, the same as on POST /v1/ads/create.
+
+            - OPT_IN: checks it.
+            - OPT_OUT: explicitly declares no AI media.
+            - Omitted: leaves Meta's default.
+
+            Top level only: applied to every creative this request builds (single, creatives[] and `adSetId` attach shapes). This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
         tracking: { $ref: '#/components/schemas/AdTracking' }
         accountId:
           type: string
@@ -111858,6 +111869,7 @@ paths:
                                 monthlyCapCents: { type: [integer, "null"], description: 'Your own monthly cap on the account, in cents. Null when none.' }
                                 spendMonthCents: { type: integer, description: 'The account''s media spend charged this calendar month (UTC), in cents.' }
                                 resumedAt: { type: [string, "null"], format: date-time, description: 'When Zernio last switched the account''s campaigns back on after a pause.' }
+                                createdAt: { type: string, format: date-time, description: 'When the account was asked for.' }
                             - $ref: '#/components/schemas/ManagedAdAccountState'
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -114537,7 +114549,7 @@ paths:
                     listingType: { type: string, enum: [vehicles], description: "Set to `vehicles` for vehicle listings. Omitted, the campaign is a retail Performance Max campaign. Vehicle ads require Google to allowlist the ad account; otherwise Google rejects the create." }
                 demandGen:
                   $ref: '#/components/schemas/GoogleDemandGenInput'
-                keywords: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/KeywordEntry' }, description: "Google Search, Microsoft Ads, and Amazon Sponsored Products (MANUAL campaigns) and Sponsored Brands. Keywords on the new ad group; entries are strings (BROAD) or { text, matchType }. Editable later via PUT /v1/ads/{adId} targeting.keywords." }
+                keywords: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/KeywordEntry' }, description: "Google Search, Microsoft Ads, and Amazon Sponsored Products (MANUAL campaigns) and Sponsored Brands. Keywords on the new ad group; entries are strings (BROAD) or { text, matchType }. Editable later via PUT /v1/ads/{adId} targeting.keywords.\n\nOn Google, start a new campaign with 5 to 15 short, common terms (2 to 3 words) in broad match. Long, very specific phrases get too few searches for a new campaign's ads to show. Add narrower ones once the campaign has impressions." }
                 negativeKeywords: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/KeywordEntry' }, description: "Google Search, Microsoft Ads, and Amazon Sponsored Products and Sponsored Brands (EXACT or PHRASE only on Amazon and Microsoft; on Microsoft a bare string is PHRASE); other platforms return 400. Ad-group-level negative keywords on the new ad group. Editable later via PUT /v1/ads/{adId} targeting.negativeKeywords (Google and Amazon only)." }
                 campaignNegativeKeywords: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/KeywordEntry' }, description: "Google Search, Microsoft Ads (EXACT or PHRASE, a bare string is PHRASE) and Amazon Sponsored Products; other platforms return 400. Campaign-level negative keywords (campaign_criterion.negative on Google), created alongside the ad group. Editable later via PUT /v1/ads/campaigns/{campaignId}/negative-keywords (Google and Amazon only)." }
                 additionalHeadlines:

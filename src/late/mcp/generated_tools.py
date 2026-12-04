@@ -14486,6 +14486,8 @@ def register_generated_tools(mcp, _get_client):
                 merchant_center: Google Performance Max only; any other campaign type returns 400. Links the new campaign to a Merchant Center account. Google rejects the create, and nothing is created, when the ad account is not linked to that Merchant Center. Object with keys: merchantId (string, required) - Numeric Merchant Center id.; feedLabel (string) - Feed label to use. Omitted, every feed of the Merchant Center is used.; listingType (one of: vehicles) - Set to `vehicles` for vehicle listings. Omitted, the campaign is a retail Performance Max campaign. Vehicle ads require Google to allowlist the ad account; ...
                 demand_gen: Object with keys: adGroupName (string) - Defaults to the ad name.; finalUrl (string, required); businessName (string, required); headlines (list of string, required) - Distinct texts. A carousel ad takes exactly one.; longHeadlines (list of string) - Video ads only, and required there.; descriptions (list of string, required) - A carousel ad takes exactly one.; callToAction (string) - Image and carousel ads only. Call to action text such as 'Learn more'; Google picks one when omitted.; images (object with keys landscape, square, portrait, logo, required) - Public image URLs. An image ad needs landscape or square; video and carousel ads take only one logo (carousel images go on each card).; youtubeVideoIds (list of string) - Makes the ad a video responsive ad.; carouselCards (list of objects with keys headline, finalUrl, callToAction, images) - Makes the ad a carousel ad. Each card needs its own image (no two cards may share one); use the same image shape on every card. Card images are uploaded to ...; channels (list of string) - Channel controls on the new ad group. Only the listed channels serve; Google Maps, which this list cannot select, is turned off. Omit to send no channel ...; audience (object with keys userLists, userInterests, customAudiences, ageRanges, genders); audienceId (string) - Attach an existing Google Audience by numeric id instead of audience.
                 keywords: Google Search, Microsoft Ads, and Amazon Sponsored Products (MANUAL campaigns) and Sponsored Brands. Keywords on the new ad group; entries are strings (BROAD) or { text, matchType }. Editable later via PUT /v1/ads/{adId} targeting.keywords.
+
+        On Google, start a new campaign with 5 to 15 short, common terms (2 to 3 words) in broad match. Long, very specific phrases get too few searches for a new campaign's ads to show. Add narrower ones once the campaign has impressions.
                 negative_keywords: Google Search, Microsoft Ads, and Amazon Sponsored Products and Sponsored Brands (EXACT or PHRASE only on Amazon and Microsoft; on Microsoft a bare string is PHRASE); other platforms return 400. Ad-group-level negative keywords on the new ad group. Editable later via PUT /v1/ads/{adId} targeting.negativeKeywords (Google and Amazon only).
                 campaign_negative_keywords: Google Search, Microsoft Ads (EXACT or PHRASE, a bare string is PHRASE) and Amazon Sponsored Products; other platforms return 400. Campaign-level negative keywords (campaign_criterion.negative on Google), created alongside the ad group. Editable later via PUT /v1/ads/campaigns/{campaignId}/negative-keywords (Google and Amazon only).
                 additional_headlines: Google Search RSA only. Extra text assets, as strings or objects with text and optional pinnedField. String input remains supported.
@@ -47785,6 +47787,7 @@ def register_generated_tools(mcp, _get_client):
         stage: bool | None = None,
         retry_on_server_error: bool = True,
         creative_features: dict[str, Any] | None = None,
+        ai_disclosure: Literal["OPT_IN", "OPT_OUT"] | None = None,
         tracking: dict[str, Any] | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -47939,6 +47942,13 @@ def register_generated_tools(mcp, _get_client):
 
         `false` never sends it again: the request fails with 502 and `details.unconfirmedWrite`, so you can check the parent yourself. One object found by name is still reused.
                 creative_features: Meta enhancement settings for single or attached ads, and defaults for creatives[]. An item replaces the entire map, including with an empty object.
+                ai_disclosure: Meta's "Ad includes media created or edited with AI" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`, the same as on POST /v1/ads/create.
+
+        - OPT_IN: checks it.
+        - OPT_OUT: explicitly declares no AI media.
+        - Omitted: leaves Meta's default.
+
+        Top level only: applied to every creative this request builds (single, creatives[] and `adSetId` attach shapes). This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
                 tracking: Object with keys: pixelId (string) - Meta Pixel ID to attach for offsite-conversion measurement, or the Reddit pixel of the new ad group.; urlTags (list of objects with keys key, value) - Click-URL params. - Meta: stored on the creative as `url_tags` and returned by GET /v1/ads/{adId}/tracking-tags. Dynamic macros ({{ad.id}}, {{campaign.id}}, ...; zernioTag (boolean) - POST /v1/ads/create on Meta and Google only. Set `true` and the ad carries `zrn=<platform ad id>` on its landing URL, so orders and events tied to the landing ...
                 account_id: Facebook or Instagram SocialAccount ID. (required)
                 ad_account_id: Meta ad account ID, e.g. `act_123456789`. (required)
@@ -48161,6 +48171,7 @@ def register_generated_tools(mcp, _get_client):
             "stage": stage,
             "retry_on_server_error": retry_on_server_error,
             "creative_features": creative_features,
+            "ai_disclosure": ai_disclosure,
             "tracking": tracking,
             "account_id": account_id,
             "ad_account_id": ad_account_id,
@@ -48246,6 +48257,7 @@ def register_generated_tools(mcp, _get_client):
                 stage=stage,
                 retry_on_server_error=retry_on_server_error,
                 creative_features=creative_features,
+                ai_disclosure=ai_disclosure,
                 tracking=tracking,
                 account_id=account_id,
                 ad_account_id=ad_account_id,
@@ -48351,6 +48363,7 @@ def register_generated_tools(mcp, _get_client):
         stage: bool | None = None,
         retry_on_server_error: bool = True,
         creative_features: dict[str, Any] | None = None,
+        ai_disclosure: Literal["OPT_IN", "OPT_OUT"] | None = None,
         tracking: dict[str, Any] | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -48493,6 +48506,13 @@ def register_generated_tools(mcp, _get_client):
 
         `false` never sends it again: the request fails with 502 and `details.unconfirmedWrite`, so you can check the parent yourself. One object found by name is still reused.
                 creative_features: Meta enhancement settings for single or attached ads, and defaults for creatives[]. An item replaces the entire map, including with an empty object.
+                ai_disclosure: Meta's "Ad includes media created or edited with AI" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`, the same as on POST /v1/ads/create.
+
+        - OPT_IN: checks it.
+        - OPT_OUT: explicitly declares no AI media.
+        - Omitted: leaves Meta's default.
+
+        Top level only: applied to every creative this request builds (single, creatives[] and `adSetId` attach shapes). This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
                 tracking: Object with keys: pixelId (string) - Meta Pixel ID to attach for offsite-conversion measurement, or the Reddit pixel of the new ad group.; urlTags (list of objects with keys key, value) - Click-URL params. - Meta: stored on the creative as `url_tags` and returned by GET /v1/ads/{adId}/tracking-tags. Dynamic macros ({{ad.id}}, {{campaign.id}}, ...; zernioTag (boolean) - POST /v1/ads/create on Meta and Google only. Set `true` and the ad carries `zrn=<platform ad id>` on its landing URL, so orders and events tied to the landing ...
                 account_id: Facebook or Instagram SocialAccount ID. (required)
                 ad_account_id: Meta ad account ID, e.g. `act_123456789`. (required)
@@ -48692,6 +48712,7 @@ def register_generated_tools(mcp, _get_client):
             "stage": stage,
             "retry_on_server_error": retry_on_server_error,
             "creative_features": creative_features,
+            "ai_disclosure": ai_disclosure,
             "tracking": tracking,
             "account_id": account_id,
             "ad_account_id": ad_account_id,
@@ -48773,6 +48794,7 @@ def register_generated_tools(mcp, _get_client):
                 stage=stage,
                 retry_on_server_error=retry_on_server_error,
                 creative_features=creative_features,
+                ai_disclosure=ai_disclosure,
                 tracking=tracking,
                 account_id=account_id,
                 ad_account_id=ad_account_id,
@@ -48870,6 +48892,7 @@ def register_generated_tools(mcp, _get_client):
         stage: bool | None = None,
         retry_on_server_error: bool = True,
         creative_features: dict[str, Any] | None = None,
+        ai_disclosure: Literal["OPT_IN", "OPT_OUT"] | None = None,
         tracking: dict[str, Any] | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -49008,6 +49031,13 @@ def register_generated_tools(mcp, _get_client):
 
         `false` never sends it again: the request fails with 502 and `details.unconfirmedWrite`, so you can check the parent yourself. One object found by name is still reused.
                 creative_features: Meta enhancement settings for single or attached ads, and defaults for creatives[]. An item replaces the entire map, including with an empty object.
+                ai_disclosure: Meta's "Ad includes media created or edited with AI" disclosure (the Ads Manager checkbox), stored on the creative as `generative_asset_spec.transparency_metadata.self_disclosure`, the same as on POST /v1/ads/create.
+
+        - OPT_IN: checks it.
+        - OPT_OUT: explicitly declares no AI media.
+        - Omitted: leaves Meta's default.
+
+        Top level only: applied to every creative this request builds (single, creatives[] and `adSetId` attach shapes). This sets the disclosure on the ad; whether and when the viewer-facing label renders is Meta's decision.
                 tracking: Object with keys: pixelId (string) - Meta Pixel ID to attach for offsite-conversion measurement, or the Reddit pixel of the new ad group.; urlTags (list of objects with keys key, value) - Click-URL params. - Meta: stored on the creative as `url_tags` and returned by GET /v1/ads/{adId}/tracking-tags. Dynamic macros ({{ad.id}}, {{campaign.id}}, ...; zernioTag (boolean) - POST /v1/ads/create on Meta and Google only. Set `true` and the ad carries `zrn=<platform ad id>` on its landing URL, so orders and events tied to the landing ...
                 account_id: Facebook or Instagram SocialAccount ID. (required)
                 ad_account_id: Meta ad account ID, e.g. `act_123456789`. (required)
@@ -49205,6 +49235,7 @@ def register_generated_tools(mcp, _get_client):
             "stage": stage,
             "retry_on_server_error": retry_on_server_error,
             "creative_features": creative_features,
+            "ai_disclosure": ai_disclosure,
             "tracking": tracking,
             "account_id": account_id,
             "ad_account_id": ad_account_id,
@@ -49284,6 +49315,7 @@ def register_generated_tools(mcp, _get_client):
                 stage=stage,
                 retry_on_server_error=retry_on_server_error,
                 creative_features=creative_features,
+                ai_disclosure=ai_disclosure,
                 tracking=tracking,
                 account_id=account_id,
                 ad_account_id=ad_account_id,
