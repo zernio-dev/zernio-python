@@ -266,6 +266,7 @@ button.kpi:hover { background: var(--fill-hover); }
 .btn-primary:focus-visible { background: var(--brand-hover); }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions-hint { color: var(--text-tertiary); }
 /* A screen's closing actions stay in reach when the screen scrolls inside its frame. */
 .app-bounded .actions-sticky {
   position: sticky; bottom: 0; z-index: 1;

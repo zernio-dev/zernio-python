@@ -50,6 +50,19 @@ installFonts();
 /** How long to wait for the opening tool's result before loading the screen ourselves. */
 const RESULT_GRACE_MS = 2500;
 
+/**
+ * Hosts whose own approval step guards the app's write tool calls (Claude asks
+ * the user before any tool call from an app; ChatGPT does the same for write
+ * tools). Elsewhere a call from the app may run unasked, so the app does not
+ * offer to publish there: the user can save a draft, or ask the chat.
+ */
+const PUBLISH_HOSTS = /claude|chatgpt|openai/i;
+
+function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined }, hostContext: McpUiHostContext | undefined): boolean {
+  const name = app.getHostVersion()?.name ?? "";
+  return PUBLISH_HOSTS.test(name) || PUBLISH_HOSTS.test(hostContext?.userAgent ?? "");
+}
+
 /** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */
 const UNGROWN_FRAME_MS = 1000;
 
@@ -258,6 +271,7 @@ function ZernioApp() {
     return {
       app,
       locale: hostContext?.locale,
+      canPublish: hostGuardsWrites(app, hostContext),
       fullscreen: hostContext?.displayMode === "fullscreen",
       navigate: (view, args) => void load(view, args),
       async act(tool, args): Promise<ActResult> {
@@ -279,7 +293,7 @@ function ZernioApp() {
         }
       },
     };
-  }, [app, hostContext?.locale, hostContext?.displayMode, load]);
+  }, [app, hostContext, load]);
 
   const fit = useFrameFit(app ?? undefined, hostContext, hostContext?.displayMode === "fullscreen");
 
