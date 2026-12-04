@@ -15,6 +15,14 @@ import { askLabel, type Ctx } from "./context";
 
 type Outcome = { ok: boolean; text: string };
 
+/** Where a user connects social accounts; the server's no-account message points here too. */
+const CONNECT_URL = "https://zernio.com/dashboard/connections";
+
+/** The server's "No <platform> account connected / in profile" message, as opposed to an ambiguous pick. */
+function notConnected(error: string): boolean {
+  return /^No \S+ account (connected|in profile)/.test(error);
+}
+
 /** The confirm button names where the post goes, so a short frame never hides it. */
 function publishLabel(targets: PreviewData["targets"]): string {
   const names = [...new Set(targets.map((t) => platformName(t.platform)))];
@@ -75,9 +83,15 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
               lead={<PlatformTile platform={t.platform} />}
               name={platformName(t.platform)}
               secondary={t.handle ? `@${t.handle}` : undefined}
-              state={t.error ? <StatusPill label="Pick an account" tone="danger" reason={t.error} /> : <StatusPill label="Ready" tone="success" />}
+              state={
+                !t.error ? <StatusPill label="Ready" tone="success" />
+                : notConnected(t.error) ? <StatusPill label="Not connected" tone="warning" reason={t.error} />
+                : <StatusPill label="Pick an account" tone="danger" reason={t.error} />
+              }
               fix={
-                t.error ? (
+                t.error && notConnected(t.error) ? (
+                  <Button size="sm" onClick={() => void ctx.app.openLink({ url: CONNECT_URL })}>Connect</Button>
+                ) : t.error ? (
                   <Button size="sm" onClick={() => void ctx.ask(`Preview this post again for ${platformName(t.platform)}: I'll tell you which account. ${t.error}`)}>
                     {askLabel(ctx)}
                   </Button>
