@@ -271,3 +271,19 @@ def test_the_dm_send_tool_definition_stays_small():
 
     assert "https://docs.zernio.com/messages/send-inbox-message" in tool.description
     assert len(tool.description) + len(str(tool.parameters)) < 10_000
+
+
+def test_the_upload_url_tool_steers_agents_to_the_right_media_path():
+    from late.mcp.generated_tools import register_generated_tools
+
+    mcp = FastMCP("probe")
+    register_generated_tools(mcp, lambda: None)
+    tool = {t.name: t for t in asyncio.run(mcp.list_tools())}["media_get_media_presigned_url"]
+
+    # A public URL needs no upload, a file on the user's device has its own tool,
+    # and the PUT spells out the flags that make it work first time.
+    assert "media_urls" in tool.description
+    assert "media_generate_upload_link" in tool.description
+    assert "--data-binary" in tool.description
+    assert "Content-Type" in tool.description
+    assert len(tool.description) < 1500
