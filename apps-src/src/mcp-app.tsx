@@ -6,7 +6,7 @@
  * hands it `{view, data, args}`. The app switches screens and refreshes by
  * calling those same tools, so one set of components draws everything.
  */
-import type { McpUiHostContext } from "@modelcontextprotocol/ext-apps";
+import type { App, McpUiHostContext } from "@modelcontextprotocol/ext-apps";
 import { useApp, useHostStyles } from "@modelcontextprotocol/ext-apps/react";
 import { Expand } from "pixelarticons/react/Expand.js";
 import { Reload } from "pixelarticons/react/Reload.js";
@@ -50,52 +50,106 @@ installFonts();
 /** How long to wait for the opening tool's result before loading the screen ourselves. */
 const RESULT_GRACE_MS = 2500;
 
-/** How long the page may overflow its frame before we stop waiting for the host to grow it. */
+/** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */
 const UNGROWN_FRAME_MS = 1000;
 
 /**
- * Whether the app must fit the frame it has instead of growing it.
+ * Sizes the app to its frame.
  *
- * The app reports its height (ext-apps autoResize) and hosts like Claude grow
- * the frame to match. Some hosts give a fixed height (containerDimensions), or
- * ignore the report and keep a short frame, which clipped the preview's image,
- * accounts and buttons. In those frames the app fits the frame: the header
- * stays, the screen scrolls inside it, and a screen's actions stick to the
- * bottom.
+ * The app reports its natural height (what it needs with nothing scrolling)
+ * and hosts like Claude grow the frame to match. Some hosts give a fixed
+ * height or a cap (containerDimensions), or ignore the report and keep a short
+ * frame, which clipped the preview's image, accounts and buttons. While the
+ * content does not fit such a frame the app is "bounded": the header stays,
+ * the screen scrolls inside the frame, and a screen's actions stick to the
+ * bottom. It keeps reporting its natural height, so a host that grows the
+ * frame later, or a shorter screen, takes it back out of bounded mode.
+ *
+ * This replaces ext-apps autoResize, which measures the page itself and would
+ * report the bounded page's height, the frame's, so the frame never grew again.
  */
-function useBoundedFrame(hostContext: McpUiHostContext | undefined, fullscreen: boolean): boolean {
-  const fixedHeight = !!hostContext?.containerDimensions && "height" in hostContext.containerDimensions;
-  const [ungrown, setUngrown] = useState(false);
+function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undefined, fullscreen: boolean) {
+  const main = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const stack = useRef<HTMLDivElement>(null);
+  const [bounded, setBounded] = useState(false);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const dims = hostContext?.containerDimensions as { height?: number; maxHeight?: number } | undefined;
+  const limit = dims?.height ?? dims?.maxHeight;
 
   useEffect(() => {
-    if (fullscreen || fixedHeight || ungrown) return;
+    if (!app) return;
+    let frame = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const check = () => {
-      const overflowing = document.documentElement.scrollHeight > window.innerHeight + 1;
-      if (!overflowing) {
+    let sent = { width: 0, height: 0 };
+    let pending = 0;
+
+    const natural = (): number => {
+      const el = main.current;
+      if (!el) return Math.ceil(document.documentElement.getBoundingClientRect().height);
+      const cs = getComputedStyle(el);
+      let height = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      for (const child of Array.from(el.children) as HTMLElement[]) {
+        const ccs = getComputedStyle(child);
+        const body = child === scroller.current && stack.current ? stack.current.offsetHeight : child.offsetHeight;
+        height += body + parseFloat(ccs.marginTop) + parseFloat(ccs.marginBottom);
+      }
+      return Math.ceil(height);
+    };
+
+    const measure = () => {
+      frame = 0;
+      const height = natural();
+      const width = Math.ceil(window.innerWidth);
+      if (width !== sent.width || height !== sent.height) {
+        sent = { width, height };
+        void app.sendSizeChanged({ width, height });
+      }
+
+      const room = limit ?? window.innerHeight;
+      const fits = height <= room + 1;
+      if (fullscreen || fits) {
         clearTimeout(timer);
         timer = undefined;
-      } else if (!timer) {
-        // Still overflowing once the host has had time to act on our size report.
+        setBounded(false);
+      } else if (limit !== undefined) {
+        // The host said how tall it goes: no point waiting.
+        setBounded(true);
+      } else if (height !== pending || !timer) {
+        // Wait until the content holds still, then give the host a second to grow the frame.
+        pending = height;
+        clearTimeout(timer);
         timer = setTimeout(() => {
-          if (document.documentElement.scrollHeight > window.innerHeight + 1) setUngrown(true);
           timer = undefined;
+          if (natural() > window.innerHeight + 1) setBounded(true);
         }, UNGROWN_FRAME_MS);
       }
+
+      const sc = scroller.current;
+      setMoreBelow(!!sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight > 1);
     };
-    const observer = new ResizeObserver(check);
-    observer.observe(document.documentElement);
-    observer.observe(document.body);
-    window.addEventListener("resize", check);
-    check();
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    const observer = new ResizeObserver(schedule);
+    for (const el of [main.current, stack.current, scroller.current, document.body]) if (el) observer.observe(el);
+    const header = main.current?.firstElementChild;
+    if (header) observer.observe(header);
+    window.addEventListener("resize", schedule);
+    const sc = scroller.current;
+    sc?.addEventListener("scroll", schedule, { passive: true });
+    schedule();
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", check);
+      window.removeEventListener("resize", schedule);
+      sc?.removeEventListener("scroll", schedule);
+      cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [fullscreen, fixedHeight, ungrown]);
+  }, [app, limit, fullscreen]);
 
-  return !fullscreen && (fixedHeight || ungrown);
+  return { main, scroller, stack, bounded: bounded && !fullscreen, moreBelow: bounded && moreBelow };
 }
 
 const VIEW_OF_TOOL = Object.fromEntries(Object.entries(TOOLS).map(([view, tool]) => [tool, view])) as Record<string, View>;
@@ -126,6 +180,8 @@ function ZernioApp() {
   const { app, error: connectError } = useApp({
     appInfo: { name: "Zernio", version: "0.2.0" },
     capabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+    // useFrameFit reports the size instead.
+    autoResize: false,
     onAppCreated: (app) => {
       app.ontoolinput = ({ arguments: args }) => {
         toolArgs.current = args ?? {};
@@ -218,7 +274,7 @@ function ZernioApp() {
     };
   }, [app, hostContext?.locale, hostContext?.displayMode, load]);
 
-  const bounded = useBoundedFrame(hostContext, hostContext?.displayMode === "fullscreen");
+  const fit = useFrameFit(app ?? undefined, hostContext, hostContext?.displayMode === "fullscreen");
 
   if (connectError) return <Notice tone="danger">{connectError.message}</Notice>;
   if (!ctx) return <Loading />;
@@ -229,7 +285,8 @@ function ZernioApp() {
 
   return (
     <main
-      className={fullscreen ? "app app-fullscreen" : bounded ? "app app-bounded" : "app"}
+      ref={fit.main}
+      className={fullscreen ? "app app-fullscreen" : fit.bounded ? "app app-bounded" : "app"}
       style={{ paddingTop: insets?.top, paddingRight: insets?.right, paddingLeft: insets?.left }}
     >
       <header className="header">
@@ -259,10 +316,12 @@ function ZernioApp() {
           onPick={(view) => ctx.navigate(view)}
         />
       )}
-      <div className="stack">
-        {error && <Notice tone="danger">{error}</Notice>}
-        {notice && <Notice tone="muted">{notice}</Notice>}
-        {screen ? <ScreenView ctx={ctx} screen={screen} key={`${screen.view}:${JSON.stringify(screen.args)}`} /> : !error && <Loading />}
+      <div className={fit.moreBelow ? "stack-scroll stack-more" : "stack-scroll"} ref={fit.scroller}>
+        <div className="stack" ref={fit.stack}>
+          {error && <Notice tone="danger">{error}</Notice>}
+          {notice && <Notice tone="muted">{notice}</Notice>}
+          {screen ? <ScreenView ctx={ctx} screen={screen} key={`${screen.view}:${JSON.stringify(screen.args)}`} /> : !error && <Loading />}
+        </div>
       </div>
     </main>
   );

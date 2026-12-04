@@ -11,6 +11,14 @@ import type { Ctx } from "./context";
 
 type Outcome = { ok: boolean; text: string };
 
+/** The confirm button names where the post goes, so a short frame never hides it. */
+function publishLabel(targets: PreviewData["targets"]): string {
+  const names = [...new Set(targets.map((t) => platformName(t.platform)))];
+  if (names.length === 0 || names.length > 3) return `Publish to ${targets.length} ${targets.length === 1 ? "platform" : "platforms"} now`;
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return `Publish to ${list} now`;
+}
+
 export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState<"publish" | "draft" | null>(null);
@@ -86,7 +94,7 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
           {confirming ? (
             <>
               <Button variant="primary" disabled={!!busy} onClick={() => void submit("publish")}>
-                {busy === "publish" ? "Publishing…" : `Publish to ${data.targets.length} ${data.targets.length === 1 ? "platform" : "platforms"} now`}
+                {busy === "publish" ? "Publishing…" : publishLabel(data.targets)}
               </Button>
               <Button onClick={() => setConfirming(false)}>Cancel</Button>
             </>

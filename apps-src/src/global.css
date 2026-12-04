@@ -124,7 +124,7 @@ img { display: block; }
    fit it. The header stays, the screen scrolls, the screen's actions stick to the bottom. */
 .app-bounded { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .app-bounded > .header { flex: none; }
-.app-bounded > .stack { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.app-bounded > .stack-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .app-fullscreen { min-height: 100vh; max-width: 960px; margin: 0 auto; padding: 12px 12px calc(var(--safe-bottom, 0px) + 112px); background: var(--bg-base); }
 .header { display: flex; align-items: center; gap: 8px; min-height: var(--size-control-md); margin-bottom: 8px; }
 .crumb { color: var(--text-tertiary); }
@@ -144,6 +144,12 @@ img { display: block; }
   border: 1px solid var(--border-default);
   border-radius: var(--radius-surface);
   background: var(--bg-raised);
+}
+/* More content under the bar: fade it out above the bar so the cut reads as "scroll". */
+.app-bounded .stack-more .actions-sticky::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px;
+  margin-bottom: 1px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bg-raised));
 }
 .section-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -262,7 +268,7 @@ button.kpi:hover { background: var(--fill-hover); }
 /* A screen's closing actions stay in reach when the screen scrolls inside its frame. */
 .app-bounded .actions-sticky {
   position: sticky; bottom: 0; z-index: 1;
-  margin-top: auto; padding: 8px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--border-default);
   background: var(--bg-raised);
 }
@@ -291,8 +297,7 @@ button.kpi:hover { background: var(--fill-hover); }
 
 @media (max-width: 420px) {
   .kpi { padding: 8px; }
-  .actions-sticky > .btn { flex: 1 1 auto; }
-  .media img, .media-tile { width: 56px; height: 56px; }
+  .actions-sticky:not(:has(.actions-hint)) > .btn { flex: 1 1 auto; }
   .type-metric { font-size: 16px; line-height: 24px; }
   .row-fix { min-width: 0; }
   .row-secondary { display: none; }
