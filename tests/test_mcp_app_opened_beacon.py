@@ -34,3 +34,14 @@ def test_clips_and_strips_untrusted_values(caplog) -> None:
     assert len(event["app_host"]) == 80
     assert "\n" not in event["app_host"]
     assert event["publish_shown"] is False
+
+
+def test_bundle_keeps_runtime_origin_code() -> None:
+    # The origin is read at runtime from a meta tag: a literal in the script
+    # let the minifier fold the font and beacon code away.
+    from pathlib import Path
+
+    html = (Path(__file__).parents[1] / "src/late/mcp/apps/bundle/mcp-app.html").read_text()
+    assert 'name="zernio-origin" content="__ZERNIO_ORIGIN__"' in html
+    assert "/apps/opened" in html
+    assert "/apps/fonts/" in html

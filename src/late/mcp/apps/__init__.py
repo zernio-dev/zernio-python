@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -87,6 +88,26 @@ _PIXEL = bytes.fromhex(
 _OPENED_PATH = "/apps/opened"
 
 
+class _Bucket:
+    """Token bucket: the beacon route is public, so it may not flood the Axiom buffer."""
+
+    def __init__(self, rate: float, burst: float) -> None:
+        self.rate, self.burst = rate, burst
+        self.tokens, self.at = burst, time.monotonic()
+
+    def take(self) -> bool:
+        now = time.monotonic()
+        self.tokens = min(self.burst, self.tokens + (now - self.at) * self.rate)
+        self.at = now
+        if self.tokens < 1:
+            return False
+        self.tokens -= 1
+        return True
+
+
+_OPENED_LOG_BUDGET = _Bucket(rate=5, burst=50)
+
+
 def _clip(value: str | None, limit: int = 80) -> str:
     return "".join(ch for ch in (value or "") if ch.isprintable())[:limit]
 
@@ -101,19 +122,20 @@ async def _app_opened(request: Request) -> Response:
     from late.mcp.telemetry import tool_call_logger
 
     q = request.query_params
-    tool_call_logger.info(
-        json.dumps(
-            {
-                "event": "mcp_app_opened",
-                "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-                "app_host": _clip(q.get("host")),
-                "app_host_version": _clip(q.get("v"), 40),
-                "app_host_platform": _clip(q.get("platform"), 16),
-                "publish_shown": q.get("publish") == "1",
-                "view": _clip(q.get("view"), 24),
-            }
+    if _OPENED_LOG_BUDGET.take():
+        tool_call_logger.info(
+            json.dumps(
+                {
+                    "event": "mcp_app_opened",
+                    "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                    "app_host": _clip(q.get("host")),
+                    "app_host_version": _clip(q.get("v"), 40),
+                    "app_host_platform": _clip(q.get("platform"), 16),
+                    "publish_shown": q.get("publish") == "1",
+                    "view": _clip(q.get("view"), 24),
+                }
+            )
         )
-    )
     return Response(
         _PIXEL,
         media_type="image/gif",

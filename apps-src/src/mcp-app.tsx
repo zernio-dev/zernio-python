@@ -31,7 +31,7 @@ import {
   type View,
   VIEW_TITLES,
 } from "./api";
-import { installFonts, ORIGIN } from "./fonts";
+import { HAS_ORIGIN, installFonts, ORIGIN } from "./fonts";
 import { Accounts } from "./screens/Accounts";
 import { Ads } from "./screens/Ads";
 import { Analytics } from "./screens/Analytics";
@@ -284,7 +284,7 @@ function ZernioApp() {
   // undocumented; this is how we see the ones real hosts send.
   const beaconSent = useRef(false);
   useEffect(() => {
-    if (!app || !screen || beaconSent.current || ORIGIN.startsWith("__")) return;
+    if (!app || !screen || beaconSent.current || !HAS_ORIGIN) return;
     beaconSent.current = true;
     const host = app.getHostVersion();
     const q = new URLSearchParams({
