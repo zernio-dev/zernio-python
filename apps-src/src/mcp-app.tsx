@@ -6,11 +6,11 @@
  * hands it `{view, data, args}`. The app switches screens and refreshes by
  * calling those same tools, so one set of components draws everything.
  */
-import type { McpUiHostContext } from "@modelcontextprotocol/ext-apps";
+import type { App, McpUiHostContext } from "@modelcontextprotocol/ext-apps";
 import { useApp, useHostStyles } from "@modelcontextprotocol/ext-apps/react";
 import { Expand } from "pixelarticons/react/Expand.js";
 import { Reload } from "pixelarticons/react/Reload.js";
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   type AccountsHealth,
@@ -50,6 +50,115 @@ installFonts();
 /** How long to wait for the opening tool's result before loading the screen ourselves. */
 const RESULT_GRACE_MS = 2500;
 
+/** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */
+const UNGROWN_FRAME_MS = 1000;
+
+/**
+ * Sizes the app to its frame.
+ *
+ * The app reports its natural height (what it needs with nothing scrolling)
+ * and hosts like Claude grow the frame to match. Some hosts give a fixed
+ * height or a cap (containerDimensions), or ignore the report and keep a short
+ * frame, which clipped the preview's image, accounts and buttons. While the
+ * content does not fit such a frame the app is "bounded": the header stays,
+ * the screen scrolls inside the frame, and a screen's actions stick to the
+ * bottom. It keeps reporting its natural height, so a host that grows the
+ * frame later, or a shorter screen, takes it back out of bounded mode.
+ *
+ * This replaces ext-apps autoResize, which measures the page itself and would
+ * report the bounded page's height, the frame's, so the frame never grew again.
+ */
+function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undefined, fullscreen: boolean) {
+  const main = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const stack = useRef<HTMLDivElement>(null);
+  const [bounded, setBounded] = useState(false);
+  const [moreBelow, setMoreBelow] = useState(false);
+  const dims = hostContext?.containerDimensions as { height?: number; maxHeight?: number } | undefined;
+  const fixedHeight = dims?.height !== undefined;
+  const maxHeight = dims?.maxHeight;
+
+  useEffect(() => {
+    if (!app) return;
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let sent = { height: 0 };
+    let pending = 0;
+    let pendingRoom = 0;
+
+    const natural = (): number => {
+      const el = main.current;
+      if (!el) return Math.ceil(document.documentElement.getBoundingClientRect().height);
+      const cs = getComputedStyle(el);
+      let height = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      for (const child of Array.from(el.children) as HTMLElement[]) {
+        const ccs = getComputedStyle(child);
+        const measured = child === scroller.current && stack.current ? stack.current : child;
+        const body = measured.getBoundingClientRect().height;
+        height += body + parseFloat(ccs.marginTop) + parseFloat(ccs.marginBottom);
+      }
+      return Math.ceil(height);
+    };
+
+    const measure = () => {
+      frame = 0;
+      const height = natural();
+      // Height only: the layout is fluid, and hosts that size the frame to a
+      // reported width would pin it at whatever width the frame first had.
+      if (height !== sent.height) {
+        sent = { height };
+        void app.sendSizeChanged({ height });
+      }
+
+      // Fit is judged against the frame we actually have; the host's stated
+      // dimensions only say whether waiting for it to grow is worthwhile.
+      const room = window.innerHeight;
+      const fits = height <= room + 1;
+      const wontGrow = fixedHeight || (maxHeight !== undefined && height > maxHeight);
+      if (fullscreen || fits) {
+        clearTimeout(timer);
+        timer = undefined;
+        setBounded(false);
+      } else if (wontGrow) {
+        setBounded(true);
+      } else if (height !== pending || room !== pendingRoom || !timer) {
+        // Wait until the content and the frame hold still, then give the host a second to grow the frame.
+        pending = height;
+        pendingRoom = room;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = undefined;
+          if (natural() > window.innerHeight + 1) setBounded(true);
+        }, UNGROWN_FRAME_MS);
+      }
+
+      const sc = scroller.current;
+      setMoreBelow(!!sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight > 1);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+
+    const observer = new ResizeObserver(schedule);
+    for (const el of [main.current, stack.current, scroller.current, document.body]) if (el) observer.observe(el);
+    const header = main.current?.firstElementChild;
+    if (header) observer.observe(header);
+    window.addEventListener("resize", schedule);
+    const sc = scroller.current;
+    sc?.addEventListener("scroll", schedule, { passive: true });
+    schedule();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+      sc?.removeEventListener("scroll", schedule);
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [app, fixedHeight, maxHeight, fullscreen]);
+
+  return { main, scroller, stack, bounded: bounded && !fullscreen, moreBelow: bounded && moreBelow };
+}
+
 const VIEW_OF_TOOL = Object.fromEntries(Object.entries(TOOLS).map(([view, tool]) => [tool, view])) as Record<string, View>;
 
 function ZernioApp() {
@@ -78,6 +187,8 @@ function ZernioApp() {
   const { app, error: connectError } = useApp({
     appInfo: { name: "Zernio", version: "0.2.0" },
     capabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+    // useFrameFit reports the size instead.
+    autoResize: false,
     onAppCreated: (app) => {
       app.ontoolinput = ({ arguments: args }) => {
         toolArgs.current = args ?? {};
@@ -170,6 +281,8 @@ function ZernioApp() {
     };
   }, [app, hostContext?.locale, hostContext?.displayMode, load]);
 
+  const fit = useFrameFit(app ?? undefined, hostContext, hostContext?.displayMode === "fullscreen");
+
   if (connectError) return <Notice tone="danger">{connectError.message}</Notice>;
   if (!ctx) return <Loading />;
 
@@ -179,8 +292,9 @@ function ZernioApp() {
 
   return (
     <main
-      className={fullscreen ? "app app-fullscreen" : "app"}
-      style={{ paddingTop: insets?.top, paddingRight: insets?.right, paddingLeft: insets?.left }}
+      ref={fit.main}
+      className={fullscreen ? "app app-fullscreen" : fit.bounded ? "app app-bounded" : "app"}
+      style={{ "--inset-top": `${insets?.top ?? 0}px`, "--inset-right": `${insets?.right ?? 0}px`, "--inset-left": `${insets?.left ?? 0}px` } as CSSProperties}
     >
       <header className="header">
         <img className="logo" src="https://zernio.com/icon.svg?v=4" alt="" width={18} height={18} />
@@ -209,10 +323,12 @@ function ZernioApp() {
           onPick={(view) => ctx.navigate(view)}
         />
       )}
-      <div className="stack">
-        {error && <Notice tone="danger">{error}</Notice>}
-        {notice && <Notice tone="muted">{notice}</Notice>}
-        {screen ? <ScreenView ctx={ctx} screen={screen} key={`${screen.view}:${JSON.stringify(screen.args)}`} /> : !error && <Loading />}
+      <div className={fit.moreBelow ? "stack-scroll stack-more" : "stack-scroll"} ref={fit.scroller}>
+        <div className="stack" ref={fit.stack}>
+          {error && <Notice tone="danger">{error}</Notice>}
+          {notice && <Notice tone="muted">{notice}</Notice>}
+          {screen ? <ScreenView ctx={ctx} screen={screen} key={`${screen.view}:${JSON.stringify(screen.args)}`} /> : !error && <Loading />}
+        </div>
       </div>
     </main>
   );
