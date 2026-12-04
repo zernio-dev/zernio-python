@@ -284,6 +284,6 @@ def test_the_upload_url_tool_steers_agents_to_the_right_media_path():
     # and the PUT spells out the flags that make it work first time.
     assert "media_urls" in tool.description
     assert "media_generate_upload_link" in tool.description
-    assert "--data-binary" in tool.description
+    assert "curl -T" in tool.description
     assert "Content-Type" in tool.description
-    assert len(tool.description) < 1500
+    assert len(tool.description) < 1000

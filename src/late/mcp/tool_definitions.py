@@ -434,7 +434,7 @@ Examples:
         ParamDef(
             name="media_urls",
             type="str",
-            description="Comma-separated public URLs of images or videos, used as is: no upload needed (Google Drive share links work). Upload a local file first with media_get_media_presigned_url",
+            description="Comma-separated public URLs of images or videos, used as is (no upload). Each must be a direct link to the file, not a web page; Google Drive links shared with anyone work. A file you hold: media_get_media_presigned_url; a file on the user's device: media_generate_upload_link",
             required=False,
             default="",
         ),
@@ -488,7 +488,7 @@ account on this platform. Call `accounts_list` first to find the right ID.""",
         ParamDef(
             name="media_urls",
             type="str",
-            description="Comma-separated public URLs of images or videos, used as is: no upload needed (Google Drive share links work). Upload a local file first with media_get_media_presigned_url",
+            description="Comma-separated public URLs of images or videos, used as is (no upload). Each must be a direct link to the file, not a web page; Google Drive links shared with anyone work. A file you hold: media_get_media_presigned_url; a file on the user's device: media_generate_upload_link",
             required=False,
             default="",
         ),
@@ -566,7 +566,7 @@ Use when user says: "schedule", "programar", "in X hours"
         ParamDef(
             name="media_urls",
             type="str",
-            description="Comma-separated public URLs of images or videos, used as is: no upload needed (Google Drive share links work). Upload a local file first with media_get_media_presigned_url",
+            description="Comma-separated public URLs of images or videos, used as is (no upload). Each must be a direct link to the file, not a web page; Google Drive links shared with anyone work. A file you hold: media_get_media_presigned_url; a file on the user's device: media_generate_upload_link",
             required=False,
             default="",
         ),
@@ -745,7 +745,7 @@ If the answer is not ready within wait_seconds, the result carries the runId; fe
 
 MEDIA_GENERATE_UPLOAD_LINK = ToolDef(
     name="media_generate_upload_link",
-    summary="Generate an upload URL for media files.",
+    summary="Generate a browser upload link for files on the user's device.",
     description="""Generate a browser upload page for files the user has on their own device.
 
 Only for that case: media already at a public URL goes straight into media_urls, and a file
