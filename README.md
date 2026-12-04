@@ -555,6 +555,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.connect_awin_credentials()` | Connect an Awin advertiser |
 | `connect.connect_bluesky_credentials()` | Connect Bluesky account |
 | `connect.connect_chargebee_credentials()` | Connect a Chargebee site |
+| `connect.connect_criteo_ads_credentials()` | Connect a Criteo partner |
 | `connect.connect_custom_endpoint_credentials()` | Connect a custom endpoint |
 | `connect.connect_discord_channel()` | Connect a Discord channel |
 | `connect.connect_impact_credentials()` | Connect an Impact program |

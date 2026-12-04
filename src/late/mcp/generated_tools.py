@@ -1319,6 +1319,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchatads",
             "taboolaads",
             "outbrainads",
+            "criteoads",
             "klaviyo",
             "attentive",
             "mailchimp",
@@ -14940,6 +14941,10 @@ def register_generated_tools(mcp, _get_client):
         - point the campaign at a custom conversion goal
 
         `customConversionGoalId: null` clears it. Google refuses that (400) while the campaign stays at CAMPAIGN level with no biddable goals, so send `goalConfigLevel: CUSTOMER` with it to fall back to the account goals.
+
+        Google reports a goal `category` or `origin` newer than the Google Ads API version Zernio uses as `UNKNOWN`. Such a goal cannot be changed through the API.
+
+        Sending it in `goals` (or sending `UNSPECIFIED`) is a 400 naming that goal, before Google is called. Leave it out and change it in Google Ads.
 
         Returns the re-read campaign goals.
 
@@ -33034,6 +33039,50 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Connect a Criteo partner",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def connect_criteo_ads_credentials(
+        criteo_partner_id: str,
+        profile_id: str,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> str:
+        """Connect a Criteo partner
+
+        Connect a Criteo partner by its partner id, the account your Criteo OneTag sets. Criteo's server-to-server website events endpoint takes no credential, so nothing secret is stored and nothing is checked with Criteo.
+
+        The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules). Each event needs the person's `email` (sent SHA-256 hashed), `ipAddress` and `sourceUrl`. `Purchase`, `AddToCart`, `InitiateCheckout`, `AddPaymentInfo`, `ViewContent` and `PageView` are sent as Criteo's events; any other name is refused.
+
+        Criteo does not dedupe a server event against the same event from the browser OneTag, so send each event one way only. Your Criteo representative may need to turn on server-to-server events for the partner.
+
+        Requires the Ads add-on.
+
+        Args:
+            criteo_partner_id: Criteo partner id, digits only: the account your OneTag sets. (required)
+            name: Optional display name for the partner.
+            profile_id: Your Zernio profile ID (required)
+            state: Optional state passthrough for the connect flow.
+            redirect_url: Optional URL to redirect to after a successful connection, echoed back as redirectUrl."""
+        client = _get_client()
+        try:
+            response = client.connect.connect_criteo_ads_credentials(
+                criteo_partner_id=criteo_partner_id,
+                name=name,
+                profile_id=profile_id,
+                state=state,
+                redirect_url=redirect_url,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Connect a Whop account",
             readOnlyHint=False,
             destructiveHint=True,
@@ -35870,7 +35919,13 @@ def register_generated_tools(mcp, _get_client):
 
         Sets `biddable` on one or more account-default goals, addressed by category and
         origin, in one mutate. Campaigns that use account-level goals
-        (`goalConfigLevel: CUSTOMER`) follow the change. Returns the re-read goal list.
+        (`goalConfigLevel: CUSTOMER`) follow the change.
+
+        Google reports a goal `category` or `origin` newer than the Google Ads API version Zernio uses as `UNKNOWN`. Such a goal cannot be changed through the API.
+
+        Sending it in `goals` (or sending `UNSPECIFIED`) is a 400 naming that goal, before Google is called. Leave it out and change it in Google Ads.
+
+        Returns the re-read goal list.
 
         Platforms: google
 
@@ -36221,7 +36276,7 @@ def register_generated_tools(mcp, _get_client):
 
         Paginate with `cursor`: pass the `nextCursor` of the previous page until it comes back `null`.
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: The profile to list. Omit to cover every profile you can access.
@@ -36287,7 +36342,7 @@ def register_generated_tools(mcp, _get_client):
 
         - A signal left out counts as `DENIED`. Zernio has no ...
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
 
         Args:
             profile_id: Profile the events belong to. Its saved destinations receive the events. (required)
@@ -36766,7 +36821,7 @@ def register_generated_tools(mcp, _get_client):
 
         Each applies to this rule only: the event is stored, and sent to other rules, as received.
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: (required)
@@ -66075,6 +66130,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "connect_create_pinterest_board": ("accounts:write",),
     "connect_create_platform_invite": ("accounts:write",),
     "connect_create_youtube_playlist": ("accounts:write",),
+    "connect_criteo_ads_credentials": ("accounts:write",),
     "connect_custom_endpoint_credentials": ("accounts:write",),
     "connect_delete_connect_custom_domain": ("accounts:write",),
     "connect_delete_o_auth_app": ("accounts:write",),
