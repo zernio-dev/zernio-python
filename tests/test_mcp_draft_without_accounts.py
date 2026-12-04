@@ -214,3 +214,29 @@ async def test_cross_post_scheduled_does_not_offer_a_draft_that_would_also_fail(
     assert "Multiple twitter accounts available" in text
     assert "linkedin: No linkedin account connected." in text
     assert "is_draft=true" not in text
+
+
+@respx.mock
+async def test_draft_for_an_unknown_platform_name_fails_instead_of_saving_platformless() -> None:
+    respx.get(f"{API}/v1/accounts").mock(return_value=_page([]))
+    create = respx.post(f"{API}/v1/posts")
+
+    text = await _text("posts_create", {"content": "hi", "platform": "x", "is_draft": True})
+
+    assert create.call_count == 0
+    assert text.startswith("❌ No x account found, and x is not a platform posts can target.")
+    assert "twitter" in text
+    assert "connect_get_connect_url" not in text
+
+
+@respx.mock
+async def test_connect_hint_reuses_the_profile_the_caller_passed() -> None:
+    respx.get(f"{API}/v1/accounts").mock(return_value=_page([]))
+    respx.post(f"{API}/v1/posts").mock(return_value=httpx.Response(201, json=DRAFT_RESPONSE))
+
+    text = await _text(
+        "posts_create",
+        {"content": "hi", "platform": "linkedin", "profile_id": "prof_9", "is_draft": True},
+    )
+
+    assert "connect_get_connect_url (platform=linkedin, profile_id=prof_9;" in text

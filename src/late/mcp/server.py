@@ -90,6 +90,13 @@ _zernio_api_key: ContextVar[str | None] = ContextVar("zernio_api_key", default=N
 _docs_cache: dict[str, tuple[str, datetime]] = {}
 _DOCS_URL = "https://docs.zernio.com/llms-full.txt"
 _CONNECT_ACCOUNTS_URL = "https://zernio.com/dashboard/connections"
+# Platforms a post can target (POSTING_PLATFORMS in the API). A name outside
+# this set is a typo or alias, never "connect an account first".
+_POSTING_PLATFORMS = (
+    "twitter", "instagram", "facebook", "linkedin", "tiktok", "youtube", "threads",
+    "pinterest", "reddit", "bluesky", "googlebusiness", "telegram", "snapchat",
+    "whatsapp", "discord", "slack",
+)
 _CACHE_TTL_HOURS = 24
 
 _ACCOUNT_CANDIDATES_SHOWN = 25
@@ -683,13 +690,14 @@ class _NoAccountError(ValueError):
         self.platform = platform
 
 
-def _connect_hint(platforms: list[str]) -> str:
+def _connect_hint(platforms: list[str], profile_id: str = "") -> str:
     """How to connect accounts, for messages read by the model and the user."""
     platform_arg = platforms[0] if len(platforms) == 1 else "<platform>"
+    profile_arg = f"profile_id={profile_id}" if profile_id else "profile_id from profiles_list"
     return (
         f"Connect {'one' if len(platforms) == 1 else 'accounts'} at {_CONNECT_ACCOUNTS_URL}, "
         f"or get a connect link with "
-        f"connect_get_connect_url (platform={platform_arg}, profile_id from profiles_list; "
+        f"connect_get_connect_url (platform={platform_arg}, {profile_arg}; "
         f"run it with call_tool)."
     )
 
@@ -701,16 +709,17 @@ def _no_account_message(client: Late, platform: str, profile_id: str) -> str:
     available = sorted({_platform_str(a.platform) for a in pool if a.platform})
     return (
         f"No {platform} account in profile {profile_id}. "
-        f"Available platforms: {', '.join(available) or '(none)'}. {_connect_hint([platform])}"
+        f"Available platforms: {', '.join(available) or '(none)'}. "
+        f"{_connect_hint([platform], profile_id)}"
     )
 
 
-def _draft_missing_accounts_note(platforms: list[str]) -> str:
+def _draft_missing_accounts_note(platforms: list[str], profile_id: str = "") -> str:
     """Tail of a draft reply when some platforms were left off for lack of an account."""
-    names = ", ".join(dict.fromkeys(platforms))
+    unique = list(dict.fromkeys(platforms))
     return (
-        f"\nNot on the draft yet: {names} (no account connected). "
-        f"{_connect_hint(list(dict.fromkeys(platforms)))} "
+        f"\nNot on the draft yet: {', '.join(unique)} (no account connected). "
+        f"{_connect_hint(unique, profile_id)} "
         f"Then add it to this draft with posts_update_post (run it with call_tool) or in the dashboard."
     )
 
@@ -746,6 +755,13 @@ def _resolve_account(
     matching = response.accounts or []
 
     if not matching:
+        if platform_l not in _POSTING_PLATFORMS:
+            # Not "connect one first": a typo or alias such as "x" must not
+            # turn a draft into a platformless one with bogus connect steps.
+            raise ValueError(
+                f"No {platform_l} account found, and {platform_l} is not a platform posts "
+                f"can target. Use one of: {', '.join(_POSTING_PLATFORMS)}."
+            )
         raise _NoAccountError(_no_account_message(client, platform_l, profile_id), platform_l)
 
     if len(matching) > 1:
@@ -1114,7 +1130,7 @@ def posts_create(
     if account is None:
         return (
             f"📝 Draft saved{media_info}\nPost ID: {post_id}\nStatus: draft"
-            + _draft_missing_accounts_note([platform.lower()])
+            + _draft_missing_accounts_note([platform.lower()], profile_id)
         )
 
     handle = account.username or account.displayName
@@ -1244,7 +1260,7 @@ def posts_cross_post(
         saved_for = f" for: {', '.join(posted_to)}" if posted_to else ""
         result = f"📝 Draft saved{saved_for}{media_info}\nPost ID: {post_id}\nStatus: draft"
         if unconnected:
-            result += _draft_missing_accounts_note(unconnected)
+            result += _draft_missing_accounts_note(unconnected, profile_id)
     else:
         result = f"\u2705 {'Published' if publish_now else 'Scheduled'} to: {', '.join(posted_to)}{media_info}\nPost ID: {post_id}"
 
