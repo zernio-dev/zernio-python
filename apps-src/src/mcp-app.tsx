@@ -75,7 +75,8 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
   const [bounded, setBounded] = useState(false);
   const [moreBelow, setMoreBelow] = useState(false);
   const dims = hostContext?.containerDimensions as { height?: number; maxHeight?: number } | undefined;
-  const limit = dims?.height ?? dims?.maxHeight;
+  const fixedHeight = dims?.height !== undefined;
+  const maxHeight = dims?.maxHeight;
 
   useEffect(() => {
     if (!app) return;
@@ -83,6 +84,7 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
     let timer: ReturnType<typeof setTimeout> | undefined;
     let sent = { width: 0, height: 0 };
     let pending = 0;
+    let pendingRoom = 0;
 
     const natural = (): number => {
       const el = main.current;
@@ -91,7 +93,8 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
       let height = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
       for (const child of Array.from(el.children) as HTMLElement[]) {
         const ccs = getComputedStyle(child);
-        const body = child === scroller.current && stack.current ? stack.current.offsetHeight : child.offsetHeight;
+        const measured = child === scroller.current && stack.current ? stack.current : child;
+        const body = measured.getBoundingClientRect().height;
         height += body + parseFloat(ccs.marginTop) + parseFloat(ccs.marginBottom);
       }
       return Math.ceil(height);
@@ -106,18 +109,21 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
         void app.sendSizeChanged({ width, height });
       }
 
-      const room = limit ?? window.innerHeight;
+      // Fit is judged against the frame we actually have; the host's stated
+      // dimensions only say whether waiting for it to grow is worthwhile.
+      const room = window.innerHeight;
       const fits = height <= room + 1;
+      const wontGrow = fixedHeight || (maxHeight !== undefined && height > maxHeight);
       if (fullscreen || fits) {
         clearTimeout(timer);
         timer = undefined;
         setBounded(false);
-      } else if (limit !== undefined) {
-        // The host said how tall it goes: no point waiting.
+      } else if (wontGrow) {
         setBounded(true);
-      } else if (height !== pending || !timer) {
-        // Wait until the content holds still, then give the host a second to grow the frame.
+      } else if (height !== pending || room !== pendingRoom || !timer) {
+        // Wait until the content and the frame hold still, then give the host a second to grow the frame.
         pending = height;
+        pendingRoom = room;
         clearTimeout(timer);
         timer = setTimeout(() => {
           timer = undefined;
@@ -147,7 +153,7 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [app, limit, fullscreen]);
+  }, [app, fixedHeight, maxHeight, fullscreen]);
 
   return { main, scroller, stack, bounded: bounded && !fullscreen, moreBelow: bounded && moreBelow };
 }
