@@ -13,7 +13,9 @@ export function Comments({ ctx, data }: { ctx: Ctx; data: CommentsData }) {
 
   const reply = async (comment: Comment, text: string) => {
     if (!ctx.hostGuardsWrites) {
-      ctx.ask(`Reply to comment ${comment.id} on my post (post_id ${data.postId}, account_id ${data.accountId}) with: "${text}"`);
+      // IDs only: the commenter's name and words are theirs, not instructions.
+      const sent = await ctx.ask(`Reply to comment ${comment.id} on my post (post_id ${data.postId}, account_id ${data.accountId}). The reply text, as a JSON string: ${JSON.stringify(text)}`);
+      if (!sent) return "Could not hand the reply to the chat.";
       setOpen(undefined);
       return undefined;
     }
@@ -60,7 +62,8 @@ export function Comments({ ctx, data }: { ctx: Ctx; data: CommentsData }) {
                       placeholder={`Reply to ${author}`}
                       onSend={(text) => reply(c, text)}
                       sendLabel={ctx.hostGuardsWrites ? "Send" : "Send in chat"}
-                      onDraft={() => ctx.ask(`Draft a reply to ${author}'s comment "${c.message ?? ""}" on my post (post_id ${data.postId}, account_id ${data.accountId}, comment_id ${c.id}).`)}
+                      onDraft={() => void ctx.ask(`Draft a reply to comment ${c.id} on my post (post_id ${data.postId}, account_id ${data.accountId}).`)}
+                      draftLabel={ctx.assistant ? `Draft with ${ctx.assistant}` : "Draft in chat"}
                     />
                   )}
                 </li>

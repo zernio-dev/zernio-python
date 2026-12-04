@@ -11,7 +11,7 @@ import { Video } from "pixelarticons/react/Video.js";
 import { useState } from "react";
 import { platformName, type PreviewData } from "../api";
 import { Button, Notice, PlatformTile, Row, Rows, Section, StatusPill } from "../ui";
-import type { Ctx } from "./context";
+import { askLabel, type Ctx } from "./context";
 
 type Outcome = { ok: boolean; text: string };
 
@@ -78,8 +78,8 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
               state={t.error ? <StatusPill label="Pick an account" tone="danger" reason={t.error} /> : <StatusPill label="Ready" tone="success" />}
               fix={
                 t.error ? (
-                  <Button size="sm" onClick={() => ctx.ask(`Preview this post again for ${platformName(t.platform)}: I'll tell you which account. ${t.error}`)}>
-                    Ask Claude
+                  <Button size="sm" onClick={() => void ctx.ask(`Preview this post again for ${platformName(t.platform)}: I'll tell you which account. ${t.error}`)}>
+                    {askLabel(ctx)}
                   </Button>
                 ) : undefined
               }

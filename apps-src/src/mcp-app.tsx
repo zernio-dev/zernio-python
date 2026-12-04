@@ -62,14 +62,24 @@ function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined
   return GUARDING_HOSTS.test(app.getHostVersion()?.name ?? "");
 }
 
+/** The assistant's name for buttons ("Ask Claude"), or undefined in hosts we do not know. */
+function assistantName(app: { getHostVersion(): { name?: string } | undefined }): string | undefined {
+  const name = app.getHostVersion()?.name ?? "";
+  if (/^claude\b/i.test(name)) return "Claude";
+  if (/^(chatgpt|openai)\b/i.test(name)) return "ChatGPT";
+  return undefined;
+}
+
 /**
- * Tool calls that act on a social network in the user's name (publish, retry,
- * reply, DM). In hosts that do not guard writes the screens route these
- * through the chat instead; act() refuses them as a backstop.
+ * The tool calls the app may make in hosts that do not guard writes: reads,
+ * saving a draft, and changes that stay inside Zernio or finish on the
+ * network's own page. Anything else (publish, schedule, retry, reply, DM) is
+ * routed through the chat by the screens, and act() refuses it as a backstop.
  */
-function writesExternally(tool: string, args: Record<string, unknown>): boolean {
-  if (tool === "posts_cross_post") return args.publish_now === true;
-  return ["posts_retry", "comments_reply_to_inbox_post", "ui_send_message"].includes(tool);
+function allowedUnguarded(tool: string, args: Record<string, unknown>): boolean {
+  if (tool.startsWith("show_") || tool === "zernio_open_app") return true;
+  if (tool === "ui_dismiss_ads_alert" || tool === "ui_reconnect_account") return true;
+  return tool === "posts_cross_post" && args.is_draft === true && !args.publish_now && !args.scheduled_for;
 }
 
 /** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */
@@ -278,14 +288,16 @@ function ZernioApp() {
   const ctx = useMemo<Ctx | undefined>(() => {
     if (!app) return undefined;
     const guardsWrites = hostGuardsWrites(app);
+    const assistant = assistantName(app);
     return {
       app,
+      assistant,
       locale: hostContext?.locale,
       hostGuardsWrites: guardsWrites,
       fullscreen: hostContext?.displayMode === "fullscreen",
       navigate: (view, args) => void load(view, args),
       async act(tool, args): Promise<ActResult> {
-        if (!guardsWrites && writesExternally(tool, args)) {
+        if (!guardsWrites && !allowedUnguarded(tool, args)) {
           return { ok: false, text: "This chat app does not confirm actions from the Zernio app. Ask in the chat instead." };
         }
         try {
@@ -295,10 +307,16 @@ function ZernioApp() {
           return { ok: false, text: e instanceof Error ? e.message : String(e) };
         }
       },
-      ask(text) {
-        void app.sendMessage({ role: "user", content: [{ type: "text", text }] }).then(({ isError }) =>
-          setNotice(isError ? "Could not send it to Claude." : "Sent to Claude. Continue in the chat."),
-        );
+      async ask(text) {
+        const to = assistant ?? "the chat";
+        try {
+          const { isError } = await app.sendMessage({ role: "user", content: [{ type: "text", text }] });
+          setNotice(isError ? `Could not send it to ${to}.` : `Sent to ${to}. Continue in the chat.`);
+          return !isError;
+        } catch {
+          setNotice(`Could not send it to ${to}.`);
+          return false;
+        }
       },
       tell(text) {
         if (app.getHostCapabilities()?.updateModelContext) {

@@ -18,8 +18,9 @@ export function ConversationView({ ctx, data }: { ctx: Ctx; data: ConversationDa
 
   const send = async (text: string) => {
     if (!ctx.hostGuardsWrites) {
-      ctx.ask(`Reply to ${contact} in my Zernio conversation ${data.conversationId} (account_id ${data.accountId}) with: "${text}"`);
-      return undefined;
+      // IDs only: the contact's display name is theirs, not an instruction.
+      const sent = await ctx.ask(`Reply in my Zernio conversation ${data.conversationId} (account_id ${data.accountId}). The message text, as a JSON string: ${JSON.stringify(text)}`);
+      return sent ? undefined : "Could not hand the message to the chat.";
     }
     const result = await ctx.act("ui_send_message", { conversation_id: data.conversationId, account_id: data.accountId, message: text });
     if (!result.ok) return result.text || "The message was not sent.";
@@ -55,7 +56,8 @@ export function ConversationView({ ctx, data }: { ctx: Ctx; data: ConversationDa
           placeholder={`Reply to ${contact}`}
           onSend={send}
           sendLabel={ctx.hostGuardsWrites ? "Send" : "Send in chat"}
-          onDraft={() => ctx.ask(`Draft a reply to ${contact} in my Zernio conversation ${data.conversationId} (account_id ${data.accountId}), based on the last messages.`)}
+          onDraft={() => void ctx.ask(`Draft a reply in my Zernio conversation ${data.conversationId} (account_id ${data.accountId}), based on the last messages.`)}
+          draftLabel={ctx.assistant ? `Draft with ${ctx.assistant}` : "Draft in chat"}
         />
       </Section>
     </>
