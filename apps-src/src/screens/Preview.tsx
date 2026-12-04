@@ -39,6 +39,12 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
   const warnings = data.validation?.warnings ?? [];
   const unresolved = data.targets.filter((t) => t.error);
   const blocked = unresolved.length > 0 || data.validation?.valid === false;
+  // Why Publish now is off, next to it.
+  const unconnected = [...new Set(unresolved.filter((t) => t.error && notConnected(t.error)).map((t) => platformName(t.platform)))];
+  const blockedHint = !blocked ? undefined
+    : unconnected.length === unresolved.length && unconnected.length > 0 ? `Connect ${unconnected.join(" and ")} to publish.`
+    : unresolved.length > 0 ? "Pick an account above to publish."
+    : "Fix the errors above to publish.";
   const length = Array.from(data.content).length;
 
   const submit = async (mode: "publish" | "draft") => {
@@ -120,6 +126,7 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
             <>
               <Button variant="primary" disabled={blocked || !!busy} onClick={() => setConfirming(true)}>Publish now</Button>
               <Button disabled={!!busy} onClick={() => void submit("draft")}>{busy === "draft" ? "Saving…" : "Save as draft"}</Button>
+              {blockedHint && <span className="actions-hint">{blockedHint}</span>}
             </>
           ) : (
             <>
