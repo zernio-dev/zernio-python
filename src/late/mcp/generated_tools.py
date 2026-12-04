@@ -3308,6 +3308,337 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Open an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_create_zernio_managed_ad_account(
+        platform: Literal["metaads", "googleads"],
+        profile_id: str,
+        time_zone: str,
+        customer_legal_name: str,
+        name: str | None = None,
+        end_advertiser_id: str | None = None,
+        dsa_payor: str | None = None,
+        alert_email: str | None = None,
+        idempotency_key: str | None = None,
+    ) -> str:
+        """Open an ad account by Zernio
+
+        \"Create an ad account with Zernio\": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your balance. USD only. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+
+        - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
+        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the workspace's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
+
+        On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
+
+        ### Errors
+
+        - 404: the profile is not found, or the network is not offered.
+        - 409 `usage_billing_required`: the ...
+
+        Platforms (the platform parameter takes): metaads, googleads
+
+        Args:
+            platform: (required)
+            profile_id: The profile to open the account in. (required)
+            time_zone: IANA time zone of the account, for example `Europe/Madrid`. Days of spend are counted in it. (required)
+            customer_legal_name: The legal name of the business the ads are for. (required)
+            name: The account's name.
+            end_advertiser_id: Meta: the numeric id of your Facebook Page the ads are for.
+            dsa_payor: Meta: who pays for the ads, as the EU Digital Services Act asks.
+            alert_email: Where account alerts are emailed.
+            idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.create_zernio_managed_ad_account(
+                platform=platform,
+                profile_id=profile_id,
+                time_zone=time_zone,
+                customer_legal_name=customer_legal_name,
+                name=name,
+                end_advertiser_id=end_advertiser_id,
+                dsa_payor=dsa_payor,
+                alert_email=alert_email,
+                idempotency_key=idempotency_key,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get the Page step of a Meta ad account by Zernio",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_managed_ad_account_page(
+        platform: Literal["metaads"], managed_ad_account_id: str
+    ) -> str:
+        """Get the Page step of a Meta ad account by Zernio
+
+        The Facebook Page step of a Meta ad account by Zernio: where it stands (`pageConnection`), the Pages connected in the profile it may run as (`candidates`), and the one Zernio would pick (`suggestedPageId`).
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms (the platform parameter takes): metaads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id (`account.id` of the open call). (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_managed_ad_account_page(
+                platform=platform, managed_ad_account_id=managed_ad_account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Connect a Page to a Meta ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_connect_managed_ad_account_page(
+        platform: Literal["metaads"],
+        managed_ad_account_id: str,
+        page_id: str | None = None,
+    ) -> str:
+        """Connect a Page to a Meta ad account by Zernio
+
+        Shares your Facebook Page with Zernio's business portfolio through your own Facebook connection, so the account's ads can run as it.
+
+        `approved` at once when Meta allows it; otherwise `pending` with the one step left in `nextAction`. Zernio re-checks a pending share every 15 minutes. `pageId` defaults to the profile's only connected Page.
+
+        ### Errors
+
+        - 400 `missing_required_field` on `pageId`: more than one Page is connected; name one.
+        - 409 `invalid_resource_state`: the account is still opening or no longer delivers, it already runs ads as another Page or was opened for one (`endAdvertiserId`), or Zernio asked for another Page less than a day ago.
+        - 422 `linked_account_required`: the Page is not connected (Facebook, or Instagram through Facebook Login) on the account's profile. `details.candidates` lists the Pages that are.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that ...
+
+        Platforms (the platform parameter takes): metaads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)
+            page_id: The numeric id of the Facebook Page. Defaults to the profile's only connected Page."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.connect_managed_ad_account_page(
+                platform=platform,
+                managed_ad_account_id=managed_ad_account_id,
+                page_id=page_id,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Re-check the Page step now",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_check_managed_ad_account_page(
+        platform: Literal["metaads"], managed_ad_account_id: str
+    ) -> str:
+        """Re-check the Page step now
+
+        Runs a pending Page share again now, after a Facebook reconnect or an approval in Business Settings, instead of waiting for the 15-minute re-check.
+
+        - 429 `rate_limited`: Zernio checked this Page a moment ago. Try again in a minute.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms (the platform parameter takes): metaads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.check_managed_ad_account_page(
+                platform=platform, managed_ad_account_id=managed_ad_account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Create a business portfolio for the Page",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_create_managed_ad_account_page_portfolio(
+        platform: Literal["metaads"],
+        managed_ad_account_id: str,
+        consent: bool,
+        name: str | None = None,
+    ) -> str:
+        """Create a business portfolio for the Page
+
+        For a Page outside any business portfolio (`nextAction.type: create_business_portfolio`): Zernio creates a portfolio with your own Facebook connection, named after the Page unless `name` says otherwise, adds the Page to it and shares it. Meta keeps the portfolio permanently, so send `consent: true` only after the person agreed to `nextAction.consent`.
+
+        - 409 `invalid_resource_state`: the Page is not waiting for a business portfolio, your Facebook connection lacks the `business_management` permission (reconnect it), or you do not have full control of the Page.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms (the platform parameter takes): metaads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)
+            consent: Must be true: the person agreed that Meta keeps the portfolio permanently. (required)
+            name: The portfolio's name. Defaults to the Page's name."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.create_managed_ad_account_page_portfolio(
+                platform=platform,
+                managed_ad_account_id=managed_ad_account_id,
+                consent=consent,
+                name=name,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get the Merchant Center of a Google ad account by Zernio",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_managed_merchant_center(
+        platform: Literal["googleads"], managed_ad_account_id: str
+    ) -> str:
+        """Get the Merchant Center of a Google ad account by Zernio
+
+        The Merchant Center Zernio set up for a Google ad account by Zernio: what is left to do (verify the website) and where its products come from. `merchantCenter` is null until it is started.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms (the platform parameter takes): googleads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_managed_merchant_center(
+                platform=platform, managed_ad_account_id=managed_ad_account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Set up Merchant Center for a Google ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_start_managed_merchant_center(
+        platform: Literal["googleads"],
+        managed_ad_account_id: str,
+        website_url: str,
+        target_countries: list[str] | None,
+        store_account_id: str | None = None,
+        feed_url: str | None = None,
+        content_language: str = "en",
+    ) -> str:
+        """Set up Merchant Center for a Google ad account by Zernio
+
+        Opens the account's Merchant Center under Zernio's, fed by a connected Shopify or WooCommerce store (Zernio serves its feed) or by a product feed URL, and answers the meta tag and the DNS record that prove the website is yours.
+
+        Add one, then call `POST .../merchant-center/check`; Zernio also re-checks every 15 minutes. Send `storeAccountId` or `feedUrl`, not both. Repeating it for the same website answers the Merchant Center as it stands.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `storeAccountId`: not a Shopify or WooCommerce store connected in the account's workspace.
+        - 409 `invalid_resource_state`: the account is not open, it is set up for another website, or another ad account by Zernio holds this website.
+        - 503 `temporarily_unavailable`: Merchant Center is not available yet.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, ...
+
+        Platforms (the platform parameter takes): googleads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)
+            website_url: Your store's website. (required)
+            store_account_id: A Shopify or WooCommerce store connected in the account's workspace.
+            feed_url: A product feed URL.
+            content_language: Two-letter ISO 639-1 language of the products.
+            target_countries: Two-letter countries the products are sold in. The first is the feed label. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.start_managed_merchant_center(
+                platform=platform,
+                managed_ad_account_id=managed_ad_account_id,
+                website_url=website_url,
+                store_account_id=store_account_id,
+                feed_url=feed_url,
+                content_language=content_language,
+                target_countries=target_countries,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check the Merchant Center website now",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_check_managed_merchant_center(
+        platform: Literal["googleads"], managed_ad_account_id: str
+    ) -> str:
+        """Check the Merchant Center website now
+
+        Checks the website now, after you added the meta tag or the DNS record, and finishes the Merchant Center setup as far as it can: verify, claim, product source, link to the ad account. `lastError` says what stopped it.
+
+        - 404 `resource_not_found`: the Merchant Center was not started yet.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms (the platform parameter takes): googleads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.check_managed_merchant_center(
+                platform=platform, managed_ad_account_id=managed_ad_account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List comments on an ad",
             readOnlyHint=True,
             destructiveHint=False,
@@ -6651,6 +6982,777 @@ def register_generated_tools(mcp, _get_client):
                 default_dsa_payor=default_dsa_payor,
                 tracking_url_template=tracking_url_template,
                 final_url_suffix=final_url_suffix,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get the application for ad accounts by Zernio",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_managed_ads_enrollment() -> str:
+        """Get the application for ad accounts by Zernio
+
+        The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts, paid from your balance), what Google's advertiser verification still asks for on its Google accounts, and the billing address to suggest as the registered address.
+
+        - `enrollment`: null until the workspace applies (`POST /v1/ads/managed/enrollment`).
+        - `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+
+        Platforms: meta, google"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_managed_ads_enrollment()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Apply for ad accounts by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_create_managed_ads_enrollment(
+        legal_name: str,
+        website: str,
+        industry: Literal[
+            "ecommerce",
+            "software",
+            "agency",
+            "professional_services",
+            "education",
+            "hospitality",
+            "local_services",
+            "media",
+            "real_estate",
+            "nonprofit",
+            "other",
+            "crypto",
+            "gambling",
+            "finance",
+            "health",
+            "weight_loss",
+            "political",
+            "dating",
+            "adult",
+            "weapons",
+            "tobacco",
+        ],
+        vat_id: str,
+        country: str,
+        contact_name: str,
+        contact_email: str,
+        accept_fee: bool,
+        currency: Literal["USD"] | None = None,
+        contact_phone: str | None = None,
+        registered_address: str | None = None,
+        switch_billing: bool | None = None,
+    ) -> str:
+        """Apply for ad accounts by Zernio
+
+        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance, with a fee on media spend (`feeBps`). One live application per workspace.
+
+        Unless the contact email is your own verified login, a 6-digit code is emailed to `contactEmail` and the application waits (`status: awaiting_email_verification`) until you send it to `POST /v1/ads/managed/enrollment/verify-email`.
+
+        The contact email must be on the website's domain to approve automatically. A clean application (tax id confirmed, contact email proven, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
+
+        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `industry`: a restricted industry (crypto, ...
+
+        Platforms: meta, google
+
+        Args:
+            legal_name: The business's registered name. (required)
+            website: The business's website (http or https). (required)
+            industry: The business's industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them. (required)
+            vat_id: An EU VAT number (checked with VIES), or the business's tax id elsewhere. (required)
+            country: Two-letter country code of the business. (required)
+            currency: Only USD for now (the default).
+            contact_name: (required)
+            contact_email: An address on the website's domain. A code to confirm it is emailed to it. (required)
+            contact_phone
+            registered_address: The registered address. Defaults to the workspace's billing address.
+            accept_fee: Must be true: accepts the Zernio fee on media spend. (required)
+            switch_billing: True to switch a per-seat workspace to usage-based billing in the same request."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.create_managed_ads_enrollment(
+                legal_name=legal_name,
+                website=website,
+                industry=industry,
+                vat_id=vat_id,
+                country=country,
+                currency=currency,
+                contact_name=contact_name,
+                contact_email=contact_email,
+                contact_phone=contact_phone,
+                registered_address=registered_address,
+                accept_fee=accept_fee,
+                switch_billing=switch_billing,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Add verification details to the application",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_update_managed_ads_enrollment(
+        registered_address: str | None = None,
+        registration_document_key: str | None = None,
+        representative_id_document_key: str | None = None,
+    ) -> str:
+        """Add verification details to the application
+
+        Adds what Google's advertiser verification asked for to the workspace's live application: the registered address, the company registration document, or the photo ID of the business's authorized representative. Send at least one.
+
+        Upload a document first with `POST /v1/ads/managed/enrollment/document`, then send its `documentKey` here.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on a document key: not this workspace's upload, not uploaded yet, or not a PDF, JPEG or PNG of at most 10 MB.
+        - 409 `invalid_resource_state`: the workspace has no live application.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: google
+
+        Args:
+            registered_address
+            registration_document_key: The `documentKey` of an uploaded company registration document.
+            representative_id_document_key: The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.update_managed_ads_enrollment(
+                registered_address=registered_address,
+                registration_document_key=registration_document_key,
+                representative_id_document_key=representative_id_document_key,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Confirm the application's contact email",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_verify_managed_ads_contact_email(code: str) -> str:
+        """Confirm the application's contact email
+
+        Confirms the application's contact email with the 6-digit code emailed to it. A clean application is approved in the same call; otherwise it waits for Zernio's review (`pending`).
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `code`: the code is wrong or expired. Ask for a new one with `POST /v1/ads/managed/enrollment/resend-verification`.
+        - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
+        - 429 `too_many_attempts`: too many wrong codes. Ask for a new one.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google
+
+        Args:
+            code: The 6 digits from the confirmation email. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.verify_managed_ads_contact_email(code=code)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Resend the contact email code",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_resend_managed_ads_verification() -> str:
+        """Resend the contact email code
+
+        Sends a new confirmation code to the application's contact email. The previous code stops working.
+
+        ### Errors
+
+        - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
+        - 429 `rate_limited`: once a minute, and at most 5 emails per application (then contact support).
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.resend_managed_ads_verification()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Change the application's contact email",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_change_managed_ads_contact_email(contact_email: str) -> str:
+        """Change the application's contact email
+
+        Changes the contact email of an application still waiting for its email to be confirmed, and sends a new code to it.
+
+        The new email must be on the website's domain, or be your own verified login (which confirms it at once). Shares the resend limit: once a minute, 5 emails per application.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `contactEmail`: not on the website's domain, or already the contact email (ask for a new code instead).
+        - 409 `invalid_resource_state`: the application is not waiting for its email to be confirmed.
+        - 429 `rate_limited`: wait a minute, or the 5 emails are used up.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google
+
+        Args:
+            contact_email: (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.change_managed_ads_contact_email(
+                contact_email=contact_email
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Look up the business in a public registry",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_prefill_managed_ads_enrollment(
+        country: str, vat_id: str | None = None, company_number: str | None = None
+    ) -> str:
+        """Look up the business in a public registry
+
+        The legal name and registered address a public registry holds, to fill in the application: VIES for an EU VAT number, Companies House for a UK company number. Send `vatId` or `companyNumber`. Every field is null when no registry answered (Spain and Germany never disclose them through VIES).
+
+        - 429 `rate_limited`: 10 lookups a minute per workspace.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google
+
+        Args:
+            country: Two-letter country code. (required)
+            vat_id: An EU VAT number.
+            company_number: UK only: the Companies House company number."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.prefill_managed_ads_enrollment(
+                country=country, vat_id=vat_id, company_number=company_number
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get an upload link for a verification document",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_create_managed_ads_document_upload(
+        content_type: Literal["application/pdf", "image/jpeg", "image/png"],
+    ) -> str:
+        """Get an upload link for a verification document
+
+        A 15-minute upload link for a document Google's advertiser verification asks for (a `googleVerifications` entry is `documents_needed`): the representative's photo ID or the company registration document, as a PDF, JPEG or PNG of up to 10 MB.
+
+        PUT the file to `uploadUrl` with exactly `contentType`, then send `documentKey` as `representativeIdDocumentKey` or `registrationDocumentKey` to `PATCH /v1/ads/managed/enrollment`. Only Zernio staff can read the file. An upload never attached expires after 7 days.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: google
+
+        Args:
+            content_type: (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.create_managed_ads_document_upload(
+                content_type=content_type
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Ask an owner to finish the application",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_ask_managed_ads_owner() -> str:
+        """Ask an owner to finish the application
+
+        Emails the workspace's owner and billing admins a link to finish the application for ad accounts by Zernio, which needs someone who manages billing. Any member may ask (not with a profile-scoped key). `asked` is the number of emails sent; a person asked in the last day is skipped.
+
+        ### Errors
+
+        - 409 `invalid_resource_state`: the application is already submitted or approved, or nobody else could be asked (you manage billing, so finish it yourself).
+        - 429 `rate_limited`: once an hour per workspace.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace.
+
+        Platforms: meta, google"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.ask_managed_ads_owner()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="What ad accounts by Zernio cannot run",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_managed_ads_capabilities() -> str:
+        """What ad accounts by Zernio cannot run
+
+        What an ad account by Zernio refuses before anything is sent, so an ad builder can grey it out.
+
+        It covers the special ad categories that need the advertiser's own verification (credit, financial products, gambling, social issues, elections, politics), targeting Singapore or Taiwan (or a region that includes them, such as Asia), reservation buying, and Merchant Center through your own account. Each comes with the sentence to show.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace.
+
+        Platforms: meta, google"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_managed_ads_capabilities()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check a Meta app's authorization of an ad account by Zernio",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_managed_app_authorization(account_id: str, app_id: str) -> str:
+        """Check a Meta app's authorization of an ad account by Zernio
+
+        Whether your Meta app lists this ad account by Zernio under \"Authorized ad account IDs\", which Meta requires before the app's ads can run from it.
+
+        When `ready` is false, `steps` and `settingsUrl` say how to add it: only an admin of the app can, in Meta for Developers (Meta has no API for it). A yes is kept for 10 minutes.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio. Your own ad accounts are authorized in your app as usual.
+        - 503 `temporarily_unavailable`: Meta did not answer. Try again in a minute.
+
+        Needs the Ads add-on.
+
+        Platforms: meta
+
+        Args:
+            account_id: The ads account id of the Meta ad account by Zernio. (required)
+            app_id: The numeric Meta app id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_managed_app_authorization(
+                account_id=account_id, app_id=app_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List the Zernio check of ads",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_list_managed_ad_reviews(limit: int = 50) -> str:
+        """List the Zernio check of ads
+
+        The Zernio check of each ad on the workspace's ad accounts by Zernio, newest first: where it stands (`stage`), the sentence to show (`message`) and, for an edit of a live ad, the edit's own check (`pendingChange`).
+
+        An ad that did not pass or was paused does not deliver and spends nothing.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+
+        Platforms: meta, google
+
+        Args:
+            limit"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.list_managed_ad_reviews(limit=limit)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Ask a person to review an ad",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_dispute_managed_ad_review(
+        ad_id: str, note: str | None = None
+    ) -> str:
+        """Ask a person to review an ad
+
+        \"Ask a person to review\": once per ad that did not pass the Zernio check. Zernio checks it again, usually within 24 hours (`stage: staff_review`, `expectedBy`). Repeating it answers the review as it stands.
+
+        ### Errors
+
+        - 404 `resource_not_found`: no review of this ad in your workspace.
+        - 409 `invalid_resource_state`: only an ad that did not pass (`status: rejected`) can be reviewed again.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace and Zernio's reviewers are on. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+
+        Platforms: meta, google
+
+        Args:
+            ad_id: The Zernio ad id. (required)
+            note: What the reviewer should know."""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.dispute_managed_ad_review(
+                ad_id=ad_id, note=note
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Ask for a recheck of a paused ad",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_recheck_managed_ad_review(ad_id: str) -> str:
+        """Ask for a recheck of a paused ad
+
+        \"Ask for a recheck\" on an ad Zernio paused, once what the pause named is fixed: the Zernio check runs again. A pass (`passed: true`) does not switch the ad on here: Zernio decides it on its next run (about 10 minutes) and the ad stays paused until then.
+
+        ### Errors
+
+        - 404 `resource_not_found`: no review of this ad in your workspace.
+        - 409 `invalid_resource_state`: the ad is not paused by Zernio, or it already passed its recheck.
+        - 429 `rate_limited`: once every 15 minutes per ad, and once a day after Zernio kept it paused.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace and Zernio's reviewers are on. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+
+        Platforms: meta, google
+
+        Args:
+            ad_id: The Zernio ad id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.recheck_managed_ad_review(ad_id=ad_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get the ad budget of ad accounts by Zernio",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_ad_budget() -> str:
+        """Get the ad budget of ad accounts by Zernio
+
+        Your balance seen from ads: what ad accounts by Zernio spent today and this month, the Zernio fee, the days of spend the balance still covers, and each account with where it stands.
+
+        This is how to follow an account you opened with `POST /v1/connect/{platform}/zernio-managed`: poll it until the account's `state` is `open` (its `accountId` is then set), reading `waitingFor` and `message` while it is `requested`.
+
+        `accounts` lists only accounts in profiles you can see; the totals are the workspace's.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+
+        Platforms: meta, google"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_ad_budget()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get the ad spend statement",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def ad_accounts_get_ad_spend_statement(
+        from_: str, to: str, currency: Literal["usd", "eur"] = "usd"
+    ) -> str:
+        """Get the ad spend statement
+
+        What ad accounts by Zernio charged to your balance over `[from, to)`, media spend and the Zernio fee itemized apart, per account and per day.
+
+        A day is `final` once the networks' late reporting is in; until then a true-up may still adjust it. Not a tax invoice: VAT was invoiced on the top-ups that funded the balance.
+
+        With `currency: usd`, `owedCents` and `owedExplanation` say what the balance owes now.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs usage-based billing (403 `feature_not_available` otherwise), and a full-access key or a signed-in session (a profile-scoped key answers 403) with a role that manages the workspace's billing.
+
+        Platforms: meta, google
+
+        Args:
+            from_: Start, included (ISO 8601). (required)
+            to: End, excluded (ISO 8601). After `from`. (required)
+            currency"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.get_ad_spend_statement(
+                from_=from_, to=to, currency=currency
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Set the monthly cap of an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_set_managed_ad_account_monthly_cap(
+        account_id: str, monthly_cap_cents: int
+    ) -> str:
+        """Set the monthly cap of an ad account by Zernio
+
+        Sets, or removes with null, your own monthly spend cap on an ad account by Zernio, in USD cents. Zernio pauses the account before it passes the cap and switches it back on on the 1st of the month, or once the cap is raised.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
+        - 409 `invalid_resource_state`: the account is closed.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google
+
+        Args:
+            account_id: The ads account id of the ad account by Zernio. (required)
+            monthly_cap_cents: The cap in USD cents ($1 to $1,000,000), or null to remove it. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.set_managed_ad_account_monthly_cap(
+                account_id=account_id, monthly_cap_cents=monthly_cap_cents
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Pause an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_pause_managed_ad_account(account_id: str) -> str:
+        """Pause an ad account by Zernio
+
+        Pauses a whole ad account by Zernio: every running campaign stops now and comes back on when you resume it (`POST /v1/ads/accounts/{accountId}/resume`). A paused account spends nothing.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
+        - 409 `invalid_resource_state`: the account is not delivering or budget-paused.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+
+        Platforms: meta, google
+
+        Args:
+            account_id: The ads account id of the ad account by Zernio. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.pause_managed_ad_account(
+                account_id=account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Resume an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_resume_managed_ad_account(account_id: str) -> str:
+        """Resume an ad account by Zernio
+
+        Ends your pause of an ad account by Zernio: its campaigns switch back on within about 30 minutes, once the balance allows.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
+        - 409 `invalid_resource_state`: the account is not paused by you.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+
+        Platforms: meta, google
+
+        Args:
+            account_id: The ads account id of the ad account by Zernio. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.resume_managed_ad_account(
+                account_id=account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Stop all ad spend on an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_stop_managed_ad_account_spend(account_id: str) -> str:
+        """Stop all ad spend on an ad account by Zernio
+
+        \"Stop all ad spend\": pauses every running campaign of an ad account by Zernio and leaves the account open. Switch campaigns back on one by one. To pause and later resume the whole account, use `POST /v1/ads/accounts/{accountId}/pause`.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
+        - 409 `invalid_resource_state`: the account is not open.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+
+        Platforms: meta, google
+
+        Args:
+            account_id: The ads account id of the ad account by Zernio. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.stop_managed_ad_account_spend(
+                account_id=account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Keep an unused ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_keep_managed_ad_account(account_id: str) -> str:
+        """Keep an unused ad account by Zernio
+
+        \"Keep this account\": stops Zernio closing an ad account by Zernio that had no campaigns and no spend, after it warned (`closesUnusedAt`, `canKeep`). Works once per account.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
+        - 409 `invalid_resource_state`: the account was not warned, was kept before, or is closing.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
+
+        Platforms: meta, google
+
+        Args:
+            account_id: The ads account id of the ad account by Zernio. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.keep_managed_ad_account(account_id=account_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Close an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_close_managed_ad_account(account_id: str) -> str:
+        """Close an ad account by Zernio
+
+        Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes. Unspent money stays in your balance. Repeating it answers the account as it stands.
+
+        ### Errors
+
+        - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
+        - 409 `invalid_resource_state`: the account is still being created. Close it once it is open.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google
+
+        Args:
+            account_id: The ads account id of the ad account by Zernio. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.close_managed_ad_account(
+                account_id=account_id
             )
             return _format_response(response)
         except Exception as e:
@@ -56125,6 +57227,48 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Add funds on a hosted payment page",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def treasury_create_hosted_topup(
+        funding_key: str, amount_cents: int, expected_total_cents: int
+    ) -> str:
+        """Add funds on a hosted payment page
+
+        Opens a Stripe hosted invoice page for a top-up of your balance (which also funds ad accounts by Zernio), for a workspace with no saved card or when the bank asks for 3D Secure. A person pays on `pageUrl`. Charges nothing itself.
+
+        Send one `fundingKey` per payment attempt: a new key ends any hosted page of the workspace still open, so reuse the key to retry.
+
+        Resend the same body with the same key to read where it stands, until `status` is `credited`. Get `expectedTotalCents` from `POST /v1/balance/top-ups/preview` first: tax is added on top of `amountCents`, as with `POST /v1/balance/top-ups`.
+
+        - `status: processing` or `requires_action`: not paid yet. Send the person to `pageUrl`.
+        - `status: paid`: paid, being credited.
+        - `status: credited`: `amountCents` is in your balance. `pageUrl` is null.
+
+        ### Errors
+
+        - 400 `billing_address_required`: the total is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. Add them in Billing > Billing ...
+
+        Args:
+            funding_key: One per payment attempt. Resend the same body with the same key to read where it stands. (required)
+            amount_cents: Amount to credit to your balance, in cents: $5 to $100,000. Tax is charged on top. (required)
+            expected_total_cents: The `totalCents` from `POST /v1/balance/top-ups/preview`. (required)"""
+        client = _get_client()
+        try:
+            response = client.treasury.create_hosted_topup(
+                funding_key=funding_key,
+                amount_cents=amount_cents,
+                expected_total_cents=expected_total_cents,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Get a top-up receipt",
             readOnlyHint=True,
             destructiveHint=False,
@@ -63659,19 +64803,30 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_add_account_callouts": ("ads:write",),
     "ad_accounts_add_account_sitelinks": ("ads:write",),
     "ad_accounts_add_account_structured_snippets": ("ads:write",),
+    "ad_accounts_ask_managed_ads_owner": ("ads:write",),
     "ad_accounts_assign_ad_account_user": ("ads:write",),
     "ad_accounts_assign_page_user": ("ads:write",),
     "ad_accounts_attach_ad_label": ("ads:write",),
+    "ad_accounts_change_managed_ads_contact_email": ("ads:write",),
+    "ad_accounts_check_managed_ad_account_page": ("accounts:write",),
+    "ad_accounts_check_managed_merchant_center": ("accounts:write",),
+    "ad_accounts_close_managed_ad_account": ("ads:write",),
+    "ad_accounts_connect_managed_ad_account_page": ("accounts:write",),
     "ad_accounts_create_ad_account": ("ads:write",),
     "ad_accounts_create_ad_label": ("ads:write",),
     "ad_accounts_create_ad_negative_keyword_list": ("ads:write",),
     "ad_accounts_create_custom_conversion": ("accounts:write",),
     "ad_accounts_create_high_demand_period": ("ads:write",),
+    "ad_accounts_create_managed_ad_account_page_portfolio": ("accounts:write",),
+    "ad_accounts_create_managed_ads_document_upload": ("ads:write",),
+    "ad_accounts_create_managed_ads_enrollment": ("ads:write",),
     "ad_accounts_create_value_rule_set": ("ads:write",),
+    "ad_accounts_create_zernio_managed_ad_account": ("accounts:write",),
     "ad_accounts_delete_ad_comment": ("messaging:write",),
     "ad_accounts_delete_ad_negative_keyword_list": ("ads:write",),
     "ad_accounts_delete_value_rule_set": ("ads:write",),
     "ad_accounts_detach_ad_label": ("ads:write",),
+    "ad_accounts_dispute_managed_ad_review": ("ads:write",),
     "ad_accounts_edit_ad_negative_keyword_list_keywords": ("ads:write",),
     "ad_accounts_get_ad_account_billing": (
         "ads:read",
@@ -63693,6 +64848,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_accounts_get_ad_budget": (
+        "money:read",
+        "money:write",
+    ),
     "ad_accounts_get_ad_comments": (
         "messaging:read",
         "messaging:write",
@@ -63700,6 +64859,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_get_ad_negative_keyword_list": (
         "ads:read",
         "ads:write",
+    ),
+    "ad_accounts_get_ad_spend_statement": (
+        "money:read",
+        "money:write",
     ),
     "ad_accounts_get_ads_activity_log": (
         "ads:read",
@@ -63717,6 +64880,26 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_accounts_get_managed_ad_account_page": (
+        "accounts:read",
+        "accounts:write",
+    ),
+    "ad_accounts_get_managed_ads_capabilities": (
+        "ads:read",
+        "ads:write",
+    ),
+    "ad_accounts_get_managed_ads_enrollment": (
+        "ads:read",
+        "ads:write",
+    ),
+    "ad_accounts_get_managed_app_authorization": (
+        "ads:read",
+        "ads:write",
+    ),
+    "ad_accounts_get_managed_merchant_center": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "ad_accounts_get_value_rule_set": (
         "ads:read",
         "ads:write",
@@ -63724,6 +64907,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_hide_ad_comment": ("messaging:write",),
     "ad_accounts_invite_ad_account_to_manager": ("ads:write",),
     "ad_accounts_invite_ad_account_user": ("ads:write",),
+    "ad_accounts_keep_managed_ad_account": ("ads:write",),
     "ad_accounts_list_account_call_assets": (
         "ads:read",
         "ads:write",
@@ -63792,6 +64976,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_accounts_list_managed_ad_reviews": (
+        "ads:read",
+        "ads:write",
+    ),
     "ad_accounts_list_meta_business_users": (
         "ads:read",
         "ads:write",
@@ -63812,6 +65000,9 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "ad_accounts_pause_managed_ad_account": ("ads:write",),
+    "ad_accounts_prefill_managed_ads_enrollment": ("ads:write",),
+    "ad_accounts_recheck_managed_ad_review": ("ads:write",),
     "ad_accounts_remove_account_call_asset": ("ads:write",),
     "ad_accounts_remove_account_callout": ("ads:write",),
     "ad_accounts_remove_account_sitelink": ("ads:write",),
@@ -63821,8 +65012,13 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_remove_page_user": ("ads:write",),
     "ad_accounts_replace_ad_negative_keyword_list_keywords": ("ads:write",),
     "ad_accounts_reply_to_ad_comment": ("messaging:write",),
+    "ad_accounts_resend_managed_ads_verification": ("ads:write",),
+    "ad_accounts_resume_managed_ad_account": ("ads:write",),
     "ad_accounts_revoke_ad_account_user_invitation": ("ads:write",),
+    "ad_accounts_set_managed_ad_account_monthly_cap": ("ads:write",),
     "ad_accounts_set_up_ad_account_billing": ("ads:write",),
+    "ad_accounts_start_managed_merchant_center": ("accounts:write",),
+    "ad_accounts_stop_managed_ad_account_spend": ("ads:write",),
     "ad_accounts_update_account_call_assets": ("ads:write",),
     "ad_accounts_update_account_callouts": ("ads:write",),
     "ad_accounts_update_account_sitelinks": ("ads:write",),
@@ -63831,7 +65027,9 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_update_ad_account_manager_link": ("ads:write",),
     "ad_accounts_update_ad_label": ("ads:write",),
     "ad_accounts_update_ad_negative_keyword_list": ("ads:write",),
+    "ad_accounts_update_managed_ads_enrollment": ("ads:write",),
     "ad_accounts_update_value_rule_set": ("ads:write",),
+    "ad_accounts_verify_managed_ads_contact_email": ("ads:write",),
     "ad_accounts_withdraw_ad_account_user_invitation_approval": ("ads:write",),
     "ad_audiences_add_users_to_ad_audience": ("ads:write",),
     "ad_audiences_create_ad_audience": ("ads:write",),
@@ -66123,6 +67321,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "treasury_cancel_topup": ("money:write",),
     "treasury_confirm_payout_batch": ("money:write",),
     "treasury_confirm_topup": ("money:write",),
+    "treasury_create_hosted_topup": ("money:write",),
     "treasury_create_payee_onboarding_link": ("money:write",),
     "treasury_create_topup": ("money:write",),
     "treasury_create_transfer": ("money:write",),

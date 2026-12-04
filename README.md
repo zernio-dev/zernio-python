@@ -654,6 +654,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.list_advertisable_applications()` | List advertisable apps |
 | `ad_accounts.list_custom_conversions()` | List custom conversions |
 | `ad_accounts.list_high_demand_periods()` | List high-demand periods |
+| `ad_accounts.list_managed_ad_reviews()` | List the Zernio check of ads |
 | `ad_accounts.list_meta_business_users()` | Business users |
 | `ad_accounts.list_meta_businesses()` | Businesses list |
 | `ad_accounts.list_page_users()` | Page users of a business |
@@ -664,18 +665,29 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.create_ad_negative_keyword_list()` | Create a negative keyword list |
 | `ad_accounts.create_custom_conversion()` | Create custom conversion |
 | `ad_accounts.create_high_demand_period()` | Schedule a budget increase |
+| `ad_accounts.create_managed_ad_account_page_portfolio()` | Create a business portfolio for the Page |
+| `ad_accounts.create_managed_ads_document_upload()` | Get an upload link for a verification document |
+| `ad_accounts.create_managed_ads_enrollment()` | Apply for ad accounts by Zernio |
 | `ad_accounts.create_value_rule_set()` | Create a value rule set |
+| `ad_accounts.create_zernio_managed_ad_account()` | Open an ad account by Zernio |
 | `ad_accounts.get_ad_account_billing()` | Get ad account billing |
 | `ad_accounts.get_ad_account_finance()` | Ad account finances |
 | `ad_accounts.get_ad_account_health()` | Check an ad account before creating ads |
 | `ad_accounts.get_ad_account_hierarchy()` | Get manager account hierarchy |
 | `ad_accounts.get_ad_account_live_entities()` | Read an ad account's campaigns and ad sets live |
+| `ad_accounts.get_ad_budget()` | Get the ad budget of ad accounts by Zernio |
 | `ad_accounts.get_ad_comments()` | List comments on an ad |
 | `ad_accounts.get_ad_negative_keyword_list()` | Get a negative keyword list |
+| `ad_accounts.get_ad_spend_statement()` | Get the ad spend statement |
 | `ad_accounts.get_ads_activity_log()` | Ad account change / audit log |
 | `ad_accounts.get_dsa_defaults()` | Get ad account DSA defaults |
 | `ad_accounts.get_dsa_recommendations()` | Get DSA recommendations |
 | `ad_accounts.get_ios_fourteen_campaign_limits()` | Get iOS 14 campaign limits |
+| `ad_accounts.get_managed_ad_account_page()` | Get the Page step of a Meta ad account by Zernio |
+| `ad_accounts.get_managed_ads_capabilities()` | What ad accounts by Zernio cannot run |
+| `ad_accounts.get_managed_ads_enrollment()` | Get the application for ad accounts by Zernio |
+| `ad_accounts.get_managed_app_authorization()` | Check a Meta app's authorization of an ad account by Zernio |
+| `ad_accounts.get_managed_merchant_center()` | Get the Merchant Center of a Google ad account by Zernio |
 | `ad_accounts.get_value_rule_set()` | Read a value rule set |
 | `ad_accounts.update_account_call_assets()` | Update account call assets |
 | `ad_accounts.update_account_callouts()` | Update account callouts |
@@ -685,6 +697,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.update_ad_account_manager_link()` | Accept, decline, cancel or end a manager link |
 | `ad_accounts.update_ad_label()` | Update a Google Ads label |
 | `ad_accounts.update_ad_negative_keyword_list()` | Rename a negative keyword list |
+| `ad_accounts.update_managed_ads_enrollment()` | Add verification details to the application |
 | `ad_accounts.update_value_rule_set()` | Replace a value rule set |
 | `ad_accounts.delete_ad_comment()` | Delete an ad comment |
 | `ad_accounts.delete_ad_negative_keyword_list()` | Delete a negative keyword list |
@@ -693,14 +706,25 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.add_account_callouts()` | Add account callouts |
 | `ad_accounts.add_account_sitelinks()` | Add account sitelinks |
 | `ad_accounts.add_account_structured_snippets()` | Add account snippets |
+| `ad_accounts.ask_managed_ads_owner()` | Ask an owner to finish the application |
 | `ad_accounts.assign_ad_account_user()` | Assign a user to an ad account |
 | `ad_accounts.assign_page_user()` | Assign a user to a Page |
 | `ad_accounts.attach_ad_label()` | Attach a Google Ads label |
+| `ad_accounts.change_managed_ads_contact_email()` | Change the application's contact email |
+| `ad_accounts.check_managed_ad_account_page()` | Re-check the Page step now |
+| `ad_accounts.check_managed_merchant_center()` | Check the Merchant Center website now |
+| `ad_accounts.close_managed_ad_account()` | Close an ad account by Zernio |
+| `ad_accounts.connect_managed_ad_account_page()` | Connect a Page to a Meta ad account by Zernio |
 | `ad_accounts.detach_ad_label()` | Detach a Google Ads label |
+| `ad_accounts.dispute_managed_ad_review()` | Ask a person to review an ad |
 | `ad_accounts.edit_ad_negative_keyword_list_keywords()` | Add or remove negative list keywords |
 | `ad_accounts.hide_ad_comment()` | Hide or unhide an ad comment |
 | `ad_accounts.invite_ad_account_to_manager()` | Invite a client account to a manager |
 | `ad_accounts.invite_ad_account_user()` | Invite a user to an ad account by email |
+| `ad_accounts.keep_managed_ad_account()` | Keep an unused ad account by Zernio |
+| `ad_accounts.pause_managed_ad_account()` | Pause an ad account by Zernio |
+| `ad_accounts.prefill_managed_ads_enrollment()` | Look up the business in a public registry |
+| `ad_accounts.recheck_managed_ad_review()` | Ask for a recheck of a paused ad |
 | `ad_accounts.remove_account_call_asset()` | Remove account call asset |
 | `ad_accounts.remove_account_callout()` | Remove account callout |
 | `ad_accounts.remove_account_sitelink()` | Remove account sitelink |
@@ -710,8 +734,14 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.remove_page_user()` | Remove a user from a Page |
 | `ad_accounts.replace_ad_negative_keyword_list_keywords()` | Replace negative list keywords |
 | `ad_accounts.reply_to_ad_comment()` | Reply to an ad comment |
+| `ad_accounts.resend_managed_ads_verification()` | Resend the contact email code |
+| `ad_accounts.resume_managed_ad_account()` | Resume an ad account by Zernio |
 | `ad_accounts.revoke_ad_account_user_invitation()` | Revoke a user access invitation |
+| `ad_accounts.set_managed_ad_account_monthly_cap()` | Set the monthly cap of an ad account by Zernio |
 | `ad_accounts.set_up_ad_account_billing()` | Set up ad account billing (monthly invoicing) |
+| `ad_accounts.start_managed_merchant_center()` | Set up Merchant Center for a Google ad account by Zernio |
+| `ad_accounts.stop_managed_ad_account_spend()` | Stop all ad spend on an ad account by Zernio |
+| `ad_accounts.verify_managed_ads_contact_email()` | Confirm the application's contact email |
 | `ad_accounts.withdraw_ad_account_user_invitation_approval()` | Withdraw an invitation awaiting multi-party approval |
 
 ### Ad Audiences
@@ -1854,6 +1884,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `treasury.list_payees()` | List payees |
 | `treasury.list_topups()` | List top-ups |
 | `treasury.list_transfers()` | List transfers |
+| `treasury.create_hosted_topup()` | Add funds on a hosted payment page |
 | `treasury.create_payee_onboarding_link()` | Create a payee onboarding link |
 | `treasury.create_topup()` | Add funds |
 | `treasury.create_transfer()` | Create a transfer (removed) |

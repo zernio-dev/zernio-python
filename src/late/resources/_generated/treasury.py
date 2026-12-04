@@ -172,6 +172,19 @@ class TreasuryResource:
         )
         return self._client._post("/v1/balance/top-ups/preview", data=payload)
 
+    def create_hosted_topup(
+        self, funding_key: str, amount_cents: int, expected_total_cents: int
+    ) -> dict[str, Any]:
+        """Add funds on a hosted payment page"""
+        payload = self._build_body(
+            {
+                "fundingKey": funding_key,
+                "amountCents": amount_cents,
+                "expectedTotalCents": expected_total_cents,
+            }
+        )
+        return self._client._post("/v1/balance/top-ups/hosted", data=payload)
+
     def get_topup_receipt(
         self, topup_id: str, *, download: bool | None = None
     ) -> dict[str, Any]:
@@ -332,6 +345,19 @@ class TreasuryResource:
             }
         )
         return await self._client._apost("/v1/balance/top-ups/preview", data=payload)
+
+    async def acreate_hosted_topup(
+        self, funding_key: str, amount_cents: int, expected_total_cents: int
+    ) -> dict[str, Any]:
+        """Add funds on a hosted payment page (async)"""
+        payload = self._build_body(
+            {
+                "fundingKey": funding_key,
+                "amountCents": amount_cents,
+                "expectedTotalCents": expected_total_cents,
+            }
+        )
+        return await self._client._apost("/v1/balance/top-ups/hosted", data=payload)
 
     async def aget_topup_receipt(
         self, topup_id: str, *, download: bool | None = None
