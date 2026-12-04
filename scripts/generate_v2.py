@@ -45,6 +45,7 @@ TYPING_KEYS = (
     "const",
     "additionalProperties",
 )
+IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 PRIMITIVES = {
     "null": "None",
     "string": "str",
@@ -460,15 +461,41 @@ def render_types(writer: TypeWriter) -> str:
         "from ..json_value import JsonValue",
         "",
     ]
-    for block in writer.blocks:
+    typed_dicts = [
+        block for block in writer.blocks if isinstance(block, TypedDictBlock)
+    ]
+    aliases = [block for block in writer.blocks if isinstance(block, AliasBlock)]
+    for block in typed_dicts:
         lines.append("")
         lines.extend(render_block(block, names))
+    ordered, cyclic = order_aliases(aliases)
+    for alias in ordered:
+        lines.append(f"{alias.name}: TypeAlias = {alias.annotation}")
+    for alias in cyclic:
+        lines.append(f"{alias.name}: TypeAlias = {alias.annotation!r}")
     exported = sorted(names | {"JsonValue"})
     lines.append("")
     lines.append("__all__ = [")
     lines.extend(f'    "{name}",' for name in exported)
     lines.append("]")
     return "\n".join(lines) + "\n"
+
+
+def order_aliases(
+    aliases: list[AliasBlock],
+) -> tuple[list[AliasBlock], list[AliasBlock]]:
+    pending = {alias.name: alias for alias in aliases}
+    ordered: list[AliasBlock] = []
+    progressed = True
+    while pending and progressed:
+        progressed = False
+        for name, alias in list(pending.items()):
+            references = set(IDENTIFIER.findall(alias.annotation)) - {name}
+            if references.isdisjoint(pending):
+                ordered.append(alias)
+                del pending[name]
+                progressed = True
+    return ordered, list(pending.values())
 
 
 def class_syntax_allowed(fields: list[tuple[str, str]], names: set[str]) -> bool:
@@ -481,9 +508,7 @@ def class_syntax_allowed(fields: list[tuple[str, str]], names: set[str]) -> bool
     )
 
 
-def render_block(block: TypedDictBlock | AliasBlock, names: set[str]) -> list[str]:
-    if isinstance(block, AliasBlock):
-        return [f"{block.name}: TypeAlias = {block.annotation!r}"]
+def render_block(block: TypedDictBlock, names: set[str]) -> list[str]:
     if class_syntax_allowed(block.fields, names):
         lines = [f"class {block.name}(TypedDict, total=False):"]
         lines.extend(f"    {prop}: {annotation}" for prop, annotation in block.fields)
@@ -644,15 +669,7 @@ def render_namespaces(operations: list[Operation]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> int:
-    if not SPEC_PATH.exists():
-        print(
-            f"OpenAPI v2 spec not found at {SPEC_PATH}. Fetch it with: "
-            "curl -f -o openapi-v2.yaml https://zernio.com/openapi-v2.yaml",
-            file=sys.stderr,
-        )
-        return 1
-    spec = as_schema(yaml.safe_load(SPEC_PATH.read_text()))
+def build(spec: Schema) -> tuple[list[Operation], dict[str, str]]:
     components = {
         str(name): as_schema(schema)
         for name, schema in as_schema(
@@ -669,11 +686,31 @@ def main() -> int:
         writer.define(pascal(name), schema)
     for operation in operations:
         assign_types(writer, operation)
+    files = {
+        "__init__.py": "",
+        "types.py": render_types(writer),
+        "operations.py": render_operations(operations),
+        "namespaces.py": render_namespaces(operations),
+    }
+    return operations, files
+
+
+def load_spec(path: Path) -> Schema:
+    return as_schema(yaml.safe_load(path.read_text()))
+
+
+def main() -> int:
+    if not SPEC_PATH.exists():
+        print(
+            f"OpenAPI v2 spec not found at {SPEC_PATH}. Fetch it with: "
+            "curl -f -o openapi-v2.yaml https://zernio.com/openapi-v2.yaml",
+            file=sys.stderr,
+        )
+        return 1
+    operations, files = build(load_spec(SPEC_PATH))
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUT_DIR / "__init__.py").write_text("")
-    (OUTPUT_DIR / "types.py").write_text(render_types(writer))
-    (OUTPUT_DIR / "operations.py").write_text(render_operations(operations))
-    (OUTPUT_DIR / "namespaces.py").write_text(render_namespaces(operations))
+    for name, content in files.items():
+        (OUTPUT_DIR / name).write_text(content)
     subprocess.run(["ruff", "format", "--quiet", str(OUTPUT_DIR)], check=True)
     namespaces = {operation.namespace for operation in operations}
     print(

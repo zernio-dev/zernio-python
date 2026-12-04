@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Literal
 from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import httpx
 
     from ._generated.types import Job
@@ -48,6 +50,22 @@ class ZernioV2Error(Exception):
         self.request_id = request_id
         self.doc_url = doc_url
 
+    def __reduce__(self) -> tuple[Callable[..., Exception], tuple[object, ...]]:
+        fields = {
+            "status": self.status,
+            "code": self.code,
+            "type": self.type,
+            "message": self.message,
+            "retryable": self.retryable,
+            "param": self.param,
+            "issues": self.issues,
+            "accepted": self.accepted,
+            "details": self.details,
+            "request_id": self.request_id,
+            "doc_url": self.doc_url,
+        }
+        return (restore_error, (type(self), fields))
+
 
 class ZernioV2JobError(Exception):
     def __init__(
@@ -57,6 +75,16 @@ class ZernioV2JobError(Exception):
         self.job_id = job_id
         self.reason = reason
         self.job = job
+
+    def __reduce__(self) -> tuple[Callable[..., Exception], tuple[object, ...]]:
+        fields = {"job_id": self.job_id, "reason": self.reason, "job": self.job}
+        return (restore_error, (type(self), fields))
+
+
+def restore_error(
+    error_class: Callable[..., Exception], fields: dict[str, object]
+) -> Exception:
+    return error_class(**fields)
 
 
 def _job_message(*, job_id: str, reason: JobFailureReason, job: Job | None) -> str:

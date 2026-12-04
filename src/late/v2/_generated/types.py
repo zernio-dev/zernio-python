@@ -1193,9 +1193,6 @@ class AccountSettingsOption13(TypedDict, total=False):
     settings: Required[AccountSettingsOption11Settings]
 
 
-AccountSettings: TypeAlias = "AccountSettingsOption1 | AccountSettingsOption2 | AccountSettingsOption3 | AccountSettingsOption4 | AccountSettingsOption5 | AccountSettingsOption6 | AccountSettingsOption7 | AccountSettingsOption8 | AccountSettingsOption9 | AccountSettingsOption10 | AccountSettingsOption11 | AccountSettingsOption12 | AccountSettingsOption13"
-
-
 class WebhookSubscriptionOption1(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
     pageId: Required[str]
@@ -1212,11 +1209,6 @@ class WebhookSubscriptionOption2(TypedDict, total=False):
     missingFields: Required[list[str]]
     appSubscribed: Required[bool]
     subscribedFields: Required[list[str]]
-
-
-WebhookSubscription: TypeAlias = (
-    "WebhookSubscriptionOption1 | WebhookSubscriptionOption2"
-)
 
 
 class WebhookSubscriptionRepairOption1(TypedDict, total=False):
@@ -1237,11 +1229,6 @@ class WebhookSubscriptionRepairOption2(TypedDict, total=False):
     resubscribed: Required[Literal[True]]
     previousSubscriptionId: str | None
     recreated: bool
-
-
-WebhookSubscriptionRepair: TypeAlias = (
-    "WebhookSubscriptionRepairOption1 | WebhookSubscriptionRepairOption2"
-)
 
 
 class BusinessAgentStatusManualStepsItem(TypedDict, total=False):
@@ -1278,9 +1265,6 @@ class BusinessAgentBudgetsBudgetsItem(TypedDict, total=False):
 
 class BusinessAgentBudgets(TypedDict, total=False):
     budgets: Required[list[BusinessAgentBudgetsBudgetsItem]]
-
-
-BusinessAgentBusinessInformation: TypeAlias = "dict[str, JsonValue]"
 
 
 class HubSpotContactProperties(TypedDict, total=False):
@@ -1632,9 +1616,6 @@ class PublishingLimitsOption2(TypedDict, total=False):
     commercialContentTypes: list[JsonValue] | None
 
 
-PublishingLimits: TypeAlias = "PublishingLimitsOption1 | PublishingLimitsOption2"
-
-
 class ProfileLookupOption1Profile(TypedDict, total=False):
     id: Required[str]
     username: Required[str]
@@ -1661,9 +1642,6 @@ class ProfileLookupOption2(TypedDict, total=False):
     warning: str
 
 
-ProfileLookup: TypeAlias = "ProfileLookupOption1 | ProfileLookupOption2"
-
-
 class SoundOption1(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     audioId: Required[str]
@@ -1675,9 +1653,6 @@ class SoundOption2(TypedDict, total=False):
     id: Required[str]
     commercialMusicId: Required[str]
     name: Required[str]
-
-
-Sound: TypeAlias = "SoundOption1 | SoundOption2"
 
 
 class Place(TypedDict, total=False):
@@ -1706,9 +1681,6 @@ class SlackWorkspaceMembers(TypedDict, total=False):
 class DestinationLocationValidation(TypedDict, total=False):
     valid: Required[Literal[True]]
     location: Required[dict[str, JsonValue]]
-
-
-AccountDestination: TypeAlias = "DestinationPage | DestinationLocation | DestinationBoard | DestinationOrganization | DestinationMember | DestinationPlaylist | DestinationChannel"
 
 
 class DestinationPageInstagramAccountOption1(TypedDict, total=False):
@@ -1792,23 +1764,6 @@ class DefaultDestination(TypedDict, total=False):
     name: Required[str | None]
 
 
-BusinessAgentFaq: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentWebsite: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentFile: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentSkill: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentUiSkill: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentAllowlistEntry: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentConnector: TypeAlias = "ProfileLookupOption1MediaItem"
-
-BusinessAgentConnectorTool: TypeAlias = "ProfileLookupOption1MediaItem"
-
-
 class BusinessAgentConnectorLogs(TypedDict, total=False):
     data: Required[list[JsonValue]]
     stats: JsonValue
@@ -1819,15 +1774,9 @@ class BusinessAgentConnectorToolRun(TypedDict, total=False):
     status: str
 
 
-BusinessAgentTestMessageAnswer: TypeAlias = "dict[str, JsonValue]"
-
-
 class BusinessAgentEventAccepted(TypedDict, total=False):
     status: Required[str]
     agent_event_id: str
-
-
-BusinessAgentEvent: TypeAlias = "dict[str, JsonValue]"
 
 
 class BusinessAgentEvalCases(TypedDict, total=False):
@@ -1839,14 +1788,8 @@ class BusinessAgentEvalRunStarted(TypedDict, total=False):
     status: Required[str]
 
 
-BusinessAgentEvalRun: TypeAlias = "dict[str, JsonValue]"
-
-
 class BusinessAgentEvalSummaries(TypedDict, total=False):
     data: Required[list[JsonValue]]
-
-
-BusinessAgentEvaluations: TypeAlias = "BusinessAgentEvalSummaries"
 
 
 class FacebookPageInfo(TypedDict, total=False):
@@ -1896,9 +1839,6 @@ class FacebookAlbum(TypedDict, total=False):
     description: Required[str | None]
     count: Required[float | None]
     createdTime: Required[str | None]
-
-
-FacebookBlockedUser: TypeAlias = "DefaultDestination"
 
 
 class PickerSession(TypedDict, total=False):
@@ -2115,9 +2055,6 @@ class GoogleBusinessFoodMenus(TypedDict, total=False):
     menus: Required[list[GoogleBusinessFoodMenu]]
 
 
-GoogleBusinessFoodMenu: TypeAlias = "dict[str, JsonValue]"
-
-
 class GoogleBusinessPlaceAction(TypedDict, total=False):
     id: Required[str]
     placeActionType: Required[str | None]
@@ -2135,9 +2072,6 @@ class GoogleBusinessVerifications(TypedDict, total=False):
     verifications: Required[list[GoogleBusinessVerification]]
 
 
-GoogleBusinessVoiceOfMerchantState: TypeAlias = "dict[str, JsonValue]"
-
-
 class GoogleBusinessVerification(TypedDict, total=False):
     id: Required[str]
     method: Required[str | None]
@@ -2149,9 +2083,6 @@ class GoogleBusinessVerification(TypedDict, total=False):
 class GoogleBusinessVerificationOptions(TypedDict, total=False):
     locationId: Required[str]
     options: Required[list[GoogleBusinessVerificationOption]]
-
-
-GoogleBusinessVerificationOption: TypeAlias = "dict[str, JsonValue]"
 
 
 class GoogleBusinessAttributeMetadata(TypedDict, total=False):
@@ -3254,11 +3185,6 @@ class AdAudienceRequestOption9(TypedDict, total=False):
     pinIds: list[str]
 
 
-AdAudienceRequest: TypeAlias = "AdAudienceRequestOption1 | AdAudienceRequestOption2 | AdAudienceRequestOption3 | AdAudienceRequestOption4 | AdAudienceRequestOption5 | AdAudienceRequestOption6 | AdAudienceRequestOption7 | AdAudienceRequestOption8 | AdAudienceRequestOption9"
-
-TargetingPresetSpec: TypeAlias = "AdAccountAdRequestTargeting"
-
-
 class AdChangeStagedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_change"]]
@@ -3912,9 +3838,6 @@ class Ad(TypedDict, total=False):
     details: dict[str, JsonValue]
 
 
-AdValidation: TypeAlias = "AdSetValidation"
-
-
 class AdReviewCheck(TypedDict, total=False):
     adId: Required[str]
     platform: Required[str]
@@ -4078,9 +4001,6 @@ class PostMetricRow(TypedDict, total=False):
     post: PostMetricContent | None
     authenticity: PostMetricAuthenticity | None
     samples: list[PostMetricSample]
-
-
-PostMetricBreakdown: TypeAlias = "dict[str, float]"
 
 
 class PostMetricContent(TypedDict, total=False):
@@ -4376,11 +4296,6 @@ class AutomationTemplate(TypedDict, total=False):
     automations: Required[list[JsonValue]]
 
 
-AutomationTemplateInstall: TypeAlias = "dict[str, JsonValue]"
-
-AutomationAction: TypeAlias = "ProfileLookupOption1MediaItem"
-
-
 class AutomationActionUndo(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["applied", "skipped", "unknown"]]
@@ -4422,11 +4337,6 @@ class AutomationCatalog(TypedDict, total=False):
     triggers: Required[list[JsonValue]]
 
 
-AutomationDraftPreview: TypeAlias = "dict[str, JsonValue]"
-
-AutomationBacktest: TypeAlias = "dict[str, JsonValue]"
-
-
 class AutomationKeywordMissesSamplesItem(TypedDict, total=False):
     commentText: str | None
     commenterName: str | None
@@ -4451,9 +4361,6 @@ class Automation(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     keywordMisses: AutomationKeywordMisses
-
-
-AutomationPreview: TypeAlias = "dict[str, JsonValue]"
 
 
 class AutomationApproval(TypedDict, total=False):
@@ -5200,9 +5107,6 @@ class ImessageNumberReservation(TypedDict, total=False):
     expiresInSeconds: Required[float]
 
 
-ImessageGroup: TypeAlias = "dict[str, JsonValue] | None"
-
-
 class ImessageSandbox(TypedDict, total=False):
     accountId: Required[str]
     handle: Required[str]
@@ -5552,9 +5456,6 @@ class StoreLocation(TypedDict, total=False):
     address: Required[StoreLocationAddress]
 
 
-SalesChannel: TypeAlias = "InstagramHashtagResearchHashtag"
-
-
 class ProductFeaturedImageOption1(TypedDict, total=False):
     id: Required[str | None]
     url: Required[str]
@@ -5656,9 +5557,6 @@ class ProductTagsChangeJob(TypedDict, total=False):
     type: Required[Literal["product_tags_change"]]
 
 
-ProductVariant: TypeAlias = "ProductVariantsItem"
-
-
 class InventoryItemLevelsItem(TypedDict, total=False):
     locationId: Required[str]
     available: Required[float | None]
@@ -5723,9 +5621,6 @@ class CollectionProductsChangeJob(TypedDict, total=False):
     type: Required[Literal["collection_products_change"]]
     result: Required[CollectionProductsChangeJobResultOption1 | None]
     errors: Required[list[ConnectionErrorOption1]]
-
-
-CollectionMetafield: TypeAlias = "ProductMetafield"
 
 
 class StorePage(TypedDict, total=False):
@@ -6125,9 +6020,6 @@ class StoreRefundPreview(TypedDict, total=False):
     transactions: Required[list[StoreRefundPreviewTransactionsItem]]
 
 
-StoreOrderRefund: TypeAlias = "StoreOrderRefundsItem"
-
-
 class StoreOrderEditPreviewLineItemsItem(TypedDict, total=False):
     lineItemId: Required[str | None]
     variantId: Required[str | None]
@@ -6469,9 +6361,6 @@ class BroadcastRecipient(TypedDict, total=False):
     readAt: Required[str | None]
 
 
-BroadcastRecipientsAdded: TypeAlias = "CreatedBroadcastRecipientsOption1"
-
-
 class BroadcastRecipientImportJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
@@ -6758,11 +6647,6 @@ class RcsContentOption4(TypedDict, total=False):
     suggestions: list[RcsSuggestion]
 
 
-RcsContent: TypeAlias = (
-    "RcsContentOption1 | RcsContentOption2 | RcsContentOption3 | RcsContentOption4"
-)
-
-
 class RcsSuggestionOption1(TypedDict, total=False):
     type: Required[Literal["reply"]]
     text: Required[str]
@@ -6809,9 +6693,6 @@ class RcsSuggestionOption6(TypedDict, total=False):
     title: Required[str]
     description: str
     postbackData: str
-
-
-RcsSuggestion: TypeAlias = "RcsSuggestionOption1 | RcsSuggestionOption2 | RcsSuggestionOption3 | RcsSuggestionOption4 | RcsSuggestionOption5 | RcsSuggestionOption6"
 
 
 class RcsMedia(TypedDict, total=False):
@@ -6935,9 +6816,6 @@ class DeletedMessageReaction(TypedDict, total=False):
 class MessageAttachment(TypedDict, total=False):
     url: Required[str]
     refreshed: Required[bool]
-
-
-ConversationLabel: TypeAlias = "InstagramHashtagResearchHashtag"
 
 
 class ConversationLabelChange(TypedDict, total=False):
@@ -8125,9 +8003,6 @@ class TiktokDestination(TypedDict, total=False):
     platformOptions: TikTokPlatformOptions
 
 
-DestinationScheduledFor: TypeAlias = "str"
-
-
 class TikTokPlatformOptionsMusicSoundInfo(TypedDict, total=False):
     musicSoundId: Required[str]
     musicSoundVolume: int
@@ -8695,9 +8570,6 @@ class WhatsappDestination(TypedDict, total=False):
     customMedia: list[MediaItem]
     scheduledFor: DestinationScheduledFor
     platformOptions: WhatsAppPlatformOptions
-
-
-WhatsAppPlatformOptions: TypeAlias = "dict[str, JsonValue]"
 
 
 class DiscordDestination(TypedDict, total=False):
@@ -9794,9 +9666,6 @@ class FinishedJobOption35(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
-FinishedJob: TypeAlias = "FinishedJobOption1 | FinishedJobOption2 | FinishedJobOption3 | FinishedJobOption4 | FinishedJobOption5 | FinishedJobOption6 | FinishedJobOption7 | FinishedJobOption8 | FinishedJobOption9 | FinishedJobOption10 | FinishedJobOption11 | FinishedJobOption12 | FinishedJobOption13 | FinishedJobOption14 | FinishedJobOption15 | FinishedJobOption16 | FinishedJobOption17 | FinishedJobOption18 | FinishedJobOption19 | FinishedJobOption20 | FinishedJobOption21 | FinishedJobOption22 | FinishedJobOption23 | FinishedJobOption24 | FinishedJobOption25 | FinishedJobOption26 | FinishedJobOption27 | FinishedJobOption28 | FinishedJobOption29 | FinishedJobOption30 | FinishedJobOption31 | FinishedJobOption32 | FinishedJobOption33 | FinishedJobOption34 | FinishedJobOption35"
-
-
 class JobFailedWebhook(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["job.failed"]]
@@ -10219,9 +10088,6 @@ class PostUnpublishJob(TypedDict, total=False):
     errors: Required[list[ConnectionErrorOption1]]
 
 
-Job: TypeAlias = "PublishJob | ExternalPostsSyncJob | MediaPreparationJob | BroadcastSendJob | CampaignResultsUploadJob | BroadcastRecipientImportJob | ContactImportJob | CustomFieldDeleteJob | SequenceEnrollmentJob | AccountDisconnectJob | AccountProfileMoveJob | ProfileDeleteJob | PostEditJob | PostUnpublishJob | QueueDeleteJob | AdCopyJob | AdSetCopyJob | CampaignCopyJob | CampaignStatusChangeJob | AdsSyncJob | PostBulkUploadJob | PostBulkDeleteJob | QueueReshuffleJob | YouTubeVideoEditJob | ProductStateChangeJob | ProductTagsChangeJob | CollectionProductsChangeJob | OrderEditJob | OrderCancelJob | CatalogSyncRunJob | MetricReportJob | AdCreateJob | AdBoostJob | AdMessagingJob | AdVideoUploadJob | CreatorAdsLaunchJob | SupportRunJob | ConversionAuditScanJob | AutomationApprovalJob"
-
-
 class MediaPreparationJobResultOption1(TypedDict, total=False):
     target: Required[
         Literal[
@@ -10443,9 +10309,6 @@ class MediaValidationOption2(TypedDict, total=False):
     message: Required[str]
 
 
-MediaValidation: TypeAlias = "MediaValidationOption1 | MediaValidationOption2"
-
-
 class MediaUpload(TypedDict, total=False):
     id: Required[str]
     uploadUrl: Required[str]
@@ -10644,11 +10507,6 @@ class TrackingSiteDnsSetupOption1(TypedDict, total=False):
 
 class TrackingSiteDnsSetupOption2(TypedDict, total=False):
     supported: Required[Literal[False]]
-
-
-TrackingSiteDnsSetup: TypeAlias = (
-    "TrackingSiteDnsSetupOption1 | TrackingSiteDnsSetupOption2"
-)
 
 
 class TrackingSiteHit(TypedDict, total=False):
@@ -10903,9 +10761,6 @@ class EventsDaily(TypedDict, total=False):
     duplicatesRemoved: Required[EventsDailyDuplicatesRemovedOption1 | None]
 
 
-ConversionAudit: TypeAlias = "ConversionAuditScanJobResultOption1"
-
-
 class ConversionAuditMonitorScoreHistoryItem(TypedDict, total=False):
     at: Required[str]
     score: Required[float]
@@ -11025,9 +10880,6 @@ class DiscoverImapSettingsBody(TypedDict, total=False):
     email: Required[str]
 
 
-DiscoverImapSettingsResponse: TypeAlias = "MailDiscovery"
-
-
 class ConnectImapMailboxBodyImap(TypedDict, total=False):
     host: str
     port: int
@@ -11055,9 +10907,6 @@ class ConnectImapMailboxBody(TypedDict, total=False):
     googleAppPassword: bool
 
 
-ConnectImapMailboxResponse: TypeAlias = "ImapConnection"
-
-
 class ListEmailSendAsQuery(TypedDict, total=False):
     accountId: Required[str]
 
@@ -11074,17 +10923,9 @@ class DeclareEmailSendAsBody(TypedDict, total=False):
     name: str
 
 
-DeclareEmailSendAsResponse: TypeAlias = "EmailSendAsIdentity"
-
-RemoveEmailSendAsQuery: TypeAlias = "ListEmailSendAsQuery"
-
-
 class RemoveEmailSendAsResponse(TypedDict, total=False):
     email: Required[str]
     deleted: Required[Literal[True]]
-
-
-ListEmailSharedMailboxesQuery: TypeAlias = "ListEmailSendAsQuery"
 
 
 class ListEmailSharedMailboxesResponse(TypedDict, total=False):
@@ -11095,9 +10936,6 @@ class AddEmailSharedMailboxBody(TypedDict, total=False):
     accountId: Required[str]
     address: Required[str]
     displayName: str
-
-
-AddEmailSharedMailboxResponse: TypeAlias = "EmailSharedMailbox"
 
 
 class ListEmailSignaturesQuery(TypedDict, total=False):
@@ -11116,16 +10954,8 @@ class CreateEmailSignatureBody(TypedDict, total=False):
     defaultFor: list[str]
 
 
-CreateEmailSignatureResponse: TypeAlias = "EmailSignature"
-
-
 class ImportEmailSignaturesBody(TypedDict, total=False):
     accountId: Required[str]
-
-
-ImportEmailSignaturesResponse: TypeAlias = "ListEmailSignaturesResponse"
-
-GetEmailSignatureResponse: TypeAlias = "EmailSignature"
 
 
 class UpdateEmailSignatureBody(TypedDict, total=False):
@@ -11133,11 +10963,6 @@ class UpdateEmailSignatureBody(TypedDict, total=False):
     html: str
     text: str | None
     defaultFor: list[str]
-
-
-UpdateEmailSignatureResponse: TypeAlias = "EmailSignature"
-
-DeleteEmailSignatureResponse: TypeAlias = "DeletedResource"
 
 
 class ListEmailDraftsQuery(TypedDict, total=False):
@@ -11149,9 +10974,6 @@ class ListEmailDraftsQuery(TypedDict, total=False):
 class ListEmailDraftsResponse(TypedDict, total=False):
     data: Required[list[EmailDraft]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListEmailDraftsItem: TypeAlias = "EmailDraft"
 
 
 class CreateEmailDraftBodyAttachmentsItem(TypedDict, total=False):
@@ -11192,12 +11014,6 @@ CreateEmailDraftBody = TypedDict(
     total=False,
 )
 
-CreateEmailDraftResponse: TypeAlias = "EmailDraft"
-
-GetEmailDraftQuery: TypeAlias = "ListEmailSendAsQuery"
-
-GetEmailDraftResponse: TypeAlias = "EmailDraft"
-
 
 class UpdateEmailDraftBody(TypedDict, total=False):
     accountId: Required[str]
@@ -11211,16 +11027,6 @@ class UpdateEmailDraftBody(TypedDict, total=False):
     attachments: list[CreateEmailDraftBodyAttachmentsItem]
     signatureId: str | None
 
-
-UpdateEmailDraftResponse: TypeAlias = "EmailDraft"
-
-DeleteEmailDraftQuery: TypeAlias = "ListEmailSendAsQuery"
-
-DeleteEmailDraftResponse: TypeAlias = "DeletedResource"
-
-SendEmailDraftBody: TypeAlias = "ImportEmailSignaturesBody"
-
-SendEmailDraftResponse: TypeAlias = "EmailMessage"
 
 ListEmailMessagesQuery = TypedDict(
     "ListEmailMessagesQuery",
@@ -11253,8 +11059,6 @@ class ListEmailMessagesResponse(TypedDict, total=False):
     filteredClientSide: Required[list[str]]
 
 
-ListEmailMessagesItem: TypeAlias = "EmailMessage"
-
 SendEmailMessageBody = TypedDict(
     "SendEmailMessageBody",
     {
@@ -11281,8 +11085,6 @@ SendEmailMessageBody = TypedDict(
     total=False,
 )
 
-SendEmailMessageResponse: TypeAlias = "EmailMessage"
-
 ReplyToEmailMessageBody = TypedDict(
     "ReplyToEmailMessageBody",
     {
@@ -11308,8 +11110,6 @@ ReplyToEmailMessageBody = TypedDict(
     },
     total=False,
 )
-
-ReplyToEmailMessageResponse: TypeAlias = "EmailMessage"
 
 ForwardEmailMessageBody = TypedDict(
     "ForwardEmailMessageBody",
@@ -11338,8 +11138,6 @@ ForwardEmailMessageBody = TypedDict(
     total=False,
 )
 
-ForwardEmailMessageResponse: TypeAlias = "EmailMessage"
-
 
 class ListScheduledEmailMessagesQuery(TypedDict, total=False):
     limit: int
@@ -11352,8 +11150,6 @@ class ListScheduledEmailMessagesResponse(TypedDict, total=False):
     data: Required[list[ScheduledEmail]]
     pagination: Required[PlatformQueryPagePagination]
 
-
-ListScheduledEmailMessagesItem: TypeAlias = "ScheduledEmail"
 
 ScheduleEmailMessageBody = TypedDict(
     "ScheduleEmailMessageBody",
@@ -11385,25 +11181,12 @@ ScheduleEmailMessageBody = TypedDict(
     total=False,
 )
 
-ScheduleEmailMessageResponse: TypeAlias = "ScheduledEmail"
-
-GetScheduledEmailMessageQuery: TypeAlias = "ListEmailSendAsQuery"
-
-GetScheduledEmailMessageResponse: TypeAlias = "ScheduledEmail"
-
-CancelScheduledEmailMessageQuery: TypeAlias = "ListEmailSendAsQuery"
-
-CancelScheduledEmailMessageResponse: TypeAlias = "ScheduledEmail"
-
 
 class GetEmailMessageQuery(TypedDict, total=False):
     accountId: Required[str]
     includeHeaders: bool
     raw: bool
     clean: bool
-
-
-GetEmailMessageResponse: TypeAlias = "EmailMessage"
 
 
 class UpdateEmailMessageBody(TypedDict, total=False):
@@ -11415,25 +11198,9 @@ class UpdateEmailMessageBody(TypedDict, total=False):
     removeLabels: list[str]
 
 
-UpdateEmailMessageResponse: TypeAlias = "EmailMessage"
-
-TrashEmailMessageQuery: TypeAlias = "ListEmailSendAsQuery"
-
-TrashEmailMessageResponse: TypeAlias = "TrashedFile"
-
-
 class GetEmailThreadQuery(TypedDict, total=False):
     accountId: Required[str]
     clean: bool
-
-
-GetEmailThreadResponse: TypeAlias = "EmailThreadWithMessages"
-
-UpdateEmailThreadBody: TypeAlias = "UpdateEmailMessageBody"
-
-UpdateEmailThreadResponse: TypeAlias = "EmailThread"
-
-ListEmailLabelsQuery: TypeAlias = "ListEmailSendAsQuery"
 
 
 class ListEmailLabelsResponse(TypedDict, total=False):
@@ -11446,26 +11213,10 @@ class CreateEmailLabelBody(TypedDict, total=False):
     color: EmailLabelColorOption1
 
 
-CreateEmailLabelResponse: TypeAlias = "EmailLabel"
-
-DeleteEmailLabelQuery: TypeAlias = "ListEmailSendAsQuery"
-
-DeleteEmailLabelResponse: TypeAlias = "DeletedResource"
-
-ListEmailThreadsQuery: TypeAlias = "ListEmailMessagesQuery"
-
-
 class ListEmailThreadsResponse(TypedDict, total=False):
     data: Required[list[EmailThread]]
     pagination: Required[PlatformQueryPagePagination]
     filteredClientSide: Required[list[str]]
-
-
-ListEmailThreadsItem: TypeAlias = "EmailThread"
-
-DownloadEmailAttachmentQuery: TypeAlias = "ListEmailSendAsQuery"
-
-ListEmailFoldersQuery: TypeAlias = "ListEmailSendAsQuery"
 
 
 class ListEmailFoldersResponse(TypedDict, total=False):
@@ -11491,14 +11242,8 @@ class SearchAddressBookPeopleResponse(TypedDict, total=False):
     sources: Required[list[SearchAddressBookPeopleResponseSourcesItem]]
 
 
-ListAddressBookGroupsQuery: TypeAlias = "ListEmailSendAsQuery"
-
-
 class ListAddressBookGroupsResponse(TypedDict, total=False):
     data: Required[list[AddressBookGroup]]
-
-
-GetConnectionSettingsResponse: TypeAlias = "ConnectionSettings"
 
 
 class UpdateConnectionSettingsBodyWelcomeScreenTheme(TypedDict, total=False):
@@ -11550,9 +11295,6 @@ class UpdateConnectionSettingsBody(TypedDict, total=False):
     welcomeScreen: Required[UpdateConnectionSettingsBodyWelcomeScreen]
 
 
-UpdateConnectionSettingsResponse: TypeAlias = "ConnectionSettings"
-
-
 class ListOAuthAppsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -11579,9 +11321,6 @@ class ListOAuthAppsResponse(TypedDict, total=False):
     data: Required[list[OAuthApp]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[ListOAuthAppsResponseMeta]
-
-
-ListOAuthAppsItem: TypeAlias = "OAuthApp"
 
 
 class CreateOAuthAppBody(TypedDict, total=False):
@@ -11611,11 +11350,6 @@ class CreateOAuthAppBody(TypedDict, total=False):
     clientId: Required[str]
 
 
-CreateOAuthAppResponse: TypeAlias = "OAuthApp"
-
-GetOAuthAppResponse: TypeAlias = "OAuthApp"
-
-
 class UpdateOAuthAppBody(TypedDict, total=False):
     label: str
     clientSecret: str
@@ -11641,18 +11375,12 @@ class UpdateOAuthAppBody(TypedDict, total=False):
     callbackOnConnectDomain: bool
 
 
-UpdateOAuthAppResponse: TypeAlias = "OAuthApp"
-
-
 class DeleteOAuthAppQuery(TypedDict, total=False):
     confirm: bool
 
 
 class DeleteOAuthAppResponse(TypedDict, total=False):
     disconnectedAccounts: Required[int]
-
-
-CreateOAuthAppCheckResponse: TypeAlias = "OAuthApp"
 
 
 class ListConnectionInvitesQuery(TypedDict, total=False):
@@ -11664,9 +11392,6 @@ class ListConnectionInvitesQuery(TypedDict, total=False):
 class ListConnectionInvitesResponse(TypedDict, total=False):
     data: Required[list[ConnectInvite]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListConnectionInvitesItem: TypeAlias = "ConnectInvite"
 
 
 class CreateConnectionInviteBody(TypedDict, total=False):
@@ -11691,51 +11416,22 @@ class CreateConnectionInviteBody(TypedDict, total=False):
     expiresInDays: int
 
 
-CreateConnectionInviteResponse: TypeAlias = "ConnectInvite"
-
-GetConnectionInviteResponse: TypeAlias = "ConnectInvite"
-
-DeleteConnectionInviteResponse: TypeAlias = "dict[str, JsonValue]"
-
-ListConnectionDomainsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListConnectionDomainsResponse(TypedDict, total=False):
     data: Required[list[ConnectionDomain]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListConnectionDomainsItem: TypeAlias = "ConnectionDomain"
 
 
 class CreateConnectionDomainBody(TypedDict, total=False):
     hostname: Required[str]
 
 
-CreateConnectionDomainResponse: TypeAlias = "ConnectionDomain"
-
-GetConnectionDomainResponse: TypeAlias = "ConnectionDomain"
-
-
 class UpdateConnectionDomainBody(TypedDict, total=False):
     connectEnabled: Required[bool]
-
-
-UpdateConnectionDomainResponse: TypeAlias = "ConnectionDomain"
-
-DeleteConnectionDomainResponse: TypeAlias = "DeletedResource"
-
-CreateConnectionDomainCheckResponse: TypeAlias = "ConnectionDomain"
-
-ListConnectionOrganizationsQuery: TypeAlias = "ListConnectionInvitesQuery"
 
 
 class ListConnectionOrganizationsResponse(TypedDict, total=False):
     data: Required[list[OrganizationConnection]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListConnectionOrganizationsItem: TypeAlias = "OrganizationConnection"
 
 
 class CreateConnectionOrganizationBodyOption1(TypedDict, total=False):
@@ -11755,21 +11451,9 @@ class CreateConnectionOrganizationBodyOption2(TypedDict, total=False):
     redirectUrl: str
 
 
-CreateConnectionOrganizationBody: TypeAlias = (
-    "CreateConnectionOrganizationBodyOption1 | CreateConnectionOrganizationBodyOption2"
-)
-
-CreateConnectionOrganizationResponse: TypeAlias = "OrganizationConnection"
-
-GetConnectionOrganizationResponse: TypeAlias = "OrganizationConnection"
-
-
 class UpdateConnectionOrganizationBody(TypedDict, total=False):
     allowedEmails: list[str] | None
     adminEmail: str | None
-
-
-UpdateConnectionOrganizationResponse: TypeAlias = "OrganizationConnection"
 
 
 class DeleteConnectionOrganizationResponse(TypedDict, total=False):
@@ -11782,17 +11466,9 @@ class CreateConnectionOrganizationCheckBody(TypedDict, total=False):
     email: str
 
 
-CreateConnectionOrganizationCheckResponse: TypeAlias = "OrganizationConnection"
-
-ListConnectionOrganizationUsersQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListConnectionOrganizationUsersResponse(TypedDict, total=False):
     data: Required[list[OrganizationUser]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListConnectionOrganizationUsersItem: TypeAlias = "OrganizationUser"
 
 
 class CreateConnectionBodyOption1(TypedDict, total=False):
@@ -12145,30 +11821,13 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
     reconnectAccountId: str
 
 
-CreateConnectionBody: TypeAlias = "CreateConnectionBodyOption1 | CreateConnectionBodyOption2 | CreateConnectionBodyOption3 | CreateConnectionBodyOption4 | CreateConnectionBodyOption5 | CreateConnectionBodyOption6 | CreateConnectionBodyOption7 | CreateConnectionBodyOption8 | CreateConnectionBodyOption9 | CreateConnectionBodyOption10 | CreateConnectionBodyOption11 | CreateConnectionBodyOption12 | CreateConnectionBodyOption13 | CreateConnectionBodyOption14 | CreateConnectionBodyOption15 | CreateConnectionBodyOption16 | CreateConnectionBodyOption17 | CreateConnectionBodyOption18 | CreateConnectionBodyOption19 | CreateConnectionBodyOption20 | CreateConnectionBodyOption21 | CreateConnectionBodyOption22 | CreateConnectionBodyOption23 | CreateConnectionBodyOption24 | CreateConnectionBodyOption25 | CreateConnectionBodyOption26 | CreateConnectionBodyOption27 | CreateConnectionBodyOption28 | CreateConnectionBodyOption29"
-
-CreateConnectionResponse: TypeAlias = "Connection"
-
-GetWhatsAppSdkConfigResponse: TypeAlias = "WhatsAppSdkConfig"
-
-GetWeChatIpAllowlistResponse: TypeAlias = "WeChatIpAllowlist"
-
-GetConnectionResponse: TypeAlias = "Connection"
-
-
 class CompleteConnectionBody(TypedDict, total=False):
     optionIds: Required[list[str]]
-
-
-CompleteConnectionResponse: TypeAlias = "Connection"
 
 
 class CreateConnectionCodeBody(TypedDict, total=False):
     code: Required[str]
     state: Required[str]
-
-
-CreateConnectionCodeResponse: TypeAlias = "Connection"
 
 
 class ListAccountsQuery(TypedDict, total=False):
@@ -12186,9 +11845,6 @@ class ListAccountsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAccountsItem: TypeAlias = "Account"
-
-
 class ListAccountHealthQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -12204,17 +11860,9 @@ class ListAccountHealthResponse(TypedDict, total=False):
     summary: AccountHealthSummary
 
 
-ListAccountHealthItem: TypeAlias = "AccountHealth"
-
-ListAccountGroupsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListAccountGroupsResponse(TypedDict, total=False):
     data: Required[list[AccountGroup]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAccountGroupsItem: TypeAlias = "AccountGroup"
 
 
 class CreateAccountGroupBody(TypedDict, total=False):
@@ -12222,26 +11870,13 @@ class CreateAccountGroupBody(TypedDict, total=False):
     accountIds: Required[list[str]]
 
 
-CreateAccountGroupResponse: TypeAlias = "AccountGroup"
-
-GetAccountGroupResponse: TypeAlias = "AccountGroup"
-
-
 class UpdateAccountGroupBody(TypedDict, total=False):
     name: str
     accountIds: list[str]
 
 
-UpdateAccountGroupResponse: TypeAlias = "AccountGroup"
-
-DeleteAccountGroupResponse: TypeAlias = "DeletedResource"
-
-
 class GetAccountQuery(TypedDict, total=False):
     include: str
-
-
-GetAccountResponse: TypeAlias = "Account"
 
 
 class UpdateAccountBodyXCapabilities(TypedDict, total=False):
@@ -12256,23 +11891,9 @@ class UpdateAccountBody(TypedDict, total=False):
     metaAdsSyncEnabled: bool
 
 
-UpdateAccountResponse: TypeAlias = "Account"
-
-DeleteAccountResponse: TypeAlias = "AccountDisconnectJob"
-
-GetAccountHealthResponse: TypeAlias = "AccountHealth"
-
-CreateAccountHealthCheckResponse: TypeAlias = "AccountHealthCheck"
-
-ListAccountPostsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListAccountPostsResponse(TypedDict, total=False):
     data: Required[list[AccountPost]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAccountPostsItem: TypeAlias = "AccountPost"
 
 
 class ListExternalPostsQuery(TypedDict, total=False):
@@ -12292,11 +11913,6 @@ class ListExternalPostsResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListExternalPostsItem: TypeAlias = "ExternalPost"
-
-ListPostReactionsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListPostReactionsResponse(TypedDict, total=False):
     platform: Required[Literal["facebook", "linkedin"]]
     postId: Required[str]
@@ -12306,19 +11922,9 @@ class ListPostReactionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListPostReactionsItem: TypeAlias = "PostReaction"
-
-
 class CreateExternalPostsSyncBody(TypedDict, total=False):
     url: str
     postId: str
-
-
-CreateExternalPostsSyncResponse: TypeAlias = "ExternalPostsSyncJob"
-
-CreateYouTubeVideoEditBody: TypeAlias = "YouTubeVideoEdit"
-
-CreateYouTubeVideoEditResponse: TypeAlias = "YouTubeVideoEditJob"
 
 
 class GetYouTubeVideoCaptionsQuery(TypedDict, total=False):
@@ -12327,21 +11933,12 @@ class GetYouTubeVideoCaptionsQuery(TypedDict, total=False):
     refresh: bool
 
 
-GetYouTubeVideoCaptionsResponse: TypeAlias = "VideoTranscript"
-
-
 class CreateAccountProfileMoveBody(TypedDict, total=False):
     profileId: Required[str]
 
 
-CreateAccountProfileMoveResponse: TypeAlias = "AccountProfileMoveJob"
-
-
 class GetAccountRelationshipQuery(TypedDict, total=False):
     refresh: bool
-
-
-GetAccountRelationshipResponse: TypeAlias = "AccountRelationship"
 
 
 class GetAccountAdminConsentUrlQuery(TypedDict, total=False):
@@ -12350,9 +11947,6 @@ class GetAccountAdminConsentUrlQuery(TypedDict, total=False):
 
 class GetAccountAdminConsentUrlResponse(TypedDict, total=False):
     adminConsentUrl: Required[str]
-
-
-GetAccountSettingsResponse: TypeAlias = "AccountSettings"
 
 
 class UpdateAccountSettingsBodyOption1(TypedDict, total=False):
@@ -12436,28 +12030,12 @@ class UpdateAccountSettingsBodyOption12(TypedDict, total=False):
     forwardSales: Required[bool]
 
 
-UpdateAccountSettingsBody: TypeAlias = "UpdateAccountSettingsBodyOption1 | UpdateAccountSettingsBodyOption2 | UpdateAccountSettingsBodyOption3 | UpdateAccountSettingsBodyOption4 | UpdateAccountSettingsBodyOption5 | UpdateAccountSettingsBodyOption6 | UpdateAccountSettingsBodyOption7 | UpdateAccountSettingsBodyOption8 | UpdateAccountSettingsBodyOption9 | UpdateAccountSettingsBodyOption10 | UpdateAccountSettingsBodyOption11 | UpdateAccountSettingsBodyOption12"
-
-UpdateAccountSettingsResponse: TypeAlias = "AccountSettings"
-
-GetWebhookSubscriptionResponse: TypeAlias = "WebhookSubscription"
-
-CreateWebhookSubscriptionRepairResponse: TypeAlias = "WebhookSubscriptionRepair"
-
-GetBusinessAgentResponse: TypeAlias = "BusinessAgentStatus"
-
-
 class CreateBusinessAgentOnboardingResponse(TypedDict, total=False):
     agentId: Required[str]
 
 
 class GetBusinessAgentSettingsQuery(TypedDict, total=False):
     agentId: str
-
-
-GetBusinessAgentSettingsResponse: TypeAlias = "BusinessAgentSettingsList"
-
-UpdateBusinessAgentSettingsQuery: TypeAlias = "GetBusinessAgentSettingsQuery"
 
 
 class UpdateBusinessAgentSettingsBodyRollout(TypedDict, total=False):
@@ -12484,11 +12062,6 @@ class UpdateBusinessAgentSettingsBody(TypedDict, total=False):
     never_say_phrases: list[str]
 
 
-UpdateBusinessAgentSettingsResponse: TypeAlias = "BusinessAgentSettings"
-
-GetBusinessAgentBudgetResponse: TypeAlias = "BusinessAgentBudgets"
-
-
 class UpdateBusinessAgentBudgetBodyBudgetsItem(TypedDict, total=False):
     budget_id: str
     unit_type: Required[Literal["token", "ai_turn"]]
@@ -12500,13 +12073,6 @@ class UpdateBusinessAgentBudgetBodyBudgetsItem(TypedDict, total=False):
 
 class UpdateBusinessAgentBudgetBody(TypedDict, total=False):
     budgets: Required[list[UpdateBusinessAgentBudgetBodyBudgetsItem]]
-
-
-UpdateBusinessAgentBudgetResponse: TypeAlias = "BusinessAgentBudgets"
-
-GetBusinessAgentBusinessInformationResponse: TypeAlias = (
-    "BusinessAgentBusinessInformation"
-)
 
 
 class UpdateBusinessAgentBusinessInformationBodyContactInfo(TypedDict, total=False):
@@ -12524,18 +12090,8 @@ class UpdateBusinessAgentBusinessInformationBody(TypedDict, total=False):
     contact_info: UpdateBusinessAgentBusinessInformationBodyContactInfo
 
 
-UpdateBusinessAgentBusinessInformationResponse: TypeAlias = (
-    "BusinessAgentBusinessInformation"
-)
-
-
 class DeleteBusinessAgentBusinessInformationResponse(TypedDict, total=False):
     reset: Required[Literal[True]]
-
-
-GetHubSpotContactPropertiesResponse: TypeAlias = "HubSpotContactProperties"
-
-GetMessagingProfileResponse: TypeAlias = "MessagingProfile"
 
 
 class UpdateMessagingProfileBodyMenuOption1ItemButtonsItem(TypedDict, total=False):
@@ -12560,9 +12116,6 @@ class UpdateMessagingProfileBody(TypedDict, total=False):
     commands: list[MessagingProfileCommandsOption1Item] | None
 
 
-UpdateMessagingProfileResponse: TypeAlias = "MessagingProfile"
-
-
 class ListAccountStoriesQuery(TypedDict, total=False):
     type: Literal["story", "live"]
     includeExpired: bool
@@ -12573,14 +12126,8 @@ class ListAccountStoriesResponse(TypedDict, total=False):
     data: Required[list[AccountStory]]
 
 
-GetAccountCapabilitiesResponse: TypeAlias = "AccountCapabilities"
-
-
 class GetPublishingLimitsQuery(TypedDict, total=False):
     mediaType: Literal["video", "photo"]
-
-
-GetPublishingLimitsResponse: TypeAlias = "PublishingLimits"
 
 
 class GetProfileLookupQuery(TypedDict, total=False):
@@ -12588,9 +12135,6 @@ class GetProfileLookupQuery(TypedDict, total=False):
     url: str
     displayName: str
     limit: int
-
-
-GetProfileLookupResponse: TypeAlias = "ProfileLookup"
 
 
 class ListSoundsQuery(TypedDict, total=False):
@@ -12601,9 +12145,6 @@ class ListSoundsQuery(TypedDict, total=False):
 
 class ListSoundsResponse(TypedDict, total=False):
     data: Required[list[Sound]]
-
-
-GetSoundResponse: TypeAlias = "Sound"
 
 
 class SearchPlacesQuery(TypedDict, total=False):
@@ -12625,22 +12166,13 @@ class ListAccountMentionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAccountMentionsItem: TypeAlias = "AccountMention"
-
-
 class GetAccountMentionQuery(TypedDict, total=False):
     kind: Required[Literal["media", "comment"]]
-
-
-GetAccountMentionResponse: TypeAlias = "ProfileLookupOption1MediaItem"
 
 
 class ListSlackWorkspaceMembersQuery(TypedDict, total=False):
     search: str
     limit: int
-
-
-ListSlackWorkspaceMembersResponse: TypeAlias = "SlackWorkspaceMembers"
 
 
 class CreateAccountDestinationValidationBodyStorefrontAddress(TypedDict, total=False):
@@ -12687,9 +12219,6 @@ class CreateAccountDestinationValidationBody(TypedDict, total=False):
     regularHours: dict[str, JsonValue]
 
 
-CreateAccountDestinationValidationResponse: TypeAlias = "DestinationLocationValidation"
-
-
 class ListAccountDestinationsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -12700,9 +12229,6 @@ class ListAccountDestinationsQuery(TypedDict, total=False):
 class ListAccountDestinationsResponse(TypedDict, total=False):
     data: Required[list[AccountDestination]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAccountDestinationsItem: TypeAlias = "AccountDestination"
 
 
 class CreateAccountDestinationBodyOption1(TypedDict, total=False):
@@ -12719,17 +12245,9 @@ class CreateAccountDestinationBodyOption2(TypedDict, total=False):
     privacy: Literal["private", "public", "unlisted"]
 
 
-CreateAccountDestinationBody: TypeAlias = "CreateAccountDestinationBodyOption1 | CreateAccountDestinationBodyOption2 | CreateAccountDestinationValidationBody"
-
-CreateAccountDestinationResponse: TypeAlias = "AccountDestination"
-
-
 class UpdateDefaultAccountDestinationBody(TypedDict, total=False):
     id: Required[str]
     googleAccountId: str
-
-
-UpdateDefaultAccountDestinationResponse: TypeAlias = "DefaultDestination"
 
 
 class ListBusinessAgentFaqsResponse(TypedDict, total=False):
@@ -12740,15 +12258,6 @@ class CreateBusinessAgentFaqBody(TypedDict, total=False):
     question: Required[str]
     answer: Required[str]
     metadata: dict[str, str]
-
-
-CreateBusinessAgentFaqResponse: TypeAlias = "BusinessAgentFaq"
-
-GetBusinessAgentFaqResponse: TypeAlias = "BusinessAgentFaq"
-
-UpdateBusinessAgentFaqBody: TypeAlias = "CreateBusinessAgentFaqBody"
-
-UpdateBusinessAgentFaqResponse: TypeAlias = "BusinessAgentFaq"
 
 
 class DeleteBusinessAgentFaqResponse(TypedDict, total=False):
@@ -12768,17 +12277,6 @@ class CreateBusinessAgentWebsiteBody(TypedDict, total=False):
     single_urls: list[str]
 
 
-CreateBusinessAgentWebsiteResponse: TypeAlias = "BusinessAgentWebsite"
-
-GetBusinessAgentWebsiteResponse: TypeAlias = "BusinessAgentWebsite"
-
-UpdateBusinessAgentWebsiteBody: TypeAlias = "CreateBusinessAgentWebsiteBody"
-
-UpdateBusinessAgentWebsiteResponse: TypeAlias = "BusinessAgentWebsite"
-
-DeleteBusinessAgentWebsiteResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-
 class ListBusinessAgentFilesResponse(TypedDict, total=False):
     data: Required[list[BusinessAgentFile]]
 
@@ -12786,13 +12284,6 @@ class ListBusinessAgentFilesResponse(TypedDict, total=False):
 class CreateBusinessAgentFileBody(TypedDict, total=False):
     url: Required[str]
     fileName: str
-
-
-CreateBusinessAgentFileResponse: TypeAlias = "BusinessAgentFile"
-
-GetBusinessAgentFileResponse: TypeAlias = "BusinessAgentFile"
-
-DeleteBusinessAgentFileResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class ListBusinessAgentSkillsResponse(TypedDict, total=False):
@@ -12805,25 +12296,9 @@ class CreateBusinessAgentSkillBody(TypedDict, total=False):
     skill: Required[str]
 
 
-CreateBusinessAgentSkillResponse: TypeAlias = "BusinessAgentSkill"
-
-GetBusinessAgentSkillResponse: TypeAlias = "BusinessAgentSkill"
-
-UpdateBusinessAgentSkillBody: TypeAlias = "CreateBusinessAgentSkillBody"
-
-UpdateBusinessAgentSkillResponse: TypeAlias = "BusinessAgentSkill"
-
-DeleteBusinessAgentSkillResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-ListBusinessAgentUiSkillsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListBusinessAgentUiSkillsResponse(TypedDict, total=False):
     data: Required[list[BusinessAgentUiSkill]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListBusinessAgentUiSkillsItem: TypeAlias = "BusinessAgentUiSkill"
 
 
 class CreateBusinessAgentUiSkillBody(TypedDict, total=False):
@@ -12846,28 +12321,12 @@ class CreateBusinessAgentUiSkillBody(TypedDict, total=False):
     flow_id: int
 
 
-CreateBusinessAgentUiSkillResponse: TypeAlias = "BusinessAgentUiSkill"
-
-GetBusinessAgentUiSkillResponse: TypeAlias = "BusinessAgentUiSkill"
-
-UpdateBusinessAgentUiSkillBody: TypeAlias = "CreateBusinessAgentUiSkillBody"
-
-UpdateBusinessAgentUiSkillResponse: TypeAlias = "BusinessAgentUiSkill"
-
-DeleteBusinessAgentUiSkillResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-
 class ListBusinessAgentAllowlistResponse(TypedDict, total=False):
     data: Required[list[BusinessAgentAllowlistEntry]]
 
 
 class CreateBusinessAgentAllowlistEntryBody(TypedDict, total=False):
     consumer_phone_number: Required[str]
-
-
-CreateBusinessAgentAllowlistEntryResponse: TypeAlias = "BusinessAgentAllowlistEntry"
-
-DeleteBusinessAgentAllowlistEntryResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class ListBusinessAgentConnectorsResponse(TypedDict, total=False):
@@ -12922,17 +12381,6 @@ class CreateBusinessAgentConnectorBody(TypedDict, total=False):
     requires_certificate: bool
 
 
-CreateBusinessAgentConnectorResponse: TypeAlias = "BusinessAgentConnector"
-
-GetBusinessAgentConnectorResponse: TypeAlias = "BusinessAgentConnector"
-
-UpdateBusinessAgentConnectorBody: TypeAlias = "CreateBusinessAgentConnectorBody"
-
-UpdateBusinessAgentConnectorResponse: TypeAlias = "BusinessAgentConnector"
-
-DeleteBusinessAgentConnectorResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-
 class ListBusinessAgentConnectorToolsResponse(TypedDict, total=False):
     data: Required[list[BusinessAgentConnectorTool]]
 
@@ -12944,17 +12392,6 @@ class CreateBusinessAgentConnectorToolBody(TypedDict, total=False):
     user_auth_required: bool
     user_auth_action_config: dict[str, JsonValue]
     transformation_spec: dict[str, JsonValue]
-
-
-CreateBusinessAgentConnectorToolResponse: TypeAlias = "BusinessAgentConnectorTool"
-
-GetBusinessAgentConnectorToolResponse: TypeAlias = "BusinessAgentConnectorTool"
-
-UpdateBusinessAgentConnectorToolBody: TypeAlias = "CreateBusinessAgentConnectorToolBody"
-
-UpdateBusinessAgentConnectorToolResponse: TypeAlias = "BusinessAgentConnectorTool"
-
-DeleteBusinessAgentConnectorToolResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class CreateBusinessAgentConnectorCredentialsBodyOption1(TypedDict, total=False):
@@ -12976,13 +12413,6 @@ class CreateBusinessAgentConnectorCredentialsBodyOption3(TypedDict, total=False)
     ca_certificate: str
 
 
-CreateBusinessAgentConnectorCredentialsBody: TypeAlias = "CreateBusinessAgentConnectorCredentialsBodyOption1 | CreateBusinessAgentConnectorCredentialsBodyOption2 | CreateBusinessAgentConnectorCredentialsBodyOption3"
-
-CreateBusinessAgentConnectorCredentialsResponse: TypeAlias = "BusinessAgentConnector"
-
-CreateBusinessAgentConnectorToolRefreshResponse: TypeAlias = "BusinessAgentConnector"
-
-
 class GetBusinessAgentConnectorLogsQuery(TypedDict, total=False):
     startTime: int
     endTime: int
@@ -12993,22 +12423,13 @@ class GetBusinessAgentConnectorLogsQuery(TypedDict, total=False):
     topN: int
 
 
-GetBusinessAgentConnectorLogsResponse: TypeAlias = "BusinessAgentConnectorLogs"
-
-
 class CreateBusinessAgentConnectorToolRunBody(TypedDict, total=False):
     input: Required[str]
-
-
-CreateBusinessAgentConnectorToolRunResponse: TypeAlias = "BusinessAgentConnectorToolRun"
 
 
 class CreateBusinessAgentTestMessageBody(TypedDict, total=False):
     message: Required[str]
     conversationId: str
-
-
-CreateBusinessAgentTestMessageResponse: TypeAlias = "BusinessAgentTestMessageAnswer"
 
 
 class CreateBusinessAgentEventBody(TypedDict, total=False):
@@ -13018,33 +12439,12 @@ class CreateBusinessAgentEventBody(TypedDict, total=False):
     payload: Required[str]
 
 
-CreateBusinessAgentEventResponse: TypeAlias = "BusinessAgentEventAccepted"
-
-GetBusinessAgentEventResponse: TypeAlias = "BusinessAgentEvent"
-
-ListBusinessAgentEvalCasesResponse: TypeAlias = "BusinessAgentEvalCases"
-
-
 class CreateBusinessAgentEvalRunBody(TypedDict, total=False):
     evalCaseIds: Required[list[str]]
 
 
-CreateBusinessAgentEvalRunResponse: TypeAlias = "BusinessAgentEvalRunStarted"
-
-GetBusinessAgentEvalRunResponse: TypeAlias = "BusinessAgentEvalRun"
-
-
 class ListBusinessAgentEvalSummariesQuery(TypedDict, total=False):
     ids: Required[str]
-
-
-ListBusinessAgentEvalSummariesResponse: TypeAlias = "BusinessAgentEvalSummaries"
-
-ListBusinessAgentEvaluationsQuery: TypeAlias = "ListBusinessAgentEvalSummariesQuery"
-
-ListBusinessAgentEvaluationsResponse: TypeAlias = "BusinessAgentEvaluations"
-
-GetPageInfoResponse: TypeAlias = "FacebookPageInfo"
 
 
 class UpdatePageInfoBody(TypedDict, total=False):
@@ -13056,9 +12456,6 @@ class UpdatePageInfoBody(TypedDict, total=False):
     hours: dict[str, str]
 
 
-UpdatePageInfoResponse: TypeAlias = "FacebookPageInfo"
-
-
 class ListPostCollaboratorsResponse(TypedDict, total=False):
     data: Required[list[InstagramCollaborator]]
 
@@ -13067,27 +12464,14 @@ class GetHashtagQuery(TypedDict, total=False):
     limit: int
 
 
-GetHashtagResponse: TypeAlias = "InstagramHashtagResearch"
-
-ListAccountAlbumsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListAccountAlbumsResponse(TypedDict, total=False):
     data: Required[list[FacebookAlbum]]
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAccountAlbumsItem: TypeAlias = "FacebookAlbum"
-
-ListAccountBlockedUsersQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListAccountBlockedUsersResponse(TypedDict, total=False):
     data: Required[list[FacebookBlockedUser]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAccountBlockedUsersItem: TypeAlias = "FacebookBlockedUser"
 
 
 class BlockAccountUserBody(TypedDict, total=False):
@@ -13098,9 +12482,6 @@ class BlockAccountUserBody(TypedDict, total=False):
 class BlockAccountUserResponse(TypedDict, total=False):
     id: Required[str]
     blocked: Required[bool]
-
-
-UnblockAccountUserBody: TypeAlias = "BlockAccountUserBody"
 
 
 class UnblockAccountUserResponse(TypedDict, total=False):
@@ -13116,9 +12497,6 @@ class CreatePickerSessionBody(TypedDict, total=False):
     multiselect: bool
 
 
-CreatePickerSessionResponse: TypeAlias = "PickerSession"
-
-
 class ListFilesQuery(TypedDict, total=False):
     accountId: Required[str]
     folderId: str
@@ -13130,9 +12508,6 @@ class ListFilesQuery(TypedDict, total=False):
 class ListFilesResponse(TypedDict, total=False):
     data: Required[list[File]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListFilesItem: TypeAlias = "File"
 
 
 class UploadFileBody(TypedDict, total=False):
@@ -13148,39 +12523,16 @@ class UploadFileBody(TypedDict, total=False):
     ]
 
 
-UploadFileResponse: TypeAlias = "File"
-
-
 class CreateFileFolderBody(TypedDict, total=False):
     accountId: Required[str]
     name: Required[str]
     parentId: str
 
 
-CreateFileFolderResponse: TypeAlias = "File"
-
-GetFileQuery: TypeAlias = "ListEmailSendAsQuery"
-
-GetFileResponse: TypeAlias = "File"
-
-
 class UpdateFileBody(TypedDict, total=False):
     accountId: Required[str]
     name: str
     parentId: str
-
-
-UpdateFileResponse: TypeAlias = "File"
-
-DeleteFileQuery: TypeAlias = "ListEmailSendAsQuery"
-
-DeleteFileResponse: TypeAlias = "TrashedFile"
-
-DownloadFileQuery: TypeAlias = "ListEmailSendAsQuery"
-
-CreateFileShareLinkBody: TypeAlias = "ImportEmailSignaturesBody"
-
-CreateFileShareLinkResponse: TypeAlias = "FileShareLink"
 
 
 class ListCalendarsQuery(TypedDict, total=False):
@@ -13250,8 +12602,6 @@ CreateCalendarAvailabilityQueryBody = TypedDict(
     total=False,
 )
 
-CreateCalendarAvailabilityQueryResponse: TypeAlias = "CalendarAvailability"
-
 ListCalendarEventsQuery = TypedDict(
     "ListCalendarEventsQuery",
     {
@@ -13281,9 +12631,6 @@ class ListCalendarEventsResponse(TypedDict, total=False):
     partial: Literal[True]
     coveredFrom: str
     coveredTo: str
-
-
-ListCalendarEventsItem: TypeAlias = "CalendarEvent"
 
 
 class CreateCalendarEventBodyParticipantsItem(TypedDict, total=False):
@@ -13331,16 +12678,10 @@ class CreateCalendarEventBody(TypedDict, total=False):
     calendarId: str
 
 
-CreateCalendarEventResponse: TypeAlias = "CalendarEvent"
-
-
 class GetCalendarEventQuery(TypedDict, total=False):
     accountId: Required[str]
     timezone: str
     calendarId: str
-
-
-GetCalendarEventResponse: TypeAlias = "CalendarEvent"
 
 
 class UpdateCalendarEventBody(TypedDict, total=False):
@@ -13363,17 +12704,12 @@ class UpdateCalendarEventBody(TypedDict, total=False):
     calendarId: str
 
 
-UpdateCalendarEventResponse: TypeAlias = "CalendarEvent"
-
-
 class DeleteCalendarEventQuery(TypedDict, total=False):
     accountId: Required[str]
     timezone: str
     calendarId: str
     notifyParticipants: Literal["all", "external", "none"]
 
-
-DeleteCalendarEventResponse: TypeAlias = "DeletedResource"
 
 ListCalendarEventInstancesQuery = TypedDict(
     "ListCalendarEventInstancesQuery",
@@ -13389,10 +12725,6 @@ ListCalendarEventInstancesQuery = TypedDict(
     total=False,
 )
 
-ListCalendarEventInstancesResponse: TypeAlias = "ListCalendarEventsResponse"
-
-ListCalendarEventInstancesItem: TypeAlias = "CalendarEvent"
-
 
 class CreateCalendarEventRsvpBody(TypedDict, total=False):
     accountId: Required[str]
@@ -13402,15 +12734,9 @@ class CreateCalendarEventRsvpBody(TypedDict, total=False):
     sendResponse: bool
 
 
-CreateCalendarEventRsvpResponse: TypeAlias = "CalendarEvent"
-
-
 class GetGoogleBusinessLocationQuery(TypedDict, total=False):
     fields: str
     refresh: bool
-
-
-GetGoogleBusinessLocationResponse: TypeAlias = "GoogleBusinessLocationDetails"
 
 
 class UpdateGoogleBusinessLocationBody(TypedDict, total=False):
@@ -13418,17 +12744,9 @@ class UpdateGoogleBusinessLocationBody(TypedDict, total=False):
     changes: Required[dict[str, JsonValue]]
 
 
-UpdateGoogleBusinessLocationResponse: TypeAlias = "GoogleBusinessLocationDetails"
-
-ListGoogleBusinessMediaQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListGoogleBusinessMediaResponse(TypedDict, total=False):
     data: Required[list[GoogleBusinessMediaItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListGoogleBusinessMediaItem: TypeAlias = "GoogleBusinessMediaItem"
 
 
 class CreateGoogleBusinessMediaBody(TypedDict, total=False):
@@ -13453,20 +12771,8 @@ class CreateGoogleBusinessMediaBody(TypedDict, total=False):
     ]
 
 
-CreateGoogleBusinessMediaResponse: TypeAlias = "GoogleBusinessMediaItem"
-
-DeleteGoogleBusinessMediaResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-GetGoogleBusinessServicesResponse: TypeAlias = "GoogleBusinessServices"
-
-
 class UpdateGoogleBusinessServicesBody(TypedDict, total=False):
     serviceItems: Required[list[GoogleBusinessServicesServiceItemsItem]]
-
-
-UpdateGoogleBusinessServicesResponse: TypeAlias = "GoogleBusinessServices"
-
-GetGoogleBusinessAttributesResponse: TypeAlias = "GoogleBusinessAttributes"
 
 
 class UpdateGoogleBusinessAttributesBodyAttributesItemRepeatedEnumValue(
@@ -13495,11 +12801,6 @@ class UpdateGoogleBusinessAttributesBodyAttributesItem(TypedDict, total=False):
 class UpdateGoogleBusinessAttributesBody(TypedDict, total=False):
     attributes: Required[list[UpdateGoogleBusinessAttributesBodyAttributesItem]]
     attributeMask: Required[str]
-
-
-UpdateGoogleBusinessAttributesResponse: TypeAlias = "GoogleBusinessAttributes"
-
-GetGoogleBusinessFoodMenusResponse: TypeAlias = "GoogleBusinessFoodMenus"
 
 
 class UpdateGoogleBusinessFoodMenusBodyMenusItemSectionsItemItemsItemAttributesPrice(
@@ -13590,17 +12891,9 @@ class UpdateGoogleBusinessFoodMenusBody(TypedDict, total=False):
     updateMask: str
 
 
-UpdateGoogleBusinessFoodMenusResponse: TypeAlias = "GoogleBusinessFoodMenus"
-
-ListGoogleBusinessPlaceActionsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListGoogleBusinessPlaceActionsResponse(TypedDict, total=False):
     data: Required[list[GoogleBusinessPlaceAction]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListGoogleBusinessPlaceActionsItem: TypeAlias = "GoogleBusinessPlaceAction"
 
 
 class CreateGoogleBusinessPlaceActionBody(TypedDict, total=False):
@@ -13618,9 +12911,6 @@ class CreateGoogleBusinessPlaceActionBody(TypedDict, total=False):
     ]
 
 
-CreateGoogleBusinessPlaceActionResponse: TypeAlias = "GoogleBusinessPlaceAction"
-
-
 class UpdateGoogleBusinessPlaceActionBody(TypedDict, total=False):
     uri: str
     placeActionType: Literal[
@@ -13632,13 +12922,6 @@ class UpdateGoogleBusinessPlaceActionBody(TypedDict, total=False):
         "FOOD_TAKEOUT",
         "SHOP_ONLINE",
     ]
-
-
-UpdateGoogleBusinessPlaceActionResponse: TypeAlias = "GoogleBusinessPlaceAction"
-
-DeleteGoogleBusinessPlaceActionResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-GetGoogleBusinessVerificationsResponse: TypeAlias = "GoogleBusinessVerifications"
 
 
 class StartGoogleBusinessVerificationBodyContext(TypedDict, total=False):
@@ -13661,34 +12944,18 @@ class StartGoogleBusinessVerificationBody(TypedDict, total=False):
     token: StartGoogleBusinessVerificationBodyToken
 
 
-StartGoogleBusinessVerificationResponse: TypeAlias = "GoogleBusinessVerification"
-
-
 class FetchGoogleBusinessVerificationOptionsBody(TypedDict, total=False):
     languageCode: Required[str]
     context: StartGoogleBusinessVerificationBodyContext
-
-
-FetchGoogleBusinessVerificationOptionsResponse: TypeAlias = (
-    "GoogleBusinessVerificationOptions"
-)
 
 
 class CompleteGoogleBusinessVerificationBody(TypedDict, total=False):
     pin: Required[str]
 
 
-CompleteGoogleBusinessVerificationResponse: TypeAlias = "GoogleBusinessVerification"
-
-ListGoogleBusinessAttributeMetadataQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListGoogleBusinessAttributeMetadataResponse(TypedDict, total=False):
     data: Required[list[GoogleBusinessAttributeMetadata]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListGoogleBusinessAttributeMetadataItem: TypeAlias = "GoogleBusinessAttributeMetadata"
 
 
 class ListGoogleBusinessCategoriesQuery(TypedDict, total=False):
@@ -13704,23 +12971,11 @@ class ListGoogleBusinessCategoriesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListGoogleBusinessCategoriesItem: TypeAlias = "GoogleBusinessCategory"
-
-
 class ListGoogleBusinessCategoryAttributeMetadataQuery(TypedDict, total=False):
     limit: int
     cursor: str
     regionCode: Required[str]
     languageCode: str
-
-
-ListGoogleBusinessCategoryAttributeMetadataResponse: TypeAlias = (
-    "ListGoogleBusinessAttributeMetadataResponse"
-)
-
-ListGoogleBusinessCategoryAttributeMetadataItem: TypeAlias = (
-    "GoogleBusinessAttributeMetadata"
-)
 
 
 class GetAdUrlTagsResponse(TypedDict, total=False):
@@ -13750,9 +13005,6 @@ class UpdateAdUrlTagsBody(TypedDict, total=False):
     finalUrlSuffix: str
     dynamicValueParameters: dict[str, str]
     customValueParameters: dict[str, str]
-
-
-UpdateAdUrlTagsResponse: TypeAlias = "GetAdUrlTagsResponse | AdChange"
 
 
 class ListAdAccountsQuery(TypedDict, total=False):
@@ -13803,9 +13055,6 @@ class ListAdAccountsResponse(TypedDict, total=False):
     data: Required[list[ListAdAccountsResponseDataItem]]
     pagination: Required[ListExternalPostsResponsePagination]
     meta: Required[ListAdAccountsResponseMeta]
-
-
-ListAdAccountsItem: TypeAlias = "ListAdAccountsResponseDataItem"
 
 
 class ListAdAccountAdsQuery(TypedDict, total=False):
@@ -13864,17 +13113,9 @@ class ListAdAccountAdsResponse(TypedDict, total=False):
     meta: Required[ListAdAccountAdsResponseMeta]
 
 
-ListAdAccountAdsItem: TypeAlias = "Ad"
-
-
 class CreateAdAccountAdQuery(TypedDict, total=False):
     connectionId: str
     stage: Literal["true", "false"]
-
-
-CreateAdAccountAdBody: TypeAlias = "AdAccountAdRequest"
-
-CreateAdAccountAdResponse: TypeAlias = "AdCreateJob | AdChange"
 
 
 class CreateCampaignResultsUploadBodyRowsItem(TypedDict, total=False):
@@ -13888,9 +13129,6 @@ class CreateCampaignResultsUploadBodyRowsItem(TypedDict, total=False):
 
 class CreateCampaignResultsUploadBody(TypedDict, total=False):
     rows: Required[list[CreateCampaignResultsUploadBodyRowsItem]]
-
-
-CreateCampaignResultsUploadResponse: TypeAlias = "CampaignResultsUploadJob"
 
 
 class SearchAdAccountTargetingQuery(TypedDict, total=False):
@@ -13941,9 +13179,6 @@ class SearchAdAccountTargetingResponse(TypedDict, total=False):
     results: Required[JsonValue]
 
 
-GetResultsSettingsResponse: TypeAlias = "AdsResultsSettings"
-
-
 class UpdateResultsSettingsBodyProfit(TypedDict, total=False):
     marginPercent: Required[float | None]
     costPerOrder: float | None
@@ -13955,9 +13190,6 @@ class UpdateResultsSettingsBody(TypedDict, total=False):
     tagNewAds: bool
 
 
-UpdateResultsSettingsResponse: TypeAlias = "AdsResultsSettings"
-
-
 class ListResultMetricsResponse(TypedDict, total=False):
     data: Required[list[CampaignResultMetric]]
 
@@ -13967,9 +13199,6 @@ class PutResultMetricBody(TypedDict, total=False):
     kind: Required[Literal["count", "money", "percent", "ratio"]]
     currency: str | None
     formula: str | None
-
-
-PutResultMetricResponse: TypeAlias = "CampaignResultMetric"
 
 
 class ListAccountLeadFormsQuery(TypedDict, total=False):
@@ -13984,16 +13213,10 @@ class ListAccountLeadFormsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAccountLeadFormsItem: TypeAlias = "JsonValue"
-
-
 class GetLeadFormQuery(TypedDict, total=False):
     accountId: Required[str]
     pageId: str
     fields: str
-
-
-GetLeadFormResponse: TypeAlias = "JsonValue"
 
 
 class ListAdAccountCreativesQuery(TypedDict, total=False):
@@ -14004,19 +13227,11 @@ class ListAdAccountCreativesQuery(TypedDict, total=False):
     fields: str
 
 
-ListAdAccountCreativesResponse: TypeAlias = "ListAccountLeadFormsResponse"
-
-ListAdAccountCreativesItem: TypeAlias = "JsonValue"
-
-
 class GetCreativeQuery(TypedDict, total=False):
     accountId: Required[str]
     fields: str
     thumbnailWidth: int
     thumbnailHeight: int
-
-
-GetCreativeResponse: TypeAlias = "dict[str, JsonValue]"
 
 
 class ListAdAccountSmartPlusMaterialsQuery(TypedDict, total=False):
@@ -14039,9 +13254,6 @@ class ListAdAccountSmartPlusMaterialsResponse(TypedDict, total=False):
     data: Required[list[JsonValue]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[ListAdAccountSmartPlusMaterialsResponseMeta]
-
-
-ListAdAccountSmartPlusMaterialsItem: TypeAlias = "JsonValue"
 
 
 class ListAdAccountSmartPlusReviewsQuery(TypedDict, total=False):
@@ -14075,9 +13287,6 @@ class ListAdAccountSmartPlusReviewsResponse(TypedDict, total=False):
     meta: Required[ListAdAccountSmartPlusReviewsResponseMeta]
 
 
-ListAdAccountSmartPlusReviewsItem: TypeAlias = "JsonValue"
-
-
 class GetAdSmartPlusReviewResponse(TypedDict, total=False):
     adId: Required[str]
     platform: Required[str]
@@ -14091,26 +13300,10 @@ class ListAdAccountImagesQuery(TypedDict, total=False):
     fields: str
 
 
-ListAdAccountImagesResponse: TypeAlias = "ListAccountLeadFormsResponse"
-
-ListAdAccountImagesItem: TypeAlias = "JsonValue"
-
-ListAdAccountVideosQuery: TypeAlias = "ListAdAccountImagesQuery"
-
-ListAdAccountVideosResponse: TypeAlias = "ListAccountLeadFormsResponse"
-
-ListAdAccountVideosItem: TypeAlias = "JsonValue"
-
-CreateAdAccountVideoQuery: TypeAlias = "CreateAdAccountAdQuery"
-
-
 class CreateAdAccountVideoBody(TypedDict, total=False):
     videoUrl: Required[str]
     filename: str
     name: str
-
-
-CreateAdAccountVideoResponse: TypeAlias = "AdVideoUploadJob | AdChange"
 
 
 class GetAdAccountVideoQuery(TypedDict, total=False):
@@ -14124,9 +13317,6 @@ class GetAdAccountVideoResponse(TypedDict, total=False):
     processingProgress: Required[float | None]
     error: Required[str | None]
     thumbnailUrl: Required[str | None]
-
-
-GetAdMediaQuery: TypeAlias = "ListEmailSignaturesQuery"
 
 
 class GetAdMediaResponseMediaItem(TypedDict, total=False):
@@ -14160,11 +13350,6 @@ class GetAdAccountResponse(TypedDict, total=False):
     finance: Required[AdAccountFinance | None]
 
 
-CreateAdAccountFinanceRefreshQuery: TypeAlias = "GetAdAccountVideoQuery"
-
-CreateAdAccountFinanceRefreshResponse: TypeAlias = "AdAccountFinance"
-
-
 class ListAdAccountKeywordsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -14181,11 +13366,6 @@ class ListAdAccountKeywordsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAdAccountKeywordsItem: TypeAlias = "AdKeyword"
-
-CreateAdAccountKeywordsQuery: TypeAlias = "CreateAdAccountAdQuery"
-
-
 class CreateAdAccountKeywordsBody(TypedDict, total=False):
     adSetId: Required[str]
     keywords: Required[list[str | AdAccountAdRequestKeywordsItemOption2]]
@@ -14194,13 +13374,6 @@ class CreateAdAccountKeywordsBody(TypedDict, total=False):
 
 class CreateAdAccountKeywordsResponseOption1(TypedDict, total=False):
     data: Required[list[AdKeyword]]
-
-
-CreateAdAccountKeywordsResponse: TypeAlias = (
-    "CreateAdAccountKeywordsResponseOption1 | AdChange"
-)
-
-GenerateKeywordIdeasQuery: TypeAlias = "GetAdAccountVideoQuery"
 
 
 class GenerateKeywordIdeasBody(TypedDict, total=False):
@@ -14224,9 +13397,6 @@ class GenerateKeywordIdeasResponse(TypedDict, total=False):
     paging: Required[GenerateKeywordIdeasResponsePaging]
 
 
-ReadKeywordHistoricalMetricsQuery: TypeAlias = "GetAdAccountVideoQuery"
-
-
 class ReadKeywordHistoricalMetricsBody(TypedDict, total=False):
     countries: list[str]
     languageConstantId: str
@@ -14241,23 +13411,9 @@ class ReadKeywordHistoricalMetricsResponse(TypedDict, total=False):
     aggregateMetricResults: Required[JsonValue]
 
 
-UpdateKeywordQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class UpdateKeywordBody(TypedDict, total=False):
     status: Literal["active", "paused"]
     cpcBid: float
-
-
-UpdateKeywordResponse: TypeAlias = "AdKeyword | AdChange"
-
-DeleteKeywordQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-DeleteKeywordResponse: TypeAlias = "AdChange"
-
-ValidateAdAccountAdQuery: TypeAlias = "GetAdAccountVideoQuery"
-
-ValidateAdAccountAdBody: TypeAlias = "AdAccountAdRequest"
 
 
 class ValidateAdAccountAdResponseNodesItem(TypedDict, total=False):
@@ -14279,32 +13435,8 @@ class ValidateAdAccountAdResponse(TypedDict, total=False):
     appliedDefaults: Required[ValidateAdAccountAdResponseAppliedDefaults]
 
 
-CreateAdAccountBoostQuery: TypeAlias = "CreateAdAccountAdQuery"
-
-CreateAdAccountBoostBody: TypeAlias = "AdAccountBoostRequest"
-
-CreateAdAccountBoostResponse: TypeAlias = "AdBoostJob | AdChange"
-
-ValidateAdAccountBoostQuery: TypeAlias = "GetAdAccountVideoQuery"
-
-ValidateAdAccountBoostBody: TypeAlias = "AdAccountBoostRequest"
-
-
 class ValidateAdAccountBoostResponse(TypedDict, total=False):
     nodes: Required[list[ValidateAdAccountAdResponseNodesItem]]
-
-
-CreateAdAccountMessagingAdQuery: TypeAlias = "CreateAdAccountAdQuery"
-
-CreateAdAccountMessagingAdBody: TypeAlias = "AdAccountMessagingAdRequest"
-
-CreateAdAccountMessagingAdResponse: TypeAlias = "AdMessagingJob | AdChange"
-
-ValidateAdAccountMessagingAdQuery: TypeAlias = "GetAdAccountVideoQuery"
-
-ValidateAdAccountMessagingAdBody: TypeAlias = "AdAccountMessagingAdRequest"
-
-ValidateAdAccountMessagingAdResponse: TypeAlias = "ValidateAdAccountBoostResponse"
 
 
 class ListConnectionAdAccountsQuery(TypedDict, total=False):
@@ -14535,9 +13667,6 @@ class ListAdAccountCampaignsResponse(TypedDict, total=False):
     meta: Required[ListAdAccountCampaignsResponseMeta]
 
 
-ListAdAccountCampaignsItem: TypeAlias = "ListAdAccountCampaignsResponseDataItem"
-
-
 class ListLeadsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -14592,9 +13721,6 @@ class ListLeadsResponse(TypedDict, total=False):
     meta: Required[ListLeadsResponseMeta]
 
 
-ListLeadsItem: TypeAlias = "ListLeadsResponseDataItem"
-
-
 class ListFormLeadsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -14602,11 +13728,6 @@ class ListFormLeadsQuery(TypedDict, total=False):
     since: int
     until: int
     include: str
-
-
-ListFormLeadsResponse: TypeAlias = "ListLeadsResponse"
-
-ListFormLeadsItem: TypeAlias = "ListLeadsResponseDataItem"
 
 
 class GetAdMetricsQuery(TypedDict, total=False):
@@ -14827,9 +13948,6 @@ class GetCampaignMetricsResponse(TypedDict, total=False):
     meta: Required[GetCampaignMetricsResponseMeta]
 
 
-GetCampaignMetricsItem: TypeAlias = "GetCampaignMetricsResponseDataItem"
-
-
 class GetAdSetMetricsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -14858,9 +13976,6 @@ class GetAdSetMetricsResponse(TypedDict, total=False):
     data: Required[list[GetAdSetMetricsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[GetCampaignMetricsResponseMeta]
-
-
-GetAdSetMetricsItem: TypeAlias = "GetAdSetMetricsResponseDataItem"
 
 
 class GetAdAccountMetricsQuery(TypedDict, total=False):
@@ -14946,21 +14061,11 @@ class QueryMetaAdsBody(TypedDict, total=False):
     cursor: str
 
 
-QueryMetaAdsResponse: TypeAlias = "PlatformQueryPage"
-
-QueryMetaAdsItem: TypeAlias = "JsonValue"
-
-
 class QueryGoogleAdsBody(TypedDict, total=False):
     accountId: Required[str]
     adAccountId: str
     query: Required[str]
     cursor: str
-
-
-QueryGoogleAdsResponse: TypeAlias = "PlatformQueryPage"
-
-QueryGoogleAdsItem: TypeAlias = "JsonValue"
 
 
 class QueryTikTokAdsBody(TypedDict, total=False):
@@ -14981,17 +14086,6 @@ class QueryTikTokAdsBody(TypedDict, total=False):
     cursor: str
 
 
-QueryTikTokAdsResponse: TypeAlias = "PlatformQueryPage"
-
-QueryTikTokAdsItem: TypeAlias = "JsonValue"
-
-CreateAdsSyncBody: TypeAlias = "CreateAccountProfileMoveBody"
-
-CreateAdsSyncResponse: TypeAlias = "AdsSyncJob"
-
-CreateAdCopyQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class CreateAdCopyBody(TypedDict, total=False):
     adSetId: str
     reuseSourceCreative: bool
@@ -14999,11 +14093,6 @@ class CreateAdCopyBody(TypedDict, total=False):
     renamePrefix: str
     renameSuffix: str
     syncAfter: bool
-
-
-CreateAdCopyResponse: TypeAlias = "AdCopyJob | AdChange"
-
-CreateAdSetCopyQuery: TypeAlias = "UpdateAdUrlTagsQuery"
 
 
 class CreateAdSetCopyBody(TypedDict, total=False):
@@ -15018,11 +14107,6 @@ class CreateAdSetCopyBody(TypedDict, total=False):
     syncAfter: bool
 
 
-CreateAdSetCopyResponse: TypeAlias = "AdSetCopyJob | AdChange"
-
-CreateCampaignStatusChangeQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class CreateCampaignStatusChangeBodyCampaignsItem(TypedDict, total=False):
     platformCampaignId: Required[str]
     platform: Required[str]
@@ -15031,11 +14115,6 @@ class CreateCampaignStatusChangeBodyCampaignsItem(TypedDict, total=False):
 class CreateCampaignStatusChangeBody(TypedDict, total=False):
     status: Required[Literal["active", "paused"]]
     campaigns: Required[list[CreateCampaignStatusChangeBodyCampaignsItem]]
-
-
-CreateCampaignStatusChangeResponse: TypeAlias = "CampaignStatusChangeJob | AdChange"
-
-CreateCampaignCopyQuery: TypeAlias = "UpdateAdUrlTagsQuery"
 
 
 class CreateCampaignCopyBody(TypedDict, total=False):
@@ -15047,9 +14126,6 @@ class CreateCampaignCopyBody(TypedDict, total=False):
     renamePrefix: str
     renameSuffix: str
     syncAfter: bool
-
-
-CreateCampaignCopyResponse: TypeAlias = "CampaignCopyJob | AdChange"
 
 
 class ListAdAccountAudiencesQuery(TypedDict, total=False):
@@ -15072,15 +14148,6 @@ class ListAdAccountAudiencesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAdAccountAudiencesItem: TypeAlias = "AdAudienceListItem"
-
-CreateAdAccountAudienceQuery: TypeAlias = "CreateAdAccountAdQuery"
-
-CreateAdAccountAudienceBody: TypeAlias = "AdAudienceRequest"
-
-CreateAdAccountAudienceResponse: TypeAlias = "AdAudience | AdChange"
-
-
 class GetAudienceResponse(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
@@ -15100,21 +14167,9 @@ class GetAudienceResponse(TypedDict, total=False):
     platformData: Required[dict[str, JsonValue] | None]
 
 
-UpdateAudienceQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class UpdateAudienceBody(TypedDict, total=False):
     name: str
     description: str
-
-
-UpdateAudienceResponse: TypeAlias = "AdAudience | AdChange"
-
-DeleteAudienceQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-DeleteAudienceResponse: TypeAlias = "AdChange"
-
-ReplaceAudienceCompaniesQuery: TypeAlias = "UpdateAdUrlTagsQuery"
 
 
 class ReplaceAudienceCompaniesBody(TypedDict, total=False):
@@ -15123,11 +14178,6 @@ class ReplaceAudienceCompaniesBody(TypedDict, total=False):
 
 class ReplaceAudienceCompaniesResponseOption1(TypedDict, total=False):
     numReceived: Required[float]
-
-
-ReplaceAudienceCompaniesResponse: TypeAlias = (
-    "ReplaceAudienceCompaniesResponseOption1 | AdChange"
-)
 
 
 class ListAdAccountSavedAudiencesQuery(TypedDict, total=False):
@@ -15139,9 +14189,6 @@ class ListAdAccountSavedAudiencesQuery(TypedDict, total=False):
 class ListAdAccountSavedAudiencesResponse(TypedDict, total=False):
     data: Required[list[MetaSavedAudience]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAdAccountSavedAudiencesItem: TypeAlias = "MetaSavedAudience"
 
 
 class ListTargetingPresetsQuery(TypedDict, total=False):
@@ -15156,9 +14203,6 @@ class ListTargetingPresetsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTargetingPresetsItem: TypeAlias = "TargetingPreset"
-
-
 class CreateTargetingPresetBody(TypedDict, total=False):
     accountId: Required[str]
     name: Required[str]
@@ -15166,18 +14210,10 @@ class CreateTargetingPresetBody(TypedDict, total=False):
     spec: Required[TargetingPresetSpec]
 
 
-CreateTargetingPresetResponse: TypeAlias = "TargetingPreset"
-
-GetTargetingPresetResponse: TypeAlias = "TargetingPreset"
-
-
 class UpdateTargetingPresetBody(TypedDict, total=False):
     name: str
     description: str
     spec: TargetingPresetSpec
-
-
-UpdateTargetingPresetResponse: TypeAlias = "TargetingPreset"
 
 
 class AddAudienceUsersBodyUsersItemConsent(TypedDict, total=False):
@@ -15216,9 +14252,6 @@ class AddAudienceUsersResponse(TypedDict, total=False):
     numDroppedForConsent: Required[float]
 
 
-RemoveAudienceUsersBody: TypeAlias = "AddAudienceUsersBody"
-
-
 class RemoveAudienceUsersResponse(TypedDict, total=False):
     numReceived: Required[float]
     numInvalid: Required[float]
@@ -15238,9 +14271,6 @@ class ListAdChangesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAdChangesItem: TypeAlias = "AdChangeSummaryOutput"
-
-
 class CreateAdChangeConfirmationsBody(TypedDict, total=False):
     ids: Required[list[str]]
 
@@ -15256,22 +14286,8 @@ class CreateAdChangeConfirmationsResponse(TypedDict, total=False):
     data: Required[list[CreateAdChangeConfirmationsResponseDataItem]]
 
 
-GetAdChangeResponse: TypeAlias = "AdChange"
-
-
 class UpdateAdChangeBody(TypedDict, total=False):
     body: Required[dict[str, JsonValue]]
-
-
-UpdateAdChangeResponse: TypeAlias = "AdChange"
-
-ConfirmAdChangeResponse: TypeAlias = "AdChange | AdCreateJob | AdBoostJob | AdMessagingJob | AdVideoUploadJob | AdCopyJob | AdSetCopyJob | CampaignCopyJob | CampaignStatusChangeJob"
-
-RestageAdChangeResponse: TypeAlias = "AdChange"
-
-GetCampaignResponse: TypeAlias = "Campaign"
-
-UpdateCampaignQuery: TypeAlias = "UpdateAdUrlTagsQuery"
 
 
 class UpdateCampaignBody(TypedDict, total=False):
@@ -15295,17 +14311,6 @@ class UpdateCampaignBody(TypedDict, total=False):
     name: str
     platformSpecificData: dict[str, JsonValue]
     status: Literal["active", "paused"]
-
-
-UpdateCampaignResponse: TypeAlias = "Campaign | AdChange"
-
-DeleteCampaignQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-DeleteCampaignResponse: TypeAlias = "AdChange"
-
-GetAdSetResponse: TypeAlias = "AdSet"
-
-UpdateAdSetQuery: TypeAlias = "UpdateAdUrlTagsQuery"
 
 
 class UpdateAdSetBodyTargetingRegionsItem(TypedDict, total=False):
@@ -15503,23 +14508,6 @@ class UpdateAdSetBody(TypedDict, total=False):
     rawTargeting: dict[str, JsonValue]
 
 
-UpdateAdSetResponse: TypeAlias = "AdSet | AdChange"
-
-DeleteAdSetQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-DeleteAdSetResponse: TypeAlias = "AdChange"
-
-ValidateAdSetUpdateBody: TypeAlias = "UpdateAdSetBody"
-
-ValidateAdSetUpdateResponse: TypeAlias = "AdSetValidation"
-
-GetAdQuery: TypeAlias = "GetAccountQuery"
-
-GetAdResponse: TypeAlias = "Ad"
-
-UpdateAdQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class UpdateAdBodyAssetGroupImages(TypedDict, total=False):
     landscape: list[str]
     square: list[str]
@@ -15673,19 +14661,6 @@ class UpdateAdBody(TypedDict, total=False):
     rawTargeting: JsonValue
 
 
-UpdateAdResponse: TypeAlias = "Ad | AdChange"
-
-DeleteAdQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-DeleteAdResponse: TypeAlias = "AdChange"
-
-ValidateAdUpdateBody: TypeAlias = "UpdateAdBody"
-
-ValidateAdUpdateResponse: TypeAlias = "AdValidation"
-
-CreateAdReviewCheckResponse: TypeAlias = "AdReviewCheck"
-
-
 class ListAdAccountAlertsQuery(TypedDict, total=False):
     connectionId: str
     includeDismissed: bool
@@ -15704,9 +14679,6 @@ class ListAdAccountAlertsResponseMeta(TypedDict, total=False):
 class ListAdAccountAlertsResponse(TypedDict, total=False):
     data: Required[list[AdAlert]]
     meta: Required[ListAdAccountAlertsResponseMeta]
-
-
-DismissAdAccountAlertQuery: TypeAlias = "GetAdAccountVideoQuery"
 
 
 class DismissAdAccountAlertResponse(TypedDict, total=False):
@@ -15826,9 +14798,6 @@ class GetPostMetricsResponse(TypedDict, total=False):
     meta: Required[GetPostMetricsResponseMeta]
 
 
-GetPostMetricsItem: TypeAlias = "PostMetricRow | PostMetricGroup | PostMetricSlot | PostMetricAge | PostMetricFormat | PostMetricChange"
-
-
 class GetAccountMetricsQuery(TypedDict, total=False):
     accountId: str
     profileId: str
@@ -15875,9 +14844,6 @@ class GetAccountMetricsResponse(TypedDict, total=False):
     data: Required[list[AccountMetricRow]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[GetAccountMetricsResponseMeta]
-
-
-GetAccountMetricsItem: TypeAlias = "AccountMetricRow"
 
 
 class GetInsightsMetricsQuery(TypedDict, total=False):
@@ -15940,9 +14906,6 @@ class GetInsightsMetricsResponse(TypedDict, total=False):
     meta: Required[GetInsightsMetricsResponseMeta]
 
 
-GetInsightsMetricsItem: TypeAlias = "InsightMetricRow"
-
-
 class GetInboxMetricsQuery(TypedDict, total=False):
     conversationId: str
     accountId: str
@@ -15976,9 +14939,6 @@ class GetInboxMetricsResponse(TypedDict, total=False):
     data: Required[list[InboxMetricRow]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[GetInboxMetricsResponseMeta]
-
-
-GetInboxMetricsItem: TypeAlias = "InboxMetricRow"
 
 
 class QueryGoogleAnalyticsBodyOption1DateRangesItem(TypedDict, total=False):
@@ -16020,15 +14980,6 @@ class QueryGoogleAnalyticsBodyOption2(TypedDict, total=False):
     minuteRanges: list[QueryGoogleAnalyticsBodyOption2MinuteRangesItem]
 
 
-QueryGoogleAnalyticsBody: TypeAlias = (
-    "QueryGoogleAnalyticsBodyOption1 | QueryGoogleAnalyticsBodyOption2"
-)
-
-QueryGoogleAnalyticsResponse: TypeAlias = "PlatformQueryPage"
-
-QueryGoogleAnalyticsItem: TypeAlias = "JsonValue"
-
-
 class CreateMetricReportBody(TypedDict, total=False):
     accountId: Required[str]
     adAccountId: Required[str]
@@ -16046,15 +14997,6 @@ class CreateMetricReportBody(TypedDict, total=False):
     source: Required[Literal["meta-ads"]]
 
 
-CreateMetricReportResponse: TypeAlias = "MetricReportJob"
-
-GetJobResultQuery: TypeAlias = "ListOAuthAppsQuery"
-
-GetJobResultResponse: TypeAlias = "PlatformQueryPage"
-
-GetJobResultItem: TypeAlias = "JsonValue"
-
-
 class ListAutomationTemplatesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -16064,9 +15006,6 @@ class ListAutomationTemplatesQuery(TypedDict, total=False):
 class ListAutomationTemplatesResponse(TypedDict, total=False):
     data: Required[list[AutomationTemplateSummary]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAutomationTemplatesItem: TypeAlias = "AutomationTemplateSummary"
 
 
 class CreateAutomationTemplateBodyFromOption1(TypedDict, total=False):
@@ -16088,10 +15027,6 @@ CreateAutomationTemplateBody = TypedDict(
     total=False,
 )
 
-CreateAutomationTemplateResponse: TypeAlias = "AutomationTemplate"
-
-GetAutomationTemplateResponse: TypeAlias = "AutomationTemplate"
-
 UpdateAutomationTemplateBody = TypedDict(
     "UpdateAutomationTemplateBody",
     {
@@ -16104,10 +15039,6 @@ UpdateAutomationTemplateBody = TypedDict(
     total=False,
 )
 
-UpdateAutomationTemplateResponse: TypeAlias = "AutomationTemplate"
-
-DeleteAutomationTemplateResponse: TypeAlias = "DeletedResource"
-
 
 class InstallAutomationTemplateBodyTargetsItem(TypedDict, total=False):
     inputs: Required[dict[str, JsonValue]]
@@ -16118,14 +15049,6 @@ class InstallAutomationTemplateBody(TypedDict, total=False):
     targets: list[InstallAutomationTemplateBodyTargetsItem]
     status: Literal["active", "paused"]
 
-
-InstallAutomationTemplateResponse: TypeAlias = "AutomationTemplateInstall"
-
-GetSharedAutomationTemplateResponse: TypeAlias = "AutomationTemplate"
-
-InstallSharedAutomationTemplateBody: TypeAlias = "InstallAutomationTemplateBody"
-
-InstallSharedAutomationTemplateResponse: TypeAlias = "AutomationTemplateInstall"
 
 ListAutomationActionsQuery = TypedDict(
     "ListAutomationActionsQuery",
@@ -16147,26 +15070,13 @@ class ListAutomationActionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAutomationActionsItem: TypeAlias = "AutomationAction"
-
-UndoAutomationActionResponse: TypeAlias = "AutomationActionUndo"
-
-GetAutomationControlsResponse: TypeAlias = "AutomationControls"
-
-
 class UpdateAutomationControlsBody(TypedDict, total=False):
     paused: Required[bool]
-
-
-UpdateAutomationControlsResponse: TypeAlias = "AutomationControls"
 
 
 class UpdateAdAccountAutomationControlsBody(TypedDict, total=False):
     paused: bool
     dailyRaiseLimit: float | None
-
-
-UpdateAdAccountAutomationControlsResponse: TypeAlias = "AutomationControls"
 
 
 class ListAutomationAlertsQuery(TypedDict, total=False):
@@ -16180,13 +15090,6 @@ class ListAutomationAlertsQuery(TypedDict, total=False):
 class ListAutomationAlertsResponse(TypedDict, total=False):
     data: Required[list[AutomationAlert]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListAutomationAlertsItem: TypeAlias = "AutomationAlert"
-
-GetAutomationCatalogResponse: TypeAlias = "AutomationCatalog"
-
-PreviewAutomationDraftQuery: TypeAlias = "GetHashtagQuery"
 
 
 class PreviewAutomationDraftBody(TypedDict, total=False):
@@ -16204,16 +15107,8 @@ class PreviewAutomationDraftBody(TypedDict, total=False):
     graph: JsonValue
 
 
-PreviewAutomationDraftResponse: TypeAlias = "AutomationDraftPreview"
-
-
 class BacktestAutomationDraftQuery(TypedDict, total=False):
     days: int
-
-
-BacktestAutomationDraftBody: TypeAlias = "PreviewAutomationDraftBody"
-
-BacktestAutomationDraftResponse: TypeAlias = "AutomationBacktest"
 
 
 class ListAutomationsQuery(TypedDict, total=False):
@@ -16230,40 +15125,8 @@ class ListAutomationsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAutomationsItem: TypeAlias = "Automation"
-
-CreateAutomationBody: TypeAlias = "PreviewAutomationDraftBody"
-
-CreateAutomationResponse: TypeAlias = "Automation"
-
-GetAutomationQuery: TypeAlias = "GetAccountQuery"
-
-GetAutomationResponse: TypeAlias = "Automation"
-
-UpdateAutomationBody: TypeAlias = "PreviewAutomationDraftBody"
-
-UpdateAutomationResponse: TypeAlias = "Automation"
-
-DeleteAutomationResponse: TypeAlias = "DeletedResource"
-
-ActivateAutomationResponse: TypeAlias = "Automation"
-
-PauseAutomationResponse: TypeAlias = "Automation"
-
-PreviewAutomationQuery: TypeAlias = "GetHashtagQuery"
-
-PreviewAutomationResponse: TypeAlias = "AutomationPreview"
-
-BacktestAutomationQuery: TypeAlias = "BacktestAutomationDraftQuery"
-
-BacktestAutomationResponse: TypeAlias = "AutomationBacktest"
-
-
 class DuplicateAutomationBody(TypedDict, total=False):
     name: str
-
-
-DuplicateAutomationResponse: TypeAlias = "Automation"
 
 
 class TakeOverAutomationResponse(TypedDict, total=False):
@@ -16282,20 +15145,8 @@ class ListAutomationApprovalsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAutomationApprovalsItem: TypeAlias = "AutomationApproval"
-
-GetAutomationApprovalResponse: TypeAlias = "AutomationApproval"
-
-
 class ApproveAutomationApprovalBody(TypedDict, total=False):
     token: str
-
-
-ApproveAutomationApprovalResponse: TypeAlias = "AutomationApprovalJob"
-
-RejectAutomationApprovalBody: TypeAlias = "ApproveAutomationApprovalBody"
-
-RejectAutomationApprovalResponse: TypeAlias = "AutomationApproval"
 
 
 class CreateAutomationDryRunBody(TypedDict, total=False):
@@ -16323,13 +15174,6 @@ class ListAutomationRunsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListAutomationRunsItem: TypeAlias = "AutomationRunOutput"
-
-GetAutomationRunResponse: TypeAlias = "AutomationRunDetail"
-
-ListAutomationRunEventsQuery: TypeAlias = "GetHashtagQuery"
-
-
 class ListAutomationRunEventsResponse(TypedDict, total=False):
     data: Required[list[AutomationRunEvent]]
 
@@ -16353,39 +15197,17 @@ class StartAutomationManualRunBody(TypedDict, total=False):
     text: str
 
 
-StartAutomationManualRunResponse: TypeAlias = "StartAutomationRunResponse"
-
-
 class CreateAutomationEnrollmentBody(TypedDict, total=False):
     contactIds: Required[list[str]]
-
-
-CreateAutomationEnrollmentResponse: TypeAlias = "SequenceEnrollmentJob"
-
-DeleteAutomationEnrollmentResponse: TypeAlias = "DeletedResource"
-
-ListAutomationVersionsQuery: TypeAlias = "GetHashtagQuery"
 
 
 class ListAutomationVersionsResponse(TypedDict, total=False):
     data: Required[list[AutomationVersion]]
 
 
-GetAutomationVersionResponse: TypeAlias = "AutomationVersionDetail"
-
-RestoreAutomationVersionResponse: TypeAlias = "Automation"
-
-ListBlogsQuery: TypeAlias = "ListEmailDraftsQuery"
-
-
 class ListBlogsResponse(TypedDict, total=False):
     data: Required[list[Blog]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListBlogsItem: TypeAlias = "Blog"
-
-GetBlogResponse: TypeAlias = "Blog"
 
 
 class ListBlogArticlesQuery(TypedDict, total=False):
@@ -16397,9 +15219,6 @@ class ListBlogArticlesQuery(TypedDict, total=False):
 class ListBlogArticlesResponse(TypedDict, total=False):
     data: Required[list[BlogArticle]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListBlogArticlesItem: TypeAlias = "BlogArticle"
 
 
 class CreateBlogArticleBodySeo(TypedDict, total=False):
@@ -16421,11 +15240,6 @@ class CreateBlogArticleBody(TypedDict, total=False):
     fieldData: dict[str, JsonValue]
 
 
-CreateBlogArticleResponse: TypeAlias = "BlogArticle"
-
-GetBlogArticleResponse: TypeAlias = "BlogArticle"
-
-
 class UpdateBlogArticleBody(TypedDict, total=False):
     title: str
     bodyHtml: str
@@ -16440,11 +15254,6 @@ class UpdateBlogArticleBody(TypedDict, total=False):
     fieldData: dict[str, JsonValue]
 
 
-UpdateBlogArticleResponse: TypeAlias = "BlogArticle"
-
-DeleteBlogArticleResponse: TypeAlias = "DeletedBlogArticle"
-
-
 class ListOperationsQuery(TypedDict, total=False):
     q: str
 
@@ -16454,15 +15263,9 @@ class ListOperationsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListDiscordMembersQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListDiscordMembersResponse(TypedDict, total=False):
     data: Required[list[DiscordMember]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListDiscordMembersItem: TypeAlias = "DiscordMember"
 
 
 class SearchDiscordMembersQuery(TypedDict, total=False):
@@ -16474,16 +15277,8 @@ class SearchDiscordMembersResponse(TypedDict, total=False):
     data: Required[list[DiscordMember]]
 
 
-GetDiscordMemberResponse: TypeAlias = "DiscordMember"
-
-
 class AddDiscordMemberRoleBody(TypedDict, total=False):
     roleId: Required[str]
-
-
-AddDiscordMemberRoleResponse: TypeAlias = "DiscordMemberRole"
-
-RemoveDiscordMemberRoleResponse: TypeAlias = "DiscordMemberRole"
 
 
 class ListDiscordRolesResponse(TypedDict, total=False):
@@ -16498,20 +15293,12 @@ class CreateDiscordRoleBody(TypedDict, total=False):
     permissions: str
 
 
-CreateDiscordRoleResponse: TypeAlias = "DiscordRole"
-
-
 class UpdateDiscordRoleBody(TypedDict, total=False):
     name: str
     color: int
     hoist: bool
     mentionable: bool
     permissions: str
-
-
-UpdateDiscordRoleResponse: TypeAlias = "DiscordRole"
-
-DeleteDiscordRoleResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class ListDiscordEventsQuery(TypedDict, total=False):
@@ -16552,11 +15339,6 @@ class CreateDiscordEventBody(TypedDict, total=False):
     imageUrl: str
 
 
-CreateDiscordEventResponse: TypeAlias = "DiscordScheduledEvent"
-
-GetDiscordEventResponse: TypeAlias = "DiscordScheduledEvent"
-
-
 class UpdateDiscordEventBody(TypedDict, total=False):
     name: str
     description: str
@@ -16567,33 +15349,14 @@ class UpdateDiscordEventBody(TypedDict, total=False):
     imageUrl: str
 
 
-UpdateDiscordEventResponse: TypeAlias = "DiscordScheduledEvent"
-
-DeleteDiscordEventResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-
 class ListDiscordPinsResponse(TypedDict, total=False):
     data: Required[list[DiscordMessage]]
-
-
-PinDiscordMessageBody: TypeAlias = "CallPermissionRequest"
-
-PinDiscordMessageResponse: TypeAlias = "DiscordPin"
-
-UnpinDiscordMessageResponse: TypeAlias = "DiscordPin"
-
-DeleteDiscordMessageResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-CrosspostDiscordMessageResponse: TypeAlias = "DiscordMessage"
 
 
 class CreateDiscordThreadBody(TypedDict, total=False):
     name: Required[str]
     messageId: str
     autoArchiveDuration: Literal[60] | Literal[1440] | Literal[4320] | Literal[10080]
-
-
-CreateDiscordThreadResponse: TypeAlias = "DiscordThread"
 
 
 class SendDiscordDirectMessageBodyEmbedsItemFooter(TypedDict, total=False):
@@ -16635,9 +15398,6 @@ class SendDiscordDirectMessageBody(TypedDict, total=False):
     tts: bool
 
 
-SendDiscordDirectMessageResponse: TypeAlias = "DiscordDirectMessage"
-
-
 class SearchXTweetsQuery(TypedDict, total=False):
     query: Required[str]
     limit: int
@@ -16656,33 +15416,12 @@ class SearchXTweetsResponse(TypedDict, total=False):
     oldestId: Required[str | None]
 
 
-SearchXTweetsItem: TypeAlias = "XTweet"
-
-GetXTweetResponse: TypeAlias = "XTweet"
-
-
 class RetweetXTweetBody(TypedDict, total=False):
     tweetId: Required[str]
 
 
-RetweetXTweetResponse: TypeAlias = "XRetweet"
-
-UndoXRetweetResponse: TypeAlias = "XRetweet"
-
-BookmarkXTweetBody: TypeAlias = "RetweetXTweetBody"
-
-BookmarkXTweetResponse: TypeAlias = "XBookmark"
-
-RemoveXBookmarkResponse: TypeAlias = "XBookmark"
-
-
 class FollowXUserBody(TypedDict, total=False):
     userId: Required[str]
-
-
-FollowXUserResponse: TypeAlias = "XFollow"
-
-UnfollowXUserResponse: TypeAlias = "XFollow"
 
 
 class ListWhatsAppSandboxSessionsResponseDataItem(TypedDict, total=False):
@@ -16708,9 +15447,6 @@ class StartWhatsAppSandboxSessionResponse(TypedDict, total=False):
     sandboxNumber: Required[str | None]
 
 
-DeleteWhatsAppSandboxSessionResponse: TypeAlias = "DeletedResource"
-
-
 class ListWhatsAppTemplatesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -16730,9 +15466,6 @@ class ListWhatsAppTemplatesQuery(TypedDict, total=False):
 class ListWhatsAppTemplatesResponse(TypedDict, total=False):
     data: Required[list[WhatsAppTemplate]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWhatsAppTemplatesItem: TypeAlias = "WhatsAppTemplate"
 
 
 class CreateWhatsAppTemplateBodyComponentsItemOption1ExampleHeaderTextNamedParamsItem(
@@ -16909,11 +15642,6 @@ class CreateWhatsAppTemplateBody(TypedDict, total=False):
     messageSendTtlSeconds: int
 
 
-CreateWhatsAppTemplateResponse: TypeAlias = "WhatsAppTemplate"
-
-GetWhatsAppTemplateResponse: TypeAlias = "WhatsAppTemplate"
-
-
 class UpdateWhatsAppTemplateBody(TypedDict, total=False):
     components: list[
         CreateWhatsAppTemplateBodyComponentsItemOption1
@@ -16926,35 +15654,17 @@ class UpdateWhatsAppTemplateBody(TypedDict, total=False):
     messageSendTtlSeconds: int
 
 
-UpdateWhatsAppTemplateResponse: TypeAlias = "WhatsAppTemplate"
-
-DeleteWhatsAppTemplateResponse: TypeAlias = "DeletedResource"
-
-
 class GetWhatsAppLibraryTemplateQuery(TypedDict, total=False):
     language: str
-
-
-GetWhatsAppLibraryTemplateResponse: TypeAlias = "WhatsAppLibraryTemplate"
-
-GetWhatsAppFlowsEncryptionKeyResponse: TypeAlias = "WhatsAppFlowsEncryptionKey"
 
 
 class UpdateWhatsAppFlowsEncryptionKeyBody(TypedDict, total=False):
     businessPublicKey: Required[str]
 
 
-UpdateWhatsAppFlowsEncryptionKeyResponse: TypeAlias = "WhatsAppFlowsEncryptionKey"
-
-ListWhatsAppFlowsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListWhatsAppFlowsResponse(TypedDict, total=False):
     data: Required[list[WhatsAppFlow]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWhatsAppFlowsItem: TypeAlias = "WhatsAppFlow"
 
 
 class CreateWhatsAppFlowBody(TypedDict, total=False):
@@ -16978,11 +15688,6 @@ class CreateWhatsAppFlowBody(TypedDict, total=False):
     endpointUri: str
 
 
-CreateWhatsAppFlowResponse: TypeAlias = "WhatsAppFlow"
-
-GetWhatsAppFlowResponse: TypeAlias = "WhatsAppFlow"
-
-
 class UpdateWhatsAppFlowBody(TypedDict, total=False):
     name: str
     categories: list[
@@ -17002,11 +15707,6 @@ class UpdateWhatsAppFlowBody(TypedDict, total=False):
     status: Literal["published", "deprecated"]
 
 
-UpdateWhatsAppFlowResponse: TypeAlias = "WhatsAppFlow"
-
-DeleteWhatsAppFlowResponse: TypeAlias = "DeletedResource"
-
-
 class ListWhatsAppFlowAssetsResponse(TypedDict, total=False):
     data: Required[list[WhatsAppFlowAsset]]
 
@@ -17015,20 +15715,12 @@ class GetWhatsAppFlowPreviewQuery(TypedDict, total=False):
     invalidate: bool
 
 
-GetWhatsAppFlowPreviewResponse: TypeAlias = "WhatsAppFlowPreview"
-
-
 class ListWhatsAppFlowVersionsResponse(TypedDict, total=False):
     data: Required[list[WhatsAppFlowVersion]]
 
 
 class ListWhatsAppUsernameSuggestionsResponse(TypedDict, total=False):
     data: Required[list[str]]
-
-
-GetWhatsAppBusinessProfileQuery: TypeAlias = "GetAccountQuery"
-
-GetWhatsAppBusinessProfileResponse: TypeAlias = "WhatsAppBusinessProfile"
 
 
 class UpdateWhatsAppBusinessProfileBody(TypedDict, total=False):
@@ -17044,9 +15736,6 @@ class UpdateWhatsAppBusinessProfileBody(TypedDict, total=False):
     usernameTransfer: bool
 
 
-UpdateWhatsAppBusinessProfileResponse: TypeAlias = "WhatsAppBusinessProfile"
-
-
 class ListWhatsAppFlowResponsesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -17060,11 +15749,6 @@ class ListWhatsAppFlowResponsesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListWhatsAppFlowResponsesItem: TypeAlias = "WhatsAppFlowResponse"
-
-ListWhatsAppBlockedUsersQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListWhatsAppBlockedUsersResponseDataItem(TypedDict, total=False):
     waId: Required[str]
 
@@ -17072,9 +15756,6 @@ class ListWhatsAppBlockedUsersResponseDataItem(TypedDict, total=False):
 class ListWhatsAppBlockedUsersResponse(TypedDict, total=False):
     data: Required[list[ListWhatsAppBlockedUsersResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWhatsAppBlockedUsersItem: TypeAlias = "ListWhatsAppBlockedUsersResponseDataItem"
 
 
 class BlockWhatsAppUsersBody(TypedDict, total=False):
@@ -17094,9 +15775,6 @@ class BlockWhatsAppUsersResponseFailedItem(TypedDict, total=False):
 class BlockWhatsAppUsersResponse(TypedDict, total=False):
     blocked: Required[list[BlockWhatsAppUsersResponseBlockedItem]]
     failed: Required[list[BlockWhatsAppUsersResponseFailedItem]]
-
-
-UnblockWhatsAppUsersBody: TypeAlias = "BlockWhatsAppUsersBody"
 
 
 class UnblockWhatsAppUsersResponse(TypedDict, total=False):
@@ -17125,13 +15803,6 @@ class UpdateWhatsAppCommerceSettingsBody(TypedDict, total=False):
     catalogAccountId: str
 
 
-UpdateWhatsAppCommerceSettingsResponse: TypeAlias = (
-    "GetWhatsAppCommerceSettingsResponse"
-)
-
-ListWhatsAppCatalogsQuery: TypeAlias = "GetWhatsAppCommerceSettingsQuery"
-
-
 class ListWhatsAppCatalogsResponse(TypedDict, total=False):
     data: Required[list[InstagramHashtagResearchHashtag]]
 
@@ -17139,15 +15810,6 @@ class ListWhatsAppCatalogsResponse(TypedDict, total=False):
 class LinkWhatsAppCatalogBody(TypedDict, total=False):
     catalogId: Required[str]
     catalogAccountId: str
-
-
-LinkWhatsAppCatalogResponse: TypeAlias = "ListWhatsAppCatalogsResponse"
-
-UnlinkWhatsAppCatalogQuery: TypeAlias = "GetWhatsAppCommerceSettingsQuery"
-
-UnlinkWhatsAppCatalogResponse: TypeAlias = "DeletedResource"
-
-ListWhatsAppAccountEventsQuery: TypeAlias = "ListOAuthAppsQuery"
 
 
 class ListWhatsAppAccountEventsResponseDataItem(TypedDict, total=False):
@@ -17162,9 +15824,6 @@ class ListWhatsAppAccountEventsResponseDataItem(TypedDict, total=False):
 class ListWhatsAppAccountEventsResponse(TypedDict, total=False):
     data: Required[list[ListWhatsAppAccountEventsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWhatsAppAccountEventsItem: TypeAlias = "ListWhatsAppAccountEventsResponseDataItem"
 
 
 class GetWhatsAppConversationalAutomationResponseCommandsItem(TypedDict, total=False):
@@ -17182,15 +15841,6 @@ class UpdateWhatsAppConversationalAutomationBody(TypedDict, total=False):
     welcomeMessageEnabled: bool
     prompts: list[str]
     commands: list[GetWhatsAppConversationalAutomationResponseCommandsItem]
-
-
-UpdateWhatsAppConversationalAutomationResponse: TypeAlias = (
-    "GetWhatsAppConversationalAutomationResponse"
-)
-
-ClearWhatsAppConversationalAutomationResponse: TypeAlias = (
-    "GetWhatsAppConversationalAutomationResponse"
-)
 
 
 class GetWhatsAppAccountResponsePhoneOption1(TypedDict, total=False):
@@ -17254,9 +15904,6 @@ class EnableWhatsAppCallingBody(TypedDict, total=False):
     forwardCallerId: Literal["business", "caller"]
 
 
-EnableWhatsAppCallingResponse: TypeAlias = "GetWhatsAppCallingResponse"
-
-
 class UpdateWhatsAppCallingBody(TypedDict, total=False):
     forwardTo: str
     sipAuthUsername: str | None
@@ -17266,11 +15913,6 @@ class UpdateWhatsAppCallingBody(TypedDict, total=False):
     callIconCountries: list[str] | None
     maxCallDurationSeconds: int | None
     forwardCallerId: Literal["business", "caller"]
-
-
-UpdateWhatsAppCallingResponse: TypeAlias = "GetWhatsAppCallingResponse"
-
-DisableWhatsAppCallingResponse: TypeAlias = "GetWhatsAppCallingResponse"
 
 
 class StartWhatsAppCallerIdVerificationBody(TypedDict, total=False):
@@ -17285,9 +15927,6 @@ class StartWhatsAppCallerIdVerificationResponse(TypedDict, total=False):
 
 class VerifyWhatsAppCallerIdBody(TypedDict, total=False):
     code: Required[str]
-
-
-VerifyWhatsAppCallerIdResponse: TypeAlias = "StartWhatsAppCallerIdVerificationResponse"
 
 
 class RegisterWhatsAppNumberBody(TypedDict, total=False):
@@ -17312,16 +15951,10 @@ class RequestWhatsAppVerificationCodeResponse(TypedDict, total=False):
     method: Required[Literal["sms", "voice"] | None]
 
 
-VerifyWhatsAppVerificationCodeBody: TypeAlias = "VerifyWhatsAppCallerIdBody"
-
-
 class VerifyWhatsAppVerificationCodeResponse(TypedDict, total=False):
     verified: Required[Literal[True]]
     accountId: Required[str]
     phoneNumberId: Required[str]
-
-
-ListWhatsAppGroupsQuery: TypeAlias = "ListOAuthAppsQuery"
 
 
 class ListWhatsAppGroupsResponseDataItem(TypedDict, total=False):
@@ -17333,9 +15966,6 @@ class ListWhatsAppGroupsResponseDataItem(TypedDict, total=False):
 class ListWhatsAppGroupsResponse(TypedDict, total=False):
     data: Required[list[ListWhatsAppGroupsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWhatsAppGroupsItem: TypeAlias = "ListWhatsAppGroupsResponseDataItem"
 
 
 class CreateWhatsAppGroupBody(TypedDict, total=False):
@@ -17371,11 +16001,6 @@ class UpdateWhatsAppGroupBody(TypedDict, total=False):
     joinApprovalMode: Literal["approval_required", "auto_approve"]
 
 
-UpdateWhatsAppGroupResponse: TypeAlias = "GetWhatsAppGroupResponse"
-
-DeleteWhatsAppGroupResponse: TypeAlias = "DeletedResource"
-
-
 class CreateWhatsAppGroupInviteLinkResponse(TypedDict, total=False):
     inviteLink: Required[str]
 
@@ -17391,27 +16016,6 @@ class ListWhatsAppGroupJoinRequestsResponse(TypedDict, total=False):
 
 class ApproveWhatsAppGroupJoinRequestsBody(TypedDict, total=False):
     phoneNumbers: Required[list[str]]
-
-
-ApproveWhatsAppGroupJoinRequestsResponse: TypeAlias = (
-    "ApproveWhatsAppGroupJoinRequestsBody"
-)
-
-RejectWhatsAppGroupJoinRequestsBody: TypeAlias = "ApproveWhatsAppGroupJoinRequestsBody"
-
-RejectWhatsAppGroupJoinRequestsResponse: TypeAlias = (
-    "ApproveWhatsAppGroupJoinRequestsBody"
-)
-
-AddWhatsAppGroupParticipantsBody: TypeAlias = "ApproveWhatsAppGroupJoinRequestsBody"
-
-AddWhatsAppGroupParticipantsResponse: TypeAlias = "ApproveWhatsAppGroupJoinRequestsBody"
-
-RemoveWhatsAppGroupParticipantsBody: TypeAlias = "ApproveWhatsAppGroupJoinRequestsBody"
-
-RemoveWhatsAppGroupParticipantsResponse: TypeAlias = (
-    "ApproveWhatsAppGroupJoinRequestsBody"
-)
 
 
 class ListPhoneNumbersQuery(TypedDict, total=False):
@@ -17481,9 +16085,6 @@ class ListPhoneNumbersResponseDataItem(TypedDict, total=False):
 class ListPhoneNumbersResponse(TypedDict, total=False):
     data: Required[list[ListPhoneNumbersResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListPhoneNumbersItem: TypeAlias = "ListPhoneNumbersResponseDataItem"
 
 
 class PurchasePhoneNumberBody(TypedDict, total=False):
@@ -17731,9 +16332,6 @@ class UploadPhoneNumberPortInDocumentResponse(TypedDict, total=False):
     documentId: Required[str]
 
 
-GetPhoneNumberClaimResponse: TypeAlias = "dict[str, JsonValue]"
-
-
 class GetPhoneNumberPortInClaimResponse(TypedDict, total=False):
     phoneNumber: Required[str]
     countryCode: Required[str | None]
@@ -17834,9 +16432,6 @@ class CreateStockWatchResponse(TypedDict, total=False):
     createdAt: Required[str]
     created: Required[bool]
     preOrderable: Required[bool]
-
-
-DeleteStockWatchResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class GetPhoneNumberRemediationResponseFieldsItem(TypedDict, total=False):
@@ -18071,17 +16666,6 @@ class CreateBrandedCallingBusinessBody(TypedDict, total=False):
     billingAddress: Required[CreateBrandedCallingBusinessBodyPhysicalAddress]
 
 
-CreateBrandedCallingBusinessResponse: TypeAlias = (
-    "ListBrandedCallingBusinessesResponseDataItem"
-)
-
-GetBrandedCallingBusinessResponse: TypeAlias = (
-    "ListBrandedCallingBusinessesResponseDataItem"
-)
-
-DeleteBrandedCallingBusinessResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-
 class CheckBrandedCallingIdentityBodyAuthorizer(TypedDict, total=False):
     name: Required[str]
     email: Required[str]
@@ -18176,17 +16760,6 @@ class ListBrandedCallingIdentitiesResponse(TypedDict, total=False):
     data: Required[list[ListBrandedCallingIdentitiesResponseDataItem]]
 
 
-CreateBrandedCallingIdentityBody: TypeAlias = "CheckBrandedCallingIdentityBody"
-
-CreateBrandedCallingIdentityResponse: TypeAlias = (
-    "ListBrandedCallingIdentitiesResponseDataItem"
-)
-
-GetBrandedCallingIdentityResponse: TypeAlias = (
-    "ListBrandedCallingIdentitiesResponseDataItem"
-)
-
-
 class UpdateBrandedCallingIdentityBodyReviewAnswersValue(TypedDict, total=False):
     text: str
     url: str
@@ -18202,22 +16775,8 @@ class UpdateBrandedCallingIdentityBody(TypedDict, total=False):
     reviewNote: str
 
 
-UpdateBrandedCallingIdentityResponse: TypeAlias = (
-    "ListBrandedCallingIdentitiesResponseDataItem"
-)
-
-DeleteBrandedCallingIdentityResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
-
-
 class SendBrandedCallingEmailVerificationResponse(TypedDict, total=False):
     sent: Required[Literal[True]]
-
-
-VerifyBrandedCallingEmailBody: TypeAlias = "VerifyWhatsAppCallerIdBody"
-
-VerifyBrandedCallingEmailResponse: TypeAlias = (
-    "ListBrandedCallingIdentitiesResponseDataItem"
-)
 
 
 class ListBrandedCallingIdentityNumbersResponse(TypedDict, total=False):
@@ -18234,11 +16793,6 @@ class AddBrandedCallingIdentityNumbersBody(TypedDict, total=False):
     signature: Required[AddBrandedCallingIdentityNumbersBodySignature]
 
 
-AddBrandedCallingIdentityNumbersResponse: TypeAlias = (
-    "ListBrandedCallingIdentityNumbersResponse"
-)
-
-
 class RemoveBrandedCallingIdentityNumbersQuery(TypedDict, total=False):
     phoneNumbers: Required[str]
 
@@ -18247,15 +16801,9 @@ class RemoveBrandedCallingIdentityNumbersResponse(TypedDict, total=False):
     removed: Required[list[str]]
 
 
-ListBrandedCallingCallReasonsResponse: TypeAlias = "BusinessAgentEvalSummaries"
-
-
 class CreateBrandedCallingLinkBody(TypedDict, total=False):
     businessId: str
     identityId: str
-
-
-CreateBrandedCallingLinkResponse: TypeAlias = "SmsRegistrationLink"
 
 
 class GetPhoneNumberKycFormQuery(TypedDict, total=False):
@@ -18330,13 +16878,6 @@ class CheckPhoneNumberKycAddressResponse(TypedDict, total=False):
 class UploadPhoneNumberKycDocumentBodyOption2(TypedDict, total=False):
     frontUrl: Required[str]
     backUrl: Required[str]
-
-
-UploadPhoneNumberKycDocumentBody: TypeAlias = "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data | UploadPhoneNumberKycDocumentBodyOption2"
-
-UploadPhoneNumberKycDocumentResponse: TypeAlias = (
-    "UploadPhoneNumberPortInDocumentResponse"
-)
 
 
 class ReviewPhoneNumberKycBody(TypedDict, total=False):
@@ -18427,15 +16968,9 @@ class CreatePhoneNumberKycLinkResponse(TypedDict, total=False):
     expiresAt: Required[str]
 
 
-GetPhoneNumberResponse: TypeAlias = "ListPhoneNumbersResponseDataItem"
-
-
 class UpdatePhoneNumberBody(TypedDict, total=False):
     profileId: str
     sipTrunkId: str | None
-
-
-UpdatePhoneNumberResponse: TypeAlias = "ListPhoneNumbersResponseDataItem"
 
 
 class ReleasePhoneNumberResponse(TypedDict, total=False):
@@ -18514,11 +17049,6 @@ class EnablePhoneNumberVoiceBody(TypedDict, total=False):
     ivrEnabled: bool
     ivrPrompt: str
     ivrOptions: list[GetPhoneNumberVoiceResponseIvrOptionsItem]
-
-
-EnablePhoneNumberVoiceResponse: TypeAlias = "GetPhoneNumberVoiceResponse"
-
-DisablePhoneNumberVoiceResponse: TypeAlias = "DisablePhoneNumberSmsResponse"
 
 
 class ListRcsBrandsResponse(TypedDict, total=False):
@@ -18609,22 +17139,12 @@ class CreateRcsAgentBody(TypedDict, total=False):
     smsFallbackFrom: str
 
 
-CreateRcsAgentResponse: TypeAlias = "RcsAgent"
-
-GetRcsAgentResponse: TypeAlias = "RcsAgent"
-
-
 class UpdateRcsAgentBody(TypedDict, total=False):
     displayName: str
     useCase: Literal["MULTI_USE", "PROMOTIONAL", "TRANSACTIONAL", "OTP"]
     profile: CreateRcsAgentBodyProfile
     brand: CreateRcsAgentBodyBrand
     smsFallbackFrom: str | None
-
-
-UpdateRcsAgentResponse: TypeAlias = "RcsAgent"
-
-DeactivateRcsAgentResponse: TypeAlias = "RcsAgent"
 
 
 class RequestRcsAgentLaunchBodyInteractionsItem(TypedDict, total=False):
@@ -18671,20 +17191,12 @@ class RequestRcsAgentLaunchBody(TypedDict, total=False):
     additionalInformation: str
 
 
-RequestRcsAgentLaunchResponse: TypeAlias = "RcsAgent"
-
-
 class ListRcsTestDevicesResponse(TypedDict, total=False):
     data: Required[list[RcsTestDevice]]
 
 
 class AddRcsTestDeviceBody(TypedDict, total=False):
     phoneNumber: Required[str]
-
-
-AddRcsTestDeviceResponse: TypeAlias = "RcsTestDevice"
-
-RemoveRcsTestDeviceResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class CheckRcsCapabilitiesBody(TypedDict, total=False):
@@ -18700,19 +17212,9 @@ class UploadRcsAssetBody(TypedDict, total=False):
     imageUrl: Required[str]
 
 
-UploadRcsAssetResponse: TypeAlias = (
-    "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data"
-)
-
-ListSmsCarrierOptOutsQuery: TypeAlias = "ListEmailDraftsQuery"
-
-
 class ListSmsCarrierOptOutsResponse(TypedDict, total=False):
     data: Required[list[SmsCarrierOptOut]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListSmsCarrierOptOutsItem: TypeAlias = "SmsCarrierOptOut"
 
 
 class ListSmsSenderIdsResponse(TypedDict, total=False):
@@ -18722,11 +17224,6 @@ class ListSmsSenderIdsResponse(TypedDict, total=False):
 
 class CreateSmsSenderIdBody(TypedDict, total=False):
     senderId: Required[str]
-
-
-CreateSmsSenderIdResponse: TypeAlias = "SmsSenderId"
-
-DeleteSmsSenderIdResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class RequestSmsSenderIdLimitBody(TypedDict, total=False):
@@ -18742,9 +17239,6 @@ class RequestSmsSenderIdLimitResponse(TypedDict, total=False):
 
 class LookupSmsNumberQuery(TypedDict, total=False):
     number: Required[str]
-
-
-LookupSmsNumberResponse: TypeAlias = "SmsNumberLookup"
 
 
 class ListSmsRegistrationsQuery(TypedDict, total=False):
@@ -18901,9 +17395,6 @@ class CreateSmsRegistrationBody(TypedDict, total=False):
     submitTimezone: str
 
 
-CreateSmsRegistrationResponse: TypeAlias = "SmsRegistrationSubmission"
-
-
 class CheckSmsRegistrationBody(TypedDict, total=False):
     registrationType: Required[Literal["standard_10dlc", "sole_prop_10dlc"]]
     phoneNumbers: list[str]
@@ -18912,25 +17403,12 @@ class CheckSmsRegistrationBody(TypedDict, total=False):
     messagingBrandName: str
 
 
-CheckSmsRegistrationResponse: TypeAlias = "SmsRegistrationCheck"
-
-
 class CreateSmsRegistrationLinkBody(TypedDict, total=False):
     numberId: Required[str]
 
 
-CreateSmsRegistrationLinkResponse: TypeAlias = "SmsRegistrationLink"
-
-
 class HostSmsOptInProofBody(TypedDict, total=False):
     imageUrl: Required[str]
-
-
-HostSmsOptInProofResponse: TypeAlias = (
-    "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data"
-)
-
-GetSmsRegistrationResponse: TypeAlias = "SmsRegistrationDetail"
 
 
 class DeactivateSmsRegistrationResponse(TypedDict, total=False):
@@ -18964,11 +17442,6 @@ class RespondToSmsRegistrationReviewBody(TypedDict, total=False):
 
 class RespondToSmsRegistrationReviewResponse(TypedDict, total=False):
     status: Required[Literal["requested", "rejected"]]
-
-
-ResendSmsRegistrationCodeResponse: TypeAlias = (
-    "SendBrandedCallingEmailVerificationResponse"
-)
 
 
 class VerifySmsRegistrationCodeBody(TypedDict, total=False):
@@ -19005,19 +17478,11 @@ class OrderImessageSenderBody(TypedDict, total=False):
     contact: OrderImessageSenderBodyContact
 
 
-OrderImessageSenderResponse: TypeAlias = "ImessageSender"
-
-
 class RegisterImessageSenderBody(TypedDict, total=False):
     profileId: Required[str]
     sender: Required[str]
     displayName: str
     provider: Literal["loopmessage"]
-
-
-RegisterImessageSenderResponse: TypeAlias = "ImessageSender"
-
-GetImessageSenderResponse: TypeAlias = "ImessageSenderDetail"
 
 
 class UpdateImessageSenderBody(TypedDict, total=False):
@@ -19026,18 +17491,10 @@ class UpdateImessageSenderBody(TypedDict, total=False):
     callForwardingNumber: str | None
 
 
-UpdateImessageSenderResponse: TypeAlias = "ImessageSender"
-
-CancelImessageSenderResponse: TypeAlias = "ImessageSender"
-
-
 class CreateImessageOptInLinkBody(TypedDict, total=False):
     body: Required[str]
     parameters: dict[str, str]
     optInCode: str
-
-
-CreateImessageOptInLinkResponse: TypeAlias = "ImessageOptInLink"
 
 
 class ListImessageAvailableNumbersQuery(TypedDict, total=False):
@@ -19046,9 +17503,6 @@ class ListImessageAvailableNumbersQuery(TypedDict, total=False):
 
 class ListImessageAvailableNumbersResponse(TypedDict, total=False):
     data: Required[list[ImessageAvailableNumber]]
-
-
-ReserveImessageAvailableNumberResponse: TypeAlias = "ImessageNumberReservation"
 
 
 class CreateImessageGroupBody(TypedDict, total=False):
@@ -19061,9 +17515,6 @@ class CreateImessageGroupBody(TypedDict, total=False):
 
 class CreateImessageGroupResponse(TypedDict, total=False):
     requestId: Required[str | None]
-
-
-GetImessageGroupQuery: TypeAlias = "ListEmailSendAsQuery"
 
 
 class GetImessageGroupResponse(TypedDict, total=False):
@@ -19091,13 +17542,6 @@ class AddImessageGroupParticipantResponse(TypedDict, total=False):
     contact: Required[str]
 
 
-RemoveImessageGroupParticipantQuery: TypeAlias = "ListEmailSendAsQuery"
-
-RemoveImessageGroupParticipantResponse: TypeAlias = (
-    "AddImessageGroupParticipantResponse"
-)
-
-
 class ListImessageSandboxContactsResponse(TypedDict, total=False):
     sandbox: Required[ImessageSandbox]
     data: Required[list[ImessageSandboxContact]]
@@ -19105,11 +17549,6 @@ class ListImessageSandboxContactsResponse(TypedDict, total=False):
 
 class AddImessageSandboxContactBody(TypedDict, total=False):
     handle: Required[str]
-
-
-AddImessageSandboxContactResponse: TypeAlias = "ImessageSandboxContact"
-
-RemoveImessageSandboxContactResponse: TypeAlias = "DeleteBusinessAgentFaqResponse"
 
 
 class ListImessageAudienceQuery(TypedDict, total=False):
@@ -19123,9 +17562,6 @@ class ListImessageAudienceQuery(TypedDict, total=False):
 class ListImessageAudienceResponse(TypedDict, total=False):
     data: Required[list[ImessageAudienceContact]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListImessageAudienceItem: TypeAlias = "ImessageAudienceContact"
 
 
 class ListCommentedPostsQuery(TypedDict, total=False):
@@ -19163,9 +17599,6 @@ class ListCommentedPostsResponse(TypedDict, total=False):
     meta: Required[ListCommentedPostsResponseMeta]
 
 
-ListCommentedPostsItem: TypeAlias = "CommentedPost"
-
-
 class ListPostCommentsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -19192,18 +17625,12 @@ class ListPostCommentsResponse(TypedDict, total=False):
     meta: Required[ListPostCommentsResponseMeta]
 
 
-ListPostCommentsItem: TypeAlias = "Comment"
-
-
 class CreateCommentBody(TypedDict, total=False):
     accountId: Required[str]
     postId: Required[str]
     text: Required[str]
     attachmentUrl: str
     attachmentType: Literal["image", "gif"]
-
-
-CreateCommentResponse: TypeAlias = "CreatedComment"
 
 
 class CreateCommentReplyQuery(TypedDict, total=False):
@@ -19218,18 +17645,10 @@ class CreateCommentReplyBody(TypedDict, total=False):
     mentionAuthor: bool
 
 
-CreateCommentReplyResponse: TypeAlias = "CreatedComment"
-
-
 class CreateCommentPrivateReplyBody(TypedDict, total=False):
     text: Required[str]
     quickReplies: list[dict[str, JsonValue]]
     buttons: list[dict[str, JsonValue]]
-
-
-CreateCommentPrivateReplyResponse: TypeAlias = "SentPrivateReply"
-
-UpdateCommentQuery: TypeAlias = "CreateCommentReplyQuery"
 
 
 class UpdateCommentBody(TypedDict, total=False):
@@ -19245,11 +17664,6 @@ class UpdateCommentBody(TypedDict, total=False):
     banAuthor: bool
 
 
-UpdateCommentResponse: TypeAlias = "ChangedComment"
-
-DeleteCommentQuery: TypeAlias = "CreateCommentReplyQuery"
-
-
 class DeleteCommentResponse(TypedDict, total=False):
     id: Required[str]
     platform: Required[str]
@@ -19262,14 +17676,8 @@ class LikePostBody(TypedDict, total=False):
     cid: str
 
 
-LikePostResponse: TypeAlias = "PostLike"
-
-
 class UnlikePostQuery(TypedDict, total=False):
     likeUri: str
-
-
-UnlikePostResponse: TypeAlias = "PostLike"
 
 
 class ListMentionsQuery(TypedDict, total=False):
@@ -19285,9 +17693,6 @@ class ListMentionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListMentionsItem: TypeAlias = "StoredMention"
-
-
 class SyncMentionsBody(TypedDict, total=False):
     accountId: str
     profileId: str
@@ -19295,11 +17700,6 @@ class SyncMentionsBody(TypedDict, total=False):
 
 class SyncMentionsResponse(TypedDict, total=False):
     accepted: Required[Literal[True]]
-
-
-CreateMentionReplyBody: TypeAlias = "DiscordPlatformOptionsPollQuestion"
-
-CreateMentionReplyResponse: TypeAlias = "AdChangeJobOption1"
 
 
 class ListReviewsQuery(TypedDict, total=False):
@@ -19326,19 +17726,6 @@ class ListReviewsResponse(TypedDict, total=False):
     data: Required[list[Review]]
     pagination: Required[ListReviewsResponsePagination]
     summary: ReviewSummary
-
-
-ListReviewsItem: TypeAlias = "Review"
-
-GetReviewResponse: TypeAlias = "Review"
-
-CreateReviewReplyBody: TypeAlias = "DiscordPlatformOptionsPollQuestion"
-
-CreateReviewReplyResponse: TypeAlias = "Review"
-
-DeleteReviewReplyResponse: TypeAlias = "Review"
-
-GetStoreResponse: TypeAlias = "Store"
 
 
 class ListStoreLocationsResponse(TypedDict, total=False):
@@ -19370,9 +17757,6 @@ class ListProductsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListProductsItem: TypeAlias = "Product"
-
-
 class CreateProductBodyVariantsItem(TypedDict, total=False):
     sku: str
     price: Required[float | str]
@@ -19394,9 +17778,6 @@ class CreateProductBody(TypedDict, total=False):
     variants: Required[list[CreateProductBodyVariantsItem]]
 
 
-CreateProductResponse: TypeAlias = "Product"
-
-
 class CreateProductOperationBodyOption1(TypedDict, total=False):
     kind: Required[Literal["state"]]
     productIds: Required[list[str]]
@@ -19410,17 +17791,6 @@ class CreateProductOperationBodyOption2(TypedDict, total=False):
     remove: list[str]
 
 
-CreateProductOperationBody: TypeAlias = (
-    "CreateProductOperationBodyOption1 | CreateProductOperationBodyOption2"
-)
-
-CreateProductOperationResponse: TypeAlias = (
-    "ProductStateChangeJob | ProductTagsChangeJob"
-)
-
-GetProductResponse: TypeAlias = "Product"
-
-
 class UpdateProductBody(TypedDict, total=False):
     title: str
     descriptionHtml: str
@@ -19431,16 +17801,10 @@ class UpdateProductBody(TypedDict, total=False):
     seo: CreateBlogArticleBodySeo
 
 
-UpdateProductResponse: TypeAlias = "Product"
-
-
 class DuplicateProductBody(TypedDict, total=False):
     title: Required[str]
     status: Literal["draft", "active"]
     includeImages: bool
-
-
-DuplicateProductResponse: TypeAlias = "Product"
 
 
 class CreateVariantsBody(TypedDict, total=False):
@@ -19459,9 +17823,6 @@ class UpdateVariantPricesBodyVariantsItem(TypedDict, total=False):
 
 class UpdateVariantPricesBody(TypedDict, total=False):
     variants: Required[list[UpdateVariantPricesBodyVariantsItem]]
-
-
-UpdateVariantPricesResponse: TypeAlias = "CreateVariantsResponse"
 
 
 class DeleteVariantsBody(TypedDict, total=False):
@@ -19487,38 +17848,21 @@ class ChangeProductInventoryBody(TypedDict, total=False):
     changes: Required[list[ChangeProductInventoryBodyChangesItem]]
 
 
-ChangeProductInventoryResponse: TypeAlias = "GetProductInventoryResponse"
-
-
 class CreateProductOptionsBody(TypedDict, total=False):
     options: Required[list[ProductOptionsItem]]
     createVariants: bool
-
-
-CreateProductOptionsResponse: TypeAlias = "Product"
 
 
 class DeleteProductOptionsBody(TypedDict, total=False):
     names: Required[list[str]]
 
 
-DeleteProductOptionsResponse: TypeAlias = "Product"
-
-
 class AddProductImagesBody(TypedDict, total=False):
     images: Required[list[TwitterPlatformOptionsArticleCover]]
 
 
-AddProductImagesResponse: TypeAlias = "Product"
-
-
 class RemoveProductImagesBody(TypedDict, total=False):
     imageIds: Required[list[str]]
-
-
-RemoveProductImagesResponse: TypeAlias = "Product"
-
-ReorderProductImagesBody: TypeAlias = "RemoveProductImagesBody"
 
 
 class ReorderProductImagesResponse(TypedDict, total=False):
@@ -19531,9 +17875,6 @@ class ListProductMetafieldsResponse(TypedDict, total=False):
 
 class SetProductMetafieldsBody(TypedDict, total=False):
     metafields: Required[list[ProductMetafield]]
-
-
-SetProductMetafieldsResponse: TypeAlias = "ListProductMetafieldsResponse"
 
 
 class DeleteProductMetafieldsBody(TypedDict, total=False):
@@ -19565,9 +17906,6 @@ class ListCollectionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListCollectionsItem: TypeAlias = "Collection"
-
-
 class CreateCollectionBody(TypedDict, total=False):
     title: Required[str]
     descriptionHtml: str
@@ -19585,11 +17923,6 @@ class CreateCollectionBody(TypedDict, total=False):
     ]
     seo: CreateBlogArticleBodySeo
     image: TwitterPlatformOptionsArticleCover
-
-
-CreateCollectionResponse: TypeAlias = "Collection"
-
-GetCollectionResponse: TypeAlias = "Collection"
 
 
 class UpdateCollectionBody(TypedDict, total=False):
@@ -19611,9 +17944,6 @@ class UpdateCollectionBody(TypedDict, total=False):
     image: TwitterPlatformOptionsArticleCover
 
 
-UpdateCollectionResponse: TypeAlias = "Collection"
-
-
 class DeleteCollectionResponse(TypedDict, total=False):
     deleted: Required[Literal[True]]
     collectionId: Required[str]
@@ -19622,9 +17952,6 @@ class DeleteCollectionResponse(TypedDict, total=False):
 class ChangeCollectionProductsBody(TypedDict, total=False):
     add: list[str]
     remove: list[str]
-
-
-ChangeCollectionProductsResponse: TypeAlias = "CollectionProductsChangeJob"
 
 
 class ReorderCollectionProductsBodyMovesItem(TypedDict, total=False):
@@ -19636,34 +17963,13 @@ class ReorderCollectionProductsBody(TypedDict, total=False):
     moves: Required[list[ReorderCollectionProductsBodyMovesItem]]
 
 
-ReorderCollectionProductsResponse: TypeAlias = "ReorderProductImagesResponse"
-
-
 class ListCollectionMetafieldsResponse(TypedDict, total=False):
     data: Required[list[CollectionMetafield]]
-
-
-SetCollectionMetafieldsBody: TypeAlias = "SetProductMetafieldsBody"
-
-SetCollectionMetafieldsResponse: TypeAlias = "ListCollectionMetafieldsResponse"
-
-DeleteCollectionMetafieldsBody: TypeAlias = "DeleteProductMetafieldsBody"
-
-DeleteCollectionMetafieldsResponse: TypeAlias = "DeleteProductMetafieldsResponse"
-
-ChangeCollectionChannelsBody: TypeAlias = "ChangeProductChannelsBody"
-
-ChangeCollectionChannelsResponse: TypeAlias = "ChangeProductChannelsResponse"
-
-ListStorePagesQuery: TypeAlias = "ListCollectionsQuery"
 
 
 class ListStorePagesResponse(TypedDict, total=False):
     data: Required[list[StorePage]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListStorePagesItem: TypeAlias = "StorePage"
 
 
 class CreateStorePageBody(TypedDict, total=False):
@@ -19673,11 +17979,6 @@ class CreateStorePageBody(TypedDict, total=False):
     isPublished: bool
 
 
-CreateStorePageResponse: TypeAlias = "StorePage"
-
-GetStorePageResponse: TypeAlias = "StorePage"
-
-
 class UpdateStorePageBody(TypedDict, total=False):
     title: str
     handle: str
@@ -19685,23 +17986,14 @@ class UpdateStorePageBody(TypedDict, total=False):
     isPublished: bool
 
 
-UpdateStorePageResponse: TypeAlias = "StorePage"
-
-
 class DeleteStorePageResponse(TypedDict, total=False):
     deleted: Required[Literal[True]]
     pageId: Required[str]
 
 
-ListStoreDiscountsQuery: TypeAlias = "ListCollectionsQuery"
-
-
 class ListStoreDiscountsResponse(TypedDict, total=False):
     data: Required[list[StoreDiscount]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListStoreDiscountsItem: TypeAlias = "StoreDiscount"
 
 
 class CreateStoreDiscountBody(TypedDict, total=False):
@@ -19723,11 +18015,6 @@ class CreateStoreDiscountBody(TypedDict, total=False):
     customerIds: list[str]
 
 
-CreateStoreDiscountResponse: TypeAlias = "StoreDiscount"
-
-GetStoreDiscountResponse: TypeAlias = "StoreDiscount"
-
-
 class UpdateStoreDiscountBody(TypedDict, total=False):
     title: str
     code: str
@@ -19742,9 +18029,6 @@ class UpdateStoreDiscountBody(TypedDict, total=False):
     endsAt: str | None
 
 
-UpdateStoreDiscountResponse: TypeAlias = "StoreDiscount"
-
-
 class DeleteStoreDiscountResponse(TypedDict, total=False):
     deleted: Required[Literal[True]]
     discountId: Required[str]
@@ -19754,14 +18038,8 @@ class SetStoreDiscountStateBody(TypedDict, total=False):
     active: Required[bool]
 
 
-SetStoreDiscountStateResponse: TypeAlias = "StoreDiscount"
-
-
 class AddStoreDiscountCodesBody(TypedDict, total=False):
     codes: Required[list[str]]
-
-
-AddStoreDiscountCodesResponse: TypeAlias = "ReorderProductImagesResponse"
 
 
 class ListStoreMenusResponse(TypedDict, total=False):
@@ -19774,18 +18052,10 @@ class CreateStoreMenuBody(TypedDict, total=False):
     items: Required[list[StoreMenuItemInput]]
 
 
-CreateStoreMenuResponse: TypeAlias = "StoreMenu"
-
-GetStoreMenuResponse: TypeAlias = "StoreMenu"
-
-
 class ReplaceStoreMenuBody(TypedDict, total=False):
     title: Required[str]
     handle: str
     items: Required[list[StoreMenuItemInput]]
-
-
-ReplaceStoreMenuResponse: TypeAlias = "StoreMenu"
 
 
 class DeleteStoreMenuResponse(TypedDict, total=False):
@@ -19793,15 +18063,9 @@ class DeleteStoreMenuResponse(TypedDict, total=False):
     menuId: Required[str]
 
 
-ListStoreRedirectsQuery: TypeAlias = "ListCollectionsQuery"
-
-
 class ListStoreRedirectsResponse(TypedDict, total=False):
     data: Required[list[StoreRedirect]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListStoreRedirectsItem: TypeAlias = "StoreRedirect"
 
 
 class CreateStoreRedirectBody(TypedDict, total=False):
@@ -19809,15 +18073,9 @@ class CreateStoreRedirectBody(TypedDict, total=False):
     target: Required[str]
 
 
-CreateStoreRedirectResponse: TypeAlias = "StoreRedirect"
-
-
 class UpdateStoreRedirectBody(TypedDict, total=False):
     path: str
     target: str
-
-
-UpdateStoreRedirectResponse: TypeAlias = "StoreRedirect"
 
 
 class DeleteStoreRedirectResponse(TypedDict, total=False):
@@ -19840,26 +18098,15 @@ class ListStoreMetaobjectsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListStoreMetaobjectsItem: TypeAlias = "StoreMetaobject"
-
-
 class CreateStoreMetaobjectBody(TypedDict, total=False):
     type: Required[str]
     handle: str
     fields: Required[list[AdAccountAdRequestTrackingUrlTagsItem]]
 
 
-CreateStoreMetaobjectResponse: TypeAlias = "StoreMetaobject"
-
-GetStoreMetaobjectResponse: TypeAlias = "StoreMetaobject"
-
-
 class UpdateStoreMetaobjectBody(TypedDict, total=False):
     handle: str
     fields: Required[list[AdAccountAdRequestTrackingUrlTagsItem]]
-
-
-UpdateStoreMetaobjectResponse: TypeAlias = "StoreMetaobject"
 
 
 class DeleteStoreMetaobjectResponse(TypedDict, total=False):
@@ -19888,9 +18135,6 @@ class SetStorePriceListPricesBody(TypedDict, total=False):
 class SetStorePriceListPricesResponse(TypedDict, total=False):
     priceListId: Required[str]
     updated: Required[float]
-
-
-DeleteStorePriceListPricesBody: TypeAlias = "DeleteVariantsBody"
 
 
 class DeleteStorePriceListPricesResponse(TypedDict, total=False):
@@ -19935,9 +18179,6 @@ class UpsertStoreMarketingActivityBody(TypedDict, total=False):
     endedAt: str
 
 
-UpsertStoreMarketingActivityResponse: TypeAlias = "StoreMarketingActivity"
-
-
 class DeleteStoreMarketingActivityResponse(TypedDict, total=False):
     deleted: Required[Literal[True]]
     remoteId: Required[str]
@@ -19968,17 +18209,9 @@ class CreateStoreCatalogSyncBody(TypedDict, total=False):
     catalogId: Required[str]
 
 
-CreateStoreCatalogSyncResponse: TypeAlias = "CatalogSyncRunJob"
-
-GetStoreCatalogSyncResponse: TypeAlias = "CatalogSync"
-
-
 class DeleteStoreCatalogSyncResponse(TypedDict, total=False):
     deleted: Required[Literal[True]]
     syncId: Required[str]
-
-
-RunStoreCatalogSyncResponse: TypeAlias = "CatalogSyncRunJob"
 
 
 class ListStoreOrdersQuery(TypedDict, total=False):
@@ -19997,11 +18230,6 @@ class ListStoreOrdersResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListStoreOrdersItem: TypeAlias = "StoreOrder"
-
-GetStoreOrderResponse: TypeAlias = "StoreOrder"
-
-
 class UpdateStoreOrderBodyShippingAddress(TypedDict, total=False):
     firstName: str | None
     lastName: str | None
@@ -20017,9 +18245,6 @@ class UpdateStoreOrderBodyShippingAddress(TypedDict, total=False):
 
 class UpdateStoreOrderBody(TypedDict, total=False):
     shippingAddress: Required[UpdateStoreOrderBodyShippingAddress]
-
-
-UpdateStoreOrderResponse: TypeAlias = "StoreOrder"
 
 
 class ValidateStoreOrderRefundBodyLineItemsItem(TypedDict, total=False):
@@ -20044,9 +18269,6 @@ class ValidateStoreOrderRefundBody(TypedDict, total=False):
     )
     amount: float | str
     currency: str
-
-
-ValidateStoreOrderRefundResponse: TypeAlias = "StoreRefundPreview"
 
 
 class CreateStoreOrderRefundBody(TypedDict, total=False):
@@ -20076,17 +18298,11 @@ class ValidateStoreOrderEditBody(TypedDict, total=False):
     quantities: list[ValidateStoreOrderRefundBodyLineItemsItem]
 
 
-ValidateStoreOrderEditResponse: TypeAlias = "StoreOrderEditPreview"
-
-
 class EditStoreOrderBody(TypedDict, total=False):
     add: list[ValidateStoreOrderEditBodyAddItem]
     quantities: list[ValidateStoreOrderRefundBodyLineItemsItem]
     notifyCustomer: bool
     staffNote: str
-
-
-EditStoreOrderResponse: TypeAlias = "OrderEditJob"
 
 
 class CancelStoreOrderBody(TypedDict, total=False):
@@ -20097,9 +18313,6 @@ class CancelStoreOrderBody(TypedDict, total=False):
     restock: bool
     notifyCustomer: bool
     staffNote: str
-
-
-CancelStoreOrderResponse: TypeAlias = "OrderCancelJob"
 
 
 class ListStoreCustomersQuery(TypedDict, total=False):
@@ -20113,11 +18326,6 @@ class ListStoreCustomersQuery(TypedDict, total=False):
 class ListStoreCustomersResponse(TypedDict, total=False):
     data: Required[list[StoreCustomer]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListStoreCustomersItem: TypeAlias = "StoreCustomer"
-
-GetStoreCustomerResponse: TypeAlias = "StoreCustomer"
 
 
 class CreateStoreDraftOrderBodyLineItemsItemOption2(TypedDict, total=False):
@@ -20155,18 +18363,10 @@ class CreateStoreDraftOrderBody(TypedDict, total=False):
     tags: list[str]
 
 
-CreateStoreDraftOrderResponse: TypeAlias = "StoreDraftOrder"
-
-GetStoreDraftOrderResponse: TypeAlias = "StoreDraftOrder"
-
-
 class SendStoreDraftOrderInvoiceBody(TypedDict, total=False):
     to: str
     subject: str
     customMessage: str
-
-
-SendStoreDraftOrderInvoiceResponse: TypeAlias = "StoreDraftOrder"
 
 
 class ListContactsQuery(TypedDict, total=False):
@@ -20183,9 +18383,6 @@ class ListContactsQuery(TypedDict, total=False):
 class ListContactsResponse(TypedDict, total=False):
     data: Required[list[ListedContact]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListContactsItem: TypeAlias = "ListedContact"
 
 
 class CreateContactBodyChannel(TypedDict, total=False):
@@ -20207,16 +18404,8 @@ class CreateContactBody(TypedDict, total=False):
     channel: CreateContactBodyChannel
 
 
-CreateContactResponse: TypeAlias = "CreatedContact"
-
-
 class ListContactTagsQuery(TypedDict, total=False):
     profileId: str
-
-
-ListContactTagsResponse: TypeAlias = "ListWhatsAppUsernameSuggestionsResponse"
-
-ListContactFieldsQuery: TypeAlias = "ListContactTagsQuery"
 
 
 class ListContactFieldsResponse(TypedDict, total=False):
@@ -20231,17 +18420,9 @@ class CreateContactFieldBody(TypedDict, total=False):
     options: list[str | float | bool]
 
 
-CreateContactFieldResponse: TypeAlias = "ContactField"
-
-
 class UpdateContactFieldBody(TypedDict, total=False):
     name: str
     options: list[str]
-
-
-UpdateContactFieldResponse: TypeAlias = "ContactField"
-
-DeleteCustomFieldResponse: TypeAlias = "CustomFieldDeleteJob"
 
 
 class CreateContactImportBodyContactsItem(TypedDict, total=False):
@@ -20262,19 +18443,9 @@ class CreateContactImportBody(TypedDict, total=False):
     contacts: Required[list[CreateContactImportBodyContactsItem]]
 
 
-CreateContactImportResponse: TypeAlias = "ContactImportJob"
-
-ListContactOptOutsQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListContactOptOutsResponse(TypedDict, total=False):
     data: Required[list[ContactOptOut]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListContactOptOutsItem: TypeAlias = "ContactOptOut"
-
-CreateContactOptOutBody: TypeAlias = "AddImessageGroupParticipantBody"
 
 
 class CreateContactOptOutResponse(TypedDict, total=False):
@@ -20297,9 +18468,6 @@ class DeleteContactOptOutResponse(TypedDict, total=False):
     optedOut: Required[Literal[False]]
 
 
-GetContactResponse: TypeAlias = "ContactWithChannels"
-
-
 class UpdateContactBody(TypedDict, total=False):
     name: str
     email: str | None
@@ -20310,11 +18478,6 @@ class UpdateContactBody(TypedDict, total=False):
     isBlocked: bool
     notes: str | None
     customFields: dict[str, JsonValue]
-
-
-UpdateContactResponse: TypeAlias = "Contact"
-
-DeleteContactResponse: TypeAlias = "DeletedResource"
 
 
 class ListContactChannelsResponse(TypedDict, total=False):
@@ -20344,9 +18507,6 @@ class ListBroadcastsQuery(TypedDict, total=False):
 class ListBroadcastsResponse(TypedDict, total=False):
     data: Required[list[Broadcast]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListBroadcastsItem: TypeAlias = "Broadcast"
 
 
 class CreateBroadcastBodyMessageAttachmentsItem(TypedDict, total=False):
@@ -20399,11 +18559,6 @@ class CreateBroadcastBody(TypedDict, total=False):
     scheduledAt: str
 
 
-CreateBroadcastResponse: TypeAlias = "CreatedBroadcast"
-
-GetBroadcastResponse: TypeAlias = "Broadcast"
-
-
 class UpdateBroadcastBody(TypedDict, total=False):
     name: str
     description: str
@@ -20412,20 +18567,8 @@ class UpdateBroadcastBody(TypedDict, total=False):
     segmentFilters: CreateBroadcastBodySegmentFilters
 
 
-UpdateBroadcastResponse: TypeAlias = "Broadcast"
-
-DeleteBroadcastResponse: TypeAlias = "DeletedResource"
-
-
 class ScheduleBroadcastBody(TypedDict, total=False):
     scheduledAt: Required[str]
-
-
-ScheduleBroadcastResponse: TypeAlias = "Broadcast"
-
-CancelBroadcastResponse: TypeAlias = "Broadcast"
-
-SendBroadcastResponse: TypeAlias = "BroadcastSendJob"
 
 
 class ListBroadcastRecipientsQuery(TypedDict, total=False):
@@ -20450,20 +18593,10 @@ class ListBroadcastRecipientsResponse(TypedDict, total=False):
     summary: Required[ListBroadcastRecipientsResponseSummary]
 
 
-ListBroadcastRecipientsItem: TypeAlias = "BroadcastRecipient"
-
-AddBroadcastRecipientsBody: TypeAlias = "CreateBroadcastBodyRecipients"
-
-AddBroadcastRecipientsResponse: TypeAlias = "BroadcastRecipientsAdded"
-
-
 class CreateBroadcastRecipientImportBody(TypedDict, total=False):
     useSegment: Literal[True]
     contactIds: list[str]
     phones: list[str]
-
-
-CreateBroadcastRecipientImportResponse: TypeAlias = "BroadcastRecipientImportJob"
 
 
 class ListCallsQuery(TypedDict, total=False):
@@ -20481,9 +18614,6 @@ class ListCallsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListCallsItem: TypeAlias = "Call"
-
-
 class CreateCallBody(TypedDict, total=False):
     to: Required[str]
     fromNumber: str
@@ -20496,8 +18626,6 @@ class CreateCallBody(TypedDict, total=False):
     voicemailDropMessage: str
     ringTimeoutSeconds: int
 
-
-CreateCallResponse: TypeAlias = "DialedCall"
 
 EstimateCallQuery = TypedDict(
     "EstimateCallQuery",
@@ -20515,24 +18643,16 @@ EstimateCallQuery = TypedDict(
     total=False,
 )
 
-EstimateCallResponse: TypeAlias = "CallEstimate"
-
 
 class GetCallPermissionsQuery(TypedDict, total=False):
     accountId: Required[str]
     to: Required[str]
 
 
-GetCallPermissionsResponse: TypeAlias = "CallPermissions"
-
-
 class CreateCallPermissionRequestBody(TypedDict, total=False):
     accountId: Required[str]
     to: Required[str]
     bodyText: str
-
-
-CreateCallPermissionRequestResponse: TypeAlias = "CallPermissionRequest"
 
 
 class CreateWhatsAppCallBody(TypedDict, total=False):
@@ -20542,9 +18662,6 @@ class CreateWhatsAppCallBody(TypedDict, total=False):
     recordOverride: bool
 
 
-CreateWhatsAppCallResponse: TypeAlias = "PlacedWhatsAppCall"
-
-
 class EstimateWhatsAppCallQuery(TypedDict, total=False):
     accountId: Required[str]
     to: Required[str]
@@ -20552,17 +18669,9 @@ class EstimateWhatsAppCallQuery(TypedDict, total=False):
     recording: bool
 
 
-EstimateWhatsAppCallResponse: TypeAlias = "WhatsAppCallEstimate"
-
-GetCallResponse: TypeAlias = "Call"
-
-
 class GetCallRecordingResponse(TypedDict, total=False):
     url: Required[str | None]
     contentNotRetained: Literal[True]
-
-
-EndCallResponse: TypeAlias = "CancelPhoneNumberPortInResponse"
 
 
 class TransferCallBody(TypedDict, total=False):
@@ -20573,9 +18682,6 @@ class TransferCallBody(TypedDict, total=False):
 class TransferCallResponse(TypedDict, total=False):
     id: Required[str]
     transferredTo: Required[str]
-
-
-GetProfileCallLimitsResponse: TypeAlias = "ProfileCallLimits"
 
 
 class ListCrmContactsQuery(TypedDict, total=False):
@@ -20593,9 +18699,6 @@ class ListCrmContactsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListCrmContactsItem: TypeAlias = "CrmContact"
-
-
 class CreateCrmContactBody(TypedDict, total=False):
     firstName: str | None
     lastName: str | None
@@ -20607,15 +18710,9 @@ class CreateCrmContactBody(TypedDict, total=False):
     createAs: Literal["lead", "contact"]
 
 
-CreateCrmContactResponse: TypeAlias = "CrmContact"
-
-
 class GetCrmContactQuery(TypedDict, total=False):
     properties: str
     includeRaw: Literal["true", "false"]
-
-
-GetCrmContactResponse: TypeAlias = "CrmContact"
 
 
 class UpdateCrmContactBody(TypedDict, total=False):
@@ -20626,9 +18723,6 @@ class UpdateCrmContactBody(TypedDict, total=False):
     company: str | None
     ownerId: str | None
     properties: dict[str, str | float | bool | None]
-
-
-UpdateCrmContactResponse: TypeAlias = "CrmContact"
 
 
 class CreateCrmActivityBody(TypedDict, total=False):
@@ -20649,9 +18743,6 @@ class CreateCrmActivityBody(TypedDict, total=False):
     occurredAt: str
 
 
-CreateCrmActivityResponse: TypeAlias = "CrmActivity"
-
-
 class ListCrmDealsQuery(TypedDict, total=False):
     properties: str
     includeRaw: Literal["true", "false"]
@@ -20666,13 +18757,6 @@ class ListCrmDealsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListCrmDealsItem: TypeAlias = "CrmDeal"
-
-GetCrmDealQuery: TypeAlias = "GetCrmContactQuery"
-
-GetCrmDealResponse: TypeAlias = "CrmDeal"
-
-
 class UpdateCrmDealBody(TypedDict, total=False):
     name: str
     stage: str
@@ -20681,9 +18765,6 @@ class UpdateCrmDealBody(TypedDict, total=False):
     closeDate: str | None
     ownerId: str
     properties: dict[str, str | float | bool | None]
-
-
-UpdateCrmDealResponse: TypeAlias = "CrmDeal"
 
 
 class ListCrmOwnersQuery(TypedDict, total=False):
@@ -20695,9 +18776,6 @@ class ListCrmOwnersQuery(TypedDict, total=False):
 class ListCrmOwnersResponse(TypedDict, total=False):
     data: Required[list[CrmOwner]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListCrmOwnersItem: TypeAlias = "CrmOwner"
 
 
 class ListConversationsQuery(TypedDict, total=False):
@@ -20737,9 +18815,6 @@ class ListConversationsResponse(TypedDict, total=False):
     meta: Required[ListCommentedPostsResponseMeta]
 
 
-ListConversationsItem: TypeAlias = "Conversation"
-
-
 class SearchConversationsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -20752,18 +18827,8 @@ class SearchConversationsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-SearchConversationsItem: TypeAlias = "ConversationParticipantMatch"
-
-GetConversationResponse: TypeAlias = "ConversationDetail"
-
-
 class UpdateConversationBody(TypedDict, total=False):
     status: Required[Literal["active", "archived"]]
-
-
-UpdateConversationResponse: TypeAlias = "UpdatedConversation"
-
-DeleteConversationResponse: TypeAlias = "DeletedConversation"
 
 
 class ListConversationMessagesQuery(TypedDict, total=False):
@@ -20864,15 +18929,9 @@ class ListConversationMessagesResponse(TypedDict, total=False):
     sortApplied: Required[Literal["sent-desc", "sent-asc"]]
 
 
-ListConversationMessagesItem: TypeAlias = "ListConversationMessagesResponseDataItem"
-
-
 class CreateConversationReadResponse(TypedDict, total=False):
     conversationId: Required[str]
     markedCount: Required[int]
-
-
-CreateTypingIndicatorResponse: TypeAlias = "TypingIndicator"
 
 
 class CreateThreadControlChangeBody(TypedDict, total=False):
@@ -20880,9 +18939,6 @@ class CreateThreadControlChangeBody(TypedDict, total=False):
     target: Literal["ai_agent"]
     targetAppId: str
     metadata: str
-
-
-CreateThreadControlChangeResponse: TypeAlias = "ThreadControlChange"
 
 
 class UpdateMessageBodyReplyMarkupKeyboardItemItem(TypedDict, total=False):
@@ -20901,20 +18957,8 @@ class UpdateMessageBody(TypedDict, total=False):
     replyMarkup: UpdateMessageBodyReplyMarkup
 
 
-UpdateMessageResponse: TypeAlias = "UpdatedMessage"
-
-DeleteMessageResponse: TypeAlias = "DeletedResource"
-
-
 class CreateMessageReactionBody(TypedDict, total=False):
     emoji: Required[str]
-
-
-CreateMessageReactionResponse: TypeAlias = "MessageReaction"
-
-DeleteMessageReactionResponse: TypeAlias = "DeletedMessageReaction"
-
-GetMessageAttachmentResponse: TypeAlias = "MessageAttachment"
 
 
 class ListConversationLabelsResponse(TypedDict, total=False):
@@ -20925,20 +18969,8 @@ class CreateConversationLabelBody(TypedDict, total=False):
     labelId: Required[str]
 
 
-CreateConversationLabelResponse: TypeAlias = "ConversationLabelChange"
-
-DeleteConversationLabelResponse: TypeAlias = "ConversationLabelChange"
-
-ListAccountConversationLabelsResponse: TypeAlias = "ListConversationLabelsResponse"
-
-
 class CreateAccountConversationLabelBody(TypedDict, total=False):
     name: Required[str]
-
-
-CreateAccountConversationLabelResponse: TypeAlias = "ConversationLabel"
-
-DeleteAccountConversationLabelResponse: TypeAlias = "DeletedResource"
 
 
 class SearchMessagesQuery(TypedDict, total=False):
@@ -20967,9 +18999,6 @@ class SearchMessagesResponse(TypedDict, total=False):
     data: Required[list[MessageSearchHit]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[SearchMessagesResponseMeta]
-
-
-SearchMessagesItem: TypeAlias = "MessageSearchHit"
 
 
 class SendMessageBodyLocation(TypedDict, total=False):
@@ -21038,9 +19067,6 @@ class SendMessageBody(TypedDict, total=False):
     rcs: SendMessageBodyRcs
 
 
-SendMessageResponse: TypeAlias = "SentMessage"
-
-
 class ListCreatorCampaignsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -21053,9 +19079,6 @@ class ListCreatorCampaignsQuery(TypedDict, total=False):
 class ListCreatorCampaignsResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaign]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListCreatorCampaignsItem: TypeAlias = "CreatorCampaign"
 
 
 class CreateCreatorCampaignBodyEconomicsOption1(TypedDict, total=False):
@@ -21183,13 +19206,6 @@ class CreateCreatorCampaignBody(TypedDict, total=False):
     creatorPortalUrl: str | None
 
 
-CreateCreatorCampaignResponse: TypeAlias = "CreatorCampaign"
-
-GetCreatorCampaignQuery: TypeAlias = "GetAccountQuery"
-
-GetCreatorCampaignResponse: TypeAlias = "CreatorCampaign"
-
-
 class UpdateCreatorCampaignBodyCaps(TypedDict, total=False):
     maxParticipants: int
     maxSubmissionsPerParticipantPerDay: int
@@ -21242,31 +19258,14 @@ class UpdateCreatorCampaignBody(TypedDict, total=False):
     creatorPortalUrl: str | None
 
 
-UpdateCreatorCampaignResponse: TypeAlias = "CreatorCampaign"
-
-ActivateCreatorCampaignResponse: TypeAlias = "CreatorCampaign"
-
-PauseCreatorCampaignResponse: TypeAlias = "CreatorCampaign"
-
-CloseCreatorCampaignResponse: TypeAlias = "CreatorCampaign"
-
-
 class RaiseCreatorCampaignBudgetBody(TypedDict, total=False):
     budgetCents: Required[int]
-
-
-RaiseCreatorCampaignBudgetResponse: TypeAlias = "CreatorCampaign"
-
-CreateCreatorCampaignInviteLinkResponse: TypeAlias = "CreatorCampaignInviteLink"
 
 
 class CreateCreatorCampaignAdjustmentBody(TypedDict, total=False):
     participantId: Required[str]
     amountCents: Required[int]
     cause: Required[str]
-
-
-CreateCreatorCampaignAdjustmentResponse: TypeAlias = "CreatorCampaignAdjustment"
 
 
 class ListCreatorCampaignParticipantsQuery(TypedDict, total=False):
@@ -21281,47 +19280,19 @@ class ListCreatorCampaignParticipantsResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListCreatorCampaignParticipantsItem: TypeAlias = "CreatorCampaignParticipant"
-
-
 class InviteCreatorCampaignParticipantBody(TypedDict, total=False):
     displayName: Required[str]
     email: str
-
-
-InviteCreatorCampaignParticipantResponse: TypeAlias = (
-    "CreatorCampaignInvitedParticipant"
-)
-
-GetCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipant"
-
-ApproveCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipant"
-
-DenyCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipant"
-
-SuspendCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipant"
-
-ReinstateCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipant"
-
-RemoveCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipant"
-
-ResendCreatorCampaignInviteResponse: TypeAlias = "CreatorCampaignParticipant"
 
 
 class MoveCreatorCampaignParticipantBody(TypedDict, total=False):
     targetCampaignId: Required[str]
 
 
-MoveCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignParticipantMove"
-
-
 class SettleCreatorCampaignParticipantBody(TypedDict, total=False):
     amountCents: int
     externalReference: str
     recordOnly: bool
-
-
-SettleCreatorCampaignParticipantResponse: TypeAlias = "CreatorCampaignSettlement"
 
 
 class ListCreatorCampaignSubmissionsQuery(TypedDict, total=False):
@@ -21377,20 +19348,8 @@ class ListCreatorCampaignSubmissionsResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListCreatorCampaignSubmissionsItem: TypeAlias = "CreatorCampaignSubmission"
-
-GetCreatorCampaignSubmissionResponse: TypeAlias = "CreatorCampaignSubmission"
-
-ApproveCreatorCampaignSubmissionResponse: TypeAlias = "CreatorCampaignSubmission"
-
-
 class RejectCreatorCampaignSubmissionBody(TypedDict, total=False):
     reason: Required[str]
-
-
-RejectCreatorCampaignSubmissionResponse: TypeAlias = "CreatorCampaignSubmission"
-
-ReopenCreatorCampaignSubmissionResponse: TypeAlias = "CreatorCampaignSubmission"
 
 
 class ListCreatorCampaignDraftsQuery(TypedDict, total=False):
@@ -21406,17 +19365,6 @@ class ListCreatorCampaignDraftsResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListCreatorCampaignDraftsItem: TypeAlias = "CreatorCampaignDraft"
-
-GetCreatorCampaignDraftResponse: TypeAlias = "CreatorCampaignDraft"
-
-ApproveCreatorCampaignDraftResponse: TypeAlias = "CreatorCampaignDraft"
-
-RejectCreatorCampaignDraftBody: TypeAlias = "RejectCreatorCampaignSubmissionBody"
-
-RejectCreatorCampaignDraftResponse: TypeAlias = "CreatorCampaignDraft"
-
-
 class RequestCreatorCampaignDraftRevisionBodyCommentsItem(TypedDict, total=False):
     atMs: int | None
     body: Required[str]
@@ -21425,9 +19373,6 @@ class RequestCreatorCampaignDraftRevisionBodyCommentsItem(TypedDict, total=False
 class RequestCreatorCampaignDraftRevisionBody(TypedDict, total=False):
     note: str
     comments: list[RequestCreatorCampaignDraftRevisionBodyCommentsItem]
-
-
-RequestCreatorCampaignDraftRevisionResponse: TypeAlias = "CreatorCampaignDraft"
 
 
 class ListCreatorCampaignSamplesQuery(TypedDict, total=False):
@@ -21443,20 +19388,8 @@ class ListCreatorCampaignSamplesResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListCreatorCampaignSamplesItem: TypeAlias = "CreatorCampaignSample"
-
-ApproveCreatorCampaignSampleResponse: TypeAlias = "CreatorCampaignSample"
-
-DeclineCreatorCampaignSampleBody: TypeAlias = "RejectCreatorCampaignSubmissionBody"
-
-DeclineCreatorCampaignSampleResponse: TypeAlias = "CreatorCampaignSample"
-
-
 class ShipCreatorCampaignSampleBody(TypedDict, total=False):
     trackingUrl: str
-
-
-ShipCreatorCampaignSampleResponse: TypeAlias = "CreatorCampaignSample"
 
 
 class ListCreatorCampaignOrdersQuery(TypedDict, total=False):
@@ -21472,17 +19405,9 @@ class ListCreatorCampaignOrdersResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListCreatorCampaignOrdersItem: TypeAlias = "CreatorCampaignOrder"
-
-ListCreatorCampaignReferralCodesQuery: TypeAlias = "ListExternalPostsQuery"
-
-
 class ListCreatorCampaignReferralCodesResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignReferralCode]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListCreatorCampaignReferralCodesItem: TypeAlias = "CreatorCampaignReferralCode"
 
 
 class GetCreatorCampaignMetricsQuery(TypedDict, total=False):
@@ -21514,9 +19439,6 @@ class GetCreatorCampaignMetricsResponse(TypedDict, total=False):
     meta: Required[GetCreatorCampaignMetricsResponseMeta]
 
 
-GetCreatorCampaignMetricsItem: TypeAlias = "CreatorCampaignMetricsTotals | CreatorCampaignMetricsParticipant | CreatorCampaignMetricsPost"
-
-
 class LaunchCreatorCampaignAdsBody(TypedDict, total=False):
     submissionIds: Required[list[str]]
     network: Required[Literal["meta", "tiktok"]]
@@ -21531,9 +19453,6 @@ class LaunchCreatorCampaignAdsBody(TypedDict, total=False):
     callToAction: str
     linkUrl: str
     status: Literal["ACTIVE", "PAUSED"]
-
-
-LaunchCreatorCampaignAdsResponse: TypeAlias = "CreatorAdsLaunchJob"
 
 
 class ListPayoutLedgerEntriesQuery(TypedDict, total=False):
@@ -21570,16 +19489,10 @@ class ListPayoutLedgerEntriesResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListPayoutLedgerEntriesItem: TypeAlias = "LedgerEntry"
-
-
 class GetPayoutBalancesQuery(TypedDict, total=False):
     scopeType: Required[str]
     scopeId: Required[str]
     currency: str
-
-
-GetPayoutBalancesResponse: TypeAlias = "LedgerScopeBalances"
 
 
 class ListPayoutPayablesQuery(TypedDict, total=False):
@@ -21594,9 +19507,6 @@ class ListPayoutPayablesResponse(TypedDict, total=False):
     pagination: Required[ListExternalPostsResponsePagination]
 
 
-ListPayoutPayablesItem: TypeAlias = "CreatorPayable"
-
-
 class ListPayoutBatchesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -21607,9 +19517,6 @@ class ListPayoutBatchesQuery(TypedDict, total=False):
 class ListPayoutBatchesResponse(TypedDict, total=False):
     data: Required[list[PayoutBatch]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListPayoutBatchesItem: TypeAlias = "PayoutBatch"
 
 
 class CreatePayoutBatchBody(TypedDict, total=False):
@@ -21630,25 +19537,9 @@ class PreviewPayoutBatchBody(TypedDict, total=False):
     excludeParticipantIds: list[str]
 
 
-PreviewPayoutBatchResponse: TypeAlias = "PayoutBatchPreview"
-
-GetPayoutBatchResponse: TypeAlias = "PayoutBatch"
-
-ConfirmPayoutBatchResponse: TypeAlias = "PayoutBatch"
-
-CancelPayoutBatchResponse: TypeAlias = "PayoutBatch"
-
-GetBalanceResponse: TypeAlias = "Balance"
-
-ListBalanceTopUpsQuery: TypeAlias = "ListExternalPostsQuery"
-
-
 class ListBalanceTopUpsResponse(TypedDict, total=False):
     data: Required[list[BalanceTopUp]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListBalanceTopUpsItem: TypeAlias = "BalanceTopUp"
 
 
 class CreateBalanceTopUpBody(TypedDict, total=False):
@@ -21657,24 +19548,8 @@ class CreateBalanceTopUpBody(TypedDict, total=False):
     paymentMethodId: str
 
 
-CreateBalanceTopUpResponse: TypeAlias = "BalanceTopUpPayment"
-
-
 class PreviewBalanceTopUpBody(TypedDict, total=False):
     amountCents: Required[int]
-
-
-PreviewBalanceTopUpResponse: TypeAlias = "BalanceTopUpPreview"
-
-ConfirmBalanceTopUpResponse: TypeAlias = "BalanceTopUp"
-
-CancelBalanceTopUpResponse: TypeAlias = "BalanceTopUp"
-
-GetBalanceTopUpInvoiceResponse: TypeAlias = "BalanceTopUpInvoice"
-
-GetBalanceTopUpReceiptResponse: TypeAlias = "BalanceTopUpReceipt"
-
-GetBalanceAutoRechargeResponse: TypeAlias = "BalanceAutoRecharge"
 
 
 class UpdateBalanceAutoRechargeBody(TypedDict, total=False):
@@ -21686,25 +19561,14 @@ class UpdateBalanceAutoRechargeBody(TypedDict, total=False):
     consentWording: str
 
 
-UpdateBalanceAutoRechargeResponse: TypeAlias = "BalanceAutoRecharge"
-
-
 class CreateCreatorPortalLinkRecoveryBody(TypedDict, total=False):
     email: Required[str]
     campaignId: str
 
 
-CreateCreatorPortalLinkRecoveryResponse: TypeAlias = "CreatorPortalLinkRecovery"
-
-GetCreatorPortalResponse: TypeAlias = "CreatorPortal"
-
-
 class JoinCreatorCampaignBody(TypedDict, total=False):
     displayName: str
     email: str
-
-
-JoinCreatorCampaignResponse: TypeAlias = "CreatorPortalJoin"
 
 
 class StartCreatorPortalConnectionBody(TypedDict, total=False):
@@ -21713,24 +19577,13 @@ class StartCreatorPortalConnectionBody(TypedDict, total=False):
     returnUrl: str
 
 
-StartCreatorPortalConnectionResponse: TypeAlias = "CreatorPortalConnection"
-
-RemoveCreatorPortalAccountResponse: TypeAlias = "DeletedResource"
-
-
 class CreateCreatorPortalSubmissionBody(TypedDict, total=False):
     url: Required[str]
     draftId: str
 
 
-CreateCreatorPortalSubmissionResponse: TypeAlias = "CreatorPortalSubmission"
-
-
 class UpdateCreatorPortalSubmissionBody(TypedDict, total=False):
     sparkAuthCode: Required[str | None]
-
-
-UpdateCreatorPortalSubmissionResponse: TypeAlias = "CreatorPortalSparkCode"
 
 
 class CreateCreatorPortalDraftUploadBody(TypedDict, total=False):
@@ -21748,17 +19601,11 @@ class CreateCreatorPortalDraftUploadBody(TypedDict, total=False):
     size: int
 
 
-CreateCreatorPortalDraftUploadResponse: TypeAlias = "CreatorPortalDraftUpload"
-
-
 class CreateCreatorPortalDraftBody(TypedDict, total=False):
     mediaUrl: Required[str]
     mediaType: Required[Literal["video", "image"]]
     caption: str
     revisionOf: str
-
-
-CreateCreatorPortalDraftResponse: TypeAlias = "CreatorPortalDraft"
 
 
 class CreateCreatorPortalSampleBodyShippingAddress(TypedDict, total=False):
@@ -21779,17 +19626,9 @@ class CreateCreatorPortalSampleBody(TypedDict, total=False):
     note: str
 
 
-CreateCreatorPortalSampleResponse: TypeAlias = "CreatorPortalSample"
-
-ListCreatorPortalPayoutsQuery: TypeAlias = "ListExternalPostsQuery"
-
-
 class ListCreatorPortalPayoutsResponse(TypedDict, total=False):
     data: Required[list[CreatorPortalPayoutEntry]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListCreatorPortalPayoutsItem: TypeAlias = "CreatorPortalPayoutEntry"
 
 
 class CreateCreatorPortalPayoutOnboardingBody(TypedDict, total=False):
@@ -21797,19 +19636,9 @@ class CreateCreatorPortalPayoutOnboardingBody(TypedDict, total=False):
     returnUrl: str
 
 
-CreateCreatorPortalPayoutOnboardingResponse: TypeAlias = "CreatorPortalPayoutOnboarding"
-
-CreateCreatorPortalPayoutLoginResponse: TypeAlias = "CreatorPortalPayoutLogin"
-
-ListWebhooksQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListWebhooksResponse(TypedDict, total=False):
     data: Required[list[Webhook]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWebhooksItem: TypeAlias = "Webhook"
 
 
 class CreateWebhookBody(TypedDict, total=False):
@@ -21864,11 +19693,6 @@ class CreateWebhookBody(TypedDict, total=False):
     accountIds: list[str]
 
 
-CreateWebhookResponse: TypeAlias = "CreatedWebhook"
-
-GetWebhookResponse: TypeAlias = "Webhook"
-
-
 class UpdateWebhookBody(TypedDict, total=False):
     name: str
     url: str
@@ -21917,11 +19741,6 @@ class UpdateWebhookBody(TypedDict, total=False):
     ]
     profileIds: list[str]
     accountIds: list[str]
-
-
-UpdateWebhookResponse: TypeAlias = "Webhook"
-
-DeleteWebhookResponse: TypeAlias = "DeletedResource"
 
 
 class CreateWebhookTestBody(TypedDict, total=False):
@@ -22095,9 +19914,6 @@ class CreateWebhookTestBody(TypedDict, total=False):
     ]
 
 
-CreateWebhookTestResponse: TypeAlias = "WebhookTest"
-
-
 class ListWebhookDeliveriesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -22127,9 +19943,6 @@ class ListWebhookDeliveriesResponseDataItem(TypedDict, total=False):
 class ListWebhookDeliveriesResponse(TypedDict, total=False):
     data: Required[list[ListWebhookDeliveriesResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListWebhookDeliveriesItem: TypeAlias = "ListWebhookDeliveriesResponseDataItem"
 
 
 class CreateWebhookRedeliveryResponse(TypedDict, total=False):
@@ -22191,35 +20004,14 @@ class ListLogsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListLogsItem: TypeAlias = "ListLogsResponseDataItem"
-
-ListPostLogsQuery: TypeAlias = "ListExternalPostsQuery"
-
-ListPostLogsResponse: TypeAlias = "ListLogsResponse"
-
-ListPostLogsItem: TypeAlias = "ListLogsResponseDataItem"
-
-VerifyAuthResponse: TypeAlias = "VerifiedKey"
-
-ListTeamMembersQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListTeamMembersResponse(TypedDict, total=False):
     data: Required[list[TeamMember]]
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTeamMembersItem: TypeAlias = "TeamMember"
-
-ListApiKeysQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListApiKeysResponse(TypedDict, total=False):
     data: Required[list[ApiKey]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListApiKeysItem: TypeAlias = "ApiKey"
 
 
 class CreateApiKeyBody(TypedDict, total=False):
@@ -22249,13 +20041,6 @@ class CreateApiKeyBody(TypedDict, total=False):
     ]
 
 
-CreateApiKeyResponse: TypeAlias = "CreatedApiKey"
-
-DeleteApiKeyResponse: TypeAlias = "DeletedResource"
-
-GetUsageResponse: TypeAlias = "Usage"
-
-
 class GetCallUsageQuery(TypedDict, total=False):
     fromDate: Required[str]
     toDate: Required[str]
@@ -22265,22 +20050,12 @@ class GetCallUsageQuery(TypedDict, total=False):
     groupBy: Literal["day", "number", "channel", "profile"]
 
 
-GetCallUsageResponse: TypeAlias = "CallUsage"
-
-
 class GetMessageUsageQuery(TypedDict, total=False):
     fromDate: Required[str]
     toDate: Required[str]
     number: str
     profileId: str
     groupBy: Literal["day", "number", "profile"]
-
-
-GetMessageUsageResponse: TypeAlias = "MessageUsage"
-
-GetBillingResponse: TypeAlias = "Billing"
-
-GetXPricingResponse: TypeAlias = "XPricing"
 
 
 class CreateFeedbackBodyAgent(TypedDict, total=False):
@@ -22299,14 +20074,8 @@ class CreateFeedbackBody(TypedDict, total=False):
     agent: CreateFeedbackBodyAgent
 
 
-CreateFeedbackResponse: TypeAlias = "Feedback"
-
-
 class ListConnectedAppsResponse(TypedDict, total=False):
     data: Required[list[ConnectedApp]]
-
-
-DeleteConnectedAppResponse: TypeAlias = "RevokedConnectedApp"
 
 
 class ListSupportRunsQuery(TypedDict, total=False):
@@ -22318,9 +20087,6 @@ class ListSupportRunsQuery(TypedDict, total=False):
 class ListSupportRunsResponse(TypedDict, total=False):
     data: Required[list[SupportRun]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListSupportRunsItem: TypeAlias = "SupportRun"
 
 
 class CreateSupportRunBodyContext(TypedDict, total=False):
@@ -22337,10 +20103,6 @@ class CreateSupportRunBody(TypedDict, total=False):
     maxCostUsd: float
 
 
-CreateSupportRunResponse: TypeAlias = "StartedSupportRunJob"
-
-GetSupportRunResponse: TypeAlias = "SupportRun"
-
 CreateVerificationBody = TypedDict(
     "CreateVerificationBody",
     {
@@ -22353,14 +20115,6 @@ CreateVerificationBody = TypedDict(
     },
     total=False,
 )
-
-CreateVerificationResponse: TypeAlias = "CreatedVerification"
-
-GetVerificationResponse: TypeAlias = "Verification"
-
-CreateVerificationCheckBody: TypeAlias = "VerifyWhatsAppCallerIdBody"
-
-CreateVerificationCheckResponse: TypeAlias = "VerificationCheck"
 
 
 class ListPostsQuery(TypedDict, total=False):
@@ -22387,9 +20141,6 @@ class ListPostsQuery(TypedDict, total=False):
 class ListPostsResponse(TypedDict, total=False):
     data: Required[list[Post]]
     pagination: Required[ListExternalPostsResponsePagination]
-
-
-ListPostsItem: TypeAlias = "Post"
 
 
 class CreatePostBody(TypedDict, total=False):
@@ -22429,17 +20180,6 @@ class CreatePostBody(TypedDict, total=False):
     profileId: str
 
 
-CreatePostResponse: TypeAlias = "Post"
-
-ValidatePostBody: TypeAlias = "CreatePostBody"
-
-ValidatePostResponse: TypeAlias = "PostValidation"
-
-GetPostQuery: TypeAlias = "GetAccountQuery"
-
-GetPostResponse: TypeAlias = "Post"
-
-
 class UpdatePostBody(TypedDict, total=False):
     content: str | None
     title: str
@@ -22476,29 +20216,14 @@ class UpdatePostBody(TypedDict, total=False):
     recycling: PostRecyclingUpdate
 
 
-UpdatePostResponse: TypeAlias = "Post"
-
-DeletePostResponse: TypeAlias = "DeletedResource"
-
-CreatePostEditBody: TypeAlias = "TwitterPostEdit | DiscordPostEdit | RedditPostEdit | LinkedinPostEdit | TelegramPostEdit | PinterestPostEdit | GooglebusinessPostEdit | SlackPostEdit | YoutubePostEdit | FacebookPostEdit"
-
-CreatePostEditResponse: TypeAlias = "PostEditJob"
-
-
 class CreatePostPinBody(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
     accountId: str
 
 
-CreatePostPinResponse: TypeAlias = "PostPin"
-
-
 class DeletePostPinQuery(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
     accountId: str
-
-
-DeletePostPinResponse: TypeAlias = "PostPin"
 
 
 class UpdatePostCommentSettingsBody(TypedDict, total=False):
@@ -22507,16 +20232,8 @@ class UpdatePostCommentSettingsBody(TypedDict, total=False):
     enabled: Required[bool]
 
 
-UpdatePostCommentSettingsResponse: TypeAlias = "PostCommentSettings"
-
-
 class CreatePostReviewBody(TypedDict, total=False):
     decision: Required[Literal["approve", "reject"]]
-
-
-CreatePostReviewResponse: TypeAlias = "Post"
-
-CreatePostRetryResponse: TypeAlias = "PublishJob"
 
 
 class CreatePostPlatformDeletionBody(TypedDict, total=False):
@@ -22542,36 +20259,8 @@ class CreatePostPlatformDeletionBody(TypedDict, total=False):
     accountId: str
 
 
-CreatePostPlatformDeletionResponse: TypeAlias = "PostUnpublishJob"
-
-UpdatePostRecyclingBody: TypeAlias = "PostRecyclingUpdate"
-
-UpdatePostRecyclingResponse: TypeAlias = "Post"
-
-DeletePostRecyclingResponse: TypeAlias = "Post"
-
-GetJobResponse: TypeAlias = "Job"
-
-
 class ValidatePostJobBody(TypedDict, total=False):
     csv: Required[str]
-
-
-ValidatePostJobResponse: TypeAlias = "PostJobValidation"
-
-CreatePostJobBody: TypeAlias = (
-    "PostImportJobRequest | PostDeleteJobRequest | QueueReshuffleJobRequest"
-)
-
-CreatePostJobResponse: TypeAlias = (
-    "PostBulkUploadJob | PostBulkDeleteJob | QueueReshuffleJob"
-)
-
-ValidateMediaBody: TypeAlias = (
-    "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data"
-)
-
-ValidateMediaResponse: TypeAlias = "MediaValidation"
 
 
 class CreateMediaUploadBody(TypedDict, total=False):
@@ -22605,11 +20294,6 @@ class CreateMediaUploadBody(TypedDict, total=False):
     size: float
 
 
-CreateMediaUploadResponse: TypeAlias = "MediaUpload"
-
-CompleteMediaUploadResponse: TypeAlias = "CompletedMediaUpload"
-
-
 class CreateMediaPreparationBody(TypedDict, total=False):
     url: Required[str]
     target: Required[
@@ -22634,9 +20318,6 @@ class CreateMediaPreparationBody(TypedDict, total=False):
     ]
 
 
-CreateMediaPreparationResponse: TypeAlias = "MediaPreparationJob"
-
-
 class ListProfilesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -22649,9 +20330,6 @@ class ListProfilesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListProfilesItem: TypeAlias = "Profile"
-
-
 class CreateProfileBody(TypedDict, total=False):
     name: Required[str]
     description: str
@@ -22662,11 +20340,6 @@ class CreateProfileBody(TypedDict, total=False):
     maxOutboundCallsPerHour: int | None
     maxDailyCallSpendUsd: float | None
     maxForwardedMinutesPerDay: int | None
-
-
-CreateProfileResponse: TypeAlias = "Profile"
-
-GetProfileResponse: TypeAlias = "Profile"
 
 
 class UpdateProfileBody(TypedDict, total=False):
@@ -22682,19 +20355,9 @@ class UpdateProfileBody(TypedDict, total=False):
     maxForwardedMinutesPerDay: int | None
 
 
-UpdateProfileResponse: TypeAlias = "Profile"
-
-DeleteProfileResponse: TypeAlias = "ProfileDeleteJob"
-
-ListQueuesQuery: TypeAlias = "ListOAuthAppsQuery"
-
-
 class ListQueuesResponse(TypedDict, total=False):
     data: Required[list[Queue]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListQueuesItem: TypeAlias = "Queue"
 
 
 class CreateQueueBodySlotsItem(TypedDict, total=False):
@@ -22710,11 +20373,6 @@ class CreateQueueBody(TypedDict, total=False):
     active: bool
 
 
-CreateQueueResponse: TypeAlias = "Queue"
-
-GetQueueResponse: TypeAlias = "Queue"
-
-
 class UpdateQueueBody(TypedDict, total=False):
     name: str
     description: str | None
@@ -22724,18 +20382,9 @@ class UpdateQueueBody(TypedDict, total=False):
     isDefault: Literal[True]
 
 
-UpdateQueueResponse: TypeAlias = "Queue"
-
-DeleteQueueResponse: TypeAlias = "QueueDeleteJob"
-
-
 class ListQueueSlotsQuery(TypedDict, total=False):
     count: int
 
-
-ListQueueSlotsResponse: TypeAlias = "QueueSlotPreview"
-
-GetNextQueueSlotResponse: TypeAlias = "NextQueueSlot"
 
 ListTrackingEventsQuery = TypedDict(
     "ListTrackingEventsQuery",
@@ -22828,9 +20477,6 @@ class ListTrackingEventsResponseDataItem(TypedDict, total=False):
 class ListTrackingEventsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingEventsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListTrackingEventsItem: TypeAlias = "ListTrackingEventsResponseDataItem"
 
 
 class CreateTrackingEventsBodyEventsItemUserClickIds(TypedDict, total=False):
@@ -23100,9 +20746,6 @@ class UpdateTrackingEventResponse(TypedDict, total=False):
     value: Required[float]
 
 
-DeleteTrackingEventQuery: TypeAlias = "GetTrackingEventQuery"
-
-
 class DeleteTrackingEventResponse(TypedDict, total=False):
     eventId: Required[str]
     destinations: Required[list[UpdateTrackingEventResponseDestinationsItem]]
@@ -23117,9 +20760,6 @@ class ListForwardingRulesQuery(TypedDict, total=False):
 class ListForwardingRulesResponse(TypedDict, total=False):
     data: Required[list[ForwardingRule]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListForwardingRulesItem: TypeAlias = "ForwardingRule"
 
 
 class CreateForwardingRuleBodyValueOverrideOption1(TypedDict, total=False):
@@ -23185,11 +20825,6 @@ class CreateForwardingRuleBody(TypedDict, total=False):
     apiSecret: str
 
 
-CreateForwardingRuleResponse: TypeAlias = "ForwardingRule"
-
-GetForwardingRuleResponse: TypeAlias = "ForwardingRule"
-
-
 class UpdateForwardingRuleBody(TypedDict, total=False):
     apiSecret: str
     eventNameMap: dict[str, str] | None
@@ -23210,17 +20845,9 @@ class UpdateForwardingRuleBody(TypedDict, total=False):
     )
 
 
-UpdateForwardingRuleResponse: TypeAlias = "ForwardingRule"
-
-ListTrackingSitesQuery: TypeAlias = "ListForwardingRulesQuery"
-
-
 class ListTrackingSitesResponse(TypedDict, total=False):
     data: Required[list[TrackingSite]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListTrackingSitesItem: TypeAlias = "TrackingSite"
 
 
 class CreateTrackingSiteBodyOption1(TypedDict, total=False):
@@ -23233,15 +20860,6 @@ class CreateTrackingSiteBodyOption1(TypedDict, total=False):
 class CreateTrackingSiteBodyOption2(TypedDict, total=False):
     profileId: Required[str]
     url: Required[str]
-
-
-CreateTrackingSiteBody: TypeAlias = (
-    "CreateTrackingSiteBodyOption1 | CreateTrackingSiteBodyOption2"
-)
-
-CreateTrackingSiteResponse: TypeAlias = "TrackingSite"
-
-GetTrackingSiteResponse: TypeAlias = "TrackingSite"
 
 
 class UpdateTrackingSiteBody(TypedDict, total=False):
@@ -23260,13 +20878,6 @@ class UpdateTrackingSiteBody(TypedDict, total=False):
     consentModeBridge: bool
 
 
-UpdateTrackingSiteResponse: TypeAlias = "TrackingSite"
-
-RotateTrackingSiteKeyResponse: TypeAlias = "TrackingSite"
-
-GetTrackingSiteDnsSetupResponse: TypeAlias = "TrackingSiteDnsSetup"
-
-
 class ListTrackingSiteRecentHitsResponse(TypedDict, total=False):
     data: Required[list[TrackingSiteHit]]
 
@@ -23283,9 +20894,6 @@ class ListTrackingLinksResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTrackingLinksItem: TypeAlias = "TrackingLink"
-
-
 class CreateTrackingLinkBodyDestinationsItem(TypedDict, total=False):
     url: Required[str]
     weight: Required[int]
@@ -23298,11 +20906,6 @@ class CreateTrackingLinkBody(TypedDict, total=False):
     campaign: TrackingLinkCampaignOption1
 
 
-CreateTrackingLinkResponse: TypeAlias = "TrackingLink"
-
-GetTrackingLinkResponse: TypeAlias = "TrackingLink"
-
-
 class UpdateTrackingLinkBody(TypedDict, total=False):
     name: str
     destinations: list[CreateTrackingLinkBodyDestinationsItem]
@@ -23310,19 +20913,9 @@ class UpdateTrackingLinkBody(TypedDict, total=False):
     status: Literal["active", "paused"]
 
 
-UpdateTrackingLinkResponse: TypeAlias = "TrackingLink"
-
-RotateTrackingLinkPostbackTokenResponse: TypeAlias = "TrackingLink"
-
-
 class GetTrackingLinkStatsQuery(TypedDict, total=False):
     fromDate: Required[str]
     toDate: Required[str]
-
-
-GetTrackingLinkStatsResponse: TypeAlias = "TrackingLinkStats"
-
-ListConversionsQuery: TypeAlias = "ListEmailDraftsQuery"
 
 
 class ListConversionsResponseDataItem(TypedDict, total=False):
@@ -23345,9 +20938,6 @@ class ListConversionsResponseDataItem(TypedDict, total=False):
 class ListConversionsResponse(TypedDict, total=False):
     data: Required[list[ListConversionsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListConversionsItem: TypeAlias = "ListConversionsResponseDataItem"
 
 
 class CreateConversionsBodyEventsItemOption2(TypedDict, total=False):
@@ -23471,11 +21061,6 @@ class ListTrackingDestinationsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTrackingDestinationsItem: TypeAlias = "ListTrackingDestinationsResponseDataItem"
-
-CreateTrackingDestinationQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class CreateTrackingDestinationBodyValue(TypedDict, total=False):
     currencyCode: Required[str]
     amount: Required[str]
@@ -23512,17 +21097,9 @@ class CreateTrackingDestinationResponseOption1(TypedDict, total=False):
     created: Required[bool]
 
 
-CreateTrackingDestinationResponse: TypeAlias = (
-    "CreateTrackingDestinationResponseOption1 | AdChange"
-)
-
-
 class GetTrackingDestinationQuery(TypedDict, total=False):
     adAccountId: Required[str]
     connectionId: str
-
-
-GetTrackingDestinationResponse: TypeAlias = "ListTrackingDestinationsResponseDataItem"
 
 
 class UpdateTrackingDestinationQuery(TypedDict, total=False):
@@ -23545,17 +21122,6 @@ class UpdateTrackingDestinationBody(TypedDict, total=False):
     value: CreateTrackingDestinationBodyValue
 
 
-UpdateTrackingDestinationResponse: TypeAlias = (
-    "ListTrackingDestinationsResponseDataItem | AdChange"
-)
-
-DeleteTrackingDestinationQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-DeleteTrackingDestinationResponse: TypeAlias = "AdChange"
-
-ListTrackingDestinationCampaignsQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class ListTrackingDestinationCampaignsResponseDataItem(TypedDict, total=False):
     campaignId: Required[str]
     conversionId: Required[str]
@@ -23565,9 +21131,6 @@ class ListTrackingDestinationCampaignsResponseDataItem(TypedDict, total=False):
 class ListTrackingDestinationCampaignsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingDestinationCampaignsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-LinkTrackingDestinationCampaignsQuery: TypeAlias = "UpdateTrackingDestinationQuery"
 
 
 class LinkTrackingDestinationCampaignsBody(TypedDict, total=False):
@@ -23583,21 +21146,6 @@ class LinkTrackingDestinationCampaignsResponseOption1(TypedDict, total=False):
     platform: Required[str]
     succeeded: Required[list[str]]
     failed: Required[list[LinkTrackingDestinationCampaignsResponseOption1FailedItem]]
-
-
-LinkTrackingDestinationCampaignsResponse: TypeAlias = (
-    "LinkTrackingDestinationCampaignsResponseOption1 | AdChange"
-)
-
-UnlinkTrackingDestinationCampaignsQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-UnlinkTrackingDestinationCampaignsBody: TypeAlias = (
-    "LinkTrackingDestinationCampaignsBody"
-)
-
-UnlinkTrackingDestinationCampaignsResponse: TypeAlias = (
-    "LinkTrackingDestinationCampaignsResponseOption1 | AdChange"
-)
 
 
 class GetTrackingMetricsQuery(TypedDict, total=False):
@@ -23668,9 +21216,6 @@ class GetTrackingMetricsResponseMeta(TypedDict, total=False):
 class GetTrackingMetricsResponse(TypedDict, total=False):
     data: Required[GetTrackingMetricsResponseData]
     meta: Required[GetTrackingMetricsResponseMeta]
-
-
-GetEventsOverviewQuery: TypeAlias = "GetTrackingEventQuery"
 
 
 class GetEventsOverviewResponseMeta(TypedDict, total=False):
@@ -23758,24 +21303,8 @@ class GetEventsDeliveryAccuracyResponse(TypedDict, total=False):
     meta: Required[GetEventsDailyResponseMeta]
 
 
-CreateConversionAuditBody: TypeAlias = (
-    "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data"
-)
-
-CreateConversionAuditResponse: TypeAlias = "ConversionAuditScanJob"
-
-GetConversionAuditResponse: TypeAlias = "ConversionAudit"
-
-
 class ListConversionAuditMonitorsResponse(TypedDict, total=False):
     data: Required[list[ConversionAuditMonitor]]
-
-
-CreateConversionAuditMonitorBody: TypeAlias = (
-    "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data"
-)
-
-CreateConversionAuditMonitorResponse: TypeAlias = "ConversionAuditMonitor"
 
 
 class ListTrackingConversionActionsQuery(TypedDict, total=False):
@@ -23820,13 +21349,6 @@ class ListTrackingConversionActionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTrackingConversionActionsItem: TypeAlias = (
-    "ListTrackingConversionActionsResponseDataItem"
-)
-
-CreateTrackingConversionActionQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class CreateTrackingConversionActionBody(TypedDict, total=False):
     adAccountId: Required[str]
     connectionId: str
@@ -23864,13 +21386,6 @@ class CreateTrackingConversionActionBody(TypedDict, total=False):
     primaryForGoal: bool
 
 
-CreateTrackingConversionActionResponse: TypeAlias = (
-    "ListTrackingConversionActionsResponseDataItem | AdChange"
-)
-
-UpdateTrackingConversionActionQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-
 class UpdateTrackingConversionActionBody(TypedDict, total=False):
     name: str
     status: Literal["ENABLED"]
@@ -23906,15 +21421,6 @@ class UpdateTrackingConversionActionBody(TypedDict, total=False):
     primaryForGoal: bool
 
 
-UpdateTrackingConversionActionResponse: TypeAlias = (
-    "ListTrackingConversionActionsResponseDataItem | AdChange"
-)
-
-DeleteTrackingConversionActionQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-DeleteTrackingConversionActionResponse: TypeAlias = "AdChange"
-
-
 class ListTrackingGoalsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -23945,11 +21451,6 @@ class ListTrackingGoalsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTrackingGoalsItem: TypeAlias = "ListTrackingGoalsResponseDataItem"
-
-UpdateTrackingGoalsQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-
 class UpdateTrackingGoalsBodyGoalsItem(TypedDict, total=False):
     category: Required[str]
     origin: Required[str]
@@ -23962,11 +21463,6 @@ class UpdateTrackingGoalsBody(TypedDict, total=False):
 
 class UpdateTrackingGoalsResponseOption1(TypedDict, total=False):
     data: Required[list[ListTrackingGoalsResponseDataItem]]
-
-
-UpdateTrackingGoalsResponse: TypeAlias = "UpdateTrackingGoalsResponseOption1 | AdChange"
-
-ListTrackingCustomGoalsQuery: TypeAlias = "ListTrackingGoalsQuery"
 
 
 class ListTrackingCustomGoalsResponseDataItem(TypedDict, total=False):
@@ -23982,11 +21478,6 @@ class ListTrackingCustomGoalsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTrackingCustomGoalsItem: TypeAlias = "ListTrackingCustomGoalsResponseDataItem"
-
-CreateTrackingCustomGoalQuery: TypeAlias = "UpdateAdUrlTagsQuery"
-
-
 class CreateTrackingCustomGoalBody(TypedDict, total=False):
     adAccountId: Required[str]
     connectionId: str
@@ -23994,27 +21485,9 @@ class CreateTrackingCustomGoalBody(TypedDict, total=False):
     conversionActionIds: Required[list[str]]
 
 
-CreateTrackingCustomGoalResponse: TypeAlias = (
-    "ListTrackingCustomGoalsResponseDataItem | AdChange"
-)
-
-UpdateTrackingCustomGoalQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-
 class UpdateTrackingCustomGoalBody(TypedDict, total=False):
     name: str
     conversionActionIds: list[str]
-
-
-UpdateTrackingCustomGoalResponse: TypeAlias = (
-    "ListTrackingCustomGoalsResponseDataItem | AdChange"
-)
-
-DeleteTrackingCustomGoalQuery: TypeAlias = "UpdateTrackingDestinationQuery"
-
-DeleteTrackingCustomGoalResponse: TypeAlias = "AdChange"
-
-ListTrackingCustomConversionsQuery: TypeAlias = "ListTrackingGoalsQuery"
 
 
 class ListTrackingCustomConversionsResponseDataItem(TypedDict, total=False):
@@ -24031,11 +21504,6 @@ class ListTrackingCustomConversionsResponseDataItem(TypedDict, total=False):
 class ListTrackingCustomConversionsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingCustomConversionsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-ListTrackingCustomConversionsItem: TypeAlias = (
-    "ListTrackingCustomConversionsResponseDataItem"
-)
 
 
 class CreateTrackingCustomConversionBody(TypedDict, total=False):
@@ -24060,27 +21528,9 @@ class CreateTrackingCustomConversionResponse(TypedDict, total=False):
     reused: Required[bool]
 
 
-GetTrackingCustomConversionQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-GetTrackingCustomConversionResponse: TypeAlias = (
-    "ListTrackingCustomConversionsResponseDataItem"
-)
-
-UpdateTrackingCustomConversionQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class UpdateTrackingCustomConversionBody(TypedDict, total=False):
     name: str
     defaultConversionValue: float
-
-
-UpdateTrackingCustomConversionResponse: TypeAlias = (
-    "ListTrackingCustomConversionsResponseDataItem"
-)
-
-DeleteTrackingCustomConversionQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-ListTrackingTagsQuery: TypeAlias = "ListTrackingGoalsQuery"
 
 
 class ListTrackingTagsResponseDataItemEventsOption1Item(TypedDict, total=False):
@@ -24124,9 +21574,6 @@ class ListTrackingTagsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-ListTrackingTagsItem: TypeAlias = "ListTrackingTagsResponseDataItem"
-
-
 class CreateTrackingTagBody(TypedDict, total=False):
     adAccountId: Required[str]
     connectionId: str
@@ -24162,15 +21609,6 @@ class CreateTrackingTagBody(TypedDict, total=False):
     ]
 
 
-CreateTrackingTagResponse: TypeAlias = "ListTrackingTagsResponseDataItem"
-
-GetTrackingTagQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-GetTrackingTagResponse: TypeAlias = "ListTrackingTagsResponseDataItem"
-
-UpdateTrackingTagQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class UpdateTrackingTagBody(TypedDict, total=False):
     name: str
     enableAutomaticMatching: bool
@@ -24195,9 +21633,6 @@ class UpdateTrackingTagBody(TypedDict, total=False):
     dataUseSetting: Literal["advertising_and_analytics", "analytics_only", "empty"]
     autoTagging: bool
     enableFirstPartyCookies: bool
-
-
-UpdateTrackingTagResponse: TypeAlias = "ListTrackingTagsResponseDataItem"
 
 
 class GetTrackingTagStatsQuery(TypedDict, total=False):
@@ -24235,9 +21670,6 @@ class GetTrackingTagStatsResponse(TypedDict, total=False):
     rows: Required[list[dict[str, JsonValue]]]
 
 
-ListTrackingTagEventsQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class ListTrackingTagEventsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingTagsResponseDataItemEventsOption1Item]]
 
@@ -24267,13 +21699,6 @@ class CreateTrackingTagEventBody(TypedDict, total=False):
     connectionId: str
 
 
-CreateTrackingTagEventResponse: TypeAlias = (
-    "ListTrackingTagsResponseDataItemEventsOption1Item"
-)
-
-UpdateTrackingTagEventQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class UpdateTrackingTagEventBody(TypedDict, total=False):
     name: str
     type: str
@@ -24297,19 +21722,9 @@ class UpdateTrackingTagEventBody(TypedDict, total=False):
     countingType: Literal["one", "every"]
 
 
-UpdateTrackingTagEventResponse: TypeAlias = (
-    "ListTrackingTagsResponseDataItemEventsOption1Item"
-)
-
-DeleteTrackingTagEventQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class DeleteTrackingTagEventResponse(TypedDict, total=False):
     id: Required[str]
     state: Required[Literal["deleted", "archived", "disabled"]]
-
-
-GetTrackingTagDiagnosticsQuery: TypeAlias = "GetTrackingDestinationQuery"
 
 
 class GetTrackingTagDiagnosticsResponseDataItem(TypedDict, total=False):
@@ -24324,18 +21739,8 @@ class GetTrackingTagDiagnosticsResponse(TypedDict, total=False):
     data: Required[list[GetTrackingTagDiagnosticsResponseDataItem]]
 
 
-GetTrackingTagAuditQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-GetTrackingTagAuditResponse: TypeAlias = "TrackingTagAudit"
-
-ListTrackingTagPartnersQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class ListTrackingTagPartnersResponse(TypedDict, total=False):
     data: Required[list[DefaultDestination]]
-
-
-ListTrackingTagUsersQuery: TypeAlias = "GetTrackingDestinationQuery"
 
 
 class ListTrackingTagUsersResponseDataItem(TypedDict, total=False):
@@ -24348,9 +21753,6 @@ class ListTrackingTagUsersResponse(TypedDict, total=False):
     data: Required[list[ListTrackingTagUsersResponseDataItem]]
 
 
-AssignTrackingTagUserQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class AssignTrackingTagUserBody(TypedDict, total=False):
     tasks: Required[list[str]]
 
@@ -24358,9 +21760,6 @@ class AssignTrackingTagUserBody(TypedDict, total=False):
 class AssignTrackingTagUserResponse(TypedDict, total=False):
     userId: Required[str]
     tasks: Required[list[str]]
-
-
-ListTrackingTagSharedAccountsQuery: TypeAlias = "GetTrackingDestinationQuery"
 
 
 class ListTrackingTagSharedAccountsResponseDataItem(TypedDict, total=False):
@@ -24374,14 +21773,8 @@ class ListTrackingTagSharedAccountsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingTagSharedAccountsResponseDataItem]]
 
 
-ShareTrackingTagQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-
 class ShareTrackingTagBody(TypedDict, total=False):
     targetAdAccountId: Required[str]
-
-
-UnshareTrackingTagQuery: TypeAlias = "GetTrackingDestinationQuery"
 
 
 class InstallTrackingTagBody(TypedDict, total=False):
@@ -24411,13 +21804,1295 @@ class InstallTrackingTagResponse(TypedDict, total=False):
     details: Required[dict[str, JsonValue]]
 
 
-GetTrackingTagInstallQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-GetTrackingTagInstallResponse: TypeAlias = "InstallTrackingTagResponse"
-
-RemoveTrackingTagInstallQuery: TypeAlias = "GetTrackingDestinationQuery"
-
-RemoveTrackingTagInstallResponse: TypeAlias = "InstallTrackingTagResponse"
+AccountSettings: TypeAlias = (
+    AccountSettingsOption1
+    | AccountSettingsOption2
+    | AccountSettingsOption3
+    | AccountSettingsOption4
+    | AccountSettingsOption5
+    | AccountSettingsOption6
+    | AccountSettingsOption7
+    | AccountSettingsOption8
+    | AccountSettingsOption9
+    | AccountSettingsOption10
+    | AccountSettingsOption11
+    | AccountSettingsOption12
+    | AccountSettingsOption13
+)
+WebhookSubscription: TypeAlias = WebhookSubscriptionOption1 | WebhookSubscriptionOption2
+WebhookSubscriptionRepair: TypeAlias = (
+    WebhookSubscriptionRepairOption1 | WebhookSubscriptionRepairOption2
+)
+BusinessAgentBusinessInformation: TypeAlias = dict[str, JsonValue]
+PublishingLimits: TypeAlias = PublishingLimitsOption1 | PublishingLimitsOption2
+ProfileLookup: TypeAlias = ProfileLookupOption1 | ProfileLookupOption2
+Sound: TypeAlias = SoundOption1 | SoundOption2
+AccountDestination: TypeAlias = (
+    DestinationPage
+    | DestinationLocation
+    | DestinationBoard
+    | DestinationOrganization
+    | DestinationMember
+    | DestinationPlaylist
+    | DestinationChannel
+)
+BusinessAgentFaq: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentWebsite: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentFile: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentSkill: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentUiSkill: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentAllowlistEntry: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentConnector: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentConnectorTool: TypeAlias = ProfileLookupOption1MediaItem
+BusinessAgentTestMessageAnswer: TypeAlias = dict[str, JsonValue]
+BusinessAgentEvent: TypeAlias = dict[str, JsonValue]
+BusinessAgentEvalRun: TypeAlias = dict[str, JsonValue]
+BusinessAgentEvaluations: TypeAlias = BusinessAgentEvalSummaries
+FacebookBlockedUser: TypeAlias = DefaultDestination
+GoogleBusinessFoodMenu: TypeAlias = dict[str, JsonValue]
+GoogleBusinessVoiceOfMerchantState: TypeAlias = dict[str, JsonValue]
+GoogleBusinessVerificationOption: TypeAlias = dict[str, JsonValue]
+AdAudienceRequest: TypeAlias = (
+    AdAudienceRequestOption1
+    | AdAudienceRequestOption2
+    | AdAudienceRequestOption3
+    | AdAudienceRequestOption4
+    | AdAudienceRequestOption5
+    | AdAudienceRequestOption6
+    | AdAudienceRequestOption7
+    | AdAudienceRequestOption8
+    | AdAudienceRequestOption9
+)
+TargetingPresetSpec: TypeAlias = AdAccountAdRequestTargeting
+AdValidation: TypeAlias = AdSetValidation
+PostMetricBreakdown: TypeAlias = dict[str, float]
+AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
+AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
+AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
+AutomationBacktest: TypeAlias = dict[str, JsonValue]
+AutomationPreview: TypeAlias = dict[str, JsonValue]
+ImessageGroup: TypeAlias = dict[str, JsonValue] | None
+SalesChannel: TypeAlias = InstagramHashtagResearchHashtag
+ProductVariant: TypeAlias = ProductVariantsItem
+CollectionMetafield: TypeAlias = ProductMetafield
+StoreOrderRefund: TypeAlias = StoreOrderRefundsItem
+BroadcastRecipientsAdded: TypeAlias = CreatedBroadcastRecipientsOption1
+RcsContent: TypeAlias = (
+    RcsContentOption1 | RcsContentOption2 | RcsContentOption3 | RcsContentOption4
+)
+RcsSuggestion: TypeAlias = (
+    RcsSuggestionOption1
+    | RcsSuggestionOption2
+    | RcsSuggestionOption3
+    | RcsSuggestionOption4
+    | RcsSuggestionOption5
+    | RcsSuggestionOption6
+)
+ConversationLabel: TypeAlias = InstagramHashtagResearchHashtag
+DestinationScheduledFor: TypeAlias = str
+WhatsAppPlatformOptions: TypeAlias = dict[str, JsonValue]
+FinishedJob: TypeAlias = (
+    FinishedJobOption1
+    | FinishedJobOption2
+    | FinishedJobOption3
+    | FinishedJobOption4
+    | FinishedJobOption5
+    | FinishedJobOption6
+    | FinishedJobOption7
+    | FinishedJobOption8
+    | FinishedJobOption9
+    | FinishedJobOption10
+    | FinishedJobOption11
+    | FinishedJobOption12
+    | FinishedJobOption13
+    | FinishedJobOption14
+    | FinishedJobOption15
+    | FinishedJobOption16
+    | FinishedJobOption17
+    | FinishedJobOption18
+    | FinishedJobOption19
+    | FinishedJobOption20
+    | FinishedJobOption21
+    | FinishedJobOption22
+    | FinishedJobOption23
+    | FinishedJobOption24
+    | FinishedJobOption25
+    | FinishedJobOption26
+    | FinishedJobOption27
+    | FinishedJobOption28
+    | FinishedJobOption29
+    | FinishedJobOption30
+    | FinishedJobOption31
+    | FinishedJobOption32
+    | FinishedJobOption33
+    | FinishedJobOption34
+    | FinishedJobOption35
+)
+Job: TypeAlias = (
+    PublishJob
+    | ExternalPostsSyncJob
+    | MediaPreparationJob
+    | BroadcastSendJob
+    | CampaignResultsUploadJob
+    | BroadcastRecipientImportJob
+    | ContactImportJob
+    | CustomFieldDeleteJob
+    | SequenceEnrollmentJob
+    | AccountDisconnectJob
+    | AccountProfileMoveJob
+    | ProfileDeleteJob
+    | PostEditJob
+    | PostUnpublishJob
+    | QueueDeleteJob
+    | AdCopyJob
+    | AdSetCopyJob
+    | CampaignCopyJob
+    | CampaignStatusChangeJob
+    | AdsSyncJob
+    | PostBulkUploadJob
+    | PostBulkDeleteJob
+    | QueueReshuffleJob
+    | YouTubeVideoEditJob
+    | ProductStateChangeJob
+    | ProductTagsChangeJob
+    | CollectionProductsChangeJob
+    | OrderEditJob
+    | OrderCancelJob
+    | CatalogSyncRunJob
+    | MetricReportJob
+    | AdCreateJob
+    | AdBoostJob
+    | AdMessagingJob
+    | AdVideoUploadJob
+    | CreatorAdsLaunchJob
+    | SupportRunJob
+    | ConversionAuditScanJob
+    | AutomationApprovalJob
+)
+MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
+TrackingSiteDnsSetup: TypeAlias = (
+    TrackingSiteDnsSetupOption1 | TrackingSiteDnsSetupOption2
+)
+ConversionAudit: TypeAlias = ConversionAuditScanJobResultOption1
+DiscoverImapSettingsResponse: TypeAlias = MailDiscovery
+ConnectImapMailboxResponse: TypeAlias = ImapConnection
+DeclareEmailSendAsResponse: TypeAlias = EmailSendAsIdentity
+RemoveEmailSendAsQuery: TypeAlias = ListEmailSendAsQuery
+ListEmailSharedMailboxesQuery: TypeAlias = ListEmailSendAsQuery
+AddEmailSharedMailboxResponse: TypeAlias = EmailSharedMailbox
+CreateEmailSignatureResponse: TypeAlias = EmailSignature
+ImportEmailSignaturesResponse: TypeAlias = ListEmailSignaturesResponse
+GetEmailSignatureResponse: TypeAlias = EmailSignature
+UpdateEmailSignatureResponse: TypeAlias = EmailSignature
+DeleteEmailSignatureResponse: TypeAlias = DeletedResource
+ListEmailDraftsItem: TypeAlias = EmailDraft
+CreateEmailDraftResponse: TypeAlias = EmailDraft
+GetEmailDraftQuery: TypeAlias = ListEmailSendAsQuery
+GetEmailDraftResponse: TypeAlias = EmailDraft
+UpdateEmailDraftResponse: TypeAlias = EmailDraft
+DeleteEmailDraftQuery: TypeAlias = ListEmailSendAsQuery
+DeleteEmailDraftResponse: TypeAlias = DeletedResource
+SendEmailDraftBody: TypeAlias = ImportEmailSignaturesBody
+SendEmailDraftResponse: TypeAlias = EmailMessage
+ListEmailMessagesItem: TypeAlias = EmailMessage
+SendEmailMessageResponse: TypeAlias = EmailMessage
+ReplyToEmailMessageResponse: TypeAlias = EmailMessage
+ForwardEmailMessageResponse: TypeAlias = EmailMessage
+ListScheduledEmailMessagesItem: TypeAlias = ScheduledEmail
+ScheduleEmailMessageResponse: TypeAlias = ScheduledEmail
+GetScheduledEmailMessageQuery: TypeAlias = ListEmailSendAsQuery
+GetScheduledEmailMessageResponse: TypeAlias = ScheduledEmail
+CancelScheduledEmailMessageQuery: TypeAlias = ListEmailSendAsQuery
+CancelScheduledEmailMessageResponse: TypeAlias = ScheduledEmail
+GetEmailMessageResponse: TypeAlias = EmailMessage
+UpdateEmailMessageResponse: TypeAlias = EmailMessage
+TrashEmailMessageQuery: TypeAlias = ListEmailSendAsQuery
+TrashEmailMessageResponse: TypeAlias = TrashedFile
+GetEmailThreadResponse: TypeAlias = EmailThreadWithMessages
+UpdateEmailThreadBody: TypeAlias = UpdateEmailMessageBody
+UpdateEmailThreadResponse: TypeAlias = EmailThread
+ListEmailLabelsQuery: TypeAlias = ListEmailSendAsQuery
+CreateEmailLabelResponse: TypeAlias = EmailLabel
+DeleteEmailLabelQuery: TypeAlias = ListEmailSendAsQuery
+DeleteEmailLabelResponse: TypeAlias = DeletedResource
+ListEmailThreadsQuery: TypeAlias = ListEmailMessagesQuery
+ListEmailThreadsItem: TypeAlias = EmailThread
+DownloadEmailAttachmentQuery: TypeAlias = ListEmailSendAsQuery
+ListEmailFoldersQuery: TypeAlias = ListEmailSendAsQuery
+ListAddressBookGroupsQuery: TypeAlias = ListEmailSendAsQuery
+GetConnectionSettingsResponse: TypeAlias = ConnectionSettings
+UpdateConnectionSettingsResponse: TypeAlias = ConnectionSettings
+ListOAuthAppsItem: TypeAlias = OAuthApp
+CreateOAuthAppResponse: TypeAlias = OAuthApp
+GetOAuthAppResponse: TypeAlias = OAuthApp
+UpdateOAuthAppResponse: TypeAlias = OAuthApp
+CreateOAuthAppCheckResponse: TypeAlias = OAuthApp
+ListConnectionInvitesItem: TypeAlias = ConnectInvite
+CreateConnectionInviteResponse: TypeAlias = ConnectInvite
+GetConnectionInviteResponse: TypeAlias = ConnectInvite
+DeleteConnectionInviteResponse: TypeAlias = dict[str, JsonValue]
+ListConnectionDomainsQuery: TypeAlias = ListOAuthAppsQuery
+ListConnectionDomainsItem: TypeAlias = ConnectionDomain
+CreateConnectionDomainResponse: TypeAlias = ConnectionDomain
+GetConnectionDomainResponse: TypeAlias = ConnectionDomain
+UpdateConnectionDomainResponse: TypeAlias = ConnectionDomain
+DeleteConnectionDomainResponse: TypeAlias = DeletedResource
+CreateConnectionDomainCheckResponse: TypeAlias = ConnectionDomain
+ListConnectionOrganizationsQuery: TypeAlias = ListConnectionInvitesQuery
+ListConnectionOrganizationsItem: TypeAlias = OrganizationConnection
+CreateConnectionOrganizationBody: TypeAlias = (
+    CreateConnectionOrganizationBodyOption1 | CreateConnectionOrganizationBodyOption2
+)
+CreateConnectionOrganizationResponse: TypeAlias = OrganizationConnection
+GetConnectionOrganizationResponse: TypeAlias = OrganizationConnection
+UpdateConnectionOrganizationResponse: TypeAlias = OrganizationConnection
+CreateConnectionOrganizationCheckResponse: TypeAlias = OrganizationConnection
+ListConnectionOrganizationUsersQuery: TypeAlias = ListOAuthAppsQuery
+ListConnectionOrganizationUsersItem: TypeAlias = OrganizationUser
+CreateConnectionBody: TypeAlias = (
+    CreateConnectionBodyOption1
+    | CreateConnectionBodyOption2
+    | CreateConnectionBodyOption3
+    | CreateConnectionBodyOption4
+    | CreateConnectionBodyOption5
+    | CreateConnectionBodyOption6
+    | CreateConnectionBodyOption7
+    | CreateConnectionBodyOption8
+    | CreateConnectionBodyOption9
+    | CreateConnectionBodyOption10
+    | CreateConnectionBodyOption11
+    | CreateConnectionBodyOption12
+    | CreateConnectionBodyOption13
+    | CreateConnectionBodyOption14
+    | CreateConnectionBodyOption15
+    | CreateConnectionBodyOption16
+    | CreateConnectionBodyOption17
+    | CreateConnectionBodyOption18
+    | CreateConnectionBodyOption19
+    | CreateConnectionBodyOption20
+    | CreateConnectionBodyOption21
+    | CreateConnectionBodyOption22
+    | CreateConnectionBodyOption23
+    | CreateConnectionBodyOption24
+    | CreateConnectionBodyOption25
+    | CreateConnectionBodyOption26
+    | CreateConnectionBodyOption27
+    | CreateConnectionBodyOption28
+    | CreateConnectionBodyOption29
+)
+CreateConnectionResponse: TypeAlias = Connection
+GetWhatsAppSdkConfigResponse: TypeAlias = WhatsAppSdkConfig
+GetWeChatIpAllowlistResponse: TypeAlias = WeChatIpAllowlist
+GetConnectionResponse: TypeAlias = Connection
+CompleteConnectionResponse: TypeAlias = Connection
+CreateConnectionCodeResponse: TypeAlias = Connection
+ListAccountsItem: TypeAlias = Account
+ListAccountHealthItem: TypeAlias = AccountHealth
+ListAccountGroupsQuery: TypeAlias = ListOAuthAppsQuery
+ListAccountGroupsItem: TypeAlias = AccountGroup
+CreateAccountGroupResponse: TypeAlias = AccountGroup
+GetAccountGroupResponse: TypeAlias = AccountGroup
+UpdateAccountGroupResponse: TypeAlias = AccountGroup
+DeleteAccountGroupResponse: TypeAlias = DeletedResource
+GetAccountResponse: TypeAlias = Account
+UpdateAccountResponse: TypeAlias = Account
+DeleteAccountResponse: TypeAlias = AccountDisconnectJob
+GetAccountHealthResponse: TypeAlias = AccountHealth
+CreateAccountHealthCheckResponse: TypeAlias = AccountHealthCheck
+ListAccountPostsQuery: TypeAlias = ListOAuthAppsQuery
+ListAccountPostsItem: TypeAlias = AccountPost
+ListExternalPostsItem: TypeAlias = ExternalPost
+ListPostReactionsQuery: TypeAlias = ListOAuthAppsQuery
+ListPostReactionsItem: TypeAlias = PostReaction
+CreateExternalPostsSyncResponse: TypeAlias = ExternalPostsSyncJob
+CreateYouTubeVideoEditBody: TypeAlias = YouTubeVideoEdit
+CreateYouTubeVideoEditResponse: TypeAlias = YouTubeVideoEditJob
+GetYouTubeVideoCaptionsResponse: TypeAlias = VideoTranscript
+CreateAccountProfileMoveResponse: TypeAlias = AccountProfileMoveJob
+GetAccountRelationshipResponse: TypeAlias = AccountRelationship
+GetAccountSettingsResponse: TypeAlias = AccountSettings
+UpdateAccountSettingsBody: TypeAlias = (
+    UpdateAccountSettingsBodyOption1
+    | UpdateAccountSettingsBodyOption2
+    | UpdateAccountSettingsBodyOption3
+    | UpdateAccountSettingsBodyOption4
+    | UpdateAccountSettingsBodyOption5
+    | UpdateAccountSettingsBodyOption6
+    | UpdateAccountSettingsBodyOption7
+    | UpdateAccountSettingsBodyOption8
+    | UpdateAccountSettingsBodyOption9
+    | UpdateAccountSettingsBodyOption10
+    | UpdateAccountSettingsBodyOption11
+    | UpdateAccountSettingsBodyOption12
+)
+UpdateAccountSettingsResponse: TypeAlias = AccountSettings
+GetWebhookSubscriptionResponse: TypeAlias = WebhookSubscription
+CreateWebhookSubscriptionRepairResponse: TypeAlias = WebhookSubscriptionRepair
+GetBusinessAgentResponse: TypeAlias = BusinessAgentStatus
+GetBusinessAgentSettingsResponse: TypeAlias = BusinessAgentSettingsList
+UpdateBusinessAgentSettingsQuery: TypeAlias = GetBusinessAgentSettingsQuery
+UpdateBusinessAgentSettingsResponse: TypeAlias = BusinessAgentSettings
+GetBusinessAgentBudgetResponse: TypeAlias = BusinessAgentBudgets
+UpdateBusinessAgentBudgetResponse: TypeAlias = BusinessAgentBudgets
+GetBusinessAgentBusinessInformationResponse: TypeAlias = (
+    BusinessAgentBusinessInformation
+)
+UpdateBusinessAgentBusinessInformationResponse: TypeAlias = (
+    BusinessAgentBusinessInformation
+)
+GetHubSpotContactPropertiesResponse: TypeAlias = HubSpotContactProperties
+GetMessagingProfileResponse: TypeAlias = MessagingProfile
+UpdateMessagingProfileResponse: TypeAlias = MessagingProfile
+GetAccountCapabilitiesResponse: TypeAlias = AccountCapabilities
+GetPublishingLimitsResponse: TypeAlias = PublishingLimits
+GetProfileLookupResponse: TypeAlias = ProfileLookup
+GetSoundResponse: TypeAlias = Sound
+ListAccountMentionsItem: TypeAlias = AccountMention
+GetAccountMentionResponse: TypeAlias = ProfileLookupOption1MediaItem
+ListSlackWorkspaceMembersResponse: TypeAlias = SlackWorkspaceMembers
+CreateAccountDestinationValidationResponse: TypeAlias = DestinationLocationValidation
+ListAccountDestinationsItem: TypeAlias = AccountDestination
+CreateAccountDestinationBody: TypeAlias = (
+    CreateAccountDestinationBodyOption1
+    | CreateAccountDestinationBodyOption2
+    | CreateAccountDestinationValidationBody
+)
+CreateAccountDestinationResponse: TypeAlias = AccountDestination
+UpdateDefaultAccountDestinationResponse: TypeAlias = DefaultDestination
+CreateBusinessAgentFaqResponse: TypeAlias = BusinessAgentFaq
+GetBusinessAgentFaqResponse: TypeAlias = BusinessAgentFaq
+UpdateBusinessAgentFaqBody: TypeAlias = CreateBusinessAgentFaqBody
+UpdateBusinessAgentFaqResponse: TypeAlias = BusinessAgentFaq
+CreateBusinessAgentWebsiteResponse: TypeAlias = BusinessAgentWebsite
+GetBusinessAgentWebsiteResponse: TypeAlias = BusinessAgentWebsite
+UpdateBusinessAgentWebsiteBody: TypeAlias = CreateBusinessAgentWebsiteBody
+UpdateBusinessAgentWebsiteResponse: TypeAlias = BusinessAgentWebsite
+DeleteBusinessAgentWebsiteResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBusinessAgentFileResponse: TypeAlias = BusinessAgentFile
+GetBusinessAgentFileResponse: TypeAlias = BusinessAgentFile
+DeleteBusinessAgentFileResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBusinessAgentSkillResponse: TypeAlias = BusinessAgentSkill
+GetBusinessAgentSkillResponse: TypeAlias = BusinessAgentSkill
+UpdateBusinessAgentSkillBody: TypeAlias = CreateBusinessAgentSkillBody
+UpdateBusinessAgentSkillResponse: TypeAlias = BusinessAgentSkill
+DeleteBusinessAgentSkillResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+ListBusinessAgentUiSkillsQuery: TypeAlias = ListOAuthAppsQuery
+ListBusinessAgentUiSkillsItem: TypeAlias = BusinessAgentUiSkill
+CreateBusinessAgentUiSkillResponse: TypeAlias = BusinessAgentUiSkill
+GetBusinessAgentUiSkillResponse: TypeAlias = BusinessAgentUiSkill
+UpdateBusinessAgentUiSkillBody: TypeAlias = CreateBusinessAgentUiSkillBody
+UpdateBusinessAgentUiSkillResponse: TypeAlias = BusinessAgentUiSkill
+DeleteBusinessAgentUiSkillResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBusinessAgentAllowlistEntryResponse: TypeAlias = BusinessAgentAllowlistEntry
+DeleteBusinessAgentAllowlistEntryResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBusinessAgentConnectorResponse: TypeAlias = BusinessAgentConnector
+GetBusinessAgentConnectorResponse: TypeAlias = BusinessAgentConnector
+UpdateBusinessAgentConnectorBody: TypeAlias = CreateBusinessAgentConnectorBody
+UpdateBusinessAgentConnectorResponse: TypeAlias = BusinessAgentConnector
+DeleteBusinessAgentConnectorResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBusinessAgentConnectorToolResponse: TypeAlias = BusinessAgentConnectorTool
+GetBusinessAgentConnectorToolResponse: TypeAlias = BusinessAgentConnectorTool
+UpdateBusinessAgentConnectorToolBody: TypeAlias = CreateBusinessAgentConnectorToolBody
+UpdateBusinessAgentConnectorToolResponse: TypeAlias = BusinessAgentConnectorTool
+DeleteBusinessAgentConnectorToolResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBusinessAgentConnectorCredentialsBody: TypeAlias = (
+    CreateBusinessAgentConnectorCredentialsBodyOption1
+    | CreateBusinessAgentConnectorCredentialsBodyOption2
+    | CreateBusinessAgentConnectorCredentialsBodyOption3
+)
+CreateBusinessAgentConnectorCredentialsResponse: TypeAlias = BusinessAgentConnector
+CreateBusinessAgentConnectorToolRefreshResponse: TypeAlias = BusinessAgentConnector
+GetBusinessAgentConnectorLogsResponse: TypeAlias = BusinessAgentConnectorLogs
+CreateBusinessAgentConnectorToolRunResponse: TypeAlias = BusinessAgentConnectorToolRun
+CreateBusinessAgentTestMessageResponse: TypeAlias = BusinessAgentTestMessageAnswer
+CreateBusinessAgentEventResponse: TypeAlias = BusinessAgentEventAccepted
+GetBusinessAgentEventResponse: TypeAlias = BusinessAgentEvent
+ListBusinessAgentEvalCasesResponse: TypeAlias = BusinessAgentEvalCases
+CreateBusinessAgentEvalRunResponse: TypeAlias = BusinessAgentEvalRunStarted
+GetBusinessAgentEvalRunResponse: TypeAlias = BusinessAgentEvalRun
+ListBusinessAgentEvalSummariesResponse: TypeAlias = BusinessAgentEvalSummaries
+ListBusinessAgentEvaluationsQuery: TypeAlias = ListBusinessAgentEvalSummariesQuery
+ListBusinessAgentEvaluationsResponse: TypeAlias = BusinessAgentEvaluations
+GetPageInfoResponse: TypeAlias = FacebookPageInfo
+UpdatePageInfoResponse: TypeAlias = FacebookPageInfo
+GetHashtagResponse: TypeAlias = InstagramHashtagResearch
+ListAccountAlbumsQuery: TypeAlias = ListOAuthAppsQuery
+ListAccountAlbumsItem: TypeAlias = FacebookAlbum
+ListAccountBlockedUsersQuery: TypeAlias = ListOAuthAppsQuery
+ListAccountBlockedUsersItem: TypeAlias = FacebookBlockedUser
+UnblockAccountUserBody: TypeAlias = BlockAccountUserBody
+CreatePickerSessionResponse: TypeAlias = PickerSession
+ListFilesItem: TypeAlias = File
+UploadFileResponse: TypeAlias = File
+CreateFileFolderResponse: TypeAlias = File
+GetFileQuery: TypeAlias = ListEmailSendAsQuery
+GetFileResponse: TypeAlias = File
+UpdateFileResponse: TypeAlias = File
+DeleteFileQuery: TypeAlias = ListEmailSendAsQuery
+DeleteFileResponse: TypeAlias = TrashedFile
+DownloadFileQuery: TypeAlias = ListEmailSendAsQuery
+CreateFileShareLinkBody: TypeAlias = ImportEmailSignaturesBody
+CreateFileShareLinkResponse: TypeAlias = FileShareLink
+CreateCalendarAvailabilityQueryResponse: TypeAlias = CalendarAvailability
+ListCalendarEventsItem: TypeAlias = CalendarEvent
+CreateCalendarEventResponse: TypeAlias = CalendarEvent
+GetCalendarEventResponse: TypeAlias = CalendarEvent
+UpdateCalendarEventResponse: TypeAlias = CalendarEvent
+DeleteCalendarEventResponse: TypeAlias = DeletedResource
+ListCalendarEventInstancesResponse: TypeAlias = ListCalendarEventsResponse
+ListCalendarEventInstancesItem: TypeAlias = CalendarEvent
+CreateCalendarEventRsvpResponse: TypeAlias = CalendarEvent
+GetGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
+UpdateGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
+ListGoogleBusinessMediaQuery: TypeAlias = ListOAuthAppsQuery
+ListGoogleBusinessMediaItem: TypeAlias = GoogleBusinessMediaItem
+CreateGoogleBusinessMediaResponse: TypeAlias = GoogleBusinessMediaItem
+DeleteGoogleBusinessMediaResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+GetGoogleBusinessServicesResponse: TypeAlias = GoogleBusinessServices
+UpdateGoogleBusinessServicesResponse: TypeAlias = GoogleBusinessServices
+GetGoogleBusinessAttributesResponse: TypeAlias = GoogleBusinessAttributes
+UpdateGoogleBusinessAttributesResponse: TypeAlias = GoogleBusinessAttributes
+GetGoogleBusinessFoodMenusResponse: TypeAlias = GoogleBusinessFoodMenus
+UpdateGoogleBusinessFoodMenusResponse: TypeAlias = GoogleBusinessFoodMenus
+ListGoogleBusinessPlaceActionsQuery: TypeAlias = ListOAuthAppsQuery
+ListGoogleBusinessPlaceActionsItem: TypeAlias = GoogleBusinessPlaceAction
+CreateGoogleBusinessPlaceActionResponse: TypeAlias = GoogleBusinessPlaceAction
+UpdateGoogleBusinessPlaceActionResponse: TypeAlias = GoogleBusinessPlaceAction
+DeleteGoogleBusinessPlaceActionResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+GetGoogleBusinessVerificationsResponse: TypeAlias = GoogleBusinessVerifications
+StartGoogleBusinessVerificationResponse: TypeAlias = GoogleBusinessVerification
+FetchGoogleBusinessVerificationOptionsResponse: TypeAlias = (
+    GoogleBusinessVerificationOptions
+)
+CompleteGoogleBusinessVerificationResponse: TypeAlias = GoogleBusinessVerification
+ListGoogleBusinessAttributeMetadataQuery: TypeAlias = ListOAuthAppsQuery
+ListGoogleBusinessAttributeMetadataItem: TypeAlias = GoogleBusinessAttributeMetadata
+ListGoogleBusinessCategoriesItem: TypeAlias = GoogleBusinessCategory
+ListGoogleBusinessCategoryAttributeMetadataResponse: TypeAlias = (
+    ListGoogleBusinessAttributeMetadataResponse
+)
+ListGoogleBusinessCategoryAttributeMetadataItem: TypeAlias = (
+    GoogleBusinessAttributeMetadata
+)
+UpdateAdUrlTagsResponse: TypeAlias = GetAdUrlTagsResponse | AdChange
+ListAdAccountsItem: TypeAlias = ListAdAccountsResponseDataItem
+ListAdAccountAdsItem: TypeAlias = Ad
+CreateAdAccountAdBody: TypeAlias = AdAccountAdRequest
+CreateAdAccountAdResponse: TypeAlias = AdCreateJob | AdChange
+CreateCampaignResultsUploadResponse: TypeAlias = CampaignResultsUploadJob
+GetResultsSettingsResponse: TypeAlias = AdsResultsSettings
+UpdateResultsSettingsResponse: TypeAlias = AdsResultsSettings
+PutResultMetricResponse: TypeAlias = CampaignResultMetric
+ListAccountLeadFormsItem: TypeAlias = JsonValue
+GetLeadFormResponse: TypeAlias = JsonValue
+ListAdAccountCreativesResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountCreativesItem: TypeAlias = JsonValue
+GetCreativeResponse: TypeAlias = dict[str, JsonValue]
+ListAdAccountSmartPlusMaterialsItem: TypeAlias = JsonValue
+ListAdAccountSmartPlusReviewsItem: TypeAlias = JsonValue
+ListAdAccountImagesResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountImagesItem: TypeAlias = JsonValue
+ListAdAccountVideosQuery: TypeAlias = ListAdAccountImagesQuery
+ListAdAccountVideosResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountVideosItem: TypeAlias = JsonValue
+CreateAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountVideoResponse: TypeAlias = AdVideoUploadJob | AdChange
+GetAdMediaQuery: TypeAlias = ListEmailSignaturesQuery
+CreateAdAccountFinanceRefreshQuery: TypeAlias = GetAdAccountVideoQuery
+CreateAdAccountFinanceRefreshResponse: TypeAlias = AdAccountFinance
+ListAdAccountKeywordsItem: TypeAlias = AdKeyword
+CreateAdAccountKeywordsQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountKeywordsResponse: TypeAlias = (
+    CreateAdAccountKeywordsResponseOption1 | AdChange
+)
+GenerateKeywordIdeasQuery: TypeAlias = GetAdAccountVideoQuery
+ReadKeywordHistoricalMetricsQuery: TypeAlias = GetAdAccountVideoQuery
+UpdateKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateKeywordResponse: TypeAlias = AdKeyword | AdChange
+DeleteKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteKeywordResponse: TypeAlias = AdChange
+ValidateAdAccountAdQuery: TypeAlias = GetAdAccountVideoQuery
+ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
+CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountBoostBody: TypeAlias = AdAccountBoostRequest
+CreateAdAccountBoostResponse: TypeAlias = AdBoostJob | AdChange
+ValidateAdAccountBoostQuery: TypeAlias = GetAdAccountVideoQuery
+ValidateAdAccountBoostBody: TypeAlias = AdAccountBoostRequest
+CreateAdAccountMessagingAdQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountMessagingAdBody: TypeAlias = AdAccountMessagingAdRequest
+CreateAdAccountMessagingAdResponse: TypeAlias = AdMessagingJob | AdChange
+ValidateAdAccountMessagingAdQuery: TypeAlias = GetAdAccountVideoQuery
+ValidateAdAccountMessagingAdBody: TypeAlias = AdAccountMessagingAdRequest
+ValidateAdAccountMessagingAdResponse: TypeAlias = ValidateAdAccountBoostResponse
+ListAdAccountCampaignsItem: TypeAlias = ListAdAccountCampaignsResponseDataItem
+ListLeadsItem: TypeAlias = ListLeadsResponseDataItem
+ListFormLeadsResponse: TypeAlias = ListLeadsResponse
+ListFormLeadsItem: TypeAlias = ListLeadsResponseDataItem
+GetCampaignMetricsItem: TypeAlias = GetCampaignMetricsResponseDataItem
+GetAdSetMetricsItem: TypeAlias = GetAdSetMetricsResponseDataItem
+QueryMetaAdsResponse: TypeAlias = PlatformQueryPage
+QueryMetaAdsItem: TypeAlias = JsonValue
+QueryGoogleAdsResponse: TypeAlias = PlatformQueryPage
+QueryGoogleAdsItem: TypeAlias = JsonValue
+QueryTikTokAdsResponse: TypeAlias = PlatformQueryPage
+QueryTikTokAdsItem: TypeAlias = JsonValue
+CreateAdsSyncBody: TypeAlias = CreateAccountProfileMoveBody
+CreateAdsSyncResponse: TypeAlias = AdsSyncJob
+CreateAdCopyQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateAdCopyResponse: TypeAlias = AdCopyJob | AdChange
+CreateAdSetCopyQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateAdSetCopyResponse: TypeAlias = AdSetCopyJob | AdChange
+CreateCampaignStatusChangeQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateCampaignStatusChangeResponse: TypeAlias = CampaignStatusChangeJob | AdChange
+CreateCampaignCopyQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateCampaignCopyResponse: TypeAlias = CampaignCopyJob | AdChange
+ListAdAccountAudiencesItem: TypeAlias = AdAudienceListItem
+CreateAdAccountAudienceQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountAudienceBody: TypeAlias = AdAudienceRequest
+CreateAdAccountAudienceResponse: TypeAlias = AdAudience | AdChange
+UpdateAudienceQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAudienceResponse: TypeAlias = AdAudience | AdChange
+DeleteAudienceQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteAudienceResponse: TypeAlias = AdChange
+ReplaceAudienceCompaniesQuery: TypeAlias = UpdateAdUrlTagsQuery
+ReplaceAudienceCompaniesResponse: TypeAlias = (
+    ReplaceAudienceCompaniesResponseOption1 | AdChange
+)
+ListAdAccountSavedAudiencesItem: TypeAlias = MetaSavedAudience
+ListTargetingPresetsItem: TypeAlias = TargetingPreset
+CreateTargetingPresetResponse: TypeAlias = TargetingPreset
+GetTargetingPresetResponse: TypeAlias = TargetingPreset
+UpdateTargetingPresetResponse: TypeAlias = TargetingPreset
+RemoveAudienceUsersBody: TypeAlias = AddAudienceUsersBody
+ListAdChangesItem: TypeAlias = AdChangeSummaryOutput
+GetAdChangeResponse: TypeAlias = AdChange
+UpdateAdChangeResponse: TypeAlias = AdChange
+ConfirmAdChangeResponse: TypeAlias = (
+    AdChange
+    | AdCreateJob
+    | AdBoostJob
+    | AdMessagingJob
+    | AdVideoUploadJob
+    | AdCopyJob
+    | AdSetCopyJob
+    | CampaignCopyJob
+    | CampaignStatusChangeJob
+)
+RestageAdChangeResponse: TypeAlias = AdChange
+GetCampaignResponse: TypeAlias = Campaign
+UpdateCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignResponse: TypeAlias = Campaign | AdChange
+DeleteCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteCampaignResponse: TypeAlias = AdChange
+GetAdSetResponse: TypeAlias = AdSet
+UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAdSetResponse: TypeAlias = AdSet | AdChange
+DeleteAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteAdSetResponse: TypeAlias = AdChange
+ValidateAdSetUpdateBody: TypeAlias = UpdateAdSetBody
+ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
+GetAdQuery: TypeAlias = GetAccountQuery
+GetAdResponse: TypeAlias = Ad
+UpdateAdQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAdResponse: TypeAlias = Ad | AdChange
+DeleteAdQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteAdResponse: TypeAlias = AdChange
+ValidateAdUpdateBody: TypeAlias = UpdateAdBody
+ValidateAdUpdateResponse: TypeAlias = AdValidation
+CreateAdReviewCheckResponse: TypeAlias = AdReviewCheck
+DismissAdAccountAlertQuery: TypeAlias = GetAdAccountVideoQuery
+GetPostMetricsItem: TypeAlias = (
+    PostMetricRow
+    | PostMetricGroup
+    | PostMetricSlot
+    | PostMetricAge
+    | PostMetricFormat
+    | PostMetricChange
+)
+GetAccountMetricsItem: TypeAlias = AccountMetricRow
+GetInsightsMetricsItem: TypeAlias = InsightMetricRow
+GetInboxMetricsItem: TypeAlias = InboxMetricRow
+QueryGoogleAnalyticsBody: TypeAlias = (
+    QueryGoogleAnalyticsBodyOption1 | QueryGoogleAnalyticsBodyOption2
+)
+QueryGoogleAnalyticsResponse: TypeAlias = PlatformQueryPage
+QueryGoogleAnalyticsItem: TypeAlias = JsonValue
+CreateMetricReportResponse: TypeAlias = MetricReportJob
+GetJobResultQuery: TypeAlias = ListOAuthAppsQuery
+GetJobResultResponse: TypeAlias = PlatformQueryPage
+GetJobResultItem: TypeAlias = JsonValue
+ListAutomationTemplatesItem: TypeAlias = AutomationTemplateSummary
+CreateAutomationTemplateResponse: TypeAlias = AutomationTemplate
+GetAutomationTemplateResponse: TypeAlias = AutomationTemplate
+UpdateAutomationTemplateResponse: TypeAlias = AutomationTemplate
+DeleteAutomationTemplateResponse: TypeAlias = DeletedResource
+InstallAutomationTemplateResponse: TypeAlias = AutomationTemplateInstall
+GetSharedAutomationTemplateResponse: TypeAlias = AutomationTemplate
+InstallSharedAutomationTemplateBody: TypeAlias = InstallAutomationTemplateBody
+InstallSharedAutomationTemplateResponse: TypeAlias = AutomationTemplateInstall
+ListAutomationActionsItem: TypeAlias = AutomationAction
+UndoAutomationActionResponse: TypeAlias = AutomationActionUndo
+GetAutomationControlsResponse: TypeAlias = AutomationControls
+UpdateAutomationControlsResponse: TypeAlias = AutomationControls
+UpdateAdAccountAutomationControlsResponse: TypeAlias = AutomationControls
+ListAutomationAlertsItem: TypeAlias = AutomationAlert
+GetAutomationCatalogResponse: TypeAlias = AutomationCatalog
+PreviewAutomationDraftQuery: TypeAlias = GetHashtagQuery
+PreviewAutomationDraftResponse: TypeAlias = AutomationDraftPreview
+BacktestAutomationDraftBody: TypeAlias = PreviewAutomationDraftBody
+BacktestAutomationDraftResponse: TypeAlias = AutomationBacktest
+ListAutomationsItem: TypeAlias = Automation
+CreateAutomationBody: TypeAlias = PreviewAutomationDraftBody
+CreateAutomationResponse: TypeAlias = Automation
+GetAutomationQuery: TypeAlias = GetAccountQuery
+GetAutomationResponse: TypeAlias = Automation
+UpdateAutomationBody: TypeAlias = PreviewAutomationDraftBody
+UpdateAutomationResponse: TypeAlias = Automation
+DeleteAutomationResponse: TypeAlias = DeletedResource
+ActivateAutomationResponse: TypeAlias = Automation
+PauseAutomationResponse: TypeAlias = Automation
+PreviewAutomationQuery: TypeAlias = GetHashtagQuery
+PreviewAutomationResponse: TypeAlias = AutomationPreview
+BacktestAutomationQuery: TypeAlias = BacktestAutomationDraftQuery
+BacktestAutomationResponse: TypeAlias = AutomationBacktest
+DuplicateAutomationResponse: TypeAlias = Automation
+ListAutomationApprovalsItem: TypeAlias = AutomationApproval
+GetAutomationApprovalResponse: TypeAlias = AutomationApproval
+ApproveAutomationApprovalResponse: TypeAlias = AutomationApprovalJob
+RejectAutomationApprovalBody: TypeAlias = ApproveAutomationApprovalBody
+RejectAutomationApprovalResponse: TypeAlias = AutomationApproval
+ListAutomationRunsItem: TypeAlias = AutomationRunOutput
+GetAutomationRunResponse: TypeAlias = AutomationRunDetail
+ListAutomationRunEventsQuery: TypeAlias = GetHashtagQuery
+StartAutomationManualRunResponse: TypeAlias = StartAutomationRunResponse
+CreateAutomationEnrollmentResponse: TypeAlias = SequenceEnrollmentJob
+DeleteAutomationEnrollmentResponse: TypeAlias = DeletedResource
+ListAutomationVersionsQuery: TypeAlias = GetHashtagQuery
+GetAutomationVersionResponse: TypeAlias = AutomationVersionDetail
+RestoreAutomationVersionResponse: TypeAlias = Automation
+ListBlogsQuery: TypeAlias = ListEmailDraftsQuery
+ListBlogsItem: TypeAlias = Blog
+GetBlogResponse: TypeAlias = Blog
+ListBlogArticlesItem: TypeAlias = BlogArticle
+CreateBlogArticleResponse: TypeAlias = BlogArticle
+GetBlogArticleResponse: TypeAlias = BlogArticle
+UpdateBlogArticleResponse: TypeAlias = BlogArticle
+DeleteBlogArticleResponse: TypeAlias = DeletedBlogArticle
+ListDiscordMembersQuery: TypeAlias = ListOAuthAppsQuery
+ListDiscordMembersItem: TypeAlias = DiscordMember
+GetDiscordMemberResponse: TypeAlias = DiscordMember
+AddDiscordMemberRoleResponse: TypeAlias = DiscordMemberRole
+RemoveDiscordMemberRoleResponse: TypeAlias = DiscordMemberRole
+CreateDiscordRoleResponse: TypeAlias = DiscordRole
+UpdateDiscordRoleResponse: TypeAlias = DiscordRole
+DeleteDiscordRoleResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateDiscordEventResponse: TypeAlias = DiscordScheduledEvent
+GetDiscordEventResponse: TypeAlias = DiscordScheduledEvent
+UpdateDiscordEventResponse: TypeAlias = DiscordScheduledEvent
+DeleteDiscordEventResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+PinDiscordMessageBody: TypeAlias = CallPermissionRequest
+PinDiscordMessageResponse: TypeAlias = DiscordPin
+UnpinDiscordMessageResponse: TypeAlias = DiscordPin
+DeleteDiscordMessageResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CrosspostDiscordMessageResponse: TypeAlias = DiscordMessage
+CreateDiscordThreadResponse: TypeAlias = DiscordThread
+SendDiscordDirectMessageResponse: TypeAlias = DiscordDirectMessage
+SearchXTweetsItem: TypeAlias = XTweet
+GetXTweetResponse: TypeAlias = XTweet
+RetweetXTweetResponse: TypeAlias = XRetweet
+UndoXRetweetResponse: TypeAlias = XRetweet
+BookmarkXTweetBody: TypeAlias = RetweetXTweetBody
+BookmarkXTweetResponse: TypeAlias = XBookmark
+RemoveXBookmarkResponse: TypeAlias = XBookmark
+FollowXUserResponse: TypeAlias = XFollow
+UnfollowXUserResponse: TypeAlias = XFollow
+DeleteWhatsAppSandboxSessionResponse: TypeAlias = DeletedResource
+ListWhatsAppTemplatesItem: TypeAlias = WhatsAppTemplate
+CreateWhatsAppTemplateResponse: TypeAlias = WhatsAppTemplate
+GetWhatsAppTemplateResponse: TypeAlias = WhatsAppTemplate
+UpdateWhatsAppTemplateResponse: TypeAlias = WhatsAppTemplate
+DeleteWhatsAppTemplateResponse: TypeAlias = DeletedResource
+GetWhatsAppLibraryTemplateResponse: TypeAlias = WhatsAppLibraryTemplate
+GetWhatsAppFlowsEncryptionKeyResponse: TypeAlias = WhatsAppFlowsEncryptionKey
+UpdateWhatsAppFlowsEncryptionKeyResponse: TypeAlias = WhatsAppFlowsEncryptionKey
+ListWhatsAppFlowsQuery: TypeAlias = ListOAuthAppsQuery
+ListWhatsAppFlowsItem: TypeAlias = WhatsAppFlow
+CreateWhatsAppFlowResponse: TypeAlias = WhatsAppFlow
+GetWhatsAppFlowResponse: TypeAlias = WhatsAppFlow
+UpdateWhatsAppFlowResponse: TypeAlias = WhatsAppFlow
+DeleteWhatsAppFlowResponse: TypeAlias = DeletedResource
+GetWhatsAppFlowPreviewResponse: TypeAlias = WhatsAppFlowPreview
+GetWhatsAppBusinessProfileQuery: TypeAlias = GetAccountQuery
+GetWhatsAppBusinessProfileResponse: TypeAlias = WhatsAppBusinessProfile
+UpdateWhatsAppBusinessProfileResponse: TypeAlias = WhatsAppBusinessProfile
+ListWhatsAppFlowResponsesItem: TypeAlias = WhatsAppFlowResponse
+ListWhatsAppBlockedUsersQuery: TypeAlias = ListOAuthAppsQuery
+ListWhatsAppBlockedUsersItem: TypeAlias = ListWhatsAppBlockedUsersResponseDataItem
+UnblockWhatsAppUsersBody: TypeAlias = BlockWhatsAppUsersBody
+UpdateWhatsAppCommerceSettingsResponse: TypeAlias = GetWhatsAppCommerceSettingsResponse
+ListWhatsAppCatalogsQuery: TypeAlias = GetWhatsAppCommerceSettingsQuery
+LinkWhatsAppCatalogResponse: TypeAlias = ListWhatsAppCatalogsResponse
+UnlinkWhatsAppCatalogQuery: TypeAlias = GetWhatsAppCommerceSettingsQuery
+UnlinkWhatsAppCatalogResponse: TypeAlias = DeletedResource
+ListWhatsAppAccountEventsQuery: TypeAlias = ListOAuthAppsQuery
+ListWhatsAppAccountEventsItem: TypeAlias = ListWhatsAppAccountEventsResponseDataItem
+UpdateWhatsAppConversationalAutomationResponse: TypeAlias = (
+    GetWhatsAppConversationalAutomationResponse
+)
+ClearWhatsAppConversationalAutomationResponse: TypeAlias = (
+    GetWhatsAppConversationalAutomationResponse
+)
+EnableWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
+UpdateWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
+DisableWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
+VerifyWhatsAppCallerIdResponse: TypeAlias = StartWhatsAppCallerIdVerificationResponse
+VerifyWhatsAppVerificationCodeBody: TypeAlias = VerifyWhatsAppCallerIdBody
+ListWhatsAppGroupsQuery: TypeAlias = ListOAuthAppsQuery
+ListWhatsAppGroupsItem: TypeAlias = ListWhatsAppGroupsResponseDataItem
+UpdateWhatsAppGroupResponse: TypeAlias = GetWhatsAppGroupResponse
+DeleteWhatsAppGroupResponse: TypeAlias = DeletedResource
+ApproveWhatsAppGroupJoinRequestsResponse: TypeAlias = (
+    ApproveWhatsAppGroupJoinRequestsBody
+)
+RejectWhatsAppGroupJoinRequestsBody: TypeAlias = ApproveWhatsAppGroupJoinRequestsBody
+RejectWhatsAppGroupJoinRequestsResponse: TypeAlias = (
+    ApproveWhatsAppGroupJoinRequestsBody
+)
+AddWhatsAppGroupParticipantsBody: TypeAlias = ApproveWhatsAppGroupJoinRequestsBody
+AddWhatsAppGroupParticipantsResponse: TypeAlias = ApproveWhatsAppGroupJoinRequestsBody
+RemoveWhatsAppGroupParticipantsBody: TypeAlias = ApproveWhatsAppGroupJoinRequestsBody
+RemoveWhatsAppGroupParticipantsResponse: TypeAlias = (
+    ApproveWhatsAppGroupJoinRequestsBody
+)
+ListPhoneNumbersItem: TypeAlias = ListPhoneNumbersResponseDataItem
+GetPhoneNumberClaimResponse: TypeAlias = dict[str, JsonValue]
+DeleteStockWatchResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBrandedCallingBusinessResponse: TypeAlias = (
+    ListBrandedCallingBusinessesResponseDataItem
+)
+GetBrandedCallingBusinessResponse: TypeAlias = (
+    ListBrandedCallingBusinessesResponseDataItem
+)
+DeleteBrandedCallingBusinessResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+CreateBrandedCallingIdentityBody: TypeAlias = CheckBrandedCallingIdentityBody
+CreateBrandedCallingIdentityResponse: TypeAlias = (
+    ListBrandedCallingIdentitiesResponseDataItem
+)
+GetBrandedCallingIdentityResponse: TypeAlias = (
+    ListBrandedCallingIdentitiesResponseDataItem
+)
+UpdateBrandedCallingIdentityResponse: TypeAlias = (
+    ListBrandedCallingIdentitiesResponseDataItem
+)
+DeleteBrandedCallingIdentityResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+VerifyBrandedCallingEmailBody: TypeAlias = VerifyWhatsAppCallerIdBody
+VerifyBrandedCallingEmailResponse: TypeAlias = (
+    ListBrandedCallingIdentitiesResponseDataItem
+)
+AddBrandedCallingIdentityNumbersResponse: TypeAlias = (
+    ListBrandedCallingIdentityNumbersResponse
+)
+ListBrandedCallingCallReasonsResponse: TypeAlias = BusinessAgentEvalSummaries
+CreateBrandedCallingLinkResponse: TypeAlias = SmsRegistrationLink
+UploadPhoneNumberKycDocumentBody: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+    | UploadPhoneNumberKycDocumentBodyOption2
+)
+UploadPhoneNumberKycDocumentResponse: TypeAlias = (
+    UploadPhoneNumberPortInDocumentResponse
+)
+GetPhoneNumberResponse: TypeAlias = ListPhoneNumbersResponseDataItem
+UpdatePhoneNumberResponse: TypeAlias = ListPhoneNumbersResponseDataItem
+EnablePhoneNumberVoiceResponse: TypeAlias = GetPhoneNumberVoiceResponse
+DisablePhoneNumberVoiceResponse: TypeAlias = DisablePhoneNumberSmsResponse
+CreateRcsAgentResponse: TypeAlias = RcsAgent
+GetRcsAgentResponse: TypeAlias = RcsAgent
+UpdateRcsAgentResponse: TypeAlias = RcsAgent
+DeactivateRcsAgentResponse: TypeAlias = RcsAgent
+RequestRcsAgentLaunchResponse: TypeAlias = RcsAgent
+AddRcsTestDeviceResponse: TypeAlias = RcsTestDevice
+RemoveRcsTestDeviceResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+UploadRcsAssetResponse: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+ListSmsCarrierOptOutsQuery: TypeAlias = ListEmailDraftsQuery
+ListSmsCarrierOptOutsItem: TypeAlias = SmsCarrierOptOut
+CreateSmsSenderIdResponse: TypeAlias = SmsSenderId
+DeleteSmsSenderIdResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+LookupSmsNumberResponse: TypeAlias = SmsNumberLookup
+CreateSmsRegistrationResponse: TypeAlias = SmsRegistrationSubmission
+CheckSmsRegistrationResponse: TypeAlias = SmsRegistrationCheck
+CreateSmsRegistrationLinkResponse: TypeAlias = SmsRegistrationLink
+HostSmsOptInProofResponse: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+GetSmsRegistrationResponse: TypeAlias = SmsRegistrationDetail
+ResendSmsRegistrationCodeResponse: TypeAlias = (
+    SendBrandedCallingEmailVerificationResponse
+)
+OrderImessageSenderResponse: TypeAlias = ImessageSender
+RegisterImessageSenderResponse: TypeAlias = ImessageSender
+GetImessageSenderResponse: TypeAlias = ImessageSenderDetail
+UpdateImessageSenderResponse: TypeAlias = ImessageSender
+CancelImessageSenderResponse: TypeAlias = ImessageSender
+CreateImessageOptInLinkResponse: TypeAlias = ImessageOptInLink
+ReserveImessageAvailableNumberResponse: TypeAlias = ImessageNumberReservation
+GetImessageGroupQuery: TypeAlias = ListEmailSendAsQuery
+RemoveImessageGroupParticipantQuery: TypeAlias = ListEmailSendAsQuery
+RemoveImessageGroupParticipantResponse: TypeAlias = AddImessageGroupParticipantResponse
+AddImessageSandboxContactResponse: TypeAlias = ImessageSandboxContact
+RemoveImessageSandboxContactResponse: TypeAlias = DeleteBusinessAgentFaqResponse
+ListImessageAudienceItem: TypeAlias = ImessageAudienceContact
+ListCommentedPostsItem: TypeAlias = CommentedPost
+ListPostCommentsItem: TypeAlias = Comment
+CreateCommentResponse: TypeAlias = CreatedComment
+CreateCommentReplyResponse: TypeAlias = CreatedComment
+CreateCommentPrivateReplyResponse: TypeAlias = SentPrivateReply
+UpdateCommentQuery: TypeAlias = CreateCommentReplyQuery
+UpdateCommentResponse: TypeAlias = ChangedComment
+DeleteCommentQuery: TypeAlias = CreateCommentReplyQuery
+LikePostResponse: TypeAlias = PostLike
+UnlikePostResponse: TypeAlias = PostLike
+ListMentionsItem: TypeAlias = StoredMention
+CreateMentionReplyBody: TypeAlias = DiscordPlatformOptionsPollQuestion
+CreateMentionReplyResponse: TypeAlias = AdChangeJobOption1
+ListReviewsItem: TypeAlias = Review
+GetReviewResponse: TypeAlias = Review
+CreateReviewReplyBody: TypeAlias = DiscordPlatformOptionsPollQuestion
+CreateReviewReplyResponse: TypeAlias = Review
+DeleteReviewReplyResponse: TypeAlias = Review
+GetStoreResponse: TypeAlias = Store
+ListProductsItem: TypeAlias = Product
+CreateProductResponse: TypeAlias = Product
+CreateProductOperationBody: TypeAlias = (
+    CreateProductOperationBodyOption1 | CreateProductOperationBodyOption2
+)
+CreateProductOperationResponse: TypeAlias = ProductStateChangeJob | ProductTagsChangeJob
+GetProductResponse: TypeAlias = Product
+UpdateProductResponse: TypeAlias = Product
+DuplicateProductResponse: TypeAlias = Product
+UpdateVariantPricesResponse: TypeAlias = CreateVariantsResponse
+ChangeProductInventoryResponse: TypeAlias = GetProductInventoryResponse
+CreateProductOptionsResponse: TypeAlias = Product
+DeleteProductOptionsResponse: TypeAlias = Product
+AddProductImagesResponse: TypeAlias = Product
+RemoveProductImagesResponse: TypeAlias = Product
+ReorderProductImagesBody: TypeAlias = RemoveProductImagesBody
+SetProductMetafieldsResponse: TypeAlias = ListProductMetafieldsResponse
+ListCollectionsItem: TypeAlias = Collection
+CreateCollectionResponse: TypeAlias = Collection
+GetCollectionResponse: TypeAlias = Collection
+UpdateCollectionResponse: TypeAlias = Collection
+ChangeCollectionProductsResponse: TypeAlias = CollectionProductsChangeJob
+ReorderCollectionProductsResponse: TypeAlias = ReorderProductImagesResponse
+SetCollectionMetafieldsBody: TypeAlias = SetProductMetafieldsBody
+SetCollectionMetafieldsResponse: TypeAlias = ListCollectionMetafieldsResponse
+DeleteCollectionMetafieldsBody: TypeAlias = DeleteProductMetafieldsBody
+DeleteCollectionMetafieldsResponse: TypeAlias = DeleteProductMetafieldsResponse
+ChangeCollectionChannelsBody: TypeAlias = ChangeProductChannelsBody
+ChangeCollectionChannelsResponse: TypeAlias = ChangeProductChannelsResponse
+ListStorePagesQuery: TypeAlias = ListCollectionsQuery
+ListStorePagesItem: TypeAlias = StorePage
+CreateStorePageResponse: TypeAlias = StorePage
+GetStorePageResponse: TypeAlias = StorePage
+UpdateStorePageResponse: TypeAlias = StorePage
+ListStoreDiscountsQuery: TypeAlias = ListCollectionsQuery
+ListStoreDiscountsItem: TypeAlias = StoreDiscount
+CreateStoreDiscountResponse: TypeAlias = StoreDiscount
+GetStoreDiscountResponse: TypeAlias = StoreDiscount
+UpdateStoreDiscountResponse: TypeAlias = StoreDiscount
+SetStoreDiscountStateResponse: TypeAlias = StoreDiscount
+AddStoreDiscountCodesResponse: TypeAlias = ReorderProductImagesResponse
+CreateStoreMenuResponse: TypeAlias = StoreMenu
+GetStoreMenuResponse: TypeAlias = StoreMenu
+ReplaceStoreMenuResponse: TypeAlias = StoreMenu
+ListStoreRedirectsQuery: TypeAlias = ListCollectionsQuery
+ListStoreRedirectsItem: TypeAlias = StoreRedirect
+CreateStoreRedirectResponse: TypeAlias = StoreRedirect
+UpdateStoreRedirectResponse: TypeAlias = StoreRedirect
+ListStoreMetaobjectsItem: TypeAlias = StoreMetaobject
+CreateStoreMetaobjectResponse: TypeAlias = StoreMetaobject
+GetStoreMetaobjectResponse: TypeAlias = StoreMetaobject
+UpdateStoreMetaobjectResponse: TypeAlias = StoreMetaobject
+DeleteStorePriceListPricesBody: TypeAlias = DeleteVariantsBody
+UpsertStoreMarketingActivityResponse: TypeAlias = StoreMarketingActivity
+CreateStoreCatalogSyncResponse: TypeAlias = CatalogSyncRunJob
+GetStoreCatalogSyncResponse: TypeAlias = CatalogSync
+RunStoreCatalogSyncResponse: TypeAlias = CatalogSyncRunJob
+ListStoreOrdersItem: TypeAlias = StoreOrder
+GetStoreOrderResponse: TypeAlias = StoreOrder
+UpdateStoreOrderResponse: TypeAlias = StoreOrder
+ValidateStoreOrderRefundResponse: TypeAlias = StoreRefundPreview
+ValidateStoreOrderEditResponse: TypeAlias = StoreOrderEditPreview
+EditStoreOrderResponse: TypeAlias = OrderEditJob
+CancelStoreOrderResponse: TypeAlias = OrderCancelJob
+ListStoreCustomersItem: TypeAlias = StoreCustomer
+GetStoreCustomerResponse: TypeAlias = StoreCustomer
+CreateStoreDraftOrderResponse: TypeAlias = StoreDraftOrder
+GetStoreDraftOrderResponse: TypeAlias = StoreDraftOrder
+SendStoreDraftOrderInvoiceResponse: TypeAlias = StoreDraftOrder
+ListContactsItem: TypeAlias = ListedContact
+CreateContactResponse: TypeAlias = CreatedContact
+ListContactTagsResponse: TypeAlias = ListWhatsAppUsernameSuggestionsResponse
+ListContactFieldsQuery: TypeAlias = ListContactTagsQuery
+CreateContactFieldResponse: TypeAlias = ContactField
+UpdateContactFieldResponse: TypeAlias = ContactField
+DeleteCustomFieldResponse: TypeAlias = CustomFieldDeleteJob
+CreateContactImportResponse: TypeAlias = ContactImportJob
+ListContactOptOutsQuery: TypeAlias = ListOAuthAppsQuery
+ListContactOptOutsItem: TypeAlias = ContactOptOut
+CreateContactOptOutBody: TypeAlias = AddImessageGroupParticipantBody
+GetContactResponse: TypeAlias = ContactWithChannels
+UpdateContactResponse: TypeAlias = Contact
+DeleteContactResponse: TypeAlias = DeletedResource
+ListBroadcastsItem: TypeAlias = Broadcast
+CreateBroadcastResponse: TypeAlias = CreatedBroadcast
+GetBroadcastResponse: TypeAlias = Broadcast
+UpdateBroadcastResponse: TypeAlias = Broadcast
+DeleteBroadcastResponse: TypeAlias = DeletedResource
+ScheduleBroadcastResponse: TypeAlias = Broadcast
+CancelBroadcastResponse: TypeAlias = Broadcast
+SendBroadcastResponse: TypeAlias = BroadcastSendJob
+ListBroadcastRecipientsItem: TypeAlias = BroadcastRecipient
+AddBroadcastRecipientsBody: TypeAlias = CreateBroadcastBodyRecipients
+AddBroadcastRecipientsResponse: TypeAlias = BroadcastRecipientsAdded
+CreateBroadcastRecipientImportResponse: TypeAlias = BroadcastRecipientImportJob
+ListCallsItem: TypeAlias = Call
+CreateCallResponse: TypeAlias = DialedCall
+EstimateCallResponse: TypeAlias = CallEstimate
+GetCallPermissionsResponse: TypeAlias = CallPermissions
+CreateCallPermissionRequestResponse: TypeAlias = CallPermissionRequest
+CreateWhatsAppCallResponse: TypeAlias = PlacedWhatsAppCall
+EstimateWhatsAppCallResponse: TypeAlias = WhatsAppCallEstimate
+GetCallResponse: TypeAlias = Call
+EndCallResponse: TypeAlias = CancelPhoneNumberPortInResponse
+GetProfileCallLimitsResponse: TypeAlias = ProfileCallLimits
+ListCrmContactsItem: TypeAlias = CrmContact
+CreateCrmContactResponse: TypeAlias = CrmContact
+GetCrmContactResponse: TypeAlias = CrmContact
+UpdateCrmContactResponse: TypeAlias = CrmContact
+CreateCrmActivityResponse: TypeAlias = CrmActivity
+ListCrmDealsItem: TypeAlias = CrmDeal
+GetCrmDealQuery: TypeAlias = GetCrmContactQuery
+GetCrmDealResponse: TypeAlias = CrmDeal
+UpdateCrmDealResponse: TypeAlias = CrmDeal
+ListCrmOwnersItem: TypeAlias = CrmOwner
+ListConversationsItem: TypeAlias = Conversation
+SearchConversationsItem: TypeAlias = ConversationParticipantMatch
+GetConversationResponse: TypeAlias = ConversationDetail
+UpdateConversationResponse: TypeAlias = UpdatedConversation
+DeleteConversationResponse: TypeAlias = DeletedConversation
+ListConversationMessagesItem: TypeAlias = ListConversationMessagesResponseDataItem
+CreateTypingIndicatorResponse: TypeAlias = TypingIndicator
+CreateThreadControlChangeResponse: TypeAlias = ThreadControlChange
+UpdateMessageResponse: TypeAlias = UpdatedMessage
+DeleteMessageResponse: TypeAlias = DeletedResource
+CreateMessageReactionResponse: TypeAlias = MessageReaction
+DeleteMessageReactionResponse: TypeAlias = DeletedMessageReaction
+GetMessageAttachmentResponse: TypeAlias = MessageAttachment
+CreateConversationLabelResponse: TypeAlias = ConversationLabelChange
+DeleteConversationLabelResponse: TypeAlias = ConversationLabelChange
+ListAccountConversationLabelsResponse: TypeAlias = ListConversationLabelsResponse
+CreateAccountConversationLabelResponse: TypeAlias = ConversationLabel
+DeleteAccountConversationLabelResponse: TypeAlias = DeletedResource
+SearchMessagesItem: TypeAlias = MessageSearchHit
+SendMessageResponse: TypeAlias = SentMessage
+ListCreatorCampaignsItem: TypeAlias = CreatorCampaign
+CreateCreatorCampaignResponse: TypeAlias = CreatorCampaign
+GetCreatorCampaignQuery: TypeAlias = GetAccountQuery
+GetCreatorCampaignResponse: TypeAlias = CreatorCampaign
+UpdateCreatorCampaignResponse: TypeAlias = CreatorCampaign
+ActivateCreatorCampaignResponse: TypeAlias = CreatorCampaign
+PauseCreatorCampaignResponse: TypeAlias = CreatorCampaign
+CloseCreatorCampaignResponse: TypeAlias = CreatorCampaign
+RaiseCreatorCampaignBudgetResponse: TypeAlias = CreatorCampaign
+CreateCreatorCampaignInviteLinkResponse: TypeAlias = CreatorCampaignInviteLink
+CreateCreatorCampaignAdjustmentResponse: TypeAlias = CreatorCampaignAdjustment
+ListCreatorCampaignParticipantsItem: TypeAlias = CreatorCampaignParticipant
+InviteCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignInvitedParticipant
+GetCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+ApproveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+DenyCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+SuspendCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+ReinstateCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+RemoveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+ResendCreatorCampaignInviteResponse: TypeAlias = CreatorCampaignParticipant
+MoveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipantMove
+SettleCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignSettlement
+ListCreatorCampaignSubmissionsItem: TypeAlias = CreatorCampaignSubmission
+GetCreatorCampaignSubmissionResponse: TypeAlias = CreatorCampaignSubmission
+ApproveCreatorCampaignSubmissionResponse: TypeAlias = CreatorCampaignSubmission
+RejectCreatorCampaignSubmissionResponse: TypeAlias = CreatorCampaignSubmission
+ReopenCreatorCampaignSubmissionResponse: TypeAlias = CreatorCampaignSubmission
+ListCreatorCampaignDraftsItem: TypeAlias = CreatorCampaignDraft
+GetCreatorCampaignDraftResponse: TypeAlias = CreatorCampaignDraft
+ApproveCreatorCampaignDraftResponse: TypeAlias = CreatorCampaignDraft
+RejectCreatorCampaignDraftBody: TypeAlias = RejectCreatorCampaignSubmissionBody
+RejectCreatorCampaignDraftResponse: TypeAlias = CreatorCampaignDraft
+RequestCreatorCampaignDraftRevisionResponse: TypeAlias = CreatorCampaignDraft
+ListCreatorCampaignSamplesItem: TypeAlias = CreatorCampaignSample
+ApproveCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
+DeclineCreatorCampaignSampleBody: TypeAlias = RejectCreatorCampaignSubmissionBody
+DeclineCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
+ShipCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
+ListCreatorCampaignOrdersItem: TypeAlias = CreatorCampaignOrder
+ListCreatorCampaignReferralCodesQuery: TypeAlias = ListExternalPostsQuery
+ListCreatorCampaignReferralCodesItem: TypeAlias = CreatorCampaignReferralCode
+GetCreatorCampaignMetricsItem: TypeAlias = (
+    CreatorCampaignMetricsTotals
+    | CreatorCampaignMetricsParticipant
+    | CreatorCampaignMetricsPost
+)
+LaunchCreatorCampaignAdsResponse: TypeAlias = CreatorAdsLaunchJob
+ListPayoutLedgerEntriesItem: TypeAlias = LedgerEntry
+GetPayoutBalancesResponse: TypeAlias = LedgerScopeBalances
+ListPayoutPayablesItem: TypeAlias = CreatorPayable
+ListPayoutBatchesItem: TypeAlias = PayoutBatch
+PreviewPayoutBatchResponse: TypeAlias = PayoutBatchPreview
+GetPayoutBatchResponse: TypeAlias = PayoutBatch
+ConfirmPayoutBatchResponse: TypeAlias = PayoutBatch
+CancelPayoutBatchResponse: TypeAlias = PayoutBatch
+GetBalanceResponse: TypeAlias = Balance
+ListBalanceTopUpsQuery: TypeAlias = ListExternalPostsQuery
+ListBalanceTopUpsItem: TypeAlias = BalanceTopUp
+CreateBalanceTopUpResponse: TypeAlias = BalanceTopUpPayment
+PreviewBalanceTopUpResponse: TypeAlias = BalanceTopUpPreview
+ConfirmBalanceTopUpResponse: TypeAlias = BalanceTopUp
+CancelBalanceTopUpResponse: TypeAlias = BalanceTopUp
+GetBalanceTopUpInvoiceResponse: TypeAlias = BalanceTopUpInvoice
+GetBalanceTopUpReceiptResponse: TypeAlias = BalanceTopUpReceipt
+GetBalanceAutoRechargeResponse: TypeAlias = BalanceAutoRecharge
+UpdateBalanceAutoRechargeResponse: TypeAlias = BalanceAutoRecharge
+CreateCreatorPortalLinkRecoveryResponse: TypeAlias = CreatorPortalLinkRecovery
+GetCreatorPortalResponse: TypeAlias = CreatorPortal
+JoinCreatorCampaignResponse: TypeAlias = CreatorPortalJoin
+StartCreatorPortalConnectionResponse: TypeAlias = CreatorPortalConnection
+RemoveCreatorPortalAccountResponse: TypeAlias = DeletedResource
+CreateCreatorPortalSubmissionResponse: TypeAlias = CreatorPortalSubmission
+UpdateCreatorPortalSubmissionResponse: TypeAlias = CreatorPortalSparkCode
+CreateCreatorPortalDraftUploadResponse: TypeAlias = CreatorPortalDraftUpload
+CreateCreatorPortalDraftResponse: TypeAlias = CreatorPortalDraft
+CreateCreatorPortalSampleResponse: TypeAlias = CreatorPortalSample
+ListCreatorPortalPayoutsQuery: TypeAlias = ListExternalPostsQuery
+ListCreatorPortalPayoutsItem: TypeAlias = CreatorPortalPayoutEntry
+CreateCreatorPortalPayoutOnboardingResponse: TypeAlias = CreatorPortalPayoutOnboarding
+CreateCreatorPortalPayoutLoginResponse: TypeAlias = CreatorPortalPayoutLogin
+ListWebhooksQuery: TypeAlias = ListOAuthAppsQuery
+ListWebhooksItem: TypeAlias = Webhook
+CreateWebhookResponse: TypeAlias = CreatedWebhook
+GetWebhookResponse: TypeAlias = Webhook
+UpdateWebhookResponse: TypeAlias = Webhook
+DeleteWebhookResponse: TypeAlias = DeletedResource
+CreateWebhookTestResponse: TypeAlias = WebhookTest
+ListWebhookDeliveriesItem: TypeAlias = ListWebhookDeliveriesResponseDataItem
+ListLogsItem: TypeAlias = ListLogsResponseDataItem
+ListPostLogsQuery: TypeAlias = ListExternalPostsQuery
+ListPostLogsResponse: TypeAlias = ListLogsResponse
+ListPostLogsItem: TypeAlias = ListLogsResponseDataItem
+VerifyAuthResponse: TypeAlias = VerifiedKey
+ListTeamMembersQuery: TypeAlias = ListOAuthAppsQuery
+ListTeamMembersItem: TypeAlias = TeamMember
+ListApiKeysQuery: TypeAlias = ListOAuthAppsQuery
+ListApiKeysItem: TypeAlias = ApiKey
+CreateApiKeyResponse: TypeAlias = CreatedApiKey
+DeleteApiKeyResponse: TypeAlias = DeletedResource
+GetUsageResponse: TypeAlias = Usage
+GetCallUsageResponse: TypeAlias = CallUsage
+GetMessageUsageResponse: TypeAlias = MessageUsage
+GetBillingResponse: TypeAlias = Billing
+GetXPricingResponse: TypeAlias = XPricing
+CreateFeedbackResponse: TypeAlias = Feedback
+DeleteConnectedAppResponse: TypeAlias = RevokedConnectedApp
+ListSupportRunsItem: TypeAlias = SupportRun
+CreateSupportRunResponse: TypeAlias = StartedSupportRunJob
+GetSupportRunResponse: TypeAlias = SupportRun
+CreateVerificationResponse: TypeAlias = CreatedVerification
+GetVerificationResponse: TypeAlias = Verification
+CreateVerificationCheckBody: TypeAlias = VerifyWhatsAppCallerIdBody
+CreateVerificationCheckResponse: TypeAlias = VerificationCheck
+ListPostsItem: TypeAlias = Post
+CreatePostResponse: TypeAlias = Post
+ValidatePostBody: TypeAlias = CreatePostBody
+ValidatePostResponse: TypeAlias = PostValidation
+GetPostQuery: TypeAlias = GetAccountQuery
+GetPostResponse: TypeAlias = Post
+UpdatePostResponse: TypeAlias = Post
+DeletePostResponse: TypeAlias = DeletedResource
+CreatePostEditBody: TypeAlias = (
+    TwitterPostEdit
+    | DiscordPostEdit
+    | RedditPostEdit
+    | LinkedinPostEdit
+    | TelegramPostEdit
+    | PinterestPostEdit
+    | GooglebusinessPostEdit
+    | SlackPostEdit
+    | YoutubePostEdit
+    | FacebookPostEdit
+)
+CreatePostEditResponse: TypeAlias = PostEditJob
+CreatePostPinResponse: TypeAlias = PostPin
+DeletePostPinResponse: TypeAlias = PostPin
+UpdatePostCommentSettingsResponse: TypeAlias = PostCommentSettings
+CreatePostReviewResponse: TypeAlias = Post
+CreatePostRetryResponse: TypeAlias = PublishJob
+CreatePostPlatformDeletionResponse: TypeAlias = PostUnpublishJob
+UpdatePostRecyclingBody: TypeAlias = PostRecyclingUpdate
+UpdatePostRecyclingResponse: TypeAlias = Post
+DeletePostRecyclingResponse: TypeAlias = Post
+GetJobResponse: TypeAlias = Job
+ValidatePostJobResponse: TypeAlias = PostJobValidation
+CreatePostJobBody: TypeAlias = (
+    PostImportJobRequest | PostDeleteJobRequest | QueueReshuffleJobRequest
+)
+CreatePostJobResponse: TypeAlias = (
+    PostBulkUploadJob | PostBulkDeleteJob | QueueReshuffleJob
+)
+ValidateMediaBody: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+ValidateMediaResponse: TypeAlias = MediaValidation
+CreateMediaUploadResponse: TypeAlias = MediaUpload
+CompleteMediaUploadResponse: TypeAlias = CompletedMediaUpload
+CreateMediaPreparationResponse: TypeAlias = MediaPreparationJob
+ListProfilesItem: TypeAlias = Profile
+CreateProfileResponse: TypeAlias = Profile
+GetProfileResponse: TypeAlias = Profile
+UpdateProfileResponse: TypeAlias = Profile
+DeleteProfileResponse: TypeAlias = ProfileDeleteJob
+ListQueuesQuery: TypeAlias = ListOAuthAppsQuery
+ListQueuesItem: TypeAlias = Queue
+CreateQueueResponse: TypeAlias = Queue
+GetQueueResponse: TypeAlias = Queue
+UpdateQueueResponse: TypeAlias = Queue
+DeleteQueueResponse: TypeAlias = QueueDeleteJob
+ListQueueSlotsResponse: TypeAlias = QueueSlotPreview
+GetNextQueueSlotResponse: TypeAlias = NextQueueSlot
+ListTrackingEventsItem: TypeAlias = ListTrackingEventsResponseDataItem
+DeleteTrackingEventQuery: TypeAlias = GetTrackingEventQuery
+ListForwardingRulesItem: TypeAlias = ForwardingRule
+CreateForwardingRuleResponse: TypeAlias = ForwardingRule
+GetForwardingRuleResponse: TypeAlias = ForwardingRule
+UpdateForwardingRuleResponse: TypeAlias = ForwardingRule
+ListTrackingSitesQuery: TypeAlias = ListForwardingRulesQuery
+ListTrackingSitesItem: TypeAlias = TrackingSite
+CreateTrackingSiteBody: TypeAlias = (
+    CreateTrackingSiteBodyOption1 | CreateTrackingSiteBodyOption2
+)
+CreateTrackingSiteResponse: TypeAlias = TrackingSite
+GetTrackingSiteResponse: TypeAlias = TrackingSite
+UpdateTrackingSiteResponse: TypeAlias = TrackingSite
+RotateTrackingSiteKeyResponse: TypeAlias = TrackingSite
+GetTrackingSiteDnsSetupResponse: TypeAlias = TrackingSiteDnsSetup
+ListTrackingLinksItem: TypeAlias = TrackingLink
+CreateTrackingLinkResponse: TypeAlias = TrackingLink
+GetTrackingLinkResponse: TypeAlias = TrackingLink
+UpdateTrackingLinkResponse: TypeAlias = TrackingLink
+RotateTrackingLinkPostbackTokenResponse: TypeAlias = TrackingLink
+GetTrackingLinkStatsResponse: TypeAlias = TrackingLinkStats
+ListConversionsQuery: TypeAlias = ListEmailDraftsQuery
+ListConversionsItem: TypeAlias = ListConversionsResponseDataItem
+ListTrackingDestinationsItem: TypeAlias = ListTrackingDestinationsResponseDataItem
+CreateTrackingDestinationQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateTrackingDestinationResponse: TypeAlias = (
+    CreateTrackingDestinationResponseOption1 | AdChange
+)
+GetTrackingDestinationResponse: TypeAlias = ListTrackingDestinationsResponseDataItem
+UpdateTrackingDestinationResponse: TypeAlias = (
+    ListTrackingDestinationsResponseDataItem | AdChange
+)
+DeleteTrackingDestinationQuery: TypeAlias = UpdateTrackingDestinationQuery
+DeleteTrackingDestinationResponse: TypeAlias = AdChange
+ListTrackingDestinationCampaignsQuery: TypeAlias = GetTrackingDestinationQuery
+LinkTrackingDestinationCampaignsQuery: TypeAlias = UpdateTrackingDestinationQuery
+LinkTrackingDestinationCampaignsResponse: TypeAlias = (
+    LinkTrackingDestinationCampaignsResponseOption1 | AdChange
+)
+UnlinkTrackingDestinationCampaignsQuery: TypeAlias = UpdateTrackingDestinationQuery
+UnlinkTrackingDestinationCampaignsBody: TypeAlias = LinkTrackingDestinationCampaignsBody
+UnlinkTrackingDestinationCampaignsResponse: TypeAlias = (
+    LinkTrackingDestinationCampaignsResponseOption1 | AdChange
+)
+GetEventsOverviewQuery: TypeAlias = GetTrackingEventQuery
+CreateConversionAuditBody: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+CreateConversionAuditResponse: TypeAlias = ConversionAuditScanJob
+GetConversionAuditResponse: TypeAlias = ConversionAudit
+CreateConversionAuditMonitorBody: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+CreateConversionAuditMonitorResponse: TypeAlias = ConversionAuditMonitor
+ListTrackingConversionActionsItem: TypeAlias = (
+    ListTrackingConversionActionsResponseDataItem
+)
+CreateTrackingConversionActionQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateTrackingConversionActionResponse: TypeAlias = (
+    ListTrackingConversionActionsResponseDataItem | AdChange
+)
+UpdateTrackingConversionActionQuery: TypeAlias = UpdateTrackingDestinationQuery
+UpdateTrackingConversionActionResponse: TypeAlias = (
+    ListTrackingConversionActionsResponseDataItem | AdChange
+)
+DeleteTrackingConversionActionQuery: TypeAlias = UpdateTrackingDestinationQuery
+DeleteTrackingConversionActionResponse: TypeAlias = AdChange
+ListTrackingGoalsItem: TypeAlias = ListTrackingGoalsResponseDataItem
+UpdateTrackingGoalsQuery: TypeAlias = UpdateTrackingDestinationQuery
+UpdateTrackingGoalsResponse: TypeAlias = UpdateTrackingGoalsResponseOption1 | AdChange
+ListTrackingCustomGoalsQuery: TypeAlias = ListTrackingGoalsQuery
+ListTrackingCustomGoalsItem: TypeAlias = ListTrackingCustomGoalsResponseDataItem
+CreateTrackingCustomGoalQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateTrackingCustomGoalResponse: TypeAlias = (
+    ListTrackingCustomGoalsResponseDataItem | AdChange
+)
+UpdateTrackingCustomGoalQuery: TypeAlias = UpdateTrackingDestinationQuery
+UpdateTrackingCustomGoalResponse: TypeAlias = (
+    ListTrackingCustomGoalsResponseDataItem | AdChange
+)
+DeleteTrackingCustomGoalQuery: TypeAlias = UpdateTrackingDestinationQuery
+DeleteTrackingCustomGoalResponse: TypeAlias = AdChange
+ListTrackingCustomConversionsQuery: TypeAlias = ListTrackingGoalsQuery
+ListTrackingCustomConversionsItem: TypeAlias = (
+    ListTrackingCustomConversionsResponseDataItem
+)
+GetTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingCustomConversionResponse: TypeAlias = (
+    ListTrackingCustomConversionsResponseDataItem
+)
+UpdateTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
+UpdateTrackingCustomConversionResponse: TypeAlias = (
+    ListTrackingCustomConversionsResponseDataItem
+)
+DeleteTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
+ListTrackingTagsQuery: TypeAlias = ListTrackingGoalsQuery
+ListTrackingTagsItem: TypeAlias = ListTrackingTagsResponseDataItem
+CreateTrackingTagResponse: TypeAlias = ListTrackingTagsResponseDataItem
+GetTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingTagResponse: TypeAlias = ListTrackingTagsResponseDataItem
+UpdateTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
+UpdateTrackingTagResponse: TypeAlias = ListTrackingTagsResponseDataItem
+ListTrackingTagEventsQuery: TypeAlias = GetTrackingDestinationQuery
+CreateTrackingTagEventResponse: TypeAlias = (
+    ListTrackingTagsResponseDataItemEventsOption1Item
+)
+UpdateTrackingTagEventQuery: TypeAlias = GetTrackingDestinationQuery
+UpdateTrackingTagEventResponse: TypeAlias = (
+    ListTrackingTagsResponseDataItemEventsOption1Item
+)
+DeleteTrackingTagEventQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingTagDiagnosticsQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingTagAuditQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingTagAuditResponse: TypeAlias = TrackingTagAudit
+ListTrackingTagPartnersQuery: TypeAlias = GetTrackingDestinationQuery
+ListTrackingTagUsersQuery: TypeAlias = GetTrackingDestinationQuery
+AssignTrackingTagUserQuery: TypeAlias = GetTrackingDestinationQuery
+ListTrackingTagSharedAccountsQuery: TypeAlias = GetTrackingDestinationQuery
+ShareTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
+UnshareTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingTagInstallQuery: TypeAlias = GetTrackingDestinationQuery
+GetTrackingTagInstallResponse: TypeAlias = InstallTrackingTagResponse
+RemoveTrackingTagInstallQuery: TypeAlias = GetTrackingDestinationQuery
+RemoveTrackingTagInstallResponse: TypeAlias = InstallTrackingTagResponse
 
 __all__ = [
     "Account",

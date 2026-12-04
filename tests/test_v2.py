@@ -1,16 +1,23 @@
 from __future__ import annotations
 
 import asyncio
+import copy
+import importlib
 import json
+import pickle
 import re
 import subprocess
 import sys
 import threading
 import uuid
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 import pytest
 import respx
+from pydantic import TypeAdapter
+from typing_extensions import get_type_hints, is_typeddict
 
 import late
 import zernio
@@ -23,8 +30,13 @@ from late.v2._generated.operations import OPERATIONS
 from late.v2.errors import cancelled_error
 from late.v2.send_request import MIN_ATTEMPT_SECONDS
 from zernio.v2 import V2Client, ZernioV2Error, ZernioV2JobError
+from zernio.v2 import types as v2_types
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 BASE = "https://api.zernio.com/v2"
+ROOT = Path(__file__).resolve().parents[1]
 VERSION = BaseClient.SDK_VERSION
 
 
@@ -821,3 +833,270 @@ def test_v1_requests_and_errors_are_unchanged() -> None:
     assert (
         route.calls.last.request.headers["User-Agent"] == f"late-python-sdk/{VERSION}"
     )
+
+
+def timing_out_transport(calls: list[httpx.Request]) -> httpx.MockTransport:
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        raise httpx.ReadTimeout("slow", request=request)
+
+    return httpx.MockTransport(handler)
+
+
+def test_wait_for_job_deadline_without_retries_left_is_a_job_timeout() -> None:
+    calls: list[httpx.Request] = []
+    client = Zernio(
+        api_key="k", transport=timing_out_transport(calls), v2={"max_retries": 0}
+    )
+    with pytest.raises(ZernioV2JobError) as caught:
+        client.v2.wait_for_job("job_1", timeout=0)
+    assert caught.value.reason == "timeout"
+    assert isinstance(caught.value.__cause__, ZernioV2Error)
+    assert caught.value.__cause__.code == "timeout"
+    assert len(calls) == 1
+
+
+async def test_await_for_job_deadline_without_retries_left_is_a_job_timeout() -> None:
+    with respx.mock:
+        route = respx.get(f"{BASE}/jobs/job_1").mock(
+            side_effect=httpx.ReadTimeout("slow")
+        )
+        client = Zernio(api_key="k", v2={"max_retries": 0}).v2
+        with pytest.raises(ZernioV2JobError) as caught:
+            await client.await_for_job("job_1", timeout=0)
+    assert caught.value.reason == "timeout"
+    assert route.call_count == 1
+
+
+@respx.mock
+def test_wait_for_job_keeps_a_refusal_that_no_retry_would_fix(v2: V2Client) -> None:
+    respx.get(f"{BASE}/jobs/job_1").mock(
+        return_value=httpx.Response(404, json=envelope("not_found"))
+    )
+    with pytest.raises(ZernioV2Error) as caught:
+        v2.wait_for_job("job_1", timeout=0)
+    assert caught.value.status == 404
+
+
+async def test_await_for_job_stops_promptly_when_cancelled() -> None:
+    cancel = threading.Event()
+    with respx.mock:
+        respx.get(f"{BASE}/jobs/job_1").mock(
+            return_value=httpx.Response(200, json=job("running"))
+        )
+        loop = asyncio.get_running_loop()
+        loop.call_later(0.1, cancel.set)
+        started = loop.time()
+        with pytest.raises(ZernioV2Error) as caught:
+            await Zernio(api_key="k").v2.await_for_job(
+                "job_1", timeout=float("inf"), interval=3600, cancel=cancel
+            )
+    assert caught.value.code == "cancelled"
+    assert loop.time() - started < 1
+
+
+def test_every_generated_type_resolves_at_runtime() -> None:
+    hints = 0
+    for name in v2_types.__all__:
+        value = getattr(v2_types, name)
+        if is_typeddict(value):
+            get_type_hints(value, include_extras=True)
+            hints += 1
+    assert hints > 0
+    for name in ("PostMetricRow", "PostMetricChange", "JobSucceededWebhookData", "Job"):
+        TypeAdapter(getattr(v2_types, name))
+
+
+def test_v2_errors_survive_pickle_and_copy() -> None:
+    error = ZernioV2Error(
+        status=400,
+        code="unknown_field",
+        type="invalid_request_error",
+        message="no",
+        retryable=False,
+        param="bogus",
+        issues=[{"path": "bogus", "code": "unknown_field", "message": "no"}],
+        details={"field": "bogus"},
+        request_id="req_1",
+    )
+    job_error = ZernioV2JobError(job_id="job_1", reason="failed", job=None)
+    for clone in (
+        pickle.loads(pickle.dumps(error)),
+        copy.copy(error),
+        copy.deepcopy(error),
+    ):
+        assert type(clone) is ZernioV2Error
+        assert vars(clone) == vars(error)
+        assert str(clone) == "no"
+    for clone in (pickle.loads(pickle.dumps(job_error)), copy.copy(job_error)):
+        assert type(clone) is ZernioV2JobError
+        assert (clone.job_id, clone.reason, clone.job) == ("job_1", "failed", None)
+        assert str(clone) == str(job_error)
+
+
+def load_generator(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    return importlib.import_module("generate_v2")
+
+
+FIXTURE_SPEC: dict[str, object] = {
+    "paths": {
+        "/widgets/{widgetId}": {
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "widgetId",
+                    "required": True,
+                    "schema": {"type": "string"},
+                }
+            ],
+            "get": {
+                "operationId": "getWidget",
+                "tags": ["Widget shop"],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {"$ref": "#/components/schemas/Widget"}
+                            }
+                        }
+                    }
+                },
+            },
+        },
+        "/widgets": {
+            "post": {
+                "operationId": "createWidget",
+                "tags": ["Widget shop"],
+                "x-idempotency": "required",
+                "x-cost-class": "job",
+                "requestBody": {
+                    "required": True,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {"from": {"type": "string"}},
+                            }
+                        }
+                    },
+                },
+                "responses": {"202": {"content": {"application/json": {"schema": {}}}}},
+            },
+            "get": {
+                "operationId": "listWidgets",
+                "tags": ["Widget shop"],
+                "x-pagination": "cursor",
+                "parameters": [
+                    {"in": "query", "name": "cursor", "schema": {"type": "string"}}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Widget"
+                                            },
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                },
+            },
+        },
+    },
+    "components": {
+        "schemas": {
+            "Widget": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "size": {
+                        "anyOf": [
+                            {"$ref": "#/components/schemas/Size"},
+                            {"type": "null"},
+                        ]
+                    },
+                },
+                "required": ["id"],
+            },
+            "Size": {"type": "object", "additionalProperties": {"type": "number"}},
+        }
+    },
+}
+
+
+def test_generator_renders_a_fixture_spec(monkeypatch: pytest.MonkeyPatch) -> None:
+    generator = load_generator(monkeypatch)
+    operations, files = generator.build(FIXTURE_SPEC)
+    for name, source in files.items():
+        compile(source, name, "exec")
+    assert [operation.namespace for operation in operations] == ["widget_shop"] * 3
+    assert 'method="GET", path="/widgets/{widgetId}"' in files["operations.py"]
+    assert "idempotency_required=True" in files["operations.py"]
+    assert "job=True" in files["operations.py"]
+    assert 'cursor="query"' in files["operations.py"]
+    assert "def get_widget(self, *, widget_id: str," in files["namespaces.py"]
+    assert "def list_widgets_all(" in files["namespaces.py"]
+    assert "self.widget_shop = WidgetShopNamespace(transport)" in files["namespaces.py"]
+    assert (
+        'CreateWidgetBody = TypedDict(\n    "CreateWidgetBody",\n    {\n        "from":'
+        in files["types.py"]
+    )
+    assert "Size: TypeAlias = dict[str, float]" in files["types.py"]
+    assert "size: Size | None" in files["types.py"]
+
+
+def test_generator_stops_on_a_reference_it_cannot_resolve(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    generator = load_generator(monkeypatch)
+    spec = copy.deepcopy(FIXTURE_SPEC)
+    spec["paths"]["/widgets"]["get"]["parameters"] = [
+        {"$ref": "#/components/parameters/Cursor"}
+    ]
+    with pytest.raises(SystemExit):
+        generator.build(spec)
+
+
+@pytest.mark.skipif(
+    not (ROOT / "openapi-v2.yaml").exists(),
+    reason="openapi-v2.yaml is fetched by the regeneration workflow",
+)
+def test_committed_operations_match_the_v2_spec(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    generator = load_generator(monkeypatch)
+    operations = generator.collect_operations(
+        generator.load_spec(ROOT / "openapi-v2.yaml")
+    )
+    expected = {
+        operation.operation_id: (
+            operation.method,
+            operation.path,
+            operation.spec.get("x-idempotency") == "required",
+            generator.cursor_location(operation),
+            operation.spec.get("x-cost-class") == "job",
+            generator.is_binary(operation),
+        )
+        for operation in operations
+    }
+    committed = {
+        operation_id: (
+            spec.method,
+            spec.path,
+            spec.idempotency_required,
+            spec.cursor,
+            spec.job,
+            spec.binary,
+        )
+        for operation_id, spec in OPERATIONS.items()
+    }
+    assert committed == expected

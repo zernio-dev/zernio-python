@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 MAX_RETRY_WAIT_SECONDS = 60.0
 BASE_BACKOFF_SECONDS = 0.5
 MIN_ATTEMPT_SECONDS = 1.0
+CANCEL_CHECK_SECONDS = 0.05
 _UNSENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _PATH_PARAMETER = re.compile(r"\{([^}]+)\}")
 
@@ -381,11 +382,26 @@ def next_wait(
         max_retries=max_retries,
         replay_safe=replay_safe,
     )
+    if deadline is not None and cut_by_deadline(
+        failure=failure, wait=wait, replay_safe=replay_safe, deadline=deadline
+    ):
+        raise deadline.error(failure.error) from failure.error
     if wait is None:
         raise failure.error
-    if deadline is not None and time.monotonic() + wait >= deadline.at:
-        raise deadline.error(failure.error) from failure.error
     return wait
+
+
+def cut_by_deadline(
+    *, failure: Failure, wait: float | None, replay_safe: bool, deadline: Deadline
+) -> bool:
+    if time.monotonic() + (wait or 0.0) < deadline.at:
+        return False
+    if wait is not None:
+        return True
+    unbounded = retry_wait(
+        failure=failure, attempt=1, max_retries=1, replay_safe=replay_safe
+    )
+    return unbounded is not None
 
 
 def retry_wait(
@@ -438,5 +454,13 @@ def sleep(seconds: float, cancel: CancelToken | None) -> None:
 
 
 async def asleep(seconds: float, cancel: CancelToken | None) -> None:
-    await asyncio.sleep(min(seconds, threading.TIMEOUT_MAX))
-    raise_if_cancelled(cancel)
+    if cancel is None:
+        await asyncio.sleep(min(seconds, threading.TIMEOUT_MAX))
+        return
+    deadline = time.monotonic() + seconds
+    while True:
+        raise_if_cancelled(cancel)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return
+        await asyncio.sleep(min(remaining, CANCEL_CHECK_SECONDS))
