@@ -33054,7 +33054,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Connect a Criteo partner
 
-        Connect a Criteo partner by its partner id, the account your Criteo OneTag sets. Criteo's server-to-server website events endpoint takes no credential, so nothing secret is stored and nothing is checked with Criteo.
+        Connect a Criteo partner by its partner ID, the account your Criteo OneTag sets. Criteo's server-to-server website events endpoint takes no credential, so nothing secret is stored and nothing is checked with Criteo.
 
         The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules). Each event needs the person's `email` (sent SHA-256 hashed), `ipAddress` and `sourceUrl`. `Purchase`, `AddToCart`, `InitiateCheckout`, `AddPaymentInfo`, `ViewContent` and `PageView` are sent as Criteo's events; any other name is refused.
 
@@ -33063,7 +33063,7 @@ def register_generated_tools(mcp, _get_client):
         Requires the Ads add-on.
 
         Args:
-            criteo_partner_id: Criteo partner id, digits only: the account your OneTag sets. (required)
+            criteo_partner_id: Criteo partner ID, digits only: the account your OneTag sets. (required)
             name: Optional display name for the partner.
             profile_id: Your Zernio profile ID (required)
             state: Optional state passthrough for the connect flow.
