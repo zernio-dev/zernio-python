@@ -434,7 +434,7 @@ Examples:
         ParamDef(
             name="media_urls",
             type="str",
-            description="Comma-separated URLs of media files to attach (images, videos)",
+            description="Comma-separated public URLs of images or videos, used as is (no upload). Each must be a direct link to the file, not a web page; Google Drive links shared with anyone work. A file you hold: media_get_media_presigned_url; a file on the user's device: media_generate_upload_link",
             required=False,
             default="",
         ),
@@ -488,7 +488,7 @@ account on this platform. Call `accounts_list` first to find the right ID.""",
         ParamDef(
             name="media_urls",
             type="str",
-            description="Comma-separated URLs of media files to attach",
+            description="Comma-separated public URLs of images or videos, used as is (no upload). Each must be a direct link to the file, not a web page; Google Drive links shared with anyone work. A file you hold: media_get_media_presigned_url; a file on the user's device: media_generate_upload_link",
             required=False,
             default="",
         ),
@@ -566,7 +566,7 @@ Use when user says: "schedule", "programar", "in X hours"
         ParamDef(
             name="media_urls",
             type="str",
-            description="Comma-separated URLs of media files to attach",
+            description="Comma-separated public URLs of images or videos, used as is (no upload). Each must be a direct link to the file, not a web page; Google Drive links shared with anyone work. A file you hold: media_get_media_presigned_url; a file on the user's device: media_generate_upload_link",
             required=False,
             default="",
         ),
@@ -745,16 +745,16 @@ If the answer is not ready within wait_seconds, the result carries the runId; fe
 
 MEDIA_GENERATE_UPLOAD_LINK = ToolDef(
     name="media_generate_upload_link",
-    summary="Generate an upload URL for media files.",
-    description="""Generate a unique upload URL for the user to upload files via browser.
+    summary="Generate a browser upload link for files on the user's device.",
+    description="""Generate a browser upload page for files the user has on their own device.
 
-Use this when the user wants to include images or videos in their post.
+Only for that case: media already at a public URL goes straight into media_urls, and a file
+you hold yourself goes through media_get_media_presigned_url.
 The flow is:
 1. Call this tool to get an upload URL
-2. Ask the user to open the URL in their browser
-3. User uploads files through the web interface
-4. Call media_check_upload_status to get the uploaded file URLs
-5. Use those URLs when creating the post with posts_create""",
+2. Ask the user to open the URL in their browser and upload
+3. Call media_check_upload_status with the token to get the file URLs
+4. Pass those URLs in media_urls of posts_create""",
     params=[],
 )
 

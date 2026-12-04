@@ -46320,11 +46320,18 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Get upload URL
 
-        Get a presigned URL to upload files directly to cloud storage (up to 5GB). Returns an uploadUrl and publicUrl. PUT your file to the uploadUrl, then use the publicUrl in your posts.
+        Upload a file you hold yourself (bytes or a local path), up to 5 GB. Needs a shell with internet access; without one, use media_generate_upload_link. Returns uploadUrl (expires in 1 hour) and publicUrl.
+
+        Not needed when the media is already at a public URL: pass that URL in media_urls (or mediaItems) as is. For a file on the user's device, use media_generate_upload_link.
+
+        Upload with one PUT, then pass publicUrl in media_urls:
+        curl -T <file> -H \"Content-Type: <content_type you passed>\" \"<uploadUrl>\"
+
+        Quote uploadUrl (it contains &). Send the same Content-Type: the file is served with it. Never use -d, which corrupts binary files. No Authorization header. Success is an empty 200; after 1 hour request a new uploadUrl.
 
         Args:
-            filename: Name of the file to upload (required)
-            content_type: (required)
+            filename: File name with its extension, e.g. photo.jpg. (required)
+            content_type: The file's MIME type. Send exactly this value as the Content-Type header of the PUT. (required)
             size: Optional file size in bytes for pre-validation (max 5GB)"""
         client = _get_client()
         try:
