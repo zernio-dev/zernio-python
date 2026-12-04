@@ -56,7 +56,10 @@ const RESULT_GRACE_MS = 2500;
  * tools). Elsewhere a call from the app may run unasked, so the app does not
  * offer to publish there: the user can save a draft, or ask the chat.
  */
-const GUARDING_HOSTS = /^(claude|chatgpt|openai)\b/i;
+// Unanchored: the names these hosts send are free-form and undocumented
+// ("Claude", "claude-ai", "chatgpt"...). A host that merely names itself after
+// one of them gets Publish now; that host's own confirmations then apply.
+const GUARDING_HOSTS = /claude|anthropic|chatgpt|openai/i;
 
 function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined }): boolean {
   return GUARDING_HOSTS.test(app.getHostVersion()?.name ?? "");
@@ -65,8 +68,8 @@ function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined
 /** The assistant's name for buttons ("Ask Claude"), or undefined in hosts we do not know. */
 function assistantName(app: { getHostVersion(): { name?: string } | undefined }): string | undefined {
   const name = app.getHostVersion()?.name ?? "";
-  if (/^claude\b/i.test(name)) return "Claude";
-  if (/^(chatgpt|openai)\b/i.test(name)) return "ChatGPT";
+  if (/claude|anthropic/i.test(name)) return "Claude";
+  if (/chatgpt|openai/i.test(name)) return "ChatGPT";
   return undefined;
 }
 
