@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.194448"
+  version: "1.20261204.195601"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -22071,7 +22071,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/AdTreeCampaign' }
         pagination: { $ref: '#/components/schemas/Pagination' }
-        syncedAt: { type: [string, "null"], format: date-time, description: "When the most recently synced ad on this page was last read from the platform. Null before the first sync." }
+        syncedAt: { type: [string, "null"], format: date-time, description: "When the most recently synced ad on this page was last read from the platform, counting a metrics refresh of the ad account of a campaign with active or in-review ads. Null before the first sync." }
         previousRange:
           type: object
           description: Only with `compare=previous`. The range `previousMetrics` covers.
