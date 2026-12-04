@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.34839"
+  version: "1.20261204.84908"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -1524,11 +1524,12 @@ components:
     MailboxPreconditionFailed:
       x-summary: "The account lacks a needed scope, admin approval or Exchange mailbox: reconnect with wider scopes, send an administrator the consent link, or license the user."
       description: |
-        The connected account cannot serve this request until something outside the request changes. Three codes:
+        The connected account cannot serve this request until something outside the request changes. Four codes:
 
         - `account_scope_missing`: the account was connected without the area this endpoint needs (`details.grantedAreas`, `details.missingArea`), or Google reports the grant lacks a permission. Reconnect with a wider `scopes=`.
         - `admin_consent_required` (Microsoft): the tenant requires an administrator's approval. `details.adminConsentUrl` is the Microsoft Entra admin-consent link to hand to one; it opens in a browser with no API key and stays valid for one hour. `GET /v1/connect/microsoft/admin-consent` mints a fresh one.
         - `mailbox_not_available` (Microsoft): the login has no Exchange Online mailbox (no Exchange license, inactive, soft-deleted or on-premises), so every mail and calendar request fails. Assign an Exchange license or connect a user that has a mailbox. `GET /v1/accounts/{accountId}/health` reports it as `mailbox.reason: no_mailbox`.
+        - `invalid_resource_state` (Google): Gmail is not enabled for the account, because its mail is hosted elsewhere. Connect that mailbox with Microsoft or IMAP. `GET /v1/accounts/{accountId}/health` reports it as `mailbox.reason: gmail_not_enabled`.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -51855,12 +51856,16 @@ paths:
                     description: 'Google and Microsoft only: state of the provider change-notification subscriptions behind `message.received` and `calendar.event.*`. `pending` means a granted area has no live subscription yet (retried every 6 hours), `failed` that renewals keep failing (reconnect the account).'
                   mailbox:
                     type: object
-                    description: 'Microsoft only: present while the login has no Exchange Online mailbox (no Exchange license, inactive, soft-deleted or on-premises). Mail and calendar requests then answer 412 `mailbox_not_available`; files are not affected. Absent when the mailbox works. `status` is also `warning`, with the reason in `issues`.'
+                    description: |
+                      Present while the email area cannot work. `status` is also `warning`, with the reason in `issues`.
+
+                      - `no_mailbox` (Microsoft): the login has no Exchange Online mailbox (no Exchange license, inactive, soft-deleted or on-premises). Mail and calendar requests answer 412 `mailbox_not_available`; files are not affected. Cleared once the mailbox works again.
+                      - `gmail_not_enabled` (Google): Gmail answered that it is not enabled for the account (its mail is hosted elsewhere). Mail requests answer 412 `invalid_resource_state` and no `message.received` webhooks are sent; calendar, files and contacts are not affected. Kept until the account reconnects.
                     properties:
                       status: { type: string, enum: [unavailable] }
-                      reason: { type: string, enum: [no_mailbox] }
+                      reason: { type: string, enum: [no_mailbox, gmail_not_enabled] }
                       message: { type: string }
-                      detectedAt: { type: string, format: date-time, description: 'When Microsoft last answered that the login has no mailbox.' }
+                      detectedAt: { type: string, format: date-time, description: 'When the provider last answered that the mailbox is unavailable.' }
                   sentItemsSync:
                     type: string
                     enum: [push, poll]
