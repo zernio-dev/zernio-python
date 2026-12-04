@@ -3,7 +3,7 @@
  * validation, and Publish now (two steps) or Save as draft.
  *
  * Publish now shows only in hosts that make the user approve the app's tool
- * calls (ctx.canPublish). In other chat hosts a click could publish without
+ * calls (ctx.hostGuardsWrites). In other chat hosts a click could publish without
  * any approval, so there the app saves drafts only and points to the chat.
  */
 import { Image } from "pixelarticons/react/Image.js";
@@ -102,7 +102,7 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
               </Button>
               <Button onClick={() => setConfirming(false)}>Cancel</Button>
             </>
-          ) : ctx.canPublish ? (
+          ) : ctx.hostGuardsWrites ? (
             <>
               <Button variant="primary" disabled={blocked || !!busy} onClick={() => setConfirming(true)}>Publish now</Button>
               <Button disabled={!!busy} onClick={() => void submit("draft")}>{busy === "draft" ? "Saving…" : "Save as draft"}</Button>

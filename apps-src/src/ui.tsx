@@ -203,9 +203,11 @@ export function More({ label, onClick }: { label: string; onClick: () => void })
  * 47. A reply box: a bordered field (focus darkens its border, 13) with the
  * main action after it. Sending clears the field; a failure keeps the text.
  */
-export function ReplyBox({ placeholder, onSend, onDraft }: {
+export function ReplyBox({ placeholder, onSend, onDraft, sendLabel = "Send" }: {
   placeholder: string;
   onSend: (text: string) => Promise<string | undefined>;
+  /** "Send in chat" where the host does not guard writes and the reply goes through the chat. */
+  sendLabel?: string;
   /** Hands drafting to Claude. */
   onDraft?: () => void;
 }) {
@@ -237,7 +239,7 @@ export function ReplyBox({ placeholder, onSend, onDraft }: {
       />
       {error && <Notice tone="danger">{error}</Notice>}
       <div className="reply-actions">
-        <Button variant="primary" disabled={busy || !text.trim()} onClick={() => void send()}>{busy ? "Sending…" : "Send"}</Button>
+        <Button variant="primary" disabled={busy || !text.trim()} onClick={() => void send()}>{busy ? "Sending…" : sendLabel}</Button>
         {onDraft && <Button onClick={onDraft}>Draft with Claude</Button>}
       </div>
     </div>

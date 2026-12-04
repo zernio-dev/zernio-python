@@ -56,11 +56,20 @@ const RESULT_GRACE_MS = 2500;
  * tools). Elsewhere a call from the app may run unasked, so the app does not
  * offer to publish there: the user can save a draft, or ask the chat.
  */
-const PUBLISH_HOSTS = /claude|chatgpt|openai/i;
+const GUARDING_HOSTS = /^(claude|chatgpt|openai)\b/i;
 
-function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined }, hostContext: McpUiHostContext | undefined): boolean {
-  const name = app.getHostVersion()?.name ?? "";
-  return PUBLISH_HOSTS.test(name) || PUBLISH_HOSTS.test(hostContext?.userAgent ?? "");
+function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined }): boolean {
+  return GUARDING_HOSTS.test(app.getHostVersion()?.name ?? "");
+}
+
+/**
+ * Tool calls that act on a social network in the user's name (publish, retry,
+ * reply, DM). In hosts that do not guard writes the screens route these
+ * through the chat instead; act() refuses them as a backstop.
+ */
+function writesExternally(tool: string, args: Record<string, unknown>): boolean {
+  if (tool === "posts_cross_post") return args.publish_now === true;
+  return ["posts_retry", "comments_reply_to_inbox_post", "ui_send_message"].includes(tool);
 }
 
 /** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */
@@ -268,13 +277,17 @@ function ZernioApp() {
 
   const ctx = useMemo<Ctx | undefined>(() => {
     if (!app) return undefined;
+    const guardsWrites = hostGuardsWrites(app);
     return {
       app,
       locale: hostContext?.locale,
-      canPublish: hostGuardsWrites(app, hostContext),
+      hostGuardsWrites: guardsWrites,
       fullscreen: hostContext?.displayMode === "fullscreen",
       navigate: (view, args) => void load(view, args),
       async act(tool, args): Promise<ActResult> {
+        if (!guardsWrites && writesExternally(tool, args)) {
+          return { ok: false, text: "This chat app does not confirm actions from the Zernio app. Ask in the chat instead." };
+        }
         try {
           const result = await app.callServerTool({ name: tool, arguments: args });
           return { ok: !result.isError, text: textOf(result), data: result.structuredContent };
@@ -293,7 +306,7 @@ function ZernioApp() {
         }
       },
     };
-  }, [app, hostContext, load]);
+  }, [app, hostContext?.locale, hostContext?.displayMode, load]);
 
   const fit = useFrameFit(app ?? undefined, hostContext, hostContext?.displayMode === "fullscreen");
 

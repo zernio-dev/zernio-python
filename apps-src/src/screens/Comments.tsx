@@ -12,6 +12,11 @@ export function Comments({ ctx, data }: { ctx: Ctx; data: CommentsData }) {
   const title = (data.post.text || "").split("\n")[0] || "Post";
 
   const reply = async (comment: Comment, text: string) => {
+    if (!ctx.hostGuardsWrites) {
+      ctx.ask(`Reply to comment ${comment.id} on my post (post_id ${data.postId}, account_id ${data.accountId}) with: "${text}"`);
+      setOpen(undefined);
+      return undefined;
+    }
     const result = await ctx.act("comments_reply_to_inbox_post", { post_id: data.postId, account_id: data.accountId, message: text, comment_id: comment.id });
     if (!result.ok) return result.text || "The reply was not sent.";
     setReplied((list) => [...list, comment.id]);
@@ -54,6 +59,7 @@ export function Comments({ ctx, data }: { ctx: Ctx; data: CommentsData }) {
                     <ReplyBox
                       placeholder={`Reply to ${author}`}
                       onSend={(text) => reply(c, text)}
+                      sendLabel={ctx.hostGuardsWrites ? "Send" : "Send in chat"}
                       onDraft={() => ctx.ask(`Draft a reply to ${author}'s comment "${c.message ?? ""}" on my post (post_id ${data.postId}, account_id ${data.accountId}, comment_id ${c.id}).`)}
                     />
                   )}

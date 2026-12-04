@@ -13,12 +13,16 @@ export interface Ctx {
   locale?: string;
   fullscreen: boolean;
   /**
-   * Whether the app may offer Publish now: only in hosts that make the user
-   * approve the app's write tool calls (see PUBLISH_HOSTS in mcp-app.tsx).
+   * Whether the host makes the user approve the app's tool calls (Claude,
+   * ChatGPT; see GUARDING_HOSTS in mcp-app.tsx). Where it does not, actions
+   * that publish, retry, reply or message go through the chat instead.
    */
-  canPublish: boolean;
+  hostGuardsWrites: boolean;
   navigate(view: View, args?: Record<string, unknown>): void;
-  /** Calls a write tool for a button; the host asks the user to approve it. */
+  /**
+   * Calls a write tool for a button. Hosts that guard writes ask the user to
+   * approve it; elsewhere external writes are refused (see hostGuardsWrites).
+   */
   act(tool: string, args: Record<string, unknown>): Promise<ActResult>;
   /** Hands a task that needs judgement to the chat, in the user's voice. */
   ask(text: string): void;

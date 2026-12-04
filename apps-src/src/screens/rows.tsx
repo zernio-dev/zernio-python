@@ -121,7 +121,9 @@ export function FailedPostRow({ ctx, post }: { ctx: Ctx; post: FailedPost }) {
         )
       }
       fix={
-        state === "queued" ? null : (
+        state === "queued" ? null : !ctx.hostGuardsWrites ? (
+          <Button size="sm" onClick={() => ctx.ask(`Retry my failed Zernio post ${post.id}.`)}>Ask to retry</Button>
+        ) : (
           <Button size="sm" disabled={state === "busy"} onClick={() => void retry()}>
             {state === "busy" ? "Retrying…" : "Retry"}
           </Button>

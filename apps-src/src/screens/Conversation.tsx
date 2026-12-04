@@ -17,6 +17,10 @@ export function ConversationView({ ctx, data }: { ctx: Ctx; data: ConversationDa
   const contact = messages.find((m) => m.direction === "incoming")?.senderName || "this contact";
 
   const send = async (text: string) => {
+    if (!ctx.hostGuardsWrites) {
+      ctx.ask(`Reply to ${contact} in my Zernio conversation ${data.conversationId} (account_id ${data.accountId}) with: "${text}"`);
+      return undefined;
+    }
     const result = await ctx.act("ui_send_message", { conversation_id: data.conversationId, account_id: data.accountId, message: text });
     if (!result.ok) return result.text || "The message was not sent.";
     setMessages((list) => [...list, { id: `sent-${Date.now()}`, message: text, direction: "outgoing", senderName: "You", createdAt: new Date().toISOString(), attachments: 0 }]);
@@ -50,6 +54,7 @@ export function ConversationView({ ctx, data }: { ctx: Ctx; data: ConversationDa
         <ReplyBox
           placeholder={`Reply to ${contact}`}
           onSend={send}
+          sendLabel={ctx.hostGuardsWrites ? "Send" : "Send in chat"}
           onDraft={() => ctx.ask(`Draft a reply to ${contact} in my Zernio conversation ${data.conversationId} (account_id ${data.accountId}), based on the last messages.`)}
         />
       </Section>
