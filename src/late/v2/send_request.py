@@ -1,0 +1,432 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import random
+import re
+import threading
+import time
+import uuid
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+from urllib.parse import quote
+
+import httpx
+
+from ..client.base import _retry_after_seconds
+from .errors import (
+    ZernioV2Error,
+    cancelled_error,
+    connection_error,
+    error_from_response,
+)
+from .options import CallOptions
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Mapping
+
+    from .operation import OperationSpec
+    from .options import CancelToken
+
+MAX_RETRY_WAIT_SECONDS = 60.0
+BASE_BACKOFF_SECONDS = 0.5
+MIN_ATTEMPT_SECONDS = 1.0
+_UNSENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_PATH_PARAMETER = re.compile(r"\{([^}]+)\}")
+
+
+@dataclass(frozen=True, kw_only=True)
+class Connection:
+    api_key: Callable[[], str]
+    base_url: str
+    headers: Mapping[str, str]
+    timeout: float | None
+    max_retries: int
+    transport: httpx.BaseTransport | None
+
+
+@dataclass(frozen=True, kw_only=True)
+class RequestInput:
+    path: Mapping[str, str] | None = None
+    query: Mapping[str, object] | None = None
+    body: object = None
+    options: CallOptions = field(default_factory=CallOptions)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Deadline:
+    at: float
+    error: Callable[[ZernioV2Error], Exception]
+
+
+@dataclass(frozen=True)
+class SentResponse:
+    data: object
+    headers: httpx.Headers
+
+
+@dataclass(frozen=True, kw_only=True)
+class PreparedRequest:
+    method: str
+    url: str
+    params: tuple[tuple[str, str], ...]
+    headers: dict[str, str]
+    content: bytes | None
+    replay_safe: bool
+    binary: bool
+
+
+@dataclass(frozen=True)
+class Answered:
+    sent: SentResponse
+
+
+@dataclass(frozen=True)
+class Refused:
+    error: ZernioV2Error
+    retry_after: float | None
+
+
+@dataclass(frozen=True)
+class Unsent:
+    error: ZernioV2Error
+
+
+@dataclass(frozen=True)
+class Lost:
+    error: ZernioV2Error
+
+
+Failure = Refused | Unsent | Lost
+Outcome = Answered | Failure
+
+
+def send_request(
+    *,
+    connection: Connection,
+    operation: OperationSpec,
+    request: RequestInput,
+    deadline: Deadline | None = None,
+) -> SentResponse:
+    prepared = prepare_request(
+        connection=connection, operation=operation, request=request
+    )
+    timeout = timeout_of(connection, request.options)
+    cancel = request.options.get("cancel")
+    with _client(connection) as client:
+        attempt = 1
+        while True:
+            raise_if_cancelled(cancel)
+            outcome = _attempt(
+                client=client,
+                prepared=prepared,
+                timeout=bounded_timeout(timeout, deadline),
+            )
+            if isinstance(outcome, Answered):
+                return outcome.sent
+            wait = next_wait(
+                failure=outcome,
+                attempt=attempt,
+                max_retries=connection.max_retries,
+                replay_safe=prepared.replay_safe,
+                deadline=deadline,
+            )
+            sleep(wait, cancel)
+            attempt += 1
+
+
+async def asend_request(
+    *,
+    connection: Connection,
+    operation: OperationSpec,
+    request: RequestInput,
+    deadline: Deadline | None = None,
+) -> SentResponse:
+    prepared = prepare_request(
+        connection=connection, operation=operation, request=request
+    )
+    timeout = timeout_of(connection, request.options)
+    cancel = request.options.get("cancel")
+    async with httpx.AsyncClient() as client:
+        attempt = 1
+        while True:
+            raise_if_cancelled(cancel)
+            outcome = await _aattempt(
+                client=client,
+                prepared=prepared,
+                timeout=bounded_timeout(timeout, deadline),
+            )
+            if isinstance(outcome, Answered):
+                return outcome.sent
+            wait = next_wait(
+                failure=outcome,
+                attempt=attempt,
+                max_retries=connection.max_retries,
+                replay_safe=prepared.replay_safe,
+                deadline=deadline,
+            )
+            await asleep(wait, cancel)
+            attempt += 1
+
+
+def normalize_timeout(timeout: float | None) -> float | None:
+    if timeout is None or timeout != timeout or timeout <= 0 or timeout == float("inf"):
+        return None
+    return float(timeout)
+
+
+def timeout_of(connection: Connection, options: CallOptions) -> float | None:
+    if "timeout" in options:
+        return normalize_timeout(options["timeout"])
+    return connection.timeout
+
+
+def bounded_timeout(timeout: float | None, deadline: Deadline | None) -> float | None:
+    if deadline is None:
+        return timeout
+    remaining = max(deadline.at - time.monotonic(), MIN_ATTEMPT_SECONDS)
+    return remaining if timeout is None else min(timeout, remaining)
+
+
+def prepare_request(
+    *, connection: Connection, operation: OperationSpec, request: RequestInput
+) -> PreparedRequest:
+    options = request.options
+    headers: dict[str, str] = {"Accept": "application/json"}
+    for source in (connection.headers, options.get("headers") or {}):
+        for name, value in source.items():
+            set_header(headers, (name, value))
+    set_header(headers, ("Authorization", f"Bearer {connection.api_key()}"))
+    caller_key = options.get("idempotency_key") or header_value(
+        options.get("headers") or {}, "Idempotency-Key"
+    )
+    idempotency_key = caller_key or (
+        str(uuid.uuid4()) if operation.idempotency_required else None
+    )
+    if idempotency_key is not None:
+        set_header(headers, ("Idempotency-Key", idempotency_key))
+    content = None
+    if request.body is not None:
+        set_header(headers, ("Content-Type", "application/json"))
+        content = json.dumps(request.body).encode()
+    return PreparedRequest(
+        method=operation.method,
+        url=connection.base_url.rstrip("/")
+        + resolve_path(operation.path, request.path),
+        params=query_params(request.query),
+        headers=headers,
+        content=content,
+        replay_safe=operation.replay_safe,
+        binary=operation.binary,
+    )
+
+
+def resolve_path(template: str, values: Mapping[str, str] | None) -> str:
+    def segment(match: re.Match[str]) -> str:
+        name = match.group(1)
+        value = (values or {}).get(name)
+        text = "" if value is None else str(value)
+        if text in ("", ".", ".."):
+            raise ZernioV2Error(
+                status=0,
+                code="invalid_path_parameter",
+                type="invalid_request_error",
+                message=f'Path parameter "{name}" cannot be missing, empty, "." or "..".',
+                retryable=False,
+                param=name,
+            )
+        return quote(text, safe="")
+
+    return _PATH_PARAMETER.sub(segment, template)
+
+
+def query_params(query: Mapping[str, object] | None) -> tuple[tuple[str, str], ...]:
+    params: list[tuple[str, str]] = []
+    for name, value in (query or {}).items():
+        items = value if isinstance(value, (list, tuple)) else [value]
+        params.extend((name, query_value(item)) for item in items if item is not None)
+    return tuple(params)
+
+
+def query_value(value: object) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def set_header(headers: dict[str, str], header: tuple[str, str]) -> None:
+    name, value = header
+    for existing in [key for key in headers if key.lower() == name.lower()]:
+        del headers[existing]
+    headers[name] = value
+
+
+def header_value(headers: Mapping[str, str], name: str) -> str | None:
+    return next(
+        (value for key, value in headers.items() if key.lower() == name.lower()), None
+    )
+
+
+@contextmanager
+def _client(connection: Connection) -> Iterator[httpx.Client]:
+    client = httpx.Client(transport=connection.transport)
+    try:
+        yield client
+    finally:
+        if connection.transport is None:
+            client.close()
+
+
+def _attempt(
+    *, client: httpx.Client, prepared: PreparedRequest, timeout: float | None
+) -> Outcome:
+    try:
+        response = client.request(
+            prepared.method,
+            prepared.url,
+            params=prepared.params,
+            headers=prepared.headers,
+            content=prepared.content,
+            timeout=httpx.Timeout(timeout),
+        )
+    except _UNSENT_ERRORS as error:
+        return Unsent(_connection_failure(prepared, error))
+    except httpx.TransportError as error:
+        return Lost(_connection_failure(prepared, error))
+    return outcome_of(response, binary=prepared.binary)
+
+
+async def _aattempt(
+    *, client: httpx.AsyncClient, prepared: PreparedRequest, timeout: float | None
+) -> Outcome:
+    try:
+        response = await asyncio.wait_for(
+            client.request(
+                prepared.method,
+                prepared.url,
+                params=prepared.params,
+                headers=prepared.headers,
+                content=prepared.content,
+                timeout=httpx.Timeout(timeout),
+            ),
+            timeout,
+        )
+    except _UNSENT_ERRORS as error:
+        return Unsent(_connection_failure(prepared, error))
+    except (httpx.TransportError, asyncio.TimeoutError) as error:
+        return Lost(_connection_failure(prepared, error))
+    return outcome_of(response, binary=prepared.binary)
+
+
+def _connection_failure(prepared: PreparedRequest, error: Exception) -> ZernioV2Error:
+    timed_out = isinstance(error, (httpx.TimeoutException, asyncio.TimeoutError))
+    return connection_error(
+        timed_out=timed_out, replay_safe=prepared.replay_safe, cause=error
+    )
+
+
+def outcome_of(response: httpx.Response, *, binary: bool) -> Outcome:
+    if response.is_success:
+        return Answered(
+            SentResponse(success_body(response, binary=binary), response.headers)
+        )
+    error = error_from_response(response)
+    return Refused(error, retry_after_of(response, error))
+
+
+def success_body(response: httpx.Response, *, binary: bool) -> object:
+    if binary:
+        return response.content
+    if not response.content:
+        return None
+    try:
+        body: object = response.json()
+    except ValueError:
+        return response.text
+    return body
+
+
+def retry_after_of(response: httpx.Response, error: ZernioV2Error) -> float | None:
+    header = _retry_after_seconds(response.headers.get("Retry-After"))
+    if header is not None:
+        return header
+    asked = (error.details or {}).get("retryAfterSeconds")
+    if isinstance(asked, (int, float)) and not isinstance(asked, bool) and asked >= 0:
+        return float(asked)
+    return None
+
+
+def next_wait(
+    *,
+    failure: Failure,
+    attempt: int,
+    max_retries: int,
+    replay_safe: bool,
+    deadline: Deadline | None,
+) -> float:
+    wait = retry_wait(
+        failure=failure,
+        attempt=attempt,
+        max_retries=max_retries,
+        replay_safe=replay_safe,
+    )
+    if wait is None:
+        raise failure.error
+    if deadline is not None and time.monotonic() + wait >= deadline.at:
+        raise deadline.error(failure.error) from failure.error
+    return wait
+
+
+def retry_wait(
+    *, failure: Failure, attempt: int, max_retries: int, replay_safe: bool
+) -> float | None:
+    if attempt > max_retries:
+        return None
+    if isinstance(failure, Unsent):
+        return backoff_seconds(attempt)
+    if isinstance(failure, Lost):
+        return backoff_seconds(attempt) if replay_safe else None
+    retryable = (
+        is_retryable_refusal(failure.error)
+        if replay_safe
+        else refused_before_any_work(failure.error)
+    )
+    if not retryable:
+        return None
+    if failure.retry_after is None:
+        return backoff_seconds(attempt)
+    return (
+        failure.retry_after if failure.retry_after <= MAX_RETRY_WAIT_SECONDS else None
+    )
+
+
+def is_retryable_refusal(error: ZernioV2Error) -> bool:
+    return error.retryable or error.status in (429, 503)
+
+
+def refused_before_any_work(error: ZernioV2Error) -> bool:
+    return error.status == 429 and isinstance((error.details or {}).get("scope"), str)
+
+
+def backoff_seconds(attempt: int) -> float:
+    ceiling = BASE_BACKOFF_SECONDS * 2 ** (attempt - 1)
+    return ceiling / 2 + random.random() * (ceiling / 2)
+
+
+def raise_if_cancelled(cancel: CancelToken | None) -> None:
+    if cancel is not None and cancel.is_set():
+        raise cancelled_error()
+
+
+def sleep(seconds: float, cancel: CancelToken | None) -> None:
+    bounded = min(seconds, threading.TIMEOUT_MAX)
+    if cancel is None:
+        time.sleep(bounded)
+    elif cancel.wait(bounded):
+        raise cancelled_error()
+
+
+async def asleep(seconds: float, cancel: CancelToken | None) -> None:
+    await asyncio.sleep(min(seconds, threading.TIMEOUT_MAX))
+    raise_if_cancelled(cancel)

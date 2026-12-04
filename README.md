@@ -249,6 +249,42 @@ except ZernioAPIError as e:
     print(f"API error: {e}")
 ```
 
+## API v2
+
+> API v2 is available from December 7, 2026. API v1 (every resource above) stays supported until March 7, 2027.
+
+The same client and API key reach v2 under `client.v2`, at `https://api.zernio.com/v2`. Namespaces follow the v2 tags in snake_case (`client.v2.accounts`, `client.v2.api_keys`) and method names are the v2 operation ids in snake_case, as in v1 (`listPosts` is `list_posts`). Every method has an async twin with an `a` prefix (`await client.v2.posts.alist_posts()`).
+
+```python
+from zernio import Zernio
+from zernio.v2 import ZernioV2Error, ZernioV2JobError
+
+client = Zernio(v2={"timeout": 60, "max_retries": 3})
+
+page = client.v2.posts.list_posts(query={"limit": 20})
+
+for post in client.v2.posts.list_posts_all(query={"status": "scheduled"}):
+    print(post["id"])
+
+try:
+    job = client.v2.posts.create_post_job(body={...})
+    finished = client.v2.wait_for_job(job, timeout=120)
+    print(finished["result"])
+except ZernioV2JobError as error:
+    print(error.reason, error.job)
+except ZernioV2Error as error:
+    print(error.status, error.code, error.param, error.request_id)
+```
+
+- Path parameters are keyword arguments (`get_post(post_id="...")`); `query=` and `body=` take the wire field names of the v2 spec. Responses are plain dicts typed with the `TypedDict`s in `zernio.v2.types`.
+- v2 methods return the response body and raise a `ZernioV2Error` (`status`, `code`, `type`, `message`, `param`, `issues`, `accepted`, `details`, `retryable`, `request_id`, `doc_url`).
+- Operations that require an `Idempotency-Key` get a random one when you pass none (`idempotency_key=` or the header), and every retry of that call reuses it.
+- Retries: up to `max_retries` (3) for GETs and operations that require an `Idempotency-Key` (the API ignores a key sent to any other operation, so it does not make that call replayable) when the error is `retryable`, a 429 or a 503, or the network failed, honouring `Retry-After` up to 60 seconds, else exponential backoff with jitter.
+- Other writes are sent again only when a Zernio rate limit refused them before any work (a 429 with `details.scope`) or the connection never opened; a 5xx, a platform 429, a timeout or a lost response is raised without a retry.
+- `timeout` (60 s by default, `None` or `0` disables it) applies to each attempt; a per-call `timeout=` is also accepted. Async calls are cancelled with their task; sync calls take `cancel=threading.Event()`, checked before each attempt and during waits.
+- Every list paged with a cursor has an `..._all` method (and `a..._all` for `async for`) that yields each item across pages.
+- `client.v2.wait_for_job(job_or_id, timeout=600, interval=2)` polls `GET /jobs/{jobId}` until the job succeeds and raises `ZernioV2JobError` (`reason` `failed` or `timeout`, with the last `job` seen); `timeout=float("inf")` waits without a deadline. Async: `await client.v2.await_for_job(...)`.
+
 ## Migration from Late
 
 All old names continue to work. No code changes are required:

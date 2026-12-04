@@ -48,6 +48,20 @@ jobs:
           echo "Fetched OpenAPI spec:"
           head -20 openapi.yaml
 
+      - name: Fetch latest OpenAPI v2 spec
+        id: v2spec
+        env:
+          V2_SPEC_URL: ${{ github.event.client_payload.v2Url || 'https://zernio.com/openapi-v2.yaml' }}
+        run: |
+          if curl -f --retry 3 --retry-delay 2 --retry-all-errors --max-time 60 -o openapi-v2.yaml "$V2_SPEC_URL" && grep -q '^openapi:' openapi-v2.yaml; then
+            echo "available=true" >> $GITHUB_OUTPUT
+            head -5 openapi-v2.yaml
+          else
+            rm -f openapi-v2.yaml
+            echo "available=false" >> $GITHUB_OUTPUT
+            echo "::warning::OpenAPI v2 spec not available at $V2_SPEC_URL; keeping the committed v2 client."
+          fi
+
       - name: Generate resources
         run: |
           echo "Starting resource generation..."
@@ -65,6 +79,10 @@ jobs:
           echo "Starting MCP tool generation..."
           uv run --with pyyaml python scripts/generate_mcp_tools.py
           echo "MCP tool generation complete."
+
+      - name: Generate v2 client
+        if: steps.v2spec.outputs.available == 'true'
+        run: uv run python scripts/generate_v2.py
 
       - name: Generate README SDK Reference
         run: |

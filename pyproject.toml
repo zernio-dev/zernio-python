@@ -1,6 +1,6 @@
 [project]
 name = "zernio-sdk"
-version = "1.4.2255"
+version = "1.5.0"
 description = "The official Python library for the Zernio API"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -48,6 +48,7 @@ dependencies = [
     "httpx>=0.27.0",
     # EmailStr fields in the generated models need email-validator.
     "pydantic[email]>=2.0.0",
+    "typing-extensions>=4.12.0",
 ]
 
 [project.optional-dependencies]
@@ -143,6 +144,8 @@ ignore = [
 "**/models/_generated/**" = ["UP006", "UP007", "UP035", "W291", "TCH003"]
 "**/resources/_generated/*" = ["UP006", "UP007", "UP035", "W291", "ARG002"]  # Allow old-style annotations in generated resources
 "**/resources/_generated/**" = ["UP006", "UP007", "UP035", "W291", "ARG002"]
+"src/late/v2/types.py" = ["F403"]
+"src/zernio/v2/*.py" = ["F403"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["late"]
