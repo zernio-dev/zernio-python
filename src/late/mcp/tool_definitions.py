@@ -363,6 +363,8 @@ POSTS_CREATE = ToolDef(
 **DRAFT MODE (is_draft=True)**
 Use when user says: "draft", "borrador", "save for later", "don't publish", "save it", "guardar"
 → Post is saved but NOT published and NOT scheduled. User can edit it later.
+→ Works before any account is connected: the draft saves without that
+  platform and the reply says how to connect it.
 
 **IMMEDIATE MODE (publish_now=True)**
 Use when user says: "publish now", "post now", "publica ya", "immediately", "right now", "ahora"
@@ -505,6 +507,8 @@ POSTS_CROSS_POST = ToolDef(
 **DRAFT MODE (is_draft=True)**
 Use when user says: "draft", "borrador", "save for later", "don't publish"
 → Posts are saved but NOT published. User can edit them later.
+→ Platforms with no connected account are left off the draft and the reply
+  says how to connect them.
 
 **IMMEDIATE MODE (publish_now=True)**
 Use when user says: "publish now", "post now", "immediately"

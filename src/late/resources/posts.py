@@ -128,6 +128,7 @@ class PostsResource(_GeneratedPostsResource, BaseResource[PostsListResponse]):
         metadata: dict[str, Any] | None = None,
         tiktok_settings: dict[str, Any] | None = None,
         queued_from_profile: str | None = None,
+        profile_id: str | None = None,
     ) -> PostCreateResponse:
         """
         Create a new post.
@@ -150,6 +151,8 @@ class PostsResource(_GeneratedPostsResource, BaseResource[PostsListResponse]):
             metadata: Optional custom metadata
             tiktok_settings: TikTok-specific settings (required for TikTok posts)
             queued_from_profile: Profile ID if creating via queue
+            profile_id: Profile to file a draft that has no platforms under.
+                        The API ignores it when platforms are set.
 
         Returns:
             PostCreateResponse with 'message' and 'post' attributes
@@ -172,6 +175,7 @@ class PostsResource(_GeneratedPostsResource, BaseResource[PostsListResponse]):
             metadata=metadata,
             tiktok_settings=tiktok_settings,
             queued_from_profile=queued_from_profile,
+            profile_id=profile_id,
         )
         data = self._client._post(self._BASE_PATH, data=payload)
         return PostCreateResponse.model_validate(data)
@@ -341,6 +345,7 @@ class PostsResource(_GeneratedPostsResource, BaseResource[PostsListResponse]):
         metadata: dict[str, Any] | None = None,
         tiktok_settings: dict[str, Any] | None = None,
         queued_from_profile: str | None = None,
+        profile_id: str | None = None,
     ) -> PostCreateResponse:
         """Create a post asynchronously."""
         payload = self._build_payload(
@@ -361,6 +366,7 @@ class PostsResource(_GeneratedPostsResource, BaseResource[PostsListResponse]):
             metadata=metadata,
             tiktok_settings=tiktok_settings,
             queued_from_profile=queued_from_profile,
+            profile_id=profile_id,
         )
         data = await self._client._apost(self._BASE_PATH, data=payload)
         return PostCreateResponse.model_validate(data)

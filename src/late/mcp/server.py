@@ -89,6 +89,7 @@ _zernio_api_key: ContextVar[str | None] = ContextVar("zernio_api_key", default=N
 # Cache for documentation content
 _docs_cache: dict[str, tuple[str, datetime]] = {}
 _DOCS_URL = "https://docs.zernio.com/llms-full.txt"
+_CONNECT_ACCOUNTS_URL = "https://zernio.com/dashboard/connections"
 _CACHE_TTL_HOURS = 24
 
 _ACCOUNT_CANDIDATES_SHOWN = 25
@@ -671,14 +672,46 @@ def _next_cursor(response: Any) -> str | None:
     return getattr(response.pagination, "nextCursor", None)
 
 
+class _NoAccountError(ValueError):
+    """No account is connected for the platform (as opposed to an ambiguous pick).
+
+    Drafts save without such a platform; everything else surfaces the message.
+    """
+
+    def __init__(self, message: str, platform: str) -> None:
+        super().__init__(message)
+        self.platform = platform
+
+
+def _connect_hint(platforms: list[str]) -> str:
+    """How to connect accounts, for messages read by the model and the user."""
+    platform_arg = platforms[0] if len(platforms) == 1 else "<platform>"
+    return (
+        f"Connect {'one' if len(platforms) == 1 else 'accounts'} at {_CONNECT_ACCOUNTS_URL}, "
+        f"or get a connect link with "
+        f"connect_get_connect_url (platform={platform_arg}, profile_id from profiles_list; "
+        f"run it with call_tool)."
+    )
+
+
 def _no_account_message(client: Late, platform: str, profile_id: str) -> str:
     if not profile_id:
-        return f"No {platform} account found. Call accounts_list to see the connected accounts."
+        return f"No {platform} account connected. {_connect_hint([platform])}"
     pool = client.accounts.list(profile_id=profile_id, limit=_ACCOUNTS_PAGE_SIZE).accounts or []
     available = sorted({_platform_str(a.platform) for a in pool if a.platform})
     return (
-        f"No {platform} account found in profile {profile_id}. "
-        f"Available platforms: {', '.join(available) or '(none)'}."
+        f"No {platform} account in profile {profile_id}. "
+        f"Available platforms: {', '.join(available) or '(none)'}. {_connect_hint([platform])}"
+    )
+
+
+def _draft_missing_accounts_note(platforms: list[str]) -> str:
+    """Tail of a draft reply when some platforms were left off for lack of an account."""
+    names = ", ".join(dict.fromkeys(platforms))
+    return (
+        f"\nNot on the draft yet: {names} (no account connected). "
+        f"{_connect_hint(list(dict.fromkeys(platforms)))} "
+        f"Then add it to this draft with posts_update_post (run it with call_tool) or in the dashboard."
     )
 
 
@@ -713,7 +746,7 @@ def _resolve_account(
     matching = response.accounts or []
 
     if not matching:
-        raise ValueError(_no_account_message(client, platform_l, profile_id))
+        raise _NoAccountError(_no_account_message(client, platform_l, profile_id), platform_l)
 
     if len(matching) > 1:
         listing = "\n".join(
@@ -760,7 +793,7 @@ def accounts_list(
     if not accounts:
         if platform or profile_id or search or cursor:
             return "No accounts match these filters."
-        return "No accounts connected. Connect accounts at https://zernio.com"
+        return f"No accounts connected. {_connect_hint([])}"
 
     next_cursor = _next_cursor(response)
     heading = "Showing" if next_cursor or cursor else "Found"
@@ -1022,21 +1055,35 @@ def posts_create(
     # helpful candidate list when the user has multiple accounts and no
     # account_id was passed - we surface that string back to the LLM so it
     # can retry. Previously this silently picked accounts[0].
+    # A draft needs no account: with none connected it saves with no platform
+    # (POST /v1/posts accepts a draft without platforms) and the reply says
+    # what to connect, so a brand-new user's first draft is not lost.
+    account: Any = None
     try:
         account = _resolve_account(client, platform, account_id, profile_id)
+    except _NoAccountError as e:
+        if not is_draft:
+            return f"❌ {e} Or save it as a draft now: posts_create with is_draft=true."
     except ValueError as e:
         return f"❌ {e}"
 
     # Build request
     params: dict[str, Any] = {
         "content": content,
-        "platforms": [
-            {
-                "platform": _platform_str(account.platform),
-                "accountId": account.field_id,
-            }
-        ],
+        "platforms": (
+            [
+                {
+                    "platform": _platform_str(account.platform),
+                    "accountId": account.field_id,
+                }
+            ]
+            if account
+            else []
+        ),
     }
+    if account is None and profile_id:
+        # Files the platformless draft under the profile the user named.
+        params["profile_id"] = profile_id
 
     if title:
         params["title"] = title
@@ -1057,15 +1104,22 @@ def posts_create(
     response = client.posts.create(**params)
     post = response.post
 
-    handle = account.username or account.displayName
-    target_label = f"@{handle}" if handle else f"account {account.field_id}"
     media_info = (
         f" with {len(params.get('media_items', []))} media file(s)"
         if params.get("media_items")
         else ""
     )
-
     post_id = post.field_id if post else "N/A"
+
+    if account is None:
+        return (
+            f"📝 Draft saved{media_info}\nPost ID: {post_id}\nStatus: draft"
+            + _draft_missing_accounts_note([platform.lower()])
+        )
+
+    handle = account.username or account.displayName
+    target_label = f"@{handle}" if handle else f"account {account.field_id}"
+
     if is_draft:
         return f"📝 Draft saved for {platform} ({target_label}){media_info}\nPost ID: {post_id}\nStatus: draft"
     elif publish_now:
@@ -1113,6 +1167,10 @@ def posts_cross_post(
 
     platform_targets = []
     errors = []
+    unconnected: list[str] = []
+    # A missing account is the one error is_draft=true gets past; ambiguity is not.
+    draft_would_save = False
+    other_errors = False
 
     # Resolve each (platform, account_id) pair via the shared resolver so the
     # ambiguity / not-found behaviour matches posts_create exactly. Repeating
@@ -1129,19 +1187,35 @@ def posts_cross_post(
                     "accountId": acc.field_id,
                 }
             )
+        except _NoAccountError as e:
+            # A draft saves without this platform; anything else reports it.
+            if is_draft:
+                unconnected.append(e.platform)
+            else:
+                errors.append(f"{plat}: {e}")
+                draft_would_save = True
         except ValueError as e:
             errors.append(f"{plat}: {e}")
+            other_errors = True
 
     if errors:
-        return "❌ Could not resolve account(s):\n" + "\n".join(errors)
+        tail = (
+            "\nOr save it as a draft now: posts_cross_post with is_draft=true."
+            if draft_would_save and not other_errors
+            else ""
+        )
+        return "❌ Could not resolve account(s):\n" + "\n".join(errors) + tail
 
-    if not platform_targets:
+    if not platform_targets and not unconnected:
         return "❌ No platforms specified."
 
     params: dict[str, Any] = {
         "content": content,
         "platforms": platform_targets,
     }
+    if not platform_targets and profile_id:
+        # Files the platformless draft under the profile the user named.
+        params["profile_id"] = profile_id
 
     if media_urls:
         urls = [u.strip() for u in media_urls.split(",") if u.strip()]
@@ -1167,7 +1241,10 @@ def posts_cross_post(
 
     post_id = post.field_id if post else "N/A"
     if is_draft:
-        result = f"📝 Draft saved for: {', '.join(posted_to)}{media_info}\nPost ID: {post_id}\nStatus: draft"
+        saved_for = f" for: {', '.join(posted_to)}" if posted_to else ""
+        result = f"📝 Draft saved{saved_for}{media_info}\nPost ID: {post_id}\nStatus: draft"
+        if unconnected:
+            result += _draft_missing_accounts_note(unconnected)
     else:
         result = f"\u2705 {'Published' if publish_now else 'Scheduled'} to: {', '.join(posted_to)}{media_info}\nPost ID: {post_id}"
 
