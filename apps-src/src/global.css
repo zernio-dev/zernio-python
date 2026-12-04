@@ -120,6 +120,11 @@ img { display: block; }
 .icon-sm { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
 
 .app { padding: 2px 0 4px; }
+/* A frame the host will not grow (fixed height, or it ignored our size report):
+   fit it. The header stays, the screen scrolls, the screen's actions stick to the bottom. */
+.app-bounded { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.app-bounded > .header { flex: none; }
+.app-bounded > .stack { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .app-fullscreen { min-height: 100vh; max-width: 960px; margin: 0 auto; padding: 12px 12px calc(var(--safe-bottom, 0px) + 112px); background: var(--bg-base); }
 .header { display: flex; align-items: center; gap: 8px; min-height: var(--size-control-md); margin-bottom: 8px; }
 .crumb { color: var(--text-tertiary); }
@@ -253,7 +258,14 @@ button.kpi:hover { background: var(--fill-hover); }
 .btn:focus-visible { outline: none; border-color: var(--border-focus); }
 .btn-primary:focus-visible { background: var(--brand-hover); }
 
-.actions { display: flex; align-items: center; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* A screen's closing actions stay in reach when the screen scrolls inside its frame. */
+.app-bounded .actions-sticky {
+  position: sticky; bottom: 0; z-index: 1;
+  margin-top: auto; padding: 8px 0;
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-raised);
+}
 
 /* 15. A notice is coloured text with its icon, no fill, no border. */
 .notice { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
@@ -279,6 +291,8 @@ button.kpi:hover { background: var(--fill-hover); }
 
 @media (max-width: 420px) {
   .kpi { padding: 8px; }
+  .actions-sticky > .btn { flex: 1 1 auto; }
+  .media img, .media-tile { width: 56px; height: 56px; }
   .type-metric { font-size: 16px; line-height: 24px; }
   .row-fix { min-width: 0; }
   .row-secondary { display: none; }

@@ -50,6 +50,54 @@ installFonts();
 /** How long to wait for the opening tool's result before loading the screen ourselves. */
 const RESULT_GRACE_MS = 2500;
 
+/** How long the page may overflow its frame before we stop waiting for the host to grow it. */
+const UNGROWN_FRAME_MS = 1000;
+
+/**
+ * Whether the app must fit the frame it has instead of growing it.
+ *
+ * The app reports its height (ext-apps autoResize) and hosts like Claude grow
+ * the frame to match. Some hosts give a fixed height (containerDimensions), or
+ * ignore the report and keep a short frame, which clipped the preview's image,
+ * accounts and buttons. In those frames the app fits the frame: the header
+ * stays, the screen scrolls inside it, and a screen's actions stick to the
+ * bottom.
+ */
+function useBoundedFrame(hostContext: McpUiHostContext | undefined, fullscreen: boolean): boolean {
+  const fixedHeight = !!hostContext?.containerDimensions && "height" in hostContext.containerDimensions;
+  const [ungrown, setUngrown] = useState(false);
+
+  useEffect(() => {
+    if (fullscreen || fixedHeight || ungrown) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      const overflowing = document.documentElement.scrollHeight > window.innerHeight + 1;
+      if (!overflowing) {
+        clearTimeout(timer);
+        timer = undefined;
+      } else if (!timer) {
+        // Still overflowing once the host has had time to act on our size report.
+        timer = setTimeout(() => {
+          if (document.documentElement.scrollHeight > window.innerHeight + 1) setUngrown(true);
+          timer = undefined;
+        }, UNGROWN_FRAME_MS);
+      }
+    };
+    const observer = new ResizeObserver(check);
+    observer.observe(document.documentElement);
+    observer.observe(document.body);
+    window.addEventListener("resize", check);
+    check();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", check);
+      clearTimeout(timer);
+    };
+  }, [fullscreen, fixedHeight, ungrown]);
+
+  return !fullscreen && (fixedHeight || ungrown);
+}
+
 const VIEW_OF_TOOL = Object.fromEntries(Object.entries(TOOLS).map(([view, tool]) => [tool, view])) as Record<string, View>;
 
 function ZernioApp() {
@@ -170,6 +218,8 @@ function ZernioApp() {
     };
   }, [app, hostContext?.locale, hostContext?.displayMode, load]);
 
+  const bounded = useBoundedFrame(hostContext, hostContext?.displayMode === "fullscreen");
+
   if (connectError) return <Notice tone="danger">{connectError.message}</Notice>;
   if (!ctx) return <Loading />;
 
@@ -179,7 +229,7 @@ function ZernioApp() {
 
   return (
     <main
-      className={fullscreen ? "app app-fullscreen" : "app"}
+      className={fullscreen ? "app app-fullscreen" : bounded ? "app app-bounded" : "app"}
       style={{ paddingTop: insets?.top, paddingRight: insets?.right, paddingLeft: insets?.left }}
     >
       <header className="header">

@@ -82,7 +82,7 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
       {outcome ? (
         <Notice tone={outcome.ok ? "success" : "danger"}>{outcome.text}</Notice>
       ) : (
-        <div className="actions">
+        <div className="actions actions-sticky">
           {confirming ? (
             <>
               <Button variant="primary" disabled={!!busy} onClick={() => void submit("publish")}>
