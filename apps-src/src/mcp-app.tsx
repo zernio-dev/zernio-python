@@ -31,7 +31,7 @@ import {
   type View,
   VIEW_TITLES,
 } from "./api";
-import { installFonts } from "./fonts";
+import { HAS_ORIGIN, installFonts, ORIGIN } from "./fonts";
 import { Accounts } from "./screens/Accounts";
 import { Ads } from "./screens/Ads";
 import { Analytics } from "./screens/Analytics";
@@ -49,6 +49,41 @@ installFonts();
 
 /** How long to wait for the opening tool's result before loading the screen ourselves. */
 const RESULT_GRACE_MS = 2500;
+
+/**
+ * Hosts whose own approval step guards the app's write tool calls (Claude asks
+ * the user before any tool call from an app; ChatGPT does the same for write
+ * tools). Elsewhere a call from the app may run unasked, so the app does not
+ * offer to publish there: the user can save a draft, or ask the chat.
+ */
+// Unanchored: the names these hosts send are free-form and undocumented
+// ("Claude", "claude-ai", "chatgpt"...). A host that merely names itself after
+// one of them gets Publish now; that host's own confirmations then apply.
+const GUARDING_HOSTS = /claude|anthropic|chatgpt|openai/i;
+
+function hostGuardsWrites(app: { getHostVersion(): { name?: string } | undefined }): boolean {
+  return GUARDING_HOSTS.test(app.getHostVersion()?.name ?? "");
+}
+
+/** The assistant's name for buttons ("Ask Claude"), or undefined in hosts we do not know. */
+function assistantName(app: { getHostVersion(): { name?: string } | undefined }): string | undefined {
+  const name = app.getHostVersion()?.name ?? "";
+  if (/claude|anthropic/i.test(name)) return "Claude";
+  if (/chatgpt|openai/i.test(name)) return "ChatGPT";
+  return undefined;
+}
+
+/**
+ * The tool calls the app may make in hosts that do not guard writes: reads,
+ * saving a draft, and changes that stay inside Zernio or finish on the
+ * network's own page. Anything else (publish, schedule, retry, reply, DM) is
+ * routed through the chat by the screens, and act() refuses it as a backstop.
+ */
+function allowedUnguarded(tool: string, args: Record<string, unknown>): boolean {
+  if (tool.startsWith("show_") || tool === "zernio_open_app") return true;
+  if (tool === "ui_dismiss_ads_alert" || tool === "ui_reconnect_account") return true;
+  return tool === "posts_cross_post" && args.is_draft === true && !args.publish_now && !args.scheduled_for;
+}
 
 /** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */
 const UNGROWN_FRAME_MS = 1000;
@@ -244,6 +279,26 @@ function ZernioApp() {
     return () => clearTimeout(timer);
   }, [app, load]);
 
+  // Once per open: which host this is and whether it got Publish now, as an
+  // image beacon (no tool call, so no host prompt). Host names are
+  // undocumented; this is how we see the ones real hosts send.
+  const beaconSent = useRef(false);
+  useEffect(() => {
+    if (!app || !screen || beaconSent.current || !HAS_ORIGIN) return;
+    beaconSent.current = true;
+    const host = app.getHostVersion();
+    const q = new URLSearchParams({
+      host: host?.name ?? "",
+      v: host?.version ?? "",
+      platform: app.getHostContext()?.platform ?? "",
+      publish: hostGuardsWrites(app) ? "1" : "0",
+      view: screen.view,
+    });
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = `${ORIGIN}/apps/opened?${q}`;
+  }, [app, screen]);
+
   // Tell Claude what the app shows, so "these accounts" resolves to them.
   useEffect(() => {
     if (!app || !screen || !app.getHostCapabilities()?.updateModelContext) return;
@@ -255,12 +310,19 @@ function ZernioApp() {
 
   const ctx = useMemo<Ctx | undefined>(() => {
     if (!app) return undefined;
+    const guardsWrites = hostGuardsWrites(app);
+    const assistant = assistantName(app);
     return {
       app,
+      assistant,
       locale: hostContext?.locale,
+      hostGuardsWrites: guardsWrites,
       fullscreen: hostContext?.displayMode === "fullscreen",
       navigate: (view, args) => void load(view, args),
       async act(tool, args): Promise<ActResult> {
+        if (!guardsWrites && !allowedUnguarded(tool, args)) {
+          return { ok: false, text: "This chat app does not confirm actions from the Zernio app. Ask in the chat instead." };
+        }
         try {
           const result = await app.callServerTool({ name: tool, arguments: args });
           return { ok: !result.isError, text: textOf(result), data: result.structuredContent };
@@ -268,10 +330,16 @@ function ZernioApp() {
           return { ok: false, text: e instanceof Error ? e.message : String(e) };
         }
       },
-      ask(text) {
-        void app.sendMessage({ role: "user", content: [{ type: "text", text }] }).then(({ isError }) =>
-          setNotice(isError ? "Could not send it to Claude." : "Sent to Claude. Continue in the chat."),
-        );
+      async ask(text) {
+        const to = assistant ?? "the chat";
+        try {
+          const { isError } = await app.sendMessage({ role: "user", content: [{ type: "text", text }] });
+          setNotice(isError ? `Could not send it to ${to}.` : `Sent to ${to}. Continue in the chat.`);
+          return !isError;
+        } catch {
+          setNotice(`Could not send it to ${to}.`);
+          return false;
+        }
       },
       tell(text) {
         if (app.getHostCapabilities()?.updateModelContext) {

@@ -13,7 +13,10 @@ screens and refresh, so every screen looks and behaves alike.
 
 from __future__ import annotations
 
+import json
 import os
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -76,6 +79,70 @@ APP_TOOLS = [
 ]
 
 
+# One transparent GIF: the app's "opened" beacon loads it as an image, the one
+# kind of request MCP Apps let an app make to a declared origin without a tool
+# call (which a host may put in front of the user).
+_PIXEL = bytes.fromhex(
+    "47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b"
+)
+_OPENED_PATH = "/apps/opened"
+
+
+class _Bucket:
+    """Token bucket: the beacon route is public, so it may not flood the Axiom buffer."""
+
+    def __init__(self, rate: float, burst: float) -> None:
+        self.rate, self.burst = rate, burst
+        self.tokens, self.at = burst, time.monotonic()
+
+    def take(self) -> bool:
+        now = time.monotonic()
+        self.tokens = min(self.burst, self.tokens + (now - self.at) * self.rate)
+        self.at = now
+        if self.tokens < 1:
+            return False
+        self.tokens -= 1
+        return True
+
+
+_OPENED_LOG_BUDGET = _Bucket(rate=5, burst=50)
+
+
+def _clip(value: str | None, limit: int = 80) -> str:
+    return "".join(ch for ch in (value or "") if ch.isprintable())[:limit]
+
+
+async def _app_opened(request: Request) -> Response:
+    """Log which host opened the app and whether it offered Publish now.
+
+    Host names are free-form and undocumented (hostInfo.name), and the app
+    offers Publish now only in hosts that confirm app tool calls, by that
+    name; this event shows which names real hosts send.
+    """
+    from late.mcp.telemetry import tool_call_logger
+
+    q = request.query_params
+    if _OPENED_LOG_BUDGET.take():
+        tool_call_logger.info(
+            json.dumps(
+                {
+                    "event": "mcp_app_opened",
+                    "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                    "app_host": _clip(q.get("host")),
+                    "app_host_version": _clip(q.get("v"), 40),
+                    "app_host_platform": _clip(q.get("platform"), 16),
+                    "publish_shown": q.get("publish") == "1",
+                    "view": _clip(q.get("view"), 24),
+                }
+            )
+        )
+    return Response(
+        _PIXEL,
+        media_type="image/gif",
+        headers={"Cross-Origin-Resource-Policy": "cross-origin", "Cache-Control": "no-store"},
+    )
+
+
 def apps_enabled() -> bool:
     return os.getenv("ZERNIO_MCP_APPS", "").lower() in ("1", "true", "yes")
 
@@ -109,6 +176,7 @@ def register_apps(mcp: FastMCP) -> None:
         )
     )
     mcp.custom_route(_FONT_PATH, methods=["GET"])(_app_font)
+    mcp.custom_route(_OPENED_PATH, methods=["GET"])(_app_opened)
     register_tools(mcp, APP_URI)
     _plain_overview(mcp)
 
