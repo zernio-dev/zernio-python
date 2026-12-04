@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.84908"
+  version: "1.20261204.94651"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key.
     Base URL: https://zernio.com/api
@@ -51340,8 +51340,9 @@ paths:
       tags: [Accounts]
       summary: Move account to another profile
       description: |
-        Moves a connected account to a different profile owned by the same
-        user. The target profile must belong to the same user as the account.
+        Moves a connected account to a different profile of the same team (in
+        the active workspace, when the request has one). The target profile can
+        be any profile of that team, not only one created by the account's owner.
 
         For API keys restricted to specific profiles, BOTH the source account's
         current profile AND the target profile must be in the key's allowed set.
@@ -51361,7 +51362,7 @@ paths:
               properties:
                 profileId:
                   type: string
-                  description: Target profile ID (must be a valid ObjectId and owned by the same user as the account).
+                  description: 'Target profile ID (must be a valid ObjectId and a profile of the same team as the account).'
             example:
               profileId: "65f1a2b3c4d5e6f7a8b9c0d1"
       responses:
