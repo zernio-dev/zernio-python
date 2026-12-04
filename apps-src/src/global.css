@@ -119,13 +119,14 @@ img { display: block; }
 .icon { width: var(--size-icon-md); height: var(--size-icon-md); flex: none; }
 .icon-sm { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
 
-.app { padding: 2px 0 4px; }
+/* An inset all round, so panels and buttons never touch the host's frame; the host's safe-area insets add to it. */
+.app { padding: calc(8px + var(--inset-top, 0px)) calc(12px + var(--inset-right, 0px)) 12px calc(12px + var(--inset-left, 0px)); }
 /* A frame the host will not grow (fixed height, or it ignored our size report):
    fit it. The header stays, the screen scrolls, the screen's actions stick to the bottom. */
 .app-bounded { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .app-bounded > .header { flex: none; }
 .app-bounded > .stack-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.app-fullscreen { min-height: 100vh; max-width: 960px; margin: 0 auto; padding: 12px 12px calc(var(--safe-bottom, 0px) + 112px); background: var(--bg-base); }
+.app-fullscreen { min-height: 100vh; max-width: 960px; margin: 0 auto; padding: calc(12px + var(--inset-top, 0px)) calc(12px + var(--inset-right, 0px)) calc(var(--safe-bottom, 0px) + 112px) calc(12px + var(--inset-left, 0px)); background: var(--bg-base); }
 .header { display: flex; align-items: center; gap: 8px; min-height: var(--size-control-md); margin-bottom: 8px; }
 .crumb { color: var(--text-tertiary); }
 .crumb::before { content: "/"; margin-right: 8px; color: var(--border-default); }

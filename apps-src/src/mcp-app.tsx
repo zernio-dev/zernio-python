@@ -10,7 +10,7 @@ import type { App, McpUiHostContext } from "@modelcontextprotocol/ext-apps";
 import { useApp, useHostStyles } from "@modelcontextprotocol/ext-apps/react";
 import { Expand } from "pixelarticons/react/Expand.js";
 import { Reload } from "pixelarticons/react/Reload.js";
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   type AccountsHealth,
@@ -82,7 +82,7 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
     if (!app) return;
     let frame = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let sent = { width: 0, height: 0 };
+    let sent = { height: 0 };
     let pending = 0;
     let pendingRoom = 0;
 
@@ -103,10 +103,11 @@ function useFrameFit(app: App | undefined, hostContext: McpUiHostContext | undef
     const measure = () => {
       frame = 0;
       const height = natural();
-      const width = Math.ceil(window.innerWidth);
-      if (width !== sent.width || height !== sent.height) {
-        sent = { width, height };
-        void app.sendSizeChanged({ width, height });
+      // Height only: the layout is fluid, and hosts that size the frame to a
+      // reported width would pin it at whatever width the frame first had.
+      if (height !== sent.height) {
+        sent = { height };
+        void app.sendSizeChanged({ height });
       }
 
       // Fit is judged against the frame we actually have; the host's stated
@@ -293,7 +294,7 @@ function ZernioApp() {
     <main
       ref={fit.main}
       className={fullscreen ? "app app-fullscreen" : fit.bounded ? "app app-bounded" : "app"}
-      style={{ paddingTop: insets?.top, paddingRight: insets?.right, paddingLeft: insets?.left }}
+      style={{ "--inset-top": `${insets?.top ?? 0}px`, "--inset-right": `${insets?.right ?? 0}px`, "--inset-left": `${insets?.left ?? 0}px` } as CSSProperties}
     >
       <header className="header">
         <img className="logo" src="https://zernio.com/icon.svg?v=4" alt="" width={18} height={18} />
