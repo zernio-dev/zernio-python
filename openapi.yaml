@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261205.4842"
+  version: "1.20261205.10707"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -43534,6 +43534,13 @@ paths:
                 type: object
                 properties:
                   availableCents: { type: integer, description: 'Your balance. It goes negative after a dispute or refund of funds already spent, or when pay-per-use already in flight lands past zero. The next funds you add cover it. New payout batches are refused while it is negative.' }
+                  negativeBreakdown:
+                    type: object
+                    description: 'Only while availableCents is below zero (absent otherwise): what made it negative. Counts the latest charges back to when the balance was last at or above $0; a payment into the balance pays the oldest charges first. The two parts add up to minus availableCents.'
+                    required: [adSpendCents, otherUsageCents]
+                    properties:
+                      adSpendCents: { type: integer, description: 'Spend of ad accounts by Zernio and its fee, in USD cents, including spend the ad network reported after your ads paused.' }
+                      otherUsageCents: { type: integer, description: 'Everything else, in USD cents: pay-per-use such as X API, SMS, calls and phone numbers, and any refunded or disputed payment into the balance.' }
                   balanceBilling: { type: boolean, description: 'True when the account pays pay-per-use from this prepaid balance (new signups). Absent otherwise: that pay-per-use is on the monthly invoice.' }
                   spendableCents: { type: integer, description: 'Balance billing only (absent otherwise). What pay-per-use can still spend: availableCents plus promoCents plus bonusCents, minus usage not yet posted. At 0 or below, new pay-per-use answers 402 `insufficient_balance`.' }
                   promoCents: { type: integer, description: 'Balance billing only (absent otherwise). Promotional and support credit Zernio added to your balance. Pay-per-use spends it before availableCents. It is never paid out to payees and is not part of availableCents.' }
@@ -112239,6 +112246,13 @@ paths:
                       balanceCents: { type: integer, description: 'The balance available, in cents. Negative while something is owed.' }
                       owedCents: { type: integer, description: 'What the balance is below zero (usually ad spend reported late); the next top-up pays it first. 0 when nothing is owed.' }
                       owedExplanation: { type: [string, "null"], description: 'The sentence to show while something is owed.' }
+                      negativeBreakdown:
+                        type: object
+                        description: 'Only while owedCents is above 0 (absent otherwise): how much of what is owed is ad spend and how much other usage. Counts the latest charges back to when the balance was last at or above $0. The two parts add up to owedCents.'
+                        required: [adSpendCents, otherUsageCents]
+                        properties:
+                          adSpendCents: { type: integer, description: 'Spend of ad accounts by Zernio and its fee, including spend the ad network reported after your ads paused.' }
+                          otherUsageCents: { type: integer, description: 'Everything else: pay-per-use such as X API, SMS, calls and phone numbers, and any refunded or disputed payment into the balance.' }
                       feeBps: { type: integer, description: 'The Zernio fee on media spend, in basis points (500 = 5%).' }
                       spendTodayCents: { type: integer }
                       feeTodayCents: { type: integer }
