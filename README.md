@@ -715,6 +715,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.check_managed_ad_account_page()` | Re-check the Page step now |
 | `ad_accounts.check_managed_merchant_center()` | Check the Merchant Center website now |
 | `ad_accounts.close_managed_ad_account()` | Close an ad account by Zernio |
+| `ad_accounts.connect_managed_ad_account_conversions()` | Connect conversion tracking to an ad account by Zernio |
 | `ad_accounts.connect_managed_ad_account_page()` | Connect a Page to a Meta ad account by Zernio |
 | `ad_accounts.detach_ad_label()` | Detach a Google Ads label |
 | `ad_accounts.dispute_managed_ad_review()` | Ask a person to review an ad |

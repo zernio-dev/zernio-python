@@ -3640,6 +3640,46 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Connect conversion tracking to an ad account by Zernio",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_connect_managed_ad_account_conversions(
+        platform: Literal["metaads", "googleads"], managed_ad_account_id: str
+    ) -> str:
+        """Connect conversion tracking to an ad account by Zernio
+
+        Sends the profile's tracked sales and leads to this ad account by Zernio too, now, and answers where its conversions stand after. Zernio already tries this when the account opens; call it after adding the tracking tag, or to retry.
+
+        - `connected`: conversions reach the account. Already connected answers as it stands.
+        - `needs_tag`: the profile tracks no site yet. Add the tracking tag, then call it again.
+        - `not_connected`: `reason` says why.
+
+        ### Errors
+
+        - 409 `invalid_resource_state`: the account is not open yet.
+        - On Google, when Google refuses every conversion action, the call fails with Google's error and nothing is connected.
+
+        Answers 404 unless ad accounts by Zernio are enabled for the account's workspace, and for an account you cannot reach. Needs an owner or billing admin of that workspace with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms (the platform parameter takes): metaads, googleads
+
+        Args:
+            platform: (required)
+            managed_ad_account_id: The ad account by Zernio's id. (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.connect_managed_ad_account_conversions(
+                platform=platform, managed_ad_account_id=managed_ad_account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List comments on an ad",
             readOnlyHint=True,
             destructiveHint=False,
@@ -7002,9 +7042,9 @@ def register_generated_tools(mcp, _get_client):
         The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts, paid from your balance), what Google's advertiser verification still asks for on its Google accounts, and the billing address to suggest as the registered address.
 
         - `enrollment`: null until the workspace applies (`POST /v1/ads/managed/enrollment`).
-        - `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`.
+        - `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`. `display: verify_with_google`: once Zernio shares Google's verification link (usually for an individual), verify at `link` before `deadline`.
 
-        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
 
         Platforms: meta, google"""
         client = _get_client()
@@ -7048,14 +7088,16 @@ def register_generated_tools(mcp, _get_client):
             "weapons",
             "tobacco",
         ],
-        vat_id: str,
         country: str,
         contact_name: str,
         contact_email: str,
         accept_fee: bool,
+        entity_type: Literal["business", "individual"] = "business",
+        vat_id: str | None = None,
         currency: Literal["USD"] | None = None,
         contact_phone: str | None = None,
         registered_address: str | None = None,
+        registration_document_key: str | None = None,
         switch_billing: bool | None = None,
     ) -> str:
         """Apply for ad accounts by Zernio
@@ -7068,28 +7110,29 @@ def register_generated_tools(mcp, _get_client):
 
         Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
-        ### Errors
-
-        - 400 `invalid_field_value` on `industry`: a restricted industry (crypto, ...
+        - A business (`entityType: business`, the default) sends its tax id (`vatId`). It can ...
 
         Platforms: meta, google
 
         Args:
-            legal_name: The business's registered name. (required)
+            entity_type: Who applies: a `business`, or an `individual` (a sole trader, for example).
+            legal_name: The business's registered name, or the person's full legal name with `entityType: individual`. (required)
             website: The business's website (http or https). (required)
             industry: The business's industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them. (required)
-            vat_id: An EU VAT number (checked with VIES), or the business's tax id elsewhere. (required)
+            vat_id: An EU VAT number (checked with VIES), or the business's tax id elsewhere. Required of a business; optional with `entityType: individual`, where an application without it waits for review.
             country: Two-letter country code of the business. (required)
             currency: Only USD for now (the default).
             contact_name: (required)
             contact_email: An address on the website's domain. A code to confirm it is emailed to it. (required)
             contact_phone
             registered_address: The registered address. Defaults to the workspace's billing address.
+            registration_document_key: A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`.
             accept_fee: Must be true: accepts the Zernio fee on media spend. (required)
             switch_billing: True to switch a per-seat workspace to usage-based billing in the same request."""
         client = _get_client()
         try:
             response = client.ad_accounts.create_managed_ads_enrollment(
+                entity_type=entity_type,
                 legal_name=legal_name,
                 website=website,
                 industry=industry,
@@ -7100,6 +7143,7 @@ def register_generated_tools(mcp, _get_client):
                 contact_email=contact_email,
                 contact_phone=contact_phone,
                 registered_address=registered_address,
+                registration_document_key=registration_document_key,
                 accept_fee=accept_fee,
                 switch_billing=switch_billing,
             )
@@ -7293,9 +7337,12 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Get an upload link for a verification document
 
-        A 15-minute upload link for a document Google's advertiser verification asks for (a `googleVerifications` entry is `documents_needed`): the representative's photo ID or the company registration document, as a PDF, JPEG or PNG of up to 10 MB.
+        A 15-minute upload link for a document Google's advertiser verification uses, as a PDF, JPEG or PNG of up to 10 MB.
 
-        PUT the file to `uploadUrl` with exactly `contentType`, then send `documentKey` as `representativeIdDocumentKey` or `registrationDocumentKey` to `PATCH /v1/ads/managed/enrollment`. Only Zernio staff can read the file. An upload never attached expires after 7 days.
+        - A business's company registration document, sent with the application.
+        - What Google asks for later (a `googleVerifications` entry is `documents_needed`): the representative's photo ID or a missing registration document.
+
+        PUT the file to `uploadUrl` with exactly `contentType`, then send `documentKey` as `registrationDocumentKey` to `POST /v1/ads/managed/enrollment`, or as `representativeIdDocumentKey` or `registrationDocumentKey` to `PATCH /v1/ads/managed/enrollment`. Only Zernio staff can read the file. An upload never attached expires after 7 days.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
@@ -7512,9 +7559,9 @@ def register_generated_tools(mcp, _get_client):
 
         This is how to follow an account you opened with `POST /v1/connect/{platform}/zernio-managed`: poll it until the account's `state` is `open` (its `accountId` is then set), reading `waitingFor` and `message` while it is `requested`.
 
-        `accounts` lists only accounts in profiles you can see; the totals are the workspace's.
+        `accounts` lists only accounts in profiles you can see; the totals are the workspace's. A workspace with no billing set up yet answers `state: not_enrolled` with no accounts.
 
-        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
 
         Platforms: meta, google"""
         client = _get_client()
@@ -7543,7 +7590,7 @@ def register_generated_tools(mcp, _get_client):
 
         With `currency: usd`, `owedCents` and `owedExplanation` say what the balance owes now.
 
-        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs usage-based billing (403 `feature_not_available` otherwise), and a full-access key or a signed-in session (a profile-scoped key answers 403) with a role that manages the workspace's billing.
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs usage-based billing (403 `feature_not_available` otherwise), and a full-access key or a signed-in session (a profile-scoped key answers 403) of the workspace's owner, an admin or a billing admin.
 
         Platforms: meta, google
 
@@ -7573,7 +7620,11 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Set the monthly cap of an ad account by Zernio
 
-        Sets, or removes with null, your own monthly spend cap on an ad account by Zernio, in USD cents. Zernio pauses the account before it passes the cap and switches it back on on the 1st of the month, or once the cap is raised.
+        Sets, or removes with null, your own monthly spend cap on an ad account by Zernio, in USD cents. The month is the calendar month in the account's time zone.
+
+        Zernio pauses the account before it passes the cap (`GET /v1/ads/budget` shows `pause.reason: monthly_limit`) and switches it back on on the 1st of the month, once the cap is removed, or once it is raised so this month's spend sits more than 10% below it.
+
+        Spend the network reports late can still land a little over it.
 
         ### Errors
 
@@ -7609,10 +7660,12 @@ def register_generated_tools(mcp, _get_client):
 
         Pauses a whole ad account by Zernio: every running campaign stops now and comes back on when you resume it (`POST /v1/ads/accounts/{accountId}/resume`). A paused account spends nothing.
 
+        Works on an account that is running or paused for its budget (`canPause`); an account you already paused is returned as it stands.
+
         ### Errors
 
         - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
-        - 409 `invalid_resource_state`: the account is not delivering or budget-paused.
+        - 409 `invalid_resource_state`: the account is neither running nor paused for its budget (still opening, paused by Zernio after a policy check, suspended, closing or closed). The message says which.
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
 
@@ -7640,12 +7693,12 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_resume_managed_ad_account(account_id: str) -> str:
         """Resume an ad account by Zernio
 
-        Ends your pause of an ad account by Zernio: its campaigns switch back on within about 30 minutes, once the balance allows.
+        Ends your pause of an ad account by Zernio (`canResume`): the campaigns that were running when you paused it switch back on within about 30 minutes, once the balance allows. An account that is running or paused for its budget (balance or spend limit) is returned as it stands.
 
         ### Errors
 
         - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
-        - 409 `invalid_resource_state`: the account is not paused by you.
+        - 409 `invalid_resource_state`: the account is not paused by you and not running (still opening, paused by Zernio after a policy check, suspended, closing or closed). The message says which.
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
 
@@ -7678,7 +7731,7 @@ def register_generated_tools(mcp, _get_client):
         ### Errors
 
         - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio.
-        - 409 `invalid_resource_state`: the account is not open.
+        - 409 `invalid_resource_state`: the account is closed or was never created at the network.
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace. Needs the Ads add-on.
 
@@ -7737,7 +7790,9 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_close_managed_ad_account(account_id: str) -> str:
         """Close an ad account by Zernio
 
-        Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes. Unspent money stays in your balance. Repeating it answers the account as it stands.
+        Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes (`state: closed`) and leaves your profile. Works on a running, paused or suspended account.
+
+        Unspent money stays in your balance. Repeating it answers the account as it stands; it cannot be undone.
 
         ### Errors
 
@@ -65042,6 +65097,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_check_managed_ad_account_page": ("accounts:write",),
     "ad_accounts_check_managed_merchant_center": ("accounts:write",),
     "ad_accounts_close_managed_ad_account": ("ads:write",),
+    "ad_accounts_connect_managed_ad_account_conversions": ("accounts:write",),
     "ad_accounts_connect_managed_ad_account_page": ("accounts:write",),
     "ad_accounts_create_ad_account": ("ads:write",),
     "ad_accounts_create_ad_label": ("ads:write",),

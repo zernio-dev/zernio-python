@@ -225,6 +225,14 @@ class AdAccountsResource:
             f"/v1/connect/{platform}/zernio-managed/{managed_ad_account_id}/merchant-center/check"
         )
 
+    def connect_managed_ad_account_conversions(
+        self, platform: str, managed_ad_account_id: str
+    ) -> dict[str, Any]:
+        """Connect conversion tracking to an ad account by Zernio"""
+        return self._client._post(
+            f"/v1/connect/{platform}/zernio-managed/{managed_ad_account_id}/conversions"
+        )
+
     def get_ad_comments(
         self,
         ad_id: str,
@@ -1682,20 +1690,23 @@ class AdAccountsResource:
         legal_name: str,
         website: str,
         industry: str,
-        vat_id: str,
         country: str,
         contact_name: str,
         contact_email: str,
         accept_fee: bool,
         *,
+        entity_type: str | None = "business",
+        vat_id: str | None = None,
         currency: str | None = None,
         contact_phone: str | None = None,
         registered_address: str | None = None,
+        registration_document_key: str | None = None,
         switch_billing: bool | None = None,
     ) -> dict[str, Any]:
         """Apply for ad accounts by Zernio"""
         payload = self._build_body(
             {
+                "entityType": entity_type,
                 "legalName": legal_name,
                 "website": website,
                 "industry": industry,
@@ -1706,6 +1717,7 @@ class AdAccountsResource:
                 "contactEmail": contact_email,
                 "contactPhone": contact_phone,
                 "registeredAddress": registered_address,
+                "registrationDocumentKey": registration_document_key,
                 "acceptFee": accept_fee,
                 "switchBilling": switch_billing,
             }
@@ -2076,6 +2088,14 @@ class AdAccountsResource:
         """Check the Merchant Center website now (async)"""
         return await self._client._apost(
             f"/v1/connect/{platform}/zernio-managed/{managed_ad_account_id}/merchant-center/check"
+        )
+
+    async def aconnect_managed_ad_account_conversions(
+        self, platform: str, managed_ad_account_id: str
+    ) -> dict[str, Any]:
+        """Connect conversion tracking to an ad account by Zernio (async)"""
+        return await self._client._apost(
+            f"/v1/connect/{platform}/zernio-managed/{managed_ad_account_id}/conversions"
         )
 
     async def aget_ad_comments(
@@ -3555,20 +3575,23 @@ class AdAccountsResource:
         legal_name: str,
         website: str,
         industry: str,
-        vat_id: str,
         country: str,
         contact_name: str,
         contact_email: str,
         accept_fee: bool,
         *,
+        entity_type: str | None = "business",
+        vat_id: str | None = None,
         currency: str | None = None,
         contact_phone: str | None = None,
         registered_address: str | None = None,
+        registration_document_key: str | None = None,
         switch_billing: bool | None = None,
     ) -> dict[str, Any]:
         """Apply for ad accounts by Zernio (async)"""
         payload = self._build_body(
             {
+                "entityType": entity_type,
                 "legalName": legal_name,
                 "website": website,
                 "industry": industry,
@@ -3579,6 +3602,7 @@ class AdAccountsResource:
                 "contactEmail": contact_email,
                 "contactPhone": contact_phone,
                 "registeredAddress": registered_address,
+                "registrationDocumentKey": registration_document_key,
                 "acceptFee": accept_fee,
                 "switchBilling": switch_billing,
             }
