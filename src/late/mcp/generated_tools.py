@@ -48027,6 +48027,7 @@ def register_generated_tools(mcp, _get_client):
         destination: Literal["whatsapp", "messenger", "instagram_direct"] | None = None,
         destinations: list[Literal["whatsapp", "messenger", "instagram_direct"]]
         | None = None,
+        preset: Literal["click_to_whatsapp"] | None = None,
         optimization_goal: Literal["CONVERSATIONS", "LEAD_GENERATION"] | None = None,
         placement_assets: dict[str, Any] | None = None,
         workflow_id: str | None = None,
@@ -48051,11 +48052,11 @@ def register_generated_tools(mcp, _get_client):
 
             This endpoint supersedes POST /v1/ads/ctwa (deprecated, equivalent to `destination: whatsapp`).
 
-            ### Creatives and connections
+            ### Click-to-WhatsApp preset
 
-            Supports single-creative and multi-creative shapes.
+            `preset: click_to_whatsapp` is the preset the dashboard offers first when GET /v1/ads/presets lists it for the ad account and Page:
 
-            - Existing posts and reels are supported through `platformPostId` (alias `existingPostId`) or `objectStoryId`, ...
+            - `destination` defaults to ...
 
             Platforms: meta
 
@@ -48272,6 +48273,9 @@ def register_generated_tools(mcp, _get_client):
 
         - WhatsApp in the list still needs the Page paired with a WhatsApp Business number.
         - With `adSetId`, the existing ad set must already use that combined destination_type.
+                preset: Applies the Click-to-WhatsApp preset: `destination: whatsapp`, `CONVERSATIONS` optimization, the WhatsApp number linked to the Page (GET /v1/ads/presets shows which) and a default `welcomeMessage`. Fields you send win over the defaults.
+
+        - A 400 with another `destination`, with `destinations`, with `optimizationGoal: LEAD_GENERATION` or with `adSetId`.
                 optimization_goal: What the ad set optimizes for. Defaults to `CONVERSATIONS`. Cannot be combined with `adSetId` (the existing ad set owns its goal).
 
         - `LEAD_GENERATION` needs a single `destination: whatsapp` (a 400 with `destinations` or another destination) and runs the campaign under `OUTCOME_LEADS`.
@@ -48372,6 +48376,7 @@ def register_generated_tools(mcp, _get_client):
             "regional_regulation_identities": regional_regulation_identities,
             "destination": destination,
             "destinations": destinations,
+            "preset": preset,
             "optimization_goal": optimization_goal,
             "placement_assets": placement_assets,
             "workflow_id": workflow_id,
@@ -48458,6 +48463,7 @@ def register_generated_tools(mcp, _get_client):
                 regional_regulation_identities=regional_regulation_identities,
                 destination=destination,
                 destinations=destinations,
+                preset=preset,
                 optimization_goal=optimization_goal,
                 placement_assets=placement_assets,
                 workflow_id=workflow_id,
@@ -48466,6 +48472,44 @@ def register_generated_tools(mcp, _get_client):
                 or same_arguments_key(
                     "messaging_ads_create_messaging_ad", same_arguments
                 ),
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List ad presets",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def messaging_ads_list_ad_presets(
+        account_id: str, ad_account_id: str, page_id: str | None = None
+    ) -> str:
+        """List ad presets
+
+        Lists the presets a Meta ad account and Facebook Page can run, in the order the dashboard offers them. Empty when none applies.
+
+        Today the one preset is `click_to_whatsapp`. It is listed when the workspace has a connected WhatsApp number that is linked to the Page. `linkedBy` says which way it matched.
+
+        When Meta does not show the Page's number, a number whose WhatsApp Business Account belongs to the Business Manager of the ad account or the Page counts too.
+
+        Send the preset to POST /v1/ads/messaging as `preset: click_to_whatsapp`, with fresh media or a `platformPostId` to boost a post. The response carries the values the preset applies, so you can show or change them first.
+
+        A workspace without a connected WhatsApp number gets an empty list without any call to Meta.
+
+        Platforms: meta
+
+        Args:
+            account_id: A Facebook, Instagram or Meta ads (business login) connection. (required)
+            ad_account_id: Meta ad account id, with the act_ prefix. (required)
+            page_id: The Facebook Page when the connection was granted several. Defaults to the Page bound to the connection."""
+        client = _get_client()
+        try:
+            response = client.messaging_ads.list_ad_presets(
+                account_id=account_id, ad_account_id=ad_account_id, page_id=page_id
             )
             return _format_response(response)
         except Exception as e:
@@ -67230,6 +67274,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "messaging_ads_create_call_ad": ("ads:write",),
     "messaging_ads_create_ctwa_ad": ("ads:write",),
     "messaging_ads_create_messaging_ad": ("ads:write",),
+    "messaging_ads_list_ad_presets": (
+        "ads:read",
+        "ads:write",
+    ),
     "metrics_get_account_metrics": ("analytics:read",),
     "metrics_get_ad_account_metrics": (
         "ads:read",

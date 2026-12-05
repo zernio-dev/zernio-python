@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261205.41123"
+  version: "1.20261205.43057"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -2448,6 +2448,9 @@ components:
         faviconUrl:
           type: string
           description: The site's icon. Absent when the site was unreachable.
+        faviconData:
+          type: string
+          description: 'The site''s icon as a small `data:` URI (a 64 px PNG or a small SVG), to show it without another request. Absent when no icon was found during the scan.'
         summary:
           type: string
           description: One-paragraph summary of the audit.
@@ -123807,6 +123810,14 @@ paths:
 
         This endpoint supersedes POST /v1/ads/ctwa (deprecated, equivalent to `destination: whatsapp`).
 
+        ### Click-to-WhatsApp preset
+
+        `preset: click_to_whatsapp` is the preset the dashboard offers first when GET /v1/ads/presets lists it for the ad account and Page:
+
+        - `destination` defaults to `whatsapp` and `optimizationGoal` to `CONVERSATIONS` (another destination, `destinations`, `LEAD_GENERATION` or `adSetId` is a 400).
+        - `whatsappPhoneNumber` defaults to your connected WhatsApp number linked to the Page, else one in the same Business Manager. Without one, Meta uses the Page's own pairing.
+        - `welcomeMessage` defaults to a greeting and a prefilled first message, on every creative that does not send its own.
+
         ### Creatives and connections
 
         Supports single-creative and multi-creative shapes.
@@ -123820,7 +123831,7 @@ paths:
 
         A missing one is a 400 naming it in `param`.
 
-        - Always `accountId`, `adAccountId`, `name`, and exactly one of `destination` / `destinations`.
+        - Always `accountId`, `adAccountId`, `name`, and exactly one of `destination` / `destinations` (or `preset`, which implies `destination: whatsapp`).
         - `budgetAmount` and `budgetType` unless `adSetId` or `existingCampaignId` is set, plus `endDate` for a lifetime budget.
         - Single image or video: `headline`, `body`, and exactly one of `imageUrl` / `video`. With `placementAssets`, `headline` and `body` only (the media comes from `placementAssets`).
         - `carouselCards`: `body` and the 2-10 cards; `headline` is optional, `imageUrl` / `video` / top-level `description` are a 400.
@@ -123884,6 +123895,13 @@ paths:
 
                         - WhatsApp in the list still needs the Page paired with a WhatsApp Business number.
                         - With `adSetId`, the existing ad set must already use that combined destination_type.
+                    preset:
+                      type: string
+                      enum: [click_to_whatsapp]
+                      description: |
+                        Applies the Click-to-WhatsApp preset: `destination: whatsapp`, `CONVERSATIONS` optimization, the WhatsApp number linked to the Page (GET /v1/ads/presets shows which) and a default `welcomeMessage`. Fields you send win over the defaults.
+
+                        - A 400 with another `destination`, with `destinations`, with `optimizationGoal: LEAD_GENERATION` or with `adSetId`.
                     optimizationGoal:
                       type: string
                       enum: [CONVERSATIONS, LEAD_GENERATION]
@@ -123923,6 +123941,18 @@ paths:
 
                         Success returns 200 with per-node results; a Meta rejection returns the Meta error.
             examples:
+              clickToWhatsappPreset:
+                summary: Click-to-WhatsApp preset on an existing post
+                value:
+                  accountId: '69ca62446cb7b8cf4cb13603'
+                  adAccountId: act_757082720485182
+                  name: Chat with us on WhatsApp
+                  preset: click_to_whatsapp
+                  platformPostId: '811889972008357_123456789'
+                  welcomeMessage: { text: 'Hi! Thanks for reaching out. How can we help?', prefillText: 'Hi! I would like to know more.' }
+                  budgetAmount: 10
+                  budgetType: daily
+                  status: PAUSED
               existingPost:
                 summary: WhatsApp ad from an existing post
                 value:
@@ -124033,6 +124063,87 @@ paths:
 
         '422': { description: "No Facebook Page resolved for the account" }
         '502': { x-summary: "Meta accepted the request but failed to produce the image, for example from an upload or processing timeout.", description: "Meta accepted the request then failed to produce the media (upload session, chunk transfer, processing timeout, or a response with no image hash). Inspect `platformError.reason`." }
+
+  /v1/ads/presets:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listAdPresets
+      tags: ["Messaging Ads"]
+      x-platforms: ["meta"]
+      summary: List ad presets
+      description: |
+        Lists the presets a Meta ad account and Facebook Page can run, in the order the dashboard offers them. Empty when none applies.
+
+        Today the one preset is `click_to_whatsapp`. It is listed when the workspace has a connected WhatsApp number that is linked to the Page. `linkedBy` says which way it matched.
+
+        When Meta does not show the Page's number, a number whose WhatsApp Business Account belongs to the Business Manager of the ad account or the Page counts too.
+
+        Send the preset to POST /v1/ads/messaging as `preset: click_to_whatsapp`, with fresh media or a `platformPostId` to boost a post. The response carries the values the preset applies, so you can show or change them first.
+
+        A workspace without a connected WhatsApp number gets an empty list without any call to Meta.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: accountId
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{24}$' }
+          description: 'A Facebook, Instagram or Meta ads (business login) connection.'
+        - name: adAccountId
+          in: query
+          required: true
+          schema: { type: string, pattern: '^act_[0-9]+$' }
+          description: 'Meta ad account id, with the act_ prefix.'
+        - name: pageId
+          in: query
+          required: false
+          schema: { type: string, pattern: '^[0-9]+$' }
+          description: The Facebook Page when the connection was granted several. Defaults to the Page bound to the connection.
+      responses:
+        '200':
+          x-summary: "The presets this ad account and Page can run, first one first."
+          description: The presets, first one first. Empty when none applies.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [presets]
+                properties:
+                  presets:
+                    type: array
+                    items:
+                      type: object
+                      required: [preset, destination, optimizationGoal, whatsappPhoneNumber, linkedBy, welcomeMessage]
+                      properties:
+                        preset: { type: string, enum: [click_to_whatsapp] }
+                        destination: { type: string, enum: [whatsapp] }
+                        optimizationGoal: { type: string, enum: [CONVERSATIONS] }
+                        whatsappPhoneNumber: { type: string, description: 'The connected WhatsApp number the ad opens, in E.164.' }
+                        linkedBy:
+                          type: string
+                          enum: [page, business]
+                          description: '`page`: the number is linked to the Page. `business`: its WhatsApp Business Account is in the Business Manager of the ad account or the Page.'
+                        welcomeMessage:
+                          type: object
+                          required: [text, prefillText]
+                          properties:
+                            text: { type: string, description: 'The greeting shown when the chat opens.' }
+                            prefillText: { type: string, description: 'The first message, typed in for the person to send.' }
+              example:
+                presets:
+                  - preset: click_to_whatsapp
+                    destination: whatsapp
+                    optimizationGoal: CONVERSATIONS
+                    whatsappPhoneNumber: '+34600111222'
+                    linkedBy: page
+                    welcomeMessage: { text: 'Hi! Thanks for reaching out. How can we help?', prefillText: 'Hi! I would like to know more.' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          x-summary: "The ad account is not selected on this connection."
+          description: '`ad_account_not_selected`: the connection has selected ad accounts and this one is not among them.'
+        '404': { $ref: '#/components/responses/AccountUnavailable' }
 
   /v1/ads/call:
     post:

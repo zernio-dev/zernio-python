@@ -1671,6 +1671,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Messaging Ads
 | Method | Description |
 |--------|-------------|
+| `messaging_ads.list_ad_presets()` | List ad presets |
 | `messaging_ads.create_call_ad()` | Create Click-to-Call ad |
 | `messaging_ads.create_ctwa_ad()` | Create CTWA ad (deprecated) |
 | `messaging_ads.create_messaging_ad()` | Create messaging ad |
