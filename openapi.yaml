@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261205.44130"
+  version: "1.20261205.45538"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -4947,6 +4947,8 @@ components:
             type: { type: string, enum: [per_post] }
             perApprovedPostCents: { type: integer }
             maxPostsPerParticipant: { type: integer }
+            maxPostsPeriod: { type: string, enum: [campaign, week], description: 'What `maxPostsPerParticipant` counts over. Unset means `campaign`.' }
+            viewBonuses: { $ref: '#/components/schemas/CreatorCampaignViewBonuses' }
         - type: object
           title: Pool
           required: [type, poolCents, minViewsToQualify]
@@ -4977,7 +4979,7 @@ components:
             - $ref: '#/components/schemas/CreatorCampaignCommissionTerms'
     CreatorPortalSubmission:
       type: object
-      required: [id, platform, postId, url, status, submittedAt, publishedAt, views, engagements, viewsFromAds, earnedCents, rejectReason, flags, trackingEndsAt, hasSparkCode, draftId]
+      required: [id, platform, postId, url, status, submittedAt, publishedAt, views, engagements, viewsFromAds, earnedCents, viewBonusCents, rejectReason, flags, trackingEndsAt, hasSparkCode, draftId]
       properties:
         id: { type: string }
         platform: { type: string }
@@ -4991,6 +4993,7 @@ components:
         engagements: { type: [integer, "null"], description: 'The campaign engagement types summed at the latest read. Null until the post is read.' }
         viewsFromAds: { type: [integer, "null"], description: 'Views that came from ads the creator ran, on YouTube and X. Null where the platform does not report them or before the first read.' }
         earnedCents: { type: integer }
+        viewBonusCents: { type: integer, description: 'The part of `earnedCents` that view bonuses paid.' }
         rejectReason: { type: [string, "null"] }
         flags:
           type: array
@@ -10144,7 +10147,7 @@ components:
         Every type carries `budgetCents`, the most the campaign can pay out in total. Once earnings reach it, the campaign stops accruing and `creator_campaign.budget_exhausted` fires.
 
         - `cpm`: `ratePer1kCents` per 1,000 of the counted `metric` (views by default), earned once a post reaches `minViewsToEarn` of it, capped per post by `maxPayoutPerClipCents`.
-        - `per_post`: `perApprovedPostCents` for each approved post, at most `maxPostsPerParticipant` per participant.
+        - `per_post`: `perApprovedPostCents` for each approved post, at most `maxPostsPerParticipant` per participant over the campaign, or per week with `maxPostsPeriod: week`. Optional `viewBonuses` pay stacked bonuses as each post's own views reach each tier.
         - `pool`: `budgetCents` is split at close among approved posts by eligible views; a post needs `minViewsToQualify` views to share.
         - `ad_performance`: pays on the results of the ads that run each post (see `GET /v1/creator-campaigns/{campaignId}/ad-results`), counted once a day through the previous UTC day. Only Instagram, Facebook and TikTok posts.
         - `retainer`: `amountCents` per `period` once the creator has `requiredApprovedPosts` approved posts in it. `mode: smart` tops the period's commission up to `amountCents`.
@@ -10232,8 +10235,47 @@ components:
       properties:
         type: { type: string, enum: [per_post] }
         perApprovedPostCents: { type: integer, minimum: 1 }
-        maxPostsPerParticipant: { type: integer, minimum: 1 }
+        maxPostsPerParticipant: { type: integer, minimum: 1, description: 'The most posts per participant that earn `perApprovedPostCents`. Posts past it can still be approved: they earn no base pay, but still earn view bonuses.' }
+        maxPostsPeriod:
+          type: string
+          enum: [campaign, week]
+          description: |
+            What `maxPostsPerParticipant` counts over. `campaign` (the default when left out) counts every approved post of the participant.
+
+            `week` counts approved posts published in the same Monday-to-Sunday UTC week, by publish time (submission time when the platform reports none). It needs `maxPostsPerParticipant`.
+        viewBonuses: { $ref: '#/components/schemas/CreatorCampaignViewBonuses' }
         budgetCents: { type: integer, minimum: 0 }
+    CreatorCampaignViewBonuses:
+      type: object
+      description: |
+        Stacked bonuses a post earns as its own counted views reach each tier, on top of `perApprovedPostCents`.
+
+        - Each tier pays once, as its own ledger entry (cause like `$25 bonus: 20k views`), when the post's views first reach it inside its tracking window (`trackingDays`).
+        - Views of different posts are never added together. Views that drop later never take a paid bonus back.
+        - Bonuses count against `budgetCents` and wait out `holdDays`: before approval they accrue, on approval they become owed.
+        - A tier the remaining budget cannot cover whole waits for a budget raise.
+        - Rejecting the post reverses its bonuses with the rest of its earnings.
+      required: [tiers]
+      properties:
+        tiers:
+          type: array
+          minItems: 1
+          maxItems: 10
+          description: 'From fewest to most views, each tier above the last.'
+          items:
+            type: object
+            required: [views, cents]
+            properties:
+              views: { type: integer, minimum: 1, description: 'Counted views the post needs.' }
+              cents: { type: integer, minimum: 1, description: 'What reaching this tier adds, in cents.' }
+        maxCentsPerPost: { type: integer, minimum: 1, description: 'The most all tiers together pay one post. The tier that would pass it pays only up to it. Unset means the sum of the tiers.' }
+      example:
+        tiers:
+          - { views: 20000, cents: 2500 }
+          - { views: 50000, cents: 2500 }
+          - { views: 100000, cents: 10000 }
+          - { views: 500000, cents: 10000 }
+        maxCentsPerPost: 25000
     CreatorCampaignEconomicsPool:
       type: object
       title: Pool
@@ -10647,7 +10689,7 @@ components:
         raisedAt: { type: string, format: date-time }
     CampaignSubmission:
       type: object
-      required: [id, campaignId, participantId, creatorId, accountId, platform, platformPostId, platformPostUrl, externalPostId, trackingWindowId, mediaHash, submittedAt, postPublishedAt, status, rejectReason, reviewRound, reviewedBy, reviewedAt, viewsAtSubmission, viewsLatest, viewsEligible, engagementsLatest, viewsPaid, paidViewsReadAt, lastAccruedViews, accruedCents, approvedCents, authenticityScore, authenticityConfidence, flags, draftId, createdAt, updatedAt, creator, authenticity, earnedCents, releasedCents, paidOutCents, window, post]
+      required: [id, campaignId, participantId, creatorId, accountId, platform, platformPostId, platformPostUrl, externalPostId, trackingWindowId, mediaHash, submittedAt, postPublishedAt, status, rejectReason, reviewRound, reviewedBy, reviewedAt, viewsAtSubmission, viewsLatest, viewsEligible, engagementsLatest, viewsPaid, paidViewsReadAt, lastAccruedViews, accruedCents, approvedCents, viewBonusCents, authenticityScore, authenticityConfidence, flags, draftId, createdAt, updatedAt, creator, authenticity, earnedCents, releasedCents, paidOutCents, window, post]
       properties:
         id: { type: string }
         campaignId: { type: string }
@@ -10679,6 +10721,7 @@ components:
         lastAccruedViews: { type: integer }
         accruedCents: { type: integer }
         approvedCents: { type: integer }
+        viewBonusCents: { type: integer, description: 'The part of `accruedCents` that view bonus tiers paid (see `viewBonuses` on per-post economics).' }
         authenticityScore: { type: [integer, "null"], minimum: 0, maximum: 100 }
         authenticityConfidence: { type: [number, "null"] }
         flags:
@@ -20451,7 +20494,7 @@ components:
         _id: { type: string }
         platform:
           type: string
-          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, amazonads, gohighlevel]
+          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, amazonads, gohighlevel]
         profileId:
           oneOf:
             - type: string
@@ -51827,7 +51870,7 @@ paths:
           description: Filter by platform
           schema:
             type: string
-            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, campaignmanager360, tradedeskads, tradedeskdsp, amazonads]
+            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, campaignmanager360, tradedeskads, tradedeskdsp, amazonads]
         - name: status
           in: query
           description: Filter by health status
@@ -62538,6 +62581,81 @@ paths:
           description: Ads add-on required.
         '409':
           description: This profile already has another Criteo partner connected (code profile_platform_conflict).
+  /v1/connect/spotify-ads/credentials:
+    post:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: connectSpotifyAdsCredentials
+      tags: [Connect]
+      summary: Connect Spotify Ads conversions
+      description: |
+        Connect a Spotify Ads Conversions API connection with its Connection ID and the long-lived access token Spotify Ads Manager generates for it (Events, Connect data source, Conversions API, Generate token; Business Admins only). The token is stored encrypted.
+
+        - Spotify cannot check a token without an event, and a new one can take 20 minutes to work, so it is not checked here.
+        - Events Spotify refuses in the first 30 minutes are sent again. After that, a refused token makes the connection ask to be reconnected.
+
+        The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules).
+
+        - Each event needs `ipAddress`, an `email` or a `phone` (both sent SHA-256 hashed).
+        - `eventId` is sent as Spotify's `event_id`, so the same event from the Spotify Pixel and from Zernio counts once.
+        - `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`, `Lead` and `CompleteRegistration` map to Spotify's events; `CUSTOM_EVENT_1` to `CUSTOM_EVENT_5` pass through.
+
+        Requires the Ads add-on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accessToken, spotifyConnectionId, profileId]
+              properties:
+                accessToken:
+                  type: string
+                  description: The Conversions API access token generated for this connection in Spotify Ads Manager. Not the Ads API OAuth token.
+                spotifyConnectionId:
+                  type: string
+                  format: uuid
+                  description: 'The Connection ID from View Conversions API Instructions in Spotify Ads Manager, a UUID.'
+                name:
+                  type: string
+                  maxLength: 100
+                  description: Optional display name for the connection.
+                profileId:
+                  type: string
+                  description: Your Zernio profile ID
+                state:
+                  type: string
+                  description: Optional state passthrough for the connect flow.
+                redirect_url:
+                  type: string
+                  description: 'Optional URL to redirect to after a successful connection, echoed back as redirectUrl.'
+            example:
+              accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJl"
+              spotifyConnectionId: "0f8fad5b-d9cb-469f-a165-70867728950e"
+              profileId: "6507a1b2c3d4e5f6a7b8c9d0"
+      responses:
+        '200':
+          description: Spotify Ads connected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accountId: { type: string }
+                  spotifyConnectionId: { type: string }
+                  accountName: { type: string }
+                  redirectUrl: { type: string }
+              example:
+                accountId: "6507a1b2c3d4e5f6a7b8c9d0"
+                spotifyConnectionId: "0f8fad5b-d9cb-469f-a165-70867728950e"
+                accountName: "Spotify Ads connection 0f8fad5b"
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/PaymentRequired' }
+        '403':
+          description: Ads add-on required.
+        '409':
+          description: This profile already has another Spotify Ads connection (code profile_platform_conflict).
   /v1/connect/whop-ads/credentials:
     post:
       x-resource-group: "accounts"
@@ -119132,6 +119250,7 @@ paths:
         - Taboola (`taboolaads`) via its S2S postback (`GET https://trc.taboola.com/actions-handler/log/3/s2s-action`), one request per event
         - Outbrain (`outbrainads`) via its S2S pixel (`GET https://tr.outbrain.com/unifiedPixel`), one request per event
         - Criteo (`criteoads`) via its S2S website events endpoint (`POST https://widget.criteo.com/m/event`), one request per event
+        - Spotify Ads (`spotifyads`) via the Spotify Conversions API (`POST https://capi.spotify.com/capi-direct/events/`), one request per event
         - Klaviyo (`klaviyo`) via the Events API (`POST https://a.klaviyo.com/api/events`)
         - Attentive (`attentive`) via the eCommerce and Custom Events APIs
         - Impact (`impact`) via the Conversions API (`POST /Advertisers/{AccountSID}/Conversions`)
@@ -119162,6 +119281,9 @@ paths:
         - Outbrain: the connection's Outbrain marketer id, e.g. `00f4b02153ee75f3c9dc4fc128ab0419ab`. Each event needs `clickIds.ob_click_id`. `eventName` is sent as is and must equal the name of an Event-Based Conversion in Amplify (case-sensitive). Outbrain has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
         - Criteo: the connection's numeric Criteo partner ID, e.g. `12345`. Each event needs an `email` (sent SHA-256 hashed), `ipAddress` and `sourceUrl`. Criteo has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
         - Criteo events: `Purchase` is `trackTransaction`, `AddToCart` `addToCart`, `InitiateCheckout` `beginCheckout`, `AddPaymentInfo` `addPaymentInfo`, `ViewContent` `viewItem`, `PageView` `viewPage`; any other name is refused. `Purchase`, `AddToCart` and `InitiateCheckout` need `items` with `id` and `price`.
+        - Spotify Ads: the connection's Spotify connection ID, a UUID. Each event needs `ipAddress`, an `email` or a `phone` (sent SHA-256 hashed). Events older than 30 days are refused.
+        - Spotify Ads dedup and tests: `eventId` is Spotify's `event_id`, so a server event and the same Spotify Pixel event count once. Spotify has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
+        - Spotify Ads events: `PageView` is `VIEW`, `ViewContent` `PRODUCT`, `AddToCart` `ADD_TO_CART`, `InitiateCheckout` `CHECK_OUT`, `Purchase` `PURCHASE`, `Lead` `LEAD`, `CompleteRegistration` `SIGN_UP`; Spotify's own names (`CUSTOM_EVENT_1` to `CUSTOM_EVENT_5`) pass through; any other name is refused. `Purchase` needs `value` other than 0 and `currency`.
         - Klaviyo: the connection's Klaviyo account id. Each event needs an unhashed `email`, a `phone` with its country code, or an `externalId`; `eventId` is the `unique_id`. Klaviyo has no test mode, so an event with `testCode` is not sent (code `TEST_MODE_UNSUPPORTED`).
         - Klaviyo metrics: `Purchase` is `Placed Order`, `InitiateCheckout` `Started Checkout`, `ViewContent` `Viewed Product`, `AddToCart` `Added to Cart`; any other name is a metric of that name.
         - Attentive: the connection's Attentive company id. `Purchase`, `AddToCart` and `ViewContent` with priced `items` go to the eCommerce endpoints; every other event goes out as a custom event named `eventName`. Each event needs an unhashed `email`, a `phone` with its country code, or an `externalId`. A `testCode` is refused.
@@ -119331,7 +119453,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
+                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                   eventsReceived: { type: integer, description: Events accepted by the platform. }
                   eventsFailed: { type: integer, description: 'Events rejected (see failures). Events the platform refused only for now are queued instead (see `queued`).' }
                   eventsDropped: { type: integer, description: 'Events not sent because the visitor did not consent (see `consent`).' }
@@ -120096,7 +120218,7 @@ paths:
     get:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write", "ads:read"]
-      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel]
+      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel]
       operationId: listEvents
       tags: [Conversions]
       summary: List stored events
@@ -120199,7 +120321,7 @@ paths:
       x-oauth-scopes: ["ads:write"]
       operationId: sendEvents
       tags: [Conversions]
-      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel]
+      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel]
       summary: Send events to every destination
       description: |
         The recommended way to send conversions. Sends conversion events once and forwards them to every ad platform destination saved for the profile (see `POST /v1/events/destinations`), or to the `destinations` given in the request. Requires the Ads add-on.
@@ -120316,7 +120438,7 @@ paths:
                       properties:
                         accountId: { type: string }
                         destinationId: { type: string }
-                        platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
+                        platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                         eventsSent: { type: integer, description: Events the platform accepted. }
                         eventsFailed: { type: integer }
                         eventsDropped: { type: integer, description: 'Events this destination did not get because the visitor did not consent (see Consent above).' }
@@ -120976,7 +121098,7 @@ paths:
                       properties:
                         accountId: { type: string }
                         destinationId: { type: string }
-                        platform: { type: [string, "null"], enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint, null] }
+                        platform: { type: [string, "null"], enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint, null] }
                         status: { type: string, enum: [sent, retrying, failed, dropped], description: '`dropped`: not sent; `errorCode` says why (`consent_denied` or `consent_missing`; Google also `click_expired` or `braid_one_per_click`).' }
                         attempt: { type: integer, description: 'Send attempt (1 = the first).' }
                         error: { type: [string, "null"] }
@@ -121242,7 +121364,7 @@ paths:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
       operationId: createForwardingRule
-      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel]
+      x-platforms: [meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel]
       tags: [Conversions]
       summary: Add a forwarding rule
       description: |
@@ -122142,7 +122264,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
+                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                   destinations:
                     type: array
                     items:
@@ -122161,6 +122283,8 @@ paths:
                             Snap Pixel ID (a UUID). Taboola: numeric
                             Account ID. Outbrain: marketer id. Criteo:
                             partner ID.
+
+                            Spotify Ads: connection ID (a UUID).
                         name: { type: string }
                         type:
                           type: string
@@ -122901,7 +123025,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
+                  platform: { type: string, enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint] }
                   destinations:
                     type: array
                     items:
@@ -122920,6 +123044,8 @@ paths:
                             Snap Pixel ID (a UUID). Taboola: numeric
                             Account ID. Outbrain: marketer id. Criteo:
                             partner ID.
+
+                            Spotify Ads: connection ID (a UUID).
                         name: { type: string }
                         type:
                           type: string
