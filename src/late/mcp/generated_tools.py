@@ -36471,22 +36471,28 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def conversions_get_survey_answers(
-        from_date: str, to_date: str, profile_id: str | None = None
+        from_date: str,
+        to_date: str,
+        profile_id: str | None = None,
+        limit: int | None = None,
     ) -> str:
         """Get post-purchase survey answers
 
         How buyers said they heard about the store, from the \"How did you hear about us?\" block on the Shopify thank-you page. Each answer comes with its orders and their revenue.
+
+        Every answer comes back by default. With `limit`, the most given answers up to `limit` come one by one in `answers` and any past them are added up in `other`.
 
         Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access. Requires the Ads add-on.
 
         Args:
             profile_id: The profile to read. Omit for every profile you can access.
             from_date: First day an answer was given. (required)
-            to_date: Inclusive. At most 400 days after `fromDate`. (required)"""
+            to_date: Inclusive. At most 400 days after `fromDate`. (required)
+            limit: Name at most this many answers, most given first, and add up the rest in `other`. Omit for every answer."""
         client = _get_client()
         try:
             response = client.conversions.get_survey_answers(
-                profile_id=profile_id, from_date=from_date, to_date=to_date
+                profile_id=profile_id, from_date=from_date, to_date=to_date, limit=limit
             )
             return _format_response(response)
         except Exception as e:
