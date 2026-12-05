@@ -34891,8 +34891,8 @@ def register_generated_tools(mcp, _get_client):
     def connected_apps_list_connected_apps() -> str:
         """List connected apps
 
-        Returns the OAuth clients (AI assistants and MCP connectors) the authenticated
-        user has authorized and that still hold a live token.
+        Returns the OAuth clients (third-party apps, AI assistants and MCP connectors) the
+        authenticated user has authorized and that still hold a live token.
 
         Requires a session or a full-access API key. A profile-scoped API key, a
         restricted (zrk_) API key, or an OAuth access token is rejected with 403: an
@@ -50243,6 +50243,126 @@ def register_generated_tools(mcp, _get_client):
         client = _get_client()
         try:
             response = client.metrics.query_google_analytics(body=body)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    # OAUTH_SERVER
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Register an OAuth client",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def oauth_server_register_o_auth_client(
+        client_name: str,
+        redirect_uris: list[str] | None,
+        token_endpoint_auth_method: Literal[
+            "none", "client_secret_post", "client_secret_basic"
+        ] = "none",
+        grant_types: list[Literal["authorization_code", "refresh_token"]] | None = None,
+        response_types: list[Literal["code"]] | None = None,
+        scope: str | None = None,
+        logo_uri: str | None = None,
+    ) -> str:
+        """Register an OAuth client
+
+        Open dynamic client registration (RFC 7591): no API key and no approval step. Register once per app (or per install for native and MCP clients) and keep the `client_id`.
+
+        - `redirect_uris`: 1 to 10. https URIs, http loopback (`http://127.0.0.1`, `http://[::1]`, `http://localhost`, any port) and private-use app schemes (`myapp://callback`) are accepted. No fragments or embedded credentials. At `/oauth/authorize` the `redirect_uri` must match one exactly, except the port of a loopback URI.
+        - `token_endpoint_auth_method`: `none` (public client, the default), `client_secret_post` or `client_secret_basic` (confidential). PKCE is required for every client either way.
+        - `scope`: what the client may request, from the scopes of the `oauth2` security scheme. Omit it to allow every resource scope (`email` must be named).
+        - `logo_uri`: shown on the consent screen. Kept only when it is a public https URL on the same registrable domain as every non-loopback redirect URI; otherwise dropped without ...
+
+        Args:
+            client_name: Shown on the consent screen and in Connected apps. Cut to 200 characters. (required)
+            redirect_uris: (required)
+            token_endpoint_auth_method
+            grant_types: Unknown values are ignored. Default [authorization_code]; refresh works either way.
+            response_types
+            scope: Space-separated scopes. Unknown scopes are refused.
+            logo_uri"""
+        client = _get_client()
+        try:
+            response = client.oauth_server.register_o_auth_client(
+                client_name=client_name,
+                redirect_uris=redirect_uris,
+                token_endpoint_auth_method=token_endpoint_auth_method,
+                grant_types=grant_types,
+                response_types=response_types,
+                scope=scope,
+                logo_uri=logo_uri,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Exchange a code or refresh token",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def oauth_server_exchange_o_auth_token() -> str:
+        """Exchange a code or refresh token
+
+        The token endpoint (RFC 6749). Send `application/x-www-form-urlencoded` (a JSON body is also read). Confidential clients authenticate with `client_secret` in the body (`client_secret_post`) or HTTP Basic (`client_secret_basic`); public clients send only `client_id`.
+
+        - `authorization_code`: send `code`, the same `redirect_uri` as the authorization request, and `code_verifier`. A code is single-use and expires after 10 minutes.
+        - `refresh_token`: send `refresh_token`. Every refresh returns a new refresh token and retires the one you sent. Pass `scope` to narrow the new tokens to a subset of the grant.
+        - A retired refresh token keeps working for 60 seconds, and after that until its replacement is used, so concurrent refreshes or a lost response do not log the user out.
+
+        Responses are sent with `Cache-Control: no-store`."""
+        client = _get_client()
+        try:
+            response = client.oauth_server.exchange_o_auth_token()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Revoke a token",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def oauth_server_revoke_o_auth_token() -> str:
+        """Revoke a token
+
+        Token revocation (RFC 7009). Send a current access token or your latest refresh token as `token`, with the same client authentication as the token endpoint.
+
+        Revoking either one ends the whole authorization: every access and refresh token of that grant stops working at once, and the app leaves the user's Connected apps.
+
+        Answers 200 with an empty body whether or not the token was live, so a revoked, expired or unknown token tells you nothing."""
+        client = _get_client()
+        try:
+            response = client.oauth_server.revoke_o_auth_token()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get the signed-in user",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def oauth_server_get_o_auth_user_info() -> str:
+        """Get the signed-in user
+
+        Who authorized the access token (OpenID Connect userinfo claims). Only an OAuth access token is accepted: an API key answers 401. `email` and `email_verified` need the `email` scope; a claim with no value is left out. Also answers POST."""
+        client = _get_client()
+        try:
+            response = client.oauth_server.get_o_auth_user_info()
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e

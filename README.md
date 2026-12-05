@@ -1691,6 +1691,14 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `metrics.query_meta_ads()` | Run a Meta Marketing API insights query on one ad account |
 | `metrics.query_tik_tok_ads()` | Run a TikTok Marketing API report on one advertiser |
 
+### OAuth Server
+| Method | Description |
+|--------|-------------|
+| `oauth_server.get_o_auth_user_info()` | Get the signed-in user |
+| `oauth_server.exchange_o_auth_token()` | Exchange a code or refresh token |
+| `oauth_server.register_o_auth_client()` | Register an OAuth client |
+| `oauth_server.revoke_o_auth_token()` | Revoke a token |
+
 ### Phone Numbers
 | Method | Description |
 |--------|-------------|

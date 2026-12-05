@@ -1,9 +1,11 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261204.231818"
+  version: "1.20261205.938"
   description: |
-    API reference for Zernio. Authenticate with a Bearer API key.
+    API reference for Zernio. Authenticate with a Bearer API key, or with an
+    OAuth 2.1 access token when your app acts on another Zernio user's workspace
+    (see the OAuth Server operations and https://docs.zernio.com/oauth).
     Base URL: https://zernio.com/api
 
     Versioning and deprecation: all endpoints are versioned in the URL path
@@ -459,10 +461,21 @@ tags:
       Each operation publishes its group as `x-resource-group`. There is no update endpoint: duplicate the key with different groups and revoke the old one.
   - name: Connected Apps
     description: |
-      List and revoke the OAuth clients (AI assistants and MCP connectors) authorized
-      on the account.
+      List and revoke the OAuth clients (third-party apps, AI assistants and MCP connectors)
+      authorized on the account.
 
-      Connector tokens resolve against the same resource-group registry as API keys, but there is no way to narrow a connector's groups yet. Treat an authorized connector as full account access and revoke it if that is not what you want.
+      An app's token reaches only the resource groups its granted scopes cover, at the level the user picked on the consent screen (read, or read and write). Revoking an app ends every token it holds for the user.
+  - name: OAuth Server
+    description: |
+      Zernio's OAuth 2.1 authorization server, for apps that call the API on another Zernio user's workspace with their consent ("Connect with Zernio"). Guide and quickstart: https://docs.zernio.com/oauth
+
+      1. Register a client with `POST /oauth/register` (open dynamic client registration, RFC 7591; no approval step).
+      2. Send the user's browser to `https://zernio.com/oauth/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `scope`, `state`, `code_challenge` and `code_challenge_method=S256`. The user signs in, picks a workspace, reviews the access and approves. Zernio redirects to `redirect_uri` with `code`, `state` and `iss=https://zernio.com`.
+      3. Exchange the code at `POST /oauth/token` with the `code_verifier`.
+      4. Call any operation with `Authorization: Bearer <access_token>`. A request outside the granted scopes answers 403 with `WWW-Authenticate: Bearer error="insufficient_scope", scope="..."`.
+      5. Refresh at `POST /oauth/token` with `grant_type=refresh_token`; revoke with `POST /oauth/revoke`.
+
+      Discovery: https://zernio.com/.well-known/oauth-authorization-server (RFC 8414). OAuth errors use the RFC 6749 shape `{ "error", "error_description" }`, not the API's ErrorResponse.
   - name: Invites
     description: |
       Generate invite tokens for adding members to a team.
@@ -961,8 +974,46 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-      description: "API key authentication: send your Zernio API key in the Authorization header, prefixed with Bearer."
+      description: "API key authentication: send your Zernio API key in the Authorization header, prefixed with Bearer. An OAuth access token (late_at_...) is sent the same way; see the oauth2 scheme."
+    oauth2:
+      type: oauth2
+      description: |
+        OAuth 2.1 authorization code flow with PKCE (S256, required for every client), for apps that act on another
+        Zernio user's workspace with their consent. Guide: https://docs.zernio.com/oauth
+
+        - Register a client with POST /oauth/register.
+        - Send the user to the authorization URL, then exchange the code at the token URL.
+        - Send the access token as `Authorization: Bearer late_at_...` to any operation its scopes reach. Each operation lists them in `x-oauth-scopes`.
+        - Access tokens last 1 hour. Refresh tokens last 30 days and rotate on every use.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://zernio.com/oauth/authorize
+          tokenUrl: https://zernio.com/api/oauth/token
+          refreshUrl: https://zernio.com/api/oauth/token
+          scopes:
+            "posts:read": "Read your scheduled and published posts"
+            "posts:write": "Create, schedule, edit and delete posts"
+            "accounts:read": "Read connected social accounts and profiles, and usage"
+            "accounts:write": "Connect and disconnect social accounts"
+            "analytics:read": "Read performance metrics for posts and ads"
+            "ads:write": "Read, create, edit and run ad campaigns. Can spend ad budget"
+            "messaging:write": "Read the inbox and mailboxes, and send messages, emails, comment replies and broadcasts"
+            "automations:write": "Read and manage contacts, CRM records, leads, SMS opt-outs and webhooks"
+            "commerce:write": "Read and manage the connected shop: orders, returns, refunds, catalog and promotions"
+            "calendar:write": "Read, create, edit and RSVP to calendar events"
+            "files:write": "List, download, upload and share files in Google Drive and OneDrive"
+            "campaigns:write": "Create and run creator campaigns and record payouts"
+            "money:write": "Read the balance, add funds and transfer money to payees"
+            "ads:read": "Read ad accounts, campaigns, audiences and results"
+            "contacts:read": "Read contacts, CRM records and leads (older read scope, prefer automations:read)"
+            "messaging:read": "Read the inbox and mailboxes. Cannot send"
+            "commerce:read": "Read orders, returns, products and promotions of the connected shop"
+            "calendar:read": "Read calendar events and availability"
+            "files:read": "List and download files in Google Drive and OneDrive"
+            "campaigns:read": "Read creator campaigns, creators, their posts and payouts"
+            "money:read": "Read the balance, ledger, transfers and payees"
+            "automations:read": "Read contacts, CRM records, leads, webhooks and their delivery logs"
+            "email": "Read the user's email address from /oauth/userinfo"
     connectToken:
       type: apiKey
       in: header
@@ -7666,6 +7717,41 @@ components:
             type: invalid_request_error
             code: insufficient_balance
             funding_url: https://zernio.com/dashboard/billing?funding=1
+    OAuthError:
+      type: object
+      description: 'Error body of the OAuth endpoints (RFC 6749 section 5.2).'
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: 'invalid_request, invalid_client, invalid_grant, invalid_scope, invalid_target, unsupported_grant_type, invalid_client_metadata, invalid_redirect_uri, invalid_token, too_many_requests or server_error.'
+        error_description: { type: string, description: Human-readable detail. }
+    OAuthTokenResponse:
+      type: object
+      required: [access_token, token_type, expires_in, refresh_token, scope]
+      properties:
+        access_token: { type: string, description: 'Send as Authorization: Bearer. Starts with late_at_.' }
+        token_type: { type: string, enum: [bearer] }
+        expires_in: { type: integer, description: Seconds until the access token expires (3600). }
+        refresh_token: { type: string, description: 'Starts with late_rt_. Lasts 30 days and is replaced by a new one on every refresh.' }
+        scope: { type: string, description: Space-separated scopes the tokens carry. }
+    OAuthClientRegistration:
+      type: object
+      required: [client_id, client_name, client_secret, client_id_issued_at, client_secret_expires_at, redirect_uris, grant_types, response_types, token_endpoint_auth_method, scope]
+      properties:
+        client_id: { type: string, description: Starts with late_cid_. }
+        client_name: { type: string }
+        client_secret:
+          type: string
+          description: 'Shown once. Enforced at the token and revocation endpoints when token_endpoint_auth_method is client_secret_post or client_secret_basic. For a public client (none) it is returned for compatibility and never checked: do not rely on it.'
+        client_id_issued_at: { type: integer, description: Unix seconds. }
+        client_secret_expires_at: { type: integer, description: 0 (never expires). }
+        redirect_uris: { type: array, items: { type: string, format: uri } }
+        grant_types: { type: array, items: { type: string, enum: [authorization_code, refresh_token] } }
+        response_types: { type: array, items: { type: string, enum: [code] } }
+        token_endpoint_auth_method: { type: string, enum: [none, client_secret_post, client_secret_basic] }
+        scope: { type: string, description: Space-separated scopes the client may request. }
+        logo_uri: { type: string, format: uri, description: 'Present when the logo was kept (see the request field).' }
     ErrorResponse:
       type: object
       description: |
@@ -20603,13 +20689,17 @@ components:
     ConnectedApp:
       type: object
       description: |
-        An OAuth client (AI assistant / MCP connector) authorized by the user and still
+        An OAuth client (a third-party app, AI assistant or MCP connector) authorized by the user and still
         holding at least one live token.
       properties:
         clientId: { type: string }
         clientName:
           type: string
           description: 'Name the client declared at registration. Registration is open, so this is self-declared and not verified.'
+        logoUri:
+          type: [string, "null"]
+          format: uri
+          description: 'Logo the client registered (`logo_uri`), kept only when it is a public https URL on the same site as every non-loopback redirect URI. Null when it registered none.'
         redirectHost:
           type: [string, "null"]
           description: 'Host of the client''s registered redirect URI (non-http schemes are shown as scheme//host). The destination an impostor cannot fake.'
@@ -27811,14 +27901,18 @@ components:
         analyticsStorage: { type: string, enum: [GRANTED, DENIED], description: 'Analytics cookies (`analytics_storage`): Google Analytics only.' }
     ConsentDrop:
       type: object
-      description: An event the destination did not get because the visitor did not consent.
+      description: 'An event the destination did not get: the visitor did not consent, or (Google) its click is one the conversion action would refuse.'
       properties:
         eventIndex: { type: integer, description: 'Position of the event in the request''s `events` array, counted from 0, also when repeats or events this destination does not take were left out.' }
         eventId: { type: string }
         reason:
           type: string
-          enum: [consent_denied, consent_missing]
-          description: '`consent_denied`: a signal the platform needs is `DENIED`. `consent_missing`: the visitor is in the EEA, UK or CH and the signal was never given.'
+          enum: [consent_denied, consent_missing, click_expired, braid_one_per_click]
+          description: |
+            - `consent_denied`: a signal the platform needs is `DENIED`.
+            - `consent_missing`: the visitor is in the EEA, UK or CH and the signal was never given.
+            - `click_expired` (Google): the ad click is older than the conversion action's click-through window.
+            - `braid_one_per_click` (Google): a gbraid or wbraid was the only click id, and the action counts one conversion per click, which takes neither.
     ConversionEvent:
       type: object
       description: |
@@ -44151,6 +44245,184 @@ paths:
         '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404':
           $ref: '#/components/responses/NotFound'
+  /oauth/register:
+    post:
+      x-resource-group: "public"
+      operationId: registerOAuthClient
+      tags: [OAuth Server]
+      summary: Register an OAuth client
+      security: []
+      description: |
+        Open dynamic client registration (RFC 7591): no API key and no approval step. Register once per app (or per install for native and MCP clients) and keep the `client_id`.
+
+        - `redirect_uris`: 1 to 10. https URIs, http loopback (`http://127.0.0.1`, `http://[::1]`, `http://localhost`, any port) and private-use app schemes (`myapp://callback`) are accepted. No fragments or embedded credentials. At `/oauth/authorize` the `redirect_uri` must match one exactly, except the port of a loopback URI.
+        - `token_endpoint_auth_method`: `none` (public client, the default), `client_secret_post` or `client_secret_basic` (confidential). PKCE is required for every client either way.
+        - `scope`: what the client may request, from the scopes of the `oauth2` security scheme. Omit it to allow every resource scope (`email` must be named).
+        - `logo_uri`: shown on the consent screen. Kept only when it is a public https URL on the same registrable domain as every non-loopback redirect URI; otherwise dropped without an error.
+        - There is no endpoint to update or delete a client: register a new one.
+        - Limited to 5 registrations a minute per IP address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_name, redirect_uris]
+              properties:
+                client_name: { type: string, description: Shown on the consent screen and in Connected apps. Cut to 200 characters. }
+                redirect_uris: { type: array, minItems: 1, maxItems: 10, items: { type: string, format: uri } }
+                token_endpoint_auth_method: { type: string, enum: [none, client_secret_post, client_secret_basic], default: none }
+                grant_types: { type: array, items: { type: string, enum: [authorization_code, refresh_token] }, description: 'Unknown values are ignored. Default [authorization_code]; refresh works either way.' }
+                response_types: { type: array, items: { type: string, enum: [code] } }
+                scope: { type: string, description: Space-separated scopes. Unknown scopes are refused. }
+                logo_uri: { type: string, format: uri }
+            example:
+              client_name: Acme Scheduler
+              redirect_uris: ["https://app.acme.com/oauth/zernio/callback"]
+              token_endpoint_auth_method: client_secret_post
+              grant_types: [authorization_code, refresh_token]
+              scope: posts:read posts:write accounts:read email
+              logo_uri: https://app.acme.com/logo.png
+      responses:
+        '201':
+          description: Registered. Store `client_secret` now; it is not shown again.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthClientRegistration' }
+        '400':
+          description: '`invalid_client_metadata` (missing client_name, unknown scope or auth method, body not JSON) or `invalid_redirect_uri`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+              example: { error: invalid_redirect_uri, error_description: "Redirect URI not allowed: http://app.acme.com/cb" }
+        '429':
+          description: More than 5 registrations a minute from this IP address. Wait for `Retry-After` seconds.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+  /oauth/token:
+    post:
+      x-resource-group: "public"
+      operationId: exchangeOAuthToken
+      tags: [OAuth Server]
+      summary: Exchange a code or refresh token
+      security: []
+      description: |
+        The token endpoint (RFC 6749). Send `application/x-www-form-urlencoded` (a JSON body is also read). Confidential clients authenticate with `client_secret` in the body (`client_secret_post`) or HTTP Basic (`client_secret_basic`); public clients send only `client_id`.
+
+        - `authorization_code`: send `code`, the same `redirect_uri` as the authorization request, and `code_verifier`. A code is single-use and expires after 10 minutes.
+        - `refresh_token`: send `refresh_token`. Every refresh returns a new refresh token and retires the one you sent. Pass `scope` to narrow the new tokens to a subset of the grant.
+        - A retired refresh token keeps working for 60 seconds, and after that until its replacement is used, so concurrent refreshes or a lost response do not log the user out.
+
+        Responses are sent with `Cache-Control: no-store`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id]
+              properties:
+                grant_type: { type: string, enum: [authorization_code, refresh_token] }
+                client_id: { type: string }
+                client_secret: { type: string, description: Confidential clients using client_secret_post. }
+                code: { type: string, description: authorization_code only. }
+                redirect_uri: { type: string, description: authorization_code only. Must equal the one sent to /oauth/authorize. }
+                code_verifier: { type: string, description: authorization_code only. The PKCE verifier whose S256 hash was the code_challenge. }
+                refresh_token: { type: string, description: refresh_token only. }
+                scope: { type: string, description: refresh_token only. A subset of the granted scope. }
+                resource: { type: string, description: 'Optional RFC 8707 resource indicator. Must match the one sent to /oauth/authorize, if any.' }
+      responses:
+        '200':
+          description: Tokens.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthTokenResponse' }
+              example:
+                access_token: late_at_4f1c...
+                token_type: bearer
+                expires_in: 3600
+                refresh_token: late_rt_9a2e...
+                scope: posts:read posts:write accounts:read email
+        '400':
+          description: '`invalid_request`, `invalid_grant` (code used, expired or not this client; redirect_uri mismatch; PKCE verification failed; refresh token revoked or expired), `invalid_scope`, `invalid_target` or `unsupported_grant_type`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+              example: { error: invalid_grant, error_description: Authorization code already used }
+        '401':
+          description: '`invalid_client`: wrong or missing client_secret for a confidential client. With HTTP Basic the response carries `WWW-Authenticate: Basic`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+  /oauth/revoke:
+    post:
+      x-resource-group: "public"
+      operationId: revokeOAuthToken
+      tags: [OAuth Server]
+      summary: Revoke a token
+      security: []
+      description: |
+        Token revocation (RFC 7009). Send a current access token or your latest refresh token as `token`, with the same client authentication as the token endpoint.
+
+        Revoking either one ends the whole authorization: every access and refresh token of that grant stops working at once, and the app leaves the user's Connected apps.
+
+        Answers 200 with an empty body whether or not the token was live, so a revoked, expired or unknown token tells you nothing.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token, client_id]
+              properties:
+                token: { type: string }
+                token_type_hint: { type: string, enum: [access_token, refresh_token], description: Accepted and ignored. }
+                client_id: { type: string }
+                client_secret: { type: string, description: Confidential clients using client_secret_post. }
+      responses:
+        '200':
+          description: Revoked, or nothing to revoke.
+        '400':
+          description: '`invalid_request`: `token` is missing.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+        '401':
+          description: '`invalid_client`: unknown client_id or wrong client_secret.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+  /oauth/userinfo:
+    get:
+      x-resource-group: "public"
+      operationId: getOAuthUserInfo
+      tags: [OAuth Server]
+      summary: Get the signed-in user
+      security:
+        - oauth2: []
+      description: |
+        Who authorized the access token (OpenID Connect userinfo claims). Only an OAuth access token is accepted: an API key answers 401. `email` and `email_verified` need the `email` scope; a claim with no value is left out. Also answers POST.
+      responses:
+        '200':
+          description: The user.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sub]
+                properties:
+                  sub: { type: string, description: Stable Zernio user id. }
+                  name: { type: string }
+                  picture: { type: string, format: uri }
+                  email: { type: string, format: email, description: With the email scope. }
+                  email_verified: { type: boolean, description: With the email scope. }
+              example: { sub: 69d7c41af9eb7875b7cb39c7, name: Ada Lovelace, email: ada@acme.com, email_verified: true }
+        '401':
+          description: '`invalid_token`: missing, expired or revoked token, or not an OAuth access token.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
   /public/creator-campaigns/recover-link:
     post:
       x-resource-group: "public"
@@ -52625,6 +52897,9 @@ paths:
                   audience:
                     type: [string, 'null']
                     description: 'Resource the OAuth token was issued for (RFC 8707), for example https://mcp.zernio.com/mcp. Null for API keys and for tokens issued without one.'
+                  workspaceId:
+                    type: [string, 'null']
+                    description: 'The workspace the credential acts in: for an OAuth token, the one the user picked on the consent screen. Key your stored connection on userId and workspaceId. Null for a credential of an account with no workspace yet.'
               example:
                 valid: true
                 userId: "6507a1b2c3d4e5f6a7b8c9d0"
@@ -52632,6 +52907,7 @@ paths:
                 email: "ada@example.com"
                 authType: "oauth"
                 scope: "posts:read posts:write accounts:read"
+                workspaceId: "6b004775db5770c0e8fc230c"
         '401': { $ref: '#/components/responses/Unauthorized' }
   /v1/feedback:
     post:
@@ -53338,8 +53614,8 @@ paths:
       tags: [Connected Apps]
       summary: List connected apps
       description: |
-        Returns the OAuth clients (AI assistants and MCP connectors) the authenticated
-        user has authorized and that still hold a live token.
+        Returns the OAuth clients (third-party apps, AI assistants and MCP connectors) the
+        authenticated user has authorized and that still hold a live token.
 
         Requires a session or a full-access API key. A profile-scoped API key, a
         restricted (zrk_) API key, or an OAuth access token is rejected with 403: an
@@ -53360,6 +53636,7 @@ paths:
                 connectedApps:
                   - clientId: "late_cid_3f9c1a7b2d4e6f80a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718"
                     clientName: "Claude"
+                    logoUri: null
                     redirectHost: "claude.ai"
                     scopes: ["posts:read", "posts:write", "accounts:read"]
                     authorizedAt: "2026-07-02T09:14:00Z"
@@ -120511,7 +120788,7 @@ paths:
                         accountId: { type: string }
                         destinationId: { type: string }
                         platform: { type: [string, "null"], enum: [metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, redditads, applovinads, microsoftads, xads, snapchatads, taboolaads, outbrainads, criteoads, googleanalytics, klaviyo, attentive, impact, awin, campaignmanager360, tradedeskads, amazonads, hubspot, salesforce, mailchimp, customendpoint, null] }
-                        status: { type: string, enum: [sent, retrying, failed, dropped], description: '`dropped`: not sent because the visitor did not consent; `errorCode` says why (`consent_denied` or `consent_missing`).' }
+                        status: { type: string, enum: [sent, retrying, failed, dropped], description: '`dropped`: not sent; `errorCode` says why (`consent_denied` or `consent_missing`; Google also `click_expired` or `braid_one_per_click`).' }
                         attempt: { type: integer, description: 'Send attempt (1 = the first).' }
                         error: { type: [string, "null"] }
                         errorCode: { type: [string, "null"] }

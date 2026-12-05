@@ -57,6 +57,7 @@ from ._generated.mentions import MentionsResource
 from ._generated.messages import MessagesResource
 from ._generated.messaging_ads import MessagingAdsResource
 from ._generated.metrics import MetricsResource
+from ._generated.oauth_server import OauthServerResource
 from ._generated.phone_numbers import PhoneNumbersResource
 from ._generated.product_catalogs import ProductCatalogsResource
 from ._generated.products import ProductsResource
@@ -151,6 +152,7 @@ __all__ = [
     "MessagesResource",
     "MessagingAdsResource",
     "MetricsResource",
+    "OauthServerResource",
     "PhoneNumbersResource",
     "PostsResource",
     "ProductCatalogsResource",
