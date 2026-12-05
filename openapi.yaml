@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261205.3859"
+  version: "1.20261205.4842"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -120509,6 +120509,8 @@ paths:
                           properties:
                             consentDenied: { type: integer, description: 'The visitor denied a consent signal the platform needs.' }
                             consentMissing: { type: integer, description: 'A visitor in the EEA, UK or CH with no consent given.' }
+                            clickExpired: { type: integer, description: 'Google: the ad click is older than the conversion action''s click-through window.' }
+                            braidOnePerClick: { type: integer, description: 'Google: a gbraid or wbraid was the only click id, and the action counts one conversion per click, which takes neither.' }
                             invalid: { type: integer, description: 'Refused before sending as invalid (also counted in `failedToday`).' }
                         lastSentAt: { type: [string, "null"], format: date-time, description: 'Last accepted send in the last 30 days.' }
                         lastEventName: { type: [string, "null"], description: 'Name of the event in that send.' }
