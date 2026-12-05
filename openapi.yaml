@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261205.30409"
+  version: "1.20261205.41123"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -7181,6 +7181,8 @@ components:
             **delay**: `{ delayMinutes:int (max 43200) }`. Suspends the run, resumes via timer.
 
             **webhook**: `{ url, method: GET|POST|PUT|PATCH|DELETE, headers, bodyTemplate, saveAs }`. SSRF-guarded (private/loopback/metadata IPs rejected). The response is saved as `{ status, ok, body }` to `vars[saveAs]`. Edges: `'success'` on 2xx, `'error'` otherwise.
+
+            `url` is http or https. Without a scheme (`example.com/hook`) it is saved with `https://`. One holding a `{{variable}}` is saved as sent, and gets `https://` at run time when the filled-in address has no scheme.
 
             Webhook header values are write-only: every response (and the version reads) returns `********` for each value of `headers`, and templates carry no `headers` at all.
 
@@ -26065,7 +26067,7 @@ components:
           properties:
             id: { type: string, pattern: '^[a-z][a-z0-9_]{0,39}$' }
             type: { type: string, const: webhook.call }
-            url: { type: string, format: uri }
+            url: { type: string, description: 'An http or https URL. Without a scheme (`example.com/hook`) it is saved with `https://`.' }
             method: { type: string, enum: [GET, POST, PUT, PATCH, DELETE], default: POST }
             headers: { type: object, additionalProperties: { type: string } }
             body: { type: string, maxLength: 10000, description: 'May read `{{event.<fact>}}`.' }
