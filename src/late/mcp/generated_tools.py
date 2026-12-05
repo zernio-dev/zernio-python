@@ -14284,7 +14284,7 @@ def register_generated_tools(mcp, _get_client):
                 descriptions: Meta only. Optional description variations for Multiple Text Options. Sent alongside `bodies` and `headlines`.
                 call_to_action: The ad's call-to-action button.
 
-        - **Meta:** required on legacy + attach shapes. Accepts every call to action type Meta itself accepts (the enum lists them), including values such as SEE_DETAILS that ads synced from Meta carry.
+        - **Meta:** required on legacy + attach shapes. Accepts every call to action type Meta itself accepts (the enum lists them), including values such as SEE_DETAILS that ads synced from Meta carry. WHATSAPP_MESSAGE returns 400 on single image or video, text option, carousel and creatives[] ads: use POST /v1/ads/messaging (destination whatsapp) instead.
         - **TikTok:** honoured, passed through to the Spark Ad creative's `call_to_action`.
         - **LinkedIn:** the CTA button on the ad; defaults to LEARN_MORE when `linkUrl` is set. Accepts LEARN_MORE, SIGN_UP, DOWNLOAD, SUBSCRIBE, REGISTER, JOIN, ATTEND, REQUEST_DEMO, VIEW_QUOTE, APPLY, SEE_MORE, SHOP_NOW, BUY_NOW.
         - **Reddit** (image, video and carousel ads): accepts LEARN_MORE, SHOP_NOW, SIGN_UP, CONTACT_US, DOWNLOAD, GET_QUOTE, SUBSCRIBE, APPLY_NOW, BOOK_NOW, BUY_TICKETS, DONATE_NOW, GET_DIRECTIONS, GET_SHOWTIMES, LISTEN_NOW, ORDER_NOW, SEE_MENU, INSTALL_MOBILE_APP. Other values return 400.
@@ -38186,6 +38186,7 @@ def register_generated_tools(mcp, _get_client):
         starts_at: str | None = None,
         ends_at: str | None = None,
         tracking_days: int = 30,
+        tracking_from: Literal["submission", "publish"] = "submission",
         hold_days: int = 10,
         max_post_age_minutes: int | None = None,
         settlement: Literal["none", "external", "treasury"] = "none",
@@ -38223,13 +38224,14 @@ def register_generated_tools(mcp, _get_client):
                 starts_at
                 ends_at
                 tracking_days
+                tracking_from: `submission` (the default) counts `trackingDays` from when a post is submitted. `publish` counts them from when it went live: later views never count, and an older post is refused.
                 hold_days
                 max_post_age_minutes: Optional maximum age in minutes of a post when it is submitted. Null or omitted (the default) accepts any age. Posts published before the campaign started are always refused.
                 settlement
                 branding: Object with keys: brandName (string); primaryColor (string); logoUrl (string); theme (object)
                 landing_url: The page creator tracking links open. Required unless `attribution` is `code`.
                 code_discount_percent: What each creator's discount code takes off an order. Required unless `attribution` is `link`.
-                auto_payout: Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily or on Mondays, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card. Object with keys: enabled (boolean, required); cadence (one of: weekly, daily; required)
+                auto_payout: Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily, on Mondays or every other Monday, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card. Object with keys: enabled (boolean, required); cadence (one of: weekly, daily, biweekly; required) - When the payout batch goes out, at 15:00 UTC. `weekly`: every Monday. `daily`: every day. `biweekly`: every other Monday, the Mondays an even number of whole ...
                 join_approval: manual holds creators who join through the open link as `pending` until you approve them. Personal invites are never held.
                 require_draft_approval: Creators upload a draft for review before publishing, and each submitted post must name an approved draft.
                 store_account_id: A connected Shopify or WooCommerce store account. On `commission` and smart `retainer` economics its orders pay commission: required there, and fixed once such a campaign leaves draft.
@@ -38256,6 +38258,7 @@ def register_generated_tools(mcp, _get_client):
                 starts_at=starts_at,
                 ends_at=ends_at,
                 tracking_days=tracking_days,
+                tracking_from=tracking_from,
                 hold_days=hold_days,
                 max_post_age_minutes=max_post_age_minutes,
                 settlement=settlement,
@@ -38363,6 +38366,7 @@ def register_generated_tools(mcp, _get_client):
         starts_at: str | None = None,
         ends_at: str | None = None,
         tracking_days: int | None = None,
+        tracking_from: Literal["submission", "publish"] | None = None,
         hold_days: int | None = None,
         max_post_age_minutes: int | None = None,
         settlement: Literal["none", "external", "treasury"] | None = None,
@@ -38397,6 +38401,7 @@ def register_generated_tools(mcp, _get_client):
                 starts_at
                 ends_at
                 tracking_days
+                tracking_from: `submission` counts `trackingDays` from when a post is submitted, `publish` from when it went live. Changes only while the campaign is a draft; once live it answers 409.
                 hold_days
                 max_post_age_minutes: Null removes the limit.
                 settlement
@@ -38405,7 +38410,7 @@ def register_generated_tools(mcp, _get_client):
                 branding: Object with keys: brandName (string); primaryColor (string); logoUrl (string); theme (object)
                 landing_url: The page creator tracking links open. Required unless `attribution` is `code`.
                 code_discount_percent: What each creator's discount code takes off an order. Required unless `attribution` is `link`.
-                auto_payout: Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily or on Mondays, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card. Object with keys: enabled (boolean, required); cadence (one of: weekly, daily; required)
+                auto_payout: Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily, on Mondays or every other Monday, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card. Object with keys: enabled (boolean, required); cadence (one of: weekly, daily, biweekly; required) - When the payout batch goes out, at 15:00 UTC. `weekly`: every Monday. `daily`: every day. `biweekly`: every other Monday, the Mondays an even number of whole ...
                 join_approval: manual holds creators who join through the open link as `pending` until you approve them. Personal invites are never held.
                 require_draft_approval: Creators upload a draft for review before publishing, and each submitted post must name an approved draft.
                 store_account_id: A connected Shopify or WooCommerce store account. On `commission` and smart `retainer` economics its orders pay commission: required there, and fixed once such a campaign leaves draft.
@@ -38429,6 +38434,7 @@ def register_generated_tools(mcp, _get_client):
                 starts_at=starts_at,
                 ends_at=ends_at,
                 tracking_days=tracking_days,
+                tracking_from=tracking_from,
                 hold_days=hold_days,
                 max_post_age_minutes=max_post_age_minutes,
                 settlement=settlement,
