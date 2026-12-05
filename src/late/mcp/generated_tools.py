@@ -3331,15 +3331,14 @@ def register_generated_tools(mcp, _get_client):
 
         \"Create an ad account with Zernio\": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your balance. USD only. Every call opens another account: send an `Idempotency-Key` to retry one safely.
 
+        Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
+
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
         - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the workspace's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
 
         On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
 
-        ### Errors
-
-        - 404: the profile is not found, or the network is not offered.
-        - 409 `usage_billing_required`: the ...
+        ### ...
 
         Platforms (the platform parameter takes): metaads, googleads
 
@@ -13993,12 +13992,9 @@ def register_generated_tools(mcp, _get_client):
 
             Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT Ads), Reddit Ads, Microsoft Ads, Snapchat Ads and Amazon Ads (Sponsored Products, Sponsored Brands and Sponsored Display, see `AmazonAdsPlatformData`). Per-platform required fields, budget minimums, and video-ad rules are documented on each property below.
 
-            ### Request shapes
+            ### Ad accounts by Zernio
 
-            The body selects one of these mutually exclusive shapes:
-
-            - Legacy single-creative shape (all platforms, the default).
-            - Meta-only multi-creative shape via the creatives array: one ad set with ...
+            On an ad account opened with `POST /v1/connect/{platform}/zernio-managed`, the ad is created paused and goes through the Zernio check, then Meta review or Google review, before it ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, x, openai, reddit, microsoft, amazon, snapchat
 

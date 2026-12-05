@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261205.938"
+  version: "1.20261205.3859"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -20426,6 +20426,12 @@ components:
           minimum: 1
           maximum: 10000
           description: "Rows to return. Defaults to Google's default (10000)."
+    ManagedAdReview:
+      type: object
+      description: 'Only on an ad account by Zernio. The Zernio check of the new ads: they stay paused until they pass it.'
+      properties:
+        status: { type: string, enum: [pending], description: 'Always `pending` here: the decision arrives as `ad.review.approved` or `ad.review.rejected` and in GET /v1/ads/managed/reviews.' }
+        reason: { type: [string, "null"] }
     SocialAccount:
       type: object
       required: [_id, platform, profileId, isActive]
@@ -20510,6 +20516,10 @@ components:
             Facebook accounts only (absent on every other platform). Whether this Facebook account syncs the Meta ads of the ad accounts it reaches, the way a `metaads` connection does.
 
             Off by default; set it with `PUT /v1/accounts/{accountId}`. Synced active ads count on the managed ads meter like ads from a Meta Ads connection.
+        managedByZernio:
+          type: boolean
+          description: |
+            Present (always `true`) only on a `metaads` or `googleads` account opened with `POST /v1/connect/{platform}/zernio-managed`: an ad account by Zernio, paid from your Zernio balance. It works with every `/v1/ads` endpoint, cannot be reconnected, and is not counted as a connected account on your plan. Absent on every other account.
         rateLimitedUntil:
           type: [string, "null"]
           format: date-time
@@ -54804,6 +54814,8 @@ paths:
       summary: Open an ad account by Zernio
       description: |
         "Create an ad account with Zernio": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your balance. USD only. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+
+        Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
         - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the workspace's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
@@ -111170,6 +111182,10 @@ paths:
         Writes through /v1/ads endpoints to an ad account with `selected: false` answer `403 ad_account_not_selected`. Add it to the selection first (dashboard picker, or `GET /v1/connect/{platform}/ads` with `adAccountIds`).
 
         The list includes unselected ad accounts by default, except on a Meta or TikTok connection with a selection, which lists them only with `live=true`. Pass `inScopeOnly=true` to get only the ones this connection can use.
+
+        ### Ad accounts by Zernio
+
+        A connection opened with `POST /v1/connect/{platform}/zernio-managed` lists exactly one ad account, its own, with `managedByZernio: true`. `live`, `inScopeOnly` and `limit` do not change that.
       security:
         - bearerAuth: []
       parameters:
@@ -111249,6 +111265,7 @@ paths:
                         selectable: { type: boolean, description: "Meta and X only. Whether the account can create/run ads now. Always present on every Meta and X account. Absent (treat as true) on other platforms." }
                         unusableReason: { type: [string, "null"], description: "Meta and X only. Always present on every Meta and X account. Human-readable reason when selectable is false; null when selectable." }
                         selected: { type: boolean, description: "Always present. True when the ad account is in this connection's ad-account selection, or when the connection has no selection (then every ad account is usable).\n\n- For a posting account (e.g. facebook, twitter), the selection of its ads connection applies.\n- Unrelated to `selectable`, which is the platform's own status.\n- Writes to an ad account with `selected: false` answer 403 `ad_account_not_selected`.\n- `inScopeOnly=true` lists only the selected ones." }
+                        managedByZernio: { type: boolean, description: "Present (always `true`) only on an ad account by Zernio, opened with POST /v1/connect/{platform}/zernio-managed. Such a connection lists only its own ad account, never other accounts of the business or manager behind it." }
                   cachedAt: { type: [string, "null"], format: date-time, description: "Google only. When this list was fetched from Google. Null when it was never served from cache. Absent on other platforms." }
                   stale: { type: boolean, description: "Google only. True when Google's daily API quota was exhausted and this is the last successful fetch, not a live read. Absent on other platforms." }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -113820,6 +113837,14 @@ paths:
 
         Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT Ads), Reddit Ads, Microsoft Ads, Snapchat Ads and Amazon Ads (Sponsored Products, Sponsored Brands and Sponsored Display, see `AmazonAdsPlatformData`). Per-platform required fields, budget minimums, and video-ad rules are documented on each property below.
 
+        ### Ad accounts by Zernio
+
+        On an ad account opened with `POST /v1/connect/{platform}/zernio-managed`, the ad is created paused and goes through the Zernio check, then Meta review or Google review, before it delivers.
+
+        - The response carries `managedReview` (`status: pending`). The decision arrives as `ad.review.approved` or `ad.review.rejected`, and in `GET /v1/ads/managed/reviews`.
+        - Not available on these accounts (`400`): ads about credit, financial products, gambling, social issues or politics, targeting Singapore or Taiwan, and Reach & Frequency (`buyingType: RESERVED`). `GET /v1/ads/managed/capabilities` lists them.
+        - An account paused for a low balance answers `409` until you top up.
+
         ### Request shapes
 
         The body selects one of these mutually exclusive shapes:
@@ -115528,6 +115553,7 @@ paths:
                       appliedDefaults: { $ref: '#/components/schemas/AdAppliedDefaults' }
                       message: { type: string }
                       recoveredWrites: { $ref: '#/components/schemas/MetaRecoveredWrites' }
+                      managedReview: { $ref: '#/components/schemas/ManagedAdReview' }
                       warnings:
                         type: array
                         items: { type: string }
@@ -115548,6 +115574,7 @@ paths:
                       appliedDefaults: { $ref: '#/components/schemas/AdAppliedDefaults' }
                       message: { type: string }
                       recoveredWrites: { $ref: '#/components/schemas/MetaRecoveredWrites' }
+                      managedReview: { $ref: '#/components/schemas/ManagedAdReview' }
                       warnings:
                         type: array
                         items: { type: string }
