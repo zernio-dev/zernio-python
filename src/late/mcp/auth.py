@@ -7,6 +7,7 @@ import os
 import threading
 import time
 from collections import OrderedDict
+from collections.abc import Mapping
 from enum import Enum
 from urllib.parse import urlparse
 
@@ -229,7 +230,7 @@ def expand_legacy_full_scope(scope: str) -> list[str]:
     return list(OAUTH_SCOPES) if is_earlier_full_list else requested
 
 
-def _scopes_for(claims: dict[str, str | int]) -> list[str]:
+def _scopes_for(claims: Mapping[str, object]) -> list[str]:
     """An OAuth token's granted scopes; every scope for an API key."""
     scope = claims.get("scope")
     if isinstance(scope, str):
@@ -282,6 +283,14 @@ async def verify_late_api_key(
 
     verdict = _classify(response.status_code)
     identity = _identity_in(response) if response.status_code == 200 else {}
+    if (
+        identity
+        and api_key.startswith(_OAUTH_ACCESS_TOKEN_PREFIX)
+        and "oauth_client_id" not in identity
+    ):
+        # The API names the client of every OAuth token; without it HubSpot's
+        # app would get the default surface (late.mcp.hubspot).
+        logger.warning("Zernio token verification named no OAuth client")
     if identity:
         _remember_identity(token_cache_key(api_key), identity)
     if verdict is Verification.UNKNOWN:
@@ -312,7 +321,11 @@ class ZernioTokenVerifier(TokenVerifier):
         now = time.monotonic()
         verified_at = _VERIFIED_AT.get(token_key)
 
-        if verified_at is not None and now - verified_at < _fresh_ttl(token):
+        if (
+            verified_at is not None
+            and now - verified_at < _fresh_ttl(token)
+            and _client_known(token, token_key)
+        ):
             _touch(token_key)
             return self._grant(token, resolved_by="cache")
 
@@ -322,6 +335,16 @@ class ZernioTokenVerifier(TokenVerifier):
         resolved_by = "joined" if joined else "upstream"
 
         if verdict is Verification.VALID:
+            if not _client_known(token, token_key):
+                # A 402 or 429 proves an OAuth token but names no client, so
+                # this request gets the explicit-tools surface (late.mcp.hubspot)
+                # and nothing is cached: the next request asks again.
+                return self._grant(
+                    token,
+                    resolved_by=resolved_by,
+                    waited_ms=waited_ms,
+                    client_unknown=True,
+                )
             _remember(token_key, now)
             return self._grant(token, resolved_by=resolved_by, waited_ms=waited_ms)
 
@@ -343,7 +366,12 @@ class ZernioTokenVerifier(TokenVerifier):
                 "Granting %s... from cache: upstream unreachable",
                 token_key[:12],
             )
-            return self._grant(token, resolved_by="grace", waited_ms=waited_ms)
+            return self._grant(
+                token,
+                resolved_by="grace",
+                waited_ms=waited_ms,
+                client_unknown=not _client_known(token, token_key),
+            )
         raise AuthenticationError(
             "Zernio API is temporarily unreachable, so this token could not "
             "be verified. Your credentials are fine; retry in a moment."
@@ -360,19 +388,37 @@ class ZernioTokenVerifier(TokenVerifier):
         return await asyncio.shield(task)
 
     def _grant(
-        self, token: str, *, resolved_by: str, waited_ms: int = 0
+        self,
+        token: str,
+        *,
+        resolved_by: str,
+        waited_ms: int = 0,
+        client_unknown: bool = False,
     ) -> AccessToken:
-        claims: dict[str, str | int] = {
+        claims: dict[str, str | int | bool] = {
             "resolved_by": resolved_by,
             "waited_ms": waited_ms,
         }
         claims.update(_IDENTITY_BY_TOKEN.get(token_cache_key(token), {}))
+        if client_unknown:
+            claims["oauth_client_unknown"] = True
         return AccessToken(
             token=token,
             client_id="zernio",
             scopes=_scopes_for(claims),
             claims=claims,
         )
+
+
+def _client_known(token: str, token_key: str) -> bool:
+    """False for an OAuth token whose verify answer (with its client) is not on hand.
+
+    API keys have no client. An OAuth token's identity is stored only from a
+    200, so a 402/429 or an evicted identity leaves its client unknown.
+    """
+    if not token.startswith(_OAUTH_ACCESS_TOKEN_PREFIX):
+        return True
+    return token_key in _IDENTITY_BY_TOKEN
 
 
 def _release_in_flight(token_key: str, task: "asyncio.Task[Verification]") -> None:

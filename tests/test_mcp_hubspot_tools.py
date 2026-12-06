@@ -23,6 +23,9 @@ pytestmark = pytest.mark.anyio
 
 HUBSPOT_TOKEN = "late_at_hubspot"
 OTHER_OAUTH_TOKEN = "late_at_claude"
+# Verify answered 402/429 for these: valid, but no identity and so no client.
+RATE_LIMITED_OAUTH_TOKEN = "late_at_rate_limited"
+RATE_LIMITED_API_KEY = "sk_rate_limited"
 API_KEY = "sk_test_key"
 HUBSPOT_CLIENT_ID = next(iter(sorted(hubspot_client_ids())))
 _REAL_VERIFY = auth.verify_late_api_key
@@ -37,6 +40,15 @@ INITIALIZE = {
 }
 
 
+MODERN = {"MCP-Protocol-Version": "2026-07-28", "Mcp-Method": "server/discover"}
+DISCOVER = {
+    "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+    }
+}
+
+
 @pytest.fixture
 def anyio_backend():
     return "asyncio"
@@ -45,6 +57,8 @@ def anyio_backend():
 @pytest.fixture(autouse=True)
 def _verify_names_the_client(monkeypatch):
     async def verify(candidate, **_kwargs):
+        if candidate in (RATE_LIMITED_OAUTH_TOKEN, RATE_LIMITED_API_KEY):
+            return auth.Verification.VALID
         identity = {"user_id": "u" * 24}
         if candidate in CLIENT_BY_TOKEN:
             identity["oauth_client_id"] = CLIENT_BY_TOKEN[candidate]
@@ -78,19 +92,22 @@ async def mcp_client():
 
 def rpc_body(response):
     data = [line for line in response.text.splitlines() if line.startswith("data: ")]
+    if not data:  # A plain JSON answer (newer protocol versions)
+        return response.json()
     return json.loads(data[-1].removeprefix("data: "))
 
 
-async def rpc(client, token, method, params, path="/mcp"):
+async def rpc(client, token, method, params, path="/mcp", headers=None):
     response = await client.post(
         path,
         json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
         headers={
             "Accept": "application/json, text/event-stream",
             "Authorization": f"Bearer {token}",
+            **(headers or {}),
         },
     )
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     return rpc_body(response)
 
 
@@ -98,8 +115,20 @@ async def listed(client, token, path="/mcp"):
     return (await rpc(client, token, "tools/list", {}, path))["result"]["tools"]
 
 
-async def call(client, token, name, arguments):
-    return (await rpc(client, token, "tools/call", {"name": name, "arguments": arguments}))["result"]
+async def call(client, token, name, arguments, path="/mcp"):
+    params = {"name": name, "arguments": arguments}
+    return (await rpc(client, token, "tools/call", params, path))["result"]
+
+
+async def every_tool_name(client):
+    names, cursor = [], None
+    while True:
+        params = {"cursor": cursor} if cursor else {}
+        result = (await rpc(client, API_KEY, "tools/list", params, "/mcp?tools=all"))["result"]
+        names += [t["name"] for t in result["tools"]]
+        cursor = result.get("nextCursor")
+        if not cursor:
+            return names
 
 
 def text_of(result):
@@ -187,10 +216,83 @@ async def test_hubspot_instructions_name_no_dispatcher():
     assert server._SEARCH_TOOL in other["instructions"]
 
 
-def test_every_tool_the_hubspot_instructions_name_is_one_it_lists():
-    named = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", HUBSPOT_INSTRUCTIONS))
-    tool_like = {n for n in named if n.split("_")[0] in {t.split("_")[0] for t in HUBSPOT_TOOLS}}
-    assert tool_like <= set(HUBSPOT_TOOLS)
+async def test_hubspot_text_names_no_tool_it_cannot_call():
+    # Instructions, tool descriptions and parameter descriptions: any real tool
+    # name they mention must be one HubSpot's app can call.
+    async with mcp_client() as client:
+        registered = set(await every_tool_name(client)) | {server._SEARCH_TOOL, server._CALL_TOOL}
+        tools = await listed(client, HUBSPOT_TOKEN)
+
+    texts = [HUBSPOT_INSTRUCTIONS]
+    for tool in tools:
+        texts.append(tool["description"])
+        texts += [json.dumps(p) for p in tool["inputSchema"].get("properties", {}).values()]
+    mentioned = {w for text in texts for w in re.findall(r"[a-z]+(?:_[a-z]+)+", text)}
+    assert (mentioned & registered) - set(HUBSPOT_TOOLS) == set()
+
+
+async def test_hubspot_discover_carries_its_instructions():
+    async with mcp_client() as client:
+        body = await rpc(client, HUBSPOT_TOKEN, "server/discover", DISCOVER, headers=MODERN)
+        other = await rpc(client, OTHER_OAUTH_TOKEN, "server/discover", DISCOVER, headers=MODERN)
+
+    assert body["result"]["instructions"] == HUBSPOT_INSTRUCTIONS
+    assert server._SEARCH_TOOL in other["result"]["instructions"]
+
+
+async def test_hubspot_sees_no_resources_describing_the_dispatcher():
+    async with mcp_client() as client:
+        hubspot = (await rpc(client, HUBSPOT_TOKEN, "resources/list", {}))["result"]
+        other = (await rpc(client, OTHER_OAUTH_TOKEN, "resources/list", {}))["result"]
+        read = await rpc(client, HUBSPOT_TOKEN, "resources/read", {"uri": "zernio://docs/overview"})
+
+    assert hubspot["resources"] == []
+    assert other["resources"]
+    assert "error" in read
+
+
+async def test_hubspot_gets_the_same_surface_on_the_legacy_sse_url():
+    async with mcp_client() as client:
+        tools = await listed(client, HUBSPOT_TOKEN, "/sse")
+
+    assert [t["name"] for t in tools] == list(HUBSPOT_TOOLS)
+
+
+async def test_hubspot_gets_no_tools_on_the_chatgpt_endpoint():
+    async with mcp_client() as client:
+        hubspot = await listed(client, HUBSPOT_TOKEN, "/chatgpt")
+        other = await listed(client, OTHER_OAUTH_TOKEN, "/chatgpt")
+        called = await call(client, HUBSPOT_TOKEN, other[0]["name"], {}, "/chatgpt")
+
+    assert hubspot == []
+    assert other
+    assert called["isError"] is True
+    assert "mcp.zernio.com/mcp" in text_of(called)
+
+
+# --- An OAuth token whose client is unknown fails closed --------------------
+
+
+async def test_oauth_token_verified_by_402_or_429_gets_the_explicit_surface(deleted_posts):
+    async with mcp_client() as client:
+        tools = await listed(client, RATE_LIMITED_OAUTH_TOKEN)
+        result = await call(
+            client, RATE_LIMITED_OAUTH_TOKEN, "call_tool",
+            {"name": "posts_delete", "arguments": {"post_id": "p3"}},
+        )
+
+    assert [t["name"] for t in tools] == list(HUBSPOT_TOOLS)
+    assert result["isError"] is True
+    assert deleted_posts == []
+    # Not cached: the next request asks the API again, and gets the client.
+    assert auth.token_cache_key(RATE_LIMITED_OAUTH_TOKEN) not in auth._VERIFIED_AT
+
+
+async def test_api_key_verified_by_402_or_429_keeps_the_default_surface():
+    async with mcp_client() as client:
+        tools = await listed(client, RATE_LIMITED_API_KEY)
+
+    assert server._CALL_TOOL in {t["name"] for t in tools}
 
 
 # --- Everyone else: unchanged -------------------------------------------------
