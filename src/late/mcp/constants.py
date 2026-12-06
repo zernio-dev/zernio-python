@@ -111,6 +111,7 @@ OAUTH_SCOPES = [
     "campaigns:read",
     "money:read",
     "automations:read",
+    "analytics:write",
 ]
 
 # Documentation
