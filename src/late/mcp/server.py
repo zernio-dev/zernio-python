@@ -62,6 +62,12 @@ from .conversion_snippets import (
     site_label,
     site_tag_snippet,
 )
+from .hubspot import (
+    HUBSPOT_INSTRUCTIONS,
+    HUBSPOT_TOOLS,
+    ExplicitToolsInstructionsMiddleware,
+    is_hubspot_client,
+)
 from .idempotency import same_arguments_key
 from .media_items import media_item
 from .middleware import (
@@ -80,8 +86,15 @@ from .user_agent import mcp_user_agent
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from fastmcp.resources import Resource, ResourceTemplate
     from fastmcp.server.context import Context
+    from fastmcp.server.transforms import (
+        GetResourceNext,
+        GetResourceTemplateNext,
+        GetToolNext,
+    )
     from fastmcp.tools import Tool
+    from fastmcp.utilities.versions import VersionSpec
 
 # Context variable to store the Zernio API key for the current connection
 _zernio_api_key: ContextVar[str | None] = ContextVar("zernio_api_key", default=None)
@@ -274,6 +287,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return self._visible_tools
 
     async def transform_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        if is_hubspot_client():
+            # HubSpot's app: its explicit tools only, whatever the URL asks.
+            by_name = {t.name: t for t in tools}
+            return [by_name[name] for name in HUBSPOT_TOOLS if name in by_name]
         requested = _requested_tools()
         if requested is None:
             return await super().transform_tools(tools)
@@ -285,6 +302,42 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             message = _unknown_tools_message(unknown, list(by_name))
             raise McpError(code=INVALID_PARAMS, message=message)
         return [by_name[name] for name in requested]
+
+    async def get_tool(
+        self, name: str, call_next: GetToolNext, *, version: VersionSpec | None = None
+    ) -> Tool | None:
+        # HubSpot's app may call only what it lists: search_tools, call_tool
+        # and every other tool are unknown to it.
+        if is_hubspot_client() and name not in HUBSPOT_TOOLS:
+            return None
+        return await super().get_tool(name, call_next, version=version)
+
+    # The resources describe search_tools/call_tool, which HubSpot's app lacks.
+    async def transform_resources(self, resources: Sequence[Resource]) -> Sequence[Resource]:
+        return [] if is_hubspot_client() else resources
+
+    async def transform_resource_templates(
+        self, templates: Sequence[ResourceTemplate]
+    ) -> Sequence[ResourceTemplate]:
+        return [] if is_hubspot_client() else templates
+
+    async def get_resource(
+        self, uri: str, call_next: GetResourceNext, *, version: VersionSpec | None = None
+    ) -> Resource | None:
+        if is_hubspot_client():
+            return None
+        return await call_next(uri, version=version)
+
+    async def get_resource_template(
+        self,
+        uri: str,
+        call_next: GetResourceTemplateNext,
+        *,
+        version: VersionSpec | None = None,
+    ) -> ResourceTemplate | None:
+        if is_hubspot_client():
+            return None
+        return await call_next(uri, version=version)
 
     # The catalog the BM25 index was last built from.
     _indexed_tools: Sequence[Tool] = ()
@@ -523,9 +576,28 @@ mcp.add_middleware(
         search_tool=_SEARCH_TOOL,
         call_tool=_CALL_TOOL,
         closest_tools=_search_transform.closest_tools,
+        explicit_tools=lambda: HUBSPOT_TOOLS if is_hubspot_client() else None,
     )
 )
 mcp.add_middleware(FeedbackSourceMiddleware())
+mcp.add_middleware(ExplicitToolsInstructionsMiddleware())
+
+_default_initialization_options = mcp._mcp_server.create_initialization_options
+
+
+def _initialization_options_for_caller(*args: Any, **kwargs: Any) -> Any:
+    """The initialize answer, with instructions that name only HubSpot's tools for HubSpot's app.
+
+    Stateless HTTP builds it per initialize request, inside the request's
+    context, so the caller's token is readable here.
+    """
+    options = _default_initialization_options(*args, **kwargs)
+    if is_hubspot_client():
+        return options.model_copy(update={"instructions": HUBSPOT_INSTRUCTIONS})
+    return options
+
+
+mcp._mcp_server.create_initialization_options = _initialization_options_for_caller  # type: ignore[method-assign]
 
 register_resources(mcp)
 
@@ -692,6 +764,8 @@ class _NoAccountError(ValueError):
 
 def _connect_hint(platforms: list[str], profile_id: str = "") -> str:
     """How to connect accounts, for messages read by the model and the user."""
+    if is_hubspot_client():
+        return f"Connect {'one' if len(platforms) == 1 else 'accounts'} at {_CONNECT_ACCOUNTS_URL}."
     platform_arg = platforms[0] if len(platforms) == 1 else "<platform>"
     profile_arg = f"profile_id={profile_id}" if profile_id else "profile_id from profiles_list"
     return (
@@ -717,6 +791,11 @@ def _no_account_message(client: Late, platform: str, profile_id: str) -> str:
 def _draft_missing_accounts_note(platforms: list[str], profile_id: str = "") -> str:
     """Tail of a draft reply when some platforms were left off for lack of an account."""
     unique = list(dict.fromkeys(platforms))
+    if is_hubspot_client():
+        return (
+            f"\nNot on the draft yet: {', '.join(unique)} (no account connected). "
+            f"{_connect_hint(unique, profile_id)} Then add it to this draft in the dashboard."
+        )
     return (
         f"\nNot on the draft yet: {', '.join(unique)} (no account connected). "
         f"{_connect_hint(unique, profile_id)} "

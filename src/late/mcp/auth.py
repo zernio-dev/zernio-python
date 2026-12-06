@@ -7,6 +7,7 @@ import os
 import threading
 import time
 from collections import OrderedDict
+from collections.abc import Mapping
 from enum import Enum
 from urllib.parse import urlparse
 
@@ -90,7 +91,7 @@ _VERIFIED_AT: OrderedDict[str, float] = OrderedDict()
 _VERIFIED_CACHE_LOCK = threading.Lock()
 _VERIFIED_CACHE_MAX = 10_000
 # sha256(token) -> what the verify answer said about the credential: the Zernio
-# user id and, for an OAuth token, its granted scope. Kept so a grant served
+# user id and, for an OAuth token, its granted scope and OAuth client. Kept so a grant served
 # from cache still says whose token it is and what it may reach.
 _IDENTITY_BY_TOKEN: OrderedDict[str, dict[str, str]] = OrderedDict()
 # How long a confirmed answer stands before the next request asks upstream
@@ -189,14 +190,20 @@ def _remember_identity(token_key: str, identity: dict[str, str]) -> None:
 
 
 def _identity_in(response: httpx.Response) -> dict[str, str]:
-    """The user id and OAuth scope a verify answer names, as grant claims."""
+    """The user id, OAuth scope and OAuth client a verify answer names, as grant claims."""
     try:
         body = response.json()
     except ValueError:
         return {}
     if not isinstance(body, dict):
         return {}
-    named = {"user_id": body.get("userId"), "scope": body.get("scope")}
+    named = {
+        "user_id": body.get("userId"),
+        "scope": body.get("scope"),
+        # Picks the tool surface: HubSpot's app gets explicit tools only
+        # (late.mcp.hubspot).
+        "oauth_client_id": body.get("clientId"),
+    }
     return {
         claim: value
         for claim, value in named.items()
@@ -223,7 +230,7 @@ def expand_legacy_full_scope(scope: str) -> list[str]:
     return list(OAUTH_SCOPES) if is_earlier_full_list else requested
 
 
-def _scopes_for(claims: dict[str, str | int]) -> list[str]:
+def _scopes_for(claims: Mapping[str, object]) -> list[str]:
     """An OAuth token's granted scopes; every scope for an API key."""
     scope = claims.get("scope")
     if isinstance(scope, str):
@@ -276,6 +283,14 @@ async def verify_late_api_key(
 
     verdict = _classify(response.status_code)
     identity = _identity_in(response) if response.status_code == 200 else {}
+    if (
+        identity
+        and api_key.startswith(_OAUTH_ACCESS_TOKEN_PREFIX)
+        and "oauth_client_id" not in identity
+    ):
+        # The API names the client of every OAuth token; without it HubSpot's
+        # app would get the default surface (late.mcp.hubspot).
+        logger.warning("Zernio token verification named no OAuth client")
     if identity:
         _remember_identity(token_cache_key(api_key), identity)
     if verdict is Verification.UNKNOWN:
@@ -306,7 +321,11 @@ class ZernioTokenVerifier(TokenVerifier):
         now = time.monotonic()
         verified_at = _VERIFIED_AT.get(token_key)
 
-        if verified_at is not None and now - verified_at < _fresh_ttl(token):
+        if (
+            verified_at is not None
+            and now - verified_at < _fresh_ttl(token)
+            and _client_known(token, token_key)
+        ):
             _touch(token_key)
             return self._grant(token, resolved_by="cache")
 
@@ -316,6 +335,13 @@ class ZernioTokenVerifier(TokenVerifier):
         resolved_by = "joined" if joined else "upstream"
 
         if verdict is Verification.VALID:
+            if not _client_known(token, token_key):
+                # A 402 or 429 proves an OAuth token but names no client, and
+                # the client picks the tool surface (late.mcp.hubspot). Granting
+                # either surface could hand HubSpot's app the dispatcher, or
+                # another app HubSpot's cut-down list for the whole session, so
+                # the request is refused with a retryable error instead.
+                raise AuthenticationError(_CLIENT_UNKNOWN_MESSAGE)
             _remember(token_key, now)
             return self._grant(token, resolved_by=resolved_by, waited_ms=waited_ms)
 
@@ -331,7 +357,11 @@ class ZernioTokenVerifier(TokenVerifier):
         # which is the exact damage this fix exists to stop. Any exception
         # type OTHER than AuthenticationError escapes as a 500 with the
         # message swallowed.
-        if verified_at is not None and now - verified_at < _GRACE_TTL_SECONDS:
+        if (
+            verified_at is not None
+            and now - verified_at < _GRACE_TTL_SECONDS
+            and _client_known(token, token_key)
+        ):
             _touch(token_key)
             logger.warning(
                 "Granting %s... from cache: upstream unreachable",
@@ -367,6 +397,24 @@ class ZernioTokenVerifier(TokenVerifier):
             scopes=_scopes_for(claims),
             claims=claims,
         )
+
+
+_CLIENT_UNKNOWN_MESSAGE = (
+    "Zernio accepted this token but could not confirm which app it belongs to: "
+    "the account is rate limited or has a billing problem. Retry in a moment; "
+    "if it keeps happening, check billing at https://zernio.com/dashboard."
+)
+
+
+def _client_known(token: str, token_key: str) -> bool:
+    """False for an OAuth token whose verify answer (with its client) is not on hand.
+
+    API keys have no client. An OAuth token's identity is stored only from a
+    200, so a 402/429 or an evicted identity leaves its client unknown.
+    """
+    if not token.startswith(_OAUTH_ACCESS_TOKEN_PREFIX):
+        return True
+    return token_key in _IDENTITY_BY_TOKEN
 
 
 def _release_in_flight(token_key: str, task: "asyncio.Task[Verification]") -> None:
