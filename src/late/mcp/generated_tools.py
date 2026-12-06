@@ -1255,7 +1255,7 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def accounts_delete_account(account_id: str) -> str:
+    def accounts_delete_account(account_id: str, purge: bool = False) -> str:
         """Disconnect account
 
         Disconnects and removes a connected account, and fires account.disconnected with disconnectionType intentional.
@@ -1264,17 +1264,18 @@ def register_generated_tools(mcp, _get_client):
 
         Reconnecting the same account within the grace window restores it with the same accountId and its scheduled posts. Posts that came due in the meantime then publish late, if their scheduled time is less than 7 days past.
 
-        Repeating the call for an account already disconnected returns 404, the account stays in its grace window and the disconnect is not re-run.
+        Repeating the call for an account already disconnected returns 404, the account stays in its grace window and the disconnect is not re-run. With `purge=true` the repeat deletes that account at once instead.
 
-        A WhatsApp Business app (coexistence) number loses its synced chat history for good: it is deleted when the grace window ends, and Meta shares a number's history only once, so connecting the number again does not bring it back.
-
-        The response then carries `warning` with code ...
+        A WhatsApp Business app (coexistence) number is kept for 30 days with its synced chat history, because Meta shares a number's history only once. Connecting the same number again in the same workspace within that ...
 
         Args:
-            account_id: (required)"""
+            account_id: (required)
+            purge: Delete the account and all its data now, including the chat history of a WhatsApp Business app number, instead of keeping it through the grace window. Only true or false is accepted."""
         client = _get_client()
         try:
-            response = client.accounts.delete_account(account_id=account_id)
+            response = client.accounts.delete_account(
+                account_id=account_id, purge=purge
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
