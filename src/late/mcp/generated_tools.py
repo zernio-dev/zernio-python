@@ -46990,7 +46990,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """List mentions
 
-        Returns mentions of your connected accounts from the last 7 days. Requires Inbox addon.
+        Returns mentions of your connected accounts from the last 7 days. Requires Inbox access (the Inbox add-on on legacy plans; usage-based plans include it).
 
         ### LinkedIn
 
@@ -47007,7 +47007,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Facebook
 
-        Post mentions (someone tags the Page in a post) and comment mentions (someone tags it in a comment), delivered by the Page `mention` webhook with ...
+        Post mentions (someone tags the Page in a post) and comment mentions (someone ...
 
         Args:
             account_id: Filter by account ID
