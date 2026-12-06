@@ -90,7 +90,7 @@ _VERIFIED_AT: OrderedDict[str, float] = OrderedDict()
 _VERIFIED_CACHE_LOCK = threading.Lock()
 _VERIFIED_CACHE_MAX = 10_000
 # sha256(token) -> what the verify answer said about the credential: the Zernio
-# user id and, for an OAuth token, its granted scope. Kept so a grant served
+# user id and, for an OAuth token, its granted scope and OAuth client. Kept so a grant served
 # from cache still says whose token it is and what it may reach.
 _IDENTITY_BY_TOKEN: OrderedDict[str, dict[str, str]] = OrderedDict()
 # How long a confirmed answer stands before the next request asks upstream
@@ -189,14 +189,20 @@ def _remember_identity(token_key: str, identity: dict[str, str]) -> None:
 
 
 def _identity_in(response: httpx.Response) -> dict[str, str]:
-    """The user id and OAuth scope a verify answer names, as grant claims."""
+    """The user id, OAuth scope and OAuth client a verify answer names, as grant claims."""
     try:
         body = response.json()
     except ValueError:
         return {}
     if not isinstance(body, dict):
         return {}
-    named = {"user_id": body.get("userId"), "scope": body.get("scope")}
+    named = {
+        "user_id": body.get("userId"),
+        "scope": body.get("scope"),
+        # Picks the tool surface: HubSpot's app gets explicit tools only
+        # (late.mcp.hubspot).
+        "oauth_client_id": body.get("clientId"),
+    }
     return {
         claim: value
         for claim, value in named.items()

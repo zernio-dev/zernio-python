@@ -5,7 +5,7 @@ names, which returned a bare "Unknown tool", cost about 180 failed calls a day.
 Wrapping call_tool in itself is refused too, but with the call to make instead.
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 from fastmcp.exceptions import NotFoundError, ToolError
@@ -16,6 +16,8 @@ from mcp.types import CallToolRequestParams
 from late.mcp.telemetry import is_synthetic_tool_refusal
 
 ClosestTools = Callable[[str, Context | None], Awaitable[list[str]]]
+# The only tools the caller may use, when its surface has no search_tools/call_tool.
+ExplicitTools = Callable[[], Sequence[str] | None]
 
 # How many call_tool wrappers to look through for the tool the agent meant.
 _MAX_NESTING = 10
@@ -23,17 +25,26 @@ _MAX_NESTING = 10
 
 class ToolGuidanceMiddleware(Middleware):
     def __init__(
-        self, *, search_tool: str, call_tool: str, closest_tools: ClosestTools
+        self,
+        *,
+        search_tool: str,
+        call_tool: str,
+        closest_tools: ClosestTools,
+        explicit_tools: ExplicitTools = lambda: None,
     ) -> None:
         self._search_tool = search_tool
         self._call_tool = call_tool
         self._closest_tools = closest_tools
+        self._explicit_tools = explicit_tools
 
     async def on_call_tool(
         self,
         context: MiddlewareContext[CallToolRequestParams],
         call_next: CallNext[CallToolRequestParams, Any],
     ) -> Any:
+        explicit = self._explicit_tools()
+        if explicit is not None:
+            return await self._call_explicit(context, call_next, explicit)
         context = self._run_proxied_search_directly(context)
         try:
             return await call_next(context)
@@ -53,6 +64,22 @@ class ToolGuidanceMiddleware(Middleware):
             if not _is_unknown_tool(exc.__cause__):
                 raise
             raise ToolError(await self._unknown_tool_message(arguments.get("name"), context)) from None
+
+    async def _call_explicit(
+        self,
+        context: MiddlewareContext[CallToolRequestParams],
+        call_next: CallNext[CallToolRequestParams, Any],
+        explicit: Sequence[str],
+    ) -> Any:
+        try:
+            return await call_next(context)
+        except NotFoundError as exc:
+            if not _is_unknown_tool(exc):
+                raise
+            raise ToolError(
+                f"Unknown tool {context.message.name!r}. This connection offers only "
+                f"these tools: {', '.join(explicit)}."
+            ) from None
 
     def _run_proxied_search_directly(
         self, context: MiddlewareContext[CallToolRequestParams]
