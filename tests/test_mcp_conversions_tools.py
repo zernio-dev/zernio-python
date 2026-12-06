@@ -180,7 +180,7 @@ async def test_test_event_sends_the_dashboard_request_and_reports_each_destinati
     assert event["user"]["userAgent"]
     assert event["sourceUrl"] == "https://brand.com/"
     assert (event["value"], event["currency"]) == (80, "EUR")
-    assert "metaads px_1 (account acc_1): sent in test mode" in out
+    assert "metaads px_1 (account acc_1): sent to the platform's test events view" in out
     assert (
         "googleads ca_1 (account acc_2): not sent: this platform has no test mode"
         in out
@@ -310,3 +310,35 @@ async def test_a_store_installed_site_is_not_told_to_paste_the_tag_again():
     assert SNIPPET not in out
     assert QUEUE_LINE in out
     assert "zernio('track', 'Purchase'" in out
+
+
+@respx.mock
+async def test_test_event_says_how_each_platform_checked_it():
+    _mock_sites(LIVE_SITE)
+    respx.post(f"{API}/events").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "destinations": [
+                    {"platform": "googleanalytics", "destinationId": "G-1", "accountId": "acc_1", "eventsSent": 1, "failures": []},
+                    {
+                        "platform": "metaads",
+                        "destinationId": "px_1",
+                        "accountId": "acc_2",
+                        "eventsSent": 1,
+                        "failures": [],
+                        "traceId": "AbC123",
+                        "platformMessages": ["Add an email to improve matching"],
+                    },
+                ]
+            },
+        )
+    )
+
+    out = await _call("conversions_send_test_event", profile_id="prof_1")
+
+    assert "googleanalytics G-1 (account acc_1): checked by Google Analytics' validation server: well formed, nothing recorded" in out
+    assert (
+        "metaads px_1 (account acc_2): sent to the platform's test events view "
+        "(Add an email to improve matching; trace id AbC123)"
+    ) in out

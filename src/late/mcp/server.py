@@ -1757,6 +1757,27 @@ def _home_page(sites: list[dict[str, Any]]) -> str:
     return f"https://{domain}/" if domain else ""
 
 
+# These platforms only validate a test event: nothing is recorded or shown in their test tools.
+_VALIDATED_ONLY = {
+    "googleanalytics": "Google Analytics' validation server",
+    "googleads": "Google Ads (validate only)",
+    "snapchatads": "Snapchat's validation",
+}
+
+
+def _test_sent(destination: dict[str, Any]) -> str:
+    checker = _VALIDATED_ONLY.get(destination.get("platform") or "")
+    verdict = (
+        f"checked by {checker}: well formed, nothing recorded"
+        if checker
+        else "sent to the platform's test events view"
+    )
+    notes = list(destination.get("platformMessages") or [])
+    if destination.get("traceId"):
+        notes.append(f"trace id {destination['traceId']}")
+    return f"{verdict} ({'; '.join(notes)})" if notes else verdict
+
+
 def _test_outcome(destination: dict[str, Any], event_name: str) -> str:
     failures = destination.get("failures") or []
     refusal = destination.get("error") or next(
@@ -1767,7 +1788,7 @@ def _test_outcome(destination: dict[str, Any], event_name: str) -> str:
     if failures:
         return "not sent: this platform has no test mode, so Zernio sent nothing rather than record a real conversion"
     if destination.get("eventsSent"):
-        return "sent in test mode"
+        return _test_sent(destination)
     if destination.get("retrying"):
         return "not sent yet: the platform failed for now (error, timeout or rate limit), send the test again in a minute"
     if destination.get("eventsDropped"):
