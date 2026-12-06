@@ -47542,7 +47542,8 @@ def register_generated_tools(mcp, _get_client):
         attachment_url: str | None = None,
         category: Literal["utility"] | None = None,
         link_preview: bool = True,
-        attachment_type: Literal["image", "video", "audio", "file"] | None = None,
+        attachment_type: Literal["image", "video", "audio", "file", "sticker"]
+        | None = None,
         attachment_name: str | None = None,
         voice_note: bool | None = None,
         subject: str | None = None,
@@ -47606,7 +47607,7 @@ def register_generated_tools(mcp, _get_client):
             attachment_url: Public URL of an image, video, audio or file to send.
             category: WhatsApp only. utility sends a business-initiated text without a template, e.g. outside the 24-hour window. Fails when the account is not eligible for Direct Send. Not combinable with template, attachments, location or contacts.
             link_preview: WhatsApp and iMessage. false sends links without a preview.
-            attachment_type: Type of attachment. Defaults to file if not specified.
+            attachment_type: Type of attachment. Defaults to file if not specified. `sticker` is WhatsApp only: attachmentUrl must be a WebP image (up to 100 KB static, 500 KB animated) and the sticker is sent alone, without message, buttons, quickReplies, template, interactive, location or contacts.
             attachment_name: WhatsApp only. File name shown for a document (attachment_type file), e.g. Report.pdf.
             voice_note: WhatsApp only. true sends an audio attachment as a voice note; the file must be .ogg with the OPUS codec.
             subject: iMessage only (JSON body only). Bold title line rendered above the message text. Rejected with 400 on other platforms; ignored on voice-message sends.

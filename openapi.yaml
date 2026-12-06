@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.161337"
+  version: "1.20261206.162225"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -76771,8 +76771,8 @@ paths:
                     Defaults to true, which is how every WhatsApp text has been sent to date. Accepted on the JSON body only, not on multipart requests.
                 attachmentType:
                   type: string
-                  enum: [image, video, audio, file]
-                  description: "Type of attachment. Defaults to file if not specified."
+                  enum: [image, video, audio, file, sticker]
+                  description: "Type of attachment. Defaults to file if not specified. `sticker` is WhatsApp only: attachmentUrl must be a WebP image (up to 100 KB static, 500 KB animated) and the sticker is sent alone, without message, buttons, quickReplies, template, interactive, location or contacts."
                 attachmentName:
                   type: string
                   description: "WhatsApp only. Display name for a document sent via attachmentUrl with attachmentType: file (e.g. \"Report.pdf\"). Maps to the recipient's file name; without it WhatsApp derives the name from the URL and shows \"Untitled\". Ignored for image/video/audio and for binary uploads (which use the uploaded file's name)."
