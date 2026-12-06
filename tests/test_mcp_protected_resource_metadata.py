@@ -57,8 +57,9 @@ AREA_READ_SCOPES = [
 
 
 def test_metadata_advertises_the_area_read_scopes_at_the_end() -> None:
-    # Appended after messaging:read to match libs/oauth/scopes.ts in Schedule-Posts-API (#10954).
-    assert _metadata()["scopes_supported"][-6:] == AREA_READ_SCOPES
+    # Appended after messaging:read to match libs/oauth/scopes.ts in Schedule-Posts-API (#10954); analytics:write came after them.
+    assert _metadata()["scopes_supported"][-7:-1] == AREA_READ_SCOPES
+    assert _metadata()["scopes_supported"][-1] == "analytics:write"
 
 
 def test_every_area_scope_has_a_relink_purpose() -> None:
