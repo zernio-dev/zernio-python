@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.213345"
+  version: "1.20261206.222710"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -53901,6 +53901,9 @@ paths:
                   audience:
                     type: [string, 'null']
                     description: 'Resource the OAuth token was issued for (RFC 8707), for example https://mcp.zernio.com/mcp. Null for API keys and for tokens issued without one.'
+                  clientId:
+                    type: [string, 'null']
+                    description: 'OAuth client the token was issued to (its client_id). Null for API keys.'
                   workspaceId:
                     type: [string, 'null']
                     description: 'The workspace the credential acts in: for an OAuth token, the one the user picked on the consent screen. Key your stored connection on userId and workspaceId. Null for a credential of an account with no workspace yet.'
