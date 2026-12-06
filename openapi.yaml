@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.160427"
+  version: "1.20261206.161337"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -123806,6 +123806,15 @@ paths:
                     type: array
                     items: { type: string }
                     description: 'The Google Tag Manager containers the page loads (`GTM-XXXX`).'
+                  publishedContainers:
+                    type: array
+                    description: 'Only when `result` is `tag-manager`: up to three of those containers, with whether their published version holds this site''s tag. `holdsTag` is null when the container could not be read. Unpublished changes are not visible.'
+                    items:
+                      type: object
+                      required: [id, holdsTag]
+                      properties:
+                        id: { type: string }
+                        holdsTag: { type: [boolean, "null"] }
                   platform:
                     type: [string, "null"]
                     description: 'What the site is built with (shopify, webflow, wix, squarespace, framer, highlevel, wordpress, nextjs, lovable, vite), when recognized.'
