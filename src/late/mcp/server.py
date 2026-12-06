@@ -66,7 +66,7 @@ from .hubspot import (
     HUBSPOT_INSTRUCTIONS,
     HUBSPOT_TOOLS,
     ExplicitToolsInstructionsMiddleware,
-    explicit_tools_only,
+    is_hubspot_client,
 )
 from .idempotency import same_arguments_key
 from .media_items import media_item
@@ -287,7 +287,7 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return self._visible_tools
 
     async def transform_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
-        if explicit_tools_only():
+        if is_hubspot_client():
             # HubSpot's app: its explicit tools only, whatever the URL asks.
             by_name = {t.name: t for t in tools}
             return [by_name[name] for name in HUBSPOT_TOOLS if name in by_name]
@@ -308,23 +308,23 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
     ) -> Tool | None:
         # HubSpot's app may call only what it lists: search_tools, call_tool
         # and every other tool are unknown to it.
-        if explicit_tools_only() and name not in HUBSPOT_TOOLS:
+        if is_hubspot_client() and name not in HUBSPOT_TOOLS:
             return None
         return await super().get_tool(name, call_next, version=version)
 
     # The resources describe search_tools/call_tool, which HubSpot's app lacks.
     async def transform_resources(self, resources: Sequence[Resource]) -> Sequence[Resource]:
-        return [] if explicit_tools_only() else resources
+        return [] if is_hubspot_client() else resources
 
     async def transform_resource_templates(
         self, templates: Sequence[ResourceTemplate]
     ) -> Sequence[ResourceTemplate]:
-        return [] if explicit_tools_only() else templates
+        return [] if is_hubspot_client() else templates
 
     async def get_resource(
         self, uri: str, call_next: GetResourceNext, *, version: VersionSpec | None = None
     ) -> Resource | None:
-        if explicit_tools_only():
+        if is_hubspot_client():
             return None
         return await call_next(uri, version=version)
 
@@ -335,7 +335,7 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         *,
         version: VersionSpec | None = None,
     ) -> ResourceTemplate | None:
-        if explicit_tools_only():
+        if is_hubspot_client():
             return None
         return await call_next(uri, version=version)
 
@@ -576,7 +576,7 @@ mcp.add_middleware(
         search_tool=_SEARCH_TOOL,
         call_tool=_CALL_TOOL,
         closest_tools=_search_transform.closest_tools,
-        explicit_tools=lambda: HUBSPOT_TOOLS if explicit_tools_only() else None,
+        explicit_tools=lambda: HUBSPOT_TOOLS if is_hubspot_client() else None,
     )
 )
 mcp.add_middleware(FeedbackSourceMiddleware())
@@ -592,7 +592,7 @@ def _initialization_options_for_caller(*args: Any, **kwargs: Any) -> Any:
     context, so the caller's token is readable here.
     """
     options = _default_initialization_options(*args, **kwargs)
-    if explicit_tools_only():
+    if is_hubspot_client():
         return options.model_copy(update={"instructions": HUBSPOT_INSTRUCTIONS})
     return options
 
@@ -764,7 +764,7 @@ class _NoAccountError(ValueError):
 
 def _connect_hint(platforms: list[str], profile_id: str = "") -> str:
     """How to connect accounts, for messages read by the model and the user."""
-    if explicit_tools_only():
+    if is_hubspot_client():
         return f"Connect {'one' if len(platforms) == 1 else 'accounts'} at {_CONNECT_ACCOUNTS_URL}."
     platform_arg = platforms[0] if len(platforms) == 1 else "<platform>"
     profile_arg = f"profile_id={profile_id}" if profile_id else "profile_id from profiles_list"
@@ -791,7 +791,7 @@ def _no_account_message(client: Late, platform: str, profile_id: str) -> str:
 def _draft_missing_accounts_note(platforms: list[str], profile_id: str = "") -> str:
     """Tail of a draft reply when some platforms were left off for lack of an account."""
     unique = list(dict.fromkeys(platforms))
-    if explicit_tools_only():
+    if is_hubspot_client():
         return (
             f"\nNot on the draft yet: {', '.join(unique)} (no account connected). "
             f"{_connect_hint(unique, profile_id)} Then add it to this draft in the dashboard."

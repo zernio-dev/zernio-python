@@ -226,7 +226,7 @@ async def test_hubspot_text_names_no_tool_it_cannot_call():
     texts = [HUBSPOT_INSTRUCTIONS]
     for tool in tools:
         texts.append(tool["description"])
-        texts += [json.dumps(p) for p in tool["inputSchema"].get("properties", {}).values()]
+        texts.append(json.dumps(tool["inputSchema"]))
     mentioned = {w for text in texts for w in re.findall(r"[a-z]+(?:_[a-z]+)+", text)}
     assert (mentioned & registered) - set(HUBSPOT_TOOLS) == set()
 
@@ -270,21 +270,22 @@ async def test_hubspot_gets_no_tools_on_the_chatgpt_endpoint():
     assert "mcp.zernio.com/mcp" in text_of(called)
 
 
-# --- An OAuth token whose client is unknown fails closed --------------------
+# --- An OAuth token whose client is unknown is refused, retryably --------
 
 
-async def test_oauth_token_verified_by_402_or_429_gets_the_explicit_surface(deleted_posts):
+async def test_oauth_token_verified_by_402_or_429_is_refused_until_its_client_is_known():
     async with mcp_client() as client:
-        tools = await listed(client, RATE_LIMITED_OAUTH_TOKEN)
-        result = await call(
-            client, RATE_LIMITED_OAUTH_TOKEN, "call_tool",
-            {"name": "posts_delete", "arguments": {"post_id": "p3"}},
+        response = await client.post(
+            "/mcp",
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            headers={
+                "Accept": "application/json, text/event-stream",
+                "Authorization": f"Bearer {RATE_LIMITED_OAUTH_TOKEN}",
+            },
         )
 
-    assert [t["name"] for t in tools] == list(HUBSPOT_TOOLS)
-    assert result["isError"] is True
-    assert deleted_posts == []
-    # Not cached: the next request asks the API again, and gets the client.
+    assert response.status_code == 400
+    assert "could not confirm which app it belongs to" in response.text
     assert auth.token_cache_key(RATE_LIMITED_OAUTH_TOKEN) not in auth._VERIFIED_AT
 
 

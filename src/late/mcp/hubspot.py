@@ -8,8 +8,8 @@ below. Every other client keeps the default surface.
 
 The OAuth client comes from GET /v1/auth/verify (`clientId`), stored on the
 grant as the `oauth_client_id` claim (see late.mcp.auth). An OAuth token whose
-client is unknown for this request (verify answered 402/429, which name no
-client) gets the explicit surface too, so the restriction fails closed.
+client is not known (verify answered 402/429, which name none) is refused
+there, so no OAuth request reaches a tool without its client known.
 """
 
 from __future__ import annotations
@@ -110,15 +110,6 @@ def is_hubspot_client() -> bool:
     return _claims().get("oauth_client_id") in hubspot_client_ids()
 
 
-def explicit_tools_only() -> bool:
-    """True when the caller gets HUBSPOT_TOOLS only: HubSpot's app, or an OAuth client not known this request."""
-    claims = _claims()
-    return (
-        claims.get("oauth_client_id") in hubspot_client_ids()
-        or claims.get("oauth_client_unknown") is True
-    )
-
-
 class ExplicitToolsInstructionsMiddleware(Middleware):
     """`server/discover` (newer protocol versions) carries the instructions too."""
 
@@ -126,7 +117,7 @@ class ExplicitToolsInstructionsMiddleware(Middleware):
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
     ) -> Any:
         result = await call_next(context)
-        if not explicit_tools_only():
+        if not is_hubspot_client():
             return result
         if isinstance(result, dict):
             return {**result, "instructions": HUBSPOT_INSTRUCTIONS}
@@ -146,7 +137,7 @@ class RefuseHubSpotMiddleware(Middleware):
     async def on_call_tool(
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
     ) -> Any:
-        if explicit_tools_only():
+        if is_hubspot_client():
             raise ToolError(
                 "This connection's tools are at https://mcp.zernio.com/mcp; "
                 "this endpoint offers none to it."

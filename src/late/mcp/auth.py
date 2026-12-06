@@ -336,15 +336,12 @@ class ZernioTokenVerifier(TokenVerifier):
 
         if verdict is Verification.VALID:
             if not _client_known(token, token_key):
-                # A 402 or 429 proves an OAuth token but names no client, so
-                # this request gets the explicit-tools surface (late.mcp.hubspot)
-                # and nothing is cached: the next request asks again.
-                return self._grant(
-                    token,
-                    resolved_by=resolved_by,
-                    waited_ms=waited_ms,
-                    client_unknown=True,
-                )
+                # A 402 or 429 proves an OAuth token but names no client, and
+                # the client picks the tool surface (late.mcp.hubspot). Granting
+                # either surface could hand HubSpot's app the dispatcher, or
+                # another app HubSpot's cut-down list for the whole session, so
+                # the request is refused with a retryable error instead.
+                raise AuthenticationError(_CLIENT_UNKNOWN_MESSAGE)
             _remember(token_key, now)
             return self._grant(token, resolved_by=resolved_by, waited_ms=waited_ms)
 
@@ -360,18 +357,17 @@ class ZernioTokenVerifier(TokenVerifier):
         # which is the exact damage this fix exists to stop. Any exception
         # type OTHER than AuthenticationError escapes as a 500 with the
         # message swallowed.
-        if verified_at is not None and now - verified_at < _GRACE_TTL_SECONDS:
+        if (
+            verified_at is not None
+            and now - verified_at < _GRACE_TTL_SECONDS
+            and _client_known(token, token_key)
+        ):
             _touch(token_key)
             logger.warning(
                 "Granting %s... from cache: upstream unreachable",
                 token_key[:12],
             )
-            return self._grant(
-                token,
-                resolved_by="grace",
-                waited_ms=waited_ms,
-                client_unknown=not _client_known(token, token_key),
-            )
+            return self._grant(token, resolved_by="grace", waited_ms=waited_ms)
         raise AuthenticationError(
             "Zernio API is temporarily unreachable, so this token could not "
             "be verified. Your credentials are fine; retry in a moment."
@@ -388,26 +384,26 @@ class ZernioTokenVerifier(TokenVerifier):
         return await asyncio.shield(task)
 
     def _grant(
-        self,
-        token: str,
-        *,
-        resolved_by: str,
-        waited_ms: int = 0,
-        client_unknown: bool = False,
+        self, token: str, *, resolved_by: str, waited_ms: int = 0
     ) -> AccessToken:
-        claims: dict[str, str | int | bool] = {
+        claims: dict[str, str | int] = {
             "resolved_by": resolved_by,
             "waited_ms": waited_ms,
         }
         claims.update(_IDENTITY_BY_TOKEN.get(token_cache_key(token), {}))
-        if client_unknown:
-            claims["oauth_client_unknown"] = True
         return AccessToken(
             token=token,
             client_id="zernio",
             scopes=_scopes_for(claims),
             claims=claims,
         )
+
+
+_CLIENT_UNKNOWN_MESSAGE = (
+    "Zernio accepted this token but could not confirm which app it belongs to: "
+    "the account is rate limited or has a billing problem. Retry in a moment; "
+    "if it keeps happening, check billing at https://zernio.com/dashboard."
+)
 
 
 def _client_known(token: str, token_key: str) -> bool:
