@@ -750,6 +750,48 @@ class AnalyticsResource:
             "/v1/analytics/googlesearchconsole/url-inspection", data=payload
         )
 
+    def get_campaign_manager_standard_report(
+        self,
+        account_id: str,
+        advertiser_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 standard report"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "advertiserId": advertiser_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return self._client._get(
+            "/v1/analytics/campaignmanager360/reports/standard", params=params
+        )
+
+    def get_campaign_manager_floodlight_report(
+        self,
+        account_id: str,
+        floodlight_configuration_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 Floodlight report"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "floodlightConfigurationId": floodlight_configuration_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return self._client._get(
+            "/v1/analytics/campaignmanager360/reports/floodlight", params=params
+        )
+
     def open_tracking_window(
         self,
         *,
@@ -1689,6 +1731,48 @@ class AnalyticsResource:
         )
         return await self._client._apost(
             "/v1/analytics/googlesearchconsole/url-inspection", data=payload
+        )
+
+    async def aget_campaign_manager_standard_report(
+        self,
+        account_id: str,
+        advertiser_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 standard report (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "advertiserId": advertiser_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return await self._client._aget(
+            "/v1/analytics/campaignmanager360/reports/standard", params=params
+        )
+
+    async def aget_campaign_manager_floodlight_report(
+        self,
+        account_id: str,
+        floodlight_configuration_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 Floodlight report (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "floodlightConfigurationId": floodlight_configuration_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return await self._client._aget(
+            "/v1/analytics/campaignmanager360/reports/floodlight", params=params
         )
 
     async def aopen_tracking_window(

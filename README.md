@@ -361,6 +361,8 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `analytics.get_analytics_dashboard()` | Get an analytics dashboard |
 | `analytics.get_analytics_delta()` | Analytics changed since a cursor |
 | `analytics.get_best_time_to_post()` | Get best times to post |
+| `analytics.get_campaign_manager_floodlight_report()` | Get a Campaign Manager 360 Floodlight report |
+| `analytics.get_campaign_manager_standard_report()` | Get a Campaign Manager 360 standard report |
 | `analytics.get_content_decay()` | Get content performance decay |
 | `analytics.get_daily_metrics()` | Get daily aggregated metrics |
 | `analytics.get_facebook_demographics()` | Get Facebook Page demographics |
@@ -562,9 +564,11 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.connect_klaviyo_credentials()` | Connect a Klaviyo account |
 | `connect.connect_line_credentials()` | Connect LINE Official Account |
 | `connect.connect_mailchimp_credentials()` | Connect a Mailchimp account |
+| `connect.connect_nextdoor_ads_credentials()` | Connect Nextdoor Ads conversions |
 | `connect.connect_open_ai_ads_credentials()` | Connect an OpenAI Ads account |
 | `connect.connect_outbrain_ads_credentials()` | Connect an Outbrain marketer |
 | `connect.connect_paddle_credentials()` | Connect a Paddle account |
+| `connect.connect_quora_ads_credentials()` | Connect Quora Ads conversions |
 | `connect.connect_shopify_with_token()` | Connect a Shopify store with a custom-app Admin token |
 | `connect.connect_slack_channel()` | Connect a Slack channel |
 | `connect.connect_snapchat_ads_credentials()` | Connect a Snapchat Ads pixel |
@@ -1698,6 +1702,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `oauth_server.get_o_auth_user_info()` | Get the signed-in user |
+| `oauth_server.delete_o_auth_client()` | Delete an OAuth client |
 | `oauth_server.exchange_o_auth_token()` | Exchange a code or refresh token |
 | `oauth_server.register_o_auth_client()` | Register an OAuth client |
 | `oauth_server.revoke_o_auth_token()` | Revoke a token |

@@ -1412,6 +1412,8 @@ class ConnectResource:
         taboola_account_id: str,
         profile_id: str,
         *,
+        client_id: str | None = None,
+        client_secret: str | None = None,
         name: str | None = None,
         state: str | None = None,
         redirect_url: str | None = None,
@@ -1420,6 +1422,8 @@ class ConnectResource:
         payload = self._build_body(
             {
                 "taboolaAccountId": taboola_account_id,
+                "clientId": client_id,
+                "clientSecret": client_secret,
                 "name": name,
                 "profileId": profile_id,
                 "state": state,
@@ -1492,6 +1496,52 @@ class ConnectResource:
             }
         )
         return self._client._post("/v1/connect/spotify-ads/credentials", data=payload)
+
+    def connect_quora_ads_credentials(
+        self,
+        access_token: str,
+        quora_account_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Quora Ads conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "quoraAccountId": quora_account_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/quora-ads/credentials", data=payload)
+
+    def connect_nextdoor_ads_credentials(
+        self,
+        access_token: str,
+        nextdoor_pixel_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Nextdoor Ads conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "nextdoorPixelId": nextdoor_pixel_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/nextdoor-ads/credentials", data=payload)
 
     def connect_whop_ads_credentials(
         self,
@@ -3612,6 +3662,8 @@ class ConnectResource:
         taboola_account_id: str,
         profile_id: str,
         *,
+        client_id: str | None = None,
+        client_secret: str | None = None,
         name: str | None = None,
         state: str | None = None,
         redirect_url: str | None = None,
@@ -3620,6 +3672,8 @@ class ConnectResource:
         payload = self._build_body(
             {
                 "taboolaAccountId": taboola_account_id,
+                "clientId": client_id,
+                "clientSecret": client_secret,
                 "name": name,
                 "profileId": profile_id,
                 "state": state,
@@ -3699,6 +3753,56 @@ class ConnectResource:
         )
         return await self._client._apost(
             "/v1/connect/spotify-ads/credentials", data=payload
+        )
+
+    async def aconnect_quora_ads_credentials(
+        self,
+        access_token: str,
+        quora_account_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Quora Ads conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "quoraAccountId": quora_account_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/quora-ads/credentials", data=payload
+        )
+
+    async def aconnect_nextdoor_ads_credentials(
+        self,
+        access_token: str,
+        nextdoor_pixel_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Nextdoor Ads conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "nextdoorPixelId": nextdoor_pixel_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/nextdoor-ads/credentials", data=payload
         )
 
     async def aconnect_whop_ads_credentials(

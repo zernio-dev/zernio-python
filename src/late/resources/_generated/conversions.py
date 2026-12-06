@@ -429,6 +429,7 @@ class ConversionsResource:
         consent: Any | None = None,
         test_code: str | None = None,
         mode: str | None = "sync",
+        source: str | None = None,
     ) -> dict[str, Any]:
         """Send events to every destination"""
         payload = self._build_body(
@@ -439,6 +440,7 @@ class ConversionsResource:
                 "consent": consent,
                 "testCode": test_code,
                 "mode": mode,
+                "source": source,
             }
         )
         headers: dict[str, str] = {}
@@ -723,6 +725,11 @@ class ConversionsResource:
         consent_mode_bridge: bool | None = None,
         domains: list[str] | None = None,
         consent_mode: Any | None = None,
+        destinations_mode: str | None = None,
+        conversion_value: str | None = None,
+        custom_events: Any | None = None,
+        capture_leads: bool | None = None,
+        capture_widgets: bool | None = None,
         custom_hostname: Any | None = None,
         proxy_path: Any | None = None,
         google_tag_ids: Any | None = None,
@@ -735,6 +742,11 @@ class ConversionsResource:
                 "consentModeBridge": consent_mode_bridge,
                 "domains": domains,
                 "consentMode": consent_mode,
+                "destinationsMode": destinations_mode,
+                "conversionValue": conversion_value,
+                "customEvents": custom_events,
+                "captureLeads": capture_leads,
+                "captureWidgets": capture_widgets,
                 "customHostname": custom_hostname,
                 "proxyPath": proxy_path,
                 "googleTagIds": google_tag_ids,
@@ -1496,6 +1508,7 @@ class ConversionsResource:
         consent: Any | None = None,
         test_code: str | None = None,
         mode: str | None = "sync",
+        source: str | None = None,
     ) -> dict[str, Any]:
         """Send events to every destination (async)"""
         payload = self._build_body(
@@ -1506,6 +1519,7 @@ class ConversionsResource:
                 "consent": consent,
                 "testCode": test_code,
                 "mode": mode,
+                "source": source,
             }
         )
         headers: dict[str, str] = {}
@@ -1798,6 +1812,11 @@ class ConversionsResource:
         consent_mode_bridge: bool | None = None,
         domains: list[str] | None = None,
         consent_mode: Any | None = None,
+        destinations_mode: str | None = None,
+        conversion_value: str | None = None,
+        custom_events: Any | None = None,
+        capture_leads: bool | None = None,
+        capture_widgets: bool | None = None,
         custom_hostname: Any | None = None,
         proxy_path: Any | None = None,
         google_tag_ids: Any | None = None,
@@ -1810,6 +1829,11 @@ class ConversionsResource:
                 "consentModeBridge": consent_mode_bridge,
                 "domains": domains,
                 "consentMode": consent_mode,
+                "destinationsMode": destinations_mode,
+                "conversionValue": conversion_value,
+                "customEvents": custom_events,
+                "captureLeads": capture_leads,
+                "captureWidgets": capture_widgets,
                 "customHostname": custom_hostname,
                 "proxyPath": proxy_path,
                 "googleTagIds": google_tag_ids,

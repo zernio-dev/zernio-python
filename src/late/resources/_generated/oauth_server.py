@@ -132,6 +132,10 @@ class OauthServerResource:
         """Revoke a token"""
         return self._client._post("/oauth/revoke")
 
+    def delete_o_auth_client(self, client_id: str) -> dict[str, Any]:
+        """Delete an OAuth client"""
+        return self._client._delete(f"/oauth/register/{client_id}")
+
     def get_o_auth_user_info(self) -> dict[str, Any]:
         """Get the signed-in user"""
         return self._client._get("/oauth/userinfo")
@@ -168,6 +172,10 @@ class OauthServerResource:
     async def arevoke_o_auth_token(self) -> dict[str, Any]:
         """Revoke a token (async)"""
         return await self._client._apost("/oauth/revoke")
+
+    async def adelete_o_auth_client(self, client_id: str) -> dict[str, Any]:
+        """Delete an OAuth client (async)"""
+        return await self._client._adelete(f"/oauth/register/{client_id}")
 
     async def aget_o_auth_user_info(self) -> dict[str, Any]:
         """Get the signed-in user (async)"""
