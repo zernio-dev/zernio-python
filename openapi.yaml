@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.181247"
+  version: "1.20261206.185815"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -1803,11 +1803,13 @@ components:
     ResourceGroupForbidden:
       x-summary: "A restricted key cannot do this: enable the resource group on a new key, or use a full-access key for admin operations."
       description: |
-        The API key is a restricted key (zrk_ prefix) and may not perform this operation. Three cases:
+        The API key is a restricted key (zrk_ prefix) and may not perform this operation. Five cases:
 
         1. The operation's resource group (see the operation's x-resource-group) is disabled on the key. Fix: create a key with the group enabled in the dashboard API keys tab and revoke the old one.
         2. The operation is admin-plane (x-resource-group admin-plane: API keys, invites, connected apps, member identity), never grantable to restricted keys. The error reads "Restricted API keys cannot manage API keys, invites, or member identity." Fix: a full-access key or the dashboard, never a new restricted key.
         3. On webhook subscription writes, delivery-log reads and replays, a named event maps to a resource group the key does not hold. A restricted key can never create or edit a subscription broader than itself (a no-messages key cannot subscribe to, test-fire, redeliver or read logs for message.* events).
+        4. The key, or a connected app's grant, can only read the operation's resource group and the operation writes (POST, PATCH, PUT or DELETE). The error reads "... can only read the '<group>' resource group". Fix: a read-write key with the group enabled, or reconnect the app and grant it write access.
+        5. The key was handed over (shared with an integration): it reads, publishes and sends, and every other write is refused. The error reads "A handed-over API key can only read and publish." Fix: a current key from the dashboard.
       content:
         application/json:
           schema:
@@ -94758,7 +94760,7 @@ paths:
                         isActive: { type: boolean }
                         stats: { $ref: '#/components/schemas/CommentAutomationStats' }
                         createdAt: { type: string, format: date-time }
-        '400': { description: Invalid request }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
 
@@ -96983,7 +96985,7 @@ paths:
                       userId: { type: string, description: "The new owner: the caller." }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: "Not the owner or an admin of the active workspace (insufficient_permissions)." }
+        '403': { description: "Code `insufficient_permissions`: not the owner or an admin of the active workspace.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/automations/{automationId}/preview:
     post:
@@ -123482,6 +123484,7 @@ paths:
                       nextCursor: { type: [string, "null"], description: 'Pass as `cursor` for the next page; null on the last page.' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
     post:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
@@ -123540,6 +123543,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: 'The store already has a site (code `store_already_tracked`, with `details.siteId`) or is disconnected (code `reconnect_required`).'
@@ -123573,6 +123577,7 @@ paths:
                   site: { $ref: '#/components/schemas/TrackingSite' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404':
           description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
           content:
@@ -123674,6 +123679,7 @@ paths:
                   site: { $ref: '#/components/schemas/TrackingSite' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: 'Another site already uses this subdomain (code `custom_hostname_taken`).'
@@ -123699,6 +123705,7 @@ paths:
           description: Site deleted.
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/tracking-sites/{siteId}/rotate-key:
     post:
@@ -123731,6 +123738,7 @@ paths:
                   site: { $ref: '#/components/schemas/TrackingSite' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
   /v1/tracking-sites/{siteId}/proxy-check:
@@ -123759,6 +123767,7 @@ paths:
                   site: { $ref: '#/components/schemas/TrackingSite' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/tracking-sites/{siteId}/tag-check:
     post:
@@ -123832,6 +123841,7 @@ paths:
                     description: 'What the site is built with (shopify, webflow, wix, squarespace, framer, highlevel, wordpress, nextjs, lovable, vite), when recognized.'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/tracking-links:
     get:
@@ -123874,6 +123884,7 @@ paths:
                       nextCursor: { type: [string, "null"], description: 'Pass as `cursor` for the next page; null on the last page.' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     post:
       x-resource-group: "ads"
@@ -123921,6 +123932,7 @@ paths:
                   link: { $ref: '#/components/schemas/TrackingLink' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404':
           description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
           content:
@@ -123952,6 +123964,7 @@ paths:
                   link: { $ref: '#/components/schemas/TrackingLink' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404':
           description: 'No link with this id in your workspace (code `tracking_link_not_found`).'
           content:
@@ -124000,6 +124013,7 @@ paths:
                   link: { $ref: '#/components/schemas/TrackingLink' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
       x-resource-group: "ads"
@@ -124015,6 +124029,7 @@ paths:
           description: Link deleted.
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/tracking-links/{linkId}/rotate-postback-token:
     post:
@@ -124047,6 +124062,7 @@ paths:
                   link: { $ref: '#/components/schemas/TrackingLink' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/tracking-links/{linkId}/stats:
     get:
@@ -124084,6 +124100,7 @@ paths:
               schema: { $ref: '#/components/schemas/TrackingLinkStats' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/ads/campaigns/{campaignId}/conversion-goals:
     get:
@@ -125689,6 +125706,7 @@ paths:
                         durationMs:
                           type: [integer, "null"]
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { description: WhatsApp account not found }
     post:
       x-resource-group: "ads"
@@ -125910,6 +125928,7 @@ paths:
                     description: 'The test code sent to Meta, or `null` when the request carried none.'
         '400': { x-summary: "The body is invalid, for example `test_event_code` is empty or conflicts with the test code: fix it and resend.", description: 'Invalid body, including a `test_event_code` that is not a non-empty string, or `testCode` and `test_event_code` with different values (`param: test_event_code`).' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { description: Conversation not found. }
         '409': { $ref: '#/components/responses/IdempotencyKeyInFlight' }
         '422':
