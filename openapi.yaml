@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.222710"
+  version: "1.20261206.231225"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -52547,6 +52547,10 @@ paths:
                         for this X account. Each X API call is metered as
                         `posts_read` and billed pass-through (~$0.005/call at the
                         time of writing; the actual rate depends on X's pricing tier).
+
+                        Also required for on-demand `GET /v1/twitter/search` and
+                        `GET /v1/twitter/tweet`, which return 403
+                        `X_ANALYTICS_NOT_ENABLED` while it is off.
                     inbox:
                       type: boolean
                       description: |
@@ -81504,6 +81508,14 @@ paths:
         ### Replying
 
         To reply to a found tweet, pass its `id` as the twitter platform entry's `platformSpecificData.replyToTweetId` when creating a post.
+
+        ### Opt-in and billing
+
+        On usage-based billing, search needs the account's `xCapabilities.analytics` opt-in, set with `PUT /v1/accounts/{accountId}` or in the account's X settings in the dashboard. Until it is on, search returns 403 `X_ANALYTICS_NOT_ENABLED`.
+
+        Turning the opt-in on also starts the account's periodic analytics sync, which is billed at X's pass-through rate.
+
+        Search is billed as one X posts read per tweet returned. A tweet read again on the same UTC day is charged once.
 
         ### Rate limit
 

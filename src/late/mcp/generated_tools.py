@@ -58619,9 +58619,13 @@ def register_generated_tools(mcp, _get_client):
 
         To reply to a found tweet, pass its `id` as the twitter platform entry's `platformSpecificData.replyToTweetId` when creating a post.
 
-        ### Rate limit
+        ### Opt-in and billing
 
-        300 requests per 15-min window per connected account.
+        On usage-based billing, search needs the account's `xCapabilities.analytics` opt-in, set with `PUT /v1/accounts/{accountId}` or in the account's X settings in the dashboard. Until it is on, search returns 403 `X_ANALYTICS_NOT_ENABLED`.
+
+        Turning the opt-in on also starts the account's periodic analytics sync, which is billed at X's pass-through rate.
+
+        Search is billed as one X posts read per tweet ...
 
         Args:
             account_id: The account ID (required)
