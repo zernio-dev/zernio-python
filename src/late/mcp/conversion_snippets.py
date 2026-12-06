@@ -24,7 +24,9 @@ _BROWSER_TRACK = [
     "```",
     "",
     "Use the same eventId in the server-side track() call for this conversion, so ad platforms count it once.",
-    "Only Purchase, Lead and CompleteRegistration are forwarded as conversions.",
+    "Purchase, Lead, CompleteRegistration, Subscribe, StartTrial, SubmitApplication, Schedule and Contact are "
+    "forwarded as conversions, plus the site's own events marked as conversions; funnel steps (ViewContent, "
+    "AddToCart, InitiateCheckout...) go only to destinations that optimise on them.",
 ]
 
 
@@ -140,9 +142,14 @@ def lovable_prompt(site: dict[str, Any]) -> str:
     )
 
 
+# HighLevel's shared funnel host serves HighLevel's own pages, never the customer's (Zernio's pickOwnDomain).
+_HIGHLEVEL_SITES_HOST = "sites.leadconnectorhq.com"
+
+
 def _domain(site: dict[str, Any]) -> str:
     domains = site.get("domains") or []
-    return domains[0] if domains else site.get("name") or site["id"]
+    own = next((domain for domain in domains if domain != _HIGHLEVEL_SITES_HOST), None)
+    return own or (domains[0] if domains else site.get("name") or site["id"])
 
 
 def site_label(site: dict[str, Any]) -> str:

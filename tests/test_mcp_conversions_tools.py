@@ -229,6 +229,29 @@ async def test_site_tag_snippet_has_the_queue_line_the_site_tag_and_a_shared_eve
 
 
 @respx.mock
+async def test_site_tag_snippet_lists_every_conversion_event_the_tag_forwards():
+    _mock_sites(LIVE_SITE)
+
+    out = await _call(
+        "conversions_get_install_snippet", stack="site_tag", profile_id="prof_1"
+    )
+
+    assert "Subscribe, StartTrial, SubmitApplication, Schedule and Contact" in out
+    assert "the site's own events marked as conversions" in out
+
+
+@respx.mock
+async def test_site_tag_snippet_names_a_highlevel_funnel_site_by_its_own_domain():
+    _mock_sites({**LIVE_SITE, "domains": ["sites.leadconnectorhq.com", "clinic.com"]})
+
+    out = await _call(
+        "conversions_get_install_snippet", stack="site_tag", profile_id="prof_1"
+    )
+
+    assert "Site tag for clinic.com" in out
+
+
+@respx.mock
 async def test_a_profile_with_several_sites_asks_for_the_site_id():
     _mock_sites(LIVE_SITE, NEW_SITE)
 
