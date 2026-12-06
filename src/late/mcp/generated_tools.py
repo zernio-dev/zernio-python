@@ -1328,6 +1328,7 @@ def register_generated_tools(mcp, _get_client):
             "spotifyads",
             "quoraads",
             "nextdoorads",
+            "adrollads",
             "klaviyo",
             "attentive",
             "mailchimp",
@@ -33477,6 +33478,60 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Connect AdRoll conversions",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def connect_ad_roll_ads_credentials(
+        access_token: str,
+        advertisable_eid: str,
+        pixel_eid: str,
+        profile_id: str,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> str:
+        """Connect AdRoll conversions
+
+        Connect an AdRoll advertisable with its Advertisable EID, its Pixel EID and the Server Access Token for the AdRoll Conversions and Events API. The token is stored encrypted.
+
+        - Your AdRoll account manager (or AdRoll Customer Support) issues the Server Access Token on request. It is not self-serve, and it is not a Personal Access Token.
+        - Both EIDs are in your AdRoll Pixel code (Analytics, Insights, Website, View Pixel), as `adroll_adv_id` and `adroll_pix_id`.
+        - AdRoll cannot check a token without an event, so it is not checked here. A token AdRoll refuses makes the connection ask to be reconnected.
+
+        The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules).
+
+        - Each event needs the AdRoll click id (`clickIds.adct`) or first-party cookie (`clickIds.adroll_fpc`), `ipAddress` and `sourceUrl`.
+        - `PageView`, `Search`, `AddToCart` and `Purchase` map to AdRoll's events; AdRoll's own event names pass through.
+        - AdRoll has no dedup: send each event ...
+
+        Args:
+            access_token: The Server Access Token your AdRoll account manager issued for the Conversions and Events API. (required)
+            advertisable_eid: The Advertisable EID (`adroll_adv_id` in your AdRoll Pixel code), upper-case letters and digits. (required)
+            pixel_eid: The Pixel EID (`adroll_pix_id` in your AdRoll Pixel code), upper-case letters and digits. (required)
+            name: Optional display name for the connection.
+            profile_id: Your Zernio profile ID (required)
+            state: Optional state passthrough for the connect flow.
+            redirect_url: Optional URL to redirect to after a successful connection, echoed back as redirectUrl."""
+        client = _get_client()
+        try:
+            response = client.connect.connect_ad_roll_ads_credentials(
+                access_token=access_token,
+                advertisable_eid=advertisable_eid,
+                pixel_eid=pixel_eid,
+                name=name,
+                profile_id=profile_id,
+                state=state,
+                redirect_url=redirect_url,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="Connect a Whop account",
             readOnlyHint=False,
             destructiveHint=True,
@@ -36681,7 +36736,7 @@ def register_generated_tools(mcp, _get_client):
 
         Paginate with `cursor`: pass the `nextCursor` of the previous page until it comes back `null`.
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, stripe, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: The profile to list. Omit to cover every profile you can access.
@@ -36748,7 +36803,7 @@ def register_generated_tools(mcp, _get_client):
 
         Send each visitor's consent on the event (`events[].consent`) or for the whole request (`consent`), as Google Consent Mode's four signals. Zernio applies it per destination for visitors in the EEA, the UK and Switzerland, read from `user.country` (website events use the visitor's ...
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
 
         Args:
             profile_id: Profile the events belong to. Its saved destinations receive the events. (required)
@@ -37251,7 +37306,7 @@ def register_generated_tools(mcp, _get_client):
 
         Each applies to this rule only: the event is stored, and sent to other rules, as received.
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: (required)
@@ -66913,6 +66968,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "commerce_update_commerce_product_prices": ("commerce:write",),
     "commerce_update_commerce_redirect": ("commerce:write",),
     "commerce_upsert_commerce_marketing_activity": ("commerce:write",),
+    "connect_ad_roll_ads_credentials": ("accounts:write",),
     "connect_add_org_connection_mailbox": ("accounts:write",),
     "connect_ads": (
         "accounts:read",

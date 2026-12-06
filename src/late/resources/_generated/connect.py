@@ -1543,6 +1543,31 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/nextdoor-ads/credentials", data=payload)
 
+    def connect_ad_roll_ads_credentials(
+        self,
+        access_token: str,
+        advertisable_eid: str,
+        pixel_eid: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect AdRoll conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "advertisableEid": advertisable_eid,
+                "pixelEid": pixel_eid,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/adroll-ads/credentials", data=payload)
+
     def connect_whop_ads_credentials(
         self,
         api_key: str,
@@ -3803,6 +3828,33 @@ class ConnectResource:
         )
         return await self._client._apost(
             "/v1/connect/nextdoor-ads/credentials", data=payload
+        )
+
+    async def aconnect_ad_roll_ads_credentials(
+        self,
+        access_token: str,
+        advertisable_eid: str,
+        pixel_eid: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect AdRoll conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "advertisableEid": advertisable_eid,
+                "pixelEid": pixel_eid,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/adroll-ads/credentials", data=payload
         )
 
     async def aconnect_whop_ads_credentials(
