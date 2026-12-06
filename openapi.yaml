@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.185815"
+  version: "1.20261206.193956"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -28376,7 +28376,7 @@ components:
           example: Purchase
         eventTime:
           type: integer
-          description: When the conversion happened, in unix seconds.
+          description: 'When the conversion happened, in unix seconds. A time in milliseconds (10^11 or more) fails that event alone with `INVALID_EVENT_TIME` and a message giving the divisor, for example "eventTime must be Unix seconds: 1750000000000 looks like milliseconds. Divide it by 1000."; the other events still go out.'
           example: 1744732800
         eventId:
           type: string
