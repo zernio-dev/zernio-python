@@ -906,11 +906,28 @@ def accounts_list(
     return "\n".join(lines)
 
 
+def _read_named_account(client: Late, platform: str, account_id: str) -> _AccountTarget:
+    account = client.accounts.get_account(account_id)["account"]
+    actual = _platform_str(account.get("platform"))
+    if actual != platform.lower():
+        raise ValueError(f"Account {account_id} is a {actual} account, not {platform.lower()}.")
+    return _AccountTarget(
+        field_id=account["_id"],
+        platform=actual,
+        username=account.get("username") or "",
+        displayName=account.get("displayName") or "",
+    )
+
+
 @tool_def("accounts_get")
-def accounts_get(platform: str) -> str:
+def accounts_get(platform: str, account_id: str = "", profile_id: str = "") -> str:
     client = _get_client()
     try:
-        acc = _resolve_account(client, platform)
+        acc = (
+            _read_named_account(client, platform, account_id)
+            if account_id
+            else _resolve_account(client, platform, profile_id=profile_id)
+        )
     except ValueError as e:
         # Surface ambiguity / missing-account errors to the LLM so it can
         # call accounts_list and retry with a specific ID. Previously this

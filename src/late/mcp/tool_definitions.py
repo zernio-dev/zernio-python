@@ -167,13 +167,28 @@ ACCOUNTS_GET = ToolDef(
     summary="Get account details for a specific platform.",
     description="""Get account details for a specific platform.
 
-Returns username and ID for the first account matching the platform.""",
+Returns the username and ID of the one account on this platform. When there are several, it lists them with their
+account_id: call again with account_id, or with profile_id to look only inside one profile.""",
     params=[
         ParamDef(
             name="platform",
             type="str",
             description="Platform name: twitter, instagram, linkedin, tiktok, bluesky, facebook, youtube, pinterest, threads",
             required=True,
+        ),
+        ParamDef(
+            name="account_id",
+            type="str",
+            description="Specific account ID, from the list an ambiguous call returns or from accounts_list.",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="profile_id",
+            type="str",
+            description="Look only at the accounts of this profile when account_id is unknown.",
+            required=False,
+            default="",
         ),
     ],
 )
