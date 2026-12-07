@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
 from typing import TYPE_CHECKING
@@ -39,6 +40,32 @@ def argument_name(parameter: JsonObject) -> str:
         return name
     head, *rest = name.lower().split("-")
     return head + "".join(part.capitalize() for part in rest)
+
+
+def with_body_fields_folded(operation: Operation, arguments: JsonObject) -> JsonObject:
+    if operation.request_body is None:
+        return arguments
+    body = _parsed_body(arguments.get(BODY_ARGUMENT))
+    top_level = {argument_name(parameter) for parameter in operation.parameters}
+    top_level |= {IDEMPOTENCY_ARGUMENT, BODY_ARGUMENT}
+    stray = {name: value for name, value in arguments.items() if name not in top_level}
+    folded = {name: value for name, value in arguments.items() if name in top_level}
+    if body is not None:
+        folded[BODY_ARGUMENT] = body
+    if not stray or not isinstance(body, dict | None):
+        return {**folded, **stray}
+    folded[BODY_ARGUMENT] = {**stray, **(body or {})}
+    return folded
+
+
+def _parsed_body(body: object) -> object:
+    if not isinstance(body, str):
+        return body
+    try:
+        parsed = json.loads(body)
+    except ValueError:
+        return body
+    return parsed if isinstance(parsed, dict | list) else body
 
 
 def tool_name(operation_id: str) -> str:
