@@ -417,6 +417,78 @@ async def test_call_operation_runs_a_valid_call_by_operation_id_or_tool_name():
     assert route.call_count == 2
 
 
+@respx.mock
+async def test_call_operation_folds_body_fields_sent_next_to_the_path_parameters():
+    route = respx.patch(f"{API}/profiles/pr1").mock(
+        return_value=httpx.Response(200, json={"id": "pr1"})
+    )
+    flat = await _call(
+        "call_operation",
+        {
+            "operation_id": "updateProfile",
+            "arguments": {"profileId": "pr1", "name": "QA", "color": "#fff"},
+        },
+    )
+    as_text = await _call(
+        "call_operation",
+        {
+            "operation_id": "updateProfile",
+            "arguments": {"profileId": "pr1", "body": '{"name": "QA"}'},
+        },
+    )
+    assert not flat.is_error
+    assert not as_text.is_error
+    sent = [json.loads(call.request.content) for call in route.calls]
+    assert sent == [{"name": "QA", "color": "#fff"}, {"name": "QA"}]
+
+
+@respx.mock
+async def test_call_operation_folds_body_fields_into_a_partial_body():
+    route = respx.post(f"{API}/profiles").mock(
+        return_value=httpx.Response(201, json={"id": "pr1"})
+    )
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": "createProfile",
+            "arguments": {"name": "QA", "body": {"color": "#fff"}},
+        },
+    )
+    assert not result.is_error
+    assert json.loads(route.calls[0].request.content) == {
+        "name": "QA",
+        "color": "#fff",
+    }
+
+
+@respx.mock
+async def test_call_operation_still_refuses_a_flat_field_the_body_does_not_take():
+    route = respx.post(url__startswith=API).mock(return_value=httpx.Response(201))
+    result = await _call(
+        "call_operation",
+        {"operation_id": "createProfile", "arguments": {"name": "QA", "nmae": "x"}},
+    )
+    assert result.is_error
+    assert "body" in _text(result)
+    assert "nmae" in _text(result)
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_call_operation_refuses_a_flat_field_that_contradicts_the_body():
+    route = respx.post(url__startswith=API).mock(return_value=httpx.Response(201))
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": "createProfile",
+            "arguments": {"name": "A", "body": {"name": "B"}},
+        },
+    )
+    assert result.is_error
+    assert "invalid_arguments" in _text(result)
+    assert route.call_count == 0
+
+
 async def test_call_operation_refuses_an_unknown_operation():
     result = await _call("call_operation", {"operation_id": "noSuchThing"})
     assert result.is_error

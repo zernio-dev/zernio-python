@@ -14,7 +14,12 @@ from late.mcp.auth import build_auth_provider
 from late.mcp.middleware import WellFormedOutputMiddleware
 from late.mcp.response_format import format_payload
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
-from late.mcp.v2.input_schema import InputSchemas, tool_name, top_level_arguments
+from late.mcp.v2.input_schema import (
+    InputSchemas,
+    tool_name,
+    top_level_arguments,
+    with_body_fields_folded,
+)
 from late.mcp.v2.spec import (
     SNAPSHOT_SOURCE,
     JsonObject,
@@ -143,6 +148,7 @@ class Executor:
         return self.spec.operations.get(operation_id) if operation_id else None
 
     async def run(self, operation: Operation, arguments: JsonObject) -> str:
+        arguments = with_body_fields_folded(operation, arguments)
         problems = self.schemas.problems(operation.operation_id, arguments)
         if problems:
             raise InvalidArgumentsError(
