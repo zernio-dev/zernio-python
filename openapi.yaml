@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.94014"
+  version: "1.20261207.110839"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -1912,7 +1912,7 @@ components:
     CampaignManagerReportForbidden:
       x-summary: 'Reconnect Campaign Manager 360 to grant reports access (`campaignmanager360_reconnect_for_reports`), or give the connected user access to this advertiser.'
       description: |-
-        `campaignmanager360_reconnect_for_reports`: Campaign Manager 360 reports are not enabled yet, or the connection was made without the reports scope (`dfareporting`). Sending conversions keeps working. Once reports are enabled, reconnect Campaign Manager 360 (`details.reconnect`) to read them; the account id stays the same.
+        `campaignmanager360_reconnect_for_reports`: the connection was made without the reports scope (`dfareporting`), because it was connected before reports launched or the user left the permission unticked. Sending conversions keeps working. Reconnect Campaign Manager 360 once (`details.reconnect`) to read reports; the account id stays the same.
 
         `insufficient_permissions`: CM360 refused the connected Google user, who may lack access to this advertiser or Floodlight configuration, or the Reporting permission in CM360.
       content:
@@ -47359,11 +47359,6 @@ paths:
         CM360 standard report.
 
 
-        Coming soon: until Zernio enables Campaign Manager 360 reports, every call answers 403
-        `campaignmanager360_reconnect_for_reports`. Once enabled, accounts connected before must reconnect to grant
-        reports access.
-
-
         CM360 builds reports asynchronously. Zernio starts the run and waits up to about 20 seconds: a finished report
         answers 200 with its rows, a longer one answers 202 with `Retry-After`.
 
@@ -47376,9 +47371,9 @@ paths:
         a new report on every call.
 
 
-        The connection needs the reports scope: without it the call answers 403
-        `campaignmanager360_reconnect_for_reports` until it reconnects. `metadata.campaignmanager360.reportsEnabled`
-        on the account says whether it has it.
+        The connection needs the reports scope. New connections get it; accounts connected before reports launched
+        answer 403 `campaignmanager360_reconnect_for_reports` until they reconnect once.
+        `metadata.campaignmanager360.reportsEnabled` on the account says whether it has it.
       security:
         - bearerAuth: []
       parameters:
@@ -47480,17 +47475,13 @@ paths:
         Floodlight report. Click-through and view-through conversions are split out.
 
 
-        Coming soon: until Zernio enables Campaign Manager 360 reports, every call answers 403
-        `campaignmanager360_reconnect_for_reports`. Once enabled, accounts connected before must reconnect to grant
-        reports access.
-
-
         Runs like the standard report: 200 with the rows when CM360 finishes within about 20 seconds, otherwise 202
         with `Retry-After`, and the same request later collects the run. Zernio reruns one saved report per CM360 user
         profile, named `Zernio API floodlight report`.
 
 
-        Needs the reports scope: 403 `campaignmanager360_reconnect_for_reports` on a connection without it.
+        Needs the reports scope: 403 `campaignmanager360_reconnect_for_reports` on a connection made before reports
+        launched, until it reconnects once.
       security:
         - bearerAuth: []
       parameters:
@@ -58945,8 +58936,7 @@ paths:
 
         - `https://www.googleapis.com/auth/datamanager`: conversions go through Google's Data Manager API.
         - `https://www.googleapis.com/auth/dfatrafficking`: only to list advertisers and Floodlight activities; Campaign Manager has no read-only trafficking scope.
-
-        Campaign Manager 360 reports are coming: once Zernio enables them, the connect also asks for `https://www.googleapis.com/auth/dfareporting`, and accounts connected before that must reconnect to read reports. `metadata.campaignmanager360.reportsEnabled` says whether an account has it.
+        - `https://www.googleapis.com/auth/dfareporting`: to read the standard and Floodlight reports. Accounts connected before Campaign Manager 360 reports launched lack it and must reconnect once to read reports. `metadata.campaignmanager360.reportsEnabled` says whether an account has it.
 
         ### Flow
 

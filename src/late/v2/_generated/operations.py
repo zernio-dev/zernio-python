@@ -1189,7 +1189,12 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST", path="/automations/{automationId}/versions/{version}/restore"
     ),
     "listBlogs": OperationSpec(method="GET", path="/blogs", cursor="query"),
+    "createBlog": OperationSpec(
+        method="POST", path="/blogs", idempotency_required=True
+    ),
     "getBlog": OperationSpec(method="GET", path="/blogs/{blogId}"),
+    "updateBlog": OperationSpec(method="PATCH", path="/blogs/{blogId}"),
+    "deleteBlog": OperationSpec(method="DELETE", path="/blogs/{blogId}"),
     "listBlogArticles": OperationSpec(
         method="GET", path="/blogs/{blogId}/articles", cursor="query"
     ),
@@ -2183,6 +2188,17 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST", path="/calls", idempotency_required=True
     ),
     "estimateCall": OperationSpec(method="GET", path="/calls/estimate"),
+    "createBrowserCallSession": OperationSpec(
+        method="POST", path="/calls/browser-sessions"
+    ),
+    "dialFromBrowserSession": OperationSpec(
+        method="POST",
+        path="/calls/browser-sessions/{credentialId}/dials",
+        idempotency_required=True,
+    ),
+    "createInboundBrowserSession": OperationSpec(
+        method="POST", path="/calls/inbound-browser-sessions"
+    ),
     "getCallPermissions": OperationSpec(method="GET", path="/calls/permissions"),
     "createCallPermissionRequest": OperationSpec(
         method="POST", path="/calls/permission-requests", idempotency_required=True
@@ -2241,6 +2257,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "deleteConversation": OperationSpec(
         method="DELETE", path="/conversations/{conversationId}"
+    ),
+    "getMessengerContact": OperationSpec(
+        method="GET", path="/conversations/{conversationId}/messenger-contact"
     ),
     "listConversationMessages": OperationSpec(
         method="GET", path="/conversations/{conversationId}/messages", cursor="query"

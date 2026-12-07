@@ -6948,6 +6948,37 @@ class CallEstimate(TypedDict, total=False):
     breakdown: Required[CallEstimateBreakdown]
 
 
+class BrowserCallSession(TypedDict, total=False):
+    token: Required[str]
+    credentialId: Required[str]
+    expiresAt: Required[str]
+    sdk: Required[Literal["@telnyx/webrtc"]]
+
+
+BrowserDialedCall = TypedDict(
+    "BrowserDialedCall",
+    {
+        "id": "Required[str]",
+        "status": 'Required[Literal["dialing"]]',
+        "direction": 'Required[Literal["outbound"]]',
+        "from": "Required[str]",
+        "to": "Required[str]",
+        "recordingEnabled": "Required[bool]",
+    },
+    total=False,
+)
+
+
+class InboundBrowserSessionOption1(TypedDict, total=False):
+    enabled: Required[Literal[False]]
+
+
+class InboundBrowserSessionOption2(TypedDict, total=False):
+    enabled: Required[Literal[True]]
+    token: Required[str]
+    sdk: Required[Literal["@telnyx/webrtc"]]
+
+
 class CallPermissionsPermission(TypedDict, total=False):
     status: Required[Literal["temporary", "no_permission", "permanent"]]
     expirationTime: Required[float | None]
@@ -7260,6 +7291,12 @@ class DeletedConversation(TypedDict, total=False):
     id: Required[str]
     deleted: Required[Literal[True]]
     deletedMessages: Required[int]
+
+
+class MessengerContact(TypedDict, total=False):
+    locale: Required[str | None]
+    timezone: Required[float | None]
+    gender: Required[str | None]
 
 
 class TypingIndicator(TypedDict, total=False):
@@ -16403,6 +16440,17 @@ class ListBlogsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class CreateBlogBody(TypedDict, total=False):
+    accountId: Required[str]
+    title: Required[str]
+    handle: str
+
+
+class UpdateBlogBody(TypedDict, total=False):
+    title: str
+    handle: str
+
+
 class ListBlogArticlesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -18187,10 +18235,6 @@ class EnablePhoneNumberSmsResponse(TypedDict, total=False):
     registrationStatus: Required[str | None]
 
 
-class DisablePhoneNumberSmsResponse(TypedDict, total=False):
-    enabled: Required[Literal[False]]
-
-
 class GetPhoneNumberVoiceResponseBusinessHoursItem(TypedDict, total=False):
     day: Required[int]
     open: Required[str]
@@ -19831,6 +19875,17 @@ EstimateCallQuery = TypedDict(
     },
     total=False,
 )
+
+
+class DialFromBrowserSessionBody(TypedDict, total=False):
+    to: Required[str]
+    fromNumber: str
+    recordOverride: bool
+    ringTimeoutSeconds: int
+
+
+class CreateInboundBrowserSessionBody(TypedDict, total=False):
+    phoneNumberId: Required[str]
 
 
 class GetCallPermissionsQuery(TypedDict, total=False):
@@ -23117,6 +23172,9 @@ ProductVariant: TypeAlias = ProductVariantsItem
 CollectionMetafield: TypeAlias = ProductMetafield
 StoreOrderRefund: TypeAlias = StoreOrderRefundsItem
 BroadcastRecipientsAdded: TypeAlias = CreatedBroadcastRecipientsOption1
+InboundBrowserSession: TypeAlias = (
+    InboundBrowserSessionOption1 | InboundBrowserSessionOption2
+)
 RcsContent: TypeAlias = (
     RcsContentOption1 | RcsContentOption2 | RcsContentOption3 | RcsContentOption4
 )
@@ -23802,7 +23860,10 @@ GetAutomationVersionResponse: TypeAlias = AutomationVersionDetail
 RestoreAutomationVersionResponse: TypeAlias = Automation
 ListBlogsQuery: TypeAlias = ListEmailDraftsQuery
 ListBlogsItem: TypeAlias = Blog
+CreateBlogResponse: TypeAlias = Blog
 GetBlogResponse: TypeAlias = Blog
+UpdateBlogResponse: TypeAlias = Blog
+DeleteBlogResponse: TypeAlias = DeletedResource
 ListBlogArticlesItem: TypeAlias = BlogArticle
 CreateBlogArticleResponse: TypeAlias = BlogArticle
 GetBlogArticleResponse: TypeAlias = BlogArticle
@@ -23936,8 +23997,9 @@ UploadPhoneNumberKycDocumentResponse: TypeAlias = (
 )
 GetPhoneNumberResponse: TypeAlias = ListPhoneNumbersResponseDataItem
 UpdatePhoneNumberResponse: TypeAlias = ListPhoneNumbersResponseDataItem
+DisablePhoneNumberSmsResponse: TypeAlias = InboundBrowserSessionOption1
 EnablePhoneNumberVoiceResponse: TypeAlias = GetPhoneNumberVoiceResponse
-DisablePhoneNumberVoiceResponse: TypeAlias = DisablePhoneNumberSmsResponse
+DisablePhoneNumberVoiceResponse: TypeAlias = InboundBrowserSessionOption1
 CreateRcsAgentResponse: TypeAlias = RcsAgent
 GetRcsAgentResponse: TypeAlias = RcsAgent
 UpdateRcsAgentResponse: TypeAlias = RcsAgent
@@ -24093,6 +24155,9 @@ CreateBroadcastRecipientImportResponse: TypeAlias = BroadcastRecipientImportJob
 ListCallsItem: TypeAlias = Call
 CreateCallResponse: TypeAlias = DialedCall
 EstimateCallResponse: TypeAlias = CallEstimate
+CreateBrowserCallSessionResponse: TypeAlias = BrowserCallSession
+DialFromBrowserSessionResponse: TypeAlias = BrowserDialedCall
+CreateInboundBrowserSessionResponse: TypeAlias = InboundBrowserSession
 GetCallPermissionsResponse: TypeAlias = CallPermissions
 CreateCallPermissionRequestResponse: TypeAlias = CallPermissionRequest
 CreateWhatsAppCallResponse: TypeAlias = PlacedWhatsAppCall
@@ -24115,6 +24180,7 @@ SearchConversationsItem: TypeAlias = ConversationParticipantMatch
 GetConversationResponse: TypeAlias = ConversationDetail
 UpdateConversationResponse: TypeAlias = UpdatedConversation
 DeleteConversationResponse: TypeAlias = DeletedConversation
+GetMessengerContactResponse: TypeAlias = MessengerContact
 ListConversationMessagesItem: TypeAlias = ListConversationMessagesResponseDataItem
 CreateTypingIndicatorResponse: TypeAlias = TypingIndicator
 CreateThreadControlChangeResponse: TypeAlias = ThreadControlChange
@@ -24775,6 +24841,8 @@ __all__ = [
     "BrowseAdAccountTargetingQuery",
     "BrowseAdAccountTargetingResponse",
     "BrowseAdAccountTargetingResponseNodesItem",
+    "BrowserCallSession",
+    "BrowserDialedCall",
     "BusinessAgentAllowlistEntry",
     "BusinessAgentBudgets",
     "BusinessAgentBudgetsBudgetsItem",
@@ -25026,6 +25094,8 @@ __all__ = [
     "CreateBlogArticleBody",
     "CreateBlogArticleBodySeo",
     "CreateBlogArticleResponse",
+    "CreateBlogBody",
+    "CreateBlogResponse",
     "CreateBrandedCallingBusinessBody",
     "CreateBrandedCallingBusinessBodyBillingContact",
     "CreateBrandedCallingBusinessBodyOrganizationContact",
@@ -25045,6 +25115,7 @@ __all__ = [
     "CreateBroadcastRecipientImportBody",
     "CreateBroadcastRecipientImportResponse",
     "CreateBroadcastResponse",
+    "CreateBrowserCallSessionResponse",
     "CreateBusinessAgentAllowlistEntryBody",
     "CreateBusinessAgentAllowlistEntryResponse",
     "CreateBusinessAgentConnectorBody",
@@ -25281,6 +25352,8 @@ __all__ = [
     "CreateImessageGroupResponse",
     "CreateImessageOptInLinkBody",
     "CreateImessageOptInLinkResponse",
+    "CreateInboundBrowserSessionBody",
+    "CreateInboundBrowserSessionResponse",
     "CreateLeadFormTestLeadBody",
     "CreateLeadFormTestLeadResponse",
     "CreateMediaPreparationBody",
@@ -25563,6 +25636,7 @@ __all__ = [
     "DeleteAutomationResponse",
     "DeleteAutomationTemplateResponse",
     "DeleteBlogArticleResponse",
+    "DeleteBlogResponse",
     "DeleteBrandedCallingBusinessResponse",
     "DeleteBrandedCallingIdentityResponse",
     "DeleteBroadcastResponse",
@@ -25677,6 +25751,8 @@ __all__ = [
     "DestinationPageInstagramAccountOption1",
     "DestinationPlaylist",
     "DestinationScheduledFor",
+    "DialFromBrowserSessionBody",
+    "DialFromBrowserSessionResponse",
     "DialedCall",
     "DisablePhoneNumberSmsResponse",
     "DisablePhoneNumberVoiceResponse",
@@ -26114,6 +26190,7 @@ __all__ = [
     "GetMessageUsageQuery",
     "GetMessageUsageResponse",
     "GetMessagingProfileResponse",
+    "GetMessengerContactResponse",
     "GetMetricsCatalogQuery",
     "GetMetricsCatalogResponse",
     "GetNextQueueSlotResponse",
@@ -26300,6 +26377,9 @@ __all__ = [
     "ImessageSenderDetailHealthOption1",
     "ImportEmailSignaturesBody",
     "ImportEmailSignaturesResponse",
+    "InboundBrowserSession",
+    "InboundBrowserSessionOption1",
+    "InboundBrowserSessionOption2",
     "InboxMetricRow",
     "InboxMetricRowAccountOption1",
     "InboxMetricRowConversationOption1",
@@ -26978,6 +27058,7 @@ __all__ = [
     "MessagingProfileIceBreakersOption1Item",
     "MessagingProfileIceBreakersOption1ItemQuestionsItem",
     "MessagingProfileMenuOption1Item",
+    "MessengerContact",
     "MetaSavedAudience",
     "MetricDefinition",
     "MetricEntity",
@@ -27618,6 +27699,8 @@ __all__ = [
     "UpdateBalanceAutoRechargeResponse",
     "UpdateBlogArticleBody",
     "UpdateBlogArticleResponse",
+    "UpdateBlogBody",
+    "UpdateBlogResponse",
     "UpdateBrandedCallingIdentityBody",
     "UpdateBrandedCallingIdentityBodyReviewAnswersValue",
     "UpdateBrandedCallingIdentityResponse",

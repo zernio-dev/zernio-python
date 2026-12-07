@@ -14839,6 +14839,24 @@ class BlogsNamespace:
             ),
         )
 
+    def create_blog(
+        self, *, body: t.CreateBlogBody, **options: Unpack[CallOptions]
+    ) -> t.CreateBlogResponse:
+        return cast(
+            "t.CreateBlogResponse",
+            self._transport.send(operation_id="createBlog", body=body, options=options),
+        )
+
+    async def acreate_blog(
+        self, *, body: t.CreateBlogBody, **options: Unpack[CallOptions]
+    ) -> t.CreateBlogResponse:
+        return cast(
+            "t.CreateBlogResponse",
+            await self._transport.asend(
+                operation_id="createBlog", body=body, options=options
+            ),
+        )
+
     def get_blog(
         self, *, blog_id: str, **options: Unpack[CallOptions]
     ) -> t.GetBlogResponse:
@@ -14856,6 +14874,52 @@ class BlogsNamespace:
             "t.GetBlogResponse",
             await self._transport.asend(
                 operation_id="getBlog", path={"blogId": blog_id}, options=options
+            ),
+        )
+
+    def update_blog(
+        self, *, blog_id: str, body: t.UpdateBlogBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBlogResponse:
+        return cast(
+            "t.UpdateBlogResponse",
+            self._transport.send(
+                operation_id="updateBlog",
+                path={"blogId": blog_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_blog(
+        self, *, blog_id: str, body: t.UpdateBlogBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBlogResponse:
+        return cast(
+            "t.UpdateBlogResponse",
+            await self._transport.asend(
+                operation_id="updateBlog",
+                path={"blogId": blog_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_blog(
+        self, *, blog_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeleteBlogResponse:
+        return cast(
+            "t.DeleteBlogResponse",
+            self._transport.send(
+                operation_id="deleteBlog", path={"blogId": blog_id}, options=options
+            ),
+        )
+
+    async def adelete_blog(
+        self, *, blog_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeleteBlogResponse:
+        return cast(
+            "t.DeleteBlogResponse",
+            await self._transport.asend(
+                operation_id="deleteBlog", path={"blogId": blog_id}, options=options
             ),
         )
 
@@ -25201,6 +25265,80 @@ class CallsNamespace:
             ),
         )
 
+    def create_browser_call_session(
+        self, **options: Unpack[CallOptions]
+    ) -> t.CreateBrowserCallSessionResponse:
+        return cast(
+            "t.CreateBrowserCallSessionResponse",
+            self._transport.send(
+                operation_id="createBrowserCallSession", options=options
+            ),
+        )
+
+    async def acreate_browser_call_session(
+        self, **options: Unpack[CallOptions]
+    ) -> t.CreateBrowserCallSessionResponse:
+        return cast(
+            "t.CreateBrowserCallSessionResponse",
+            await self._transport.asend(
+                operation_id="createBrowserCallSession", options=options
+            ),
+        )
+
+    def dial_from_browser_session(
+        self,
+        *,
+        credential_id: str,
+        body: t.DialFromBrowserSessionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DialFromBrowserSessionResponse:
+        return cast(
+            "t.DialFromBrowserSessionResponse",
+            self._transport.send(
+                operation_id="dialFromBrowserSession",
+                path={"credentialId": credential_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def adial_from_browser_session(
+        self,
+        *,
+        credential_id: str,
+        body: t.DialFromBrowserSessionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DialFromBrowserSessionResponse:
+        return cast(
+            "t.DialFromBrowserSessionResponse",
+            await self._transport.asend(
+                operation_id="dialFromBrowserSession",
+                path={"credentialId": credential_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_inbound_browser_session(
+        self, *, body: t.CreateInboundBrowserSessionBody, **options: Unpack[CallOptions]
+    ) -> t.CreateInboundBrowserSessionResponse:
+        return cast(
+            "t.CreateInboundBrowserSessionResponse",
+            self._transport.send(
+                operation_id="createInboundBrowserSession", body=body, options=options
+            ),
+        )
+
+    async def acreate_inbound_browser_session(
+        self, *, body: t.CreateInboundBrowserSessionBody, **options: Unpack[CallOptions]
+    ) -> t.CreateInboundBrowserSessionResponse:
+        return cast(
+            "t.CreateInboundBrowserSessionResponse",
+            await self._transport.asend(
+                operation_id="createInboundBrowserSession", body=body, options=options
+            ),
+        )
+
     def get_call_permissions(
         self, *, query: t.GetCallPermissionsQuery, **options: Unpack[CallOptions]
     ) -> t.GetCallPermissionsResponse:
@@ -25992,6 +26130,30 @@ class ConversationsNamespace:
             "t.DeleteConversationResponse",
             await self._transport.asend(
                 operation_id="deleteConversation",
+                path={"conversationId": conversation_id},
+                options=options,
+            ),
+        )
+
+    def get_messenger_contact(
+        self, *, conversation_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetMessengerContactResponse:
+        return cast(
+            "t.GetMessengerContactResponse",
+            self._transport.send(
+                operation_id="getMessengerContact",
+                path={"conversationId": conversation_id},
+                options=options,
+            ),
+        )
+
+    async def aget_messenger_contact(
+        self, *, conversation_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetMessengerContactResponse:
+        return cast(
+            "t.GetMessengerContactResponse",
+            await self._transport.asend(
+                operation_id="getMessengerContact",
                 path={"conversationId": conversation_id},
                 options=options,
             ),
