@@ -54,8 +54,10 @@ def with_body_fields_folded(operation: Operation, arguments: JsonObject) -> Json
         folded[BODY_ARGUMENT] = body
     if not stray or not isinstance(body, dict | None):
         return {**folded, **stray}
-    folded[BODY_ARGUMENT] = {**stray, **(body or {})}
-    return folded
+    present = body or {}
+    colliding = {name: value for name, value in stray.items() if name in present}
+    movable = {name: value for name, value in stray.items() if name not in present}
+    return {**folded, BODY_ARGUMENT: {**present, **movable}, **colliding}
 
 
 def _parsed_body(body: object) -> object:

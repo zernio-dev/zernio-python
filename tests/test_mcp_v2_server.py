@@ -474,6 +474,21 @@ async def test_call_operation_still_refuses_a_flat_field_the_body_does_not_take(
     assert route.call_count == 0
 
 
+@respx.mock
+async def test_call_operation_refuses_a_flat_field_that_contradicts_the_body():
+    route = respx.post(url__startswith=API).mock(return_value=httpx.Response(201))
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": "createProfile",
+            "arguments": {"name": "A", "body": {"name": "B"}},
+        },
+    )
+    assert result.is_error
+    assert "invalid_arguments" in _text(result)
+    assert route.call_count == 0
+
+
 async def test_call_operation_refuses_an_unknown_operation():
     result = await _call("call_operation", {"operation_id": "noSuchThing"})
     assert result.is_error
