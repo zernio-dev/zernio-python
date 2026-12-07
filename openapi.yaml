@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.132915"
+  version: "1.20261207.135619"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -30649,7 +30649,7 @@ components:
         businessId: { type: string, description: "Business Manager id that owns the ad account, when reported." }
     ManagedAdsEnrollment:
       type: object
-      description: 'The workspace''s application for ad accounts by Zernio (Zernio-managed ad accounts), as the applicant sees it.'
+      description: 'One business''s application for ad accounts by Zernio (Zernio-managed ad accounts), as the applicant sees it. A workspace (an agency, or a platform for its customers) holds one per business.'
       required: [id, status, entityType, legalName, website, industry, vatId, country, currency, contactName, contactEmail, contactEmailVerified, contactEmailVerificationSentAt, contactEmailVerificationExpiresAt, contactPhone, registeredAddress, registrationDocumentUploaded, representativeIdUploaded, feeBps, feeAcceptedAt, decisionReason, decidedAt, createdAt]
       properties:
         id: { type: string }
@@ -30693,6 +30693,7 @@ components:
         decisionReason: { type: [string, "null"], description: 'Why the application was rejected. Null otherwise.' }
         decidedAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
+        profileId: { type: [string, "null"], description: 'The profile the business is linked to, if any. Set when the business applies (`profileId`).' }
     ManagedAdAccountState:
       type: object
       description: 'Where an ad account by Zernio stands, with the sentence to show.'
@@ -30828,6 +30829,7 @@ components:
           required: [id, accountId, platform, adAccountId, name, status, currency, timeZone, feeBps, createdAt, pageConnection]
           properties:
             id: { type: string, description: 'The ad account by Zernio''s id (`managedAdAccountId`).' }
+            enrollmentId: { type: [string, "null"], description: 'The business (application) the account was opened for.' }
             accountId: { type: [string, "null"], description: 'The ads account id to use with the other ads endpoints. Null until the account is open.' }
             platform: { type: string, enum: [metaads, googleads] }
             adAccountId: { type: [string, "null"], description: 'The ad account id on the network. Null until it is created.' }
@@ -30867,6 +30869,7 @@ components:
         enrollment:
           type: object
           properties:
+            id: { type: [string, "null"], description: 'The business''s application the account waits for. Null before applying.' }
             status: { type: [string, "null"], description: 'The application''s status, null before applying.' }
             apply: { type: string, description: 'Where to apply: `POST /v1/ads/managed/enrollment`.' }
 
@@ -57780,12 +57783,17 @@ paths:
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
-        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the workspace's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
+        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the business's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
 
         On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
 
+        A workspace can hold many businesses (an agency, or a platform for its customers): each account opens for one of them (`enrollmentId`), under its legal name, and its ads are checked against its website. A business Zernio approved opens more accounts without applying again.
+
         ### Errors
 
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): the workspace has several businesses and neither `enrollmentId` nor an exact `customerLegalName` names one. `details.enrollments` lists them.
+        - 404 on `enrollmentId`: no such business in the workspace.
+        - 409 `invalid_resource_state`: the business's application was rejected.
         - 404: the profile is not found, or the network is not offered.
         - 409 `usage_billing_required`: the workspace pays per seat; ad accounts by Zernio are paid from the usage balance.
         - 409: the profile has no workspace yet, or the workspace has no billing set up.
@@ -57804,11 +57812,12 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [profileId, timeZone, customerLegalName]
+              required: [profileId, timeZone]
               properties:
                 profileId: { type: string, description: 'The profile to open the account in.' }
                 timeZone: { type: string, maxLength: 64, description: 'IANA time zone of the account, for example `Europe/Madrid`. Days of spend are counted in it.' }
-                customerLegalName: { type: string, maxLength: 200, description: 'The legal name of the business the ads are for.' }
+                enrollmentId: { type: string, description: 'The business the account is for: the `id` of one of the workspace''s applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when the workspace has one business.' }
+                customerLegalName: { type: string, maxLength: 200, description: 'The legal name of the business the ads are for. Without `enrollmentId`, it picks the business whose legal name matches exactly (case, punctuation and legal suffix aside). Required before the workspace has applied.' }
                 name: { type: string, maxLength: 100, description: 'The account''s name.' }
                 endAdvertiserId: { type: string, pattern: '^[1-9]\d*$', description: 'Meta: the numeric id of your Facebook Page the ads are for.' }
                 dsaPayor: { type: string, maxLength: 200, description: 'Meta: who pays for the ads, as the EU Digital Services Act asks.' }
@@ -117146,7 +117155,8 @@ paths:
       description: |
         The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts, paid from your balance), what Google's advertiser verification still asks for on its Google accounts, and the billing address to suggest as the registered address.
 
-        - `enrollment`: null until the workspace applies (`POST /v1/ads/managed/enrollment`).
+        - `enrollment`: the workspace's main business (the latest approved, else the one in review, else the latest). Null until the workspace applies (`POST /v1/ads/managed/enrollment`).
+        - `enrollments`: every business of the workspace, newest first.
         - `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`. `display: verify_with_google`: once Zernio shares Google's verification link (usually for an individual), verify at `link` before `deadline`.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
@@ -117157,13 +117167,16 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [enrollment, googleVerifications, prefill]
+                required: [enrollment, enrollments, googleVerifications, prefill]
                 properties:
                   enrollment:
                     description: 'Null until the workspace applies.'
                     anyOf:
                       - $ref: '#/components/schemas/ManagedAdsEnrollment'
                       - type: "null"
+                  enrollments:
+                    type: array
+                    items: { $ref: '#/components/schemas/ManagedAdsEnrollment' }
                   googleVerifications:
                     type: array
                     items:
@@ -117171,6 +117184,7 @@ paths:
                       required: [managedAdAccountId, name, platformAdAccountId, display]
                       properties:
                         managedAdAccountId: { type: string }
+                        enrollmentId: { type: [string, "null"], description: 'The business the account was opened for: Google verifies that business.' }
                         name: { type: string }
                         platformAdAccountId: { type: [string, "null"], description: 'The Google Ads customer id.' }
                         display: { type: string, enum: [handled, documents_needed, verify_with_google], description: '`handled`: Zernio completes the verification, nothing for you to do. `documents_needed`: upload what `needs` lists. `verify_with_google`: verify at Google, at `link`, which Zernio shared (usually for an individual applicant).' }
@@ -117204,7 +117218,9 @@ paths:
       x-platforms: [meta, google]
       summary: Apply for ad accounts by Zernio
       description: |
-        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance, with a fee on media spend (`feeBps`). One live application per workspace.
+        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance, with a fee on media spend (`feeBps`).
+
+        One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
         Unless the contact email is your own verified login, a 6-digit code is emailed to `contactEmail` and the application waits (`status: awaiting_email_verification`) until you send it to `POST /v1/ads/managed/enrollment/verify-email`.
 
@@ -117222,7 +117238,7 @@ paths:
         - 400 `invalid_field_value` on `industry`: a restricted industry (crypto, gambling, finance, health, weight loss, political, dating, adult, weapons, tobacco). Connect your own ad account instead.
         - 400 `invalid_field_value` on `registrationDocumentKey`: sent with `entityType: individual`, or not an upload of this workspace that is in place (a PDF, JPEG or PNG of at most 10 MB).
         - 402 `payment_method_required`: `switchBilling` needs a card first. Nothing changed; `details.switch` and `details.pricing` say so.
-        - 409 `invalid_resource_state`: the workspace already applied or is approved.
+        - 409 `invalid_resource_state` (`details.reason: enrollment_exists`, with `details.enrollmentId`): the same business (same tax id, else same legal name and country) already applied or is approved.
         - 409 `usage_billing_required`: the workspace pays per seat and `switchBilling` was not sent. `details.pricing` compares the plan with usage-based billing.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
@@ -117235,6 +117251,7 @@ paths:
               required: [legalName, website, industry, country, contactName, contactEmail, acceptFee]
               properties:
                 entityType: { type: string, enum: [business, individual], default: business, description: 'Who applies: a `business`, or an `individual` (a sole trader, for example).' }
+                profileId: { type: string, description: 'A profile of the workspace to link the business to (404 when it is not one).' }
                 legalName: { type: string, minLength: 2, maxLength: 200, description: 'The business''s registered name, or the person''s full legal name with `entityType: individual`.' }
                 website: { type: string, format: uri, maxLength: 300, description: 'The business''s website (http or https).' }
                 industry:
@@ -117310,7 +117327,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: 'Already applied or approved (`invalid_resource_state`), or the workspace pays per seat (`usage_billing_required`, with `details.pricing`).'
+          description: 'The same business already applied or is approved (`invalid_resource_state`, `details.reason: enrollment_exists`), or the workspace pays per seat (`usage_billing_required`, with `details.pricing`).'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -117330,6 +117347,7 @@ paths:
         ### Errors
 
         - 400 `invalid_field_value` on a document key: not this workspace's upload, not uploaded yet, or not a PDF, JPEG or PNG of at most 10 MB.
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: the workspace has no live application.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
@@ -117340,6 +117358,7 @@ paths:
             schema:
               type: object
               properties:
+                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
                 registeredAddress: { type: string, minLength: 10, maxLength: 500 }
                 registrationDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded company registration document.' }
                 representativeIdDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative.' }
@@ -117384,6 +117403,7 @@ paths:
         ### Errors
 
         - 400 `invalid_field_value` on `code`: the code is wrong or expired. Ask for a new one with `POST /v1/ads/managed/enrollment/resend-verification`.
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
         - 429 `too_many_attempts`: too many wrong codes. Ask for a new one.
 
@@ -117397,6 +117417,7 @@ paths:
               required: [code]
               properties:
                 code: { type: string, pattern: '^\d{6}$', description: 'The 6 digits from the confirmation email.' }
+                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
       responses:
         '200':
           description: The application, with the email confirmed
@@ -117442,11 +117463,20 @@ paths:
       tags: [Ad Accounts]
       x-platforms: [meta, google]
       summary: Resend the contact email code
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
       description: |
         Sends a new confirmation code to the application's contact email. The previous code stops working.
 
         ### Errors
 
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
         - 429 `rate_limited`: once a minute, and at most 5 emails per application (then contact support).
 
@@ -117461,6 +117491,8 @@ paths:
                 required: [enrollment]
                 properties:
                   enrollment: { $ref: '#/components/schemas/ManagedAdsEnrollment' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -117502,6 +117534,7 @@ paths:
         ### Errors
 
         - 400 `invalid_field_value` on `contactEmail`: not on the website's domain, or already the contact email (ask for a new code instead).
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: the application is not waiting for its email to be confirmed.
         - 429 `rate_limited`: wait a minute, or the 5 emails are used up.
 
@@ -117515,6 +117548,7 @@ paths:
               required: [contactEmail]
               properties:
                 contactEmail: { type: string, format: email, maxLength: 254 }
+                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
       responses:
         '200':
           description: The application with the new contact email
@@ -118166,6 +118200,7 @@ paths:
                               required: [id, accountId, profileId, platform, name, platformAdAccountId, status, pause, monthlyCapCents, spendMonthCents, resumedAt, createdAt, conversions, transition]
                               properties:
                                 id: { type: string, description: 'The ad account by Zernio''s id (`managedAdAccountId`).' }
+                                enrollmentId: { type: [string, "null"], description: 'The business (application) the account was opened for.' }
                                 accountId: { type: [string, "null"], description: 'The ads account id to use with the other ads endpoints. Null until the account is open, and once it is closed.' }
                                 profileId: { type: [string, "null"] }
                                 platform: { type: string, enum: [metaads, googleads] }
@@ -118243,7 +118278,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [currency, from, to, feeBps, spendCents, feeCents, accounts]
+                required: [currency, from, to, feeBps, spendCents, feeCents, accounts, businesses]
                 properties:
                   currency: { type: string, enum: [usd, eur] }
                   from: { type: string, format: date-time }
@@ -118255,9 +118290,10 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [managedAdAccountId, spendCents, feeCents, days]
+                      required: [managedAdAccountId, enrollmentId, spendCents, feeCents, days]
                       properties:
                         managedAdAccountId: { type: string }
+                        enrollmentId: { type: [string, "null"], description: 'The business the account was opened for.' }
                         spendCents: { type: integer }
                         feeCents: { type: integer }
                         days:
@@ -118271,6 +118307,18 @@ paths:
                               feeCents: { type: integer }
                               final: { type: boolean, description: 'True once the charge will not move; false while a true-up may still adjust it.' }
                               heldSpendCents: { type: integer, description: 'Google: cost Google served that day above what it bills (past twice the daily budget, or the month''s limit). Google covers it, so it is never charged to your balance.' }
+                  businesses:
+                    type: array
+                    description: 'The same charges added up per business (application): one balance pays for every business of the workspace.'
+                    items:
+                      type: object
+                      required: [enrollmentId, legalName, spendCents, feeCents, managedAdAccountIds]
+                      properties:
+                        enrollmentId: { type: [string, "null"], description: 'Null for accounts that name no business.' }
+                        legalName: { type: [string, "null"] }
+                        spendCents: { type: integer }
+                        feeCents: { type: integer }
+                        managedAdAccountIds: { type: array, items: { type: string } }
                   owedCurrency: { type: string, enum: [usd], description: 'Only with `currency: usd`.' }
                   owedCents: { type: integer, description: 'Only with `currency: usd`: what the balance is below zero now.' }
                   owedExplanation: { type: [string, "null"], description: 'Only with `currency: usd`: the sentence to show while something is owed.' }

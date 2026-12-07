@@ -3732,6 +3732,337 @@ class AdChangeFailedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class ManagedBusiness(TypedDict, total=False):
+    id: Required[str]
+    status: Required[
+        Literal["awaiting_email_verification", "pending", "approved", "rejected"]
+    ]
+    review: Required[Literal["automatic", "person"] | None]
+    profileId: Required[str | None]
+    entityType: Required[Literal["business", "individual"]]
+    verifiesWithGoogle: Required[bool]
+    legalName: Required[str]
+    website: Required[str]
+    industry: Required[str]
+    vatId: Required[str]
+    country: Required[str]
+    currency: Required[str]
+    contactName: Required[str]
+    contactEmail: Required[str]
+    contactEmailVerified: Required[bool]
+    contactEmailVerificationSentAt: Required[str | None]
+    contactEmailVerificationExpiresAt: Required[str | None]
+    contactPhone: Required[str | None]
+    registeredAddress: Required[str | None]
+    registrationDocumentUploaded: Required[bool]
+    representativeIdUploaded: Required[bool]
+    feeBps: Required[int]
+    feeAcceptedAt: Required[str]
+    decisionReason: Required[str | None]
+    decidedAt: Required[str | None]
+    createdAt: Required[str]
+
+
+class OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option1(
+    TypedDict, total=False
+):
+    type: Required[Literal["reconnect_facebook"]]
+    accountId: Required[str]
+    connect: Required[str]
+
+
+class OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option2(
+    TypedDict, total=False
+):
+    type: Required[Literal["approve_in_business_settings"]]
+    url: Required[str]
+
+
+class OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option3(
+    TypedDict, total=False
+):
+    type: Required[Literal["add_page_to_business_portfolio"]]
+    url: Required[str]
+
+
+class OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option4(
+    TypedDict, total=False
+):
+    type: Required[Literal["create_business_portfolio"]]
+    request: Required[str]
+    consent: Required[str]
+    fallbackUrl: Required[str]
+
+
+class OpenedManagedAdAccountOption1AccountPageConnection(TypedDict, total=False):
+    status: Required[Literal["none", "pending", "approved", "failed"]]
+    pageId: Required[str | None]
+    instagramAccountId: Required[str | None]
+    waitingFor: Required[
+        Literal["facebook_permission", "business_settings_approval", "page_portfolio"]
+        | None
+    ]
+    nextAction: Required[
+        OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option1
+        | OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option2
+        | OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option3
+        | OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option4
+        | None
+    ]
+    failureReason: Required[str | None]
+    approvedAt: Required[str | None]
+    checkedAt: Required[str | None]
+    pickedAutomatically: Required[bool]
+
+
+class OpenedManagedAdAccountOption1Account(TypedDict, total=False):
+    id: Required[str]
+    enrollmentId: Required[str | None]
+    accountId: Required[str | None]
+    platform: Required[Literal["metaads", "googleads"]]
+    adAccountId: Required[str | None]
+    name: Required[str]
+    status: Required[
+        Literal[
+            "requested",
+            "provisioning",
+            "active",
+            "paused_budget",
+            "paused_policy",
+            "paused_customer",
+            "suspended",
+            "settling",
+            "closed",
+            "failed",
+        ]
+    ]
+    currency: Required[str]
+    timeZone: Required[str]
+    feeBps: Required[int]
+    createdAt: Required[str]
+    pageConnection: Required[OpenedManagedAdAccountOption1AccountPageConnection]
+
+
+class OpenedManagedAdAccountOption1ConversionsOption1DestinationsItem(
+    TypedDict, total=False
+):
+    destinationId: Required[str]
+    eventNames: Required[list[str] | None]
+
+
+class OpenedManagedAdAccountOption1ConversionsOption1MissedEventsItem(
+    TypedDict, total=False
+):
+    eventName: Required[str]
+    reason: Required[str]
+
+
+class OpenedManagedAdAccountOption1ConversionsOption1(TypedDict, total=False):
+    state: Required[Literal["connected"]]
+    automatic: Required[bool]
+    destinations: Required[
+        list[OpenedManagedAdAccountOption1ConversionsOption1DestinationsItem]
+    ]
+    missedEvents: list[OpenedManagedAdAccountOption1ConversionsOption1MissedEventsItem]
+
+
+class OpenedManagedAdAccountOption1ConversionsOption2(TypedDict, total=False):
+    state: Required[Literal["needs_tag"]]
+
+
+class OpenedManagedAdAccountOption1ConversionsOption3(TypedDict, total=False):
+    state: Required[Literal["not_connected"]]
+    reason: Required[str]
+
+
+class OpenedManagedAdAccountOption1(TypedDict, total=False):
+    state: Required[Literal["open"]]
+    account: Required[OpenedManagedAdAccountOption1Account]
+    managedByZernio: Required[bool]
+    conversions: (
+        OpenedManagedAdAccountOption1ConversionsOption1
+        | OpenedManagedAdAccountOption1ConversionsOption2
+        | OpenedManagedAdAccountOption1ConversionsOption3
+    )
+
+
+class OpenedManagedAdAccountOption2Enrollment(TypedDict, total=False):
+    id: Required[str | None]
+    status: Required[str | None]
+    apply: Required[str]
+
+
+class OpenedManagedAdAccountOption2(TypedDict, total=False):
+    state: Required[Literal["requested"]]
+    account: Required[OpenedManagedAdAccountOption1Account]
+    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"]]
+    takingLonger: Required[bool]
+    message: Required[str]
+    enrollment: Required[OpenedManagedAdAccountOption2Enrollment]
+    managedByZernio: Required[bool]
+
+
+class ManagedAdBudgetNegativeBreakdown(TypedDict, total=False):
+    adSpendCents: Required[int]
+    otherUsageCents: Required[int]
+
+
+class ManagedAdBudgetEnrollmentOption1(TypedDict, total=False):
+    status: Required[
+        Literal["awaiting_email_verification", "pending", "approved", "rejected"]
+    ]
+    reason: Required[str | None]
+    legalName: Required[str]
+    feeAcceptedAt: Required[str]
+    review: Required[Literal["automatic", "person"] | None]
+
+
+class ManagedAdBudgetAccountsItemPauseOption1(TypedDict, total=False):
+    reason: Required[
+        Literal[
+            "budget",
+            "monthly_limit",
+            "charge_failed",
+            "policy",
+            "paused_by_you",
+            "paused_by_api",
+            "suspended",
+            "verification_deadline",
+            "verification_failed",
+        ]
+    ]
+    message: Required[str]
+
+
+class ManagedAdBudgetAccountsItemConversionsOption1Option1(TypedDict, total=False):
+    state: Required[Literal["connected"]]
+    automatic: Required[bool]
+    destinations: Required[
+        list[OpenedManagedAdAccountOption1ConversionsOption1DestinationsItem]
+    ]
+
+
+class ManagedAdBudgetAccountsItemDailyBudgetLimitOption1(TypedDict, total=False):
+    appliedCents: Required[int]
+    requestedCents: Required[int]
+
+
+class ManagedAdBudgetAccountsItem(TypedDict, total=False):
+    id: Required[str]
+    enrollmentId: Required[str | None]
+    accountId: Required[str | None]
+    profileId: Required[str | None]
+    platform: Required[Literal["metaads", "googleads"]]
+    name: Required[str]
+    platformAdAccountId: Required[str | None]
+    status: Required[str]
+    pause: Required[ManagedAdBudgetAccountsItemPauseOption1 | None]
+    monthlyCapCents: Required[int | None]
+    spendMonthCents: Required[int]
+    resumedAt: Required[str | None]
+    createdAt: Required[str]
+    conversions: Required[
+        ManagedAdBudgetAccountsItemConversionsOption1Option1
+        | OpenedManagedAdAccountOption1ConversionsOption2
+        | OpenedManagedAdAccountOption1ConversionsOption3
+        | None
+    ]
+    dailyBudgetLimit: Required[
+        ManagedAdBudgetAccountsItemDailyBudgetLimitOption1 | None
+    ]
+    transition: Required[Literal["switching_on", "switching_off"] | None]
+    state: Required[
+        Literal[
+            "requested", "open", "failed", "paused", "suspended", "settling", "closed"
+        ]
+    ]
+    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"] | None]
+    reason: Required[str | None]
+    message: Required[str | None]
+    takingLonger: Required[bool]
+    platformStatus: Required[str | None]
+    settlesAt: Required[str | None]
+    closesUnusedAt: Required[str | None]
+    canKeep: Required[bool]
+    canPause: Required[bool]
+    canResume: Required[bool]
+
+
+class ManagedAdBudget(TypedDict, total=False):
+    state: Required[
+        Literal[
+            "not_enrolled", "in_review", "rejected", "active", "low", "empty", "paused"
+        ]
+    ]
+    currency: Required[str]
+    balanceCents: Required[int]
+    owedCents: Required[int]
+    owedExplanation: Required[str | None]
+    totalBalanceCents: int
+    creditCents: int
+    internalBilling: bool
+    adsEverSpent: bool
+    negativeBreakdown: ManagedAdBudgetNegativeBreakdown
+    feeBps: Required[int]
+    spendTodayCents: Required[int]
+    feeTodayCents: Required[int]
+    spendMonthCents: Required[int]
+    feeMonthCents: Required[int]
+    runwayDays: Required[int | None]
+    paceCentsPerDay: float
+    lowBalance: Required[Literal["low", "critical"] | None]
+    runsAboveCents: Required[int | None]
+    resumesAboveCents: Required[int | None]
+    fullSpeedAboveCents: Required[int | None]
+    firstAdRunsAboveCents: int | None
+    liveDailyBudgetCents: Required[int]
+    enrollment: Required[ManagedAdBudgetEnrollmentOption1 | None]
+    accounts: Required[list[ManagedAdBudgetAccountsItem]]
+
+
+class ManagedAdSpendStatementAccountsItemDaysItem(TypedDict, total=False):
+    day: Required[str]
+    spendCents: Required[int]
+    feeCents: Required[int]
+    final: Required[bool]
+    heldSpendCents: int
+
+
+class ManagedAdSpendStatementAccountsItem(TypedDict, total=False):
+    managedAdAccountId: Required[str]
+    enrollmentId: Required[str | None]
+    spendCents: Required[int]
+    feeCents: Required[int]
+    days: Required[list[ManagedAdSpendStatementAccountsItemDaysItem]]
+
+
+class ManagedAdSpendStatementBusinessesItem(TypedDict, total=False):
+    enrollmentId: Required[str | None]
+    legalName: Required[str | None]
+    spendCents: Required[int]
+    feeCents: Required[int]
+    managedAdAccountIds: Required[list[str]]
+
+
+ManagedAdSpendStatement = TypedDict(
+    "ManagedAdSpendStatement",
+    {
+        "currency": 'Required[Literal["usd", "eur"]]',
+        "from": "Required[str]",
+        "to": "Required[str]",
+        "feeBps": "Required[int]",
+        "spendCents": "Required[int]",
+        "feeCents": "Required[int]",
+        "accounts": "Required[list[ManagedAdSpendStatementAccountsItem]]",
+        "businesses": "Required[list[ManagedAdSpendStatementBusinessesItem]]",
+        "owedCurrency": 'Literal["usd"]',
+        "owedCents": "int",
+        "owedExplanation": "str | None",
+    },
+    total=False,
+)
+
+
 class AdChangeTargetOption1(TypedDict, total=False):
     type: Required[
         Literal[
@@ -3942,58 +4273,6 @@ class ManagedAdsCapabilities(TypedDict, total=False):
     checkedChanges: Required[list[str]]
 
 
-class ManagedAdAccountPagePageConnectionNextActionOption1Option1(
-    TypedDict, total=False
-):
-    type: Required[Literal["reconnect_facebook"]]
-    accountId: Required[str]
-    connect: Required[str]
-
-
-class ManagedAdAccountPagePageConnectionNextActionOption1Option2(
-    TypedDict, total=False
-):
-    type: Required[Literal["approve_in_business_settings"]]
-    url: Required[str]
-
-
-class ManagedAdAccountPagePageConnectionNextActionOption1Option3(
-    TypedDict, total=False
-):
-    type: Required[Literal["add_page_to_business_portfolio"]]
-    url: Required[str]
-
-
-class ManagedAdAccountPagePageConnectionNextActionOption1Option4(
-    TypedDict, total=False
-):
-    type: Required[Literal["create_business_portfolio"]]
-    request: Required[str]
-    consent: Required[str]
-    fallbackUrl: Required[str]
-
-
-class ManagedAdAccountPagePageConnection(TypedDict, total=False):
-    status: Required[Literal["none", "pending", "approved", "failed"]]
-    pageId: Required[str | None]
-    instagramAccountId: Required[str | None]
-    waitingFor: Required[
-        Literal["facebook_permission", "business_settings_approval", "page_portfolio"]
-        | None
-    ]
-    nextAction: Required[
-        ManagedAdAccountPagePageConnectionNextActionOption1Option1
-        | ManagedAdAccountPagePageConnectionNextActionOption1Option2
-        | ManagedAdAccountPagePageConnectionNextActionOption1Option3
-        | ManagedAdAccountPagePageConnectionNextActionOption1Option4
-        | None
-    ]
-    failureReason: Required[str | None]
-    approvedAt: Required[str | None]
-    checkedAt: Required[str | None]
-    pickedAutomatically: Required[bool]
-
-
 class ManagedAdAccountPageCandidatesItem(TypedDict, total=False):
     pageId: Required[str]
     name: Required[str | None]
@@ -4001,7 +4280,7 @@ class ManagedAdAccountPageCandidatesItem(TypedDict, total=False):
 
 
 class ManagedAdAccountPage(TypedDict, total=False):
-    pageConnection: Required[ManagedAdAccountPagePageConnection]
+    pageConnection: Required[OpenedManagedAdAccountOption1AccountPageConnection]
     candidates: Required[list[ManagedAdAccountPageCandidatesItem]]
     suggestedPageId: Required[str | None]
 
@@ -13969,6 +14248,98 @@ class ListGoogleBusinessCategoryAttributeMetadataQuery(TypedDict, total=False):
     languageCode: str
 
 
+class ListManagedBusinessesResponse(TypedDict, total=False):
+    data: Required[list[ManagedBusiness]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class CreateManagedBusinessBody(TypedDict, total=False):
+    entityType: Literal["business", "individual"]
+    legalName: Required[str]
+    website: Required[str]
+    industry: Required[
+        Literal[
+            "ecommerce",
+            "software",
+            "agency",
+            "professional_services",
+            "education",
+            "hospitality",
+            "local_services",
+            "media",
+            "real_estate",
+            "nonprofit",
+            "other",
+            "crypto",
+            "gambling",
+            "finance",
+            "health",
+            "weight_loss",
+            "political",
+            "dating",
+            "adult",
+            "weapons",
+            "tobacco",
+        ]
+    ]
+    vatId: str
+    country: Required[str]
+    currency: Literal["USD"]
+    contactName: Required[str]
+    contactEmail: Required[str]
+    contactPhone: str
+    registeredAddress: str
+    registrationDocumentKey: str
+    brandName: str
+    applyingFor: Literal["own", "client"]
+    clientNote: str
+    acceptFee: Required[Literal[True]]
+    profileId: str
+
+
+class UpdateManagedBusinessBody(TypedDict, total=False):
+    profileId: str | None
+    registeredAddress: str
+    registrationDocumentKey: str
+    representativeIdDocumentKey: str
+
+
+class ConfirmManagedBusinessEmailBody(TypedDict, total=False):
+    code: Required[str]
+
+
+class ChangeManagedBusinessContactEmailBody(TypedDict, total=False):
+    contactEmail: Required[str]
+
+
+class AnswerManagedBusinessInfoRequestBody(TypedDict, total=False):
+    answer: Required[str]
+    requestId: str
+
+
+class OpenManagedAdAccountBody(TypedDict, total=False):
+    platform: Required[Literal["metaads", "googleads"]]
+    profileId: Required[str]
+    timeZone: Required[str]
+    enrollmentId: str
+    customerLegalName: str
+    name: str
+    endAdvertiserId: str
+    dsaPayor: str
+    alertEmail: str
+
+
+GetManagedAdSpendStatementQuery = TypedDict(
+    "GetManagedAdSpendStatementQuery",
+    {
+        "from": "Required[str]",
+        "to": "Required[str]",
+        "currency": 'Literal["usd", "eur"]',
+    },
+    total=False,
+)
+
+
 class GetAdUrlTagsResponse(TypedDict, total=False):
     adId: Required[str]
     platform: Required[str]
@@ -17349,10 +17720,6 @@ class StartWhatsAppCallerIdVerificationResponse(TypedDict, total=False):
     verified: Required[bool]
     codeSent: bool
     method: Literal["sms", "call"]
-
-
-class VerifyWhatsAppCallerIdBody(TypedDict, total=False):
-    code: Required[str]
 
 
 class RegisterWhatsAppNumberBody(TypedDict, total=False):
@@ -23384,6 +23751,9 @@ AdAudienceRequest: TypeAlias = (
     | AdAudienceRequestOption8
     | AdAudienceRequestOption9
 )
+OpenedManagedAdAccount: TypeAlias = (
+    OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
+)
 AdValidation: TypeAlias = AdSetValidation
 PostMetricBreakdown: TypeAlias = dict[str, float]
 AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
@@ -23815,6 +24185,18 @@ ListGoogleBusinessCategoryAttributeMetadataResponse: TypeAlias = (
 ListGoogleBusinessCategoryAttributeMetadataItem: TypeAlias = (
     GoogleBusinessAttributeMetadata
 )
+ListManagedBusinessesQuery: TypeAlias = ListConnectionInvitesQuery
+ListManagedBusinessesItem: TypeAlias = ManagedBusiness
+CreateManagedBusinessResponse: TypeAlias = ManagedBusiness
+GetManagedBusinessResponse: TypeAlias = ManagedBusiness
+UpdateManagedBusinessResponse: TypeAlias = ManagedBusiness
+ConfirmManagedBusinessEmailResponse: TypeAlias = ManagedBusiness
+ResendManagedBusinessEmailCodeResponse: TypeAlias = ManagedBusiness
+ChangeManagedBusinessContactEmailResponse: TypeAlias = ManagedBusiness
+AnswerManagedBusinessInfoRequestResponse: TypeAlias = ManagedBusiness
+OpenManagedAdAccountResponse: TypeAlias = OpenedManagedAdAccount
+GetManagedAdBudgetResponse: TypeAlias = ManagedAdBudget
+GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
 UpdateAdUrlTagsResponse: TypeAlias = GetAdUrlTagsResponse | AdChange
 ListAdAccountsItem: TypeAlias = ListAdAccountsResponseDataItem
 ListAdAccountAdsItem: TypeAlias = Ad
@@ -24172,8 +24554,9 @@ ClearWhatsAppConversationalAutomationResponse: TypeAlias = (
 EnableWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
 UpdateWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
 DisableWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
+VerifyWhatsAppCallerIdBody: TypeAlias = ConfirmManagedBusinessEmailBody
 VerifyWhatsAppCallerIdResponse: TypeAlias = StartWhatsAppCallerIdVerificationResponse
-VerifyWhatsAppVerificationCodeBody: TypeAlias = VerifyWhatsAppCallerIdBody
+VerifyWhatsAppVerificationCodeBody: TypeAlias = ConfirmManagedBusinessEmailBody
 ListWhatsAppGroupsQuery: TypeAlias = ListOAuthAppsQuery
 ListWhatsAppGroupsItem: TypeAlias = ListWhatsAppGroupsResponseDataItem
 UpdateWhatsAppGroupResponse: TypeAlias = GetWhatsAppGroupResponse
@@ -24212,7 +24595,7 @@ UpdateBrandedCallingIdentityResponse: TypeAlias = (
     ListBrandedCallingIdentitiesResponseDataItem
 )
 DeleteBrandedCallingIdentityResponse: TypeAlias = DeleteBusinessAgentFaqResponse
-VerifyBrandedCallingEmailBody: TypeAlias = VerifyWhatsAppCallerIdBody
+VerifyBrandedCallingEmailBody: TypeAlias = ConfirmManagedBusinessEmailBody
 VerifyBrandedCallingEmailResponse: TypeAlias = (
     ListBrandedCallingIdentitiesResponseDataItem
 )
@@ -24541,7 +24924,7 @@ CreateSupportRunResponse: TypeAlias = StartedSupportRunJob
 GetSupportRunResponse: TypeAlias = SupportRun
 CreateVerificationResponse: TypeAlias = CreatedVerification
 GetVerificationResponse: TypeAlias = Verification
-CreateVerificationCheckBody: TypeAlias = VerifyWhatsAppCallerIdBody
+CreateVerificationCheckBody: TypeAlias = ConfirmManagedBusinessEmailBody
 CreateVerificationCheckResponse: TypeAlias = VerificationCheck
 ListWorkspacesQuery: TypeAlias = ListOAuthAppsQuery
 ListWorkspacesItem: TypeAlias = Workspace
@@ -24976,6 +25359,8 @@ __all__ = [
     "AdsSyncJob",
     "AdsSyncJobResultOption1",
     "AnalyticsOffAccount",
+    "AnswerManagedBusinessInfoRequestBody",
+    "AnswerManagedBusinessInfoRequestResponse",
     "ApiKey",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
@@ -25168,6 +25553,8 @@ __all__ = [
     "ChangeCollectionChannelsResponse",
     "ChangeCollectionProductsBody",
     "ChangeCollectionProductsResponse",
+    "ChangeManagedBusinessContactEmailBody",
+    "ChangeManagedBusinessContactEmailResponse",
     "ChangeProductChannelsBody",
     "ChangeProductChannelsResponse",
     "ChangeProductInventoryBody",
@@ -25207,6 +25594,8 @@ __all__ = [
     "CompletedMediaUpload",
     "ConfirmAdChangeResponse",
     "ConfirmBalanceTopUpResponse",
+    "ConfirmManagedBusinessEmailBody",
+    "ConfirmManagedBusinessEmailResponse",
     "ConfirmPayoutBatchResponse",
     "ConnectImapMailboxBody",
     "ConnectImapMailboxBodyIdentitiesItem",
@@ -25600,6 +25989,8 @@ __all__ = [
     "CreateInboundBrowserSessionResponse",
     "CreateLeadFormTestLeadBody",
     "CreateLeadFormTestLeadResponse",
+    "CreateManagedBusinessBody",
+    "CreateManagedBusinessResponse",
     "CreateMediaPreparationBody",
     "CreateMediaPreparationResponse",
     "CreateMediaUploadBody",
@@ -26441,7 +26832,11 @@ __all__ = [
     "GetLeadFormResponse",
     "GetManagedAdAccountMerchantCenterResponse",
     "GetManagedAdAccountPageResponse",
+    "GetManagedAdBudgetResponse",
+    "GetManagedAdSpendStatementQuery",
+    "GetManagedAdSpendStatementResponse",
     "GetManagedAdsCapabilitiesResponse",
+    "GetManagedBusinessResponse",
     "GetMediaUploadLinkResponse",
     "GetMessageAttachmentResponse",
     "GetMessageUsageQuery",
@@ -27076,6 +27471,9 @@ __all__ = [
     "ListManagedAdReviewsItem",
     "ListManagedAdReviewsQuery",
     "ListManagedAdReviewsResponse",
+    "ListManagedBusinessesItem",
+    "ListManagedBusinessesQuery",
+    "ListManagedBusinessesResponse",
     "ListMentionsItem",
     "ListMentionsQuery",
     "ListMentionsResponse",
@@ -27303,17 +27701,24 @@ __all__ = [
     "MailDiscovery",
     "ManagedAdAccountPage",
     "ManagedAdAccountPageCandidatesItem",
-    "ManagedAdAccountPagePageConnection",
-    "ManagedAdAccountPagePageConnectionNextActionOption1Option1",
-    "ManagedAdAccountPagePageConnectionNextActionOption1Option2",
-    "ManagedAdAccountPagePageConnectionNextActionOption1Option3",
-    "ManagedAdAccountPagePageConnectionNextActionOption1Option4",
+    "ManagedAdBudget",
+    "ManagedAdBudgetAccountsItem",
+    "ManagedAdBudgetAccountsItemConversionsOption1Option1",
+    "ManagedAdBudgetAccountsItemDailyBudgetLimitOption1",
+    "ManagedAdBudgetAccountsItemPauseOption1",
+    "ManagedAdBudgetEnrollmentOption1",
+    "ManagedAdBudgetNegativeBreakdown",
     "ManagedAdReview",
     "ManagedAdReviewPendingChangeOption1",
+    "ManagedAdSpendStatement",
+    "ManagedAdSpendStatementAccountsItem",
+    "ManagedAdSpendStatementAccountsItemDaysItem",
+    "ManagedAdSpendStatementBusinessesItem",
     "ManagedAdsCapabilities",
     "ManagedAdsCapabilitiesReservedBuying",
     "ManagedAdsCapabilitiesUnavailableCountriesItem",
     "ManagedAppAuthorization",
+    "ManagedBusiness",
     "ManagedMerchantCenter",
     "ManagedMerchantCenterMerchantCenterOption1",
     "ManagedMerchantCenterMerchantCenterOption1Verification",
@@ -27356,6 +27761,23 @@ __all__ = [
     "OAuthApp",
     "OAuthAppSlackEventsOption1",
     "OAuthAppWebhookOption1",
+    "OpenManagedAdAccountBody",
+    "OpenManagedAdAccountResponse",
+    "OpenedManagedAdAccount",
+    "OpenedManagedAdAccountOption1",
+    "OpenedManagedAdAccountOption1Account",
+    "OpenedManagedAdAccountOption1AccountPageConnection",
+    "OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option1",
+    "OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option2",
+    "OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option3",
+    "OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option4",
+    "OpenedManagedAdAccountOption1ConversionsOption1",
+    "OpenedManagedAdAccountOption1ConversionsOption1DestinationsItem",
+    "OpenedManagedAdAccountOption1ConversionsOption1MissedEventsItem",
+    "OpenedManagedAdAccountOption1ConversionsOption2",
+    "OpenedManagedAdAccountOption1ConversionsOption3",
+    "OpenedManagedAdAccountOption2",
+    "OpenedManagedAdAccountOption2Enrollment",
     "OperationSummary",
     "OrderCancelJob",
     "OrderCancelJobResultOption1",
@@ -27608,6 +28030,7 @@ __all__ = [
     "RequestWhatsAppVerificationCodeBody",
     "RequestWhatsAppVerificationCodeResponse",
     "ResendCreatorCampaignInviteResponse",
+    "ResendManagedBusinessEmailCodeResponse",
     "ResendSmsRegistrationCodeResponse",
     "ReserveImessageAvailableNumberResponse",
     "RespondToPhoneNumberRemediationBody",
@@ -28097,6 +28520,8 @@ __all__ = [
     "UpdateKeywordBody",
     "UpdateKeywordQuery",
     "UpdateKeywordResponse",
+    "UpdateManagedBusinessBody",
+    "UpdateManagedBusinessResponse",
     "UpdateMessageBody",
     "UpdateMessageBodyReplyMarkup",
     "UpdateMessageBodyReplyMarkupKeyboardItemItem",

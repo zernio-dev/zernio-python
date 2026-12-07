@@ -3329,7 +3329,8 @@ def register_generated_tools(mcp, _get_client):
         platform: Literal["metaads", "googleads"],
         profile_id: str,
         time_zone: str,
-        customer_legal_name: str,
+        enrollment_id: str | None = None,
+        customer_legal_name: str | None = None,
         name: str | None = None,
         end_advertiser_id: str | None = None,
         dsa_payor: str | None = None,
@@ -3343,11 +3344,11 @@ def register_generated_tools(mcp, _get_client):
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
-        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the workspace's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
+        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the business's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
 
         On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
 
-        ### ...
+        A ...
 
         Platforms (the platform parameter takes): metaads, googleads
 
@@ -3355,7 +3356,8 @@ def register_generated_tools(mcp, _get_client):
             platform: (required)
             profile_id: The profile to open the account in. (required)
             time_zone: IANA time zone of the account, for example `Europe/Madrid`. Days of spend are counted in it. (required)
-            customer_legal_name: The legal name of the business the ads are for. (required)
+            enrollment_id: The business the account is for: the `id` of one of the workspace's applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when the workspace has one business.
+            customer_legal_name: The legal name of the business the ads are for. Without `enrollmentId`, it picks the business whose legal name matches exactly (case, punctuation and legal suffix aside). Required before the workspace has applied.
             name: The account's name.
             end_advertiser_id: Meta: the numeric id of your Facebook Page the ads are for.
             dsa_payor: Meta: who pays for the ads, as the EU Digital Services Act asks.
@@ -3367,6 +3369,7 @@ def register_generated_tools(mcp, _get_client):
                 platform=platform,
                 profile_id=profile_id,
                 time_zone=time_zone,
+                enrollment_id=enrollment_id,
                 customer_legal_name=customer_legal_name,
                 name=name,
                 end_advertiser_id=end_advertiser_id,
@@ -7050,10 +7053,11 @@ def register_generated_tools(mcp, _get_client):
 
         The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts, paid from your balance), what Google's advertiser verification still asks for on its Google accounts, and the billing address to suggest as the registered address.
 
-        - `enrollment`: null until the workspace applies (`POST /v1/ads/managed/enrollment`).
+        - `enrollment`: the workspace's main business (the latest approved, else the one in review, else the latest). Null until the workspace applies (`POST /v1/ads/managed/enrollment`).
+        - `enrollments`: every business of the workspace, newest first.
         - `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`. `display: verify_with_google`: once Zernio shares Google's verification link (usually for an individual), verify at `link` before `deadline`.
 
-        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a ...
 
         Platforms: meta, google"""
         client = _get_client()
@@ -7102,6 +7106,7 @@ def register_generated_tools(mcp, _get_client):
         contact_email: str,
         accept_fee: bool,
         entity_type: Literal["business", "individual"] = "business",
+        profile_id: str | None = None,
         vat_id: str | None = None,
         currency: Literal["USD"] | None = None,
         contact_phone: str | None = None,
@@ -7114,20 +7119,21 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Apply for ad accounts by Zernio
 
-        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance, with a fee on media spend (`feeBps`). One live application per workspace.
+        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance, with a fee on media spend (`feeBps`).
+
+        One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
         Unless the contact email is your own verified login, a 6-digit code is emailed to `contactEmail` and the application waits (`status: awaiting_email_verification`) until you send it to `POST /v1/ads/managed/enrollment/verify-email`.
 
         The contact email must be on the website's domain to approve automatically. A clean application (tax id confirmed, contact email proven, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
-        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
-
-        - A business (`entityType: business`, the default) sends its tax id (`vatId`). It can ...
+        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat ...
 
         Platforms: meta, google
 
         Args:
             entity_type: Who applies: a `business`, or an `individual` (a sole trader, for example).
+            profile_id: A profile of the workspace to link the business to (404 when it is not one).
             legal_name: The business's registered name, or the person's full legal name with `entityType: individual`. (required)
             website: The business's website (http or https). (required)
             industry: The business's industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them. (required)
@@ -7148,6 +7154,7 @@ def register_generated_tools(mcp, _get_client):
         try:
             response = client.ad_accounts.create_managed_ads_enrollment(
                 entity_type=entity_type,
+                profile_id=profile_id,
                 legal_name=legal_name,
                 website=website,
                 industry=industry,
@@ -7178,6 +7185,7 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def ad_accounts_update_managed_ads_enrollment(
+        enrollment_id: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
@@ -7191,6 +7199,7 @@ def register_generated_tools(mcp, _get_client):
         ### Errors
 
         - 400 `invalid_field_value` on a document key: not this workspace's upload, not uploaded yet, or not a PDF, JPEG or PNG of at most 10 MB.
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: the workspace has no live application.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
@@ -7198,12 +7207,14 @@ def register_generated_tools(mcp, _get_client):
         Platforms: google
 
         Args:
+            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.
             registered_address
             registration_document_key: The `documentKey` of an uploaded company registration document.
             representative_id_document_key: The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative."""
         client = _get_client()
         try:
             response = client.ad_accounts.update_managed_ads_enrollment(
+                enrollment_id=enrollment_id,
                 registered_address=registered_address,
                 registration_document_key=registration_document_key,
                 representative_id_document_key=representative_id_document_key,
@@ -7220,7 +7231,9 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def ad_accounts_verify_managed_ads_contact_email(code: str) -> str:
+    def ad_accounts_verify_managed_ads_contact_email(
+        code: str, enrollment_id: str | None = None
+    ) -> str:
         """Confirm the application's contact email
 
         Confirms the application's contact email with the 6-digit code emailed to it. A clean application is approved in the same call; otherwise it waits for Zernio's review (`pending`).
@@ -7228,6 +7241,7 @@ def register_generated_tools(mcp, _get_client):
         ### Errors
 
         - 400 `invalid_field_value` on `code`: the code is wrong or expired. Ask for a new one with `POST /v1/ads/managed/enrollment/resend-verification`.
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
         - 429 `too_many_attempts`: too many wrong codes. Ask for a new one.
 
@@ -7236,10 +7250,13 @@ def register_generated_tools(mcp, _get_client):
         Platforms: meta, google
 
         Args:
-            code: The 6 digits from the confirmation email. (required)"""
+            code: The 6 digits from the confirmation email. (required)
+            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
         client = _get_client()
         try:
-            response = client.ad_accounts.verify_managed_ads_contact_email(code=code)
+            response = client.ad_accounts.verify_managed_ads_contact_email(
+                code=code, enrollment_id=enrollment_id
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -7252,22 +7269,30 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def ad_accounts_resend_managed_ads_verification() -> str:
+    def ad_accounts_resend_managed_ads_verification(
+        enrollment_id: str | None = None,
+    ) -> str:
         """Resend the contact email code
 
         Sends a new confirmation code to the application's contact email. The previous code stops working.
 
         ### Errors
 
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
         - 429 `rate_limited`: once a minute, and at most 5 emails per application (then contact support).
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
-        Platforms: meta, google"""
+        Platforms: meta, google
+
+        Args:
+            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
         client = _get_client()
         try:
-            response = client.ad_accounts.resend_managed_ads_verification()
+            response = client.ad_accounts.resend_managed_ads_verification(
+                enrollment_id=enrollment_id
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -7280,7 +7305,9 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def ad_accounts_change_managed_ads_contact_email(contact_email: str) -> str:
+    def ad_accounts_change_managed_ads_contact_email(
+        contact_email: str, enrollment_id: str | None = None
+    ) -> str:
         """Change the application's contact email
 
         Changes the contact email of an application still waiting for its email to be confirmed, and sends a new code to it.
@@ -7290,6 +7317,7 @@ def register_generated_tools(mcp, _get_client):
         ### Errors
 
         - 400 `invalid_field_value` on `contactEmail`: not on the website's domain, or already the contact email (ask for a new code instead).
+        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
         - 409 `invalid_resource_state`: the application is not waiting for its email to be confirmed.
         - 429 `rate_limited`: wait a minute, or the 5 emails are used up.
 
@@ -7298,11 +7326,12 @@ def register_generated_tools(mcp, _get_client):
         Platforms: meta, google
 
         Args:
-            contact_email: (required)"""
+            contact_email: (required)
+            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
         client = _get_client()
         try:
             response = client.ad_accounts.change_managed_ads_contact_email(
-                contact_email=contact_email
+                contact_email=contact_email, enrollment_id=enrollment_id
             )
             return _format_response(response)
         except Exception as e:

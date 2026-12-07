@@ -7908,6 +7908,326 @@ class AdsNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
 
+    def list_managed_businesses(
+        self,
+        *,
+        query: t.ListManagedBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListManagedBusinessesResponse:
+        return cast(
+            "t.ListManagedBusinessesResponse",
+            self._transport.send(
+                operation_id="listManagedBusinesses", query=query, options=options
+            ),
+        )
+
+    async def alist_managed_businesses(
+        self,
+        *,
+        query: t.ListManagedBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListManagedBusinessesResponse:
+        return cast(
+            "t.ListManagedBusinessesResponse",
+            await self._transport.asend(
+                operation_id="listManagedBusinesses", query=query, options=options
+            ),
+        )
+
+    def list_managed_businesses_all(
+        self,
+        *,
+        query: t.ListManagedBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListManagedBusinessesItem]:
+        return cast(
+            "Iterator[t.ListManagedBusinessesItem]",
+            self._transport.paginate(
+                operation_id="listManagedBusinesses", query=query, options=options
+            ),
+        )
+
+    def alist_managed_businesses_all(
+        self,
+        *,
+        query: t.ListManagedBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListManagedBusinessesItem]:
+        return cast(
+            "AsyncIterator[t.ListManagedBusinessesItem]",
+            self._transport.apaginate(
+                operation_id="listManagedBusinesses", query=query, options=options
+            ),
+        )
+
+    def create_managed_business(
+        self, *, body: t.CreateManagedBusinessBody, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedBusinessResponse:
+        return cast(
+            "t.CreateManagedBusinessResponse",
+            self._transport.send(
+                operation_id="createManagedBusiness", body=body, options=options
+            ),
+        )
+
+    async def acreate_managed_business(
+        self, *, body: t.CreateManagedBusinessBody, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedBusinessResponse:
+        return cast(
+            "t.CreateManagedBusinessResponse",
+            await self._transport.asend(
+                operation_id="createManagedBusiness", body=body, options=options
+            ),
+        )
+
+    def get_managed_business(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedBusinessResponse:
+        return cast(
+            "t.GetManagedBusinessResponse",
+            self._transport.send(
+                operation_id="getManagedBusiness",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_business(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedBusinessResponse:
+        return cast(
+            "t.GetManagedBusinessResponse",
+            await self._transport.asend(
+                operation_id="getManagedBusiness",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
+    def update_managed_business(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.UpdateManagedBusinessBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateManagedBusinessResponse:
+        return cast(
+            "t.UpdateManagedBusinessResponse",
+            self._transport.send(
+                operation_id="updateManagedBusiness",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_managed_business(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.UpdateManagedBusinessBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateManagedBusinessResponse:
+        return cast(
+            "t.UpdateManagedBusinessResponse",
+            await self._transport.asend(
+                operation_id="updateManagedBusiness",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def confirm_managed_business_email(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.ConfirmManagedBusinessEmailBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ConfirmManagedBusinessEmailResponse:
+        return cast(
+            "t.ConfirmManagedBusinessEmailResponse",
+            self._transport.send(
+                operation_id="confirmManagedBusinessEmail",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aconfirm_managed_business_email(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.ConfirmManagedBusinessEmailBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ConfirmManagedBusinessEmailResponse:
+        return cast(
+            "t.ConfirmManagedBusinessEmailResponse",
+            await self._transport.asend(
+                operation_id="confirmManagedBusinessEmail",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def resend_managed_business_email_code(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.ResendManagedBusinessEmailCodeResponse:
+        return cast(
+            "t.ResendManagedBusinessEmailCodeResponse",
+            self._transport.send(
+                operation_id="resendManagedBusinessEmailCode",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
+    async def aresend_managed_business_email_code(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.ResendManagedBusinessEmailCodeResponse:
+        return cast(
+            "t.ResendManagedBusinessEmailCodeResponse",
+            await self._transport.asend(
+                operation_id="resendManagedBusinessEmailCode",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
+    def change_managed_business_contact_email(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.ChangeManagedBusinessContactEmailBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ChangeManagedBusinessContactEmailResponse:
+        return cast(
+            "t.ChangeManagedBusinessContactEmailResponse",
+            self._transport.send(
+                operation_id="changeManagedBusinessContactEmail",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def achange_managed_business_contact_email(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.ChangeManagedBusinessContactEmailBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ChangeManagedBusinessContactEmailResponse:
+        return cast(
+            "t.ChangeManagedBusinessContactEmailResponse",
+            await self._transport.asend(
+                operation_id="changeManagedBusinessContactEmail",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def answer_managed_business_info_request(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.AnswerManagedBusinessInfoRequestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AnswerManagedBusinessInfoRequestResponse:
+        return cast(
+            "t.AnswerManagedBusinessInfoRequestResponse",
+            self._transport.send(
+                operation_id="answerManagedBusinessInfoRequest",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aanswer_managed_business_info_request(
+        self,
+        *,
+        enrollment_id: str,
+        body: t.AnswerManagedBusinessInfoRequestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AnswerManagedBusinessInfoRequestResponse:
+        return cast(
+            "t.AnswerManagedBusinessInfoRequestResponse",
+            await self._transport.asend(
+                operation_id="answerManagedBusinessInfoRequest",
+                path={"enrollmentId": enrollment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def open_managed_ad_account(
+        self, *, body: t.OpenManagedAdAccountBody, **options: Unpack[CallOptions]
+    ) -> t.OpenManagedAdAccountResponse:
+        return cast(
+            "t.OpenManagedAdAccountResponse",
+            self._transport.send(
+                operation_id="openManagedAdAccount", body=body, options=options
+            ),
+        )
+
+    async def aopen_managed_ad_account(
+        self, *, body: t.OpenManagedAdAccountBody, **options: Unpack[CallOptions]
+    ) -> t.OpenManagedAdAccountResponse:
+        return cast(
+            "t.OpenManagedAdAccountResponse",
+            await self._transport.asend(
+                operation_id="openManagedAdAccount", body=body, options=options
+            ),
+        )
+
+    def get_managed_ad_budget(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdBudgetResponse:
+        return cast(
+            "t.GetManagedAdBudgetResponse",
+            self._transport.send(operation_id="getManagedAdBudget", options=options),
+        )
+
+    async def aget_managed_ad_budget(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdBudgetResponse:
+        return cast(
+            "t.GetManagedAdBudgetResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdBudget", options=options
+            ),
+        )
+
+    def get_managed_ad_spend_statement(
+        self,
+        *,
+        query: t.GetManagedAdSpendStatementQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetManagedAdSpendStatementResponse:
+        return cast(
+            "t.GetManagedAdSpendStatementResponse",
+            self._transport.send(
+                operation_id="getManagedAdSpendStatement", query=query, options=options
+            ),
+        )
+
+    async def aget_managed_ad_spend_statement(
+        self,
+        *,
+        query: t.GetManagedAdSpendStatementQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetManagedAdSpendStatementResponse:
+        return cast(
+            "t.GetManagedAdSpendStatementResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdSpendStatement", query=query, options=options
+            ),
+        )
+
     def get_ad_url_tags(
         self, *, ad_id: str, **options: Unpack[CallOptions]
     ) -> t.GetAdUrlTagsResponse:

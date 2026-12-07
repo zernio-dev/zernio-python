@@ -106,9 +106,10 @@ class AdAccountsResource:
         platform: str,
         profile_id: str,
         time_zone: str,
-        customer_legal_name: str,
         *,
         idempotency_key: str | None = None,
+        enrollment_id: str | None = None,
+        customer_legal_name: str | None = None,
         name: str | None = None,
         end_advertiser_id: str | None = None,
         dsa_payor: str | None = None,
@@ -119,6 +120,7 @@ class AdAccountsResource:
             {
                 "profileId": profile_id,
                 "timeZone": time_zone,
+                "enrollmentId": enrollment_id,
                 "customerLegalName": customer_legal_name,
                 "name": name,
                 "endAdvertiserId": end_advertiser_id,
@@ -1696,6 +1698,7 @@ class AdAccountsResource:
         accept_fee: bool,
         *,
         entity_type: str | None = "business",
+        profile_id: str | None = None,
         vat_id: str | None = None,
         currency: str | None = None,
         contact_phone: str | None = None,
@@ -1710,6 +1713,7 @@ class AdAccountsResource:
         payload = self._build_body(
             {
                 "entityType": entity_type,
+                "profileId": profile_id,
                 "legalName": legal_name,
                 "website": website,
                 "industry": industry,
@@ -1733,6 +1737,7 @@ class AdAccountsResource:
     def update_managed_ads_enrollment(
         self,
         *,
+        enrollment_id: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
@@ -1740,6 +1745,7 @@ class AdAccountsResource:
         """Add verification details to the application"""
         payload = self._build_body(
             {
+                "enrollmentId": enrollment_id,
                 "registeredAddress": registered_address,
                 "registrationDocumentKey": registration_document_key,
                 "representativeIdDocumentKey": representative_id_document_key,
@@ -1747,26 +1753,41 @@ class AdAccountsResource:
         )
         return self._client._patch("/v1/ads/managed/enrollment", data=payload)
 
-    def verify_managed_ads_contact_email(self, code: str) -> dict[str, Any]:
+    def verify_managed_ads_contact_email(
+        self, code: str, *, enrollment_id: str | None = None
+    ) -> dict[str, Any]:
         """Confirm the application's contact email"""
         payload = self._build_body(
             {
                 "code": code,
+                "enrollmentId": enrollment_id,
             }
         )
         return self._client._post(
             "/v1/ads/managed/enrollment/verify-email", data=payload
         )
 
-    def resend_managed_ads_verification(self) -> dict[str, Any]:
+    def resend_managed_ads_verification(
+        self, *, enrollment_id: str | None = None
+    ) -> dict[str, Any]:
         """Resend the contact email code"""
-        return self._client._post("/v1/ads/managed/enrollment/resend-verification")
+        payload = self._build_body(
+            {
+                "enrollmentId": enrollment_id,
+            }
+        )
+        return self._client._post(
+            "/v1/ads/managed/enrollment/resend-verification", data=payload
+        )
 
-    def change_managed_ads_contact_email(self, contact_email: str) -> dict[str, Any]:
+    def change_managed_ads_contact_email(
+        self, contact_email: str, *, enrollment_id: str | None = None
+    ) -> dict[str, Any]:
         """Change the application's contact email"""
         payload = self._build_body(
             {
                 "contactEmail": contact_email,
+                "enrollmentId": enrollment_id,
             }
         )
         return self._client._post(
@@ -1994,9 +2015,10 @@ class AdAccountsResource:
         platform: str,
         profile_id: str,
         time_zone: str,
-        customer_legal_name: str,
         *,
         idempotency_key: str | None = None,
+        enrollment_id: str | None = None,
+        customer_legal_name: str | None = None,
         name: str | None = None,
         end_advertiser_id: str | None = None,
         dsa_payor: str | None = None,
@@ -2007,6 +2029,7 @@ class AdAccountsResource:
             {
                 "profileId": profile_id,
                 "timeZone": time_zone,
+                "enrollmentId": enrollment_id,
                 "customerLegalName": customer_legal_name,
                 "name": name,
                 "endAdvertiserId": end_advertiser_id,
@@ -3604,6 +3627,7 @@ class AdAccountsResource:
         accept_fee: bool,
         *,
         entity_type: str | None = "business",
+        profile_id: str | None = None,
         vat_id: str | None = None,
         currency: str | None = None,
         contact_phone: str | None = None,
@@ -3618,6 +3642,7 @@ class AdAccountsResource:
         payload = self._build_body(
             {
                 "entityType": entity_type,
+                "profileId": profile_id,
                 "legalName": legal_name,
                 "website": website,
                 "industry": industry,
@@ -3641,6 +3666,7 @@ class AdAccountsResource:
     async def aupdate_managed_ads_enrollment(
         self,
         *,
+        enrollment_id: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
@@ -3648,6 +3674,7 @@ class AdAccountsResource:
         """Add verification details to the application (async)"""
         payload = self._build_body(
             {
+                "enrollmentId": enrollment_id,
                 "registeredAddress": registered_address,
                 "registrationDocumentKey": registration_document_key,
                 "representativeIdDocumentKey": representative_id_document_key,
@@ -3655,30 +3682,41 @@ class AdAccountsResource:
         )
         return await self._client._apatch("/v1/ads/managed/enrollment", data=payload)
 
-    async def averify_managed_ads_contact_email(self, code: str) -> dict[str, Any]:
+    async def averify_managed_ads_contact_email(
+        self, code: str, *, enrollment_id: str | None = None
+    ) -> dict[str, Any]:
         """Confirm the application's contact email (async)"""
         payload = self._build_body(
             {
                 "code": code,
+                "enrollmentId": enrollment_id,
             }
         )
         return await self._client._apost(
             "/v1/ads/managed/enrollment/verify-email", data=payload
         )
 
-    async def aresend_managed_ads_verification(self) -> dict[str, Any]:
+    async def aresend_managed_ads_verification(
+        self, *, enrollment_id: str | None = None
+    ) -> dict[str, Any]:
         """Resend the contact email code (async)"""
+        payload = self._build_body(
+            {
+                "enrollmentId": enrollment_id,
+            }
+        )
         return await self._client._apost(
-            "/v1/ads/managed/enrollment/resend-verification"
+            "/v1/ads/managed/enrollment/resend-verification", data=payload
         )
 
     async def achange_managed_ads_contact_email(
-        self, contact_email: str
+        self, contact_email: str, *, enrollment_id: str | None = None
     ) -> dict[str, Any]:
         """Change the application's contact email (async)"""
         payload = self._build_body(
             {
                 "contactEmail": contact_email,
+                "enrollmentId": enrollment_id,
             }
         )
         return await self._client._apost(

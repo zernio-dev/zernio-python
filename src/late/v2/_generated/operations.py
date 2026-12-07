@@ -674,6 +674,37 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/accounts/{accountId}/business-categories/{categoryId}/attribute-metadata",
         cursor="query",
     ),
+    "listManagedBusinesses": OperationSpec(
+        method="GET", path="/ads/managed-businesses", cursor="query"
+    ),
+    "createManagedBusiness": OperationSpec(
+        method="POST", path="/ads/managed-businesses", idempotency_required=True
+    ),
+    "getManagedBusiness": OperationSpec(
+        method="GET", path="/ads/managed-businesses/{enrollmentId}"
+    ),
+    "updateManagedBusiness": OperationSpec(
+        method="PATCH", path="/ads/managed-businesses/{enrollmentId}"
+    ),
+    "confirmManagedBusinessEmail": OperationSpec(
+        method="POST", path="/ads/managed-businesses/{enrollmentId}/verify-email"
+    ),
+    "resendManagedBusinessEmailCode": OperationSpec(
+        method="POST", path="/ads/managed-businesses/{enrollmentId}/resend-verification"
+    ),
+    "changeManagedBusinessContactEmail": OperationSpec(
+        method="POST", path="/ads/managed-businesses/{enrollmentId}/contact-email"
+    ),
+    "answerManagedBusinessInfoRequest": OperationSpec(
+        method="POST", path="/ads/managed-businesses/{enrollmentId}/info-answer"
+    ),
+    "openManagedAdAccount": OperationSpec(
+        method="POST", path="/ads/managed-ad-accounts", idempotency_required=True
+    ),
+    "getManagedAdBudget": OperationSpec(method="GET", path="/ads/managed-budget"),
+    "getManagedAdSpendStatement": OperationSpec(
+        method="GET", path="/ads/managed-spend-statement"
+    ),
     "getAdUrlTags": OperationSpec(method="GET", path="/ads/{adId}/url-tags"),
     "updateAdUrlTags": OperationSpec(method="PATCH", path="/ads/{adId}/url-tags"),
     "listAdAccounts": OperationSpec(method="GET", path="/ad-accounts", cursor="query"),
