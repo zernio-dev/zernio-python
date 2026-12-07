@@ -200,3 +200,52 @@ async def test_search_refreshes_when_the_catalog_lists_an_operation_the_loaded_s
 
     assert "callable" not in json.loads(result.content[0].text)["data"][0]
     assert host.fetches == 1
+
+
+async def test_an_older_served_version_replaces_the_loaded_one_so_a_rollback_is_followed(
+    monkeypatch,
+):
+    live = server.LiveSpec(
+        index_spec(_document_with_new_operation("2.99990101.000000"), source="newer"),
+        url=SPEC_URL,
+    )
+    monkeypatch.setattr(
+        server, "fetch_spec", lambda url: index_spec(read_snapshot(), source=url)
+    )
+
+    await live.refresh_now()
+
+    assert NEW_OPERATION not in live.executor.spec.operations
+
+
+@pytest.mark.usefixtures("clock")
+async def test_an_unexpected_refresh_error_keeps_the_loaded_spec_and_the_unknown_operation_answer(
+    monkeypatch,
+):
+    def broken(_url):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(server, "fetch_spec", broken)
+    mcp = server.build_v2_server(
+        index_spec(read_snapshot(), source="snapshot"), refresh_url=SPEC_URL
+    )
+
+    result = await _call(mcp, "call_operation", {"operation_id": "noSuchThing"})
+
+    assert result.is_error
+    assert "search_operations" in result.content[0].text
+
+
+async def test_an_on_demand_refresh_that_waited_on_a_background_one_does_not_fetch_again(
+    monkeypatch, clock
+):
+    host = FakeSpecHost(None)
+    monkeypatch.setattr(server, "fetch_spec", host.fetch)
+    live = server.LiveSpec(index_spec(read_snapshot(), source="snapshot"), url=SPEC_URL)
+
+    clock[0] += server.REFRESH_AFTER_SECONDS
+    live.refresh_in_background()
+    await live.refresh_now()
+    await live._background
+
+    assert host.fetches == 1

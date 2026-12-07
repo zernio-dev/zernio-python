@@ -180,6 +180,7 @@ class LiveSpec:
         self._checked_at = time.monotonic()
         self._on_demand_at = float("-inf")
         self._lock = asyncio.Lock()
+        self._refreshes = 0
         self._background: asyncio.Task[None] | None = None
 
     def refresh_in_background(self) -> None:
@@ -190,7 +191,9 @@ class LiveSpec:
             return
         if self._background is not None and not self._background.done():
             return
-        self._background = asyncio.create_task(self._refresh())
+        self._background = asyncio.create_task(
+            self._refresh(unless_refreshed_since=self._refreshes)
+        )
 
     async def refresh_now(self) -> None:
         if (
@@ -199,16 +202,27 @@ class LiveSpec:
         ):
             return
         self._on_demand_at = time.monotonic()
-        await self._refresh()
+        await self._refresh(unless_refreshed_since=self._refreshes)
 
-    async def _refresh(self) -> None:
+    async def _refresh(self, *, unless_refreshed_since: int) -> None:
         async with self._lock:
+            if self._refreshes != unless_refreshed_since:
+                return
+            self._refreshes += 1
             self._checked_at = time.monotonic()
             current = self.executor.spec
-            fresh = await asyncio.to_thread(fetch_spec, self._url)
-            if fresh is None or fresh.version == current.version:
+            try:
+                fresh = await asyncio.to_thread(fetch_spec, self._url)
+                if fresh is None or fresh.version == current.version:
+                    return
+                self.executor = Executor(fresh)
+            except Exception:
+                logger.exception(
+                    "v2 spec refresh from %s failed, keeping %s",
+                    self._url,
+                    current.version or current.source,
+                )
                 return
-            self.executor = Executor(fresh)
             logger.info(
                 "v2 spec refreshed from %s: %s to %s, %d operations",
                 self._url,
