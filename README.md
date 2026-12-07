@@ -1900,14 +1900,17 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `treasury.list_payees()` | List payees |
+| `treasury.list_payment_methods()` | List saved cards |
 | `treasury.list_topups()` | List top-ups |
 | `treasury.list_transfers()` | List transfers |
 | `treasury.create_hosted_topup()` | Add funds on a hosted payment page |
 | `treasury.create_payee_onboarding_link()` | Create a payee onboarding link |
+| `treasury.create_payment_method_setup_link()` | Get a link to add a card |
 | `treasury.create_topup()` | Add funds |
 | `treasury.create_transfer()` | Create a transfer (removed) |
 | `treasury.get_auto_recharge()` | Get auto top-up settings |
 | `treasury.get_balance()` | Get balance |
+| `treasury.get_payment_method_setup_link()` | Get where a card link stands |
 | `treasury.get_payout_batch()` | Get a payout batch |
 | `treasury.get_topup_invoice()` | Get a top-up invoice |
 | `treasury.get_topup_receipt()` | Get a top-up receipt |

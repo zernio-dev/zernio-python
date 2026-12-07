@@ -58429,6 +58429,98 @@ def register_generated_tools(mcp, _get_client):
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
 
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List saved cards",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def treasury_list_payment_methods() -> str:
+        """List saved cards
+
+        The billing owner's saved cards (and Stripe Link wallets), the default first: the cards top-ups, auto top-ups and bills are charged to. The same list as the dashboard's Billing page.
+
+        A workspace paid from its payer's own wallet lists the one card that pays it, with `payerWallet: true`. A plan managed by the Zernio team lists none.
+
+        To add a card, get a link for a person with `POST /v1/billing/payment-methods/setup-link`.
+
+        Needs an owner, admin or billing admin, signed in or through a full-access key they created. A profile-scoped key, a member or a viewer gets 403."""
+        client = _get_client()
+        try:
+            response = client.treasury.list_payment_methods()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get a link to add a card",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def treasury_create_payment_method_setup_link(make_default: bool = True) -> str:
+        """Get a link to add a card
+
+        Opens a Stripe-hosted page where a person saves a card on the billing owner's account. Charges nothing. Hand `url` to the person: an agent or script must never fill in a card form itself, and Stripe may ask a person on that page to prove they are human.
+
+        - The link is valid until `expiresAt` (about 30 minutes).
+        - After saving, Stripe sends the person to the Billing page of the dashboard. They need not sign in there.
+        - Zernio saves the card within seconds of the save, whether or not the person comes back.
+        - The card becomes the default unless `makeDefault` is false. A card that pays a bill already owed always becomes the default.
+
+        Read where the link stands with `GET /v1/billing/payment-methods/setup-link/{sessionId}`, then see the card in `GET /v1/billing/payment-methods`.
+
+        A workspace paid from its payer's own wallet saves the card on that wallet, next to the payer's other cards, and leaves the wallet's default card as it is.
+
+        An account that owes the $10 card check ...
+
+        Args:
+            make_default: Make the new card the default one. False keeps the current default and saves the new card as a backup."""
+        client = _get_client()
+        try:
+            response = client.treasury.create_payment_method_setup_link(
+                make_default=make_default
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get where a card link stands",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def treasury_get_payment_method_setup_link(session_id: str) -> str:
+        """Get where a card link stands
+
+        Where a link from `POST /v1/billing/payment-methods/setup-link` stands.
+
+        - `status: open`: no card saved yet. The person can still use `url` until `expiresAt`.
+        - `status: complete`: the card is saved (`paymentMethodId`). It shows in `GET /v1/billing/payment-methods` within seconds.
+        - `status: expired`: the link ended with no card. Get a new one.
+
+        `verification.required` true: the account owes the $10 card check, which is paid from the Billing page of the dashboard.
+
+        Same callers as `POST /v1/billing/payment-methods/setup-link`. A session of another account answers 404.
+
+        Args:
+            session_id: The `sessionId` the link was created with. (required)"""
+        client = _get_client()
+        try:
+            response = client.treasury.get_payment_method_setup_link(
+                session_id=session_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
     # TWITTER_ENGAGEMENT
 
     @mcp.tool(
@@ -68346,6 +68438,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "treasury_confirm_topup": ("money:write",),
     "treasury_create_hosted_topup": ("money:write",),
     "treasury_create_payee_onboarding_link": ("money:write",),
+    "treasury_create_payment_method_setup_link": ("money:write",),
     "treasury_create_topup": ("money:write",),
     "treasury_create_transfer": ("money:write",),
     "treasury_get_auto_recharge": (
@@ -68353,6 +68446,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "money:write",
     ),
     "treasury_get_balance": (
+        "money:read",
+        "money:write",
+    ),
+    "treasury_get_payment_method_setup_link": (
         "money:read",
         "money:write",
     ),
@@ -68377,6 +68474,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "money:write",
     ),
     "treasury_list_payees": (
+        "money:read",
+        "money:write",
+    ),
+    "treasury_list_payment_methods": (
         "money:read",
         "money:write",
     ),

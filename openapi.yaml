@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.11907"
+  version: "1.20261207.12920"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -30292,6 +30292,7 @@ components:
           description: '`awaiting_email_verification` until the code emailed to `contactEmail` is confirmed (`POST /v1/ads/managed/enrollment/verify-email`). Then `approved` when the checks passed, or `pending` while Zernio reviews it. `rejected` gives `decisionReason`.'
         review: { type: [string, "null"], enum: [automatic, person, null], description: 'While pending: `automatic` (the automatic check, usually a few minutes) or `person` (a person at Zernio, usually within a business day: for example a contact email at a public provider). Null once decided.' }
         entityType: { type: string, enum: [business, individual], description: 'Who applied: a business, or a person (a sole trader, for example).' }
+        verifiesWithGoogle: { type: boolean, description: 'True when the applicant verifies their own identity at Google through a client link Zernio shares: an individual, or a sole trader who applied as a business. False otherwise: Zernio sets up the payments profile.' }
         legalName: { type: string }
         website: { type: string }
         industry: { type: string, description: 'One of the industry ids `POST /v1/ads/managed/enrollment` accepts.' }
@@ -44284,7 +44285,7 @@ paths:
 
         ### Errors
 
-        - 402 `payment_required`: no saved card.
+        - 402 `payment_required`: no saved card. Hand a person the link from `POST /v1/billing/payment-methods/setup-link` to add one, then retry.
         - 402 `card_declined`: the bank's reason.
         - 400: `method: bank_transfer` (bank transfers are not available yet).
         - 400 `invalid_billing_address`: the billing address gives no tax location. Add it in Billing, then retry.
@@ -48533,6 +48534,161 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '503': { description: "Organic Reddit is temporarily unavailable while Reddit blocks third-party API access (`PLATFORM_DISABLED`)." }
+  /v1/billing/payment-methods:
+    get:
+      x-resource-group: "money"
+      x-oauth-scopes: ["money:write", "money:read"]
+      operationId: listPaymentMethods
+      tags: [Treasury]
+      summary: List saved cards
+      description: |
+        The billing owner's saved cards (and Stripe Link wallets), the default first: the cards top-ups, auto top-ups and bills are charged to. The same list as the dashboard's Billing page.
+
+        A workspace paid from its payer's own wallet lists the one card that pays it, with `payerWallet: true`. A plan managed by the Zernio team lists none.
+
+        To add a card, get a link for a person with `POST /v1/billing/payment-methods/setup-link`.
+
+        Needs an owner, admin or billing admin, signed in or through a full-access key they created. A profile-scoped key, a member or a viewer gets 403.
+      responses:
+        '200':
+          description: Saved cards, default first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [paymentMethods]
+                properties:
+                  paymentMethods:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, brand, last4, expMonth, expYear, isDefault]
+                      properties:
+                        id: { type: string, description: 'The payment method (`pm_...`). Pass it as `paymentMethodId` to `POST /v1/balance/top-ups`.' }
+                        brand: { type: string, description: 'Card brand, for example `visa`. `link` for a Stripe Link wallet.' }
+                        last4: { type: [string, "null"] }
+                        expMonth: { type: [integer, "null"] }
+                        expYear: { type: [integer, "null"] }
+                        linkEmail: { type: [string, "null"], description: 'The email of a Stripe Link wallet. Absent or null for a card.' }
+                        isDefault: { type: boolean, description: 'The card charged when no `paymentMethodId` is given.' }
+                        payerWallet: { type: boolean, description: "True for the card on the payer's own wallet that pays a workspace paid from it." }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403': { $ref: '#/components/responses/MoneyForbidden' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/billing/payment-methods/setup-link:
+    post:
+      x-resource-group: "money"
+      x-oauth-scopes: ["money:write"]
+      operationId: createPaymentMethodSetupLink
+      tags: [Treasury]
+      summary: Get a link to add a card
+      description: |
+        Opens a Stripe-hosted page where a person saves a card on the billing owner's account. Charges nothing. Hand `url` to the person: an agent or script must never fill in a card form itself, and Stripe may ask a person on that page to prove they are human.
+
+        - The link is valid until `expiresAt` (about 30 minutes).
+        - After saving, Stripe sends the person to the Billing page of the dashboard. They need not sign in there.
+        - Zernio saves the card within seconds of the save, whether or not the person comes back.
+        - The card becomes the default unless `makeDefault` is false. A card that pays a bill already owed always becomes the default.
+
+        Read where the link stands with `GET /v1/billing/payment-methods/setup-link/{sessionId}`, then see the card in `GET /v1/billing/payment-methods`.
+
+        A workspace paid from its payer's own wallet saves the card on that wallet, next to the payer's other cards, and leaves the wallet's default card as it is.
+
+        An account that owes the $10 card check (`verification.required` in the link's status) still has to pay it from the Billing page of the dashboard: saving the card through the link does not charge it.
+
+        ### Errors
+
+        - 400 `too_many_payment_methods`: the account already holds 3 saved cards. Remove one in Billing first.
+        - 400 `billing_setup_incomplete`: the account has no Stripe customer yet.
+        - 409 `plan_managed_manually`: the plan is managed by the Zernio team.
+        - 429 `payment_attempts_limited`: five card payments were declined in 24 hours. No link opens until `Retry-After` runs out.
+
+        Only someone who manages billing with access to every profile: the owner or a billing manager, signed in or through a full-access key they created. A workspace admin who does not manage billing, a profile-scoped key, a connect token, a member and a viewer get 403.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                makeDefault: { type: boolean, default: true, description: 'Make the new card the default one. False keeps the current default and saves the new card as a backup.' }
+      responses:
+        '201':
+          description: The link to hand to a person
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, sessionId, expiresAt, makeDefault]
+                properties:
+                  url: { type: string, format: uri, description: "Stripe's page where the person saves the card." }
+                  sessionId: { type: string, description: 'The Stripe Checkout Session (`cs_...`). Read where it stands with `GET /v1/billing/payment-methods/setup-link/{sessionId}`.' }
+                  expiresAt: { type: string, format: date-time, description: 'When the link stops working.' }
+                  makeDefault: { type: boolean, description: 'Whether the saved card will become the default card.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403': { $ref: '#/components/responses/MoneyForbidden' }
+        '409':
+          description: 'Code `plan_managed_manually`: the plan is managed by the Zernio team.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429':
+          $ref: '#/components/responses/PaymentAttemptsLimited'
+  /v1/billing/payment-methods/setup-link/{sessionId}:
+    get:
+      x-resource-group: "money"
+      x-oauth-scopes: ["money:write", "money:read"]
+      operationId: getPaymentMethodSetupLink
+      tags: [Treasury]
+      summary: Get where a card link stands
+      description: |
+        Where a link from `POST /v1/billing/payment-methods/setup-link` stands.
+
+        - `status: open`: no card saved yet. The person can still use `url` until `expiresAt`.
+        - `status: complete`: the card is saved (`paymentMethodId`). It shows in `GET /v1/billing/payment-methods` within seconds.
+        - `status: expired`: the link ended with no card. Get a new one.
+
+        `verification.required` true: the account owes the $10 card check, which is paid from the Billing page of the dashboard.
+
+        Same callers as `POST /v1/billing/payment-methods/setup-link`. A session of another account answers 404.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^cs_[A-Za-z0-9_]+$' }
+          description: The `sessionId` the link was created with.
+      responses:
+        '200':
+          description: Where the link stands
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessionId, status, expiresAt, paymentMethodId, verification]
+                properties:
+                  sessionId: { type: string }
+                  status: { type: string, enum: [open, complete, expired] }
+                  expiresAt: { type: string, format: date-time }
+                  paymentMethodId: { type: [string, "null"], description: 'The saved card (`pm_...`) once `status` is `complete`.' }
+                  verification:
+                    type: object
+                    required: [required, amountCents]
+                    properties:
+                      required: { type: boolean, description: 'The account owes the card check, paid from the Billing page of the dashboard.' }
+                      amountCents: { type: integer, description: 'The amount of the card check, in cents.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403': { $ref: '#/components/responses/MoneyForbidden' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/billing:
     get:
       x-resource-group: "billing"
