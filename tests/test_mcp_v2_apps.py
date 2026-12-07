@@ -825,11 +825,12 @@ async def test_show_analytics_follows_the_daily_pages(app_server):
     ]
 
 
-def _accounts_page(start: int, count: int, *, more: bool) -> dict:
+def _accounts_page(
+    start: int, count: int, *, more: bool, platform: str = "instagram"
+) -> dict:
     return {
         "data": [
-            {"id": f"a{n}", "platform": "instagram"}
-            for n in range(start, start + count)
+            {"id": f"a{n}", "platform": platform} for n in range(start, start + count)
         ],
         "pagination": {
             "nextCursor": f"c{start + count}" if more else None,
@@ -839,39 +840,65 @@ def _accounts_page(start: int, count: int, *, more: bool) -> dict:
 
 
 @respx.mock
-async def test_show_analytics_reads_up_to_100_accounts_in_batches_of_25(app_server):
+async def test_show_analytics_reads_100_accounts_in_metric_batches_of_25(app_server):
     accounts = respx.get(f"{API}/accounts").mock(
-        side_effect=[
-            httpx.Response(200, json=_accounts_page(n, 25, more=True))
-            for n in range(0, 100, 25)
-        ]
+        return_value=httpx.Response(200, json=_accounts_page(0, 100, more=True))
     )
     metrics = respx.get(f"{API}/metrics/accounts").mock(
         return_value=httpx.Response(200, json=_page([]))
     )
     result = await _call(app_server, "show_analytics", {})
-    assert accounts.call_count == 4
-    assert all(call.request.url.params["limit"] == "25" for call in accounts.calls)
+    assert accounts.call_count == 1
+    assert accounts.calls[0].request.url.params["limit"] == "100"
     batches = {call.request.url.params["accountId"] for call in metrics.calls}
     assert len(batches) == 4
     assert all(len(batch.split(",")) == 25 for batch in batches)
     assert metrics.call_count == 8
-    assert "Analytics of the first 100 accounts" in result.content[0].text
+    assert (
+        "Analytics of the first 100 accounts that have metrics among the first 100 "
+        "accounts listed" in result.content[0].text
+    )
 
 
 @respx.mock
 async def test_show_analytics_with_exactly_100_accounts_has_no_note(app_server):
     respx.get(f"{API}/accounts").mock(
-        side_effect=[
-            httpx.Response(200, json=_accounts_page(n, 25, more=n < 75))
-            for n in range(0, 100, 25)
-        ]
+        return_value=httpx.Response(200, json=_accounts_page(0, 100, more=False))
     )
     respx.get(f"{API}/metrics/accounts").mock(
         return_value=httpx.Response(200, json=_page([]))
     )
     result = await _call(app_server, "show_analytics", {})
     assert "Analytics of the first" not in result.content[0].text
+
+
+@respx.mock
+async def test_show_analytics_stops_listing_accounts_after_5_pages(app_server):
+    pages = [
+        {
+            "data": [
+                {"id": f"m{n}", "platform": "instagram"},
+                *_accounts_page(n * 100, 99, more=True, platform="metaads")["data"],
+            ],
+            "pagination": {"nextCursor": f"c{n}", "hasMore": True},
+        }
+        for n in range(6)
+    ]
+    accounts = respx.get(f"{API}/accounts").mock(
+        side_effect=[httpx.Response(200, json=page) for page in pages]
+    )
+    metrics = respx.get(f"{API}/metrics/accounts").mock(
+        return_value=httpx.Response(200, json=_page([]))
+    )
+    result = await _call(app_server, "show_analytics", {})
+    assert accounts.call_count == 5
+    assert {call.request.url.params["accountId"] for call in metrics.calls} == {
+        "m0,m1,m2,m3,m4"
+    }
+    assert (
+        "Analytics of the first 5 accounts that have metrics among the first 500 "
+        "accounts listed" in result.content[0].text
+    )
 
 
 @respx.mock

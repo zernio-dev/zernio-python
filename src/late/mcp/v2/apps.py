@@ -51,6 +51,7 @@ MAX_PAGE_SIZE = 100
 ANALYTICS_DAYS = 180
 ANALYTICS_ACCOUNTS = 100
 ACCOUNT_ID_BATCH = 25
+ACCOUNT_PAGES = 5
 METRIC_PAGES = 4
 AD_ACCOUNTS = 25
 ACCOUNT_CANDIDATES = 25
@@ -399,26 +400,37 @@ def _analytics_window(from_date: str, to_date: str) -> JsonObject:
     }
 
 
-async def _account_ids(api: V2Api, *, platform: str) -> tuple[list[str], bool]:
+@dataclass(frozen=True)
+class _MetricAccounts:
+    ids: list[str]
+    listed: int
+    more: bool
+
+
+async def _metric_accounts(api: V2Api, *, platform: str) -> _MetricAccounts:
     with_metrics = _platform_enum(api.spec, "getAccountMetrics")
     ids: list[str] = []
+    listed = 0
     cursor = None
-    while True:
+    for _ in range(ACCOUNT_PAGES):
         body = await api.call(
             "listAccounts",
-            {**_given(platform=platform, cursor=cursor), "limit": ACCOUNT_ID_BATCH},
+            {**_given(platform=platform, cursor=cursor), "limit": MAX_PAGE_SIZE},
         )
+        rows = _rows(body)
+        listed += len(rows)
         ids += [
             str(row["id"])
-            for row in _rows(body)
+            for row in rows
             if row.get("id")
             and (not with_metrics or row.get("platform") in with_metrics)
         ]
         cursor = (body.get("pagination") or {}).get("nextCursor")
         if not cursor:
-            return ids, False
+            return _MetricAccounts(ids=ids, listed=listed, more=False)
         if len(ids) >= ANALYTICS_ACCOUNTS:
-            return ids[:ANALYTICS_ACCOUNTS], True
+            break
+    return _MetricAccounts(ids=ids[:ANALYTICS_ACCOUNTS], listed=listed, more=True)
 
 
 async def _analytics_scopes(
@@ -428,18 +440,19 @@ async def _analytics_scopes(
         return [{"accountId": account_id}], []
     if profile_id:
         return [{"profileId": profile_id, **_given(platform=platform)}], []
-    ids, more = await _account_ids(api, platform=platform)
+    accounts = await _metric_accounts(api, platform=platform)
+    ids = accounts.ids
     scopes = [
         {"accountId": ",".join(ids[start : start + ACCOUNT_ID_BATCH])}
         for start in range(0, len(ids), ACCOUNT_ID_BATCH)
     ]
     notes = (
         [
-            f"Analytics of the first {ANALYTICS_ACCOUNTS} accounts listed, which counts "
-            "accounts of every kind (the accounts list cannot keep only social ones); "
+            f"Analytics of the first {len(ids)} accounts that have metrics among "
+            f"the first {accounts.listed} accounts listed; "
             "pass profile_id or account_id to see the others."
         ]
-        if more
+        if accounts.more
         else []
     )
     return scopes, notes
