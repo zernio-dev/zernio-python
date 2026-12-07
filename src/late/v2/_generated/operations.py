@@ -707,8 +707,14 @@ OPERATIONS: dict[str, OperationSpec] = {
     "askManagedAdsOwners": OperationSpec(
         method="POST", path="/ads/managed-owner-requests"
     ),
+    "listManagedAdAccounts": OperationSpec(
+        method="GET", path="/ads/managed-ad-accounts", cursor="query"
+    ),
     "openManagedAdAccount": OperationSpec(
         method="POST", path="/ads/managed-ad-accounts", idempotency_required=True
+    ),
+    "getManagedAdAccount": OperationSpec(
+        method="GET", path="/ads/managed-ad-accounts/{managedAdAccountId}"
     ),
     "getManagedAdBudget": OperationSpec(method="GET", path="/ads/managed-budget"),
     "getManagedAdSpendStatement": OperationSpec(

@@ -3932,6 +3932,33 @@ class OpenedManagedAdAccountOption2(TypedDict, total=False):
     managedByZernio: Required[bool]
 
 
+class ManagedAdAccountResource(TypedDict, total=False):
+    id: Required[str]
+    enrollmentId: Required[str | None]
+    accountId: Required[str | None]
+    profileId: Required[str | None]
+    platform: Required[Literal["metaads", "googleads"]]
+    name: Required[str]
+    platformAdAccountId: Required[str | None]
+    status: Required[str]
+    createdAt: Required[str]
+    state: Required[
+        Literal[
+            "requested", "open", "failed", "paused", "suspended", "settling", "closed"
+        ]
+    ]
+    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"] | None]
+    reason: Required[str | None]
+    message: Required[str | None]
+    takingLonger: Required[bool]
+    platformStatus: Required[str | None]
+    settlesAt: Required[str | None]
+    closesUnusedAt: Required[str | None]
+    canKeep: Required[bool]
+    canPause: Required[bool]
+    canResume: Required[bool]
+
+
 class ManagedAdBudgetNegativeBreakdown(TypedDict, total=False):
     adSpendCents: Required[int]
     otherUsageCents: Required[int]
@@ -14481,6 +14508,18 @@ class CreateManagedAdsDocumentUploadBody(TypedDict, total=False):
     contentType: Required[Literal["application/pdf", "image/jpeg", "image/png"]]
 
 
+class ListManagedAdAccountsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    profileId: str
+    platform: str
+
+
+class ListManagedAdAccountsResponse(TypedDict, total=False):
+    data: Required[list[ManagedAdAccountResource]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class OpenManagedAdAccountBody(TypedDict, total=False):
     platform: Required[Literal["metaads", "googleads"]]
     profileId: Required[str]
@@ -24403,7 +24442,9 @@ AnswerManagedBusinessInfoRequestResponse: TypeAlias = ManagedBusiness
 LookupManagedAdsRegistryResponse: TypeAlias = ManagedRegistryPrefill
 CreateManagedAdsDocumentUploadResponse: TypeAlias = ManagedDocumentUpload
 AskManagedAdsOwnersResponse: TypeAlias = ManagedOwnerRequest
+ListManagedAdAccountsItem: TypeAlias = ManagedAdAccountResource
 OpenManagedAdAccountResponse: TypeAlias = OpenedManagedAdAccount
+GetManagedAdAccountResponse: TypeAlias = ManagedAdAccountResource
 GetManagedAdBudgetResponse: TypeAlias = ManagedAdBudget
 GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
 UpdateAdUrlTagsResponse: TypeAlias = GetAdUrlTagsResponse | AdChange
@@ -27059,6 +27100,7 @@ __all__ = [
     "GetLeadFormResponse",
     "GetManagedAdAccountMerchantCenterResponse",
     "GetManagedAdAccountPageResponse",
+    "GetManagedAdAccountResponse",
     "GetManagedAdBudgetResponse",
     "GetManagedAdSpendStatementQuery",
     "GetManagedAdSpendStatementResponse",
@@ -27696,6 +27738,9 @@ __all__ = [
     "ListLogsQuery",
     "ListLogsResponse",
     "ListLogsResponseDataItem",
+    "ListManagedAdAccountsItem",
+    "ListManagedAdAccountsQuery",
+    "ListManagedAdAccountsResponse",
     "ListManagedAdReviewsItem",
     "ListManagedAdReviewsQuery",
     "ListManagedAdReviewsResponse",
@@ -27932,6 +27977,7 @@ __all__ = [
     "ManagedAdAccount",
     "ManagedAdAccountPage",
     "ManagedAdAccountPageCandidatesItem",
+    "ManagedAdAccountResource",
     "ManagedAdBudget",
     "ManagedAdBudgetAccountsItem",
     "ManagedAdBudgetAccountsItemConversionsOption1Option1",

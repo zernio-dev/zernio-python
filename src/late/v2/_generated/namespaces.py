@@ -8232,6 +8232,58 @@ class AdsNamespace:
             ),
         )
 
+    def list_managed_ad_accounts(
+        self,
+        *,
+        query: t.ListManagedAdAccountsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListManagedAdAccountsResponse:
+        return cast(
+            "t.ListManagedAdAccountsResponse",
+            self._transport.send(
+                operation_id="listManagedAdAccounts", query=query, options=options
+            ),
+        )
+
+    async def alist_managed_ad_accounts(
+        self,
+        *,
+        query: t.ListManagedAdAccountsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListManagedAdAccountsResponse:
+        return cast(
+            "t.ListManagedAdAccountsResponse",
+            await self._transport.asend(
+                operation_id="listManagedAdAccounts", query=query, options=options
+            ),
+        )
+
+    def list_managed_ad_accounts_all(
+        self,
+        *,
+        query: t.ListManagedAdAccountsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListManagedAdAccountsItem]:
+        return cast(
+            "Iterator[t.ListManagedAdAccountsItem]",
+            self._transport.paginate(
+                operation_id="listManagedAdAccounts", query=query, options=options
+            ),
+        )
+
+    def alist_managed_ad_accounts_all(
+        self,
+        *,
+        query: t.ListManagedAdAccountsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListManagedAdAccountsItem]:
+        return cast(
+            "AsyncIterator[t.ListManagedAdAccountsItem]",
+            self._transport.apaginate(
+                operation_id="listManagedAdAccounts", query=query, options=options
+            ),
+        )
+
     def open_managed_ad_account(
         self, *, body: t.OpenManagedAdAccountBody, **options: Unpack[CallOptions]
     ) -> t.OpenManagedAdAccountResponse:
@@ -8249,6 +8301,30 @@ class AdsNamespace:
             "t.OpenManagedAdAccountResponse",
             await self._transport.asend(
                 operation_id="openManagedAdAccount", body=body, options=options
+            ),
+        )
+
+    def get_managed_ad_account(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountResponse:
+        return cast(
+            "t.GetManagedAdAccountResponse",
+            self._transport.send(
+                operation_id="getManagedAdAccount",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_ad_account(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountResponse:
+        return cast(
+            "t.GetManagedAdAccountResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdAccount",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
             ),
         )
 
