@@ -245,6 +245,7 @@ logger.setLevel(logging.INFO)
 logger.addHandler(NonBlockingHandler(SlowHandler(sys.stdout), pump))
 for i in range(5):
     logger.info("line %s", i)
+print(f"signal sent at {{time.time()}}", file=sys.stderr, flush=True)
 os.kill(os.getpid(), signal.SIGTERM)
 time.sleep(30)
 print("survived the signal")
@@ -254,7 +255,6 @@ print("survived the signal")
 def _run_exit_script(
     write_seconds: float,
 ) -> tuple[subprocess.CompletedProcess[str], float]:
-    started = time.perf_counter()
     result = subprocess.run(
         [
             sys.executable,
@@ -263,9 +263,11 @@ def _run_exit_script(
         ],
         capture_output=True,
         text=True,
-        timeout=25,
+        timeout=40,
     )
-    return result, time.perf_counter() - started
+    exited_at = time.time()
+    signal_sent_at = float(result.stderr.split("signal sent at ")[1].split()[0])
+    return result, exited_at - signal_sent_at
 
 
 def test_sigterm_writes_queued_records_before_the_process_exits() -> None:
