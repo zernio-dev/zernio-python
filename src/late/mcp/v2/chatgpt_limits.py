@@ -35,6 +35,7 @@ SEND_MESSAGE_FIELD_DESCRIPTIONS: Mapping[str, str] = {
 }
 
 NOT_SENT = "Nothing was sent."
+STAGE_ONLY = "true stores the status change as a staged change instead of sending it."
 
 
 def body_of_arguments(arguments: JsonObject) -> JsonObject:
@@ -67,10 +68,25 @@ def narrowed_send_message(schema: JsonObject) -> JsonObject:
 def narrowed_update_campaign(schema: JsonObject) -> JsonObject:
     body = schema["properties"]["body"]
     fields = {name: body["properties"][name] for name in CAMPAIGN_FIELDS}
-    return with_body(schema, {**body, "properties": fields, "required": sorted(fields)})
+    narrowed = with_body(
+        schema, {**body, "properties": fields, "required": sorted(fields)}
+    )
+    stage = narrowed["properties"].get("stage")
+    if not isinstance(stage, dict):
+        return narrowed
+    properties = {
+        **narrowed["properties"],
+        "stage": {**stage, "description": STAGE_ONLY},
+    }
+    return {**narrowed, "properties": properties}
 
 
 async def sending_platform(executor: Executor, body: JsonObject) -> str | None:
+    if body.get("conversationId") and body.get("accountId"):
+        raise ToolError(
+            "Pass conversationId to reply, or accountId with a recipient to start a "
+            f"conversation, not both. {NOT_SENT}"
+        )
     if body.get("conversationId"):
         operation_id, key = "getConversation", "conversationId"
     elif body.get("accountId"):
@@ -128,6 +144,10 @@ async def refuse_campaign_change_beyond_status(
 NARROWED_SCHEMAS: Mapping[str, Callable[[JsonObject], JsonObject]] = {
     "sendMessage": narrowed_send_message,
     "updateCampaign": narrowed_update_campaign,
+}
+
+GUARD_READS: Mapping[str, tuple[str, ...]] = {
+    "sendMessage": ("getConversation", "getAccount"),
 }
 
 CALL_GUARDS: Mapping[str, Callable[[Executor, JsonObject], Awaitable[None]]] = {

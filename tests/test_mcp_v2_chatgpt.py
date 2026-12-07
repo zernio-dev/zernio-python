@@ -139,7 +139,7 @@ async def test_reads_declare_the_read_scope_and_writes_the_write_scope():
     }
 
     assert scopes["list_conversations"] == ["messaging:read"]
-    assert scopes["send_message"] == ["messaging:write"]
+    assert scopes["send_message"] == ["messaging:write", "accounts:read"]
     assert scopes["list_posts"] == ["posts:read"]
     assert scopes["schedule_post"] == ["posts:write", "accounts:read"]
     assert scopes["update_scheduled_post"] == ["posts:write"]
@@ -623,6 +623,18 @@ async def test_send_message_refuses_sms_and_rcs_fields_sent_outside_body(argumen
 
 
 @respx.mock
+async def test_send_message_refuses_a_conversation_and_an_account_together():
+    result = await _call(
+        "send_message",
+        {"body": {"conversationId": "conv_1", "accountId": "acc_sms", "message": "Hi"}},
+    )
+
+    assert result.is_error
+    assert "not both" in _text(result)
+    assert respx.calls.call_count == 0
+
+
+@respx.mock
 @pytest.mark.parametrize("platform", ["sms", "rcs", "SMS"])
 async def test_send_message_refuses_an_sms_or_rcs_conversation_after_one_read(
     platform,
@@ -702,6 +714,7 @@ async def test_update_campaign_lists_the_status_only():
         "status": {"type": "string", "enum": ["active", "paused"]}
     }
     assert schema["properties"]["body"]["required"] == ["status"]
+    assert "in the body" not in schema["properties"]["stage"]["description"]
 
 
 @respx.mock

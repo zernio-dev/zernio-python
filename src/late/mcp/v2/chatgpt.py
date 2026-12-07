@@ -21,7 +21,7 @@ from late.mcp.middleware import (
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
-from late.mcp.v2.chatgpt_limits import LimitedOperationTool
+from late.mcp.v2.chatgpt_limits import GUARD_READS, LimitedOperationTool
 from late.mcp.v2.chatgpt_shaped import SHAPED_OPERATIONS, register_shaped_tools
 from late.mcp.v2.server import (
     Executor,
@@ -166,9 +166,8 @@ WRITE_EFFECTS: Mapping[str, Mapping[str, bool]] = {
 DESCRIPTION_LEADS: Mapping[str, str] = {
     "sendMessage": (
         "Sends a message, as the user's own account, to a person outside it: in a "
-        "conversation, or a new one with a recipient. Never on SMS or RCS, which are "
-        "billed per message: a conversation or account on either is refused before "
-        "anything is sent. Confirm the text and the recipient with the user before calling."
+        "conversation, or a new one with a recipient. Nothing billed per message: an "
+        "SMS or RCS conversation or account is refused before anything is sent. Confirm the text and the recipient with the user before calling."
     ),
     "createCommentPrivateReply": (
         "Sends one private message, as the user's own account, to the person who "
@@ -277,6 +276,11 @@ def chatgpt_operation_tool(
     operation: Operation, executor: Executor
 ) -> LimitedOperationTool:
     listed = listed_summary(operation)
+    reads = tuple(
+        executor.spec.operations[read]
+        for read in GUARD_READS.get(operation.operation_id, ())
+        if read in executor.spec.operations
+    )
     return (
         LimitedOperationTool.of(operation, executor)
         .narrowed()
@@ -284,7 +288,7 @@ def chatgpt_operation_tool(
             update={
                 "description": chatgpt_description(listed),
                 "annotations": chatgpt_annotations(listed),
-                "meta": security_meta((operation,)),
+                "meta": security_meta((operation, *reads)),
             }
         )
     )
