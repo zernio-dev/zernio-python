@@ -49,10 +49,11 @@ class LoadedSpec:
     source: str
     operations: dict[str, Operation]
     schemas: dict[str, JsonObject]
+    version: str = ""
 
 
 def load_spec() -> LoadedSpec:
-    url = os.getenv(SPEC_URL_ENV, DEFAULT_SPEC_URL).strip()
+    url = spec_url()
     document = _fetch_document(url) if url else None
     if document is not None:
         try:
@@ -62,6 +63,23 @@ def load_spec() -> LoadedSpec:
                 "v2 spec at %s is malformed (%s), using the snapshot", url, exc
             )
     return index_spec(read_snapshot(), source=SNAPSHOT_SOURCE)
+
+
+def spec_url() -> str:
+    return os.getenv(SPEC_URL_ENV, DEFAULT_SPEC_URL).strip()
+
+
+def fetch_spec(url: str) -> LoadedSpec | None:
+    document = _fetch_document(url)
+    if document is None:
+        return None
+    try:
+        return index_spec(document, source=url)
+    except (KeyError, TypeError, AttributeError) as exc:
+        logger.warning(
+            "v2 spec at %s is malformed (%s), keeping the loaded one", url, exc
+        )
+        return None
 
 
 def read_snapshot() -> JsonObject:
@@ -107,7 +125,10 @@ def index_spec(document: JsonObject, *, source: str) -> LoadedSpec:
                 operation = _operation_from(raw, method=method, path=path)
                 operations[operation.operation_id] = operation
     schemas = document.get("components", {}).get("schemas", {})
-    return LoadedSpec(source=source, operations=operations, schemas=schemas)
+    version = str(document.get("info", {}).get("version", ""))
+    return LoadedSpec(
+        source=source, operations=operations, schemas=schemas, version=version
+    )
 
 
 def _operation_from(raw: JsonObject, *, method: str, path: str) -> Operation:

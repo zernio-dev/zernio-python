@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import logging
+import time
 from typing import TYPE_CHECKING, Annotated, Any
 
 from fastmcp import FastMCP
@@ -25,9 +27,11 @@ from late.mcp.v2.spec import (
     JsonObject,
     LoadedSpec,
     Operation,
+    fetch_spec,
     index_spec,
     load_spec,
     read_snapshot,
+    spec_url,
 )
 
 if TYPE_CHECKING:
@@ -66,6 +70,8 @@ _SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
 _READ_METHODS = frozenset({"GET"})
 _IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
 _VALIDATION_PATH_SUFFIX = "/validations"
+REFRESH_AFTER_SECONDS = 300.0
+REFRESH_ON_DEMAND_EVERY_SECONDS = 60.0
 
 INSTRUCTIONS = """
 Zernio API v2: social posting, inbox, comments, analytics, ads and more, over one REST API.
@@ -167,25 +173,89 @@ class Executor:
         return answer_text(response, request)
 
 
+class LiveSpec:
+    def __init__(self, spec: LoadedSpec, *, url: str | None = None) -> None:
+        self.executor = Executor(spec)
+        self._url = url or None
+        self._checked_at = time.monotonic()
+        self._on_demand_at = float("-inf")
+        self._lock = asyncio.Lock()
+        self._refreshes = 0
+        self._background: asyncio.Task[None] | None = None
+
+    def refresh_in_background(self) -> None:
+        if (
+            self._url is None
+            or time.monotonic() - self._checked_at < REFRESH_AFTER_SECONDS
+        ):
+            return
+        if self._background is not None and not self._background.done():
+            return
+        self._background = asyncio.create_task(
+            self._refresh(unless_refreshed_since=self._refreshes)
+        )
+
+    async def refresh_now(self) -> None:
+        if (
+            self._url is None
+            or time.monotonic() - self._on_demand_at < REFRESH_ON_DEMAND_EVERY_SECONDS
+        ):
+            return
+        self._on_demand_at = time.monotonic()
+        await self._refresh(unless_refreshed_since=self._refreshes)
+
+    async def _refresh(self, *, unless_refreshed_since: int) -> None:
+        async with self._lock:
+            if self._refreshes != unless_refreshed_since:
+                return
+            self._refreshes += 1
+            self._checked_at = time.monotonic()
+            current = self.executor.spec
+            try:
+                fresh = await asyncio.to_thread(fetch_spec, self._url)
+                if fresh is None or fresh.version == current.version:
+                    return
+                self.executor = Executor(fresh)
+            except Exception:
+                logger.exception(
+                    "v2 spec refresh from %s failed, keeping %s",
+                    self._url,
+                    current.version or current.source,
+                )
+                return
+            logger.info(
+                "v2 spec refreshed from %s: %s to %s, %d operations",
+                self._url,
+                current.version or current.source,
+                fresh.version,
+                len(fresh.operations),
+            )
+
+
 class OperationTool(Tool):
     _operation: Operation = PrivateAttr()
-    _executor: Executor = PrivateAttr()
+    _live: LiveSpec = PrivateAttr()
 
     @classmethod
-    def of(cls, operation: Operation, executor: Executor) -> OperationTool:
+    def of(cls, operation: Operation, live: LiveSpec) -> OperationTool:
         tool = cls(
             name=tool_name(operation.operation_id),
             description=describe(operation),
-            parameters=executor.schemas.listed_schema(operation.operation_id),
+            parameters=live.executor.schemas.listed_schema(operation.operation_id),
             annotations=annotations_of(operation),
             meta=oauth_meta(operation),
         )
         tool._operation = operation
-        tool._executor = executor
+        tool._live = live
         return tool
 
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
-        text = await self._executor.run(self._operation, arguments)
+        self._live.refresh_in_background()
+        executor = self._live.executor
+        operation = executor.spec.operations.get(
+            self._operation.operation_id, self._operation
+        )
+        text = await executor.run(operation, arguments)
         return ToolResult(content=[TextContent(type="text", text=text)])
 
 
@@ -208,8 +278,8 @@ def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
     return compact
 
 
-def build_v2_server(spec: LoadedSpec) -> FastMCP:
-    executor = Executor(spec)
+def build_v2_server(spec: LoadedSpec, *, refresh_url: str | None = None) -> FastMCP:
+    live = LiveSpec(spec, url=refresh_url)
     server = FastMCP(
         "Zernio API v2",
         instructions=INSTRUCTIONS,
@@ -227,7 +297,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
                 spec.source,
             )
             continue
-        server.add_tool(OperationTool.of(operation, executor))
+        server.add_tool(OperationTool.of(operation, live))
 
     @server.tool(
         name=SEARCH_OPERATIONS_TOOL,
@@ -251,13 +321,18 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             ),
         ],
     ) -> str:
-        catalog = spec.operations.get(CATALOG_OPERATION)
+        live.refresh_in_background()
+        catalog = live.executor.spec.operations.get(CATALOG_OPERATION)
         if catalog is None:
             raise ToolError("The operation catalog is not in the loaded v2 spec.")
         request = prepare_request(catalog, {"q": query})
         response = await send(request, bearer=caller_bearer())
         answer_text(response, request)
-        return format_payload(search_rows(body_of(response), known=spec.operations))
+        rows = search_rows(body_of(response), known=live.executor.spec.operations)
+        if any(row.get("callable") is False for row in rows["data"]):
+            await live.refresh_now()
+            rows = search_rows(body_of(response), known=live.executor.spec.operations)
+        return format_payload(rows)
 
     @server.tool(
         name=CALL_OPERATION_TOOL,
@@ -286,13 +361,18 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             Field(description="Path and query parameters by name, plus body."),
         ] = None,
     ) -> str:
-        operation = executor.resolve(operation_id)
+        live.refresh_in_background()
+        operation = live.executor.resolve(operation_id)
+        if operation is None:
+            await live.refresh_now()
+            operation = live.executor.resolve(operation_id)
         if operation is None:
             raise ToolError(
                 f"Unknown operation {operation_id!r}: this server's copy of the v2 "
                 "spec does not have it. Find operations with search_operations; "
                 "rows marked callable: false are newer than this copy."
             )
+        executor = live.executor
         try:
             return await executor.run(operation, arguments or {})
         except InvalidArgumentsError as exc:
@@ -306,7 +386,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
 def _build_default_server() -> tuple[FastMCP, str]:
     spec = load_spec()
     try:
-        return build_v2_server(spec), spec.source
+        return build_v2_server(spec, refresh_url=spec_url()), spec.source
     except (KeyError, TypeError, AttributeError, ValueError) as exc:
         logger.warning(
             "v2 spec at %s cannot build the tools (%s), using the snapshot",
@@ -314,7 +394,7 @@ def _build_default_server() -> tuple[FastMCP, str]:
             exc,
         )
     snapshot = index_spec(read_snapshot(), source=SNAPSHOT_SOURCE)
-    return build_v2_server(snapshot), snapshot.source
+    return build_v2_server(snapshot, refresh_url=spec_url()), snapshot.source
 
 
 def log_spec_source() -> None:

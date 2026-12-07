@@ -84,6 +84,12 @@ jobs:
         if: steps.v2spec.outputs.available == 'true'
         run: uv run python scripts/generate_v2.py
 
+      - name: Refresh the v2 MCP spec snapshot
+        if: steps.v2spec.outputs.available == 'true'
+        env:
+          V2_SPEC_URL: ${{ github.event.client_payload.v2Url || 'https://zernio.com/openapi-v2.yaml' }}
+        run: uv run python scripts/write_v2_mcp_snapshot.py "${V2_SPEC_URL%.yaml}.json"
+
       - name: Generate README SDK Reference
         run: |
           echo "Starting README SDK Reference generation..."
