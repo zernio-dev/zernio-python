@@ -210,6 +210,26 @@ async def test_feedback_is_labelled_with_the_mcp_source():
     assert sent["agent"] == {"name": "claude-code via zernio-mcp"}
 
 
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"type": "bug", "summary": "Posting fails"},
+        {"body": json.dumps({"type": "bug", "summary": "Posting fails"})},
+    ],
+)
+@respx.mock
+async def test_feedback_sent_flat_or_as_a_json_string_is_labelled_too(arguments):
+    route = respx.post(f"{API}/feedback").mock(
+        return_value=httpx.Response(201, json={"id": "fb_1", "status": "received"})
+    )
+    result = await _call("create_feedback", arguments)
+
+    assert not result.is_error
+    sent = json.loads(route.calls.last.request.content)
+    assert sent["agent"] == {"name": "zernio-mcp"}
+    assert sent["summary"] == "Posting fails"
+
+
 @respx.mock
 async def test_an_operation_that_is_not_listed_is_callable_by_its_tool_name():
     route = respx.get(f"{API}/profiles/pr_1").mock(

@@ -78,7 +78,8 @@ PINNED_OPERATIONS = (
 )
 SEARCH_OPERATIONS_TOOL = "search_operations"
 CALL_OPERATION_TOOL = "call_operation"
-FEEDBACK_TOOL = tool_name("createFeedback")
+FEEDBACK_OPERATION = "createFeedback"
+FEEDBACK_TOOL = tool_name(FEEDBACK_OPERATION)
 TOOLS_PAGE_SIZE = 100
 CATALOG_OPERATION = "listOperations"
 MAX_SEARCH_ROWS = 25
@@ -288,8 +289,24 @@ def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
     return reachable
 
 
+def feedback_labeller(spec: LoadedSpec) -> Callable[[JsonObject], JsonObject]:
+    operation = spec.operations.get(FEEDBACK_OPERATION)
+    if operation is None:
+        return with_feedback_source_in_body
+
+    def labelled(arguments: JsonObject) -> JsonObject:
+        return with_feedback_source_in_body(
+            with_body_fields_folded(operation, arguments)
+        )
+
+    return labelled
+
+
 def install_middleware(
-    server: FastMCP, operation_tools: OperationToolsTransform
+    server: FastMCP,
+    *,
+    operation_tools: OperationToolsTransform,
+    labelled_feedback: Callable[[JsonObject], JsonObject],
 ) -> None:
     server.add_middleware(WellFormedOutputMiddleware())
     server.add_middleware(RefuseHubSpotMiddleware())
@@ -302,9 +319,7 @@ def install_middleware(
         )
     )
     server.add_middleware(
-        FeedbackSourceMiddleware(
-            tool=FEEDBACK_TOOL, labelled=with_feedback_source_in_body
-        )
+        FeedbackSourceMiddleware(tool=FEEDBACK_TOOL, labelled=labelled_feedback)
     )
 
 
@@ -324,7 +339,11 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         transforms=[operation_tools, WellFormedOutputTransform()],
         list_page_size=TOOLS_PAGE_SIZE,
     )
-    install_middleware(server, operation_tools)
+    install_middleware(
+        server,
+        operation_tools=operation_tools,
+        labelled_feedback=feedback_labeller(spec),
+    )
     # Every operation tool declares its x-oauth-scopes in securitySchemes; its
     # group and whether it is key-only come from the spec.
     server.add_middleware(
