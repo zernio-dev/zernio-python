@@ -698,6 +698,15 @@ OPERATIONS: dict[str, OperationSpec] = {
     "answerManagedBusinessInfoRequest": OperationSpec(
         method="POST", path="/ads/managed-businesses/{enrollmentId}/info-answer"
     ),
+    "lookupManagedAdsRegistry": OperationSpec(
+        method="POST", path="/ads/managed-registry-lookups"
+    ),
+    "createManagedAdsDocumentUpload": OperationSpec(
+        method="POST", path="/ads/managed-document-uploads"
+    ),
+    "askManagedAdsOwners": OperationSpec(
+        method="POST", path="/ads/managed-owner-requests"
+    ),
     "openManagedAdAccount": OperationSpec(
         method="POST", path="/ads/managed-ad-accounts", idempotency_required=True
     ),
@@ -850,6 +859,11 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "getAdAccountAppAuthorization": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/app-authorizations/{appId}"
+    ),
+    "setAdAccountMonthlyCap": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/monthly-cap",
+        idempotency_required=True,
     ),
     "listAdAccountHighDemandPeriods": OperationSpec(
         method="GET",
@@ -2544,6 +2558,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "createBalanceTopUp": OperationSpec(
         method="POST", path="/balance/top-ups", idempotency_required=True
+    ),
+    "createBalanceHostedTopUp": OperationSpec(
+        method="POST", path="/balance/hosted-top-ups"
     ),
     "previewBalanceTopUp": OperationSpec(
         method="POST", path="/balance/top-up-previews"

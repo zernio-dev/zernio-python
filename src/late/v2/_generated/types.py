@@ -3763,6 +3763,36 @@ class ManagedBusiness(TypedDict, total=False):
     createdAt: Required[str]
 
 
+class ManagedRegistryPrefillWebsiteOption1(TypedDict, total=False):
+    verdict: Required[
+        Literal[
+            "ok", "platform_admin", "password_protected", "coming_soon", "unreachable"
+        ]
+    ]
+    platform: Required[str | None]
+    suggestedWebsite: Required[str | None]
+    industry: Required[Literal["ecommerce"] | None]
+
+
+class ManagedRegistryPrefill(TypedDict, total=False):
+    legalName: Required[str | None]
+    registeredAddress: Required[str | None]
+    source: Required[Literal["vies", "companies_house"] | None]
+    website: ManagedRegistryPrefillWebsiteOption1 | None
+
+
+class ManagedDocumentUpload(TypedDict, total=False):
+    uploadUrl: Required[str]
+    documentKey: Required[str]
+    contentType: Required[Literal["application/pdf", "image/jpeg", "image/png"]]
+    maxBytes: Required[int]
+    expiresIn: Required[int]
+
+
+class ManagedOwnerRequest(TypedDict, total=False):
+    asked: Required[int]
+
+
 class OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option1(
     TypedDict, total=False
 ):
@@ -4309,6 +4339,43 @@ class ManagedAppAuthorization(TypedDict, total=False):
     adAccountId: Required[str]
     settingsUrl: Required[str]
     steps: Required[list[str]]
+
+
+class ManagedAdAccount(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str | None]
+    platform: Required[Literal["metaads", "googleads"]]
+    platformAdAccountId: Required[str | None]
+    status: Required[
+        Literal[
+            "requested",
+            "provisioning",
+            "active",
+            "paused_budget",
+            "paused_policy",
+            "paused_customer",
+            "suspended",
+            "settling",
+            "closed",
+            "failed",
+        ]
+    ]
+    monthlyCapCents: Required[int | None]
+    state: Required[
+        Literal[
+            "requested", "open", "failed", "paused", "suspended", "settling", "closed"
+        ]
+    ]
+    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"] | None]
+    reason: Required[str | None]
+    message: Required[str | None]
+    takingLonger: Required[bool]
+    platformStatus: Required[str | None]
+    settlesAt: Required[str | None]
+    closesUnusedAt: Required[str | None]
+    canKeep: Required[bool]
+    canPause: Required[bool]
+    canResume: Required[bool]
 
 
 class AdAccountFinanceFundingSourceOption1(TypedDict, total=False):
@@ -8318,6 +8385,12 @@ class BalanceTopUpPayment(TypedDict, total=False):
     taxCents: Required[float]
     chargedCents: Required[float]
     totalCents: Required[float]
+
+
+class BalanceHostedTopUp(TypedDict, total=False):
+    topupId: Required[str]
+    status: Required[Literal["credited", "paid", "processing", "requires_action"]]
+    pageUrl: Required[str | None]
 
 
 class BalanceTopUpPreview(TypedDict, total=False):
@@ -14397,6 +14470,17 @@ class AnswerManagedBusinessInfoRequestBody(TypedDict, total=False):
     requestId: str
 
 
+class LookupManagedAdsRegistryBody(TypedDict, total=False):
+    country: Required[str]
+    vatId: str
+    companyNumber: str
+    website: str
+
+
+class CreateManagedAdsDocumentUploadBody(TypedDict, total=False):
+    contentType: Required[Literal["application/pdf", "image/jpeg", "image/png"]]
+
+
 class OpenManagedAdAccountBody(TypedDict, total=False):
     platform: Required[Literal["metaads", "googleads"]]
     profileId: Required[str]
@@ -15054,6 +15138,10 @@ class GetAdMediaResponse(TypedDict, total=False):
 class ListManagedAdReviewsResponse(TypedDict, total=False):
     data: Required[list[ManagedAdReview]]
     pagination: Required[PlatformQueryPagePagination]
+
+
+class SetAdAccountMonthlyCapBody(TypedDict, total=False):
+    monthlyCapCents: Required[int | None]
 
 
 class ListAdAccountHighDemandPeriodsQuery(TypedDict, total=False):
@@ -21461,6 +21549,12 @@ class CreateBalanceTopUpBody(TypedDict, total=False):
     paymentMethodId: str
 
 
+class CreateBalanceHostedTopUpBody(TypedDict, total=False):
+    fundingKey: Required[str]
+    amountCents: Required[int]
+    expectedTotalCents: Required[int]
+
+
 class PreviewBalanceTopUpBody(TypedDict, total=False):
     amountCents: Required[int]
 
@@ -24306,6 +24400,9 @@ ConfirmManagedBusinessEmailResponse: TypeAlias = ManagedBusiness
 ResendManagedBusinessEmailCodeResponse: TypeAlias = ManagedBusiness
 ChangeManagedBusinessContactEmailResponse: TypeAlias = ManagedBusiness
 AnswerManagedBusinessInfoRequestResponse: TypeAlias = ManagedBusiness
+LookupManagedAdsRegistryResponse: TypeAlias = ManagedRegistryPrefill
+CreateManagedAdsDocumentUploadResponse: TypeAlias = ManagedDocumentUpload
+AskManagedAdsOwnersResponse: TypeAlias = ManagedOwnerRequest
 OpenManagedAdAccountResponse: TypeAlias = OpenedManagedAdAccount
 GetManagedAdBudgetResponse: TypeAlias = ManagedAdBudget
 GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
@@ -24380,6 +24477,8 @@ GetManagedAdAccountPageResponse: TypeAlias = ManagedAdAccountPage
 GetManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
 GetAdAccountAppAuthorizationQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountAppAuthorizationResponse: TypeAlias = ManagedAppAuthorization
+SetAdAccountMonthlyCapQuery: TypeAlias = ValidateAdAccountCreativeQuery
+SetAdAccountMonthlyCapResponse: TypeAlias = ManagedAdAccount
 ListAdAccountHighDemandPeriodsResponse: TypeAlias = ListAccountLeadFormsResponse
 ListAdAccountHighDemandPeriodsItem: TypeAlias = JsonValue
 CreateAdAccountHighDemandPeriodQuery: TypeAlias = CreateAdAccountAdQuery
@@ -24984,6 +25083,7 @@ GetBalanceResponse: TypeAlias = Balance
 ListBalanceTopUpsQuery: TypeAlias = ListExternalPostsQuery
 ListBalanceTopUpsItem: TypeAlias = BalanceTopUp
 CreateBalanceTopUpResponse: TypeAlias = BalanceTopUpPayment
+CreateBalanceHostedTopUpResponse: TypeAlias = BalanceHostedTopUp
 PreviewBalanceTopUpResponse: TypeAlias = BalanceTopUpPreview
 ConfirmBalanceTopUpResponse: TypeAlias = BalanceTopUp
 CancelBalanceTopUpResponse: TypeAlias = BalanceTopUp
@@ -25486,6 +25586,7 @@ __all__ = [
     "ApproveCreatorCampaignSubmissionResponse",
     "ApproveWhatsAppGroupJoinRequestsBody",
     "ApproveWhatsAppGroupJoinRequestsResponse",
+    "AskManagedAdsOwnersResponse",
     "AssignAdAccountUserBody",
     "AssignAdAccountUserQuery",
     "AssignAdAccountUserResponse",
@@ -25546,6 +25647,7 @@ __all__ = [
     "BacktestAutomationResponse",
     "Balance",
     "BalanceAutoRecharge",
+    "BalanceHostedTopUp",
     "BalancePendingReleasesItem",
     "BalanceRecentCreditRechargesItem",
     "BalanceTopUp",
@@ -25836,6 +25938,8 @@ __all__ = [
     "CreateAutomationTemplateBodyFromOption1",
     "CreateAutomationTemplateBodyFromOption2",
     "CreateAutomationTemplateResponse",
+    "CreateBalanceHostedTopUpBody",
+    "CreateBalanceHostedTopUpResponse",
     "CreateBalanceTopUpBody",
     "CreateBalanceTopUpResponse",
     "CreateBlogArticleBody",
@@ -26103,6 +26207,8 @@ __all__ = [
     "CreateInboundBrowserSessionResponse",
     "CreateLeadFormTestLeadBody",
     "CreateLeadFormTestLeadResponse",
+    "CreateManagedAdsDocumentUploadBody",
+    "CreateManagedAdsDocumentUploadResponse",
     "CreateManagedBusinessBody",
     "CreateManagedBusinessResponse",
     "CreateMediaPreparationBody",
@@ -27818,9 +27924,12 @@ __all__ = [
     "ListedContact",
     "ListedContactChannelOption1",
     "ListedProfile",
+    "LookupManagedAdsRegistryBody",
+    "LookupManagedAdsRegistryResponse",
     "LookupSmsNumberQuery",
     "LookupSmsNumberResponse",
     "MailDiscovery",
+    "ManagedAdAccount",
     "ManagedAdAccountPage",
     "ManagedAdAccountPageCandidatesItem",
     "ManagedAdBudget",
@@ -27841,9 +27950,13 @@ __all__ = [
     "ManagedAdsCapabilitiesUnavailableCountriesItem",
     "ManagedAppAuthorization",
     "ManagedBusiness",
+    "ManagedDocumentUpload",
     "ManagedMerchantCenter",
     "ManagedMerchantCenterMerchantCenterOption1",
     "ManagedMerchantCenterMerchantCenterOption1Verification",
+    "ManagedOwnerRequest",
+    "ManagedRegistryPrefill",
+    "ManagedRegistryPrefillWebsiteOption1",
     "MediaItem",
     "MediaPreparationJob",
     "MediaPreparationJobResultOption1",
@@ -28247,6 +28360,9 @@ __all__ = [
     "SequenceEnrollmentJob",
     "SequenceEnrollmentJobResultOption1",
     "SequenceEnrollmentJobResultOption1FailedItem",
+    "SetAdAccountMonthlyCapBody",
+    "SetAdAccountMonthlyCapQuery",
+    "SetAdAccountMonthlyCapResponse",
     "SetCollectionMetafieldsBody",
     "SetCollectionMetafieldsResponse",
     "SetProductMetafieldsBody",

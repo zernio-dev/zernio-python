@@ -8164,6 +8164,74 @@ class AdsNamespace:
             ),
         )
 
+    def lookup_managed_ads_registry(
+        self, *, body: t.LookupManagedAdsRegistryBody, **options: Unpack[CallOptions]
+    ) -> t.LookupManagedAdsRegistryResponse:
+        return cast(
+            "t.LookupManagedAdsRegistryResponse",
+            self._transport.send(
+                operation_id="lookupManagedAdsRegistry", body=body, options=options
+            ),
+        )
+
+    async def alookup_managed_ads_registry(
+        self, *, body: t.LookupManagedAdsRegistryBody, **options: Unpack[CallOptions]
+    ) -> t.LookupManagedAdsRegistryResponse:
+        return cast(
+            "t.LookupManagedAdsRegistryResponse",
+            await self._transport.asend(
+                operation_id="lookupManagedAdsRegistry", body=body, options=options
+            ),
+        )
+
+    def create_managed_ads_document_upload(
+        self,
+        *,
+        body: t.CreateManagedAdsDocumentUploadBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateManagedAdsDocumentUploadResponse:
+        return cast(
+            "t.CreateManagedAdsDocumentUploadResponse",
+            self._transport.send(
+                operation_id="createManagedAdsDocumentUpload",
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_managed_ads_document_upload(
+        self,
+        *,
+        body: t.CreateManagedAdsDocumentUploadBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateManagedAdsDocumentUploadResponse:
+        return cast(
+            "t.CreateManagedAdsDocumentUploadResponse",
+            await self._transport.asend(
+                operation_id="createManagedAdsDocumentUpload",
+                body=body,
+                options=options,
+            ),
+        )
+
+    def ask_managed_ads_owners(
+        self, **options: Unpack[CallOptions]
+    ) -> t.AskManagedAdsOwnersResponse:
+        return cast(
+            "t.AskManagedAdsOwnersResponse",
+            self._transport.send(operation_id="askManagedAdsOwners", options=options),
+        )
+
+    async def aask_managed_ads_owners(
+        self, **options: Unpack[CallOptions]
+    ) -> t.AskManagedAdsOwnersResponse:
+        return cast(
+            "t.AskManagedAdsOwnersResponse",
+            await self._transport.asend(
+                operation_id="askManagedAdsOwners", options=options
+            ),
+        )
+
     def open_managed_ad_account(
         self, *, body: t.OpenManagedAdAccountBody, **options: Unpack[CallOptions]
     ) -> t.OpenManagedAdAccountResponse:
@@ -10296,6 +10364,44 @@ class AdsNamespace:
                 operation_id="getAdAccountAppAuthorization",
                 path={"adAccountId": ad_account_id, "appId": app_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def set_ad_account_monthly_cap(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.SetAdAccountMonthlyCapQuery | None = None,
+        body: t.SetAdAccountMonthlyCapBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SetAdAccountMonthlyCapResponse:
+        return cast(
+            "t.SetAdAccountMonthlyCapResponse",
+            self._transport.send(
+                operation_id="setAdAccountMonthlyCap",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aset_ad_account_monthly_cap(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.SetAdAccountMonthlyCapQuery | None = None,
+        body: t.SetAdAccountMonthlyCapBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SetAdAccountMonthlyCapResponse:
+        return cast(
+            "t.SetAdAccountMonthlyCapResponse",
+            await self._transport.asend(
+                operation_id="setAdAccountMonthlyCap",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
                 options=options,
             ),
         )
@@ -28899,6 +29005,26 @@ class BalanceNamespace:
             "t.CreateBalanceTopUpResponse",
             await self._transport.asend(
                 operation_id="createBalanceTopUp", body=body, options=options
+            ),
+        )
+
+    def create_balance_hosted_top_up(
+        self, *, body: t.CreateBalanceHostedTopUpBody, **options: Unpack[CallOptions]
+    ) -> t.CreateBalanceHostedTopUpResponse:
+        return cast(
+            "t.CreateBalanceHostedTopUpResponse",
+            self._transport.send(
+                operation_id="createBalanceHostedTopUp", body=body, options=options
+            ),
+        )
+
+    async def acreate_balance_hosted_top_up(
+        self, *, body: t.CreateBalanceHostedTopUpBody, **options: Unpack[CallOptions]
+    ) -> t.CreateBalanceHostedTopUpResponse:
+        return cast(
+            "t.CreateBalanceHostedTopUpResponse",
+            await self._transport.asend(
+                operation_id="createBalanceHostedTopUp", body=body, options=options
             ),
         )
 
