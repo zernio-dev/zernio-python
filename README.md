@@ -461,11 +461,13 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `usage.get_billing()` | Account billing snapshot (plan, cycle, balance, caps, status) |
+| `usage.get_billing_details()` | Get billing details |
 | `usage.get_calls_usage()` | Calling usage and cost |
 | `usage.get_sms_usage()` | SMS usage (volumes) |
 | `usage.get_usage()` | Usage snapshot (default) or billed-spend metering (with params) |
 | `usage.get_usage_stats()` | Get plan and usage snapshot (plan, limits, payment status) |
 | `usage.get_x_api_pricing()` | Get X API pricing table |
+| `usage.update_billing_details()` | Update billing details |
 
 ### Logs
 | Method | Description |

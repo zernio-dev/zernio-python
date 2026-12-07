@@ -58031,7 +58031,7 @@ def register_generated_tools(mcp, _get_client):
 
         The tax a top-up of `amountCents` will carry and the total the card is charged, calculated by Stripe Tax from the billing owner's billing address and tax ids, as the top-up's invoice will be. Charges nothing.
 
-        - 400 `invalid_billing_address`: the billing address gives no tax location, so a top-up would be refused too.
+        - 400 `invalid_billing_address`: the billing address gives no tax location, so a top-up would be refused too. Correct it with `PATCH /v1/billing/details`.
 
         Needs a full-access key or a signed-in session; a profile-scoped key answers 403.
 
@@ -58069,7 +58069,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Errors
 
-        - 400 `billing_address_required`: the total is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. Add them in Billing > Billing ...
+        - 400 `billing_address_required`: the total is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. Set `name` and `address` with `PATCH ...
 
         Args:
             funding_key: One per payment attempt. Resend the same body with the same key to read where it stands. (required)
@@ -58806,6 +58806,71 @@ def register_generated_tools(mcp, _get_client):
         client = _get_client()
         try:
             response = client.usage.get_billing()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get billing details",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def usage_get_billing_details() -> str:
+        """Get billing details
+
+        The name, address and tax ids your invoices are issued to: the billing owner's details, as Billing > Billing details shows them. Top-ups over EUR 400 need a name and street address here (`billing_address_required` on `POST /v1/balance/top-ups`).
+
+        - 400: billing has no customer yet (add a payment method first).
+        - 403: a profile-scoped key or a connect token, or a role in the workspace that cannot see its billing.
+        - 409 `plan_managed_manually`: the plan is managed by the Zernio team; contact support.
+
+        Needs a full-access key or a signed-in session."""
+        client = _get_client()
+        try:
+            response = client.usage.get_billing_details()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Update billing details",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def usage_update_billing_details(
+        name: str | None = None,
+        address: dict[str, Any] | None = None,
+        tax_id: dict[str, Any] | None = None,
+    ) -> str:
+        """Update billing details
+
+        Sets the name, address and tax id your invoices are issued to. Omitted fields keep their value; send at least one. Answers the details as saved.
+
+        An address is checked with Stripe Tax when it is saved, so one that gives no tax location is refused here instead of on a later invoice.
+
+        An address with only `country` (and `postal_code`) clears the street fields. A valid address also lifts a suspension that was only for an invalid billing address.
+
+        `taxId` replaces the tax id on file (one at a time); `null` removes it. An EU VAT number is then checked with VIES by Stripe (`verification` on `GET /v1/billing/details`); one VIES confirms makes top-ups reverse charged.
+
+        - 400 `invalid_billing_address`: the address gives no tax location. Check the postal code, state and country. Nothing was changed.
+        - 400 `invalid_tax_id`: the tax id is not valid for its type. The address and name, when sent, are already saved.
+        - 400: an empty body, a field out of range or an unsupported `taxId.type`; or ...
+
+        Args:
+            name: The person or company invoices are issued to.
+            address: Object with keys: line1 (string) - Street address. Omit to send only the country (and postal code).; line2 (string); city (string); state (string); postal_code (string) - Required by Stripe Tax in the US and Canada.; country (string, required) - ISO 3166-1 alpha-2 country code, for example ES.
+            tax_id: The tax id to keep on file, replacing any other. Null removes it. Object with keys: type (string, required) - A Stripe tax id type, for example eu_vat, gb_vat, us_ein, au_abn.; value (string, required) - The number, for example ESB12345678."""
+        client = _get_client()
+        try:
+            response = client.usage.update_billing_details(
+                name=name, address=address, tax_id=tax_id
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -68509,6 +68574,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "usage_get_billing_details": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "usage_get_calls_usage": (
         "accounts:read",
         "accounts:write",
@@ -68529,6 +68598,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "usage_update_billing_details": ("accounts:write",),
     "users_get_current_user": (
         "accounts:read",
         "accounts:write",

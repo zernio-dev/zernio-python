@@ -105,6 +105,27 @@ class UsageResource:
         """Account billing snapshot (plan, cycle, balance, caps, status)"""
         return self._client._get("/v1/billing")
 
+    def get_billing_details(self) -> dict[str, Any]:
+        """Get billing details"""
+        return self._client._get("/v1/billing/details")
+
+    def update_billing_details(
+        self,
+        *,
+        name: str | None = None,
+        address: dict[str, Any] | None = None,
+        tax_id: Any | None = None,
+    ) -> dict[str, Any]:
+        """Update billing details"""
+        payload = self._build_body(
+            {
+                "name": name,
+                "address": address,
+                "taxId": tax_id,
+            }
+        )
+        return self._client._patch("/v1/billing/details", data=payload)
+
     def get_x_api_pricing(self) -> dict[str, Any]:
         """Get X API pricing table"""
         return self._client._get("/v1/billing/x-pricing")
@@ -206,6 +227,27 @@ class UsageResource:
     async def aget_billing(self) -> dict[str, Any]:
         """Account billing snapshot (plan, cycle, balance, caps, status) (async)"""
         return await self._client._aget("/v1/billing")
+
+    async def aget_billing_details(self) -> dict[str, Any]:
+        """Get billing details (async)"""
+        return await self._client._aget("/v1/billing/details")
+
+    async def aupdate_billing_details(
+        self,
+        *,
+        name: str | None = None,
+        address: dict[str, Any] | None = None,
+        tax_id: Any | None = None,
+    ) -> dict[str, Any]:
+        """Update billing details (async)"""
+        payload = self._build_body(
+            {
+                "name": name,
+                "address": address,
+                "taxId": tax_id,
+            }
+        )
+        return await self._client._apatch("/v1/billing/details", data=payload)
 
     async def aget_x_api_pricing(self) -> dict[str, Any]:
         """Get X API pricing table (async)"""

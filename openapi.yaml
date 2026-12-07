@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.12920"
+  version: "1.20261207.13440"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -21087,6 +21087,33 @@ components:
             properties:
               id: { type: string }
               name: { type: string }
+    BillingDetails:
+      type: object
+      required: [name, address, taxIds]
+      properties:
+        name: { type: [string, "null"], description: The person or company invoices are issued to. }
+        address:
+          type: [object, "null"]
+          description: 'Null when no address is on file.'
+          properties:
+            line1: { type: [string, "null"] }
+            line2: { type: [string, "null"] }
+            city: { type: [string, "null"] }
+            state: { type: [string, "null"] }
+            postal_code: { type: [string, "null"] }
+            country: { type: [string, "null"], description: 'ISO 3166-1 alpha-2 country code.' }
+        taxIds:
+          type: array
+          items:
+            type: object
+            required: [type, value, verification]
+            properties:
+              type: { type: string, description: 'Stripe tax id type, for example eu_vat.' }
+              value: { type: string }
+              verification:
+                type: [string, "null"]
+                enum: [pending, verified, unverified, unavailable, null]
+                description: 'Stripe''s check of the number (VIES for an EU VAT number). Null when Stripe does not check this type.'
     BillingSnapshot:
       type: object
       description: |
@@ -44288,8 +44315,8 @@ paths:
         - 402 `payment_required`: no saved card. Hand a person the link from `POST /v1/billing/payment-methods/setup-link` to add one, then retry.
         - 402 `card_declined`: the bank's reason.
         - 400: `method: bank_transfer` (bank transfers are not available yet).
-        - 400 `invalid_billing_address`: the billing address gives no tax location. Add it in Billing, then retry.
-        - 400 `billing_address_required`: the total with tax is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. An invoice over that amount must name the buyer and their address. Add them in Billing > Billing details, then retry. Nothing is charged.
+        - 400 `invalid_billing_address`: the billing address gives no tax location. Correct it with `PATCH /v1/billing/details` (or in Billing), then retry.
+        - 400 `billing_address_required`: the total with tax is over EUR 400 (at the day's ECB rate), and such an invoice must name the buyer and their street address, which the billing details lack. Set `name` and `address` with `PATCH /v1/billing/details`, then retry. Nothing is charged.
         - 429 `payment_attempts_limited`: five card payments were declined in 24 hours. Nothing reaches the bank until `Retry-After` runs out.
 
         Needs an owner, admin or billing admin, signed in or through a full-access key they created.
@@ -44383,7 +44410,7 @@ paths:
       description: |
         The tax a top-up of `amountCents` will carry and the total the card is charged, calculated by Stripe Tax from the billing owner's billing address and tax ids, as the top-up's invoice will be. Charges nothing.
 
-        - 400 `invalid_billing_address`: the billing address gives no tax location, so a top-up would be refused too.
+        - 400 `invalid_billing_address`: the billing address gives no tax location, so a top-up would be refused too. Correct it with `PATCH /v1/billing/details`.
 
         Needs a full-access key or a signed-in session; a profile-scoped key answers 403.
       requestBody:
@@ -44436,7 +44463,7 @@ paths:
 
         ### Errors
 
-        - 400 `billing_address_required`: the total is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. Add them in Billing > Billing details, then retry.
+        - 400 `billing_address_required`: the total is over EUR 400 (at the day's ECB rate) and the billing details hold no name and street address. Set `name` and `address` with `PATCH /v1/billing/details` (or in Billing > Billing details), then retry.
         - 402: the page ended unpaid. Start again with a new `fundingKey`.
         - 409 `funding_total_changed`: the total is no longer `expectedTotalCents` (`details.totalCents` has the new one). Nothing was charged and the key is used up: preview again and start with a new `fundingKey`.
 
@@ -48715,6 +48742,122 @@ paths:
                 $ref: '#/components/schemas/BillingSnapshot'
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/billing/details:
+    get:
+      x-resource-group: "billing"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getBillingDetails
+      tags: [Usage]
+      summary: Get billing details
+      description: >
+        The name, address and tax ids your invoices are issued to: the billing owner's details, as Billing > Billing
+        details shows them. Top-ups over EUR 400 need a name and street address here (`billing_address_required` on
+        `POST /v1/balance/top-ups`).
+
+
+        - 400: billing has no customer yet (add a payment method first).
+
+        - 403: a profile-scoped key or a connect token, or a role in the workspace that cannot see its billing.
+
+        - 409 `plan_managed_manually`: the plan is managed by the Zernio team; contact support.
+
+
+        Needs a full-access key or a signed-in session.
+      responses:
+        '200':
+          description: The billing details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingDetails'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '409':
+          description: 'Code `plan_managed_manually`: the plan is managed by the Zernio team.'
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+    patch:
+      x-resource-group: "billing"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateBillingDetails
+      tags: [Usage]
+      summary: Update billing details
+      description: >
+        Sets the name, address and tax id your invoices are issued to. Omitted fields keep their value; send at least
+        one. Answers the details as saved.
+
+
+        An address is checked with Stripe Tax when it is saved, so one that gives no tax location is refused here
+        instead of on a later invoice.
+
+
+        An address with only `country` (and `postal_code`) clears the street fields. A valid address also lifts a
+        suspension that was only for an invalid billing address.
+
+
+        `taxId` replaces the tax id on file (one at a time); `null` removes it. An EU VAT number is then checked with
+        VIES by Stripe (`verification` on `GET /v1/billing/details`); one VIES confirms makes top-ups reverse charged.
+
+
+        - 400 `invalid_billing_address`: the address gives no tax location. Check the postal code, state and country.
+        Nothing was changed.
+
+        - 400 `invalid_tax_id`: the tax id is not valid for its type. The address and name, when sent, are already saved.
+
+        - 400: an empty body, a field out of range or an unsupported `taxId.type`; or billing has no customer yet.
+
+        - 403: a profile-scoped key, a connect token, or a role that cannot manage the workspace's billing.
+
+        - 409 `plan_managed_manually`: the plan is managed by the Zernio team; contact support.
+
+
+        Needs an owner, admin or billing admin, signed in or through a full-access key they created.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                  description: The person or company invoices are issued to.
+                address:
+                  type: object
+                  required: [country]
+                  properties:
+                    line1: { type: string, minLength: 1, maxLength: 256, description: 'Street address. Omit to send only the country (and postal code).' }
+                    line2: { type: [string, "null"], maxLength: 256 }
+                    city: { type: [string, "null"], maxLength: 128 }
+                    state: { type: [string, "null"], maxLength: 128 }
+                    postal_code: { type: [string, "null"], maxLength: 32, description: 'Required by Stripe Tax in the US and Canada.' }
+                    country: { type: string, minLength: 2, maxLength: 2, description: 'ISO 3166-1 alpha-2 country code, for example ES.' }
+                taxId:
+                  type: [object, "null"]
+                  required: [type, value]
+                  description: 'The tax id to keep on file, replacing any other. Null removes it.'
+                  properties:
+                    type: { type: string, description: 'A Stripe tax id type, for example eu_vat, gb_vat, us_ein, au_abn.' }
+                    value: { type: string, minLength: 1, maxLength: 64, description: 'The number, for example ESB12345678.' }
+            example:
+              name: Acme SL
+              address: { line1: Calle Mayor 1, city: Madrid, postal_code: '28013', country: ES }
+              taxId: { type: eu_vat, value: ESB12345678 }
+      responses:
+        '200':
+          description: The billing details as saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingDetails'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '409':
+          description: 'Code `plan_managed_manually`: the plan is managed by the Zernio team.'
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/billing/x-pricing:
     get:
