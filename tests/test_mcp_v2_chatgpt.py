@@ -606,6 +606,23 @@ async def test_send_message_refuses_sms_and_rcs_fields_without_any_call(body):
 
 
 @respx.mock
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"conversationId": "conv_1", "message": "Hi", "channel": "sms"},
+        {"body": {"conversationId": "conv_1", "message": "Hi"}, "channel": "rcs"},
+        {"conversationId": "conv_1", "sendAt": "2030-01-01T09:00:00Z"},
+    ],
+)
+async def test_send_message_refuses_sms_and_rcs_fields_sent_outside_body(arguments):
+    result = await _call("send_message", arguments)
+
+    assert result.is_error
+    assert "Nothing was sent" in _text(result)
+    assert respx.calls.call_count == 0
+
+
+@respx.mock
 @pytest.mark.parametrize("platform", ["sms", "rcs", "SMS"])
 async def test_send_message_refuses_an_sms_or_rcs_conversation_after_one_read(
     platform,
@@ -696,6 +713,7 @@ async def test_update_campaign_lists_the_status_only():
         {"campaignId": "c_1", "body": {"status": "paused", "name": "New"}},
         {"campaignId": "c_1", "body": {"status": "paused", "stage": True}},
         {"campaignId": "c_1", "bidAmount": 2, "body": {"status": "paused"}},
+        {"campaignId": "c_1", "status": "paused", "budget": {"amount": 50}},
         {"campaignId": "c_1", "body": {}},
     ],
 )

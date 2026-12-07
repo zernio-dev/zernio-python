@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
+from late.mcp.v2.input_schema import with_body_fields_folded
 from late.mcp.v2.server import OperationTool
 
 if TYPE_CHECKING:
@@ -137,10 +138,11 @@ CALL_GUARDS: Mapping[str, Callable[[Executor, JsonObject], Awaitable[None]]] = {
 
 class LimitedOperationTool(OperationTool):
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
+        folded = with_body_fields_folded(self._operation, arguments)
         guard = CALL_GUARDS.get(self._operation.operation_id)
         if guard is not None:
-            await guard(self._executor, arguments)
-        return await super().run(arguments)
+            await guard(self._executor, folded)
+        return await super().run(folded)
 
     def narrowed(self) -> LimitedOperationTool:
         narrow = NARROWED_SCHEMAS.get(self._operation.operation_id)
