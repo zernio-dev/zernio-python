@@ -122,7 +122,6 @@ CHATGPT_OPERATIONS = (
     "createCommentReply",
     "createPostEdit",
     "sendBroadcast",
-    "createBroadcast",
     "addBroadcastRecipients",
     "updateComment",
     "createMessageReaction",
@@ -148,7 +147,6 @@ WRITE_EFFECTS: Mapping[str, Mapping[str, bool]] = {
     "createCommentReply": _REACHES_OUT,
     "createPostEdit": _OVERWRITES_IN_PUBLIC,
     "sendBroadcast": _REACHES_OUT,
-    "createBroadcast": _ADDS,
     "addBroadcastRecipients": _ADDS,
     "updateComment": _OVERWRITES_IN_PUBLIC,
     "createMessageReaction": _REACHES_OUT,
@@ -164,10 +162,6 @@ WRITE_EFFECTS: Mapping[str, Mapping[str, bool]] = {
 }
 
 DESCRIPTION_LEADS: Mapping[str, str] = {
-    "createBroadcast": (
-        "Creates a draft only: nothing is sent to anyone. Sending is a separate "
-        "call (send_broadcast) that the user confirms."
-    ),
     "sendMessage": (
         "Sends a message, as the user's own account, to a person outside it: in a "
         "conversation, or a new one with a recipient. SMS and RCS messages are billed "

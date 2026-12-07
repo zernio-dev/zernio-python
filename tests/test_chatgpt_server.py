@@ -18,7 +18,8 @@ import respx
 from fastmcp import Client
 
 from late.mcp import auth, chatgpt_server
-from late.mcp.chatgpt_server import _media_items, chatgpt_mcp
+from late.mcp.chatgpt_server import chatgpt_mcp
+from late.mcp.chatgpt_shapes import media_items_of
 from late.mcp.chatgpt_tools import CHATGPT_GENERATED_TOOLS
 
 API = chatgpt_server.API_BASE
@@ -404,4 +405,4 @@ async def test_an_api_401_evicts_the_cached_token_so_chatgpt_gets_a_401_and_refr
     ],
 )
 def test_media_items_only_type_what_the_extension_proves(url, expected):
-    assert _media_items([url]) == [expected]
+    assert media_items_of([url]) == [expected]

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Annotated, Any
 
 from fastmcp.exceptions import ToolError
@@ -9,10 +9,11 @@ from fastmcp.tools import ToolResult
 from pydantic import BeforeValidator, Field
 
 from late.client.exceptions import LateAPIError
-from late.mcp.chatgpt_server import (
-    _AD_PLATFORMS,
-    _DAY_NAMES,
-    _POSTS_PAGE_SIZE_MAX,
+from late.mcp.chatgpt_server import API_BASE
+from late.mcp.chatgpt_shapes import (
+    AD_PLATFORMS,
+    DAY_NAMES,
+    POSTS_PAGE_SIZE_MAX,
     AccountAnalytics,
     BestTimes,
     BestTimeSlot,
@@ -32,35 +33,48 @@ from late.mcp.chatgpt_server import (
     SocialAccountList,
     ValidationIssue,
     ValidationResult,
-    _annotations,
-    _cap_posts_limit,
-    _describe_post,
-    _media_items,
-    _result,
-    _schedule_fields,
-    _shape_metrics,
+    account_analytics_result,
+    accounts_result,
+    analytics_window,
+    best_times_result,
+    cancel_result,
+    cap_posts_limit,
+    listing,
+    post_analytics_result,
+    post_result,
+    posts_result,
+    profile_result,
+    schedule_fields,
+    shape_metrics,
+    unpublished_or_refuse,
+    update_body,
+    validation_result,
+    with_media_and_title,
 )
+from late.mcp.v2 import server as v2_server
+from late.mcp.v2.execute import PreparedRequest, answer_text, body_of, send
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from fastmcp import FastMCP
-    from mcp.types import ToolAnnotations
 
     from late.mcp.v2.server import Executor
     from late.mcp.v2.spec import JsonObject, Operation
 
 ACCOUNTS_PAGE_SIZE = 100
 MAX_SCOPE_ACCOUNTS = 25
-DAY_ROWS_LIMIT = 100
-ACCOUNT_METRICS = "postCount,impressions,reach,likes,comments,shares,saves,clicks,views,engagementRate"
-_UNEDITABLE_STATUSES = ("published", "publishing", "partial")
+METRIC_ROWS_LIMIT = 100
+MAX_METRIC_PAGES = 4
+STATUS_WINDOW_DAYS = 31
+ACCOUNT_METRICS = "postCount,impressions,reach,likes,comments,shares,saves,clicks,views"
+V1_VERIFY_PATH = "/v1/auth/verify"
 _SLOTS_SHOWN = 10
 
 logger = logging.getLogger(__name__)
 
 SHAPED_OPERATIONS: Mapping[str, tuple[str, ...]] = {
-    "get_profile": ("verifyAuth",),
+    "get_profile": (),
     "list_social_accounts": ("listAccounts",),
     "list_posts": ("listPosts",),
     "get_post": ("getPost",),
@@ -75,130 +89,25 @@ SHAPED_OPERATIONS: Mapping[str, tuple[str, ...]] = {
     "get_best_time_to_post": ("getPostMetrics", "listAccounts"),
 }
 
-_READ = _annotations(
-    read_only=True, destructive=False, open_world=False, idempotent=True
-)
-
-LISTINGS: Mapping[str, tuple[str, str, ToolAnnotations]] = {
-    "get_profile": (
-        "Get signed-in Zernio profile",
-        "Use this to identify which Zernio account is connected, for example when the user has "
-        "several Zernio accounts or asks who they are signed in as. Returns the stable user id "
-        "plus name and email when available. Do not use it to look up other people.",
-        _READ,
-    ),
-    "list_social_accounts": (
-        "List connected social accounts",
-        "Use this when the user wants to see which social media accounts are connected to Zernio, "
-        "or before scheduling or publishing so you can pass the right account_ids. Returns each "
-        "account's id, platform, username and connection status. Optionally filter by platform "
-        "(instagram, tiktok, youtube, twitter, linkedin, facebook, threads, pinterest, reddit, "
-        "bluesky, googlebusiness, telegram, snapchat, discord, slack).",
-        _READ,
-    ),
+V2_NOTES: Mapping[str, str] = {
     "list_posts": (
-        "List posts",
-        "Use this when the user wants to review their scheduled, draft, published or failed posts, "
-        "for example 'what is scheduled this week' or 'which posts failed'. Returns each post's id, "
-        "status, text, scheduled time and per-platform status. Newest first. For one post's full "
-        "details use get_post; for performance numbers use get_post_analytics.",
-        _READ,
-    ),
-    "get_post": (
-        "Get post details",
-        "Use this when the user asks about one specific post: its full text, media, schedule, "
-        "per-platform status, public links or failure reason. Requires the post id from list_posts "
-        "or from an earlier create result.",
-        _READ,
-    ),
-    "validate_post": (
-        "Check a post against platform rules",
-        "Use this whenever the user asks whether a text or media can go out, fits, or is allowed on "
-        "a chosen platform, for example character limits or required media, and before scheduling "
-        "when in doubt. Use it instead of answering from general knowledge: the rules are enforced "
-        "by Zernio. Nothing is created. Returns valid true/false plus each error or warning with "
-        "the platform it applies to.",
-        _READ,
-    ),
-    "schedule_post": (
-        "Schedule a post",
-        "Use this when the user wants a post published later at a specific time on one or more of "
-        "their connected accounts. The post stays editable and cancellable until that time. "
-        "Requires the text, the account_ids from list_social_accounts and the time. Media is "
-        "attached from public URLs. For publishing right now use publish_post_now instead; for a "
-        "text-only check use validate_post.",
-        _annotations(
-            read_only=False, destructive=False, open_world=True, idempotent=False
-        ),
+        f"With both status and account_id it reads the next {STATUS_WINDOW_DAYS} days for "
+        f"scheduled posts and the last {STATUS_WINDOW_DAYS} days for the others."
     ),
     "publish_post_now": (
-        "Publish a post immediately",
-        "Use this only when the user explicitly wants the post live right now on one or more of "
-        "their connected accounts. The content becomes public on those platforms immediately and "
-        "this cannot be undone from ChatGPT, so confirm the final text and accounts with the user "
-        "first. Calling it twice publishes twice. Returns the post; its public links appear once "
-        "the platforms accept it (read them with get_post). To publish later use schedule_post.",
-        _annotations(
-            read_only=False, destructive=True, open_world=True, idempotent=False
-        ),
-    ),
-    "update_scheduled_post": (
-        "Edit a scheduled post",
-        "Use this when the user wants to change the text, media, title or publish time of a post "
-        "that has not been published yet (draft, scheduled or failed). Only the fields given are "
-        "changed; new media_urls replace the existing media. Published posts cannot be edited here. "
-        "Requires the post id from list_posts.",
-        _annotations(
-            read_only=False, destructive=True, open_world=False, idempotent=True
-        ),
-    ),
-    "cancel_scheduled_post": (
-        "Cancel a scheduled post",
-        "Use this when the user wants to delete a draft, scheduled or failed post so it will not "
-        "be published. This removes the post from Zernio and cannot be undone. Posts that are "
-        "already published are left untouched and this tool reports that. Requires the post id "
-        "from list_posts.",
-        _annotations(
-            read_only=False, destructive=True, open_world=False, idempotent=True
-        ),
+        "Right after the call the links may still be empty while the platforms accept the "
+        "post; read them with get_post."
     ),
     "retry_failed_post": (
-        "Retry a failed post",
-        "Use this when a post shows status failed and the user wants Zernio to try publishing it "
-        "again on the platforms that failed. This publishes the same content publicly on retry, so "
-        "confirm with the user first. Requires the post id from list_posts. Read the failure reason "
-        "with get_post before retrying; a reconnect or content fix may be needed first. The retry "
-        "runs in the background: read the post again with get_post for its outcome.",
-        _annotations(
-            read_only=False, destructive=True, open_world=True, idempotent=False
-        ),
-    ),
-    "get_post_analytics": (
-        "Get analytics for one post",
-        "Use this when the user asks how a specific published post performed: impressions, reach, "
-        "likes, comments, shares, saves, clicks, views and engagement rate, per platform. Numbers "
-        "sync from the platforms periodically, so a just-published post may report pending data. "
-        "Requires the post id from list_posts.",
-        _READ,
+        "The retry runs in the background: read the post again with get_post for its outcome."
     ),
     "get_account_analytics": (
-        "Get daily analytics across accounts",
-        "Use this when the user asks how their accounts or platforms performed over a period, for "
-        "example 'how did Instagram do last month'. Returns daily totals (impressions, reach, likes, "
-        "comments, shares, saves, clicks, views) and per-platform totals for the date range, "
-        "defaulting to the last 30 days. Filter by account_id or platform; without account_id it "
-        f"reads up to {MAX_SCOPE_ACCOUNTS} connected accounts. For a single post use "
-        "get_post_analytics.",
-        _READ,
+        f"Without account_id it reads up to {MAX_SCOPE_ACCOUNTS} connected accounts, and a "
+        f"range reads at most {MAX_METRIC_PAGES * METRIC_ROWS_LIMIT} days."
     ),
     "get_best_time_to_post": (
-        "Get best times to post",
-        "Use this when the user asks when they should post for the most engagement. Computed from "
-        "the engagement rate of the user's own posts published in the last 90 days, as weekday and "
-        "hour in UTC, best first. Filter by account_id or platform; without account_id it reads up "
-        f"to {MAX_SCOPE_ACCOUNTS} connected accounts. Returns nothing useful until the account has "
-        "published posts with synced analytics.",
-        _READ,
+        "Ranked by engagement rate over posts published in the last 90 days. Without "
+        f"account_id it reads up to {MAX_SCOPE_ACCOUNTS} connected accounts."
     ),
 }
 
@@ -221,18 +130,17 @@ OUTPUT_MODELS = {
 
 def is_posting_account(row: JsonObject) -> bool:
     platform = str(row.get("platform") or "")
-    return bool(platform) and platform not in _AD_PLATFORMS
+    return bool(platform) and platform not in AD_PLATFORMS
 
 
 def shape_account(row: JsonObject) -> SocialAccount:
+    disconnected = row.get("status") == "disconnected"
     return SocialAccount(
         id=str(row["id"]),
         platform=str(row.get("platform")),
         username=row.get("username") or None,
         display_name=row.get("displayName") or None,
-        status="needs_reconnection"
-        if row.get("status") == "disconnected"
-        else "connected",
+        status="needs_reconnection" if disconnected else "connected",
         profile_url=row.get("profileUrl") or None,
     )
 
@@ -265,15 +173,16 @@ def shape_post(row: JsonObject, usernames: Mapping[str, str]) -> Post:
     )
 
 
-def summed_metrics(rows: list[JsonObject]) -> Metrics:
+def summed_metrics(rows: list[JsonObject], *, engagement_rate: object) -> Metrics:
     totals: dict[str, float] = {}
     for row in rows:
         for name, value in (row.get("metrics") or {}).items():
             if isinstance(value, (int, float)):
                 totals[name] = totals.get(name, 0) + value
-    if len(rows) != 1:
-        totals.pop("engagementRate", None)
-    return _shape_metrics(totals)
+    totals.pop("engagementRate", None)
+    if isinstance(engagement_rate, (int, float)):
+        totals["engagementRate"] = engagement_rate
+    return shape_metrics(totals)
 
 
 def rows_of(body: object) -> list[JsonObject]:
@@ -283,14 +192,34 @@ def rows_of(body: object) -> list[JsonObject]:
 
 def next_cursor_of(body: object) -> str | None:
     pagination = body.get("pagination") if isinstance(body, dict) else None
-    return (
-        (pagination or {}).get("nextCursor") if isinstance(pagination, dict) else None
-    )
+    cursor = pagination.get("nextCursor") if isinstance(pagination, dict) else None
+    return cursor if isinstance(cursor, str) else None
 
 
 def is_not_found(exc: ToolError) -> bool:
     cause = exc.__cause__
     return isinstance(cause, LateAPIError) and cause.status_code == 404
+
+
+def date_argument(value: str, name: str) -> str:
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError as exc:
+        raise ToolError(f"{name} must be a date as YYYY-MM-DD, got {value!r}.") from exc
+
+
+def status_window(status: str, *, now: datetime) -> JsonObject:
+    span = timedelta(days=STATUS_WINDOW_DAYS)
+    start, end = (now, now + span) if status == "scheduled" else (now - span, now)
+    return {"fromDate": iso_instant(start), "toDate": iso_instant(end)}
+
+
+def iso_instant(moment: datetime) -> str:
+    return (
+        moment.astimezone(timezone.utc)
+        .isoformat(timespec="seconds")
+        .replace("+00:00", "Z")
+    )
 
 
 class ShapedTools:
@@ -300,6 +229,20 @@ class ShapedTools:
     async def call(self, operation_id: str, arguments: JsonObject) -> Any:
         operation = self._executor.spec.operations[operation_id]
         return await self._executor.read(operation, arguments)
+
+    async def _all_rows(
+        self, operation_id: str, arguments: JsonObject
+    ) -> list[JsonObject]:
+        rows: list[JsonObject] = []
+        cursor = None
+        for _ in range(MAX_METRIC_PAGES):
+            paged = {**arguments, "cursor": cursor} if cursor else arguments
+            body = await self.call(operation_id, paged)
+            rows += rows_of(body)
+            cursor = next_cursor_of(body)
+            if cursor is None:
+                break
+        return rows
 
     async def _posting_accounts(
         self, *, platform: str | None = None, cursor: str | None = None
@@ -363,25 +306,19 @@ class ShapedTools:
 
     async def _unpublished_post(self, post_id: str, action: str) -> JsonObject:
         post = await self.call("getPost", {"postId": post_id})
-        if post.get("status") in _UNEDITABLE_STATUSES:
-            raise ToolError(
-                f"Post {post_id} is {post['status']} and cannot be {action} from ChatGPT. "
-                "Only draft, scheduled and failed posts can be changed."
-            )
+        unpublished_or_refuse(post_id, post.get("status"), action)
         return post
 
     async def get_profile(self) -> ToolResult:
-        data = await self.call("verifyAuth", {})
-        user = data.get("user") or {}
-        profile = Profile(
-            id=str(user.get("id")),
-            name=user.get("name") or None,
-            email=user.get("email") or None,
-        )
-        return _result(
-            profile,
-            f"Signed in to Zernio as {profile.email or profile.name or profile.id}.",
-        )
+        request = PreparedRequest(method="GET", path=f"{API_BASE}{V1_VERIFY_PATH}")
+        response = await send(request, bearer=v2_server.caller_bearer())
+        answer_text(response, request)
+        verified = body_of(response)
+        if not isinstance(verified, dict):
+            raise ToolError(
+                "Zernio did not answer who is signed in. Try again in a moment."
+            )
+        return profile_result(verified)
 
     async def list_social_accounts(
         self,
@@ -397,22 +334,8 @@ class ShapedTools:
             platform=platform.lower() if platform else None, cursor=cursor
         )
         accounts = [shape_account(r) for r in rows]
-        listing = SocialAccountList(accounts=accounts, next_cursor=next_cursor)
-        if not accounts and not next_cursor:
-            return _result(
-                listing,
-                "No connected social accounts match. Accounts are connected at zernio.com.",
-            )
-        lines = [
-            f"- {a.platform} @{a.username or a.display_name or a.id} ({a.status}, id {a.id})"
-            for a in accounts
-        ]
-        more = (
-            f"\nMore accounts exist: pass cursor={next_cursor}." if next_cursor else ""
-        )
-        return _result(
-            listing,
-            f"{len(accounts)} connected account(s):\n" + "\n".join(lines) + more,
+        return accounts_result(
+            SocialAccountList(accounts=accounts, next_cursor=next_cursor)
         )
 
     async def list_posts(
@@ -423,54 +346,38 @@ class ShapedTools:
         account_id: str | None = Field(
             default=None, description="Only posts targeting this social account"
         ),
-        limit: Annotated[int, BeforeValidator(_cap_posts_limit)] = Field(
+        limit: Annotated[int, BeforeValidator(cap_posts_limit)] = Field(
             default=20,
             ge=1,
-            le=_POSTS_PAGE_SIZE_MAX,
+            le=POSTS_PAGE_SIZE_MAX,
             description="Maximum posts to return",
         ),
     ) -> ToolResult:
-        arguments = {
+        arguments: JsonObject = {
             "limit": limit,
             "sort": "scheduled-desc",
             "include": "total",
-            "status": status,
-            "accountId": account_id,
         }
-        body = await self.call(
-            "listPosts", {k: v for k, v in arguments.items() if v is not None}
-        )
+        if status:
+            arguments["status"] = status
+        if account_id:
+            arguments["accountId"] = account_id
+        if status and account_id:
+            arguments.update(status_window(status, now=datetime.now(timezone.utc)))
+        body = await self.call("listPosts", arguments)
         rows = rows_of(body)
         usernames = await self._usernames(rows)
         posts = [shape_post(r, usernames) for r in rows]
         total = int((body.get("pagination") or {}).get("total") or len(posts))
-        listing = PostList(posts=posts, total=total)
-        if not posts:
-            return _result(
-                listing, f"No {status or ''} posts found.".replace("  ", " ")
-            )
-        lines = [
-            f"- {p.id} [{p.status}] {(p.content or p.title or '')[:80]!r}"
-            + (f" scheduled {p.scheduled_for}" if p.scheduled_for else "")
-            + " -> "
-            + ", ".join(t.platform for t in p.targets)
-            for p in posts
-        ]
-        more = ""
-        if limit == _POSTS_PAGE_SIZE_MAX and total > len(posts):
-            more = (
-                f"\n{_POSTS_PAGE_SIZE_MAX} is the most one call returns (larger limits are "
-                "capped); these are the newest. Narrow with status or account_id to see others."
-            )
-        return _result(
-            listing, f"{len(posts)} of {total} post(s):\n" + "\n".join(lines) + more
+        return posts_result(
+            PostList(posts=posts, total=total), status=status, limit=limit
         )
 
     async def get_post(
         self, post_id: str = Field(description="Zernio post id")
     ) -> ToolResult:
         post = await self._shaped_post(await self.call("getPost", {"postId": post_id}))
-        return _result(PostResult(post=post), _describe_post(post, "Found"))
+        return post_result(post, "Found")
 
     async def validate_post(
         self,
@@ -486,9 +393,10 @@ class ShapedTools:
             "content": content,
             "platforms": await self._targets(account_ids),
         }
-        if media_urls:
-            body["mediaItems"] = _media_items(media_urls)
-        data = await self.call("validatePost", {"body": body})
+        data = await self.call(
+            "validatePost",
+            {"body": with_media_and_title(body, media_urls=media_urls, title=None)},
+        )
         issues = [
             ValidationIssue(
                 platform=i.get("platform") or None,
@@ -497,19 +405,21 @@ class ShapedTools:
             )
             for i in data.get("issues") or []
         ]
-        result = ValidationResult(valid=bool(data.get("valid")), issues=issues)
-        if not issues:
-            return _result(result, "The post passes every platform check.")
-        lines = [
-            f"- {i.severity}{' (' + i.platform + ')' if i.platform else ''}: {i.message}"
-            for i in issues
-        ]
-        heading = "Valid with warnings:\n" if result.valid else "Not valid:\n"
-        return _result(result, heading + "\n".join(lines))
+        return validation_result(
+            ValidationResult(valid=bool(data.get("valid")), issues=issues)
+        )
 
-    async def _create(self, body: JsonObject, verb: str) -> ToolResult:
-        post = await self._shaped_post(await self.call("createPost", {"body": body}))
-        return _result(PostResult(post=post), _describe_post(post, verb))
+    async def _create(
+        self,
+        body: JsonObject,
+        *,
+        media_urls: list[str] | None,
+        title: str | None,
+        verb: str,
+    ) -> ToolResult:
+        sent = with_media_and_title(body, media_urls=media_urls, title=title)
+        post = await self._shaped_post(await self.call("createPost", {"body": sent}))
+        return post_result(post, verb)
 
     async def schedule_post(
         self,
@@ -536,10 +446,10 @@ class ShapedTools:
         body: JsonObject = {
             "content": content,
             "platforms": await self._targets(account_ids),
-            **_schedule_fields(scheduled_for, timezone),
+            **schedule_fields(scheduled_for, timezone),
         }
         return await self._create(
-            with_media_and_title(body, media_urls=media_urls, title=title), "Scheduled"
+            body, media_urls=media_urls, title=title, verb="Scheduled"
         )
 
     async def publish_post_now(
@@ -563,7 +473,7 @@ class ShapedTools:
             "publishNow": True,
         }
         return await self._create(
-            with_media_and_title(body, media_urls=media_urls, title=title), "Published"
+            body, media_urls=media_urls, title=title, verb="Published"
         )
 
     async def update_scheduled_post(
@@ -586,48 +496,32 @@ class ShapedTools:
         ),
     ) -> ToolResult:
         await self._unpublished_post(post_id, "edited")
-        body: JsonObject = {}
-        if content is not None:
-            body["content"] = content
-        if scheduled_for is not None:
-            body.update(_schedule_fields(scheduled_for, timezone))
-        if media_urls is not None:
-            body["mediaItems"] = _media_items(media_urls)
-        if title is not None:
-            body["title"] = title
-        if not body:
-            raise ToolError(
-                "Nothing to change: pass content, scheduled_for, media_urls or title."
-            )
-        post = await self._shaped_post(
-            await self.call("updatePost", {"postId": post_id, "body": body})
+        body = update_body(
+            content=content,
+            scheduled_for=scheduled_for,
+            tz=timezone,
+            media_urls=media_urls,
+            title=title,
         )
-        return _result(PostResult(post=post), _describe_post(post, "Updated"))
+        row = await self.call("updatePost", {"postId": post_id, "body": body})
+        return post_result(await self._shaped_post(row), "Updated")
 
     async def cancel_scheduled_post(
         self, post_id: str = Field(description="Zernio post id")
     ) -> ToolResult:
         post = await self._unpublished_post(post_id, "deleted")
         await self.call("deletePost", {"postId": post_id})
-        result = CancelResult(
-            post_id=post_id, deleted=True, previous_status=str(post.get("status"))
-        )
-        return _result(
-            result,
-            f"Deleted post {post_id} (was {result.previous_status}). It will not be published.",
-        )
+        return cancel_result(post_id, post.get("status"))
 
     async def retry_failed_post(
         self, post_id: str = Field(description="Zernio post id of a failed post")
     ) -> ToolResult:
         job = await self.call("createPostRetry", {"postId": post_id, "body": {}})
         post = await self._shaped_post(await self.call("getPost", {"postId": post_id}))
-        queued = (
-            f" Retry job {job['id']} is running."
-            if isinstance(job, dict) and job.get("id")
-            else ""
-        )
-        return _result(PostResult(post=post), _describe_post(post, "Retrying") + queued)
+        result = post_result(post, "Retrying")
+        if isinstance(job, dict) and job.get("id"):
+            result.content[0].text += f" Retry job {job['id']} is running."
+        return result
 
     async def get_post_analytics(
         self, post_id: str = Field(description="Zernio post id of a published post")
@@ -635,19 +529,22 @@ class ShapedTools:
         rows = rows_of(
             await self.call("getPostMetrics", {"postId": post_id, "include": "post"})
         )
-        analytics = post_analytics(post_id, rows)
-        m = analytics.metrics
-        summary = (
-            f"Post {analytics.post_id}: {m.impressions} impressions, {m.likes} likes, {m.comments} comments, "
-            f"{m.shares} shares, {m.views} views"
-            + (
-                f", engagement rate {m.engagement_rate}%"
-                if m.engagement_rate is not None
-                else ""
-            )
-            + (f". {analytics.message}" if analytics.message else ".")
+        engagement_rate = (
+            rows[0].get("metrics", {}).get("engagementRate") if len(rows) == 1 else None
         )
-        return _result(analytics, summary)
+        if len(rows) > 1:
+            pooled = rows_of(
+                await self.call(
+                    "getPostMetrics",
+                    {"postId": post_id, "groupBy": "post", "metrics": "engagementRate"},
+                )
+            )
+            engagement_rate = (
+                pooled[0].get("metrics", {}).get("engagementRate") if pooled else None
+            )
+        return post_analytics_result(
+            post_analytics(post_id, rows, engagement_rate=engagement_rate)
+        )
 
     async def get_account_analytics(
         self,
@@ -664,48 +561,39 @@ class ShapedTools:
             default=None, description="End date YYYY-MM-DD, default today"
         ),
     ) -> ToolResult:
-        today = datetime.now(timezone.utc).date()
-        start = from_date or (today - timedelta(days=30)).isoformat()
-        end = to_date or today.isoformat()
-        empty = AccountAnalytics(
+        start, end = analytics_window(
+            from_date and date_argument(from_date, "from_date"),
+            to_date and date_argument(to_date, "to_date"),
+        )
+        analytics = AccountAnalytics(
             from_date=start, to_date=end, days=[], platform_totals=[]
         )
         ids = await self._scope_account_ids(account_id=account_id, platform=platform)
         if not ids:
-            return _result(empty, "No connected social accounts match.")
+            return account_analytics_result(analytics)
         window = {
             "accountId": ",".join(ids),
             "fromDate": start,
             "toDate": end,
             "metrics": ACCOUNT_METRICS,
+            "attribution": "publish",
+            "limit": METRIC_ROWS_LIMIT,
         }
-        days = await self.call(
-            "getAccountMetrics",
-            {
-                **window,
-                "groupBy": "none",
-                "granularity": "day",
-                "limit": DAY_ROWS_LIMIT,
-            },
+        days = await self._all_rows(
+            "getAccountMetrics", {**window, "groupBy": "none", "granularity": "day"}
         )
-        totals = await self.call(
+        totals = await self._all_rows(
             "getAccountMetrics",
             {**window, "groupBy": "platform", "granularity": "total"},
         )
-        analytics = empty.model_copy(
-            update={
-                "days": [metric_day(row) for row in rows_of(days)],
-                "platform_totals": [platform_total(row) for row in rows_of(totals)],
-            }
+        return account_analytics_result(
+            analytics.model_copy(
+                update={
+                    "days": [metric_day(row) for row in days],
+                    "platform_totals": [platform_total(row) for row in totals],
+                }
+            )
         )
-        if not analytics.platform_totals:
-            return _result(analytics, f"No analytics between {start} and {end}.")
-        lines = [
-            f"- {t.platform}: {t.post_count} posts, {t.metrics.impressions} impressions, {t.metrics.likes} likes, "
-            f"{t.metrics.comments} comments"
-            for t in analytics.platform_totals
-        ]
-        return _result(analytics, f"Totals {start} to {end}:\n" + "\n".join(lines))
 
     async def get_best_time_to_post(
         self,
@@ -725,30 +613,12 @@ class ShapedTools:
                 "metrics": "engagementRate",
             }
             slots = rows_of(await self.call("getPostMetrics", arguments))
-        best = best_times(slots)
-        if not best.slots:
-            return _result(
-                best, "Not enough published posts with analytics to suggest a time yet."
-            )
-        lines = [
-            f"- {s.day} {s.hour_utc:02d}:00 UTC (engagement rate {s.avg_engagement}, {s.post_count} posts)"
-            for s in best.slots[:5]
-        ]
-        return _result(best, "Best times to post (UTC):\n" + "\n".join(lines))
+        return best_times_result(best_times(slots), measure="engagement rate")
 
 
-def with_media_and_title(
-    body: JsonObject, *, media_urls: list[str] | None, title: str | None
-) -> JsonObject:
-    items = _media_items(media_urls)
-    return {
-        **body,
-        **({"mediaItems": items} if items else {}),
-        **({"title": title} if title else {}),
-    }
-
-
-def post_analytics(post_id: str, rows: list[JsonObject]) -> PostAnalytics:
+def post_analytics(
+    post_id: str, rows: list[JsonObject], *, engagement_rate: object
+) -> PostAnalytics:
     content = next(
         ((r.get("post") or {}).get("content") for r in rows if r.get("post")), None
     )
@@ -771,13 +641,13 @@ def post_analytics(post_id: str, rows: list[JsonObject]) -> PostAnalytics:
         ),
         sync_status=sync_status,
         message=message,
-        metrics=summed_metrics(rows),
+        metrics=summed_metrics(rows, engagement_rate=engagement_rate),
         platforms=[
             PlatformAnalytics(
                 platform=str(r.get("platform")),
                 post_url=r.get("platformPostUrl") or None,
                 sync_status=r.get("syncStatus") or None,
-                metrics=_shape_metrics(r.get("metrics")),
+                metrics=shape_metrics(r.get("metrics")),
             )
             for r in rows
         ],
@@ -789,7 +659,7 @@ def metric_day(row: JsonObject) -> DailyMetrics:
     return DailyMetrics(
         date=str(row.get("date")),
         post_count=int(metrics.get("postCount") or 0),
-        metrics=_shape_metrics(metrics),
+        metrics=shape_metrics(metrics),
     )
 
 
@@ -798,7 +668,7 @@ def platform_total(row: JsonObject) -> PlatformTotals:
     return PlatformTotals(
         platform=str(row.get("platform")),
         post_count=int(metrics.get("postCount") or 0),
-        metrics=_shape_metrics(metrics),
+        metrics=shape_metrics(metrics),
     )
 
 
@@ -810,7 +680,7 @@ def best_times(slots: list[JsonObject]) -> BestTimes:
     return BestTimes(
         slots=[
             BestTimeSlot(
-                day=_DAY_NAMES[(int(s.get("dayOfWeek") or 1) - 1) % 7],
+                day=DAY_NAMES[(int(s.get("dayOfWeek") or 1) - 1) % 7],
                 hour_utc=int(s.get("hour") or 0),
                 avg_engagement=round(rate(s), 2),
                 post_count=int(s.get("postCount") or 0),
@@ -839,15 +709,12 @@ def register_shaped_tools(
                 missing,
             )
             continue
-        title, description, annotations = LISTINGS[name]
         meta = meta_of(tuple(operations[op] for op in operation_ids))
         if name == "get_profile":
             meta = {**meta, "openai/profile": True}
         server.tool(
             name=name,
-            title=title,
-            description=description,
-            annotations=annotations,
+            **listing(name, note=V2_NOTES.get(name, "")),
             meta=meta,
             output_schema=OUTPUT_MODELS[name].model_json_schema(),
         )(getattr(tools, name))

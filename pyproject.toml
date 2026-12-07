@@ -156,6 +156,7 @@ ignore = [
 "**/resources/_generated/*" = ["UP006", "UP007", "UP035", "W291", "ARG002"]  # Allow old-style annotations in generated resources
 "**/resources/_generated/**" = ["UP006", "UP007", "UP035", "W291", "ARG002"]
 "src/late/v2/types.py" = ["F403"]
+"src/late/mcp/chatgpt_server.py" = ["TC002"]
 "src/late/mcp/v2/chatgpt_shaped.py" = ["TC002"]
 "src/zernio/v2/*.py" = ["F403"]
 

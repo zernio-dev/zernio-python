@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
 import respx
 from fastmcp import Client
 
+from late.mcp.chatgpt_server import API_BASE
 from late.mcp.http_server import build_app
 from late.mcp.v2 import execute, server
 from late.mcp.v2.chatgpt import (
@@ -146,15 +148,22 @@ async def test_the_profile_tool_is_marked_for_openai():
 
 
 @respx.mock
-async def test_get_profile_reads_the_verified_user():
-    respx.get(f"{API}/auth/verify").mock(
+async def test_get_profile_reads_the_v1_verify_that_accepts_oauth_tokens(monkeypatch):
+    monkeypatch.setattr(server, "caller_bearer", lambda: "late_at_oauth_token")
+    v1_verify = respx.get(f"{API_BASE}/v1/auth/verify").mock(
         return_value=httpx.Response(
-            200, json={"user": {"id": "u1", "name": "Ana", "email": "ana@example.com"}}
+            200, json={"userId": "u1", "name": "Ana", "email": "ana@example.com"}
         )
     )
+    v2_verify = respx.get(f"{API}/auth/verify")
 
     result = await _call("get_profile", {})
 
+    assert not v2_verify.called
+    assert (
+        v1_verify.calls.last.request.headers["Authorization"]
+        == "Bearer late_at_oauth_token"
+    )
     assert result.structured_content == {
         "id": "u1",
         "name": "Ana",
@@ -311,19 +320,25 @@ async def test_get_post_analytics_sums_the_publications():
         },
     ]
     route = respx.get(f"{API}/metrics/posts").mock(
-        return_value=httpx.Response(200, json={"data": rows})
+        side_effect=[
+            httpx.Response(200, json={"data": rows}),
+            httpx.Response(200, json={"data": [{"metrics": {"engagementRate": 3.2}}]}),
+        ]
     )
 
     result = await _call("get_post_analytics", {"post_id": "post_1"})
 
-    assert dict(route.calls.last.request.url.params) == {
+    publications, pooled = (dict(call.request.url.params) for call in route.calls)
+    assert publications == {"postId": "post_1", "include": "post"}
+    assert pooled == {
         "postId": "post_1",
-        "include": "post",
+        "groupBy": "post",
+        "metrics": "engagementRate",
     }
     analytics = result.structured_content
     assert analytics["metrics"]["impressions"] == 15
     assert analytics["metrics"]["likes"] == 2
-    assert "engagement_rate" not in analytics["metrics"]
+    assert analytics["metrics"]["engagement_rate"] == 3.2
     assert analytics["sync_status"] == "pending"
     assert [p["platform"] for p in analytics["platforms"]] == ["twitter", "threads"]
 
@@ -389,6 +404,12 @@ async def test_get_account_analytics_reads_days_and_platform_totals():
     first, second = (dict(call.request.url.params) for call in route.calls)
     assert first["accountId"] == second["accountId"] == "acc_tw"
     assert (first["groupBy"], first["granularity"]) == ("none", "day")
+    assert (
+        first["metrics"]
+        == second["metrics"]
+        == ("postCount,impressions,reach,likes,comments,shares,saves,clicks,views")
+    )
+    assert first["attribution"] == "publish"
     assert (second["groupBy"], second["granularity"]) == ("platform", "total")
     analytics = result.structured_content
     assert analytics["days"][0]["post_count"] == 2
@@ -437,3 +458,74 @@ async def test_v2_chatgpt_has_its_own_protected_resource_metadata():
     assert (
         "oauth-protected-resource/v2/chatgpt" in challenge.headers["www-authenticate"]
     )
+
+
+@respx.mock
+async def test_get_account_analytics_follows_the_cursor_of_long_ranges():
+    route = respx.get(f"{API}/metrics/accounts").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={
+                    "data": [{"date": "2026-01-01", "metrics": {}}],
+                    "pagination": {"nextCursor": "c2"},
+                },
+            ),
+            httpx.Response(200, json={"data": [{"date": "2026-04-11", "metrics": {}}]}),
+            httpx.Response(200, json={"data": []}),
+        ]
+    )
+
+    result = await _call(
+        "get_account_analytics",
+        {"account_id": "acc_tw", "from_date": "2026-01-01", "to_date": "2026-06-30"},
+    )
+
+    assert dict(route.calls[1].request.url.params)["cursor"] == "c2"
+    assert [d["date"] for d in result.structured_content["days"]] == [
+        "2026-01-01",
+        "2026-04-11",
+    ]
+
+
+async def test_get_account_analytics_names_the_tool_argument_in_a_date_error():
+    result = await _call("get_account_analytics", {"from_date": "01/12/2026"})
+
+    assert result.is_error
+    assert "from_date must be a date as YYYY-MM-DD" in _text(result)
+
+
+@pytest.mark.parametrize(
+    ("status", "starts_now"), [("scheduled", True), ("failed", False)]
+)
+@respx.mock
+async def test_list_posts_with_status_and_account_sends_a_31_day_window(
+    status, starts_now
+):
+    route = respx.get(f"{API}/posts").mock(
+        return_value=httpx.Response(200, json={"data": [], "pagination": {}})
+    )
+
+    await _call("list_posts", {"status": status, "account_id": "acc_tw"})
+
+    params = dict(route.calls.last.request.url.params)
+    start = datetime.fromisoformat(params["fromDate"].replace("Z", "+00:00"))
+    end = datetime.fromisoformat(params["toDate"].replace("Z", "+00:00"))
+    now = datetime.now(timezone.utc)
+    assert end - start == timedelta(days=31)
+    assert abs(((start if starts_now else end) - now).total_seconds()) < 60
+
+
+@respx.mock
+async def test_list_posts_with_status_only_sends_no_window():
+    route = respx.get(f"{API}/posts").mock(
+        return_value=httpx.Response(200, json={"data": [], "pagination": {}})
+    )
+
+    await _call("list_posts", {"status": "failed"})
+
+    assert "fromDate" not in dict(route.calls.last.request.url.params)
+
+
+def test_create_broadcast_is_not_listed_until_gemma_decides():
+    assert "createBroadcast" not in CHATGPT_OPERATIONS
