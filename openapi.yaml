@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.135619"
+  version: "1.20261207.165242"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -12373,6 +12373,9 @@ components:
                   name:
                     type: [string, "null"]
                     description: Null when Facebook hides the author.
+        reviewUrl:
+          type: string
+          description: "Same link as reviewUrl in GET /v1/inbox/reviews. Facebook: the review itself. Google Business Profile: a Google Maps search for the location's name, the same for every review of the location, because Google gives no link to one review. Absent when Google Business Profile has no location name."
     WebhookPayloadReviewNew:
       type: object
       description: Webhook payload for the review.new event (new review posted on a connected account).
@@ -34063,6 +34066,7 @@ webhooks:
                   profileImage: null
                 createdAt: '2026-01-15T10:00:00.000Z'
                 hasReply: false
+                reviewUrl: https://www.google.com/maps/search/?api=1&query=Sample%20Business
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
@@ -34129,6 +34133,7 @@ webhooks:
                 reply:
                   text: Thanks for visiting!
                   createdAt: '2026-01-15T10:00:00.000Z'
+                reviewUrl: https://www.google.com/maps/search/?api=1&query=Sample%20Business
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
@@ -34222,6 +34227,7 @@ webhooks:
                   profileImage: null
                 createdAt: '2026-01-15T10:00:00.000Z'
                 hasReply: false
+                reviewUrl: https://www.google.com/maps/search/?api=1&query=Sample%20Business
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
