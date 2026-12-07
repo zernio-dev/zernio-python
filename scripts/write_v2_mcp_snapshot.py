@@ -22,7 +22,8 @@ def fetch_document(url: str) -> dict | None:
             print(
                 f"::warning::v2 spec fetch {attempt}/{ATTEMPTS} from {url} failed: {exc}"
             )
-            time.sleep(2 * attempt)
+            if attempt < ATTEMPTS:
+                time.sleep(2 * attempt)
     return None
 
 
@@ -36,6 +37,11 @@ def main(url: str) -> None:
     except (KeyError, TypeError, AttributeError) as exc:
         print(
             f"::warning::The v2 spec at {url} is malformed ({exc}); keeping the committed v2 MCP snapshot."
+        )
+        return
+    if not spec.operations:
+        print(
+            f"::warning::The v2 spec at {url} has no operations; keeping the committed v2 MCP snapshot."
         )
         return
     with (
