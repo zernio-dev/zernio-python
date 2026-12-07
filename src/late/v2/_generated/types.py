@@ -8563,6 +8563,68 @@ class TeamMember(TypedDict, total=False):
     lastLoginAt: Required[str | None]
 
 
+class RemovedTeamMemberRemovedUser(TypedDict, total=False):
+    id: Required[str]
+    name: str | None
+    email: str | None
+
+
+class RemovedTeamMember(TypedDict, total=False):
+    message: Required[str]
+    removedUser: Required[RemovedTeamMemberRemovedUser]
+
+
+class TeamMemberRemovalJobResultOption1(TypedDict, total=False):
+    userId: Required[str]
+    profiles: Required[float]
+    socialAccounts: Required[float]
+    posts: Required[float]
+
+
+class TeamMemberRemovalJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["team_member_removal"]]
+    result: Required[TeamMemberRemovalJobResultOption1 | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
+class LinkInvitation(TypedDict, total=False):
+    id: Required[str]
+    token: Required[str]
+    role: Required[str]
+    scope: Required[Literal["all", "profiles"]]
+    invitedProfileIds: Required[list[str]]
+    disabledResourceGroups: Required[list[str]]
+    inviteeEmail: str
+    expiresAt: Required[str]
+    createdAt: Required[str]
+    inviteUrl: Required[str]
+    emailSent: Required[Literal[False]]
+
+
+class EmailedInvitationsResultsItem(TypedDict, total=False):
+    email: Required[str]
+    status: Required[Literal["sent", "created_no_email", "duplicate", "failed"]]
+    tokenId: str
+    inviteUrl: str
+    error: str
+
+
+class EmailedInvitationsSummary(TypedDict, total=False):
+    requested: Required[float]
+    sent: Required[float]
+    createdWithoutEmail: Required[float]
+    duplicates: Required[float]
+    failed: Required[float]
+
+
+class EmailedInvitations(TypedDict, total=False):
+    results: Required[list[EmailedInvitationsResultsItem]]
+    summary: Required[EmailedInvitationsSummary]
+
+
 class ApiKey(TypedDict, total=False):
     id: Required[str]
     userId: Required[str]
@@ -10548,22 +10610,40 @@ class FinishedJobOption33(TypedDict, total=False):
 
 
 class FinishedJobOption34ResultOption1(TypedDict, total=False):
-    runId: Required[str]
-    threadId: Required[str]
+    userId: Required[str]
+    profiles: Required[float]
+    socialAccounts: Required[float]
+    posts: Required[float]
 
 
 class FinishedJobOption34(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedJobOption1Progress]
-    type: Required[Literal["support_run"]]
+    type: Required[Literal["team_member_removal"]]
     result: Required[FinishedJobOption34ResultOption1 | None]
     errors: Required[list[AdChangeSummaryErrorOption1]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
 
-class FinishedJobOption35ResultOption1ReportPlatformsItem(TypedDict, total=False):
+class FinishedJobOption35ResultOption1(TypedDict, total=False):
+    runId: Required[str]
+    threadId: Required[str]
+
+
+class FinishedJobOption35(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["support_run"]]
+    result: Required[FinishedJobOption35ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption36ResultOption1ReportPlatformsItem(TypedDict, total=False):
     key: Required[str]
     name: Required[str]
     browserPixel: Required[bool]
@@ -10573,13 +10653,13 @@ class FinishedJobOption35ResultOption1ReportPlatformsItem(TypedDict, total=False
     note: Required[str]
 
 
-class FinishedJobOption35ResultOption1Report(TypedDict, total=False):
+class FinishedJobOption36ResultOption1Report(TypedDict, total=False):
     url: Required[str]
     domain: Required[str]
     score: Required[float]
     grade: Required[Literal["A", "B", "C", "D", "F"]]
     estimatedSignalLossPct: Required[float]
-    platforms: Required[list[FinishedJobOption35ResultOption1ReportPlatformsItem]]
+    platforms: Required[list[FinishedJobOption36ResultOption1ReportPlatformsItem]]
     browserOnly: Required[bool]
     consentManager: Required[str | None]
     activePlatformCount: Required[float]
@@ -10588,7 +10668,7 @@ class FinishedJobOption35ResultOption1Report(TypedDict, total=False):
     summary: Required[str]
 
 
-class FinishedJobOption35ResultOption1NetworksItem(TypedDict, total=False):
+class FinishedJobOption36ResultOption1NetworksItem(TypedDict, total=False):
     key: Required[str]
     name: Required[str]
     setup: Required[
@@ -10606,56 +10686,56 @@ class FinishedJobOption35ResultOption1NetworksItem(TypedDict, total=False):
     loadedBy: Required[Literal["zernio-tag"] | None]
 
 
-class FinishedJobOption35ResultOption1TopFixesItem(TypedDict, total=False):
+class FinishedJobOption36ResultOption1TopFixesItem(TypedDict, total=False):
     title: Required[str]
     why: Required[str]
     points: Required[float | None]
     compliance: Required[bool]
 
 
-class FinishedJobOption35ResultOption1PublicReportOption1(TypedDict, total=False):
+class FinishedJobOption36ResultOption1PublicReportOption1(TypedDict, total=False):
     url: Required[str]
     scannedAt: Required[str]
 
 
-class FinishedJobOption35ResultOption1(TypedDict, total=False):
-    host: Required[str]
-    report: Required[FinishedJobOption35ResultOption1Report]
-    networks: Required[list[FinishedJobOption35ResultOption1NetworksItem]]
-    topFixes: Required[list[FinishedJobOption35ResultOption1TopFixesItem]]
-    fixPrompt: Required[str]
-    publicReport: Required[FinishedJobOption35ResultOption1PublicReportOption1 | None]
-
-
-class FinishedJobOption35(TypedDict, total=False):
-    id: Required[str]
-    status: Required[Literal["succeeded", "failed"]]
-    progress: Required[FinishedJobOption1Progress]
-    type: Required[Literal["conversion_audit_scan"]]
-    result: Required[FinishedJobOption35ResultOption1 | None]
-    errors: Required[list[AdChangeSummaryErrorOption1]]
-    resultTruncated: Required[bool]
-    resultSummary: Required[dict[str, float | bool] | None]
-
-
-class FinishedJobOption36ResultOption1Changes(TypedDict, total=False):
-    applied: Required[float]
-    failed: Required[float]
-    skipped: Required[float]
-
-
 class FinishedJobOption36ResultOption1(TypedDict, total=False):
-    approvalId: Required[str]
-    status: Required[str]
-    changes: Required[FinishedJobOption36ResultOption1Changes]
+    host: Required[str]
+    report: Required[FinishedJobOption36ResultOption1Report]
+    networks: Required[list[FinishedJobOption36ResultOption1NetworksItem]]
+    topFixes: Required[list[FinishedJobOption36ResultOption1TopFixesItem]]
+    fixPrompt: Required[str]
+    publicReport: Required[FinishedJobOption36ResultOption1PublicReportOption1 | None]
 
 
 class FinishedJobOption36(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedJobOption1Progress]
-    type: Required[Literal["automation_approval"]]
+    type: Required[Literal["conversion_audit_scan"]]
     result: Required[FinishedJobOption36ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption37ResultOption1Changes(TypedDict, total=False):
+    applied: Required[float]
+    failed: Required[float]
+    skipped: Required[float]
+
+
+class FinishedJobOption37ResultOption1(TypedDict, total=False):
+    approvalId: Required[str]
+    status: Required[str]
+    changes: Required[FinishedJobOption37ResultOption1Changes]
+
+
+class FinishedJobOption37(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["automation_approval"]]
+    result: Required[FinishedJobOption37ResultOption1 | None]
     errors: Required[list[AdChangeSummaryErrorOption1]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
@@ -11261,7 +11341,7 @@ class ConversionAuditScanJobResultOption1PublicReportOption1(TypedDict, total=Fa
 
 class ConversionAuditScanJobResultOption1(TypedDict, total=False):
     host: Required[str]
-    report: Required[FinishedJobOption35ResultOption1Report]
+    report: Required[FinishedJobOption36ResultOption1Report]
     networks: Required[list[ConversionAuditScanJobResultOption1NetworksItem]]
     topFixes: Required[list[ConversionAuditScanJobResultOption1TopFixesItem]]
     fixPrompt: Required[str]
@@ -21850,6 +21930,32 @@ class ListTeamMembersResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class CreateTeamInvitationsBody(TypedDict, total=False):
+    scope: Required[Literal["all", "profiles"]]
+    profileIds: list[str]
+    role: Literal["admin", "member", "billing_admin", "viewer", "approver"]
+    disabledResourceGroups: list[
+        Literal[
+            "publishing",
+            "engagement",
+            "messages",
+            "contacts",
+            "analytics",
+            "ads",
+            "telephony",
+            "accounts",
+            "billing",
+            "webhooks",
+            "commerce",
+            "calendar",
+            "files",
+            "creator_campaigns",
+            "money",
+        ]
+    ]
+    emails: list[str]
+
+
 class ListApiKeysResponse(TypedDict, total=False):
     data: Required[list[ApiKey]]
     pagination: Required[PlatformQueryPagePagination]
@@ -23822,6 +23928,7 @@ FinishedJob: TypeAlias = (
     | FinishedJobOption34
     | FinishedJobOption35
     | FinishedJobOption36
+    | FinishedJobOption37
 )
 Job: TypeAlias = (
     PublishJob
@@ -23861,6 +23968,7 @@ Job: TypeAlias = (
     | AdMessagingJob
     | AdVideoUploadJob
     | CreatorAdsLaunchJob
+    | TeamMemberRemovalJob
     | SupportRunJob
     | ConversionAuditScanJob
     | AutomationApprovalJob
@@ -24908,6 +25016,8 @@ ListPostLogsItem: TypeAlias = ListLogsResponseDataItem
 VerifyAuthResponse: TypeAlias = VerifiedKey
 ListTeamMembersQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamMembersItem: TypeAlias = TeamMember
+RemoveTeamMemberResponse: TypeAlias = RemovedTeamMember | TeamMemberRemovalJob
+CreateTeamInvitationsResponse: TypeAlias = LinkInvitation | EmailedInvitations
 ListApiKeysQuery: TypeAlias = ListOAuthAppsQuery
 ListApiKeysItem: TypeAlias = ApiKey
 CreateApiKeyResponse: TypeAlias = CreatedApiKey
@@ -26094,6 +26204,8 @@ __all__ = [
     "CreateSupportRunResponse",
     "CreateTargetingPresetBody",
     "CreateTargetingPresetResponse",
+    "CreateTeamInvitationsBody",
+    "CreateTeamInvitationsResponse",
     "CreateThreadControlChangeBody",
     "CreateThreadControlChangeResponse",
     "CreateTrackingConversionActionBody",
@@ -26450,6 +26562,9 @@ __all__ = [
     "EmailSignature",
     "EmailThread",
     "EmailThreadWithMessages",
+    "EmailedInvitations",
+    "EmailedInvitationsResultsItem",
+    "EmailedInvitationsSummary",
     "EnablePhoneNumberSmsResponse",
     "EnablePhoneNumberVoiceBody",
     "EnablePhoneNumberVoiceResponse",
@@ -26606,14 +26721,16 @@ __all__ = [
     "FinishedJobOption34ResultOption1",
     "FinishedJobOption35",
     "FinishedJobOption35ResultOption1",
-    "FinishedJobOption35ResultOption1NetworksItem",
-    "FinishedJobOption35ResultOption1PublicReportOption1",
-    "FinishedJobOption35ResultOption1Report",
-    "FinishedJobOption35ResultOption1ReportPlatformsItem",
-    "FinishedJobOption35ResultOption1TopFixesItem",
     "FinishedJobOption36",
     "FinishedJobOption36ResultOption1",
-    "FinishedJobOption36ResultOption1Changes",
+    "FinishedJobOption36ResultOption1NetworksItem",
+    "FinishedJobOption36ResultOption1PublicReportOption1",
+    "FinishedJobOption36ResultOption1Report",
+    "FinishedJobOption36ResultOption1ReportPlatformsItem",
+    "FinishedJobOption36ResultOption1TopFixesItem",
+    "FinishedJobOption37",
+    "FinishedJobOption37ResultOption1",
+    "FinishedJobOption37ResultOption1Changes",
     "FinishedJobOption3ResultOption1",
     "FinishedJobOption4",
     "FinishedJobOption4ResultOption1",
@@ -27087,6 +27204,7 @@ __all__ = [
     "LedgerScopeBalances",
     "LikePostBody",
     "LikePostResponse",
+    "LinkInvitation",
     "LinkTrackingDestinationCampaignsBody",
     "LinkTrackingDestinationCampaignsQuery",
     "LinkTrackingDestinationCampaignsResponse",
@@ -27996,11 +28114,14 @@ __all__ = [
     "RemoveProductImagesBody",
     "RemoveProductImagesResponse",
     "RemoveRcsTestDeviceResponse",
+    "RemoveTeamMemberResponse",
     "RemoveTrackingTagInstallQuery",
     "RemoveTrackingTagInstallResponse",
     "RemoveWhatsAppGroupParticipantsBody",
     "RemoveWhatsAppGroupParticipantsResponse",
     "RemoveXBookmarkResponse",
+    "RemovedTeamMember",
+    "RemovedTeamMemberRemovedUser",
     "ReopenCreatorCampaignSubmissionResponse",
     "ReorderCollectionProductsBody",
     "ReorderCollectionProductsBodyMovesItem",
@@ -28248,6 +28369,8 @@ __all__ = [
     "TargetingPreset",
     "TargetingSpec",
     "TeamMember",
+    "TeamMemberRemovalJob",
+    "TeamMemberRemovalJobResultOption1",
     "TelegramDestination",
     "TelegramPlatformOptions",
     "TelegramPostEdit",

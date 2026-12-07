@@ -2640,6 +2640,15 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listTeamMembers": OperationSpec(
         method="GET", path="/team/members", cursor="query"
     ),
+    "removeTeamMember": OperationSpec(
+        method="DELETE",
+        path="/team/members/{userId}",
+        idempotency_required=True,
+        job=True,
+    ),
+    "createTeamInvitations": OperationSpec(
+        method="POST", path="/team/invitations", idempotency_required=True
+    ),
     "listApiKeys": OperationSpec(method="GET", path="/api-keys", cursor="query"),
     "createApiKey": OperationSpec(method="POST", path="/api-keys"),
     "deleteApiKey": OperationSpec(method="DELETE", path="/api-keys/{keyId}"),

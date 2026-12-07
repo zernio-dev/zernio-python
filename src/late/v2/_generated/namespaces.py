@@ -29989,6 +29989,50 @@ class TeamNamespace:
             ),
         )
 
+    def remove_team_member(
+        self, *, user_id: str, **options: Unpack[CallOptions]
+    ) -> t.RemoveTeamMemberResponse:
+        return cast(
+            "t.RemoveTeamMemberResponse",
+            self._transport.send(
+                operation_id="removeTeamMember",
+                path={"userId": user_id},
+                options=options,
+            ),
+        )
+
+    async def aremove_team_member(
+        self, *, user_id: str, **options: Unpack[CallOptions]
+    ) -> t.RemoveTeamMemberResponse:
+        return cast(
+            "t.RemoveTeamMemberResponse",
+            await self._transport.asend(
+                operation_id="removeTeamMember",
+                path={"userId": user_id},
+                options=options,
+            ),
+        )
+
+    def create_team_invitations(
+        self, *, body: t.CreateTeamInvitationsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTeamInvitationsResponse:
+        return cast(
+            "t.CreateTeamInvitationsResponse",
+            self._transport.send(
+                operation_id="createTeamInvitations", body=body, options=options
+            ),
+        )
+
+    async def acreate_team_invitations(
+        self, *, body: t.CreateTeamInvitationsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTeamInvitationsResponse:
+        return cast(
+            "t.CreateTeamInvitationsResponse",
+            await self._transport.asend(
+                operation_id="createTeamInvitations", body=body, options=options
+            ),
+        )
+
 
 class ApiKeysNamespace:
     def __init__(self, transport: Transport) -> None:
