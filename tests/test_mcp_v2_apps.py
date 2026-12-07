@@ -262,7 +262,16 @@ async def test_show_failed_posts_caps_the_page_at_the_v2_maximum(app_server):
 @respx.mock
 async def test_show_analytics_sums_account_metrics_by_day_and_platform(app_server):
     respx.get(f"{API}/accounts").mock(
-        return_value=httpx.Response(200, json=_page([{"id": "a1"}, {"id": "a2"}]))
+        return_value=httpx.Response(
+            200,
+            json=_page(
+                [
+                    {"id": "a1", "platform": "instagram"},
+                    {"id": "a2", "platform": "linkedin"},
+                    {"id": "ads_1", "platform": "metaads"},
+                ]
+            ),
+        )
     )
     metrics = respx.get(f"{API}/metrics/accounts").mock(
         side_effect=lambda request: httpx.Response(
@@ -589,48 +598,171 @@ async def test_ui_dismiss_ads_alert_dismisses_on_its_ad_account(app_server):
     assert route.called
 
 
+def _accounts_by_platform(**accounts: list[str]):
+    def respond(request: httpx.Request) -> httpx.Response:
+        ids = accounts.get(request.url.params["platform"], [])
+        return httpx.Response(
+            200,
+            json=_page(
+                [{"id": i, "platform": request.url.params["platform"]} for i in ids]
+            ),
+        )
+
+    return respond
+
+
+async def _publish(app_server, **arguments):
+    return await _call(app_server, "ui_publish_post", {"content": "Hi", **arguments})
+
+
 @respx.mock
-async def test_ui_publish_post_saves_a_draft_without_the_unresolved_platforms(
+async def test_ui_publish_post_draft_keeps_connected_platforms_and_names_the_rest(
     app_server,
 ):
-    route = respx.post(f"{API}/posts").mock(
+    respx.get(f"{API}/accounts").mock(
+        side_effect=_accounts_by_platform(twitter=["acc_tw"])
+    )
+    create = respx.post(f"{API}/posts").mock(
         return_value=httpx.Response(201, json={"id": "post_9", "status": "draft"})
     )
-    result = await _call(
+    result = await _publish(
         app_server,
-        "ui_publish_post",
-        {
-            "content": "Hi",
-            "platforms": "twitter,tiktok",
-            "account_ids": "acc_tw,",
-            "is_draft": True,
-        },
+        platforms="twitter,linkedin,bluesky",
+        profile_id="prof_9",
+        is_draft=True,
     )
-    assert _sent(route) == {
+    assert _sent(create) == {
         "content": "Hi",
         "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
         "isDraft": True,
     }
-    assert result.content[0].text == "Post post_9 saved as a draft (status draft)."
+    text = result.content[0].text
+    assert text.startswith("Post post_9 saved as a draft for: twitter (status draft).")
+    assert "Not on the draft yet: linkedin, bluesky (no account connected)." in text
+    assert CONNECT_URL in text
 
 
 @respx.mock
-async def test_ui_publish_post_refuses_to_publish_with_an_unresolved_platform(
+async def test_ui_publish_post_draft_with_nothing_connected_files_it_under_the_profile(
     app_server,
 ):
-    route = respx.post(f"{API}/posts")
-    result = await _call(
-        app_server,
-        "ui_publish_post",
-        {
-            "content": "Hi",
-            "platforms": "twitter,tiktok",
-            "account_ids": "acc_tw,",
-            "publish_now": True,
-        },
+    respx.get(f"{API}/accounts").mock(side_effect=_accounts_by_platform())
+    create = respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(201, json={"id": "post_9", "status": "draft"})
+    )
+    result = await _publish(
+        app_server, platforms="twitter,linkedin", profile_id="prof_9", is_draft=True
+    )
+    assert _sent(create) == {"content": "Hi", "profileId": "prof_9", "isDraft": True}
+    text = result.content[0].text
+    assert text.startswith("Post post_9 saved as a draft (status draft).")
+    assert "Not on the draft yet: twitter, linkedin" in text
+
+
+@respx.mock
+async def test_ui_publish_post_draft_with_nothing_connected_and_no_profile_is_refused(
+    app_server,
+):
+    respx.get(f"{API}/accounts").mock(side_effect=_accounts_by_platform())
+    create = respx.post(f"{API}/posts")
+    result = await _publish(app_server, platforms="linkedin", is_draft=True)
+    assert result.is_error
+    assert not create.called
+    assert "Pass profile_id" in result.content[0].text
+
+
+@respx.mock
+async def test_ui_publish_post_draft_still_stops_on_an_ambiguous_account(app_server):
+    respx.get(f"{API}/accounts").mock(
+        side_effect=_accounts_by_platform(twitter=["acc_a", "acc_b"])
+    )
+    create = respx.post(f"{API}/posts")
+    result = await _publish(
+        app_server, platforms="twitter,linkedin", profile_id="prof_9", is_draft=True
     )
     assert result.is_error
-    assert not route.called
+    assert not create.called
+    text = result.content[0].text
+    assert "twitter: Multiple twitter accounts available" in text
+    assert "linkedin" not in text
+
+
+@respx.mock
+async def test_ui_publish_post_draft_refuses_an_unknown_platform(app_server):
+    accounts = respx.get(f"{API}/accounts")
+    create = respx.post(f"{API}/posts")
+    result = await _publish(
+        app_server, platforms="x", profile_id="prof_9", is_draft=True
+    )
+    assert result.is_error
+    assert not accounts.called
+    assert not create.called
+    text = result.content[0].text
+    assert "No x account found, and x is not a platform posts can target." in text
+    assert "twitter" in text
+
+
+@respx.mock
+async def test_ui_publish_post_refuses_to_publish_with_an_unconnected_platform(
+    app_server,
+):
+    respx.get(f"{API}/accounts").mock(side_effect=_accounts_by_platform())
+    create = respx.post(f"{API}/posts")
+    result = await _publish(
+        app_server, platforms="twitter,tiktok", account_ids="acc_tw,", publish_now=True
+    )
+    assert result.is_error
+    assert not create.called
+    assert "tiktok: No tiktok account connected." in result.content[0].text
+
+
+@respx.mock
+async def test_ui_publish_post_publishes_the_resolved_accounts(app_server):
+    create = respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(201, json={"id": "post_9", "status": "publishing"})
+    )
+    result = await _publish(
+        app_server, platforms="twitter", account_ids="acc_tw", publish_now=True
+    )
+    assert _sent(create) == {
+        "content": "Hi",
+        "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
+        "publishNow": True,
+    }
+    assert result.content[0].text == "Post post_9 sent to publish (status publishing)."
+
+
+@respx.mock
+async def test_show_post_preview_says_when_more_candidates_exist(app_server):
+    respx.get(f"{API}/accounts").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [
+                    {"id": "a1", "platform": "twitter"},
+                    {"id": "a2", "platform": "twitter"},
+                ],
+                "pagination": {"nextCursor": "c", "hasMore": True},
+            },
+        )
+    )
+    result = await _call(
+        app_server, "show_post_preview", {"content": "Hi", "platforms": "twitter"}
+    )
+    error = result.structured_content["data"]["targets"][0]["error"]
+    assert "These are only the first 2." in error
+
+
+@respx.mock
+async def test_show_inbox_checks_the_platform_case_insensitively(app_server):
+    respx.get(f"{API}/conversations").mock(
+        return_value=httpx.Response(200, json=_page([]))
+    )
+    posts = respx.get(f"{API}/comments/posts")
+    result = await _call(app_server, "show_inbox", {"platform": "WhatsApp"})
+    assert not result.is_error
+    assert not posts.called
+    assert "Post comments are not available for whatsapp." in result.content[0].text
 
 
 @respx.mock
@@ -695,7 +827,10 @@ async def test_show_analytics_follows_the_daily_pages(app_server):
 
 def _accounts_page(start: int, count: int, *, more: bool) -> dict:
     return {
-        "data": [{"id": f"a{n}"} for n in range(start, start + count)],
+        "data": [
+            {"id": f"a{n}", "platform": "instagram"}
+            for n in range(start, start + count)
+        ],
         "pagination": {
             "nextCursor": f"c{start + count}" if more else None,
             "hasMore": more,

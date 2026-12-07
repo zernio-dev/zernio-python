@@ -38,6 +38,7 @@ from late.mcp.apps.views import (
 )
 from late.mcp.media_items import media_item
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
+from late.mcp.v2.input_schema import BODY_ARGUMENT, build_listed_schema
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -53,6 +54,9 @@ ACCOUNT_ID_BATCH = 25
 METRIC_PAGES = 4
 AD_ACCOUNTS = 25
 ACCOUNT_CANDIDATES = 25
+NOT_CONNECTED = "not_connected"
+AMBIGUOUS = "ambiguous"
+UNKNOWN_PLATFORM = "unknown_platform"
 PARALLEL_CALLS = 3
 ANALYTICS_METRICS = (
     "postCount,impressions,reach,likes,comments,shares,saves,clicks,views,engagement"
@@ -156,6 +160,7 @@ def _bearer() -> str:
 @dataclass(frozen=True)
 class V2Api:
     spec: LoadedSpec
+    posting_platforms: frozenset[str] = frozenset()
 
     async def call(self, operation_id: str, arguments: JsonObject) -> Any:
         operation = self.spec.operations.get(operation_id)
@@ -193,7 +198,7 @@ async def _health(
     summary = body.get("summary") or {}
     notes = (
         [
-            f"Only the first {MAX_PAGE_SIZE} accounts are listed; the counts cover them all."
+            f"Only the first {MAX_PAGE_SIZE} accounts are listed; the counts cover up to 1,000."
         ]
         if (body.get("pagination") or {}).get("hasMore")
         else []
@@ -242,11 +247,47 @@ async def _failed_posts(api: V2Api, limit: int) -> tuple[list[JsonObject], int]:
     return posts, total if isinstance(total, int) else len(posts)
 
 
+@dataclass(frozen=True)
+class _Resolution:
+    target: dict[str, str]
+    problem: str = ""
+
+
+def _posting_platforms(spec: LoadedSpec) -> frozenset[str]:
+    operation = spec.operations.get("createPost")
+    if operation is None:
+        return frozenset()
+    schema = build_listed_schema(operation, spec)
+    destination = (
+        schema.get("properties", {})
+        .get(BODY_ARGUMENT, {})
+        .get("properties", {})
+        .get("platforms", {})
+        .get("items", {})
+    )
+    return frozenset(
+        destination.get("properties", {}).get("platform", {}).get("enum") or ()
+    )
+
+
+def _unresolved(platform: str, problem: str, error: str) -> _Resolution:
+    return _Resolution({"platform": platform, "error": error}, problem)
+
+
 async def _resolve_target(
     api: V2Api, *, platform: str, account_id: str, profile_id: str
-) -> dict[str, str]:
+) -> _Resolution:
     if account_id:
-        return {"platform": platform, "accountId": account_id, "handle": ""}
+        return _Resolution(
+            {"platform": platform, "accountId": account_id, "handle": ""}
+        )
+    if api.posting_platforms and platform not in api.posting_platforms:
+        return _unresolved(
+            platform,
+            UNKNOWN_PLATFORM,
+            f"No {platform} account found, and {platform} is not a platform posts can "
+            f"target. Use one of: {', '.join(sorted(api.posting_platforms))}.",
+        )
     body = await api.call(
         "listAccounts",
         {
@@ -258,26 +299,49 @@ async def _resolve_target(
     accounts = _rows(body)
     if not accounts:
         where = f"in profile {profile_id}" if profile_id else "connected"
-        return {
-            "platform": platform,
-            "error": f"No {platform} account {where}. Connect one at {CONNECT_URL}.",
-        }
+        return _unresolved(
+            platform,
+            NOT_CONNECTED,
+            f"No {platform} account {where}. Connect one at {CONNECT_URL}.",
+        )
     if len(accounts) > 1:
         listing = "\n".join(
             f"  - {a.get('username') or a.get('displayName') or a.get('id')} (account_id: {a.get('id')})"
             for a in accounts
         )
-        return {
-            "platform": platform,
-            "error": f"Multiple {platform} accounts available. Pass account_ids "
-            f"(or profile_id to scope) and preview again:\n{listing}",
-        }
+        more = (
+            f"\nThese are only the first {len(accounts)}. Call list_accounts with "
+            f"platform={platform} and profile_id to find the right one."
+            if (body.get("pagination") or {}).get("hasMore")
+            else ""
+        )
+        return _unresolved(
+            platform,
+            AMBIGUOUS,
+            f"Multiple {platform} accounts available. Pass account_ids "
+            f"(or profile_id to scope) and preview again:\n{listing}{more}",
+        )
     account = accounts[0]
-    return {
-        "platform": str(account.get("platform") or platform),
-        "accountId": str(account.get("id")),
-        "handle": account.get("username") or account.get("displayName") or "",
-    }
+    return _Resolution(
+        {
+            "platform": str(account.get("platform") or platform),
+            "accountId": str(account.get("id")),
+            "handle": account.get("username") or account.get("displayName") or "",
+        }
+    )
+
+
+async def _resolve_all(api: V2Api, request: PreviewRequest) -> list[_Resolution]:
+    return list(
+        await asyncio.gather(
+            *(
+                _resolve_target(
+                    api, platform=p, account_id=a, profile_id=request.profile_id
+                )
+                for p, a in request.pairs()
+            )
+        )
+    )
 
 
 async def _validation(
@@ -336,6 +400,7 @@ def _analytics_window(from_date: str, to_date: str) -> JsonObject:
 
 
 async def _account_ids(api: V2Api, *, platform: str) -> tuple[list[str], bool]:
+    with_metrics = _platform_enum(api.spec, "getAccountMetrics")
     ids: list[str] = []
     cursor = None
     while True:
@@ -343,7 +408,12 @@ async def _account_ids(api: V2Api, *, platform: str) -> tuple[list[str], bool]:
             "listAccounts",
             {**_given(platform=platform, cursor=cursor), "limit": ACCOUNT_ID_BATCH},
         )
-        ids += [str(row["id"]) for row in _rows(body) if row.get("id")]
+        ids += [
+            str(row["id"])
+            for row in _rows(body)
+            if row.get("id")
+            and (not with_metrics or row.get("platform") in with_metrics)
+        ]
         cursor = (body.get("pagination") or {}).get("nextCursor")
         if not cursor:
             return ids, False
@@ -365,8 +435,9 @@ async def _analytics_scopes(
     ]
     notes = (
         [
-            f"Analytics of the first {ANALYTICS_ACCOUNTS} accounts; pass profile_id or "
-            "account_id to see the others."
+            f"Analytics of the first {ANALYTICS_ACCOUNTS} accounts listed, which counts "
+            "accounts of every kind (the accounts list cannot keep only social ones); "
+            "pass profile_id or account_id to see the others."
         ]
         if more
         else []
@@ -406,10 +477,12 @@ async def _metric_rows(api: V2Api, arguments: JsonObject) -> list[JsonObject]:
 
 
 async def _metric_rows_of_scopes(
-    api: V2Api, scopes: list[JsonObject], query: JsonObject
+    api: V2Api,
+    *,
+    scopes: list[JsonObject],
+    query: JsonObject,
+    gate: asyncio.Semaphore,
 ) -> list[JsonObject]:
-    gate = asyncio.Semaphore(PARALLEL_CALLS)
-
     async def rows_of(scope: JsonObject) -> list[JsonObject]:
         async with gate:
             return await _metric_rows(api, {**scope, **query})
@@ -422,12 +495,19 @@ async def _analytics(
     api: V2Api, scopes: list[JsonObject], window: JsonObject
 ) -> JsonObject:
     query = {**window, "metrics": ANALYTICS_METRICS}
+    gate = asyncio.Semaphore(PARALLEL_CALLS)
     daily, by_platform = await asyncio.gather(
         _metric_rows_of_scopes(
-            api, scopes, {**query, "groupBy": "none", "granularity": "day"}
+            api,
+            scopes=scopes,
+            query={**query, "groupBy": "none", "granularity": "day"},
+            gate=gate,
         ),
         _metric_rows_of_scopes(
-            api, scopes, {**query, "groupBy": "platform", "granularity": "total"}
+            api,
+            scopes=scopes,
+            query={**query, "groupBy": "platform", "granularity": "total"},
+            gate=gate,
         ),
     )
     days = [
@@ -501,44 +581,79 @@ async def _ads_alerts(
     return data, notes
 
 
-def _takes_platform(spec: LoadedSpec, operation_id: str, platform: str) -> bool:
+def _platform_enum(spec: LoadedSpec, operation_id: str) -> frozenset[str]:
     operation = spec.operations.get(operation_id)
     for parameter in operation.parameters if operation else ():
         if parameter["name"] == "platform":
-            accepted = (parameter.get("schema") or {}).get("enum")
-            return not accepted or platform in accepted
-    return False
+            return frozenset((parameter.get("schema") or {}).get("enum") or ())
+    return frozenset()
 
 
-def _post_body(
-    request: PreviewRequest, *, publish_now: bool, is_draft: bool
-) -> JsonObject:
-    if publish_now == is_draft:
-        raise ToolError("Send exactly one of publish_now or is_draft.")
-    pairs = request.pairs()
-    platforms = [{"platform": p, "accountId": a} for p, a in pairs if a]
-    if publish_now and len(platforms) < len(pairs):
+def _takes_platform(spec: LoadedSpec, operation_id: str, platform: str) -> bool:
+    accepted = _platform_enum(spec, operation_id)
+    return not accepted or platform in accepted
+
+
+@dataclass(frozen=True)
+class _PostPlan:
+    body: JsonObject
+    left_off: list[str]
+
+
+def _post_plan(
+    request: PreviewRequest,
+    *,
+    resolutions: list[_Resolution],
+    is_draft: bool,
+) -> _PostPlan:
+    blocking = [
+        r
+        for r in resolutions
+        if r.problem and not (is_draft and r.problem == NOT_CONNECTED)
+    ]
+    if blocking:
         raise ToolError(
-            "Every platform needs an account before publishing. Preview it again."
+            "Could not resolve account(s):\n"
+            + "\n".join(
+                f"{r.target['platform']}: {r.target['error']}" for r in blocking
+            )
+        )
+    platforms = resolved_targets([r.target for r in resolutions])
+    left_off = [r.target["platform"] for r in resolutions if r.problem]
+    if not platforms and not request.profile_id:
+        raise ToolError(
+            f"No account is connected for {', '.join(left_off)}, and the v2 API saves a "
+            "draft with no platform only under a profile. Pass profile_id, or connect "
+            f"one at {CONNECT_URL}."
         )
     media = [media_item(url) for url in request.media_urls_list()]
-    return {
-        "content": request.content,
-        "platforms": platforms,
-        **_given(
-            mediaItems=media,
-            profileId=request.profile_id,
-            publishNow=publish_now,
-            isDraft=is_draft,
-        ),
-    }
+    destinations: JsonObject = (
+        {"platforms": platforms} if platforms else {"profileId": request.profile_id}
+    )
+    return _PostPlan(
+        body={"content": request.content, **destinations, **_given(mediaItems=media)},
+        left_off=left_off,
+    )
+
+
+def _draft_text(post: JsonObject, plan: _PostPlan) -> str:
+    platforms = [p["platform"] for p in plan.body.get("platforms") or []]
+    saved_for = f" for: {', '.join(platforms)}" if platforms else ""
+    text = f"Post {post.get('id')} saved as a draft{saved_for} (status {post.get('status')})."
+    if not plan.left_off:
+        return text
+    return (
+        f"{text}\nNot on the draft yet: {', '.join(dict.fromkeys(plan.left_off))} "
+        f"(no account connected). Connect them at {CONNECT_URL}, then add them to "
+        "this draft in the dashboard."
+    )
 
 
 def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
     if not apps_enabled():
         return
     add_app_resource(mcp, uri=APP_URI, bundle="bundle-v2")
-    api = V2Api(spec)
+    api = V2Api(spec, _posting_platforms(spec))
     show, app_only = tool_registrars(mcp, APP_URI)
 
     @show(_TEXTS["zernio_open_app"], name="zernio_open_app", meta=OPEN_APP_META)
@@ -565,16 +680,7 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
             profile_id=profile_id,
             media_urls=media_urls,
         )
-        targets = list(
-            await asyncio.gather(
-                *(
-                    _resolve_target(
-                        api, platform=p, account_id=a, profile_id=profile_id
-                    )
-                    for p, a in request.pairs()
-                )
-            )
-        )
+        targets = [r.target for r in await _resolve_all(api, request)]
         media = [media_item(url) for url in request.media_urls_list()]
         validation = await _validation(
             api, content=content, targets=targets, media=media
@@ -644,6 +750,7 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
     async def show_inbox(
         profile_id: str = "", platform: str = "", account_id: str = ""
     ) -> ToolResult:
+        platform = platform.strip().lower()
         scope = _given(profileId=profile_id, platform=platform, accountId=account_id)
         skipped = [
             operation_id
@@ -772,12 +879,16 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
             profile_id=profile_id,
             media_urls=media_urls,
         )
-        post = await api.call(
-            "createPost",
-            {"body": _post_body(request, publish_now=publish_now, is_draft=is_draft)},
+        if publish_now == is_draft:
+            raise ToolError("Send exactly one of publish_now or is_draft.")
+        plan = _post_plan(
+            request, resolutions=await _resolve_all(api, request), is_draft=is_draft
         )
-        outcome = "saved as a draft" if is_draft else "sent to publish"
-        return f"Post {post.get('id')} {outcome} (status {post.get('status')})."
+        mode = {"isDraft": True} if is_draft else {"publishNow": True}
+        post = await api.call("createPost", {"body": {**plan.body, **mode}})
+        if is_draft:
+            return _draft_text(post, plan)
+        return f"Post {post.get('id')} sent to publish (status {post.get('status')})."
 
     @app_only(_APP_ONLY_TEXTS["ui_retry_post"], name="ui_retry_post")
     async def ui_retry_post(post_id: str) -> str:
