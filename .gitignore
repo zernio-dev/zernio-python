@@ -80,6 +80,7 @@ dmypy.json
 Thumbs.db
 
 # Project specific
+openapi-v2.yaml
 *.log
 chatgpt-app-submission.json
 

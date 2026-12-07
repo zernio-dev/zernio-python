@@ -7,10 +7,13 @@ The ``Late`` alias is kept for backwards compatibility.
 from __future__ import annotations
 
 import os
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import httpx
+
+    from ..v2 import V2Client, V2Options
 
 from ..resources import (
     AccountGroupsResource,
@@ -153,6 +156,7 @@ class Zernio(TrackingClient):
         publish_timeout: float = 300.0,
         transport: httpx.BaseTransport | None = None,
         user_agent: str | None = None,
+        v2: V2Options | None = None,
     ) -> None:
         """
         Initialize the Zernio client.
@@ -193,6 +197,8 @@ class Zernio(TrackingClient):
             transport=transport,
             user_agent=user_agent,
         )
+        self._user_agent = user_agent
+        self._v2_options = v2
 
         # --- auto-registered resources (do not edit) ---
         self.account_groups = AccountGroupsResource(self)
@@ -285,6 +291,17 @@ class Zernio(TrackingClient):
         self.workflows = WorkflowsResource(self)
         self.workspaces = WorkspacesResource(self)
         # --- end auto-registered resources ---
+
+    @cached_property
+    def v2(self) -> V2Client:
+        from ..v2.client import create_v2_client
+
+        return create_v2_client(
+            api_key=lambda: self.api_key,
+            user_agent=self._user_agent,
+            transport=self._transport,
+            options=self._v2_options,
+        )
 
     async def __aenter__(self) -> Zernio:
         """Async context manager entry."""
