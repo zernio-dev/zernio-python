@@ -543,6 +543,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.get_subreddit_rules()` | Get subreddit rules |
 | `connect.get_telegram_connect_status()` | Generate Telegram code |
 | `connect.get_webflow_connect_url()` | Get Webflow OAuth URL |
+| `connect.get_wechat_connect_url()` | Get WeChat QR authorization URL |
 | `connect.get_wechat_ip_whitelist()` | Get WeChat IP whitelist |
 | `connect.get_whats_app_sdk_config()` | Get Embedded Signup SDK config |
 | `connect.get_wix_connect_url()` | Get Wix site install URL |

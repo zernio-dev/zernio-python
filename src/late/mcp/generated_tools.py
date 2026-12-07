@@ -27066,7 +27066,7 @@ def register_generated_tools(mcp, _get_client):
     def commerce_get_commerce_store(account_id: str) -> str:
         """Get a store
 
-        Returns the connected store with its currency, country and the `capabilities` it supports, so an integration can tell up front which Commerce operations the store serves.
+        Returns the connected store with its currency, country, time zone and the `capabilities` it supports, so an integration can tell up front which Commerce operations the store serves.
 
         ### Shopify permissions
 
@@ -30015,7 +30015,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Catalog account
 
-        `catalogAccountId` is a connected facebook, instagram or metaads account whose Meta login can manage the catalog (the catalog_management permission). Find catalogs with `GET /v1/ads/catalogs`.
+        `catalogAccountId` is a connected facebook, instagram or metaads account whose Meta login can manage the catalog (the catalog_management permission). catalog_management is pending Meta App Review, so your connections do not hold it yet. Find catalogs with `GET /v1/ads/catalogs`.
 
         Platforms: shopify, woocommerce
 
@@ -34306,6 +34306,48 @@ def register_generated_tools(mcp, _get_client):
                 channel_secret=channel_secret,
                 state=state,
                 redirect_url=redirect_url,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get WeChat QR authorization URL",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def connect_get_wechat_connect_url(
+        profile_id: str,
+        redirect_url: str | None = None,
+        reconnect_account_id: str | None = None,
+    ) -> str:
+        """Get WeChat QR authorization URL
+
+        Connects a WeChat Official Account by QR code authorization through Zernio's WeChat Open Platform third-party platform. The account admin scans a QR code with WeChat and confirms; no AppSecret, IP whitelist or server configuration is needed, and messages reach Zernio as soon as the account is connected.
+
+        ### Flow
+
+        1. Redirect the user to `authUrl`. It is a Zernio page that sends the browser on to WeChat's authorization page (a QR code on desktop, a confirmation screen inside WeChat). Open it as a top-level navigation, not in an iframe. It stays valid for 30 minutes.
+        2. The admin scans the QR code with WeChat, picks the Official Account and confirms the permissions.
+        3. WeChat returns the browser to Zernio, which redirects to `redirect_url` (or the dashboard when omitted).
+
+        On success the redirect carries `connected=wechat`, `profileId`, `accountId` and `username`. On failure it carries `error` (`wechat_access_denied`, `wechat_invalid_state` or `wechat_connection_failed`), ...
+
+        Platforms: wechat
+
+        Args:
+            profile_id: Your Zernio profile ID (get from /v1/profiles). (required)
+            redirect_url: Custom redirect after connection. Must be an absolute http(s) URL or custom app scheme such as `myapp://callback`; relative and unsafe URLs return 400.
+            reconnect_account_id: The WeChat account being reconnected. In a workspace with no billing set up, the connect is allowed only when it returns to that same Official Account."""
+        client = _get_client()
+        try:
+            response = client.connect.get_wechat_connect_url(
+                profile_id=profile_id,
+                redirect_url=redirect_url,
+                reconnect_account_id=reconnect_account_id,
             )
             return _format_response(response)
         except Exception as e:
@@ -39485,9 +39527,15 @@ def register_generated_tools(mcp, _get_client):
 
             Updates any subset of the campaign's settings. An empty body answers 400.
 
-            - The pay terms in `economics` (and with them the campaign type) lock once the campaign is launched; changing them after that answers 409.
-            - A live campaign's budget is raised with `POST /v1/creator-campaigns/{campaignId}/budget`, and `settlement` and most other settings still change here.
-            - To change pay, create a new campaign and invite or move creators to it.
+            Pay terms in `economics` follow three states, shown in the campaign's `payTerms`:
+
+            - **Open**: before the start date, before any earnings, with no creator joined or waiting for approval. Any change, up or down, and another pay model.
+            - **Increase only**: once a creator joined. A change that could pay any creator less answers 409 `invalid_resource_state` with \"Pay can only increase once a creator has joined. To lower it, relaunch the campaign.\" and `param` naming the field.
+            - **Locked**: once a live campaign's start date passed (its first activation when no `startsAt` is set), anyone earned, or the campaign closed. Any change answers 409. A draft never locks by date.
+
+            A raise of anything but the budget emails every creator who joined or waits for approval. Sending the current `economics` unchanged is not a change.
+
+            Up means higher rates, amounts, percents, caps and budget; a removed cap; lower view or post ...
 
             Args:
                 campaign_id: Campaign ID. (required)
@@ -39569,7 +39617,7 @@ def register_generated_tools(mcp, _get_client):
 
         Raises the budget of a campaign that is `draft`, `active` or `paused`.
 
-        Only the budget changes. The pay terms stay as creators joined them, which `PATCH` refuses to change once the campaign is live.
+        Only the budget changes. The pay terms stay as creators joined them; `PATCH` changes them only as `payTerms` allows.
 
         - The new `budgetCents` must be above the current budget, otherwise 400 `invalid_field_value`.
         - When it is also above what the campaign has spent, `budgetExhaustedAt` is cleared and earnings that stopped at the old budget resume.
@@ -53941,9 +53989,9 @@ def register_generated_tools(mcp, _get_client):
 
         ### Permission
 
-        Listing catalogs needs catalog_management on the Meta login. The permission is pending Meta App Review and is not requested on connect yet.
+        Listing catalogs needs catalog_management on the Meta login. The permission is pending Meta App Review: until it is approved, Meta grants it only to people with a role on Zernio's Meta app.
 
-        So most logins get the 403 below (Meta's code 100 \"This application has not been approved to use this api\"). Pass catalogAccountId naming a facebook, instagram or metaads connection whose Meta login already holds it.
+        So your connections get the 403 below (Meta's code 100 \"This application has not been approved to use this api\"), and neither reconnecting nor passing catalogAccountId changes that.
 
         Creating a catalog_sales ad from a known product set ID does not need it (see promotedObject.productSetId on POST /v1/ads/create).
 
@@ -53951,7 +53999,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token is used instead of the account's own (needed for WhatsApp connections, whose token cannot manage catalogs).
+            catalog_account_id: A facebook, instagram or metaads account whose token is used instead of the account's own (needed for WhatsApp connections, whose token cannot manage catalogs). It works only when its Meta login carries catalog_management, and catalog_management is pending Meta App Review, so your connections do not hold it yet.
             ad_account_id: Meta ad account ID (act_...) whose owner business to list
             business_id: Meta business portfolio ID to list. When it is omitted and the Meta login can see several portfolios, the 400 carries `details.businesses` (id + name) so a client can offer the choice."""
         client = _get_client()
@@ -54049,7 +54097,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.get_ad_catalog(
@@ -54083,7 +54131,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.delete_ad_catalog(
@@ -54122,7 +54170,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet
             limit
             after: Cursor from the previous page's `nextCursor`
             retailer_id: Only the product with this retailer id (your SKU)"""
@@ -54242,7 +54290,7 @@ def register_generated_tools(mcp, _get_client):
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             handle: Handle returned by the batch call (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.get_ad_catalog_batch(
@@ -54279,7 +54327,7 @@ def register_generated_tools(mcp, _get_client):
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             product_id: Meta product item ID (from the products list; not the retailer id) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.get_ad_catalog_product(
@@ -54358,7 +54406,7 @@ def register_generated_tools(mcp, _get_client):
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             product_id: Meta product item ID (from the products list; not the retailer id) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.delete_ad_catalog_product(
@@ -54391,7 +54439,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.list_ad_catalog_feeds(
@@ -54469,7 +54517,7 @@ def register_generated_tools(mcp, _get_client):
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             feed_id: (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.list_ad_catalog_feed_uploads(
@@ -54546,7 +54594,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.list_ad_catalog_product_sets(
@@ -54667,7 +54715,7 @@ def register_generated_tools(mcp, _get_client):
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             product_set_id: (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.product_catalogs.delete_ad_catalog_product_set(
@@ -62639,7 +62687,7 @@ def register_generated_tools(mcp, _get_client):
 
         Lists the Meta Commerce catalogs connected to the number's WhatsApp Business Account.
 
-        Pass `catalogAccountId`. The WhatsApp connection's own (embedded signup) token answers an empty list even when a catalog is linked; only a Meta login with catalog_management sees the link.
+        Pass `catalogAccountId`. The WhatsApp connection's own (embedded signup) token answers an empty list even when a catalog is linked; only a Meta login with catalog_management sees the link, and catalog_management is pending Meta App Review, so your connections do not hold it yet.
 
         A linked catalog is what product, product_list and catalog_message interactive messages sell from (see POST /v1/inbox/conversations/{conversationId}/messages). It is also what customers browse in the WhatsApp app.
 
@@ -62647,7 +62695,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: WhatsApp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.whatsapp.list_whats_app_catalogs(
@@ -62670,7 +62718,9 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Link a catalog to a WhatsApp number
 
-        Connects a Meta Commerce catalog (owned by the same business portfolio as the WhatsApp Business Account) to the number's WABA. The WhatsApp connection's own token cannot do this, so pass `catalogAccountId` naming a facebook, instagram or metaads account whose Meta login carries catalog_management.
+        Connects a Meta Commerce catalog (owned by the same business portfolio as the WhatsApp Business Account) to the number's WABA. The WhatsApp connection's own token cannot do this, so it needs `catalogAccountId` naming a facebook, instagram or metaads account whose Meta login carries catalog_management.
+
+        catalog_management is pending Meta App Review, so your connections do not hold it yet.
 
         Args:
             account_id: WhatsApp account ID (required)
@@ -62702,7 +62752,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: WhatsApp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet
             catalog_id: Meta catalog ID (required)"""
         client = _get_client()
         try:
@@ -62732,7 +62782,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: WhatsApp account ID (required)
-            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own"""
+            catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet"""
         client = _get_client()
         try:
             response = client.whatsapp.get_whats_app_commerce_settings(
@@ -64999,7 +65049,7 @@ def register_generated_tools(mcp, _get_client):
 
         Scope to a single flow with `flowId`. It matches responses whose flow_token carries the `<flowId>:` prefix that Zernio stamps on auto-generated tokens at send time.
 
-        Responses sent with a custom integrator-supplied flow_token are not attributed to a flow.
+        A custom integrator-supplied flow_token is attributed only when it starts with the same `<flowId>:` prefix.
 
         Args:
             account_id: WhatsApp account ID (required)
@@ -68370,6 +68420,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:write",
     ),
     "connect_get_webflow_connect_url": (
+        "accounts:read",
+        "accounts:write",
+    ),
+    "connect_get_wechat_connect_url": (
         "accounts:read",
         "accounts:write",
     ),

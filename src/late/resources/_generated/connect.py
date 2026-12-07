@@ -1800,6 +1800,23 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/line/credentials", data=payload)
 
+    def get_wechat_connect_url(
+        self,
+        profile_id: str,
+        *,
+        redirect_url: str | None = None,
+        reconnect_account_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Get WeChat QR authorization URL"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+                "reconnectAccountId": reconnect_account_id,
+            }
+        )
+        return self._client._get("/v1/connect/wechat", params=params)
+
     def connect_wechat_credentials(
         self,
         app_id: str,
@@ -4094,6 +4111,23 @@ class ConnectResource:
             }
         )
         return await self._client._apost("/v1/connect/line/credentials", data=payload)
+
+    async def aget_wechat_connect_url(
+        self,
+        profile_id: str,
+        *,
+        redirect_url: str | None = None,
+        reconnect_account_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Get WeChat QR authorization URL (async)"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+                "reconnectAccountId": reconnect_account_id,
+            }
+        )
+        return await self._client._aget("/v1/connect/wechat", params=params)
 
     async def aconnect_wechat_credentials(
         self,
