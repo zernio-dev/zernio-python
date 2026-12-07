@@ -444,7 +444,11 @@ async def test_show_inbox_lists_conversations_and_commented_posts(app_server):
         )
     )
     result = await _call(app_server, "show_inbox", {"account_id": "a1"})
-    assert _params(conversations) == {"accountId": "a1", "limit": "15"}
+    assert _params(conversations) == {
+        "accountId": "a1",
+        "limit": "15",
+        "include": "unreadCount",
+    }
     assert _params(posts) == {"accountId": "a1", "limit": "10", "minComments": "1"}
     data = result.structured_content["data"]
     assert data["conversations"][0]["participantName"] == "Ana"
@@ -687,3 +691,100 @@ async def test_show_analytics_follows_the_daily_pages(app_server):
         "2026-01-01",
         "2026-05-01",
     ]
+
+
+def _accounts_page(start: int, count: int, *, more: bool) -> dict:
+    return {
+        "data": [{"id": f"a{n}"} for n in range(start, start + count)],
+        "pagination": {
+            "nextCursor": f"c{start + count}" if more else None,
+            "hasMore": more,
+        },
+    }
+
+
+@respx.mock
+async def test_show_analytics_reads_up_to_100_accounts_in_batches_of_25(app_server):
+    accounts = respx.get(f"{API}/accounts").mock(
+        side_effect=[
+            httpx.Response(200, json=_accounts_page(n, 25, more=True))
+            for n in range(0, 100, 25)
+        ]
+    )
+    metrics = respx.get(f"{API}/metrics/accounts").mock(
+        return_value=httpx.Response(200, json=_page([]))
+    )
+    result = await _call(app_server, "show_analytics", {})
+    assert accounts.call_count == 4
+    assert all(call.request.url.params["limit"] == "25" for call in accounts.calls)
+    batches = {call.request.url.params["accountId"] for call in metrics.calls}
+    assert len(batches) == 4
+    assert all(len(batch.split(",")) == 25 for batch in batches)
+    assert metrics.call_count == 8
+    assert "Analytics of the first 100 accounts" in result.content[0].text
+
+
+@respx.mock
+async def test_show_analytics_with_exactly_100_accounts_has_no_note(app_server):
+    respx.get(f"{API}/accounts").mock(
+        side_effect=[
+            httpx.Response(200, json=_accounts_page(n, 25, more=n < 75))
+            for n in range(0, 100, 25)
+        ]
+    )
+    respx.get(f"{API}/metrics/accounts").mock(
+        return_value=httpx.Response(200, json=_page([]))
+    )
+    result = await _call(app_server, "show_analytics", {})
+    assert "Analytics of the first" not in result.content[0].text
+
+
+@respx.mock
+async def test_show_account_health_says_when_more_accounts_exist(app_server):
+    respx.get(f"{API}/account-health").mock(
+        return_value=httpx.Response(
+            200, json={"data": [], "pagination": {"nextCursor": "c", "hasMore": True}}
+        )
+    )
+    result = await _call(app_server, "show_account_health", {})
+    assert "Only the first 100 accounts are listed" in result.content[0].text
+    assert result.structured_content["view"] == "accounts"
+
+
+@respx.mock
+async def test_show_inbox_skips_the_list_that_does_not_take_the_platform(app_server):
+    conversations = respx.get(f"{API}/conversations")
+    posts = respx.get(f"{API}/comments/posts").mock(
+        return_value=httpx.Response(200, json=_page([]))
+    )
+    result = await _call(app_server, "show_inbox", {"platform": "youtube"})
+    assert not result.is_error
+    assert not conversations.called
+    assert _params(posts)["platform"] == "youtube"
+    assert "Conversations are not available for youtube." in result.content[0].text
+
+
+@respx.mock
+async def test_show_ads_alerts_keeps_the_connection_for_dismissal(app_server):
+    ad_accounts = respx.get(f"{API}/ad-accounts").mock(
+        return_value=httpx.Response(200, json=_page([{"id": "ad_1"}]))
+    )
+    alerts = respx.get(f"{API}/ad-accounts/ad_1/alerts").mock(
+        return_value=httpx.Response(
+            200, json={"data": [{"id": "al_1", "severity": "info", "title": "t"}]}
+        )
+    )
+    dismissal = respx.post(f"{API}/ad-accounts/ad_1/alerts/al_1/dismissals").mock(
+        return_value=httpx.Response(200, json={"id": "al_1", "dismissed": True})
+    )
+    result = await _call(app_server, "show_ads_alerts", {"account_id": "conn_1"})
+    assert _params(ad_accounts)["connectionId"] == "conn_1"
+    assert _params(alerts) == {"connectionId": "conn_1"}
+    alert = result.structured_content["data"]["alerts"][0]
+    assert alert["connectionId"] == "conn_1"
+    await _call(
+        app_server,
+        "ui_dismiss_ads_alert",
+        {"alert_id": "al_1", "ad_account_id": "ad_1", "connection_id": "conn_1"},
+    )
+    assert _params(dismissal) == {"connectionId": "conn_1"}

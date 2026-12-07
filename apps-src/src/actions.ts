@@ -22,6 +22,9 @@ export function replyToComment(reply: { postId: string; accountId: string; comme
 }
 
 export function dismissAlert(alert: AdsAlert): ToolCall {
-  if (API_V2) return { tool: "ui_dismiss_ads_alert", args: { alert_id: alert.id, ad_account_id: alert.adAccountId } };
+  if (API_V2) {
+    const connection = alert.connectionId ? { connection_id: alert.connectionId } : {};
+    return { tool: "ui_dismiss_ads_alert", args: { alert_id: alert.id, ad_account_id: alert.adAccountId, ...connection } };
+  }
   return { tool: "ui_dismiss_ads_alert", args: { alert_id: alert.id } };
 }

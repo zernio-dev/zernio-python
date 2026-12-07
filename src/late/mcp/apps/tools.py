@@ -136,8 +136,9 @@ def register_tools(mcp: FastMCP, app_uri: str) -> None:
 
     @show(_TEXTS["zernio_open_app"], name="zernio_open_app", meta=OPEN_APP_META)
     def zernio_open_app() -> ToolResult:
+        health = _health()
         failed, failed_total = _failed_posts(FAILED_POSTS_ON_HOME)
-        return home_screen(_health(), failed=failed, failed_total=failed_total)
+        return home_screen(health, failed=failed, failed_total=failed_total)
 
     @show(_PREVIEW, name="show_post_preview")
     def show_post_preview(
@@ -149,7 +150,13 @@ def register_tools(mcp: FastMCP, app_uri: str) -> None:
     ) -> ToolResult:
         server = _server()
         client = server._get_client()
-        request = PreviewRequest(content, platforms, account_ids, profile_id, media_urls)
+        request = PreviewRequest(
+            content=content,
+            platforms=platforms,
+            account_ids=account_ids,
+            profile_id=profile_id,
+            media_urls=media_urls,
+        )
 
         # Resolved the way posts_cross_post resolves them, so the preview names
         # the accounts a publish would reach and shows the same ambiguity errors.

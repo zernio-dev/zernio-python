@@ -29,6 +29,7 @@ from late.mcp.apps.views import (
     failed_posts_screen,
     home_screen,
     inbox_screen,
+    noted,
     preview_screen,
     resolved_targets,
     screen,
@@ -47,11 +48,12 @@ APP_URI = "ui://zernio/api-v2/app.html"
 CONNECT_URL = "https://zernio.com/dashboard/connections"
 MAX_PAGE_SIZE = 100
 ANALYTICS_DAYS = 180
-ANALYTICS_ACCOUNTS = 25
+ANALYTICS_ACCOUNTS = 100
+ACCOUNT_ID_BATCH = 25
 METRIC_PAGES = 4
 AD_ACCOUNTS = 25
 ACCOUNT_CANDIDATES = 25
-PARALLEL_CALLS = 5
+PARALLEL_CALLS = 3
 ANALYTICS_METRICS = (
     "postCount,impressions,reach,likes,comments,shares,saves,clicks,views,engagement"
 )
@@ -78,6 +80,10 @@ _ALERT_FIELDS = (
 )
 _SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
 _NOT_PUBLISHED = ("failed", "cancelled")
+_INBOX_LISTS = {
+    "listConversations": "Conversations are not available for {platform}.",
+    "listCommentedPosts": "Post comments are not available for {platform}.",
+}
 
 APP_TOOLS = [
     "zernio_open_app",
@@ -175,7 +181,7 @@ def _rows(body: JsonObject) -> list[JsonObject]:
 
 async def _health(
     api: V2Api, *, profile_id: str = "", platform: str = ""
-) -> JsonObject:
+) -> tuple[JsonObject, list[str]]:
     body = await api.call(
         "listAccountHealth",
         {
@@ -185,7 +191,14 @@ async def _health(
         },
     )
     summary = body.get("summary") or {}
-    return {
+    notes = (
+        [
+            f"Only the first {MAX_PAGE_SIZE} accounts are listed; the counts cover them all."
+        ]
+        if (body.get("pagination") or {}).get("hasMore")
+        else []
+    )
+    data = {
         "summary": {name: summary.get(name, 0) for name in _SUMMARY_FIELDS},
         "accounts": [
             {
@@ -195,6 +208,7 @@ async def _health(
             for row in _rows(body)
         ],
     }
+    return data, notes
 
 
 def _failed_post(post: JsonObject) -> JsonObject:
@@ -321,18 +335,43 @@ def _analytics_window(from_date: str, to_date: str) -> JsonObject:
     }
 
 
-async def _analytics_scope(
+async def _account_ids(api: V2Api, *, platform: str) -> tuple[list[str], bool]:
+    ids: list[str] = []
+    cursor = None
+    while True:
+        body = await api.call(
+            "listAccounts",
+            {**_given(platform=platform, cursor=cursor), "limit": ACCOUNT_ID_BATCH},
+        )
+        ids += [str(row["id"]) for row in _rows(body) if row.get("id")]
+        cursor = (body.get("pagination") or {}).get("nextCursor")
+        if not cursor:
+            return ids, False
+        if len(ids) >= ANALYTICS_ACCOUNTS:
+            return ids[:ANALYTICS_ACCOUNTS], True
+
+
+async def _analytics_scopes(
     api: V2Api, *, platform: str, profile_id: str, account_id: str
-) -> JsonObject | None:
+) -> tuple[list[JsonObject], list[str]]:
     if account_id:
-        return {"accountId": account_id}
+        return [{"accountId": account_id}], []
     if profile_id:
-        return {"profileId": profile_id, **_given(platform=platform)}
-    body = await api.call(
-        "listAccounts", {**_given(platform=platform), "limit": ANALYTICS_ACCOUNTS}
+        return [{"profileId": profile_id, **_given(platform=platform)}], []
+    ids, more = await _account_ids(api, platform=platform)
+    scopes = [
+        {"accountId": ",".join(ids[start : start + ACCOUNT_ID_BATCH])}
+        for start in range(0, len(ids), ACCOUNT_ID_BATCH)
+    ]
+    notes = (
+        [
+            f"Analytics of the first {ANALYTICS_ACCOUNTS} accounts; pass profile_id or "
+            "account_id to see the others."
+        ]
+        if more
+        else []
     )
-    ids = [str(row["id"]) for row in _rows(body) if row.get("id")]
-    return {"accountId": ",".join(ids)} if ids else None
+    return scopes, notes
 
 
 def _summed(rows: list[JsonObject]) -> dict[str, float]:
@@ -366,15 +405,30 @@ async def _metric_rows(api: V2Api, arguments: JsonObject) -> list[JsonObject]:
     return rows
 
 
+async def _metric_rows_of_scopes(
+    api: V2Api, scopes: list[JsonObject], query: JsonObject
+) -> list[JsonObject]:
+    gate = asyncio.Semaphore(PARALLEL_CALLS)
+
+    async def rows_of(scope: JsonObject) -> list[JsonObject]:
+        async with gate:
+            return await _metric_rows(api, {**scope, **query})
+
+    parts = await asyncio.gather(*(rows_of(scope) for scope in scopes))
+    return [row for part in parts for row in part]
+
+
 async def _analytics(
-    api: V2Api, scope: JsonObject | None, window: JsonObject
+    api: V2Api, scopes: list[JsonObject], window: JsonObject
 ) -> JsonObject:
-    if scope is None:
-        return {"dailyData": [], "platformBreakdown": [], "totals": {}}
-    query = {**scope, **window, "metrics": ANALYTICS_METRICS}
+    query = {**window, "metrics": ANALYTICS_METRICS}
     daily, by_platform = await asyncio.gather(
-        _metric_rows(api, {**query, "groupBy": "none", "granularity": "day"}),
-        _metric_rows(api, {**query, "groupBy": "platform", "granularity": "total"}),
+        _metric_rows_of_scopes(
+            api, scopes, {**query, "groupBy": "none", "granularity": "day"}
+        ),
+        _metric_rows_of_scopes(
+            api, scopes, {**query, "groupBy": "platform", "granularity": "total"}
+        ),
     )
     days = [
         {"date": day[:10], "postCount": metrics.get("postCount", 0), "metrics": metrics}
@@ -403,6 +457,7 @@ async def _alerts_of(
         {
             **{name: alert.get(name) for name in _ALERT_FIELDS},
             "adAccountId": ad_account["id"],
+            **_given(connectionId=connection_id),
         }
         for alert in _rows(body)
     ]
@@ -446,6 +501,15 @@ async def _ads_alerts(
     return data, notes
 
 
+def _takes_platform(spec: LoadedSpec, operation_id: str, platform: str) -> bool:
+    operation = spec.operations.get(operation_id)
+    for parameter in operation.parameters if operation else ():
+        if parameter["name"] == "platform":
+            accepted = (parameter.get("schema") or {}).get("enum")
+            return not accepted or platform in accepted
+    return False
+
+
 def _post_body(
     request: PreviewRequest, *, publish_now: bool, is_draft: bool
 ) -> JsonObject:
@@ -479,10 +543,12 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
 
     @show(_TEXTS["zernio_open_app"], name="zernio_open_app", meta=OPEN_APP_META)
     async def zernio_open_app() -> ToolResult:
-        health, (failed, failed_total) = await asyncio.gather(
+        (health, notes), (failed, failed_total) = await asyncio.gather(
             _health(api), _failed_posts(api, FAILED_POSTS_ON_HOME)
         )
-        return home_screen(health, failed=failed, failed_total=failed_total)
+        return noted(
+            home_screen(health, failed=failed, failed_total=failed_total), notes
+        )
 
     @show(_PREVIEW, name="show_post_preview")
     async def show_post_preview(
@@ -493,7 +559,11 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         media_urls: str = "",
     ) -> ToolResult:
         request = PreviewRequest(
-            content, platforms, account_ids, profile_id, media_urls
+            content=content,
+            platforms=platforms,
+            account_ids=account_ids,
+            profile_id=profile_id,
+            media_urls=media_urls,
         )
         targets = list(
             await asyncio.gather(
@@ -530,10 +600,10 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         from_date: str = "",
         to_date: str = "",
     ) -> ToolResult:
-        scope = await _analytics_scope(
+        scopes, notes = await _analytics_scopes(
             api, platform=platform, profile_id=profile_id, account_id=account_id
         )
-        data = await _analytics(api, scope, _analytics_window(from_date, to_date))
+        data = await _analytics(api, scopes, _analytics_window(from_date, to_date))
         args = {
             "platform": platform,
             "profile_id": profile_id,
@@ -541,15 +611,18 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
             "from_date": from_date,
             "to_date": to_date,
         }
-        return analytics_screen(data, args)
+        return noted(analytics_screen(data, args), notes)
 
     @show(_TEXTS["show_account_health"], name="show_account_health")
     async def show_account_health(
         profile_id: str = "", platform: str = ""
     ) -> ToolResult:
-        return account_health_screen(
-            await _health(api, profile_id=profile_id, platform=platform),
-            {"profile_id": profile_id, "platform": platform},
+        health, notes = await _health(api, profile_id=profile_id, platform=platform)
+        return noted(
+            account_health_screen(
+                health, {"profile_id": profile_id, "platform": platform}
+            ),
+            notes,
         )
 
     @show(_TEXTS["show_ads_alerts"], name="show_ads_alerts")
@@ -557,11 +630,14 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         data, notes = await _ads_alerts(
             api, account_id=account_id, profile_id=profile_id
         )
-        return screen(
-            "ads",
-            data,
-            text="\n".join([*ads_lines(data["alerts"]), *notes]),
-            args={"account_id": account_id, "profile_id": profile_id},
+        return noted(
+            screen(
+                "ads",
+                data,
+                text="\n".join(ads_lines(data["alerts"])),
+                args={"account_id": account_id, "profile_id": profile_id},
+            ),
+            notes,
         )
 
     @show(_TEXTS["show_inbox"], name="show_inbox")
@@ -569,20 +645,39 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         profile_id: str = "", platform: str = "", account_id: str = ""
     ) -> ToolResult:
         scope = _given(profileId=profile_id, platform=platform, accountId=account_id)
+        skipped = [
+            operation_id
+            for operation_id in _INBOX_LISTS
+            if platform and not _takes_platform(spec, operation_id, platform)
+        ]
+
+        async def listed(operation_id: str, arguments: JsonObject) -> list[JsonObject]:
+            if operation_id in skipped:
+                return []
+            return _rows(await api.call(operation_id, {**scope, **arguments}))
+
         conversations, posts = await asyncio.gather(
-            api.call("listConversations", {**scope, "limit": INBOX_CONVERSATIONS}),
-            api.call(
-                "listCommentedPosts", {**scope, "limit": INBOX_POSTS, "minComments": 1}
+            listed(
+                "listConversations",
+                {"limit": INBOX_CONVERSATIONS, "include": "unreadCount"},
             ),
+            listed("listCommentedPosts", {"limit": INBOX_POSTS, "minComments": 1}),
         )
-        return inbox_screen(
-            _rows(conversations),
-            posts=_rows(posts),
-            args={
-                "profile_id": profile_id,
-                "platform": platform,
-                "account_id": account_id,
-            },
+        notes = [
+            _INBOX_LISTS[operation_id].format(platform=platform)
+            for operation_id in skipped
+        ]
+        return noted(
+            inbox_screen(
+                conversations,
+                posts=posts,
+                args={
+                    "profile_id": profile_id,
+                    "platform": platform,
+                    "account_id": account_id,
+                },
+            ),
+            notes,
         )
 
     @show(_TEXTS["show_conversation"], name="show_conversation")
@@ -648,9 +743,16 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         )
 
     @app_only(_TEXTS["ui_dismiss_ads_alert"], name="ui_dismiss_ads_alert")
-    async def ui_dismiss_ads_alert(alert_id: str, ad_account_id: str) -> dict[str, Any]:
+    async def ui_dismiss_ads_alert(
+        alert_id: str, ad_account_id: str, connection_id: str = ""
+    ) -> dict[str, Any]:
         return await api.call(
-            "dismissAdAccountAlert", {"adAccountId": ad_account_id, "alertId": alert_id}
+            "dismissAdAccountAlert",
+            {
+                "adAccountId": ad_account_id,
+                "alertId": alert_id,
+                **_given(connectionId=connection_id),
+            },
         )
 
     @app_only(_APP_ONLY_TEXTS["ui_publish_post"], name="ui_publish_post")
@@ -664,7 +766,11 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         is_draft: bool = False,
     ) -> str:
         request = PreviewRequest(
-            content, platforms, account_ids, profile_id, media_urls
+            content=content,
+            platforms=platforms,
+            account_ids=account_ids,
+            profile_id=profile_id,
+            media_urls=media_urls,
         )
         post = await api.call(
             "createPost",

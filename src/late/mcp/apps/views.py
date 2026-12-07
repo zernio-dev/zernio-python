@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.apps import AppConfig
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
-from mcp.types import ToolAnnotations
+from mcp.types import TextContent, ToolAnnotations
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -206,6 +206,18 @@ def tool_registrars(
 def screen(view: str, data: Any, *, text: str, args: dict[str, Any]) -> ToolResult:
     return ToolResult(
         content=text, structured_content={"view": view, "data": data, "args": args}
+    )
+
+
+def noted(result: ToolResult, notes: list[str]) -> ToolResult:
+    if not notes:
+        return result
+    text = "".join(
+        block.text for block in result.content if isinstance(block, TextContent)
+    )
+    return ToolResult(
+        content="\n".join([text, *notes]),
+        structured_content=result.structured_content,
     )
 
 
