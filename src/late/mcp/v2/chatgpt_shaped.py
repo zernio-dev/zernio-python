@@ -64,8 +64,7 @@ if TYPE_CHECKING:
 
 ACCOUNTS_PAGE_SIZE = 100
 MAX_SCOPE_ACCOUNTS = 25
-METRIC_ROWS_LIMIT = 100
-MAX_METRIC_PAGES = 4
+RANGE_MAX_DAYS = 366
 STATUS_WINDOW_DAYS = 31
 ACCOUNT_METRICS = "postCount,impressions,reach,likes,comments,shares,saves,clicks,views"
 V1_VERIFY_PATH = "/v1/auth/verify"
@@ -92,7 +91,9 @@ SHAPED_OPERATIONS: Mapping[str, tuple[str, ...]] = {
 V2_NOTES: Mapping[str, str] = {
     "list_posts": (
         f"With both status and account_id it reads the next {STATUS_WINDOW_DAYS} days for "
-        f"scheduled posts and the last {STATUS_WINDOW_DAYS} days for the others."
+        f"scheduled posts and the last {STATUS_WINDOW_DAYS} days for the others, by "
+        "scheduled time, so a draft with no time or a time outside that window is "
+        "missing; leave account_id out to list every draft."
     ),
     "publish_post_now": (
         "Right after the call the links may still be empty while the platforms accept the "
@@ -103,7 +104,7 @@ V2_NOTES: Mapping[str, str] = {
     ),
     "get_account_analytics": (
         f"Without account_id it reads up to {MAX_SCOPE_ACCOUNTS} connected accounts, and a "
-        f"range reads at most {MAX_METRIC_PAGES * METRIC_ROWS_LIMIT} days."
+        f"range covers at most {RANGE_MAX_DAYS} days."
     ),
     "get_best_time_to_post": (
         "Ranked by engagement rate over posts published in the last 90 days. Without "
@@ -208,6 +209,15 @@ def date_argument(value: str, name: str) -> str:
         raise ToolError(f"{name} must be a date as YYYY-MM-DD, got {value!r}.") from exc
 
 
+def refuse_range_over_max(start: str, end: str) -> None:
+    days = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
+    if days > RANGE_MAX_DAYS:
+        raise ToolError(
+            f"from_date to to_date covers {days} days; account analytics read at most "
+            f"{RANGE_MAX_DAYS}. Ask for a shorter range."
+        )
+
+
 def status_window(status: str, *, now: datetime) -> JsonObject:
     span = timedelta(days=STATUS_WINDOW_DAYS)
     start, end = (now, now + span) if status == "scheduled" else (now - span, now)
@@ -229,20 +239,6 @@ class ShapedTools:
     async def call(self, operation_id: str, arguments: JsonObject) -> Any:
         operation = self._executor.spec.operations[operation_id]
         return await self._executor.read(operation, arguments)
-
-    async def _all_rows(
-        self, operation_id: str, arguments: JsonObject
-    ) -> list[JsonObject]:
-        rows: list[JsonObject] = []
-        cursor = None
-        for _ in range(MAX_METRIC_PAGES):
-            paged = {**arguments, "cursor": cursor} if cursor else arguments
-            body = await self.call(operation_id, paged)
-            rows += rows_of(body)
-            cursor = next_cursor_of(body)
-            if cursor is None:
-                break
-        return rows
 
     async def _posting_accounts(
         self, *, platform: str | None = None, cursor: str | None = None
@@ -565,6 +561,7 @@ class ShapedTools:
             from_date and date_argument(from_date, "from_date"),
             to_date and date_argument(to_date, "to_date"),
         )
+        refuse_range_over_max(start, end)
         analytics = AccountAnalytics(
             from_date=start, to_date=end, days=[], platform_totals=[]
         )
@@ -577,14 +574,18 @@ class ShapedTools:
             "toDate": end,
             "metrics": ACCOUNT_METRICS,
             "attribution": "publish",
-            "limit": METRIC_ROWS_LIMIT,
         }
-        days = await self._all_rows(
-            "getAccountMetrics", {**window, "groupBy": "none", "granularity": "day"}
+        days = rows_of(
+            await self.call(
+                "getAccountMetrics",
+                {**window, "groupBy": "none", "granularity": "day"},
+            )
         )
-        totals = await self._all_rows(
-            "getAccountMetrics",
-            {**window, "groupBy": "platform", "granularity": "total"},
+        totals = rows_of(
+            await self.call(
+                "getAccountMetrics",
+                {**window, "groupBy": "platform", "granularity": "total"},
+            )
         )
         return account_analytics_result(
             analytics.model_copy(

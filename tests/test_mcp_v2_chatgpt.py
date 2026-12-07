@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import logging
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -11,17 +13,18 @@ from fastmcp import Client
 
 from late.mcp.chatgpt_server import API_BASE
 from late.mcp.http_server import build_app
-from late.mcp.v2 import execute, server
+from late.mcp.v2 import chatgpt, execute, server
 from late.mcp.v2.chatgpt import (
     CHATGPT_OPERATIONS,
     WRITE_EFFECTS,
+    build_default_chatgpt_server,
     chatgpt_scopes,
     is_chatgpt_read,
     v2_chatgpt_mcp,
 )
 from late.mcp.v2.chatgpt_shaped import SHAPED_OPERATIONS
 from late.mcp.v2.input_schema import tool_name
-from late.mcp.v2.spec import index_spec, read_snapshot
+from late.mcp.v2.spec import LoadedSpec, index_spec, read_snapshot
 
 API = execute.DEFAULT_API_URL
 SPEC = index_spec(read_snapshot(), source="snapshot")
@@ -401,7 +404,9 @@ async def test_get_account_analytics_reads_days_and_platform_totals():
 
     result = await _call("get_account_analytics", {"account_id": "acc_tw"})
 
+    assert len(route.calls) == 2
     first, second = (dict(call.request.url.params) for call in route.calls)
+    assert "cursor" not in first and "cursor" not in second
     assert first["accountId"] == second["accountId"] == "acc_tw"
     assert (first["groupBy"], first["granularity"]) == ("none", "day")
     assert (
@@ -460,32 +465,26 @@ async def test_v2_chatgpt_has_its_own_protected_resource_metadata():
     )
 
 
+@pytest.mark.parametrize(
+    ("to_date", "refused"), [("2027-01-01", False), ("2027-01-02", True)]
+)
 @respx.mock
-async def test_get_account_analytics_follows_the_cursor_of_long_ranges():
+async def test_get_account_analytics_reads_at_most_366_days(to_date, refused):
     route = respx.get(f"{API}/metrics/accounts").mock(
-        side_effect=[
-            httpx.Response(
-                200,
-                json={
-                    "data": [{"date": "2026-01-01", "metrics": {}}],
-                    "pagination": {"nextCursor": "c2"},
-                },
-            ),
-            httpx.Response(200, json={"data": [{"date": "2026-04-11", "metrics": {}}]}),
-            httpx.Response(200, json={"data": []}),
-        ]
+        return_value=httpx.Response(200, json={"data": []})
     )
 
     result = await _call(
         "get_account_analytics",
-        {"account_id": "acc_tw", "from_date": "2026-01-01", "to_date": "2026-06-30"},
+        {"account_id": "acc_tw", "from_date": "2026-01-01", "to_date": to_date},
     )
 
-    assert dict(route.calls[1].request.url.params)["cursor"] == "c2"
-    assert [d["date"] for d in result.structured_content["days"]] == [
-        "2026-01-01",
-        "2026-04-11",
-    ]
+    assert result.is_error is refused
+    if refused:
+        assert "from_date to to_date covers 367 days" in _text(result)
+        assert not route.called
+    else:
+        assert len(route.calls) == 2
 
 
 async def test_get_account_analytics_names_the_tool_argument_in_a_date_error():
@@ -527,5 +526,62 @@ async def test_list_posts_with_status_only_sends_no_window():
     assert "fromDate" not in dict(route.calls.last.request.url.params)
 
 
+async def test_list_posts_says_drafts_without_a_time_need_no_account_filter():
+    [tool] = [t for t in await _tools() if t.name == "list_posts"]
+
+    assert "leave account_id out to list every draft" in tool.description
+
+
 def test_create_broadcast_is_not_listed_until_gemma_decides():
     assert "createBroadcast" not in CHATGPT_OPERATIONS
+
+
+def _spec_with(operations: dict) -> LoadedSpec:
+    return LoadedSpec(source="live", operations=operations, schemas=SPEC.schemas)
+
+
+async def _names(mcp) -> list[str]:
+    async with Client(mcp) as client:
+        return [tool.name for tool in await client.list_tools()]
+
+
+async def test_a_listed_read_that_becomes_a_write_is_skipped_not_fatal(caplog):
+    changed = replace(SPEC.operations["listConversations"], method="POST")
+    spec = _spec_with({**SPEC.operations, "listConversations": changed})
+
+    with caplog.at_level(logging.WARNING):
+        names = await _names(build_default_chatgpt_server(spec))
+
+    assert tool_name("listConversations") not in names
+    assert tool_name("listPostComments") in names
+    assert "listConversations is a write without WRITE_EFFECTS" in caplog.text
+
+
+async def test_a_spec_missing_a_shaped_operation_lists_the_other_tools(caplog):
+    operations = {k: v for k, v in SPEC.operations.items() if k != "getPost"}
+
+    with caplog.at_level(logging.WARNING):
+        names = await _names(build_default_chatgpt_server(_spec_with(operations)))
+
+    assert "get_post" not in names
+    assert "list_posts" in names
+    assert "get_post needs ['getPost']" in caplog.text
+
+
+async def test_a_live_spec_that_cannot_build_falls_back_to_the_snapshot(
+    monkeypatch, caplog
+):
+    build = chatgpt.build_v2_chatgpt_server
+
+    def refuse_live(spec: LoadedSpec):
+        if spec.source == "live":
+            raise LookupError("broken")
+        return build(spec)
+
+    monkeypatch.setattr(chatgpt, "build_v2_chatgpt_server", refuse_live)
+
+    with caplog.at_level(logging.WARNING):
+        names = await _names(build_default_chatgpt_server(_spec_with({})))
+
+    assert names == await _names(v2_chatgpt_mcp)
+    assert "cannot build the ChatGPT tools (broken), using the snapshot" in caplog.text

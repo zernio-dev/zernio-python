@@ -7,10 +7,10 @@ from fastmcp import FastMCP
 
 from late.mcp.auth import build_auth_provider
 from late.mcp.chatgpt_tools import (
-    _ADDS,
-    _OVERWRITES,
-    _OVERWRITES_IN_PUBLIC,
-    _REACHES_OUT,
+    ADDS,
+    OVERWRITES,
+    OVERWRITES_IN_PUBLIC,
+    REACHES_OUT,
 )
 from late.mcp.hubspot import RefuseHubSpotMiddleware
 from late.mcp.middleware import (
@@ -29,6 +29,7 @@ from late.mcp.v2.server import (
     is_read_only,
     v2_spec,
 )
+from late.mcp.v2.spec import SNAPSHOT_SOURCE, index_spec, read_snapshot
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -141,24 +142,24 @@ CHATGPT_OPERATIONS = (
 READS_SENT_AS_POST = frozenset({"createAdReviewCheck", "queryMetaAds"})
 
 WRITE_EFFECTS: Mapping[str, Mapping[str, bool]] = {
-    "sendMessage": _REACHES_OUT,
-    "createCommentPrivateReply": _REACHES_OUT,
-    "createComment": _REACHES_OUT,
-    "createCommentReply": _REACHES_OUT,
-    "createPostEdit": _OVERWRITES_IN_PUBLIC,
-    "sendBroadcast": _REACHES_OUT,
-    "addBroadcastRecipients": _ADDS,
-    "updateComment": _OVERWRITES_IN_PUBLIC,
-    "createMessageReaction": _REACHES_OUT,
-    "createProfile": _ADDS,
-    "createWhatsAppTemplate": _ADDS,
-    "startAutomationRun": _OVERWRITES_IN_PUBLIC,
-    "createReviewReply": _OVERWRITES_IN_PUBLIC,
-    "createAdAccountAd": _OVERWRITES_IN_PUBLIC,
-    "updateCampaign": _OVERWRITES_IN_PUBLIC,
-    "deleteAccount": _OVERWRITES,
-    "createMetricReport": _OVERWRITES,
-    "deleteComment": _OVERWRITES_IN_PUBLIC,
+    "sendMessage": REACHES_OUT,
+    "createCommentPrivateReply": REACHES_OUT,
+    "createComment": REACHES_OUT,
+    "createCommentReply": REACHES_OUT,
+    "createPostEdit": OVERWRITES_IN_PUBLIC,
+    "sendBroadcast": REACHES_OUT,
+    "addBroadcastRecipients": ADDS,
+    "updateComment": OVERWRITES_IN_PUBLIC,
+    "createMessageReaction": REACHES_OUT,
+    "createProfile": ADDS,
+    "createWhatsAppTemplate": ADDS,
+    "startAutomationRun": OVERWRITES_IN_PUBLIC,
+    "createReviewReply": OVERWRITES_IN_PUBLIC,
+    "createAdAccountAd": OVERWRITES_IN_PUBLIC,
+    "updateCampaign": OVERWRITES_IN_PUBLIC,
+    "deleteAccount": OVERWRITES,
+    "createMetricReport": OVERWRITES,
+    "deleteComment": OVERWRITES_IN_PUBLIC,
 }
 
 DESCRIPTION_LEADS: Mapping[str, str] = {
@@ -253,13 +254,7 @@ def chatgpt_annotations(operation: Operation) -> ToolAnnotations:
                 "idempotent_hint": True,
             }
         )
-    effects = WRITE_EFFECTS.get(operation.operation_id)
-    if effects is None:
-        raise LookupError(
-            f"{operation.operation_id} is a write listed for ChatGPT without WRITE_EFFECTS: say "
-            "whether it overwrites and whether it reaches people outside the account"
-        )
-    return generated.model_copy(update=dict(effects))
+    return generated.model_copy(update=dict(WRITE_EFFECTS[operation.operation_id]))
 
 
 def chatgpt_description(operation: Operation) -> str:
@@ -284,6 +279,14 @@ def listed_operations(spec: LoadedSpec) -> list[Operation]:
         if operation is None:
             logger.warning(
                 "ChatGPT v2 operation %s is not in the spec from %s, not listed",
+                operation_id,
+                spec.source,
+            )
+            continue
+        if not is_chatgpt_read(operation) and operation_id not in WRITE_EFFECTS:
+            logger.warning(
+                "ChatGPT v2 operation %s is a write without WRITE_EFFECTS in the spec "
+                "from %s, not listed",
                 operation_id,
                 spec.source,
             )
@@ -332,4 +335,16 @@ def build_v2_chatgpt_server(spec: LoadedSpec) -> FastMCP:
     return server
 
 
-v2_chatgpt_mcp = build_v2_chatgpt_server(v2_spec)
+def build_default_chatgpt_server(spec: LoadedSpec) -> FastMCP:
+    try:
+        return build_v2_chatgpt_server(spec)
+    except (LookupError, TypeError, AttributeError, ValueError) as exc:
+        logger.warning(
+            "v2 spec at %s cannot build the ChatGPT tools (%s), using the snapshot",
+            spec.source,
+            exc,
+        )
+    return build_v2_chatgpt_server(index_spec(read_snapshot(), source=SNAPSHOT_SOURCE))
+
+
+v2_chatgpt_mcp = build_default_chatgpt_server(v2_spec)
