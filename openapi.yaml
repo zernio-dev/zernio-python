@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.14805"
+  version: "1.20261207.22850"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -1053,6 +1053,40 @@ components:
         and platform and are accepted only by connection-flow endpoints that
         explicitly list this security scheme.
   parameters:
+    ShareCardFromDate:
+      name: fromDate
+      in: query
+      required: true
+      schema: { type: string, format: date }
+      description: First day of the period (`YYYY-MM-DD`, inclusive). The period covers at most 366 days.
+    ShareCardToDate:
+      name: toDate
+      in: query
+      schema: { type: string, format: date }
+      description: Last day of the period (`YYYY-MM-DD`, inclusive). Defaults to today (UTC).
+    ShareCardPlatform:
+      name: platform
+      in: query
+      schema: { type: string, default: all }
+      description: Filter by platform (e.g. "instagram", "tiktok"). Omit for all platforms.
+    ShareCardProfileId:
+      name: profileId
+      in: query
+      schema: { type: string, default: all }
+      description: Filter by profile ID. Omit for all profiles.
+    ShareCardAccountId:
+      name: accountId
+      in: query
+      schema: { type: string }
+      description: One account to make the card about. Omit for the whole scope.
+    ShareCardSource:
+      name: source
+      in: query
+      schema:
+        type: string
+        enum: [all, late, external]
+        default: all
+      description: Filter by post origin. "late" for posts published via Zernio, "external" for posts imported from platforms.
     CrmAccountId:
       name: accountId
       in: path
@@ -2186,6 +2220,101 @@ components:
                   effective_account_limit: 2000
                   current_account_count: 2000
   schemas:
+    AnalyticsShareCard:
+      type: object
+      required: [subject, period, exposure, followers, engagementRate, interactions, postsPublished, topPost, dataAsOf]
+      properties:
+        subject:
+          description: What the card is about. `account` for one account, `workspace` for several.
+          oneOf:
+            - type: object
+              required: [kind, platform, username, displayName]
+              properties:
+                kind: { type: string, enum: [account] }
+                platform: { type: string }
+                username: { type: string }
+                displayName: { type: [string, "null"] }
+            - type: object
+              required: [kind, name, accountCount, platforms]
+              properties:
+                kind: { type: string, enum: [workspace] }
+                name: { type: [string, "null"], description: The workspace name. }
+                accountCount: { type: integer }
+                platforms:
+                  type: array
+                  description: Up to 6 platforms, ranked by exposure, the best first.
+                  items:
+                    type: object
+                    required: [platform, exposure, followersGained, postsPublished, engagementRate]
+                    properties:
+                      platform: { type: string }
+                      exposure:
+                        type: object
+                        required: [metric, value]
+                        properties:
+                          metric: { type: string, enum: [views, impressions], description: 'Views where the platform reports them, impressions otherwise.' }
+                          value: { type: integer }
+                      followersGained: { type: integer }
+                      postsPublished: { type: integer }
+                      engagementRate: { type: number, description: "Percent: 7.52 means 7.52%." }
+        period:
+          type: object
+          required: [fromDate, toDate]
+          description: The period's inclusive days.
+          properties:
+            fromDate: { type: string, format: date }
+            toDate: { type: string, format: date }
+        exposure:
+          type: object
+          required: [metric, value]
+          description: The sum of each platform's views, or impressions where a platform reports no views. `mixed` when it adds views of some platforms to impressions of others.
+          properties:
+            metric: { type: string, enum: [views, impressions, mixed] }
+            value: { type: integer }
+        followers:
+          type: object
+          required: [total, gained]
+          properties:
+            total: { type: integer }
+            gained: { type: integer, description: Negative when the period lost followers. }
+        engagementRate: { type: number, description: "Percent: 7.52 means 7.52%." }
+        interactions:
+          type: object
+          description: What the period's posts received, summed over every platform. A platform that does not report a metric adds 0 to it.
+          required: [reach, likes, comments, shares, saves, clicks]
+          properties:
+            reach: { type: integer }
+            likes: { type: integer }
+            comments: { type: integer }
+            shares: { type: integer }
+            saves: { type: integer }
+            clicks: { type: integer }
+        postsPublished: { type: integer }
+        topPost:
+          description: The period's post with the most views. Null when there is none.
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [platform, thumbnailUrl, views, publishedAt]
+              properties:
+                platform: { type: string }
+                thumbnailUrl: { type: [string, "null"] }
+                views: { type: integer }
+                publishedAt: { type: string, format: date-time }
+        dataAsOf: { type: [string, "null"], format: date-time, description: The time of the newest data the card reads. }
+    LogHistogramBucket:
+      type: object
+      required: [bucket, total, errors]
+      properties:
+        bucket:
+          type: string
+          description: Start of the bucket (UTC, `YYYY-MM-DD HH:MM:SS`)
+        total:
+          type: integer
+          description: Entries in the bucket
+        errors:
+          type: integer
+          description: Failed entries in the bucket
     ApiKeyRateLimitError:
       type: object
       description: 'The body of a 429 from the per-key request limit.'
@@ -47376,6 +47505,242 @@ paths:
   # docs keep posting + inbox analytics centralized in one group. Every
   # endpoint here requires `fromDate` (YYYY-MM-DD) and caps the date span
   # at 365 days.
+  /v1/analytics/format-breakdown:
+    get:
+      x-resource-group: "analytics"
+      x-oauth-scopes: ["analytics:read", "analytics:write"]
+      operationId: getContentFormatBreakdown
+      tags: [Analytics]
+      summary: Get performance by content format
+      description: |
+        Compares content formats (image, video, carousel, text) over a date range: how many posts of each format were published and what they received.
+        A GIF counts as `image` and a document as `text`. `formats` is sorted by `avgEngagementRate`, the best first, and lists only formats with posts in the range.
+
+        `postCount` counts every post in the range. The metric totals and engagement rates read the newest 4,000 posts of the range.
+
+        Defaults to the last 30 days. Accounts on Telegram are left out when `platform` is omitted.
+      parameters:
+        - name: platform
+          in: query
+          schema: { type: string, default: all }
+          description: Filter by platform (e.g. "instagram", "tiktok"). Omit for all platforms.
+        - name: profileId
+          in: query
+          schema: { type: string, default: all }
+          description: Filter by profile ID. Omit for all profiles.
+        - name: accountId
+          in: query
+          schema: { type: string }
+          description: Filter by account ID. Omit for all accounts.
+        - name: source
+          in: query
+          schema:
+            type: string
+            enum: [all, late, external]
+            default: all
+          description: Filter by post origin. "late" for posts published via Zernio, "external" for posts imported from platforms.
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+          description: Inclusive start day (`YYYY-MM-DD` or an ISO 8601 timestamp, read as its UTC day). Defaults to 30 days ago.
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+          description: Inclusive end day (`YYYY-MM-DD` or an ISO 8601 timestamp, read as its UTC day). Defaults to today.
+      responses:
+        '200':
+          description: One row per content format.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, formats, overall]
+                properties:
+                  success: { type: boolean, example: true }
+                  formats:
+                    type: array
+                    items:
+                      type: object
+                      required: [mediaType, postCount, totalImpressions, totalReach, totalViews, totalLikes, totalComments, totalShares, totalSaves, avgEngagementRate]
+                      properties:
+                        mediaType: { type: string, enum: [image, video, carousel, text] }
+                        postCount: { type: integer, description: Posts of this format published in the range. }
+                        totalImpressions: { type: integer }
+                        totalReach: { type: integer }
+                        totalViews: { type: integer }
+                        totalLikes: { type: integer }
+                        totalComments: { type: integer }
+                        totalShares: { type: integer }
+                        totalSaves: { type: integer }
+                        avgEngagementRate: { type: number, description: "Engagement rate of the format's posts as a percentage: 7.52 means 7.52%." }
+                  overall:
+                    type: object
+                    required: [avgEngagementRate]
+                    properties:
+                      avgEngagementRate: { type: number, description: Engagement rate of every post in the range as a percentage. }
+              example:
+                success: true
+                formats:
+                  - mediaType: video
+                    postCount: 24
+                    totalImpressions: 48200
+                    totalReach: 39100
+                    totalViews: 61000
+                    totalLikes: 2810
+                    totalComments: 214
+                    totalShares: 133
+                    totalSaves: 98
+                    avgEngagementRate: 8.41
+                  - mediaType: image
+                    postCount: 41
+                    totalImpressions: 52300
+                    totalReach: 44800
+                    totalViews: 0
+                    totalLikes: 1920
+                    totalComments: 120
+                    totalShares: 41
+                    totalSaves: 77
+                    avgEngagementRate: 4.73
+                overall:
+                  avgEngagementRate: 6.12
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/AnalyticsAddonRequired' }
+        '403':
+          description: The profile is not accessible with this API key or caller.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/AnalyticsRateLimited' }
+  /v1/analytics/share-card:
+    get:
+      x-resource-group: "analytics"
+      x-oauth-scopes: ["analytics:read", "analytics:write"]
+      operationId: getAnalyticsShareCard
+      tags: [Analytics]
+      summary: Get a period's shareable stats
+      description: |
+        The figures of a shareable summary card for one period: exposure (views, or impressions on platforms that report no views), followers, engagement rate, interactions, posts published and the top post by views.
+
+        With `accountId`, or when the scope holds a single account, the card is about that account (`subject.kind` `account`). Otherwise it covers the workspace (`subject.kind` `workspace`) and ranks up to 6 platforms by exposure.
+
+        `GET /v1/analytics/share-card/image` draws the same figures as a PNG.
+      parameters:
+        - $ref: '#/components/parameters/ShareCardFromDate'
+        - $ref: '#/components/parameters/ShareCardToDate'
+        - $ref: '#/components/parameters/ShareCardPlatform'
+        - $ref: '#/components/parameters/ShareCardProfileId'
+        - $ref: '#/components/parameters/ShareCardAccountId'
+        - $ref: '#/components/parameters/ShareCardSource'
+      responses:
+        '200':
+          description: The card's figures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsShareCard'
+              example:
+                subject: { kind: account, platform: instagram, username: acme, displayName: Acme }
+                period: { fromDate: "2026-11-01", toDate: "2026-11-30" }
+                exposure: { metric: views, value: 128400 }
+                followers: { total: 18250, gained: 640 }
+                engagementRate: 5.84
+                interactions: { reach: 96100, likes: 4820, comments: 312, shares: 140, saves: 205, clicks: 88 }
+                postsPublished: 22
+                topPost: { platform: instagram, thumbnailUrl: "https://cdn.example.com/thumb.jpg", views: 21800, publishedAt: "2026-11-12T16:00:00.000Z" }
+                dataAsOf: "2026-12-01T03:10:00.000Z"
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/AnalyticsAddonRequired' }
+        '403':
+          x-summary: "The key or caller cannot read this profile, or the profile is beyond the plan's profile limit: use an allowed profile."
+          description: The caller cannot read the requested profile, the API key is scoped to other profiles, or the profile sits outside the plan's profile limit (`code` `PROFILE_OVER_LIMIT`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The profile was not found, or `accountId` is not an account in this scope (`account_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429': { $ref: '#/components/responses/AnalyticsRateLimited' }
+  /v1/analytics/share-card/image:
+    get:
+      x-resource-group: "analytics"
+      x-oauth-scopes: ["analytics:read", "analytics:write"]
+      operationId: getAnalyticsShareCardImage
+      tags: [Analytics]
+      summary: Get a period's share card image
+      description: |
+        Draws the figures of `GET /v1/analytics/share-card` as a PNG to post or send: 1080x1080 (`square`), 1080x1350 (`portrait`) or 1080x1920 (`story`).
+
+        `hero`, `stats` and `topPost` pick what the card shows. Every one is optional, so a URL without them draws the default card. A stat with no value in the period (a 0) is left out, and `bestPlatform` is never the headline.
+      parameters:
+        - $ref: '#/components/parameters/ShareCardFromDate'
+        - $ref: '#/components/parameters/ShareCardToDate'
+        - $ref: '#/components/parameters/ShareCardPlatform'
+        - $ref: '#/components/parameters/ShareCardProfileId'
+        - $ref: '#/components/parameters/ShareCardAccountId'
+        - $ref: '#/components/parameters/ShareCardSource'
+        - name: format
+          in: query
+          schema: { type: string, enum: [square, portrait, story], default: square }
+          description: The image size.
+        - name: theme
+          in: query
+          schema: { type: string, enum: [coral, dark], default: coral }
+        - name: hero
+          in: query
+          schema:
+            type: string
+            enum: [views, followersGained, followers, engagementRate, posts, bestPlatform, reach, likes, comments, shares, saves, clicks]
+          description: The headline figure. Defaults to the first of views, likes, engagementRate, followers and posts with a value.
+        - name: stats
+          in: query
+          schema: { type: string }
+          description: 'Up to 4 stats under the headline, comma-separated, in the order drawn, from the `hero` values (e.g. `followersGained,engagementRate,posts,bestPlatform`). The headline is not repeated.'
+        - name: topPost
+          in: query
+          schema: { type: boolean }
+          description: Whether to draw the top post. Defaults to true.
+        - name: download
+          in: query
+          schema: { type: boolean }
+          description: With true, the response carries `Content-Disposition` attachment with a file name naming the period and format.
+      responses:
+        '200':
+          description: The card as a PNG.
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/AnalyticsAddonRequired' }
+        '403':
+          x-summary: "The key or caller cannot read this profile, or the profile is beyond the plan's profile limit: use an allowed profile."
+          description: The caller cannot read the requested profile, the API key is scoped to other profiles, or the profile sits outside the plan's profile limit (`code` `PROFILE_OVER_LIMIT`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The profile was not found, or `accountId` is not an account in this scope (`account_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          x-summary: "The period has nothing to share: pick a longer or later range, or another account."
+          description: The period has no views, impressions or posts to draw (`share_card_empty`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429': { $ref: '#/components/responses/AnalyticsRateLimited' }
   /v1/analytics/inbox/volume:
     get:
       x-resource-group: "analytics"
@@ -51151,6 +51516,135 @@ paths:
                     details:
                       type: object
                 - $ref: '#/components/schemas/ApiKeyRateLimitError'
+  /v1/posts/bulk-delete:
+    delete:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:write"]
+      operationId: bulkDeletePosts
+      tags: [Posts]
+      summary: Delete posts in bulk
+      description: |
+        Deletes several posts in one call, chosen by ID or by filter.
+
+        - `postIds`: up to 100 post IDs.
+        - `filters`: the same filters as `GET /v1/posts` (`status`, `platform`, `profileId`, `createdBy`, `dateFrom`, `dateTo`, `timezone`). Up to 500 matching posts are deleted per call; call again until the answer's counts are 0. Hidden posts are not matched.
+
+        When both are sent, `filters` wins.
+
+        Posts in any status other than `published` are deleted, with the same refunds and side effects as `DELETE /v1/posts/{postId}`. Published posts are not deleted: they are hidden from your post list (as `POST /v1/posts/{postId}/hide` does) and stay live on the platforms. Use `POST /v1/posts/{postId}/unpublish` to remove them from a platform.
+
+        The call is all or nothing on access: when any matched post is outside what the caller may delete, nothing is deleted and the answer is 400 with the IDs sorted into `unauthorizedPosts`, `publishedPosts` and `validPosts`. A profile-scoped API key must reach every account of every matched post.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                postIds:
+                  type: [array, "null"]
+                  maxItems: 100
+                  items: { type: string }
+                  description: The posts to delete. Ignored when `filters` is sent.
+                filters:
+                  type: [object, "null"]
+                  description: Delete the posts that match, as `GET /v1/posts` filters them.
+                  properties:
+                    status: { type: string, description: 'A post status, such as `draft`, `scheduled` or `failed`.' }
+                    platform: { type: string }
+                    profileId: { type: string }
+                    createdBy: { type: string, description: The user ID that created the posts. }
+                    dateFrom: { type: string, description: 'Scheduled on or after this date (`YYYY-MM-DD` or ISO 8601).' }
+                    dateTo: { type: string, description: 'Scheduled on or before this date (`YYYY-MM-DD` or ISO 8601).' }
+                    timezone: { type: string, description: 'IANA timezone for `dateFrom` and `dateTo`.' }
+            examples:
+              byId:
+                value:
+                  postIds: ["6650f1c2a1b2c3d4e5f60718", "6650f1c2a1b2c3d4e5f60719"]
+              byFilter:
+                value:
+                  filters: { status: failed, profileId: "6650f1c2a1b2c3d4e5f60720" }
+      responses:
+        '200':
+          description: The posts were deleted or hidden.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, deletedCount, hiddenCount, skippedPublished]
+                properties:
+                  message: { type: string }
+                  deletedCount: { type: integer, description: Posts deleted. }
+                  hiddenCount: { type: integer, description: Published posts hidden from the post list instead. }
+                  skippedPublished: { type: integer, description: Same as `hiddenCount`. }
+              example:
+                message: "Successfully deleted 2 post(s). Hid 1 published post(s) from your feed."
+                deletedCount: 2
+                hiddenCount: 1
+                skippedPublished: 1
+        '400':
+          description: |
+            Neither `postIds` nor `filters` was sent, more than 100 `postIds`, an invalid ID or date, or (with `unauthorizedPosts`) at least one matched post the caller may not delete, in which case nothing was deleted.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - type: object
+                    required: [error, unauthorizedPosts, publishedPosts, validPosts]
+                    properties:
+                      error: { type: string }
+                      unauthorizedPosts: { type: array, items: { type: string } }
+                      publishedPosts: { type: array, items: { type: string } }
+                      validPosts: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: A profile-scoped API key does not reach every account of the matched posts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404':
+          description: No post matched (`post_not_found`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/posts/{postId}/hide:
+    post:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:write"]
+      operationId: hidePost
+      tags: [Posts]
+      summary: Hide post
+      description: |
+        Hides a post from your Zernio post list and calendar. Works in any status, published included. Nothing changes on the platforms: a published post stays live. To remove it from a platform, use `POST /v1/posts/{postId}/unpublish`; to remove a post that is not published, use `DELETE /v1/posts/{postId}`.
+
+        `GET /v1/posts` leaves hidden posts out unless `includeHidden=true`.
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The post, now hidden.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [post, message]
+                properties:
+                  post: { $ref: '#/components/schemas/Post' }
+                  message: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The caller may not change this post, or a profile-scoped API key does not reach its accounts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/posts/{postId}/retry:
     post:
       x-resource-group: "publishing"
@@ -51959,6 +52453,263 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+  /v1/user/analytics-access:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getAnalyticsAddonAccess
+      tags: [Usage]
+      summary: Check Analytics add-on access
+      description: |
+        Whether the caller can use the Analytics endpoints, and what the analytics add-on would cost on their plan.
+
+        A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`).
+      responses:
+        '200':
+          description: Access and add-on pricing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hasAccess, required, canAddToSubscription, isAppSumoUser, appSumoTier, trialAvailable, plan, analytics, inheritedFromRootUser]
+                properties:
+                  hasAccess: { type: boolean }
+                  required: { type: boolean, description: 'The opposite of `hasAccess`: the add-on is needed.' }
+                  reason:
+                    type: string
+                    enum: [free_plan, appsumo_no_analytics, no_analytics]
+                    description: Why there is no access. Absent when `hasAccess` is true.
+                  canAddToSubscription: { type: boolean, description: The caller has a paid subscription the add-on can be added to. }
+                  isAppSumoUser: { type: boolean }
+                  appSumoTier: { type: [integer, string, "null"] }
+                  trialAvailable: { type: boolean, description: A free trial of the add-on can still be started. }
+                  plan:
+                    type: object
+                    properties:
+                      name: { type: string, description: 'The plan the price is for, such as `Free` or `Build`.' }
+                      billingPeriod: { type: string, enum: [monthly, yearly] }
+                      quantity: { type: integer }
+                  analytics:
+                    type: object
+                    description: The add-on's price on this plan.
+                    properties:
+                      price: { type: number, description: 'Price per billing period, in USD.' }
+                      priceId: { type: [string, "null"] }
+                      monthlyPrice: { type: number, description: 'On a yearly plan, the monthly price for comparison.' }
+                  inheritedFromRootUser: { type: boolean, description: Access comes from the team or workspace owner. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/user/inbox-access:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getInboxAddonAccess
+      tags: [Usage]
+      summary: Check Inbox add-on access
+      description: |
+        Whether the caller can use the Inbox (comments, DMs and reviews), and what the inbox add-on would cost on their plan.
+
+        A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`). On current plans the Inbox is included; the add-on is needed only on legacy plans.
+      responses:
+        '200':
+          description: Access and add-on pricing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hasAccess, required, canAddToSubscription, isAppSumoUser, appSumoTier, trialAvailable, plan, inbox, inheritedFromRootUser]
+                properties:
+                  hasAccess: { type: boolean }
+                  required: { type: boolean, description: 'The opposite of `hasAccess`: the add-on is needed.' }
+                  reason:
+                    type: string
+                    enum: [free_plan, appsumo_no_inbox, no_inbox]
+                    description: Why there is no access. Absent when `hasAccess` is true.
+                  canAddToSubscription: { type: boolean, description: The caller has a paid subscription the add-on can be added to. }
+                  isAppSumoUser: { type: boolean }
+                  appSumoTier: { type: [integer, string, "null"] }
+                  trialAvailable: { type: boolean, description: A free trial of the add-on can still be started. }
+                  subscription:
+                    type: [object, "null"]
+                    description: The add-on's own subscription, when it is billed as one. Null otherwise.
+                    properties:
+                      subscriptionId: { type: string }
+                      priceId: { type: string }
+                      cancelAtPeriodEnd: { type: boolean }
+                      cancelAt: { type: [string, "null"], format: date-time }
+                  plan:
+                    type: object
+                    properties:
+                      name: { type: string, description: 'The plan the price is for, such as `Free` or `Build`.' }
+                      billingPeriod: { type: string, enum: [monthly, yearly] }
+                      quantity: { type: integer }
+                  inbox:
+                    type: object
+                    description: The add-on's price on this plan.
+                    properties:
+                      price: { type: number, description: 'Price per billing period, in USD.' }
+                      priceId: { type: [string, "null"] }
+                      monthlyPrice: { type: number, description: 'On a yearly plan, the monthly price for comparison.' }
+                  inheritedFromRootUser: { type: boolean, description: Access comes from the team or workspace owner. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/user/ads-access:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getAdsAddonAccess
+      tags: [Usage]
+      summary: Check Ads add-on access
+      description: |
+        Whether the caller can use the Ads endpoints (boosts, campaigns and ad accounts), and what the ads add-on would cost on their plan.
+
+        A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`).
+      responses:
+        '200':
+          description: Access and add-on pricing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hasAccess, required, canAddToSubscription, isAppSumoUser, appSumoTier, trialAvailable, plan, ads, inheritedFromRootUser]
+                properties:
+                  hasAccess: { type: boolean }
+                  required: { type: boolean, description: 'The opposite of `hasAccess`: the add-on is needed.' }
+                  reason:
+                    type: string
+                    enum: [free_plan, appsumo_no_ads, no_ads]
+                    description: Why there is no access. Absent when `hasAccess` is true.
+                  canAddToSubscription: { type: boolean, description: The caller has a paid subscription the add-on can be added to. }
+                  isAppSumoUser: { type: boolean }
+                  appSumoTier: { type: [integer, string, "null"] }
+                  trialAvailable: { type: boolean, description: A free trial of the add-on can still be started. }
+                  subscription:
+                    type: [object, "null"]
+                    description: The add-on's own subscription, when it is billed as one. Null otherwise.
+                    properties:
+                      subscriptionId: { type: string }
+                      priceId: { type: string }
+                      cancelAtPeriodEnd: { type: boolean }
+                      cancelAt: { type: [string, "null"], format: date-time }
+                  plan:
+                    type: object
+                    properties:
+                      name: { type: string, description: 'The plan the price is for, such as `Free` or `Build`.' }
+                      billingPeriod: { type: string, enum: [monthly, yearly] }
+                      quantity: { type: integer }
+                  ads:
+                    type: object
+                    description: The add-on's price on this plan.
+                    properties:
+                      price: { type: number, description: 'Price per billing period, in USD.' }
+                      priceId: { type: [string, "null"] }
+                      monthlyPrice: { type: number, description: 'On a yearly plan, the monthly price for comparison.' }
+                  inheritedFromRootUser: { type: boolean, description: Access comes from the team or workspace owner. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/user/auto-upgrade:
+    patch:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateAutoUpgrade
+      tags: [Usage]
+      summary: Turn plan auto-upgrade on or off
+      description: |
+        When on, a legacy paid plan moves to the next tier instead of refusing a post or account over its limit. Set on the account that pays: a billing admin changes the owner's setting.
+
+        Only the owner or a billing admin may call this, with a full-access API key: a restricted (`zrk_`) key gets 403. Not available on the Free or Unlimited plans or to AppSumo users (403 `feature_not_available`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [autoUpgradeEnabled]
+              properties:
+                autoUpgradeEnabled: { type: boolean }
+            example:
+              autoUpgradeEnabled: true
+      responses:
+        '200':
+          description: The new setting.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [_id, autoUpgradeEnabled]
+                properties:
+                  _id: { type: string, description: The user the setting is on (the account that pays). }
+                  autoUpgradeEnabled: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: 'The caller may not manage billing, the key is restricted, or the plan has no auto-upgrade (`feature_not_available`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/user/comment-link-tracking:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: getCommentLinkTracking
+      tags: [Comment Automations]
+      summary: Get comment-to-DM link tracking
+      description: Whether link buttons in comment automation DMs are sent through a tracked redirect so their clicks are counted. On unless turned off. In a workspace the setting is the workspace's.
+      responses:
+        '200':
+          description: The setting.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled]
+                properties:
+                  enabled: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+    patch:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateCommentLinkTracking
+      tags: [Comment Automations]
+      summary: Turn comment-to-DM link tracking on or off
+      description: When off, link buttons in comment automation DMs are sent exactly as written and clicks are not counted. In a workspace this changes the workspace's setting, which only its owner or an admin may do.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: The new setting.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled]
+                properties:
+                  enabled: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: In a workspace, the caller is not its owner or an admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/users:
     get:
       x-resource-group: "accounts"
@@ -55029,6 +55780,161 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
 
+  /v1/me/ai-providers:
+    get:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      operationId: listAiProviderKeys
+      tags: [Automations]
+      summary: List AI provider keys
+      description: |
+        Which AI providers have a key of yours on file (bring your own key), used by the AI steps of automations and workflows. Keys are never returned, only whether each is set.
+
+        In a workspace the keys are the workspace's, and the answer also says whether members without a key of their own may use them (`workspaceFallback`) and whether the caller may change them (`canManage`).
+      responses:
+        '200':
+          description: Which providers have a key.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [providers]
+                properties:
+                  providers:
+                    type: object
+                    description: One entry per provider, true when a key is set.
+                    properties:
+                      anthropic: { type: boolean }
+                      openai: { type: boolean }
+                      google: { type: boolean }
+                      mistral: { type: boolean }
+                      groq: { type: boolean }
+                      openrouter: { type: boolean }
+                  workspaceFallback: { type: boolean, description: In a workspace only. Members with no key of their own run their AI steps on the workspace's key. }
+                  canManage: { type: boolean, description: In a workspace only. The caller may set keys and `workspaceFallback`. }
+              example:
+                providers: { anthropic: true, openai: false, google: false, mistral: false, groq: false, openrouter: false }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+    patch:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: updateAiProviderFallback
+      tags: [Automations]
+      summary: Let members use the workspace's AI keys
+      description: Turns `workspaceFallback` on or off. Workspaces only (409 elsewhere); only the workspace owner or an admin may call it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workspaceFallback]
+              additionalProperties: false
+              properties:
+                workspaceFallback: { type: boolean }
+      responses:
+        '200':
+          description: The new setting.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [workspaceFallback]
+                properties:
+                  workspaceFallback: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The caller is not the workspace's owner or an admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: Not in a workspace (`invalid_resource_state`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/me/ai-providers/{provider}:
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [anthropic, openai, google, mistral, groq, openrouter]
+    put:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: setAiProviderKey
+      tags: [Automations]
+      summary: Set an AI provider key
+      description: |
+        Stores your key for one provider, encrypted. AI steps of automations and workflows then run on it instead of Zernio's. Replaces any key already set. The key is checked only for its format, not against the provider, and is never returned.
+
+        In a workspace this sets the workspace's key, which only its owner or an admin may do.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [apiKey]
+              properties:
+                apiKey: { type: string, minLength: 8, description: "The provider's API key, such as `sk-ant-...` for Anthropic." }
+      responses:
+        '200':
+          description: The key is set.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [provider, configured]
+                properties:
+                  provider: { type: string }
+                  configured: { type: boolean, description: Always `true`. }
+        '400':
+          description: Unknown provider, or the key does not have that provider's format (`param` is `apiKey`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: In a workspace, the caller is not its owner or an admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+    delete:
+      x-resource-group: "accounts"
+      x-oauth-scopes: ["accounts:write"]
+      operationId: deleteAiProviderKey
+      tags: [Automations]
+      summary: Remove an AI provider key
+      description: Removes your key for one provider; AI steps go back to Zernio's. Succeeds when no key was set. In a workspace this removes the workspace's key, which only its owner or an admin may do.
+      responses:
+        '200':
+          description: The key is removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [provider, configured]
+                properties:
+                  provider: { type: string }
+                  configured: { type: boolean, description: Always `false`. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: In a workspace, the caller is not its owner or an admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/invite/tokens:
     post:
       x-resource-group: "admin-plane"
@@ -73590,6 +74496,511 @@ paths:
                 success: false
                 message: "Test webhook failed"
 
+  /v1/webhooks/logs/facets:
+    get:
+      x-resource-group: "webhooks"
+      x-oauth-scopes: ["automations:write", "automations:read"]
+      operationId: getWebhookLogFacets
+      tags: [Webhooks]
+      summary: Count webhook deliveries by status and event
+      description: |
+        Counts the recorded webhook deliveries of the last `days` days per delivery status and per event type, plus the average and 95th-percentile response time of your endpoints. Pass `webhookId` to count one subscription's deliveries.
+
+        The counts ignore the `status` and `event` filters of `GET /v1/webhooks/logs`, so they stay the same while you narrow the list with them.
+
+        Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are counted; a `webhookId` outside the workspace counts nothing.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: webhookId
+          in: query
+          description: Filter by webhook configuration ID
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: days
+          in: query
+          description: Number of days to look back
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 7
+      responses:
+        '200':
+          description: Delivery counts for the window
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [facets]
+                properties:
+                  facets:
+                    type: object
+                    required: [status, event, latencyAvgMs, latencyP95Ms]
+                    properties:
+                      status:
+                        type: object
+                        additionalProperties: { type: integer }
+                        description: Deliveries per outcome (`success`, `failed`). An outcome with no deliveries is absent.
+                      event:
+                        type: object
+                        additionalProperties: { type: integer }
+                        description: Deliveries per event type (e.g. `post.published`). An event with no deliveries is absent.
+                      latencyAvgMs:
+                        type: integer
+                        description: Average response time of your endpoints in milliseconds, over deliveries with a recorded response time. 0 when there are none.
+                      latencyP95Ms:
+                        type: integer
+                        description: 95th-percentile response time in milliseconds. 0 when there are none.
+              example:
+                facets:
+                  status: { success: 412, failed: 3 }
+                  event: { post.published: 300, message.received: 115 }
+                  latencyAvgMs: 184
+                  latencyP95Ms: 620
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The caller cannot manage webhooks (a profile-scoped or handed-over API key, or a team member who is not the owner or full-access), or a restricted key without the `webhooks` resource group.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/webhooks/logs/histogram:
+    get:
+      x-resource-group: "webhooks"
+      x-oauth-scopes: ["automations:write", "automations:read"]
+      operationId: getWebhookLogHistogram
+      tags: [Webhooks]
+      summary: Count webhook deliveries over time
+      description: |
+        Recorded webhook deliveries of the last `days` days in time buckets of `bucketSeconds`, oldest first, with how many failed. Buckets with no deliveries are included with zero counts.
+
+        Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are counted.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          description: Filter by delivery outcome
+          schema:
+            type: string
+            enum: [success, failed]
+        - name: event
+          in: query
+          description: Filter by event type (e.g. post.published)
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: webhookId
+          in: query
+          description: Filter by webhook configuration ID
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: days
+          in: query
+          description: Number of days to look back
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 7
+        - name: bucketSeconds
+          in: query
+          description: Bucket width in seconds (60 to 86400; 3600 is hourly, 86400 daily)
+          schema:
+            type: integer
+            minimum: 60
+            maximum: 86400
+            default: 3600
+      responses:
+        '200':
+          description: Delivery counts per bucket
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [buckets]
+                properties:
+                  buckets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LogHistogramBucket'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The caller cannot manage webhooks (a profile-scoped or handed-over API key, or a team member who is not the owner or full-access), or a restricted key without the `webhooks` resource group.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/webhooks/logs/stats:
+    get:
+      x-resource-group: "webhooks"
+      x-oauth-scopes: ["automations:write", "automations:read"]
+      operationId: getWebhookDeliveryStats
+      tags: [Webhooks]
+      summary: Get delivery stats per webhook
+      description: |
+        For each webhook subscription with deliveries in the last `days` days: how many deliveries were attempted, how many failed, and when the last one was. Use it to spot a subscription whose endpoint keeps failing.
+
+        Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are listed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: days
+          in: query
+          description: Number of days to look back
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 7
+      responses:
+        '200':
+          description: Delivery stats keyed by webhook ID. A webhook with no deliveries in the window is absent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stats]
+                properties:
+                  stats:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      required: [total, failed, lastAt]
+                      properties:
+                        total:
+                          type: integer
+                          description: Deliveries attempted in the window
+                        failed:
+                          type: integer
+                          description: Failed deliveries in the window
+                        lastAt:
+                          type: [string, "null"]
+                          description: When the most recent delivery in the window was made (UTC)
+              example:
+                stats:
+                  507f1f77bcf86cd799439011: { total: 120, failed: 2, lastAt: "2026-12-06 23:58:12" }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The caller cannot manage webhooks (a profile-scoped or handed-over API key, or a team member who is not the owner or full-access), or a restricted key without the `webhooks` resource group.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/logs/export:
+    get:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:read", "posts:write"]
+      operationId: exportLogs
+      tags: [Logs]
+      summary: Export activity logs
+      description: |
+        Downloads the logs matching the filters as one file, up to 5,000 rows, newest first. `format` picks NDJSON (one JSON log per line, the default), CSV or a JSON array. The response carries `Content-Disposition: attachment` with a `logs-<timestamp>.<ext>` filename.
+
+        Rows have the fields of `GET /v1/logs` items. CSV columns are the fields that hold a value in at least one row; object values are written as JSON.
+
+        Filters take the values of `GET /v1/logs`. `type`, `status` and `platform` also take a comma-separated list, and a value prefixed with `!` excludes it (`!messaging`). A restricted API key only exports the log types its resource groups allow.
+
+        Unknown query parameters are rejected with 400. Legacy aliases remain accepted: `account_id`, `status_code`, `api_key_id` and `include_read_receipts`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: format
+          in: query
+          description: File format
+          schema:
+            type: string
+            enum: [ndjson, csv, json]
+            default: ndjson
+        - name: type
+          in: query
+          description: Log category, as on `GET /v1/logs`. `all` exports every category.
+          schema:
+            type: string
+            default: all
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            type: string
+        - name: platform
+          in: query
+          description: Filter by platform
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: Free-text search across log fields
+          schema:
+            type: string
+        - name: days
+          in: query
+          description: Number of days to look back (max 90)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 7
+        - name: from
+          in: query
+          description: Precise start instant (ISO 8601); narrows within the day range
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Precise end instant (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: route
+          in: query
+          description: Filter API request logs by route pattern (e.g. /v1/posts/{postId})
+          schema:
+            type: string
+        - name: error
+          in: query
+          description: Filter failed logs by error message
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          description: Filter by connected account ID
+          schema:
+            type: string
+        - name: statusCode
+          in: query
+          description: Filter by exact HTTP status code (api_request logs)
+          schema:
+            type: string
+        - name: apiKeyId
+          in: query
+          description: Filter by the API key that made the request (api_request logs)
+          schema:
+            type: string
+        - name: includeReadReceipts
+          in: query
+          description: Include message.read / message.delivered events (hidden by default for messaging logs)
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: The log file, with `Content-Disposition` set to an attachment.
+          headers:
+            Content-Disposition:
+              description: 'attachment; filename="logs-<timestamp>.<ndjson|csv|json>"'
+              schema: { type: string }
+          content:
+            application/x-ndjson:
+              schema:
+                type: string
+                description: One JSON log object per line
+            text/csv:
+              schema:
+                type: string
+                description: A header row of column names, then one row per log
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/logs/facets:
+    get:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:read", "posts:write"]
+      operationId: getLogFacets
+      tags: [Logs]
+      summary: Count activity logs by field value
+      description: |
+        Counts the logs of the last `days` days per value of each filter of `GET /v1/logs` (status, type, platform, route, account, error, status code, API key), across every log type, with readable names for the accounts and API keys counted. Use the values to build `GET /v1/logs` filters.
+
+        Route, account, error and API key list the most frequent values only; their `*Total` field says how many distinct values the window holds. A restricted API key only counts the log types its resource groups allow.
+
+        Unknown query parameters are rejected with 400.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: days
+          in: query
+          description: Number of days to look back (max 90)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 7
+        - name: from
+          in: query
+          description: Precise start instant (ISO 8601); narrows within the day range
+          schema:
+            type: string
+            format: date-time
+        - name: search
+          in: query
+          description: Free-text search across log fields
+          schema:
+            type: string
+        - name: includeReadReceipts
+          in: query
+          description: Include message.read / message.delivered events (hidden by default for messaging logs)
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Log counts per field value
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [facets, accountLabels, apiKeyLabels]
+                properties:
+                  facets:
+                    type: object
+                    required: [status, type, platform, route, routeTotal, account, accountTotal, error, errorTotal, statusCode, apiKey, apiKeyTotal]
+                    properties:
+                      status: { type: object, additionalProperties: { type: integer }, description: Logs per status }
+                      type: { type: object, additionalProperties: { type: integer }, description: Logs per log category }
+                      platform: { type: object, additionalProperties: { type: integer }, description: Logs per platform }
+                      route: { type: object, additionalProperties: { type: integer }, description: Most frequent API routes (route pattern to count) }
+                      routeTotal: { type: integer, description: Distinct routes in the window }
+                      account: { type: object, additionalProperties: { type: integer }, description: Most frequent connected accounts (account ID to count) }
+                      accountTotal: { type: integer, description: Distinct accounts in the window }
+                      error: { type: object, additionalProperties: { type: integer }, description: Most frequent error messages among failed logs }
+                      errorTotal: { type: integer, description: Distinct error messages in the window }
+                      statusCode: { type: object, additionalProperties: { type: integer }, description: Logs per HTTP status code }
+                      apiKey: { type: object, additionalProperties: { type: integer }, description: Most frequent API keys by request count (API key ID to count) }
+                      apiKeyTotal: { type: integer, description: Distinct API keys in the window }
+                  accountLabels:
+                    type: object
+                    additionalProperties: { type: string }
+                    description: Account ID to its username or display name, for the accounts in `facets.account` that belong to you
+                  apiKeyLabels:
+                    type: object
+                    additionalProperties: { type: string }
+                    description: API key ID to its name and preview, for the keys in `facets.apiKey`
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/logs/histogram:
+    get:
+      x-resource-group: "publishing"
+      x-oauth-scopes: ["posts:read", "posts:write"]
+      operationId: getLogHistogram
+      tags: [Logs]
+      summary: Count activity logs over time
+      description: |
+        The logs matching the filters in time buckets of `bucketSeconds`, oldest first, with how many failed.
+
+        Filters take the values of `GET /v1/logs`; `type`, `status` and `platform` also take a comma-separated list, and a value prefixed with `!` excludes it. A restricted API key only counts the log types its resource groups allow.
+
+        Unknown query parameters are rejected with 400. Legacy aliases remain accepted: `account_id`, `status_code`, `api_key_id`, `include_read_receipts` and `bucket_seconds`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: query
+          description: Log category, as on `GET /v1/logs`. `all` counts every category.
+          schema:
+            type: string
+            default: all
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            type: string
+        - name: platform
+          in: query
+          description: Filter by platform
+          schema:
+            type: string
+        - name: days
+          in: query
+          description: Number of days to look back (max 90)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 90
+            default: 7
+        - name: bucketSeconds
+          in: query
+          description: Bucket width in seconds (minimum 60; 3600 is hourly)
+          schema:
+            type: integer
+            minimum: 60
+            default: 3600
+        - name: from
+          in: query
+          description: Precise start instant (ISO 8601); narrows within the day range
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Precise end instant (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: route
+          in: query
+          description: Filter API request logs by route pattern (e.g. /v1/posts/{postId})
+          schema:
+            type: string
+        - name: error
+          in: query
+          description: Filter failed logs by error message
+          schema:
+            type: string
+        - name: accountId
+          in: query
+          description: Filter by connected account ID
+          schema:
+            type: string
+        - name: statusCode
+          in: query
+          description: Filter by exact HTTP status code (api_request logs)
+          schema:
+            type: string
+        - name: apiKeyId
+          in: query
+          description: Filter by the API key that made the request (api_request logs)
+          schema:
+            type: string
+        - name: includeReadReceipts
+          in: query
+          description: Include message.read / message.delivered events (hidden by default for messaging logs)
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Log counts per bucket
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [buckets]
+                properties:
+                  buckets:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LogHistogramBucket'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/logs:
     get:
       x-resource-group: "publishing"
@@ -115865,7 +117276,8 @@ paths:
                       runwayDays: { type: [integer, "null"], description: 'Whole days of spend the balance covers at the last 7 days'' rate. Null without spend.' }
                       lowBalance: { type: [string, "null"], enum: [low, critical, null], description: '`low` under 2 days of spend, `critical` under 6 hours.' }
                       runsAboveCents: { type: [integer, "null"], description: 'Ads run only while the balance is above this, in cents. At or under it, Zernio pauses ads at the next spend check. It comes from the spend guard and rises with fast spend or a large past balance. Null when the balance does not pay ads.' }
-                      resumesAboveCents: { type: [integer, "null"], description: 'Ads Zernio paused for the balance switch back on once it is above this, in cents: about twice `runsAboveCents`, so they do not switch off again right away. Null when the balance does not pay the ads.' }
+                      resumesAboveCents: { type: [integer, "null"], description: 'Ads Zernio paused for the balance switch back on once it is above this, in cents. On Google accounts it equals `runsAboveCents`; elsewhere it is about twice it. Null when the balance does not pay the ads.' }
+                      fullSpeedAboveCents: { type: [integer, "null"], description: 'Google: above this balance, in cents, your campaigns run at your own daily budgets. Under it, Zernio lowers them on Google so a day at twice the budget plus the fee fits the balance. Null where Zernio does not size budgets.' }
                       enrollment:
                         type: [object, "null"]
                         description: 'The application. Null before applying.'
@@ -115898,6 +117310,12 @@ paths:
                                 monthlyCapCents: { type: [integer, "null"], description: 'Your own monthly cap on the account, in cents. Null when none.' }
                                 spendMonthCents: { type: integer, description: 'The account''s media spend charged this calendar month (UTC), in cents.' }
                                 resumedAt: { type: [string, "null"], format: date-time, description: 'When Zernio last switched the account''s campaigns back on after a pause.' }
+                                dailyBudgetLimit:
+                                  type: [object, "null"]
+                                  description: 'Google: while Zernio runs the account''s campaign budgets below your own for the balance, the daily totals in cents. Null while they run at your amounts.'
+                                  properties:
+                                    appliedCents: { type: integer, description: 'Daily budgets running on Google now, summed.' }
+                                    requestedCents: { type: integer, description: 'Your own daily budgets, summed.' }
                                 createdAt: { type: string, format: date-time, description: 'When the account was asked for.' }
                                 conversions:
                                   description: 'Where the account''s conversion tracking stands. Null unless `state` is `open` or `paused`, or when it could not be read.'
@@ -115981,6 +117399,7 @@ paths:
                               spendCents: { type: integer }
                               feeCents: { type: integer }
                               final: { type: boolean, description: 'True once the charge will not move; false while a true-up may still adjust it.' }
+                              heldSpendCents: { type: integer, description: 'Google: cost Google served that day above what it bills (past twice the daily budget, or the month''s limit). Google covers it, so it is never charged to your balance.' }
                   owedCurrency: { type: string, enum: [usd], description: 'Only with `currency: usd`.' }
                   owedCents: { type: integer, description: 'Only with `currency: usd`: what the balance is below zero now.' }
                   owedExplanation: { type: [string, "null"], description: 'Only with `currency: usd`: the sentence to show while something is owed.' }
@@ -125705,6 +127124,606 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/dns-setup:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: getTrackingSiteDnsSetup
+      tags: [Conversions]
+      summary: Get a one-click DNS setup link for a tracking site
+      description: |
+        Where the site's owner approves the `customHostname` DNS record at their DNS provider in one click (Domain Connect), instead of adding it by hand.
+
+        `supported` is false when the site has no `customHostname`, the hostname is already `active`, or the DNS provider does not offer Domain Connect for Zernio's record. Then add the record shown on the site by hand.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The link, or `supported` false.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    title: Supported
+                    required: [supported, applyUrl, providerName]
+                    properties:
+                      supported: { type: boolean, description: Always `true`. }
+                      applyUrl: { type: string, format: uri, description: "The DNS provider's page that adds the record once the domain's owner approves it." }
+                      providerName: { type: string, description: 'The DNS provider, such as `Cloudflare`.' }
+                  - type: object
+                    title: Not supported
+                    required: [supported]
+                    properties:
+                      supported: { type: boolean, description: Always `false`. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/hostname-check:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: checkTrackingSiteHostname
+      tags: [Conversions]
+      summary: Check a tracking site's custom subdomain now
+      description: "Runs the hourly check of the site's `customHostname` at once, so a DNS record just added shows without the wait. When the hostname is pending and its record is now in place, it becomes `active`. Otherwise the site is returned as it is."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The site with its hostname status and checks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  site: { $ref: '#/components/schemas/TrackingSite' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/tag-manager:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: installTrackingSiteWithTagManager
+      tags: [Conversions]
+      summary: Install a tracking site's tag through Google Tag Manager
+      description: |
+        Moves a site whose line is pasted by hand onto a Google Tag Manager container, which then publishes the site's tag. The site keeps its `siteKey`, its forwarding rules and its settings.
+
+        `storeAccountId` is a Google Tag Manager connection on the site's profile. List the containers it can edit with `GET /v1/tracking-sites/tag-manager-containers`. The install runs in the background: read the site's `checks` for its result, and call `POST /v1/tracking-sites/{siteId}/retry-install` if it failed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [storeAccountId, tagManagerContainer]
+              additionalProperties: false
+              properties:
+                storeAccountId: { type: string, description: 'A Google Tag Manager account connected to the site''s profile.' }
+                tagManagerContainer: { type: string, pattern: '^accounts/\d+/containers/\d+$', description: 'The container, as `accounts/{accountId}/containers/{containerId}` (`path` from the containers list).' }
+            example:
+              storeAccountId: '6650a1b2c3d4e5f6a7b8c9d0'
+              tagManagerContainer: 'accounts/6001234567/containers/198765432'
+      responses:
+        '200':
+          description: The site, now installed through the container.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  site: { $ref: '#/components/schemas/TrackingSite' }
+        '400':
+          description: 'Invalid body, or `storeAccountId` is not a Google Tag Manager connection.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`), or no such connection on the site''s profile (code `account_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: 'The site is not pasted by hand (a store or Tag Manager site is installed by its app), the container already holds another Zernio site (`details.siteId` when it is yours), the connection already has a site (code `store_already_tracked`), or it needs reconnecting (code `reconnect_required`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '422':
+          description: 'The connection cannot edit that container. List the ones it can with `GET /v1/tracking-sites/tag-manager-containers`.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/retry-install:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: retryTrackingSiteInstall
+      tags: [Conversions]
+      summary: Retry a tracking site's tag install
+      description: |
+        Runs again the install of a store's or a Google Tag Manager container's tag when it failed, or when it has been pending for over 10 minutes without a result. A site whose install is fine or still running is returned as it is, so a repeated call is safe.
+
+        Sites whose line is pasted by hand have no install to retry (409).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The site with its checks. The install runs in the background; read the site again for its result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  site: { $ref: '#/components/schemas/TrackingSite' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`), or its store connection is gone (code `account_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: 'The site''s line is pasted by hand (code `invalid_resource_state`), or its store needs reconnecting (code `reconnect_required`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/install-email:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: sendTrackingSiteInstallEmail
+      tags: [Conversions]
+      summary: Email a tracking site's install line
+      description: |
+        Emails the site's snippet, the domain it goes on and a link to the install guide to whoever edits the website, such as a developer or agency.
+
+        At most 5 emails per site per hour and 20 per team per day.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to]
+              additionalProperties: false
+              properties:
+                to: { type: string, format: email, maxLength: 320, description: 'The address to send the install line to.' }
+            example:
+              to: 'dev@brand.com'
+      responses:
+        '200':
+          description: Email sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sent]
+                properties:
+                  sent: { type: boolean, description: Always `true`. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429':
+          description: 'Too many install emails for this site or team (code `rate_limited`), or this API key''s request limit is spent.'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - $ref: '#/components/schemas/ApiKeyRateLimitError'
+  /v1/tracking-sites/{siteId}/recent-hits:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listTrackingSiteRecentHits
+      tags: [Conversions]
+      summary: List a tracking site's latest hits
+      description: |
+        The latest 50 hits the site sent in the last 30 minutes, newest first: a live view to confirm the tag works and which events and pixels fire.
+
+        It never returns the visitor, the URL's query, the IP address or the user agent.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The hits.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hits]
+                properties:
+                  hits:
+                    type: array
+                    maxItems: 50
+                    items:
+                      type: object
+                      required: [id, receivedAt, eventName, pagePath, pixels, adStorage, bot, unmapped]
+                      properties:
+                        id: { type: string, description: 'The hit''s event id.' }
+                        receivedAt: { type: string, format: date-time }
+                        eventName: { type: string, description: 'Such as `PageView`, `Purchase`, or a name the site pushed.' }
+                        pagePath: { type: string, description: 'The page''s path, without its query.' }
+                        pixels: { type: array, items: { type: string }, description: 'The ad pixels that fired for this hit.' }
+                        adStorage: { type: boolean, description: 'Whether the visitor allowed ad storage.' }
+                        bot: { type: boolean, description: 'Whether the hit came from a bot.' }
+                        unmapped: { type: boolean, description: 'An event name the site sent that neither its `customEvents` nor the standard names match. It is recorded but not stored as a conversion or forwarded.' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/seen-events:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listTrackingSiteSeenEvents
+      tags: [Conversions]
+      summary: List unmapped events seen on a tracking site
+      description: |
+        Event names the site sent in the last 7 days that are not mapped to a conversion, such as dataLayer events a Tag Manager setup pushes: up to 100, most hits first, bots left out. Names already in the site's `customEvents` are left out.
+
+        Add one to `customEvents` with `PATCH /v1/tracking-sites/{siteId}` to record it, and with `conversion: true` to forward it. Only hits after that change count.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The event names.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events]
+                properties:
+                  events:
+                    type: array
+                    maxItems: 100
+                    items:
+                      type: object
+                      required: [name, hits, lastSeenAt]
+                      properties:
+                        name: { type: string, description: 'The event name as the site sent it.' }
+                        hits: { type: integer, description: 'Distinct hits in the last 7 days.' }
+                        lastSeenAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/{siteId}/ad-clicks:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listTrackingSiteAdClicks
+      tags: [Conversions]
+      summary: List a tracking site's ad clicks by platform
+      description: |
+        Landings on the site from ad clicks in the last 7 days, by the platform the click id names (an ad platform such as `google` or `meta`, or an affiliate network such as `impact`), most first.
+
+        A landing whose URL carries click ids of two platforms counts for both. The call scans the week's page views: read it when you show a site, not in a poll.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: siteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Landings by platform.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [adClicks]
+                properties:
+                  adClicks:
+                    type: array
+                    items:
+                      type: object
+                      required: [platform, landings]
+                      properties:
+                        platform: { type: string }
+                        landings: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No site with this id in your workspace (code `tracking_site_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/ad-accounts:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listTrackingSiteAdAccounts
+      tags: [Conversions]
+      summary: List a profile's ad accounts that can receive conversions
+      description: |
+        Every ad account on the profile's connected ad platforms that can receive conversions, with the destinations (pixels, conversion actions, event sets) it can send to and the forwarding rules that already link it.
+
+        Link one with `POST /v1/tracking-sites/ad-accounts/link`. An account whose destinations could not be read carries `error`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profileId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The ad accounts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [adAccounts]
+                properties:
+                  adAccounts:
+                    type: array
+                    items:
+                      type: object
+                      required: [accountId, platform, adAccountId, name, destinations, canCreate, picked, rules]
+                      properties:
+                        accountId: { type: string, description: 'The connected account (connection) id.' }
+                        platform: { type: string, description: 'Such as `metaads`, `googleads` or `tiktokads`.' }
+                        adAccountId: { type: [string, "null"], description: 'The ad account on the platform. Null for a connection with no ad account level.' }
+                        name: { type: [string, "null"] }
+                        destinations:
+                          type: array
+                          items:
+                            type: object
+                            required: [id, name]
+                            properties:
+                              id: { type: string }
+                              name: { type: string }
+                              type: { type: string }
+                              status: { type: string, enum: [active, inactive] }
+                        canCreate: { type: boolean, description: 'Whether Zernio can create a purchase destination on this account (`newDestination` on link).' }
+                        picked: { type: boolean, description: 'The ad account chosen for its connection, or the connection''s only one.' }
+                        error: { type: string, description: 'Why its destinations could not be read. Reconnect the account, then retry.' }
+                        rules:
+                          type: array
+                          description: 'The forwarding rules sending this account conversions, one per destination linked.'
+                          items:
+                            type: object
+                            required: [id, destinationId, eventNames, sources, siteIds, eventValues]
+                            properties:
+                              id: { type: string, description: 'The forwarding rule id.' }
+                              destinationId: { type: string }
+                              eventNames: { type: [array, "null"], items: { type: string }, description: 'Null forwards every event.' }
+                              sources: { type: [array, "null"], items: { type: string }, description: 'Null forwards events from every source.' }
+                              siteIds: { type: [array, "null"], items: { type: string }, description: 'Null forwards events from every website of the profile.' }
+                              eventValues:
+                                oneOf:
+                                  - $ref: '#/components/schemas/ForwardingRuleEventValues'
+                                  - type: "null"
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No profile with this id in your workspace (code `profile_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/ad-accounts/link:
+    post:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write"]
+      operationId: linkTrackingSiteAdAccount
+      tags: [Conversions]
+      summary: Send a profile's conversions to an ad account
+      description: |
+        Creates a forwarding rule that sends the profile's conversions to one ad account: to `destinationId` when given, else its purchase destination, else a purchase destination Zernio creates for it (always created with `newDestination: true`).
+
+        Linking a destination already linked returns its rule with its filters set to the ones given. With `replaceRuleId` the new rule is written before that one is removed, so an account moving to another destination never stops receiving.
+
+        A new Meta rule that forwards the website also forwards its `PageView`s unless `webEventNames` says otherwise.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profileId, accountId, adAccountId]
+              additionalProperties: false
+              properties:
+                profileId: { type: string }
+                accountId: { type: string, description: 'The connected ad platform account (`accountId` from the ad accounts list).' }
+                adAccountId: { type: [string, "null"], minLength: 1, maxLength: 100, description: '`adAccountId` from the ad accounts list (null where it is null there).' }
+                destinationId: { type: string, minLength: 1, maxLength: 200, description: 'One of the ad account''s `destinations`.' }
+                newDestination: { type: boolean, description: 'Create a new purchase destination on the ad account instead of using one.' }
+                replaceRuleId: { type: string, description: 'A rule of this account to replace once the new one is written.' }
+                eventNames:
+                  type: [array, "null"]
+                  minItems: 1
+                  maxItems: 50
+                  items: { type: string, minLength: 1, maxLength: 100 }
+                  description: 'Event names to forward; null or left out forwards every event.'
+                sources:
+                  type: [array, "null"]
+                  minItems: 1
+                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
+                  description: 'Event sources to forward; null or left out forwards every source.'
+                siteIds:
+                  type: [array, "null"]
+                  minItems: 1
+                  maxItems: 100
+                  items: { type: string }
+                  description: 'Tracking sites of the profile whose events to forward; null or left out forwards every website.'
+                webEventNames:
+                  type: [array, "null"]
+                  minItems: 1
+                  maxItems: 50
+                  items: { type: string, minLength: 1, maxLength: 100 }
+                  description: 'Page events from the website forwarded besides conversions, such as `PageView`. Left out keeps the rule''s current ones (or the replaced rule''s); null forwards none.'
+                eventValues:
+                  oneOf:
+                    - $ref: '#/components/schemas/ForwardingRuleEventValues'
+                    - type: "null"
+            example:
+              profileId: '6650a1b2c3d4e5f6a7b8c9d0'
+              accountId: '6650a1b2c3d4e5f6a7b8c9d1'
+              adAccountId: 'act_1234567890'
+      responses:
+        '201':
+          description: The rule.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ruleId, destination]
+                properties:
+                  ruleId: { type: string, description: 'The forwarding rule id.' }
+                  destination:
+                    type: object
+                    required: [id, name]
+                    properties:
+                      id: { type: string }
+                      name: { type: string }
+                      type: { type: string }
+                      status: { type: string, enum: [active, inactive] }
+                  trackingTagProblem:
+                    type: string
+                    description: 'Only when the destination needs a tracking tag Zernio could not set up. The rule is saved, but its events fail until the tag exists.'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No such profile (code `profile_not_found`), ad account on the connection (code `account_not_found`), destination on the ad account, or a site in `siteIds` not on the profile.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '409':
+          description: 'Zernio could not read the ad account (code `reconnect_required`), or the ad account has no destination and Zernio cannot create one on its platform (code `invalid_resource_state`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+  /v1/tracking-sites/tag-manager-containers:
+    get:
+      x-resource-group: "ads"
+      x-oauth-scopes: ["ads:write", "ads:read"]
+      operationId: listTagManagerContainers
+      tags: [Conversions]
+      summary: List Google Tag Manager containers
+      description: "The web containers a Google Tag Manager connection on the profile can edit, to choose where a site's tag goes (`tagManagerContainer` on `POST /v1/tracking-sites` or `POST /v1/tracking-sites/{siteId}/tag-manager`)."
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: profileId
+          in: query
+          required: true
+          schema: { type: string }
+        - name: accountId
+          in: query
+          required: true
+          description: 'A Google Tag Manager account connected to the profile.'
+          schema: { type: string }
+      responses:
+        '200':
+          description: The containers.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [containers]
+                properties:
+                  containers:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, accountName, name, publicId]
+                      properties:
+                        path: { type: string, description: '`accounts/{accountId}/containers/{containerId}`, the value `tagManagerContainer` takes.' }
+                        accountName: { type: string, description: 'The Tag Manager account the container is in.' }
+                        name: { type: string }
+                        publicId: { type: string, description: 'The `GTM-XXXX` id the site loads.' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
+        '404':
+          description: 'No such profile in your workspace (code `profile_not_found`), or no Google Tag Manager connection with this id on it (code `account_not_found`).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/tracking-links:
     get:

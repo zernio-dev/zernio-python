@@ -271,6 +271,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `posts.list_posts()` | List posts |
+| `posts.bulk_delete_posts()` | Delete posts in bulk |
 | `posts.bulk_upload_posts()` | Bulk upload from CSV |
 | `posts.create_post()` | Create post |
 | `posts.get_post()` | Get post |
@@ -278,6 +279,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `posts.update_post_metadata()` | Update post metadata |
 | `posts.delete_post()` | Delete post |
 | `posts.edit_post()` | Edit published post |
+| `posts.hide_post()` | Hide post |
 | `posts.pin_post()` | Pin post |
 | `posts.retry_post()` | Retry failed post |
 | `posts.review_post()` | Approve or reject a post |
@@ -360,10 +362,13 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `analytics.get_analytics()` | Get post analytics |
 | `analytics.get_analytics_dashboard()` | Get an analytics dashboard |
 | `analytics.get_analytics_delta()` | Analytics changed since a cursor |
+| `analytics.get_analytics_share_card()` | Get a period's shareable stats |
+| `analytics.get_analytics_share_card_image()` | Get a period's share card image |
 | `analytics.get_best_time_to_post()` | Get best times to post |
 | `analytics.get_campaign_manager_floodlight_report()` | Get a Campaign Manager 360 Floodlight report |
 | `analytics.get_campaign_manager_standard_report()` | Get a Campaign Manager 360 standard report |
 | `analytics.get_content_decay()` | Get content performance decay |
+| `analytics.get_content_format_breakdown()` | Get performance by content format |
 | `analytics.get_daily_metrics()` | Get daily aggregated metrics |
 | `analytics.get_facebook_demographics()` | Get Facebook Page demographics |
 | `analytics.get_facebook_page_insights()` | Get Facebook Page insights |
@@ -423,6 +428,9 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `webhooks.create_webhook_settings()` | Create webhook |
+| `webhooks.get_webhook_delivery_stats()` | Get delivery stats per webhook |
+| `webhooks.get_webhook_log_facets()` | Count webhook deliveries by status and event |
+| `webhooks.get_webhook_log_histogram()` | Count webhook deliveries over time |
 | `webhooks.get_webhook_logs()` | List webhook delivery logs |
 | `webhooks.get_webhook_settings()` | List webhooks |
 | `webhooks.update_webhook_settings()` | Update webhook |
@@ -460,19 +468,26 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Usage
 | Method | Description |
 |--------|-------------|
+| `usage.get_ads_addon_access()` | Check Ads add-on access |
+| `usage.get_analytics_addon_access()` | Check Analytics add-on access |
 | `usage.get_billing()` | Account billing snapshot (plan, cycle, balance, caps, status) |
 | `usage.get_billing_details()` | Get billing details |
 | `usage.get_calls_usage()` | Calling usage and cost |
+| `usage.get_inbox_addon_access()` | Check Inbox add-on access |
 | `usage.get_sms_usage()` | SMS usage (volumes) |
 | `usage.get_usage()` | Usage snapshot (default) or billed-spend metering (with params) |
 | `usage.get_usage_stats()` | Get plan and usage snapshot (plan, limits, payment status) |
 | `usage.get_x_api_pricing()` | Get X API pricing table |
+| `usage.update_auto_upgrade()` | Turn plan auto-upgrade on or off |
 | `usage.update_billing_details()` | Update billing details |
 
 ### Logs
 | Method | Description |
 |--------|-------------|
 | `logs.list_logs()` | List activity logs |
+| `logs.get_log_facets()` | Count activity logs by field value |
+| `logs.get_log_histogram()` | Count activity logs over time |
+| `logs.export_logs()` | Export activity logs |
 
 ### Connect (OAuth)
 | Method | Description |
@@ -952,6 +967,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Automations
 | Method | Description |
 |--------|-------------|
+| `automations.list_ai_provider_keys()` | List AI provider keys |
 | `automations.list_automation_actions()` | List automation actions |
 | `automations.list_automation_approvals()` | List an automation's approval requests |
 | `automations.list_automation_checks()` | List an automation's checks |
@@ -969,10 +985,12 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `automations.get_automation_test_sample()` | Get a sample test body for an automation |
 | `automations.get_shared_automation_template()` | Get a shared automation template |
 | `automations.get_zernio_automation_template()` | Get a Zernio automation template |
+| `automations.update_ai_provider_fallback()` | Let members use the workspace's AI keys |
 | `automations.update_automation()` | Edit an automation |
 | `automations.update_automation_ad_account_controls()` | Update one ad account's controls |
 | `automations.update_automation_controls()` | Turn every ad automation off or on |
 | `automations.update_automation_template()` | Update an automation template |
+| `automations.delete_ai_provider_key()` | Remove an AI provider key |
 | `automations.delete_automation()` | Delete an automation |
 | `automations.delete_automation_template()` | Delete an automation template |
 | `automations.activate_automation()` | Turn an automation on |
@@ -986,6 +1004,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `automations.preview_automation()` | Preview a saved automation |
 | `automations.preview_automation_draft()` | Preview an unsaved automation |
 | `automations.reject_automation_approval()` | Reject an approval request |
+| `automations.set_ai_provider_key()` | Set an AI provider key |
 | `automations.take_over_automation()` | Take over an automation |
 | `automations.test_automation()` | Test an automation on a sample event |
 
@@ -1130,7 +1149,9 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `comment_automations.list_comment_automations()` | List comment-to-DM automations |
 | `comment_automations.create_comment_automation()` | Create comment-to-DM automation |
 | `comment_automations.get_comment_automation()` | Get automation details |
+| `comment_automations.get_comment_link_tracking()` | Get comment-to-DM link tracking |
 | `comment_automations.update_comment_automation()` | Update automation settings |
+| `comment_automations.update_comment_link_tracking()` | Turn comment-to-DM link tracking on or off |
 | `comment_automations.delete_comment_automation()` | Delete automation |
 
 ### Comments (Inbox)
@@ -1291,6 +1312,11 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.list_event_names()` | List stored event names |
 | `conversions.list_events()` | List stored events |
 | `conversions.list_forwarding_rules()` | List forwarding rules |
+| `conversions.list_tag_manager_containers()` | List Google Tag Manager containers |
+| `conversions.list_tracking_site_ad_accounts()` | List a profile's ad accounts that can receive conversions |
+| `conversions.list_tracking_site_ad_clicks()` | List a tracking site's ad clicks by platform |
+| `conversions.list_tracking_site_recent_hits()` | List a tracking site's latest hits |
+| `conversions.list_tracking_site_seen_events()` | List unmapped events seen on a tracking site |
 | `conversions.list_tracking_sites()` | List tracking sites |
 | `conversions.create_ad_conversion_destination()` | Create a conversion destination |
 | `conversions.create_ad_custom_conversion()` | Create custom conversion |
@@ -1314,6 +1340,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.get_ltv_cohorts()` | Get buyer cohorts by first purchase month and first channel |
 | `conversions.get_survey_answers()` | Get post-purchase survey answers |
 | `conversions.get_tracking_site()` | Get a tracking site |
+| `conversions.get_tracking_site_dns_setup()` | Get a one-click DNS setup link for a tracking site |
 | `conversions.update_ad_conversion_destination()` | Update a conversion destination |
 | `conversions.update_ad_conversion_goals()` | Update account conversion goals |
 | `conversions.update_conversion_action()` | Update a conversion action's settings |
@@ -1329,16 +1356,21 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.add_ad_conversion_associations()` | Associate campaigns |
 | `conversions.add_conversion_associations()` | Associate campaigns |
 | `conversions.adjust_conversions()` | Adjust uploaded conversions |
+| `conversions.check_tracking_site_hostname()` | Check a tracking site's custom subdomain now |
 | `conversions.check_tracking_site_proxy()` | Check a tracking site's own-domain path |
 | `conversions.check_tracking_site_tag()` | Check the tag on a tracking site's homepage |
+| `conversions.install_tracking_site_with_tag_manager()` | Install a tracking site's tag through Google Tag Manager |
+| `conversions.link_tracking_site_ad_account()` | Send a profile's conversions to an ad account |
 | `conversions.remove_ad_conversion_associations()` | Remove associated campaigns |
 | `conversions.remove_conversion_associations()` | Remove associated campaigns |
 | `conversions.remove_custom_conversion_goal()` | Remove a custom conversion goal |
 | `conversions.restate_event()` | Change a stored event's value |
 | `conversions.retract_event()` | Retract a stored event |
+| `conversions.retry_tracking_site_install()` | Retry a tracking site's tag install |
 | `conversions.rotate_tracking_site_key()` | Rotate a tracking site's key |
 | `conversions.send_conversions()` | Send conversion events to one destination (legacy) |
 | `conversions.send_events()` | Send events to every destination |
+| `conversions.send_tracking_site_install_email()` | Email a tracking site's install line |
 | `conversions.test_custom_endpoint()` | Send a test event to a custom endpoint |
 
 ### Creator Campaigns

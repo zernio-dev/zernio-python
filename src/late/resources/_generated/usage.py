@@ -224,6 +224,27 @@ class UsageResource:
         )
         return self._client._get("/v1/usage/sms", params=params)
 
+    def get_analytics_addon_access(self) -> dict[str, Any]:
+        """Check Analytics add-on access"""
+        return self._client._get("/v1/user/analytics-access")
+
+    def get_inbox_addon_access(self) -> dict[str, Any]:
+        """Check Inbox add-on access"""
+        return self._client._get("/v1/user/inbox-access")
+
+    def get_ads_addon_access(self) -> dict[str, Any]:
+        """Check Ads add-on access"""
+        return self._client._get("/v1/user/ads-access")
+
+    def update_auto_upgrade(self, auto_upgrade_enabled: bool) -> dict[str, Any]:
+        """Turn plan auto-upgrade on or off"""
+        payload = self._build_body(
+            {
+                "autoUpgradeEnabled": auto_upgrade_enabled,
+            }
+        )
+        return self._client._patch("/v1/user/auto-upgrade", data=payload)
+
     async def aget_billing(self) -> dict[str, Any]:
         """Account billing snapshot (plan, cycle, balance, caps, status) (async)"""
         return await self._client._aget("/v1/billing")
@@ -346,3 +367,24 @@ class UsageResource:
             }
         )
         return await self._client._aget("/v1/usage/sms", params=params)
+
+    async def aget_analytics_addon_access(self) -> dict[str, Any]:
+        """Check Analytics add-on access (async)"""
+        return await self._client._aget("/v1/user/analytics-access")
+
+    async def aget_inbox_addon_access(self) -> dict[str, Any]:
+        """Check Inbox add-on access (async)"""
+        return await self._client._aget("/v1/user/inbox-access")
+
+    async def aget_ads_addon_access(self) -> dict[str, Any]:
+        """Check Ads add-on access (async)"""
+        return await self._client._aget("/v1/user/ads-access")
+
+    async def aupdate_auto_upgrade(self, auto_upgrade_enabled: bool) -> dict[str, Any]:
+        """Turn plan auto-upgrade on or off (async)"""
+        payload = self._build_body(
+            {
+                "autoUpgradeEnabled": auto_upgrade_enabled,
+            }
+        )
+        return await self._client._apatch("/v1/user/auto-upgrade", data=payload)

@@ -20252,6 +20252,172 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Get performance by content format",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def analytics_get_content_format_breakdown(
+        platform: str = "all",
+        profile_id: str = "all",
+        account_id: str | None = None,
+        source: Literal["all", "late", "external"] = "all",
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> str:
+        """Get performance by content format
+
+        Compares content formats (image, video, carousel, text) over a date range: how many posts of each format were published and what they received.
+        A GIF counts as `image` and a document as `text`. `formats` is sorted by `avgEngagementRate`, the best first, and lists only formats with posts in the range.
+
+        `postCount` counts every post in the range. The metric totals and engagement rates read the newest 4,000 posts of the range.
+
+        Defaults to the last 30 days. Accounts on Telegram are left out when `platform` is omitted.
+
+        Args:
+            platform: Filter by platform (e.g. "instagram", "tiktok"). Omit for all platforms.
+            profile_id: Filter by profile ID. Omit for all profiles.
+            account_id: Filter by account ID. Omit for all accounts.
+            source: Filter by post origin. "late" for posts published via Zernio, "external" for posts imported from platforms.
+            from_date: Inclusive start day (`YYYY-MM-DD` or an ISO 8601 timestamp, read as its UTC day). Defaults to 30 days ago.
+            to_date: Inclusive end day (`YYYY-MM-DD` or an ISO 8601 timestamp, read as its UTC day). Defaults to today."""
+        client = _get_client()
+        try:
+            response = client.analytics.get_content_format_breakdown(
+                platform=platform,
+                profile_id=profile_id,
+                account_id=account_id,
+                source=source,
+                from_date=from_date,
+                to_date=to_date,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get a period's shareable stats",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def analytics_get_analytics_share_card(
+        from_date: str,
+        to_date: str | None = None,
+        platform: str = "all",
+        profile_id: str = "all",
+        account_id: str | None = None,
+        source: Literal["all", "late", "external"] = "all",
+    ) -> str:
+        """Get a period's shareable stats
+
+        The figures of a shareable summary card for one period: exposure (views, or impressions on platforms that report no views), followers, engagement rate, interactions, posts published and the top post by views.
+
+        With `accountId`, or when the scope holds a single account, the card is about that account (`subject.kind` `account`). Otherwise it covers the workspace (`subject.kind` `workspace`) and ranks up to 6 platforms by exposure.
+
+        `GET /v1/analytics/share-card/image` draws the same figures as a PNG.
+
+        Args:
+            from_date: First day of the period (`YYYY-MM-DD`, inclusive). The period covers at most 366 days. (required)
+            to_date: Last day of the period (`YYYY-MM-DD`, inclusive). Defaults to today (UTC).
+            platform: Filter by platform (e.g. "instagram", "tiktok"). Omit for all platforms.
+            profile_id: Filter by profile ID. Omit for all profiles.
+            account_id: One account to make the card about. Omit for the whole scope.
+            source: Filter by post origin. "late" for posts published via Zernio, "external" for posts imported from platforms."""
+        client = _get_client()
+        try:
+            response = client.analytics.get_analytics_share_card(
+                from_date=from_date,
+                to_date=to_date,
+                platform=platform,
+                profile_id=profile_id,
+                account_id=account_id,
+                source=source,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get a period's share card image",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def analytics_get_analytics_share_card_image(
+        from_date: str,
+        to_date: str | None = None,
+        platform: str = "all",
+        profile_id: str = "all",
+        account_id: str | None = None,
+        source: Literal["all", "late", "external"] = "all",
+        format: Literal["square", "portrait", "story"] = "square",
+        theme: Literal["coral", "dark"] = "coral",
+        hero: Literal[
+            "views",
+            "followersGained",
+            "followers",
+            "engagementRate",
+            "posts",
+            "bestPlatform",
+            "reach",
+            "likes",
+            "comments",
+            "shares",
+            "saves",
+            "clicks",
+        ]
+        | None = None,
+        stats: str | None = None,
+        top_post: bool | None = None,
+        download: bool | None = None,
+    ) -> str:
+        """Get a period's share card image
+
+        Draws the figures of `GET /v1/analytics/share-card` as a PNG to post or send: 1080x1080 (`square`), 1080x1350 (`portrait`) or 1080x1920 (`story`).
+
+        `hero`, `stats` and `topPost` pick what the card shows. Every one is optional, so a URL without them draws the default card. A stat with no value in the period (a 0) is left out, and `bestPlatform` is never the headline.
+
+        Args:
+            from_date: First day of the period (`YYYY-MM-DD`, inclusive). The period covers at most 366 days. (required)
+            to_date: Last day of the period (`YYYY-MM-DD`, inclusive). Defaults to today (UTC).
+            platform: Filter by platform (e.g. "instagram", "tiktok"). Omit for all platforms.
+            profile_id: Filter by profile ID. Omit for all profiles.
+            account_id: One account to make the card about. Omit for the whole scope.
+            source: Filter by post origin. "late" for posts published via Zernio, "external" for posts imported from platforms.
+            format: The image size.
+            theme
+            hero: The headline figure. Defaults to the first of views, likes, engagementRate, followers and posts with a value.
+            stats: Up to 4 stats under the headline, comma-separated, in the order drawn, from the `hero` values (e.g. `followersGained,engagementRate,posts,bestPlatform`). The headline is not repeated.
+            top_post: Whether to draw the top post. Defaults to true.
+            download: With true, the response carries `Content-Disposition` attachment with a file name naming the period and format."""
+        client = _get_client()
+        try:
+            response = client.analytics.get_analytics_share_card_image(
+                from_date=from_date,
+                to_date=to_date,
+                platform=platform,
+                profile_id=profile_id,
+                account_id=account_id,
+                source=source,
+                format=format,
+                theme=theme,
+                hero=hero,
+                stats=stats,
+                top_post=top_post,
+                download=download,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List an account's synced posts",
             readOnlyHint=True,
             destructiveHint=False,
@@ -20677,6 +20843,109 @@ def register_generated_tools(mcp, _get_client):
             raise ToolError(f"Error: {e}") from e
 
     # AUTOMATIONS
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List AI provider keys",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def automations_list_ai_provider_keys() -> str:
+        """List AI provider keys
+
+        Which AI providers have a key of yours on file (bring your own key), used by the AI steps of automations and workflows. Keys are never returned, only whether each is set.
+
+        In a workspace the keys are the workspace's, and the answer also says whether members without a key of their own may use them (`workspaceFallback`) and whether the caller may change them (`canManage`)."""
+        client = _get_client()
+        try:
+            response = client.automations.list_ai_provider_keys()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Let members use the workspace's AI keys",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def automations_update_ai_provider_fallback(workspace_fallback: bool) -> str:
+        """Let members use the workspace's AI keys
+
+        Turns `workspaceFallback` on or off. Workspaces only (409 elsewhere); only the workspace owner or an admin may call it.
+
+        Args:
+            workspace_fallback: (required)"""
+        client = _get_client()
+        try:
+            response = client.automations.update_ai_provider_fallback(
+                workspace_fallback=workspace_fallback
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Set an AI provider key",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def automations_set_ai_provider_key(
+        provider: Literal[
+            "anthropic", "openai", "google", "mistral", "groq", "openrouter"
+        ],
+        api_key: str,
+    ) -> str:
+        """Set an AI provider key
+
+        Stores your key for one provider, encrypted. AI steps of automations and workflows then run on it instead of Zernio's. Replaces any key already set. The key is checked only for its format, not against the provider, and is never returned.
+
+        In a workspace this sets the workspace's key, which only its owner or an admin may do.
+
+        Args:
+            provider: (required)
+            api_key: The provider's API key, such as `sk-ant-...` for Anthropic. (required)"""
+        client = _get_client()
+        try:
+            response = client.automations.set_ai_provider_key(
+                provider=provider, api_key=api_key
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Remove an AI provider key",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def automations_delete_ai_provider_key(
+        provider: Literal[
+            "anthropic", "openai", "google", "mistral", "groq", "openrouter"
+        ],
+    ) -> str:
+        """Remove an AI provider key
+
+        Removes your key for one provider; AI steps go back to Zernio's. Succeeds when no key was set. In a workspace this removes the workspace's key, which only its owner or an admin may do.
+
+        Args:
+            provider: (required)"""
+        client = _get_client()
+        try:
+            response = client.automations.delete_ai_provider_key(provider=provider)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
 
     @mcp.tool(
         annotations=ToolAnnotations(
@@ -25603,6 +25872,49 @@ def register_generated_tools(mcp, _get_client):
             raise ToolError(f"Error: {e}") from e
 
     # COMMENT_AUTOMATIONS
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get comment-to-DM link tracking",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def comment_automations_get_comment_link_tracking() -> str:
+        """Get comment-to-DM link tracking
+
+        Whether link buttons in comment automation DMs are sent through a tracked redirect so their clicks are counted. On unless turned off. In a workspace the setting is the workspace's."""
+        client = _get_client()
+        try:
+            response = client.comment_automations.get_comment_link_tracking()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Turn comment-to-DM link tracking on or off",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def comment_automations_update_comment_link_tracking(enabled: bool) -> str:
+        """Turn comment-to-DM link tracking on or off
+
+        When off, link buttons in comment automation DMs are sent exactly as written and clicks are not counted. In a workspace this changes the workspace's setting, which only its owner or an admin may do.
+
+        Args:
+            enabled: (required)"""
+        client = _get_client()
+        try:
+            response = client.comment_automations.update_comment_link_tracking(
+                enabled=enabled
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
 
     @mcp.tool(
         annotations=ToolAnnotations(
@@ -37665,6 +37977,346 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Get a one-click DNS setup link for a tracking site",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def conversions_get_tracking_site_dns_setup(site_id: str) -> str:
+        """Get a one-click DNS setup link for a tracking site
+
+        Where the site's owner approves the `customHostname` DNS record at their DNS provider in one click (Domain Connect), instead of adding it by hand.
+
+        `supported` is false when the site has no `customHostname`, the hostname is already `active`, or the DNS provider does not offer Domain Connect for Zernio's record. Then add the record shown on the site by hand.
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.get_tracking_site_dns_setup(site_id=site_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check a tracking site's custom subdomain now",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_check_tracking_site_hostname(site_id: str) -> str:
+        """Check a tracking site's custom subdomain now
+
+        Runs the hourly check of the site's `customHostname` at once, so a DNS record just added shows without the wait. When the hostname is pending and its record is now in place, it becomes `active`. Otherwise the site is returned as it is.
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.check_tracking_site_hostname(site_id=site_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Install a tracking site's tag through Google Tag Manager",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_install_tracking_site_with_tag_manager(
+        site_id: str, store_account_id: str, tag_manager_container: str
+    ) -> str:
+        """Install a tracking site's tag through Google Tag Manager
+
+        Moves a site whose line is pasted by hand onto a Google Tag Manager container, which then publishes the site's tag. The site keeps its `siteKey`, its forwarding rules and its settings.
+
+        `storeAccountId` is a Google Tag Manager connection on the site's profile. List the containers it can edit with `GET /v1/tracking-sites/tag-manager-containers`. The install runs in the background: read the site's `checks` for its result, and call `POST /v1/tracking-sites/{siteId}/retry-install` if it failed.
+
+        Args:
+            site_id: (required)
+            store_account_id: A Google Tag Manager account connected to the site's profile. (required)
+            tag_manager_container: The container, as `accounts/{accountId}/containers/{containerId}` (`path` from the containers list). (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.install_tracking_site_with_tag_manager(
+                site_id=site_id,
+                store_account_id=store_account_id,
+                tag_manager_container=tag_manager_container,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Retry a tracking site's tag install",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_retry_tracking_site_install(site_id: str) -> str:
+        """Retry a tracking site's tag install
+
+        Runs again the install of a store's or a Google Tag Manager container's tag when it failed, or when it has been pending for over 10 minutes without a result. A site whose install is fine or still running is returned as it is, so a repeated call is safe.
+
+        Sites whose line is pasted by hand have no install to retry (409).
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.retry_tracking_site_install(site_id=site_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Email a tracking site's install line",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_send_tracking_site_install_email(site_id: str, to: str) -> str:
+        """Email a tracking site's install line
+
+        Emails the site's snippet, the domain it goes on and a link to the install guide to whoever edits the website, such as a developer or agency.
+
+        At most 5 emails per site per hour and 20 per team per day.
+
+        Args:
+            site_id: (required)
+            to: The address to send the install line to. (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.send_tracking_site_install_email(
+                site_id=site_id, to=to
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List a tracking site's latest hits",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def conversions_list_tracking_site_recent_hits(site_id: str) -> str:
+        """List a tracking site's latest hits
+
+        The latest 50 hits the site sent in the last 30 minutes, newest first: a live view to confirm the tag works and which events and pixels fire.
+
+        It never returns the visitor, the URL's query, the IP address or the user agent.
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.list_tracking_site_recent_hits(
+                site_id=site_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List unmapped events seen on a tracking site",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def conversions_list_tracking_site_seen_events(site_id: str) -> str:
+        """List unmapped events seen on a tracking site
+
+        Event names the site sent in the last 7 days that are not mapped to a conversion, such as dataLayer events a Tag Manager setup pushes: up to 100, most hits first, bots left out. Names already in the site's `customEvents` are left out.
+
+        Add one to `customEvents` with `PATCH /v1/tracking-sites/{siteId}` to record it, and with `conversion: true` to forward it. Only hits after that change count.
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.list_tracking_site_seen_events(
+                site_id=site_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List a tracking site's ad clicks by platform",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def conversions_list_tracking_site_ad_clicks(site_id: str) -> str:
+        """List a tracking site's ad clicks by platform
+
+        Landings on the site from ad clicks in the last 7 days, by the platform the click id names (an ad platform such as `google` or `meta`, or an affiliate network such as `impact`), most first.
+
+        A landing whose URL carries click ids of two platforms counts for both. The call scans the week's page views: read it when you show a site, not in a poll.
+
+        Args:
+            site_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.list_tracking_site_ad_clicks(site_id=site_id)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List a profile's ad accounts that can receive conversions",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def conversions_list_tracking_site_ad_accounts(profile_id: str) -> str:
+        """List a profile's ad accounts that can receive conversions
+
+        Every ad account on the profile's connected ad platforms that can receive conversions, with the destinations (pixels, conversion actions, event sets) it can send to and the forwarding rules that already link it.
+
+        Link one with `POST /v1/tracking-sites/ad-accounts/link`. An account whose destinations could not be read carries `error`.
+
+        Args:
+            profile_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.list_tracking_site_ad_accounts(
+                profile_id=profile_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Send a profile's conversions to an ad account",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def conversions_link_tracking_site_ad_account(
+        profile_id: str,
+        account_id: str,
+        ad_account_id: str,
+        destination_id: str | None = None,
+        new_destination: bool | None = None,
+        replace_rule_id: str | None = None,
+        event_names: list[str] | None = None,
+        sources: list[
+            Literal[
+                "api",
+                "relay",
+                "hubspot",
+                "meta_leads",
+                "google_leads",
+                "linkedin_leads",
+                "tiktok_leads",
+                "shopify",
+                "woocommerce",
+                "stripe",
+                "paddle",
+                "whop",
+                "chargebee",
+                "web",
+                "salesforce",
+                "gohighlevel",
+                "postback",
+                "form_leads",
+            ]
+        ]
+        | None = None,
+        site_ids: list[str] | None = None,
+        web_event_names: list[str] | None = None,
+        event_values: dict[str, Any] | None = None,
+    ) -> str:
+        """Send a profile's conversions to an ad account
+
+        Creates a forwarding rule that sends the profile's conversions to one ad account: to `destinationId` when given, else its purchase destination, else a purchase destination Zernio creates for it (always created with `newDestination: true`).
+
+        Linking a destination already linked returns its rule with its filters set to the ones given. With `replaceRuleId` the new rule is written before that one is removed, so an account moving to another destination never stops receiving.
+
+        A new Meta rule that forwards the website also forwards its `PageView`s unless `webEventNames` says otherwise.
+
+        Args:
+            profile_id: (required)
+            account_id: The connected ad platform account (`accountId` from the ad accounts list). (required)
+            ad_account_id: `adAccountId` from the ad accounts list (null where it is null there). (required)
+            destination_id: One of the ad account's `destinations`.
+            new_destination: Create a new purchase destination on the ad account instead of using one.
+            replace_rule_id: A rule of this account to replace once the new one is written.
+            event_names: Event names to forward; null or left out forwards every event.
+            sources: Event sources to forward; null or left out forwards every source.
+            site_ids: Tracking sites of the profile whose events to forward; null or left out forwards every website.
+            web_event_names: Page events from the website forwarded besides conversions, such as `PageView`. Left out keeps the rule's current ones (or the replaced rule's); null forwards none.
+            event_values"""
+        client = _get_client()
+        try:
+            response = client.conversions.link_tracking_site_ad_account(
+                profile_id=profile_id,
+                account_id=account_id,
+                ad_account_id=ad_account_id,
+                destination_id=destination_id,
+                new_destination=new_destination,
+                replace_rule_id=replace_rule_id,
+                event_names=event_names,
+                sources=sources,
+                site_ids=site_ids,
+                web_event_names=web_event_names,
+                event_values=event_values,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List Google Tag Manager containers",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def conversions_list_tag_manager_containers(
+        profile_id: str, account_id: str
+    ) -> str:
+        """List Google Tag Manager containers
+
+        The web containers a Google Tag Manager connection on the profile can edit, to choose where a site's tag goes (`tagManagerContainer` on `POST /v1/tracking-sites` or `POST /v1/tracking-sites/{siteId}/tag-manager`).
+
+        Args:
+            profile_id: (required)
+            account_id: A Google Tag Manager account connected to the profile. (required)"""
+        client = _get_client()
+        try:
+            response = client.conversions.list_tag_manager_containers(
+                profile_id=profile_id, account_id=account_id
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List conversion destinations",
             readOnlyHint=True,
             destructiveHint=False,
@@ -46767,6 +47419,182 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
+            title="Export activity logs",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def logs_export_logs(
+        format: Literal["ndjson", "csv", "json"] = "ndjson",
+        type: str = "all",
+        status: str | None = None,
+        platform: str | None = None,
+        search: str | None = None,
+        days: int = 7,
+        from_: str | None = None,
+        to: str | None = None,
+        route: str | None = None,
+        error: str | None = None,
+        account_id: str | None = None,
+        status_code: str | None = None,
+        api_key_id: str | None = None,
+        include_read_receipts: bool = False,
+    ) -> str:
+        """Export activity logs
+
+        Downloads the logs matching the filters as one file, up to 5,000 rows, newest first. `format` picks NDJSON (one JSON log per line, the default), CSV or a JSON array. The response carries `Content-Disposition: attachment` with a `logs-<timestamp>.<ext>` filename.
+
+        Rows have the fields of `GET /v1/logs` items. CSV columns are the fields that hold a value in at least one row; object values are written as JSON.
+
+        Filters take the values of `GET /v1/logs`. `type`, `status` and `platform` also take a comma-separated list, and a value prefixed with `!` excludes it (`!messaging`). A restricted API key only exports the log types its resource groups allow.
+
+        Unknown query parameters are rejected with 400. Legacy aliases remain accepted: `account_id`, `status_code`, `api_key_id` and `include_read_receipts`.
+
+        Args:
+            format: File format
+            type: Log category, as on `GET /v1/logs`. `all` exports every category.
+            status: Filter by status
+            platform: Filter by platform
+            search: Free-text search across log fields
+            days: Number of days to look back (max 90)
+            from_: Precise start instant (ISO 8601); narrows within the day range
+            to: Precise end instant (ISO 8601)
+            route: Filter API request logs by route pattern (e.g. /v1/posts/{postId})
+            error: Filter failed logs by error message
+            account_id: Filter by connected account ID
+            status_code: Filter by exact HTTP status code (api_request logs)
+            api_key_id: Filter by the API key that made the request (api_request logs)
+            include_read_receipts: Include message.read / message.delivered events (hidden by default for messaging logs)"""
+        client = _get_client()
+        try:
+            response = client.logs.export_logs(
+                format=format,
+                type=type,
+                status=status,
+                platform=platform,
+                search=search,
+                days=days,
+                from_=from_,
+                to=to,
+                route=route,
+                error=error,
+                account_id=account_id,
+                status_code=status_code,
+                api_key_id=api_key_id,
+                include_read_receipts=include_read_receipts,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Count activity logs by field value",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def logs_get_log_facets(
+        days: int = 7,
+        from_: str | None = None,
+        search: str | None = None,
+        include_read_receipts: bool = False,
+    ) -> str:
+        """Count activity logs by field value
+
+        Counts the logs of the last `days` days per value of each filter of `GET /v1/logs` (status, type, platform, route, account, error, status code, API key), across every log type, with readable names for the accounts and API keys counted. Use the values to build `GET /v1/logs` filters.
+
+        Route, account, error and API key list the most frequent values only; their `*Total` field says how many distinct values the window holds. A restricted API key only counts the log types its resource groups allow.
+
+        Unknown query parameters are rejected with 400.
+
+        Args:
+            days: Number of days to look back (max 90)
+            from_: Precise start instant (ISO 8601); narrows within the day range
+            search: Free-text search across log fields
+            include_read_receipts: Include message.read / message.delivered events (hidden by default for messaging logs)"""
+        client = _get_client()
+        try:
+            response = client.logs.get_log_facets(
+                days=days,
+                from_=from_,
+                search=search,
+                include_read_receipts=include_read_receipts,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Count activity logs over time",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def logs_get_log_histogram(
+        type: str = "all",
+        status: str | None = None,
+        platform: str | None = None,
+        days: int = 7,
+        bucket_seconds: int = 3600,
+        from_: str | None = None,
+        to: str | None = None,
+        route: str | None = None,
+        error: str | None = None,
+        account_id: str | None = None,
+        status_code: str | None = None,
+        api_key_id: str | None = None,
+        include_read_receipts: bool = False,
+    ) -> str:
+        """Count activity logs over time
+
+        The logs matching the filters in time buckets of `bucketSeconds`, oldest first, with how many failed.
+
+        Filters take the values of `GET /v1/logs`; `type`, `status` and `platform` also take a comma-separated list, and a value prefixed with `!` excludes it. A restricted API key only counts the log types its resource groups allow.
+
+        Unknown query parameters are rejected with 400. Legacy aliases remain accepted: `account_id`, `status_code`, `api_key_id`, `include_read_receipts` and `bucket_seconds`.
+
+        Args:
+            type: Log category, as on `GET /v1/logs`. `all` counts every category.
+            status: Filter by status
+            platform: Filter by platform
+            days: Number of days to look back (max 90)
+            bucket_seconds: Bucket width in seconds (minimum 60; 3600 is hourly)
+            from_: Precise start instant (ISO 8601); narrows within the day range
+            to: Precise end instant (ISO 8601)
+            route: Filter API request logs by route pattern (e.g. /v1/posts/{postId})
+            error: Filter failed logs by error message
+            account_id: Filter by connected account ID
+            status_code: Filter by exact HTTP status code (api_request logs)
+            api_key_id: Filter by the API key that made the request (api_request logs)
+            include_read_receipts: Include message.read / message.delivered events (hidden by default for messaging logs)"""
+        client = _get_client()
+        try:
+            response = client.logs.get_log_histogram(
+                type=type,
+                status=status,
+                platform=platform,
+                days=days,
+                bucket_seconds=bucket_seconds,
+                from_=from_,
+                to=to,
+                route=route,
+                error=error,
+                account_id=account_id,
+                status_code=status_code,
+                api_key_id=api_key_id,
+                include_read_receipts=include_read_receipts,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
             title="List activity logs",
             readOnlyHint=True,
             destructiveHint=False,
@@ -52679,6 +53507,66 @@ def register_generated_tools(mcp, _get_client):
         client = _get_client()
         try:
             response = client.posts.bulk_upload_posts(dry_run=dry_run)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Delete posts in bulk",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def posts_bulk_delete_posts(
+        post_ids: list[str] | None = None, filters: dict[str, Any] | None = None
+    ) -> str:
+        """Delete posts in bulk
+
+        Deletes several posts in one call, chosen by ID or by filter.
+
+        - `postIds`: up to 100 post IDs.
+        - `filters`: the same filters as `GET /v1/posts` (`status`, `platform`, `profileId`, `createdBy`, `dateFrom`, `dateTo`, `timezone`). Up to 500 matching posts are deleted per call; call again until the answer's counts are 0. Hidden posts are not matched.
+
+        When both are sent, `filters` wins.
+
+        Posts in any status other than `published` are deleted, with the same refunds and side effects as `DELETE /v1/posts/{postId}`. Published posts are not deleted: they are hidden from your post list (as `POST /v1/posts/{postId}/hide` does) and stay live on the platforms. Use `POST /v1/posts/{postId}/unpublish` to remove them from a platform.
+
+        The call is all or nothing on access: when any matched post is outside what the caller may delete, nothing is deleted and the answer is 400 with the IDs sorted into `unauthorizedPosts`, `publishedPosts` and `validPosts`. A profile-scoped API key must reach every ...
+
+        Args:
+            post_ids: The posts to delete. Ignored when `filters` is sent.
+            filters: Delete the posts that match, as `GET /v1/posts` filters them. Object with keys: status (string) - A post status, such as `draft`, `scheduled` or `failed`.; platform (string); profileId (string); createdBy (string) - The user ID that created the posts.; dateFrom (string) - Scheduled on or after this date (`YYYY-MM-DD` or ISO 8601).; dateTo (string) - Scheduled on or before this date (`YYYY-MM-DD` or ISO 8601).; timezone (string) - IANA timezone for `dateFrom` and `dateTo`."""
+        client = _get_client()
+        try:
+            response = client.posts.bulk_delete_posts(
+                post_ids=post_ids, filters=filters
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Hide post",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def posts_hide_post(post_id: str) -> str:
+        """Hide post
+
+        Hides a post from your Zernio post list and calendar. Works in any status, published included. Nothing changes on the platforms: a published post stays live. To remove it from a platform, use `POST /v1/posts/{postId}/unpublish`; to remove a post that is not published, use `DELETE /v1/posts/{postId}`.
+
+        `GET /v1/posts` leaves hidden posts out unless `includeHidden=true`.
+
+        Args:
+            post_id: (required)"""
+        client = _get_client()
+        try:
+            response = client.posts.hide_post(post_id=post_id)
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -59164,6 +60052,95 @@ def register_generated_tools(mcp, _get_client):
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
 
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check Analytics add-on access",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def usage_get_analytics_addon_access() -> str:
+        """Check Analytics add-on access
+
+        Whether the caller can use the Analytics endpoints, and what the analytics add-on would cost on their plan.
+
+        A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`)."""
+        client = _get_client()
+        try:
+            response = client.usage.get_analytics_addon_access()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check Inbox add-on access",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def usage_get_inbox_addon_access() -> str:
+        """Check Inbox add-on access
+
+        Whether the caller can use the Inbox (comments, DMs and reviews), and what the inbox add-on would cost on their plan.
+
+        A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`). On current plans the Inbox is included; the add-on is needed only on legacy plans."""
+        client = _get_client()
+        try:
+            response = client.usage.get_inbox_addon_access()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check Ads add-on access",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def usage_get_ads_addon_access() -> str:
+        """Check Ads add-on access
+
+        Whether the caller can use the Ads endpoints (boosts, campaigns and ad accounts), and what the ads add-on would cost on their plan.
+
+        A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`)."""
+        client = _get_client()
+        try:
+            response = client.usage.get_ads_addon_access()
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Turn plan auto-upgrade on or off",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def usage_update_auto_upgrade(auto_upgrade_enabled: bool) -> str:
+        """Turn plan auto-upgrade on or off
+
+        When on, a legacy paid plan moves to the next tier instead of refusing a post or account over its limit. Set on the account that pays: a billing admin changes the owner's setting.
+
+        Only the owner or a billing admin may call this, with a full-access API key: a restricted (`zrk_`) key gets 403. Not available on the Free or Unlimited plans or to AppSumo users (403 `feature_not_available`).
+
+        Args:
+            auto_upgrade_enabled: (required)"""
+        client = _get_client()
+        try:
+            response = client.usage.update_auto_upgrade(
+                auto_upgrade_enabled=auto_upgrade_enabled
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
     # USERS
 
     @mcp.tool(
@@ -61055,6 +62032,101 @@ def register_generated_tools(mcp, _get_client):
         client = _get_client()
         try:
             response = client.webhooks.test_webhook(webhook_id=webhook_id, event=event)
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Count webhook deliveries by status and event",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def webhooks_get_webhook_log_facets(
+        webhook_id: str | None = None, days: int = 7
+    ) -> str:
+        """Count webhook deliveries by status and event
+
+        Counts the recorded webhook deliveries of the last `days` days per delivery status and per event type, plus the average and 95th-percentile response time of your endpoints. Pass `webhookId` to count one subscription's deliveries.
+
+        The counts ignore the `status` and `event` filters of `GET /v1/webhooks/logs`, so they stay the same while you narrow the list with them.
+
+        Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are counted; a `webhookId` outside the workspace counts nothing.
+
+        Args:
+            webhook_id: Filter by webhook configuration ID
+            days: Number of days to look back"""
+        client = _get_client()
+        try:
+            response = client.webhooks.get_webhook_log_facets(
+                webhook_id=webhook_id, days=days
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Count webhook deliveries over time",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def webhooks_get_webhook_log_histogram(
+        status: Literal["success", "failed"] | None = None,
+        event: str | None = None,
+        webhook_id: str | None = None,
+        days: int = 7,
+        bucket_seconds: int = 3600,
+    ) -> str:
+        """Count webhook deliveries over time
+
+        Recorded webhook deliveries of the last `days` days in time buckets of `bucketSeconds`, oldest first, with how many failed. Buckets with no deliveries are included with zero counts.
+
+        Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are counted.
+
+        Args:
+            status: Filter by delivery outcome
+            event: Filter by event type (e.g. post.published)
+            webhook_id: Filter by webhook configuration ID
+            days: Number of days to look back
+            bucket_seconds: Bucket width in seconds (60 to 86400; 3600 is hourly, 86400 daily)"""
+        client = _get_client()
+        try:
+            response = client.webhooks.get_webhook_log_histogram(
+                status=status,
+                event=event,
+                webhook_id=webhook_id,
+                days=days,
+                bucket_seconds=bucket_seconds,
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Get delivery stats per webhook",
+            readOnlyHint=True,
+            destructiveHint=False,
+            openWorldHint=False,
+        )
+    )
+    def webhooks_get_webhook_delivery_stats(days: int = 7) -> str:
+        """Get delivery stats per webhook
+
+        For each webhook subscription with deliveries in the last `days` days: how many deliveries were attempted, how many failed, and when the last one was. Use it to spot a subscription whose endpoint keeps failing.
+
+        Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are listed.
+
+        Args:
+            days: Number of days to look back"""
+        client = _get_client()
+        try:
+            response = client.webhooks.get_webhook_delivery_stats(days=days)
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -66431,6 +67503,14 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "analytics:read",
         "analytics:write",
     ),
+    "analytics_get_analytics_share_card": (
+        "analytics:read",
+        "analytics:write",
+    ),
+    "analytics_get_analytics_share_card_image": (
+        "analytics:read",
+        "analytics:write",
+    ),
     "analytics_get_best_time_to_post": (
         "analytics:read",
         "analytics:write",
@@ -66444,6 +67524,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "analytics:write",
     ),
     "analytics_get_content_decay": (
+        "analytics:read",
+        "analytics:write",
+    ),
+    "analytics_get_content_format_breakdown": (
         "analytics:read",
         "analytics:write",
     ),
@@ -66617,6 +67701,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     ),
     "automations_create_automation": ("accounts:write",),
     "automations_create_automation_template": ("accounts:write",),
+    "automations_delete_ai_provider_key": ("accounts:write",),
     "automations_delete_automation": ("accounts:write",),
     "automations_delete_automation_template": ("accounts:write",),
     "automations_get_automation": (
@@ -66658,6 +67743,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "automations_install_automation_template": ("accounts:write",),
     "automations_install_shared_automation_template": ("accounts:write",),
     "automations_install_zernio_automation_template": ("accounts:write",),
+    "automations_list_ai_provider_keys": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "automations_list_automation_actions": (
         "ads:read",
         "ads:write",
@@ -66692,8 +67781,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:write",
     ),
     "automations_reject_automation_approval": ("ads:write",),
+    "automations_set_ai_provider_key": ("accounts:write",),
     "automations_take_over_automation": ("ads:write",),
     "automations_test_automation": ("accounts:write",),
+    "automations_update_ai_provider_fallback": ("accounts:write",),
     "automations_update_automation": ("accounts:write",),
     "automations_update_automation_ad_account_controls": ("ads:write",),
     "automations_update_automation_controls": ("ads:write",),
@@ -66941,6 +68032,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "messaging:read",
         "messaging:write",
     ),
+    "comment_automations_get_comment_link_tracking": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "comment_automations_list_comment_automation_logs": (
         "messaging:read",
         "messaging:write",
@@ -66950,6 +68045,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "messaging:write",
     ),
     "comment_automations_update_comment_automation": ("messaging:write",),
+    "comment_automations_update_comment_link_tracking": ("accounts:write",),
     "comments_delete_inbox_comment": ("messaging:write",),
     "comments_edit_inbox_comment": ("messaging:write",),
     "comments_get_inbox_post_comments": (
@@ -67461,6 +68557,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "conversions_add_ad_conversion_associations": ("ads:write",),
     "conversions_add_conversion_associations": ("ads:write",),
     "conversions_adjust_conversions": ("ads:write",),
+    "conversions_check_tracking_site_hostname": ("ads:write",),
     "conversions_check_tracking_site_proxy": ("ads:write",),
     "conversions_check_tracking_site_tag": ("ads:write",),
     "conversions_create_ad_conversion_destination": ("ads:write",),
@@ -67529,6 +68626,12 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "conversions_get_tracking_site_dns_setup": (
+        "ads:read",
+        "ads:write",
+    ),
+    "conversions_install_tracking_site_with_tag_manager": ("ads:write",),
+    "conversions_link_tracking_site_ad_account": ("ads:write",),
     "conversions_list_ad_conversion_associations": (
         "ads:read",
         "ads:write",
@@ -67577,6 +68680,26 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "ads:read",
         "ads:write",
     ),
+    "conversions_list_tag_manager_containers": (
+        "ads:read",
+        "ads:write",
+    ),
+    "conversions_list_tracking_site_ad_accounts": (
+        "ads:read",
+        "ads:write",
+    ),
+    "conversions_list_tracking_site_ad_clicks": (
+        "ads:read",
+        "ads:write",
+    ),
+    "conversions_list_tracking_site_recent_hits": (
+        "ads:read",
+        "ads:write",
+    ),
+    "conversions_list_tracking_site_seen_events": (
+        "ads:read",
+        "ads:write",
+    ),
     "conversions_list_tracking_sites": (
         "ads:read",
         "ads:write",
@@ -67586,9 +68709,11 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "conversions_remove_custom_conversion_goal": ("ads:write",),
     "conversions_restate_event": ("ads:write",),
     "conversions_retract_event": ("ads:write",),
+    "conversions_retry_tracking_site_install": ("ads:write",),
     "conversions_rotate_tracking_site_key": ("ads:write",),
     "conversions_send_conversions": ("ads:write",),
     "conversions_send_events": ("ads:write",),
+    "conversions_send_tracking_site_install_email": ("ads:write",),
     "conversions_test_custom_endpoint": ("accounts:write",),
     "conversions_update_ad_conversion_destination": ("ads:write",),
     "conversions_update_ad_conversion_goals": ("ads:write",),
@@ -68041,6 +69166,18 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "money:read",
         "money:write",
     ),
+    "logs_export_logs": (
+        "posts:read",
+        "posts:write",
+    ),
+    "logs_get_log_facets": (
+        "posts:read",
+        "posts:write",
+    ),
+    "logs_get_log_histogram": (
+        "posts:read",
+        "posts:write",
+    ),
     "logs_list_logs": (
         "posts:read",
         "posts:write",
@@ -68228,6 +69365,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "messaging:read",
         "messaging:write",
     ),
+    "posts_bulk_delete_posts": ("posts:write",),
     "posts_bulk_upload_posts": ("posts:write",),
     "posts_create_post": ("posts:write",),
     "posts_delete_post": ("posts:write",),
@@ -68236,6 +69374,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "posts:read",
         "posts:write",
     ),
+    "posts_hide_post": ("posts:write",),
     "posts_list_posts": (
         "posts:read",
         "posts:write",
@@ -68584,6 +69723,14 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     ),
     "twitter_engagement_undo_retweet": ("messaging:write",),
     "twitter_engagement_unfollow_user": ("messaging:write",),
+    "usage_get_ads_addon_access": (
+        "accounts:read",
+        "accounts:write",
+    ),
+    "usage_get_analytics_addon_access": (
+        "accounts:read",
+        "accounts:write",
+    ),
     "usage_get_billing": (
         "accounts:read",
         "accounts:write",
@@ -68593,6 +69740,10 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:write",
     ),
     "usage_get_calls_usage": (
+        "accounts:read",
+        "accounts:write",
+    ),
+    "usage_get_inbox_addon_access": (
         "accounts:read",
         "accounts:write",
     ),
@@ -68612,6 +69763,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:read",
         "accounts:write",
     ),
+    "usage_update_auto_upgrade": ("accounts:write",),
     "usage_update_billing_details": ("accounts:write",),
     "users_get_current_user": (
         "accounts:read",
@@ -68686,6 +69838,18 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "voice_transfer_voice_call": ("messaging:write",),
     "webhooks_create_webhook_settings": ("automations:write",),
     "webhooks_delete_webhook_settings": ("automations:write",),
+    "webhooks_get_webhook_delivery_stats": (
+        "automations:read",
+        "automations:write",
+    ),
+    "webhooks_get_webhook_log_facets": (
+        "automations:read",
+        "automations:write",
+    ),
+    "webhooks_get_webhook_log_histogram": (
+        "automations:read",
+        "automations:write",
+    ),
     "webhooks_get_webhook_logs": (
         "automations:read",
         "automations:write",

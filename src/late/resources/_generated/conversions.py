@@ -775,6 +775,111 @@ class ConversionsResource:
         """Check the tag on a tracking site's homepage"""
         return self._client._post(f"/v1/tracking-sites/{site_id}/tag-check")
 
+    def get_tracking_site_dns_setup(self, site_id: str) -> dict[str, Any]:
+        """Get a one-click DNS setup link for a tracking site"""
+        return self._client._get(f"/v1/tracking-sites/{site_id}/dns-setup")
+
+    def check_tracking_site_hostname(self, site_id: str) -> dict[str, Any]:
+        """Check a tracking site's custom subdomain now"""
+        return self._client._post(f"/v1/tracking-sites/{site_id}/hostname-check")
+
+    def install_tracking_site_with_tag_manager(
+        self, site_id: str, store_account_id: str, tag_manager_container: str
+    ) -> dict[str, Any]:
+        """Install a tracking site's tag through Google Tag Manager"""
+        payload = self._build_body(
+            {
+                "storeAccountId": store_account_id,
+                "tagManagerContainer": tag_manager_container,
+            }
+        )
+        return self._client._post(
+            f"/v1/tracking-sites/{site_id}/tag-manager", data=payload
+        )
+
+    def retry_tracking_site_install(self, site_id: str) -> dict[str, Any]:
+        """Retry a tracking site's tag install"""
+        return self._client._post(f"/v1/tracking-sites/{site_id}/retry-install")
+
+    def send_tracking_site_install_email(self, site_id: str, to: str) -> dict[str, Any]:
+        """Email a tracking site's install line"""
+        payload = self._build_body(
+            {
+                "to": to,
+            }
+        )
+        return self._client._post(
+            f"/v1/tracking-sites/{site_id}/install-email", data=payload
+        )
+
+    def list_tracking_site_recent_hits(self, site_id: str) -> dict[str, Any]:
+        """List a tracking site's latest hits"""
+        return self._client._get(f"/v1/tracking-sites/{site_id}/recent-hits")
+
+    def list_tracking_site_seen_events(self, site_id: str) -> dict[str, Any]:
+        """List unmapped events seen on a tracking site"""
+        return self._client._get(f"/v1/tracking-sites/{site_id}/seen-events")
+
+    def list_tracking_site_ad_clicks(self, site_id: str) -> dict[str, Any]:
+        """List a tracking site's ad clicks by platform"""
+        return self._client._get(f"/v1/tracking-sites/{site_id}/ad-clicks")
+
+    def list_tracking_site_ad_accounts(self, profile_id: str) -> dict[str, Any]:
+        """List a profile's ad accounts that can receive conversions"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+            }
+        )
+        return self._client._get("/v1/tracking-sites/ad-accounts", params=params)
+
+    def link_tracking_site_ad_account(
+        self,
+        profile_id: str,
+        account_id: str,
+        ad_account_id: Any,
+        *,
+        destination_id: str | None = None,
+        new_destination: bool | None = None,
+        replace_rule_id: str | None = None,
+        event_names: Any | None = None,
+        sources: Any | None = None,
+        site_ids: Any | None = None,
+        web_event_names: Any | None = None,
+        event_values: Any | None = None,
+    ) -> dict[str, Any]:
+        """Send a profile's conversions to an ad account"""
+        payload = self._build_body(
+            {
+                "profileId": profile_id,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "destinationId": destination_id,
+                "newDestination": new_destination,
+                "replaceRuleId": replace_rule_id,
+                "eventNames": event_names,
+                "sources": sources,
+                "siteIds": site_ids,
+                "webEventNames": web_event_names,
+                "eventValues": event_values,
+            }
+        )
+        return self._client._post("/v1/tracking-sites/ad-accounts/link", data=payload)
+
+    def list_tag_manager_containers(
+        self, profile_id: str, account_id: str
+    ) -> dict[str, Any]:
+        """List Google Tag Manager containers"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+                "accountId": account_id,
+            }
+        )
+        return self._client._get(
+            "/v1/tracking-sites/tag-manager-containers", params=params
+        )
+
     def list_ad_conversion_destinations(self, account_id: str) -> dict[str, Any]:
         """List conversion destinations"""
         params = self._build_query(
@@ -1861,6 +1966,115 @@ class ConversionsResource:
     async def acheck_tracking_site_tag(self, site_id: str) -> dict[str, Any]:
         """Check the tag on a tracking site's homepage (async)"""
         return await self._client._apost(f"/v1/tracking-sites/{site_id}/tag-check")
+
+    async def aget_tracking_site_dns_setup(self, site_id: str) -> dict[str, Any]:
+        """Get a one-click DNS setup link for a tracking site (async)"""
+        return await self._client._aget(f"/v1/tracking-sites/{site_id}/dns-setup")
+
+    async def acheck_tracking_site_hostname(self, site_id: str) -> dict[str, Any]:
+        """Check a tracking site's custom subdomain now (async)"""
+        return await self._client._apost(f"/v1/tracking-sites/{site_id}/hostname-check")
+
+    async def ainstall_tracking_site_with_tag_manager(
+        self, site_id: str, store_account_id: str, tag_manager_container: str
+    ) -> dict[str, Any]:
+        """Install a tracking site's tag through Google Tag Manager (async)"""
+        payload = self._build_body(
+            {
+                "storeAccountId": store_account_id,
+                "tagManagerContainer": tag_manager_container,
+            }
+        )
+        return await self._client._apost(
+            f"/v1/tracking-sites/{site_id}/tag-manager", data=payload
+        )
+
+    async def aretry_tracking_site_install(self, site_id: str) -> dict[str, Any]:
+        """Retry a tracking site's tag install (async)"""
+        return await self._client._apost(f"/v1/tracking-sites/{site_id}/retry-install")
+
+    async def asend_tracking_site_install_email(
+        self, site_id: str, to: str
+    ) -> dict[str, Any]:
+        """Email a tracking site's install line (async)"""
+        payload = self._build_body(
+            {
+                "to": to,
+            }
+        )
+        return await self._client._apost(
+            f"/v1/tracking-sites/{site_id}/install-email", data=payload
+        )
+
+    async def alist_tracking_site_recent_hits(self, site_id: str) -> dict[str, Any]:
+        """List a tracking site's latest hits (async)"""
+        return await self._client._aget(f"/v1/tracking-sites/{site_id}/recent-hits")
+
+    async def alist_tracking_site_seen_events(self, site_id: str) -> dict[str, Any]:
+        """List unmapped events seen on a tracking site (async)"""
+        return await self._client._aget(f"/v1/tracking-sites/{site_id}/seen-events")
+
+    async def alist_tracking_site_ad_clicks(self, site_id: str) -> dict[str, Any]:
+        """List a tracking site's ad clicks by platform (async)"""
+        return await self._client._aget(f"/v1/tracking-sites/{site_id}/ad-clicks")
+
+    async def alist_tracking_site_ad_accounts(self, profile_id: str) -> dict[str, Any]:
+        """List a profile's ad accounts that can receive conversions (async)"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+            }
+        )
+        return await self._client._aget("/v1/tracking-sites/ad-accounts", params=params)
+
+    async def alink_tracking_site_ad_account(
+        self,
+        profile_id: str,
+        account_id: str,
+        ad_account_id: Any,
+        *,
+        destination_id: str | None = None,
+        new_destination: bool | None = None,
+        replace_rule_id: str | None = None,
+        event_names: Any | None = None,
+        sources: Any | None = None,
+        site_ids: Any | None = None,
+        web_event_names: Any | None = None,
+        event_values: Any | None = None,
+    ) -> dict[str, Any]:
+        """Send a profile's conversions to an ad account (async)"""
+        payload = self._build_body(
+            {
+                "profileId": profile_id,
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "destinationId": destination_id,
+                "newDestination": new_destination,
+                "replaceRuleId": replace_rule_id,
+                "eventNames": event_names,
+                "sources": sources,
+                "siteIds": site_ids,
+                "webEventNames": web_event_names,
+                "eventValues": event_values,
+            }
+        )
+        return await self._client._apost(
+            "/v1/tracking-sites/ad-accounts/link", data=payload
+        )
+
+    async def alist_tag_manager_containers(
+        self, profile_id: str, account_id: str
+    ) -> dict[str, Any]:
+        """List Google Tag Manager containers (async)"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+                "accountId": account_id,
+            }
+        )
+        return await self._client._aget(
+            "/v1/tracking-sites/tag-manager-containers", params=params
+        )
 
     async def alist_ad_conversion_destinations(self, account_id: str) -> dict[str, Any]:
         """List conversion destinations (async)"""
