@@ -6,6 +6,13 @@ from fastmcp import FastMCP
 from fastmcp.apps import AppConfig, ResourceCSP
 from mcp.types import ToolAnnotations
 
+V2_NOTICE = """\
+API v1, which this server uses, is deprecated and its support ends on March 7, 2027.
+The Zernio API v2 MCP server is at https://mcp.zernio.com/v2/mcp, with the same sign-in.
+Migration guide: "Migrate SDKs and MCP to v2",
+https://docs.zernio.com/resources/migrations/migrate-sdk-and-mcp-to-v2
+"""
+
 _OVERVIEW = """\
 # Zernio — social media and messaging API
 
@@ -33,7 +40,10 @@ Tools are named by resource: `accounts_*`, `profiles_*`, `posts_*`, `media_*`,
 - OpenAPI spec: https://zernio.com/openapi.json (also /openapi.yaml)
 - LLM summary: https://zernio.com/llms.txt
 - Status: https://status.zernio.com
-"""
+
+## API v2
+
+""" + V2_NOTICE
 
 _AUTHENTICATION = """\
 # Authenticating to the Zernio MCP server
