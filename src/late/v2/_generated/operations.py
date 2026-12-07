@@ -956,6 +956,56 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteAdAccountLabelAssignments": OperationSpec(
         method="DELETE", path="/ad-accounts/{adAccountId}/labels/{labelId}/assignments"
     ),
+    "listAdAccountNegativeKeywordLists": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/negative-keyword-lists",
+        cursor="query",
+    ),
+    "createAdAccountNegativeKeywordList": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/negative-keyword-lists",
+        idempotency_required=True,
+    ),
+    "getAdAccountNegativeKeywordList": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/negative-keyword-lists/{listId}"
+    ),
+    "updateAdAccountNegativeKeywordList": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/negative-keyword-lists/{listId}",
+    ),
+    "deleteAdAccountNegativeKeywordList": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/negative-keyword-lists/{listId}",
+    ),
+    "listAdAccountUserInvitations": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/user-invitations", cursor="query"
+    ),
+    "createAdAccountUserInvitation": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/user-invitations",
+        idempotency_required=True,
+    ),
+    "deleteAdAccountUserInvitation": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/user-invitations/{invitationId}",
+    ),
+    "listAdAccountUserInvitationApprovals": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/user-invitation-approvals",
+        cursor="query",
+    ),
+    "deleteAdAccountUserInvitationApproval": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/user-invitation-approvals/{multiPartyAuthReviewId}",
+    ),
+    "createAdAccountManagerLink": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/manager-links",
+        idempotency_required=True,
+    ),
+    "updateAdAccountManagerLink": OperationSpec(
+        method="PATCH", path="/ad-accounts/{adAccountId}/manager-links/{managerLinkId}"
+    ),
     "validateAdAccountAd": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/ads/validations"
     ),

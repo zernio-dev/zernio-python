@@ -4558,6 +4558,66 @@ class AdLabelOption2(TypedDict, total=False):
     updatedTime: Required[str | None]
 
 
+class GoogleNegativeKeywordList(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    memberCount: Required[float]
+    referenceCount: Required[float]
+
+
+class GoogleNegativeKeywordListDetailKeywordsItem(TypedDict, total=False):
+    criterionId: Required[str]
+    text: Required[str]
+    matchType: Required[Literal["exact", "phrase", "broad"]]
+
+
+class GoogleNegativeKeywordListDetail(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    memberCount: Required[float]
+    referenceCount: Required[float]
+    keywords: Required[list[GoogleNegativeKeywordListDetailKeywordsItem]]
+
+
+class GoogleUserAccessInvitation(TypedDict, total=False):
+    invitationId: Required[str]
+    emailAddress: Required[str]
+    accessRole: Required[
+        Literal["ADMIN", "STANDARD", "READ_ONLY", "EMAIL_ONLY", "UNKNOWN"]
+    ]
+    status: Required[Literal["PENDING", "DECLINED", "EXPIRED", "UNKNOWN"]]
+    createdAt: Required[str | None]
+
+
+class GoogleUserAccessInvitationSent(TypedDict, total=False):
+    emailAddress: Required[str]
+    accessRole: Required[Literal["ADMIN", "STANDARD", "READ_ONLY", "EMAIL_ONLY"]]
+    validateOnly: Required[bool]
+    status: Required[Literal["PENDING", "PENDING_APPROVAL"]]
+    invitationId: Required[str | None]
+    multiPartyAuthReviewId: Required[str | None]
+
+
+class GoogleUserInvitationApproval(TypedDict, total=False):
+    multiPartyAuthReviewId: Required[str]
+    emailAddress: Required[str | None]
+    accessRole: Required[
+        Literal["ADMIN", "STANDARD", "READ_ONLY", "EMAIL_ONLY", "UNKNOWN"]
+    ]
+    requestUserEmail: Required[str | None]
+    createdAt: Required[str | None]
+
+
+class GoogleManagerLink(TypedDict, total=False):
+    managerCustomerId: Required[str]
+    clientCustomerId: Required[str]
+    managerLinkId: Required[str | None]
+    status: Required[Literal["PENDING", "ACTIVE", "REFUSED", "CANCELED", "INACTIVE"]]
+    validateOnly: Required[bool]
+
+
 class AdBoostJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
@@ -12225,10 +12285,22 @@ class EventsDailyBreakdownCampaignsItem(TypedDict, total=False):
     value: Required[float]
 
 
+class EventsDailyBreakdownAssistantsItemCreditValue(TypedDict, total=False):
+    conversions: Required[float]
+    value: Required[float]
+
+
+class EventsDailyBreakdownAssistantsItem(TypedDict, total=False):
+    assistant: Required[str]
+    conversions: Required[float]
+    credit: Required[dict[str, EventsDailyBreakdownAssistantsItemCreditValue]]
+
+
 class EventsDailyBreakdown(TypedDict, total=False):
     events: Required[list[EventsDailyBreakdownEventsItem]]
     sources: Required[list[EventsDailyBreakdownSourcesItem]]
     campaigns: Required[list[EventsDailyBreakdownCampaignsItem]]
+    assistants: Required[list[EventsDailyBreakdownAssistantsItem]]
 
 
 class EventsDailyPrevious(TypedDict, total=False):
@@ -15726,6 +15798,56 @@ class DeleteAdAccountLabelAssignmentsQuery(TypedDict, total=False):
 class DeleteAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
     detached: Required[float]
     unchanged: Required[float]
+
+
+class ListAdAccountNegativeKeywordListsResponse(TypedDict, total=False):
+    data: Required[list[GoogleNegativeKeywordList]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+
+
+class CreateAdAccountNegativeKeywordListBody(TypedDict, total=False):
+    name: Required[str]
+    keywords: list[str | AdAccountAdRequestKeywordsItemOption2]
+
+
+class CreateAdAccountNegativeKeywordListResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    created: Required[float]
+
+
+class UpdateAdAccountNegativeKeywordListResponseOption1(TypedDict, total=False):
+    updated: Required[bool]
+
+
+class ListAdAccountUserInvitationsResponse(TypedDict, total=False):
+    data: Required[list[GoogleUserAccessInvitation]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+
+
+class CreateAdAccountUserInvitationBody(TypedDict, total=False):
+    emailAddress: Required[str]
+    accessRole: Required[Literal["ADMIN", "STANDARD", "READ_ONLY", "EMAIL_ONLY"]]
+    validateOnly: bool
+
+
+class ListAdAccountUserInvitationApprovalsResponse(TypedDict, total=False):
+    data: Required[list[GoogleUserInvitationApproval]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+
+
+class CreateAdAccountManagerLinkBody(TypedDict, total=False):
+    managerCustomerId: Required[str]
+    validateOnly: bool
+
+
+class UpdateAdAccountManagerLinkBody(TypedDict, total=False):
+    managerCustomerId: Required[str]
+    validateOnly: bool
+    action: Required[Literal["accept", "decline", "cancel", "unlink"]]
 
 
 class ValidateAdAccountAdResponseAppliedDefaults(TypedDict, total=False):
@@ -23074,6 +23196,38 @@ class CreateTrackingEventsBodyEventsItemConsent(TypedDict, total=False):
     analyticsStorage: Literal["GRANTED", "DENIED"]
 
 
+class CreateTrackingEventsBodyEventsItemAgent(TypedDict, total=False):
+    name: Required[
+        Literal[
+            "chatgpt",
+            "claude",
+            "perplexity",
+            "gemini",
+            "copilot",
+            "meta_ai",
+            "grok",
+            "deepseek",
+            "other",
+        ]
+    ]
+    vendor: str
+    protocol: Literal[
+        "acp",
+        "ucp",
+        "shopify_agentic",
+        "copilot_checkout",
+        "perplexity_buy",
+        "mcp",
+        "business_agent",
+        "browser",
+    ]
+    involvement: Literal["executed", "referred"]
+    verified: bool
+    verificationMethod: Literal["web_bot_auth", "visa_tap", "user_agent", "declared"]
+    sessionId: str
+    runId: str
+
+
 class CreateTrackingEventsBodyEventsItemItemsItem(TypedDict, total=False):
     id: str
     name: str
@@ -23098,6 +23252,7 @@ class CreateTrackingEventsBodyEventsItem(TypedDict, total=False):
     eventId: Required[str]
     user: Required[CreateTrackingEventsBodyEventsItemUser]
     consent: CreateTrackingEventsBodyEventsItemConsent
+    agent: CreateTrackingEventsBodyEventsItemAgent
     value: float
     currency: str
     sourceUrl: str
@@ -25066,6 +25221,37 @@ DeleteAdAccountLabelAssignmentsBody: TypeAlias = CreateAdAccountLabelAssignments
 DeleteAdAccountLabelAssignmentsResponse: TypeAlias = (
     DeleteAdAccountLabelAssignmentsResponseOption1 | AdChange
 )
+ListAdAccountNegativeKeywordListsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountNegativeKeywordListsItem: TypeAlias = GoogleNegativeKeywordList
+CreateAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountNegativeKeywordListResponse: TypeAlias = (
+    CreateAdAccountNegativeKeywordListResponseOption1 | AdChange
+)
+GetAdAccountNegativeKeywordListQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountNegativeKeywordListResponse: TypeAlias = GoogleNegativeKeywordListDetail
+UpdateAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountNegativeKeywordListBody: TypeAlias = UpdateCreativeBody
+UpdateAdAccountNegativeKeywordListResponse: TypeAlias = (
+    UpdateAdAccountNegativeKeywordListResponseOption1 | AdChange
+)
+DeleteAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountNegativeKeywordListResponse: TypeAlias = AdChange
+ListAdAccountUserInvitationsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountUserInvitationsItem: TypeAlias = GoogleUserAccessInvitation
+CreateAdAccountUserInvitationQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountUserInvitationResponse: TypeAlias = (
+    GoogleUserAccessInvitationSent | AdChange
+)
+DeleteAdAccountUserInvitationQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountUserInvitationResponse: TypeAlias = AdChange
+ListAdAccountUserInvitationApprovalsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountUserInvitationApprovalsItem: TypeAlias = GoogleUserInvitationApproval
+DeleteAdAccountUserInvitationApprovalQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountUserInvitationApprovalResponse: TypeAlias = AdChange
+CreateAdAccountManagerLinkQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountManagerLinkResponse: TypeAlias = GoogleManagerLink | AdChange
+UpdateAdAccountManagerLinkQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountManagerLinkResponse: TypeAlias = GoogleManagerLink | AdChange
 ValidateAdAccountAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
@@ -26491,9 +26677,16 @@ __all__ = [
     "CreateAdAccountLabelQuery",
     "CreateAdAccountLabelResponse",
     "CreateAdAccountLabelResponseOption1",
+    "CreateAdAccountManagerLinkBody",
+    "CreateAdAccountManagerLinkQuery",
+    "CreateAdAccountManagerLinkResponse",
     "CreateAdAccountMessagingAdBody",
     "CreateAdAccountMessagingAdQuery",
     "CreateAdAccountMessagingAdResponse",
+    "CreateAdAccountNegativeKeywordListBody",
+    "CreateAdAccountNegativeKeywordListQuery",
+    "CreateAdAccountNegativeKeywordListResponse",
+    "CreateAdAccountNegativeKeywordListResponseOption1",
     "CreateAdAccountPreviewBody",
     "CreateAdAccountPreviewQuery",
     "CreateAdAccountPreviewResponse",
@@ -26503,6 +26696,9 @@ __all__ = [
     "CreateAdAccountReachEstimateResponse",
     "CreateAdAccountReachEstimateResponseOption1",
     "CreateAdAccountReachEstimateResponseOption2",
+    "CreateAdAccountUserInvitationBody",
+    "CreateAdAccountUserInvitationQuery",
+    "CreateAdAccountUserInvitationResponse",
     "CreateAdAccountVideoBody",
     "CreateAdAccountVideoQuery",
     "CreateAdAccountVideoResponse",
@@ -26928,6 +27124,7 @@ __all__ = [
     "CreateTrackingEventsBody",
     "CreateTrackingEventsBodyDestinationsItem",
     "CreateTrackingEventsBodyEventsItem",
+    "CreateTrackingEventsBodyEventsItemAgent",
     "CreateTrackingEventsBodyEventsItemConsent",
     "CreateTrackingEventsBodyEventsItemItemsItem",
     "CreateTrackingEventsBodyEventsItemMessaging",
@@ -27095,6 +27292,12 @@ __all__ = [
     "DeleteAdAccountLabelAssignmentsResponseOption1",
     "DeleteAdAccountLabelQuery",
     "DeleteAdAccountLabelResponse",
+    "DeleteAdAccountNegativeKeywordListQuery",
+    "DeleteAdAccountNegativeKeywordListResponse",
+    "DeleteAdAccountUserInvitationApprovalQuery",
+    "DeleteAdAccountUserInvitationApprovalResponse",
+    "DeleteAdAccountUserInvitationQuery",
+    "DeleteAdAccountUserInvitationResponse",
     "DeleteAdAccountVideoQuery",
     "DeleteAdAccountVideoResponse",
     "DeleteAdQuery",
@@ -27329,6 +27532,8 @@ __all__ = [
     "EstimateWhatsAppCallResponse",
     "EventsDaily",
     "EventsDailyBreakdown",
+    "EventsDailyBreakdownAssistantsItem",
+    "EventsDailyBreakdownAssistantsItemCreditValue",
     "EventsDailyBreakdownCampaignsItem",
     "EventsDailyBreakdownEventsItem",
     "EventsDailyBreakdownSourcesItem",
@@ -27503,6 +27708,8 @@ __all__ = [
     "GetAdAccountMetricsResponse",
     "GetAdAccountMetricsResponseDailyItem",
     "GetAdAccountMetricsResponseMeta",
+    "GetAdAccountNegativeKeywordListQuery",
+    "GetAdAccountNegativeKeywordListResponse",
     "GetAdAccountResponse",
     "GetAdAccountValueRuleSetQuery",
     "GetAdAccountValueRuleSetResponse",
@@ -27859,6 +28066,13 @@ __all__ = [
     "GoogleBusinessVerificationOptions",
     "GoogleBusinessVerifications",
     "GoogleBusinessVoiceOfMerchantState",
+    "GoogleManagerLink",
+    "GoogleNegativeKeywordList",
+    "GoogleNegativeKeywordListDetail",
+    "GoogleNegativeKeywordListDetailKeywordsItem",
+    "GoogleUserAccessInvitation",
+    "GoogleUserAccessInvitationSent",
+    "GoogleUserInvitationApproval",
     "GooglebusinessDestination",
     "GooglebusinessPostEdit",
     "GooglebusinessPostLeg",
@@ -28042,6 +28256,9 @@ __all__ = [
     "ListAdAccountLabelsItem",
     "ListAdAccountLabelsQuery",
     "ListAdAccountLabelsResponse",
+    "ListAdAccountNegativeKeywordListsItem",
+    "ListAdAccountNegativeKeywordListsQuery",
+    "ListAdAccountNegativeKeywordListsResponse",
     "ListAdAccountSavedAudiencesItem",
     "ListAdAccountSavedAudiencesQuery",
     "ListAdAccountSavedAudiencesResponse",
@@ -28057,6 +28274,12 @@ __all__ = [
     "ListAdAccountStudiesItem",
     "ListAdAccountStudiesQuery",
     "ListAdAccountStudiesResponse",
+    "ListAdAccountUserInvitationApprovalsItem",
+    "ListAdAccountUserInvitationApprovalsQuery",
+    "ListAdAccountUserInvitationApprovalsResponse",
+    "ListAdAccountUserInvitationsItem",
+    "ListAdAccountUserInvitationsQuery",
+    "ListAdAccountUserInvitationsResponse",
     "ListAdAccountUsersQuery",
     "ListAdAccountUsersResponse",
     "ListAdAccountValueRuleSetsItem",
@@ -29289,6 +29512,13 @@ __all__ = [
     "UpdateAdAccountLabelBody",
     "UpdateAdAccountLabelQuery",
     "UpdateAdAccountLabelResponse",
+    "UpdateAdAccountManagerLinkBody",
+    "UpdateAdAccountManagerLinkQuery",
+    "UpdateAdAccountManagerLinkResponse",
+    "UpdateAdAccountNegativeKeywordListBody",
+    "UpdateAdAccountNegativeKeywordListQuery",
+    "UpdateAdAccountNegativeKeywordListResponse",
+    "UpdateAdAccountNegativeKeywordListResponseOption1",
     "UpdateAdBody",
     "UpdateAdBodyAssetGroup",
     "UpdateAdBodyAssetGroupImages",
