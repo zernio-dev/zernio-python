@@ -25,8 +25,7 @@ _DESTINATIONS_PROPERTY = "platforms"
 _SLIM_DESTINATION_DESCRIPTION = (
     "One destination: platform and accountId, plus that platform's own fields "
     "(customContent, customMedia, scheduledFor, platformOptions), checked on call. "
-    "A refused field is named in the answer; search_operations('validate post') and "
-    "call_operation validatePost check a post without publishing it."
+    "A refused field is named in the answer, and nothing is published."
 )
 _IDEMPOTENCY_KEY_DESCRIPTION = (
     "Optional. Generated when omitted. Send the key of an earlier attempt to retry it "

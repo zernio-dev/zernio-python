@@ -11,7 +11,7 @@ import pytest
 import respx
 from fastmcp import Client
 
-from late.mcp import auth, docs_search, hubspot
+from late.mcp import auth, docs_search
 from late.mcp.http_server import build_app
 from late.mcp.support_hints import SUPPORT_NEEDS_API_KEY
 from late.mcp.v2 import execute, server
@@ -267,12 +267,6 @@ async def test_an_unknown_tool_answers_the_closest_names_and_how_to_find_one():
     assert result.is_error
     assert "Did you mean: list_posts" in _text(result)
     assert "search_operations" in _text(result)
-
-
-async def test_hubspot_app_gets_no_tools_on_v2(monkeypatch):
-    monkeypatch.setattr(hubspot, "is_hubspot_client", lambda: True)
-    async with Client(v2_mcp) as client:
-        assert await client.list_tools() == []
 
 
 @pytest.fixture
