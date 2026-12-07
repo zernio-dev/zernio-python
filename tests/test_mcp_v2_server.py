@@ -44,6 +44,7 @@ EXPECTED_PINNED_TOOLS = [
     "validate_media",
     "create_media_upload",
     "complete_media_upload",
+    "create_feedback",
 ]
 
 
@@ -91,14 +92,21 @@ def test_request_body_is_the_body_argument_with_its_definitions():
 
 
 def test_every_pinned_operation_is_in_the_snapshot_and_named_in_snake_case():
-    assert len(PINNED_OPERATIONS) == 23
+    assert len(PINNED_OPERATIONS) == 24
     assert all(op in SPEC.operations for op in PINNED_OPERATIONS)
 
 
-async def test_tools_list_is_the_pinned_operations_plus_search_and_call():
+async def test_tools_list_is_the_pinned_operations_search_call_and_help_tools():
     async with Client(v2_mcp) as client:
         names = [tool.name for tool in await client.list_tools()]
-    assert names == [*EXPECTED_PINNED_TOOLS, "search_operations", "call_operation"]
+    assert names == [
+        *EXPECTED_PINNED_TOOLS,
+        "search_operations",
+        "call_operation",
+        "docs_search",
+        "zernio_overview",
+        "support_ask",
+    ]
 
 
 @respx.mock

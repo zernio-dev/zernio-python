@@ -14,7 +14,7 @@ from fastmcp.exceptions import ValidationError as InvalidArgumentsError
 from fastmcp.server.auth import AccessToken
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
-from mcp.types import CallToolRequestParams, TextContent
+from mcp.types import CallToolRequestParams, ReadResourceRequestParams, TextContent
 from pydantic import ValidationError as PydanticValidationError
 
 from late.client.exceptions import LateAPIError, LateRateLimitError
@@ -188,9 +188,38 @@ def _misuse_fields(arguments: dict[str, Any] | None, exc: Exception) -> dict[str
     return {"misuse": "nested_call_tool" if requested == _CALL_TOOL else "proxied_search_tool"}
 
 
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
 class ToolTelemetryMiddleware(Middleware):
     def __init__(self, surface: str) -> None:
         self._surface = surface
+
+    async def on_read_resource(
+        self,
+        context: MiddlewareContext[ReadResourceRequestParams],
+        call_next: CallNext[ReadResourceRequestParams, Any],
+    ) -> Any:
+        outcome = "error"
+        try:
+            result = await super().on_read_resource(context, call_next)
+            outcome = "ok"
+            return result
+        finally:
+            tool_call_logger.info(
+                json.dumps(
+                    {
+                        "event": "mcp_resource_read",
+                        "ts": _now(),
+                        "surface": self._surface,
+                        "uri": str(context.message.uri),
+                        "outcome": outcome,
+                        "caller": _caller_key(),
+                        **_auth_fields(),
+                    }
+                )
+            )
 
     async def on_call_tool(
         self,
@@ -296,9 +325,7 @@ class ToolTelemetryMiddleware(Middleware):
                         json.dumps(
                             {
                                 "event": "mcp_tool_call",
-                                "ts": datetime.now(timezone.utc).isoformat(
-                                    timespec="milliseconds"
-                                ),
+                                "ts": _now(),
                                 "surface": self._surface,
                                 "tool": tool,
                                 "via": via,

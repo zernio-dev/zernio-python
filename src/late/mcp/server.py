@@ -70,6 +70,7 @@ from .conversion_snippets import (
     test_event_call,
     test_event_next_step,
 )
+from .docs_search import docs_search_answer
 from .hubspot import (
     HUBSPOT_INSTRUCTIONS,
     HUBSPOT_TOOLS,
@@ -89,7 +90,19 @@ from .middleware import (
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
+from .requested_tools import (
+    ALL_TOOLS,
+    MAX_TOOL_SUGGESTIONS,
+    names_sharing_words,
+    requested_tools,
+    unknown_tools_message,
+)
 from .resources import V2_NOTICE, register_resources
+from .support_hints import (
+    SUPPORT_NEEDS_API_KEY,
+    SUPPORT_QUESTION_STILL_SUBMITTING,
+    SUPPORT_TERMINAL_STATUSES,
+)
 from .token_access import caller_access, reachable_tools
 from .tool_definitions import TOOL_DEFINITIONS
 from .user_agent import mcp_user_agent
@@ -110,9 +123,6 @@ if TYPE_CHECKING:
 # Context variable to store the Zernio API key for the current connection
 _zernio_api_key: ContextVar[str | None] = ContextVar("zernio_api_key", default=None)
 
-# Cache for documentation content
-_docs_cache: dict[str, tuple[str, datetime]] = {}
-_DOCS_URL = "https://docs.zernio.com/llms-full.txt"
 _CONNECT_ACCOUNTS_URL = "https://zernio.com/dashboard/connections"
 # Platforms a post can target (POSTING_PLATFORMS in the API). A name outside
 # this set is a typo or alias, never "connect an account first".
@@ -121,7 +131,6 @@ _POSTING_PLATFORMS = (
     "pinterest", "reddit", "bluesky", "googlebusiness", "telegram", "snapchat",
     "whatsapp", "discord", "slack",
 )
-_CACHE_TTL_HOURS = 24
 
 _ACCOUNT_CANDIDATES_SHOWN = 25
 _ACCOUNTS_PAGE_SIZE = 100
@@ -230,28 +239,11 @@ def _tool_resource_groups() -> dict[str, str]:
 
 _SEARCH_TOOL = "search_tools"
 _CALL_TOOL = "call_tool"
-_MAX_TOOL_SUGGESTIONS = 3
 # difflib ratio from which a guessed name is taken for a misspelling of a real one.
 _TYPO_SIMILARITY = 0.85
-# `?tools=` on the server URL replaces the default listing: `all` lists every
-# tool, a comma-separated list of names lists exactly those. For integrators
-# that run their own tool discovery and need full definitions from tools/list.
-_TOOLS_QUERY_PARAM = "tools"
-_ALL_TOOLS = "all"
 # tools/list page size. The default listing fits on one page with room to grow;
 # `?tools=all` is paginated, and clients follow nextCursor.
 _TOOLS_PAGE_SIZE = 100
-
-
-def _requested_tools() -> list[str] | None:
-    """Tool names from the request's `?tools=`, or None when absent or not HTTP."""
-    try:
-        request = get_http_request()
-    except RuntimeError:
-        return None
-    raw = request.query_params.get(_TOOLS_QUERY_PARAM, "")
-    names = [name.strip() for name in raw.split(",") if name.strip()]
-    return list(dict.fromkeys(names)) or None
 
 
 class _AnnotatedBM25SearchTransform(BM25SearchTransform):
@@ -342,15 +334,15 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             # HubSpot's app: its explicit tools only, whatever the URL asks.
             by_name = {t.name: t for t in tools}
             return [by_name[name] for name in HUBSPOT_TOOLS if name in by_name]
-        requested = _requested_tools()
+        requested = requested_tools()
         if requested is None:
             return await super().transform_tools(tools)
-        if requested == [_ALL_TOOLS]:
+        if requested == [ALL_TOOLS]:
             return tools
         by_name = {t.name: t for t in tools}
         unknown = [name for name in requested if name not in by_name]
         if unknown:
-            message = _unknown_tools_message(unknown, list(by_name))
+            message = unknown_tools_message(unknown, list(by_name))
             raise McpError(code=INVALID_PARAMS, message=message)
         return [by_name[name] for name in requested]
 
@@ -442,11 +434,11 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         pinned = sorted(self._always_visible)
         names = [t.name for t in hidden] + pinned
         by_words = [t.name for t in await self._search(hidden, name)]
-        by_pinned_words = _names_sharing_words(name, pinned)
-        by_spelling = difflib.get_close_matches(name, names, n=_MAX_TOOL_SUGGESTIONS)
+        by_pinned_words = names_sharing_words(name, pinned)
+        by_spelling = difflib.get_close_matches(name, names, n=MAX_TOOL_SUGGESTIONS)
         # A near-certain typo (posts_lst) leads: word matches would bury it.
         typos = difflib.get_close_matches(
-            name, names, n=_MAX_TOOL_SUGGESTIONS, cutoff=_TYPO_SIMILARITY
+            name, names, n=MAX_TOOL_SUGGESTIONS, cutoff=_TYPO_SIMILARITY
         )
         # Word matches lead: they named the intended tool first for every
         # guessed name seen in production, spelling only for some.
@@ -456,7 +448,7 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             for n in group
             if n
         ]
-        return list(dict.fromkeys([*typos, *interleaved]))[:_MAX_TOOL_SUGGESTIONS]
+        return list(dict.fromkeys([*typos, *interleaved]))[:MAX_TOOL_SUGGESTIONS]
 
 
 # The overview ends at the first heading ("### Request shapes") or the Args section.
@@ -509,35 +501,6 @@ def _tools_whose_action_spans(query: str, tools: Sequence[Tool]) -> list[Tool]:
 
 def _singular(word: str) -> str:
     return word[:-1] if word.endswith("s") and not word.endswith("ss") else word
-
-
-def _names_sharing_words(guess: str, names: Sequence[str]) -> list[str]:
-    split_camel_case = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", guess)
-    guess_words = set(re.findall(r"[a-z0-9]+", split_camel_case.lower()))
-    shared = {name: len(guess_words & set(name.split("_"))) for name in names}
-    ranked = sorted(
-        (n for n, count in shared.items() if count >= 2), key=lambda n: -shared[n]
-    )
-    return ranked[:_MAX_TOOL_SUGGESTIONS]
-
-
-def _unknown_tools_message(unknown: Sequence[str], names: Sequence[str]) -> str:
-    parts = []
-    for name in unknown:
-        # Spelling leads: a configured name that stopped matching is usually a
-        # typo or a rename, not a guess from intent.
-        closest = list(
-            dict.fromkeys(
-                difflib.get_close_matches(name, names, n=_MAX_TOOL_SUGGESTIONS)
-                + _names_sharing_words(name, names)
-            )
-        )[:_MAX_TOOL_SUGGESTIONS]
-        hint = f" (closest: {', '.join(closest)})" if closest else ""
-        parts.append(f"{name}{hint}")
-    return (
-        f"Unknown tools in ?{_TOOLS_QUERY_PARAM}=: {'; '.join(parts)}. "
-        f"Use ?{_TOOLS_QUERY_PARAM}={_ALL_TOOLS} to list every tool."
-    )
 
 
 _DESCRIPTION_HEADING = re.compile(r"^[ \t]*#{1,6}[ \t]+(.+?)[ \t#]*$", re.MULTILINE)
@@ -1774,119 +1737,19 @@ The upload link has expired. Use media_generate_upload_link to create a new one.
 # ============================================================================
 
 
-def _get_docs_content() -> str:
-    """Fetch and cache documentation content."""
-    cache_key = "docs"
-
-    # Check cache
-    if cache_key in _docs_cache:
-        content, cached_at = _docs_cache[cache_key]
-        if datetime.now() - cached_at < timedelta(hours=_CACHE_TTL_HOURS):
-            return content
-
-    # Fetch fresh content
-    try:
-        response = httpx.get(
-            _DOCS_URL, headers={"User-Agent": mcp_user_agent()}, timeout=30.0
-        )
-        response.raise_for_status()
-        content = response.text
-        _docs_cache[cache_key] = (content, datetime.now())
-        return content
-    except Exception as e:
-        # Return cached content if available, even if expired
-        if cache_key in _docs_cache:
-            return _docs_cache[cache_key][0]
-        raise RuntimeError(f"Failed to fetch documentation: {e}") from e
-
-
-def _search_docs(content: str, query: str, max_results: int = 5) -> list[dict[str, str]]:
-    """Search documentation content for relevant sections."""
-    results: list[dict[str, str]] = []
-    query_lower = query.lower()
-    query_terms = query_lower.split()
-
-    # Split content into sections (by markdown headers)
-    sections = re.split(r'\n(?=#{1,3} )', content)
-
-    scored_sections: list[tuple[int, str, str]] = []
-
-    for section in sections:
-        if not section.strip():
-            continue
-
-        section_lower = section.lower()
-
-        # Calculate relevance score
-        score = 0
-
-        # Exact phrase match (highest priority)
-        if query_lower in section_lower:
-            score += 100
-
-        # Individual term matches
-        for term in query_terms:
-            if term in section_lower:
-                score += 10
-                # Bonus for term in header
-                first_line = section.split('\n')[0].lower()
-                if term in first_line:
-                    score += 20
-
-        if score > 0:
-            # Extract title from first line
-            lines = section.strip().split('\n')
-            title = lines[0].lstrip('#').strip() if lines else "Untitled"
-            scored_sections.append((score, title, section.strip()))
-
-    # Sort by score and take top results
-    scored_sections.sort(key=lambda x: x[0], reverse=True)
-
-    for score, title, section_text in scored_sections[:max_results]:
-        # Truncate long sections
-        if len(section_text) > 1500:
-            section_text = section_text[:1500] + "\n...(truncated)"
-
-        results.append({
-            "title": title,
-            "content": section_text,
-            "relevance": str(score),
-        })
-
-    return results
-
-
 @tool_def("docs_search")
 def docs_search(query: str) -> str:
-    try:
-        content = _get_docs_content()
-        results = _search_docs(content, query)
-
-        if not results:
-            return f"No documentation found for '{query}'. Try different search terms."
-
-        lines = [f"Found {len(results)} relevant section(s) for '{query}':\n"]
-
-        for i, result in enumerate(results, 1):
-            lines.append(f"--- Result {i}: {result['title']} ---")
-            lines.append(result["content"])
-            lines.append("")
-
-        return "\n".join(lines)
-
-    except Exception as e:
-        return f"\u274c Failed to search documentation: {e}"
+    return docs_search_answer(query)
 
 
 # ============================================================================
 # SUPPORT ASSISTANT (paid)
 # ============================================================================
 
-_SUPPORT_TERMINAL = {"completed", "failed", "needs_human"}
 _SUPPORT_ERROR_HINTS = {
-    "insufficient_permissions": "The Support Assistant needs an unrestricted Zernio API key. OAuth connectors (claude.ai, ChatGPT) and restricted or profile-scoped keys cannot use it: connect this server with an API key in the Authorization header.",
+    "insufficient_permissions": SUPPORT_NEEDS_API_KEY,
     "support_run_in_progress": "This thread already has a question running. Wait for it with support_assistant_get_support_answer.",
-    "idempotency_conflict": "This exact question is still being submitted. Call support_ask again with the same arguments in a few seconds.",
+    "idempotency_conflict": SUPPORT_QUESTION_STILL_SUBMITTING,
 }
 
 
@@ -1924,7 +1787,7 @@ async def support_ask(
             max_cost_usd=max_cost_usd,
         )
         run_id = run["runId"]
-        while run.get("status") not in _SUPPORT_TERMINAL and (remaining := deadline - loop.time()) > 0:
+        while run.get("status") not in SUPPORT_TERMINAL_STATUSES and (remaining := deadline - loop.time()) > 0:
             await asyncio.sleep(min(run.get("pollAfterSeconds", 5), remaining))
             run = await client.support_assistant.aget_support_answer(run_id)
     except LateRateLimitError:
@@ -1934,7 +1797,7 @@ async def support_ask(
         return f"Error: {e}" + (f"\n{hint}" if hint else "")
     except LateError as e:
         return f"Error: {e}\nCalling support_ask again with the same arguments returns the same run, never a second charge."
-    if run.get("status") not in _SUPPORT_TERMINAL:
+    if run.get("status") not in SUPPORT_TERMINAL_STATUSES:
         run["next"] = "Still running. Call support_assistant_get_support_answer with this runId after pollAfterSeconds. Calling support_ask again with the same arguments returns this same run."
     return json.dumps(run)
 
