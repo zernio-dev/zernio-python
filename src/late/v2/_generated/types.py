@@ -4468,6 +4468,80 @@ class AdKeyword(TypedDict, total=False):
     metrics: Required[AdKeywordMetricsOption1 | None]
 
 
+class GoogleAccountExtensionAssetOption1AdScheduleItem(TypedDict, total=False):
+    dayOfWeek: Required[str]
+    startHour: Required[float]
+    startMinute: Required[float]
+    endHour: Required[float]
+    endMinute: Required[float]
+
+
+class GoogleAccountExtensionAssetOption1(TypedDict, total=False):
+    assetId: Required[str]
+    status: Required[str]
+    assetResourceName: Required[str]
+    customerAssetResourceName: Required[str]
+    countryCode: Required[str]
+    phoneNumber: Required[str]
+    conversionReportingState: Required[str]
+    conversionAction: Required[str]
+    adSchedule: Required[list[GoogleAccountExtensionAssetOption1AdScheduleItem]]
+
+
+class GoogleAccountExtensionAssetOption2(TypedDict, total=False):
+    assetId: Required[str]
+    status: Required[str]
+    assetResourceName: Required[str]
+    customerAssetResourceName: Required[str]
+    text: Required[str]
+    linkUrl: Required[str]
+    description1: Required[str]
+    description2: Required[str]
+
+
+class GoogleAccountExtensionAssetOption3(TypedDict, total=False):
+    assetId: Required[str]
+    status: Required[str]
+    assetResourceName: Required[str]
+    customerAssetResourceName: Required[str]
+    header: Required[str]
+    values: Required[list[str]]
+
+
+class GoogleAccountExtensionAssetOption4(TypedDict, total=False):
+    assetId: Required[str]
+    status: Required[str]
+    text: Required[str]
+
+
+class GoogleAccountExtensionAssetAddedOption1(TypedDict, total=False):
+    assetId: Required[str]
+    countryCode: Required[str]
+    phoneNumber: Required[str]
+    conversionReportingState: str
+    conversionAction: str
+    adSchedule: list[GoogleAccountExtensionAssetOption1AdScheduleItem]
+
+
+class GoogleAccountExtensionAssetAddedOption2(TypedDict, total=False):
+    assetId: Required[str]
+    text: Required[str]
+    linkUrl: Required[str]
+    description1: str
+    description2: str
+
+
+class GoogleAccountExtensionAssetAddedOption3(TypedDict, total=False):
+    assetId: Required[str]
+    header: Required[str]
+    values: Required[list[str]]
+
+
+class GoogleAccountExtensionAssetAddedOption4(TypedDict, total=False):
+    assetId: Required[str]
+    text: Required[str]
+
+
 class AdBoostJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
@@ -15510,6 +15584,85 @@ class UpdateKeywordBody(TypedDict, total=False):
     cpcBid: float
 
 
+class ListAdAccountExtensionAssetsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    type: Required[Literal["callouts", "sitelinks", "structuredSnippets", "callAssets"]]
+    connectionId: str
+
+
+class ListAdAccountExtensionAssetsResponseMeta(TypedDict, total=False):
+    cachedAt: Required[str | None]
+    platformStale: Required[bool]
+
+
+class ListAdAccountExtensionAssetsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAccountExtensionAsset]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+
+
+class CreateAdAccountExtensionAssetsBodyOption1(TypedDict, total=False):
+    type: Required[Literal["callouts"]]
+    assets: Required[list[str]]
+
+
+class CreateAdAccountExtensionAssetsBodyOption2(TypedDict, total=False):
+    type: Required[Literal["sitelinks"]]
+    assets: Required[list[AdAccountAdRequestSitelinksItem]]
+
+
+class CreateAdAccountExtensionAssetsBodyOption3(TypedDict, total=False):
+    type: Required[Literal["structuredSnippets"]]
+    assets: Required[list[AdAccountAdRequestStructuredSnippetsItem]]
+
+
+class CreateAdAccountExtensionAssetsBodyOption4(TypedDict, total=False):
+    type: Required[Literal["callAssets"]]
+    assets: Required[list[AdAccountAdRequestCallAssetsItem]]
+
+
+class CreateAdAccountExtensionAssetsResponseOption1(TypedDict, total=False):
+    data: Required[list[GoogleAccountExtensionAssetAdded]]
+
+
+class UpdateAdAccountExtensionAssetsBodyUpdatesItemSitelinkAsset(
+    TypedDict, total=False
+):
+    linkText: str
+    description1: str
+    description2: str
+    linkUrl: str
+
+
+class UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset(TypedDict, total=False):
+    calloutText: Required[str]
+
+
+class UpdateAdAccountExtensionAssetsBodyUpdatesItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    sitelinkAsset: UpdateAdAccountExtensionAssetsBodyUpdatesItemSitelinkAsset
+    finalUrls: list[str]
+    calloutAsset: UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset
+    structuredSnippetAsset: AdAccountAdRequestStructuredSnippetsItem
+    callAsset: AdAccountAdRequestCallAssetsItem
+
+
+class UpdateAdAccountExtensionAssetsBody(TypedDict, total=False):
+    type: Required[Literal["callouts", "sitelinks", "structuredSnippets", "callAssets"]]
+    updates: Required[list[UpdateAdAccountExtensionAssetsBodyUpdatesItem]]
+
+
+class UpdateAdAccountExtensionAssetsResponseOption1(TypedDict, total=False):
+    updated: Required[float]
+
+
+class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
+    type: Required[Literal["callouts", "sitelinks", "structuredSnippets", "callAssets"]]
+    connectionId: str
+    stage: Literal["true", "false"]
+
+
 class ValidateAdAccountAdResponseAppliedDefaults(TypedDict, total=False):
     name: str
     budgetType: Literal["daily"]
@@ -24238,6 +24391,18 @@ AdAudienceRequest: TypeAlias = (
 OpenedManagedAdAccount: TypeAlias = (
     OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
 )
+GoogleAccountExtensionAsset: TypeAlias = (
+    GoogleAccountExtensionAssetOption1
+    | GoogleAccountExtensionAssetOption2
+    | GoogleAccountExtensionAssetOption3
+    | GoogleAccountExtensionAssetOption4
+)
+GoogleAccountExtensionAssetAdded: TypeAlias = (
+    GoogleAccountExtensionAssetAddedOption1
+    | GoogleAccountExtensionAssetAddedOption2
+    | GoogleAccountExtensionAssetAddedOption3
+    | GoogleAccountExtensionAssetAddedOption4
+)
 AdValidation: TypeAlias = AdSetValidation
 PostMetricBreakdown: TypeAlias = dict[str, float]
 AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
@@ -24793,6 +24958,22 @@ UpdateKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateKeywordResponse: TypeAlias = AdKeyword | AdChange
 DeleteKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteKeywordResponse: TypeAlias = AdChange
+ListAdAccountExtensionAssetsItem: TypeAlias = GoogleAccountExtensionAsset
+CreateAdAccountExtensionAssetsQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountExtensionAssetsBody: TypeAlias = (
+    CreateAdAccountExtensionAssetsBodyOption1
+    | CreateAdAccountExtensionAssetsBodyOption2
+    | CreateAdAccountExtensionAssetsBodyOption3
+    | CreateAdAccountExtensionAssetsBodyOption4
+)
+CreateAdAccountExtensionAssetsResponse: TypeAlias = (
+    CreateAdAccountExtensionAssetsResponseOption1 | AdChange
+)
+UpdateAdAccountExtensionAssetsQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountExtensionAssetsResponse: TypeAlias = (
+    UpdateAdAccountExtensionAssetsResponseOption1 | AdChange
+)
+DeleteAdAccountExtensionAssetResponse: TypeAlias = AdChange
 ValidateAdAccountAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
@@ -26185,6 +26366,14 @@ __all__ = [
     "CreateAdAccountCreativeBody",
     "CreateAdAccountCreativeQuery",
     "CreateAdAccountCreativeResponse",
+    "CreateAdAccountExtensionAssetsBody",
+    "CreateAdAccountExtensionAssetsBodyOption1",
+    "CreateAdAccountExtensionAssetsBodyOption2",
+    "CreateAdAccountExtensionAssetsBodyOption3",
+    "CreateAdAccountExtensionAssetsBodyOption4",
+    "CreateAdAccountExtensionAssetsQuery",
+    "CreateAdAccountExtensionAssetsResponse",
+    "CreateAdAccountExtensionAssetsResponseOption1",
     "CreateAdAccountFinanceRefreshQuery",
     "CreateAdAccountFinanceRefreshResponse",
     "CreateAdAccountHighDemandPeriodBody",
@@ -26795,6 +26984,8 @@ __all__ = [
     "DeleteAccountGroupResponse",
     "DeleteAccountQuery",
     "DeleteAccountResponse",
+    "DeleteAdAccountExtensionAssetQuery",
+    "DeleteAdAccountExtensionAssetResponse",
     "DeleteAdAccountVideoQuery",
     "DeleteAdAccountVideoResponse",
     "DeleteAdQuery",
@@ -27520,6 +27711,17 @@ __all__ = [
     "GetXTweetResponse",
     "GetYouTubeVideoCaptionsQuery",
     "GetYouTubeVideoCaptionsResponse",
+    "GoogleAccountExtensionAsset",
+    "GoogleAccountExtensionAssetAdded",
+    "GoogleAccountExtensionAssetAddedOption1",
+    "GoogleAccountExtensionAssetAddedOption2",
+    "GoogleAccountExtensionAssetAddedOption3",
+    "GoogleAccountExtensionAssetAddedOption4",
+    "GoogleAccountExtensionAssetOption1",
+    "GoogleAccountExtensionAssetOption1AdScheduleItem",
+    "GoogleAccountExtensionAssetOption2",
+    "GoogleAccountExtensionAssetOption3",
+    "GoogleAccountExtensionAssetOption4",
     "GoogleAnalyticsMetadata",
     "GoogleBusinessAttribute",
     "GoogleBusinessAttributeMetadata",
@@ -27709,6 +27911,10 @@ __all__ = [
     "ListAdAccountCreativesResponse",
     "ListAdAccountDsaRecommendationsQuery",
     "ListAdAccountDsaRecommendationsResponse",
+    "ListAdAccountExtensionAssetsItem",
+    "ListAdAccountExtensionAssetsQuery",
+    "ListAdAccountExtensionAssetsResponse",
+    "ListAdAccountExtensionAssetsResponseMeta",
     "ListAdAccountHighDemandPeriodsItem",
     "ListAdAccountHighDemandPeriodsQuery",
     "ListAdAccountHighDemandPeriodsResponse",
@@ -28960,6 +29166,13 @@ __all__ = [
     "UpdateAccountSettingsResponse",
     "UpdateAdAccountAutomationControlsBody",
     "UpdateAdAccountAutomationControlsResponse",
+    "UpdateAdAccountExtensionAssetsBody",
+    "UpdateAdAccountExtensionAssetsBodyUpdatesItem",
+    "UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset",
+    "UpdateAdAccountExtensionAssetsBodyUpdatesItemSitelinkAsset",
+    "UpdateAdAccountExtensionAssetsQuery",
+    "UpdateAdAccountExtensionAssetsResponse",
+    "UpdateAdAccountExtensionAssetsResponseOption1",
     "UpdateAdBody",
     "UpdateAdBodyAssetGroup",
     "UpdateAdBodyAssetGroupImages",

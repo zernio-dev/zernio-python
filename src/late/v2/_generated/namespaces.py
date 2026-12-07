@@ -13955,6 +13955,186 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_extension_assets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExtensionAssetsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExtensionAssetsResponse:
+        return cast(
+            "t.ListAdAccountExtensionAssetsResponse",
+            self._transport.send(
+                operation_id="listAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_extension_assets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExtensionAssetsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExtensionAssetsResponse:
+        return cast(
+            "t.ListAdAccountExtensionAssetsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_extension_assets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExtensionAssetsQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountExtensionAssetsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountExtensionAssetsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_extension_assets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExtensionAssetsQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountExtensionAssetsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountExtensionAssetsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_extension_assets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountExtensionAssetsQuery | None = None,
+        body: t.CreateAdAccountExtensionAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountExtensionAssetsResponse:
+        return cast(
+            "t.CreateAdAccountExtensionAssetsResponse",
+            self._transport.send(
+                operation_id="createAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_extension_assets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountExtensionAssetsQuery | None = None,
+        body: t.CreateAdAccountExtensionAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountExtensionAssetsResponse:
+        return cast(
+            "t.CreateAdAccountExtensionAssetsResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_extension_assets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.UpdateAdAccountExtensionAssetsQuery | None = None,
+        body: t.UpdateAdAccountExtensionAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountExtensionAssetsResponse:
+        return cast(
+            "t.UpdateAdAccountExtensionAssetsResponse",
+            self._transport.send(
+                operation_id="updateAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_extension_assets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.UpdateAdAccountExtensionAssetsQuery | None = None,
+        body: t.UpdateAdAccountExtensionAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountExtensionAssetsResponse:
+        return cast(
+            "t.UpdateAdAccountExtensionAssetsResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountExtensionAssets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_extension_asset(
+        self,
+        *,
+        ad_account_id: str,
+        asset_id: str,
+        query: t.DeleteAdAccountExtensionAssetQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountExtensionAssetResponse:
+        return cast(
+            "t.DeleteAdAccountExtensionAssetResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountExtensionAsset",
+                path={"adAccountId": ad_account_id, "assetId": asset_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_extension_asset(
+        self,
+        *,
+        ad_account_id: str,
+        asset_id: str,
+        query: t.DeleteAdAccountExtensionAssetQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountExtensionAssetResponse:
+        return cast(
+            "t.DeleteAdAccountExtensionAssetResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountExtensionAsset",
+                path={"adAccountId": ad_account_id, "assetId": asset_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def validate_ad_account_ad(
         self,
         *,

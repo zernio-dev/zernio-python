@@ -922,6 +922,20 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateKeyword": OperationSpec(method="PATCH", path="/keywords/{keywordId}"),
     "deleteKeyword": OperationSpec(method="DELETE", path="/keywords/{keywordId}"),
+    "listAdAccountExtensionAssets": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/extension-assets", cursor="query"
+    ),
+    "createAdAccountExtensionAssets": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/extension-assets",
+        idempotency_required=True,
+    ),
+    "updateAdAccountExtensionAssets": OperationSpec(
+        method="PATCH", path="/ad-accounts/{adAccountId}/extension-assets"
+    ),
+    "deleteAdAccountExtensionAsset": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/extension-assets/{assetId}"
+    ),
     "validateAdAccountAd": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/ads/validations"
     ),
