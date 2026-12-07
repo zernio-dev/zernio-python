@@ -7107,6 +7107,9 @@ def register_generated_tools(mcp, _get_client):
         contact_phone: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
+        brand_name: str | None = None,
+        applying_for: Literal["own", "client"] | None = None,
+        client_note: str | None = None,
         switch_billing: bool | None = None,
     ) -> str:
         """Apply for ad accounts by Zernio
@@ -7135,7 +7138,10 @@ def register_generated_tools(mcp, _get_client):
             contact_email: An address on the website's domain. A code to confirm it is emailed to it. (required)
             contact_phone
             registered_address: The registered address. Defaults to the workspace's billing address.
-            registration_document_key: A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`.
+            registration_document_key: A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`. A document of another kind, or issued in another country than `country`, is refused (400) unless it could not be read clearly.
+            brand_name: The brand or trading name the ads and the website show, when it differs from the legal name.
+            applying_for: `own` for your own business, `client` when you apply for a client's business (an agency or freelancer).
+            client_note: Required with `applyingFor: client`: how you work with that client, in a sentence.
             accept_fee: Must be true: accepts the Zernio fee on media spend. (required)
             switch_billing: True to switch a per-seat workspace to usage-based billing in the same request."""
         client = _get_client()
@@ -7153,6 +7159,9 @@ def register_generated_tools(mcp, _get_client):
                 contact_phone=contact_phone,
                 registered_address=registered_address,
                 registration_document_key=registration_document_key,
+                brand_name=brand_name,
+                applying_for=applying_for,
+                client_note=client_note,
                 accept_fee=accept_fee,
                 switch_billing=switch_billing,
             )
@@ -7294,6 +7303,42 @@ def register_generated_tools(mcp, _get_client):
         try:
             response = client.ad_accounts.change_managed_ads_contact_email(
                 contact_email=contact_email
+            )
+            return _format_response(response)
+        except Exception as e:
+            raise ToolError(f"Error: {e}") from e
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Answer the review's request for a detail",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        )
+    )
+    def ad_accounts_answer_managed_ads_info_request(
+        enrollment_id: str, answer: str, request_id: str | None = None
+    ) -> str:
+        """Answer the review's request for a detail
+
+        Answers the detail Zernio's review asked for on a pending application (`enrollment.infoRequest`). The answer goes to the person deciding the application; answering again replaces it.
+
+        ### Errors
+
+        - 409 `invalid_resource_state`: the application is not waiting for a detail from you, or `requestId` is not the question asked now.
+
+        Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
+
+        Platforms: meta, google
+
+        Args:
+            enrollment_id: The application's `id`. (required)
+            request_id: The `infoRequest.id` you answer. If the question was replaced meanwhile, the answer is refused (409) instead of filed under the new one.
+            answer: (required)"""
+        client = _get_client()
+        try:
+            response = client.ad_accounts.answer_managed_ads_info_request(
+                enrollment_id=enrollment_id, request_id=request_id, answer=answer
             )
             return _format_response(response)
         except Exception as e:
@@ -37157,7 +37202,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Send events to every destination
 
-        The recommended way to send conversions. Sends conversion events once and forwards them to every ad platform destination saved for the profile (see `POST /v1/events/forwarding-rules`), or to the `destinations` given in the request.
+        The recommended way to send conversions. Sends conversion events once and forwards them to every destination saved for the profile, ad platforms, CRMs and email, affiliate or custom endpoints alike (see `POST /v1/events/forwarding-rules`), or to the `destinations` given in the request.
 
         Ads access is included on usage-based plans; legacy plans need the Ads add-on.
 
@@ -37169,9 +37214,9 @@ def register_generated_tools(mcp, _get_client):
 
         ### Consent
 
-        Send each visitor's consent on the event (`events[].consent`) or for the whole request (`consent`), as Google Consent Mode's four signals. Zernio applies it per destination for visitors in the EEA, the UK and Switzerland, read from `user.country` (website events use the visitor's ...
+        Send each visitor's consent on the event (`events[].consent`) or for the whole request (`consent`), as Google Consent Mode's four signals. Zernio applies it per destination for visitors in the EEA, the UK and Switzerland, read from ...
 
-        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, gohighlevel
+        Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
 
         Args:
             profile_id: Profile the events belong to. Its saved destinations receive the events. (required)
@@ -61322,6 +61367,18 @@ def register_generated_tools(mcp, _get_client):
                 "campaign.status_changed",
                 "ad.video.processed",
                 "ad_rule.triggered",
+                "managed_ads.application.submitted",
+                "managed_ads.application.needs_info",
+                "managed_ads.application.approved",
+                "managed_ads.application.rejected",
+                "managed_ads.account.opened",
+                "managed_ads.account.ready",
+                "managed_ads.account.paused",
+                "managed_ads.account.resumed",
+                "managed_ads.verification.action_needed",
+                "managed_ads.verification.verified",
+                "managed_ads.balance.low",
+                "managed_ads.ad.review",
                 "automation.check.completed",
                 "automation.action.applied",
                 "automation.action.failed",
@@ -61569,6 +61626,18 @@ def register_generated_tools(mcp, _get_client):
                 "campaign.status_changed",
                 "ad.video.processed",
                 "ad_rule.triggered",
+                "managed_ads.application.submitted",
+                "managed_ads.application.needs_info",
+                "managed_ads.application.approved",
+                "managed_ads.application.rejected",
+                "managed_ads.account.opened",
+                "managed_ads.account.ready",
+                "managed_ads.account.paused",
+                "managed_ads.account.resumed",
+                "managed_ads.verification.action_needed",
+                "managed_ads.verification.verified",
+                "managed_ads.balance.low",
+                "managed_ads.ad.review",
                 "automation.check.completed",
                 "automation.action.applied",
                 "automation.action.failed",
@@ -62017,6 +62086,18 @@ def register_generated_tools(mcp, _get_client):
             "lead.received",
             "conversion.received",
             "tracking_site.ready",
+            "managed_ads.application.submitted",
+            "managed_ads.application.needs_info",
+            "managed_ads.application.approved",
+            "managed_ads.application.rejected",
+            "managed_ads.account.opened",
+            "managed_ads.account.ready",
+            "managed_ads.account.paused",
+            "managed_ads.account.resumed",
+            "managed_ads.verification.action_needed",
+            "managed_ads.verification.verified",
+            "managed_ads.balance.low",
+            "managed_ads.ad.review",
             "whatsapp.template.status_updated",
             "whatsapp.template.category_updated",
             "whatsapp.account.name_status_updated",
@@ -66928,6 +67009,7 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
     "ad_accounts_add_account_callouts": ("ads:write",),
     "ad_accounts_add_account_sitelinks": ("ads:write",),
     "ad_accounts_add_account_structured_snippets": ("ads:write",),
+    "ad_accounts_answer_managed_ads_info_request": ("ads:write",),
     "ad_accounts_ask_managed_ads_owner": ("ads:write",),
     "ad_accounts_assign_ad_account_user": ("ads:write",),
     "ad_accounts_assign_page_user": ("ads:write",),

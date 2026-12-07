@@ -2272,25 +2272,35 @@ class AccountsNamespace:
         )
 
     def delete_account(
-        self, *, account_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        query: t.DeleteAccountQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteAccountResponse:
         return cast(
             "t.DeleteAccountResponse",
             self._transport.send(
                 operation_id="deleteAccount",
                 path={"accountId": account_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def adelete_account(
-        self, *, account_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        query: t.DeleteAccountQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteAccountResponse:
         return cast(
             "t.DeleteAccountResponse",
             await self._transport.asend(
                 operation_id="deleteAccount",
                 path={"accountId": account_id},
+                query=query,
                 options=options,
             ),
         )
@@ -3337,6 +3347,40 @@ class AccountsNamespace:
             ),
         )
 
+    def update_ad_identity(
+        self,
+        *,
+        account_id: str,
+        body: t.UpdateAdIdentityBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdIdentityResponse:
+        return cast(
+            "t.UpdateAdIdentityResponse",
+            self._transport.send(
+                operation_id="updateAdIdentity",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_identity(
+        self,
+        *,
+        account_id: str,
+        body: t.UpdateAdIdentityBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdIdentityResponse:
+        return cast(
+            "t.UpdateAdIdentityResponse",
+            await self._transport.asend(
+                operation_id="updateAdIdentity",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_page_info(
         self, *, account_id: str, **options: Unpack[CallOptions]
     ) -> t.GetPageInfoResponse:
@@ -3393,6 +3437,82 @@ class AccountsNamespace:
                 body=body,
                 options=options,
             ),
+        )
+
+    def list_business_partners(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListBusinessPartnersResponse:
+        return cast(
+            "t.ListBusinessPartnersResponse",
+            self._transport.send(
+                operation_id="listBusinessPartners",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def alist_business_partners(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListBusinessPartnersResponse:
+        return cast(
+            "t.ListBusinessPartnersResponse",
+            await self._transport.asend(
+                operation_id="listBusinessPartners",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    def create_business_partner(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateBusinessPartnerBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateBusinessPartnerResponse:
+        return cast(
+            "t.CreateBusinessPartnerResponse",
+            self._transport.send(
+                operation_id="createBusinessPartner",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_business_partner(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateBusinessPartnerBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateBusinessPartnerResponse:
+        return cast(
+            "t.CreateBusinessPartnerResponse",
+            await self._transport.asend(
+                operation_id="createBusinessPartner",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_business_partner(
+        self, *, account_id: str, business_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteBusinessPartner",
+            path={"accountId": account_id, "businessId": business_id},
+            options=options,
+        )
+
+    async def adelete_business_partner(
+        self, *, account_id: str, business_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteBusinessPartner",
+            path={"accountId": account_id, "businessId": business_id},
+            options=options,
         )
 
     def list_post_collaborators(
@@ -4287,25 +4407,35 @@ class PostsNamespace:
         )
 
     def create_post_retry(
-        self, *, post_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        post_id: str,
+        body: t.CreatePostRetryBody,
+        **options: Unpack[CallOptions],
     ) -> t.CreatePostRetryResponse:
         return cast(
             "t.CreatePostRetryResponse",
             self._transport.send(
                 operation_id="createPostRetry",
                 path={"postId": post_id},
+                body=body,
                 options=options,
             ),
         )
 
     async def acreate_post_retry(
-        self, *, post_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        post_id: str,
+        body: t.CreatePostRetryBody,
+        **options: Unpack[CallOptions],
     ) -> t.CreatePostRetryResponse:
         return cast(
             "t.CreatePostRetryResponse",
             await self._transport.asend(
                 operation_id="createPostRetry",
                 path={"postId": post_id},
+                body=body,
                 options=options,
             ),
         )
@@ -8122,6 +8252,126 @@ class AdsNamespace:
             operation_id="deleteResultMetric", path={"key": key}, options=options
         )
 
+    def browse_ad_account_targeting(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.BrowseAdAccountTargetingQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.BrowseAdAccountTargetingResponse:
+        return cast(
+            "t.BrowseAdAccountTargetingResponse",
+            self._transport.send(
+                operation_id="browseAdAccountTargeting",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def abrowse_ad_account_targeting(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.BrowseAdAccountTargetingQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.BrowseAdAccountTargetingResponse:
+        return cast(
+            "t.BrowseAdAccountTargetingResponse",
+            await self._transport.asend(
+                operation_id="browseAdAccountTargeting",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_ad_previews(
+        self,
+        *,
+        ad_id: str,
+        query: t.GetAdPreviewsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdPreviewsResponse:
+        return cast(
+            "t.GetAdPreviewsResponse",
+            self._transport.send(
+                operation_id="getAdPreviews",
+                path={"adId": ad_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_previews(
+        self,
+        *,
+        ad_id: str,
+        query: t.GetAdPreviewsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdPreviewsResponse:
+        return cast(
+            "t.GetAdPreviewsResponse",
+            await self._transport.asend(
+                operation_id="getAdPreviews",
+                path={"adId": ad_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def search_ad_library(
+        self,
+        *,
+        query: t.SearchAdLibraryQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.SearchAdLibraryResponse:
+        return cast(
+            "t.SearchAdLibraryResponse",
+            self._transport.send(
+                operation_id="searchAdLibrary", query=query, options=options
+            ),
+        )
+
+    async def asearch_ad_library(
+        self,
+        *,
+        query: t.SearchAdLibraryQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.SearchAdLibraryResponse:
+        return cast(
+            "t.SearchAdLibraryResponse",
+            await self._transport.asend(
+                operation_id="searchAdLibrary", query=query, options=options
+            ),
+        )
+
+    def search_ad_library_all(
+        self,
+        *,
+        query: t.SearchAdLibraryQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.SearchAdLibraryItem]:
+        return cast(
+            "Iterator[t.SearchAdLibraryItem]",
+            self._transport.paginate(
+                operation_id="searchAdLibrary", query=query, options=options
+            ),
+        )
+
+    def asearch_ad_library_all(
+        self,
+        *,
+        query: t.SearchAdLibraryQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.SearchAdLibraryItem]:
+        return cast(
+            "AsyncIterator[t.SearchAdLibraryItem]",
+            self._transport.apaginate(
+                operation_id="searchAdLibrary", query=query, options=options
+            ),
+        )
+
     def list_account_lead_forms(
         self,
         *,
@@ -8190,6 +8440,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_account_lead_form(
+        self,
+        *,
+        account_id: str,
+        query: t.CreateAccountLeadFormQuery | None = None,
+        body: t.CreateAccountLeadFormBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAccountLeadFormResponse:
+        return cast(
+            "t.CreateAccountLeadFormResponse",
+            self._transport.send(
+                operation_id="createAccountLeadForm",
+                path={"accountId": account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_account_lead_form(
+        self,
+        *,
+        account_id: str,
+        query: t.CreateAccountLeadFormQuery | None = None,
+        body: t.CreateAccountLeadFormBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAccountLeadFormResponse:
+        return cast(
+            "t.CreateAccountLeadFormResponse",
+            await self._transport.asend(
+                operation_id="createAccountLeadForm",
+                path={"accountId": account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_lead_form(
         self, *, form_id: str, query: t.GetLeadFormQuery, **options: Unpack[CallOptions]
     ) -> t.GetLeadFormResponse:
@@ -8211,6 +8499,144 @@ class AdsNamespace:
             await self._transport.asend(
                 operation_id="getLeadForm",
                 path={"formId": form_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def delete_lead_form(
+        self,
+        *,
+        form_id: str,
+        query: t.DeleteLeadFormQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteLeadFormResponse:
+        return cast(
+            "t.DeleteLeadFormResponse",
+            self._transport.send(
+                operation_id="deleteLeadForm",
+                path={"formId": form_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_lead_form(
+        self,
+        *,
+        form_id: str,
+        query: t.DeleteLeadFormQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteLeadFormResponse:
+        return cast(
+            "t.DeleteLeadFormResponse",
+            await self._transport.asend(
+                operation_id="deleteLeadForm",
+                path={"formId": form_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_lead_form_test_lead(
+        self,
+        *,
+        form_id: str,
+        body: t.CreateLeadFormTestLeadBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateLeadFormTestLeadResponse:
+        return cast(
+            "t.CreateLeadFormTestLeadResponse",
+            self._transport.send(
+                operation_id="createLeadFormTestLead",
+                path={"formId": form_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_lead_form_test_lead(
+        self,
+        *,
+        form_id: str,
+        body: t.CreateLeadFormTestLeadBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateLeadFormTestLeadResponse:
+        return cast(
+            "t.CreateLeadFormTestLeadResponse",
+            await self._transport.asend(
+                operation_id="createLeadFormTestLead",
+                path={"formId": form_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_lead_form_test_leads(
+        self,
+        *,
+        form_id: str,
+        query: t.DeleteLeadFormTestLeadsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteLeadFormTestLeadsResponse:
+        return cast(
+            "t.DeleteLeadFormTestLeadsResponse",
+            self._transport.send(
+                operation_id="deleteLeadFormTestLeads",
+                path={"formId": form_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_lead_form_test_leads(
+        self,
+        *,
+        form_id: str,
+        query: t.DeleteLeadFormTestLeadsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteLeadFormTestLeadsResponse:
+        return cast(
+            "t.DeleteLeadFormTestLeadsResponse",
+            await self._transport.asend(
+                operation_id="deleteLeadFormTestLeads",
+                path={"formId": form_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def delete_lead_form_test_lead(
+        self,
+        *,
+        form_id: str,
+        lead_id: str,
+        query: t.DeleteLeadFormTestLeadQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteLeadFormTestLeadResponse:
+        return cast(
+            "t.DeleteLeadFormTestLeadResponse",
+            self._transport.send(
+                operation_id="deleteLeadFormTestLead",
+                path={"formId": form_id, "leadId": lead_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_lead_form_test_lead(
+        self,
+        *,
+        form_id: str,
+        lead_id: str,
+        query: t.DeleteLeadFormTestLeadQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteLeadFormTestLeadResponse:
+        return cast(
+            "t.DeleteLeadFormTestLeadResponse",
+            await self._transport.asend(
+                operation_id="deleteLeadFormTestLead",
+                path={"formId": form_id, "leadId": lead_id},
                 query=query,
                 options=options,
             ),
@@ -8284,6 +8710,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_creative(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCreativeQuery | None = None,
+        body: t.CreateAdAccountCreativeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCreativeResponse:
+        return cast(
+            "t.CreateAdAccountCreativeResponse",
+            self._transport.send(
+                operation_id="createAdAccountCreative",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_creative(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCreativeQuery | None = None,
+        body: t.CreateAdAccountCreativeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCreativeResponse:
+        return cast(
+            "t.CreateAdAccountCreativeResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountCreative",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_creative(
         self,
         *,
@@ -8314,6 +8778,116 @@ class AdsNamespace:
                 operation_id="getCreative",
                 path={"creativeId": creative_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def update_creative(
+        self,
+        *,
+        creative_id: str,
+        query: t.UpdateCreativeQuery,
+        body: t.UpdateCreativeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCreativeResponse:
+        return cast(
+            "t.UpdateCreativeResponse",
+            self._transport.send(
+                operation_id="updateCreative",
+                path={"creativeId": creative_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_creative(
+        self,
+        *,
+        creative_id: str,
+        query: t.UpdateCreativeQuery,
+        body: t.UpdateCreativeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCreativeResponse:
+        return cast(
+            "t.UpdateCreativeResponse",
+            await self._transport.asend(
+                operation_id="updateCreative",
+                path={"creativeId": creative_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_creative(
+        self,
+        *,
+        creative_id: str,
+        query: t.DeleteCreativeQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteCreativeResponse:
+        return cast(
+            "t.DeleteCreativeResponse",
+            self._transport.send(
+                operation_id="deleteCreative",
+                path={"creativeId": creative_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_creative(
+        self,
+        *,
+        creative_id: str,
+        query: t.DeleteCreativeQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteCreativeResponse:
+        return cast(
+            "t.DeleteCreativeResponse",
+            await self._transport.asend(
+                operation_id="deleteCreative",
+                path={"creativeId": creative_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def validate_ad_account_creative(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ValidateAdAccountCreativeQuery | None = None,
+        body: t.ValidateAdAccountCreativeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ValidateAdAccountCreativeResponse:
+        return cast(
+            "t.ValidateAdAccountCreativeResponse",
+            self._transport.send(
+                operation_id="validateAdAccountCreative",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def avalidate_ad_account_creative(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ValidateAdAccountCreativeQuery | None = None,
+        body: t.ValidateAdAccountCreativeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ValidateAdAccountCreativeResponse:
+        return cast(
+            "t.ValidateAdAccountCreativeResponse",
+            await self._transport.asend(
+                operation_id="validateAdAccountCreative",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
                 options=options,
             ),
         )
@@ -8478,6 +9052,460 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_reach_estimate(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountReachEstimateQuery | None = None,
+        body: t.CreateAdAccountReachEstimateBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountReachEstimateResponse:
+        return cast(
+            "t.CreateAdAccountReachEstimateResponse",
+            self._transport.send(
+                operation_id="createAdAccountReachEstimate",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_reach_estimate(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountReachEstimateQuery | None = None,
+        body: t.CreateAdAccountReachEstimateBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountReachEstimateResponse:
+        return cast(
+            "t.CreateAdAccountReachEstimateResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountReachEstimate",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_preview(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountPreviewQuery | None = None,
+        body: t.CreateAdAccountPreviewBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountPreviewResponse:
+        return cast(
+            "t.CreateAdAccountPreviewResponse",
+            self._transport.send(
+                operation_id="createAdAccountPreview",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_preview(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountPreviewQuery | None = None,
+        body: t.CreateAdAccountPreviewBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountPreviewResponse:
+        return cast(
+            "t.CreateAdAccountPreviewResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountPreview",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_account_instagram_posts(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAccountInstagramPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAccountInstagramPostsResponse:
+        return cast(
+            "t.ListAccountInstagramPostsResponse",
+            self._transport.send(
+                operation_id="listAccountInstagramPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_account_instagram_posts(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAccountInstagramPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAccountInstagramPostsResponse:
+        return cast(
+            "t.ListAccountInstagramPostsResponse",
+            await self._transport.asend(
+                operation_id="listAccountInstagramPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_account_instagram_posts_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAccountInstagramPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAccountInstagramPostsItem]:
+        return cast(
+            "Iterator[t.ListAccountInstagramPostsItem]",
+            self._transport.paginate(
+                operation_id="listAccountInstagramPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_account_instagram_posts_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAccountInstagramPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAccountInstagramPostsItem]:
+        return cast(
+            "AsyncIterator[t.ListAccountInstagramPostsItem]",
+            self._transport.apaginate(
+                operation_id="listAccountInstagramPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_instagram_identities(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountInstagramIdentitiesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountInstagramIdentitiesResponse:
+        return cast(
+            "t.ListAdAccountInstagramIdentitiesResponse",
+            self._transport.send(
+                operation_id="listAdAccountInstagramIdentities",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_instagram_identities(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountInstagramIdentitiesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountInstagramIdentitiesResponse:
+        return cast(
+            "t.ListAdAccountInstagramIdentitiesResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountInstagramIdentities",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_account_catalogs(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAccountCatalogsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAccountCatalogsResponse:
+        return cast(
+            "t.ListAccountCatalogsResponse",
+            self._transport.send(
+                operation_id="listAccountCatalogs",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_account_catalogs(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAccountCatalogsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAccountCatalogsResponse:
+        return cast(
+            "t.ListAccountCatalogsResponse",
+            await self._transport.asend(
+                operation_id="listAccountCatalogs",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_catalog(
+        self,
+        *,
+        catalog_id: str,
+        query: t.GetCatalogQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCatalogResponse:
+        return cast(
+            "t.GetCatalogResponse",
+            self._transport.send(
+                operation_id="getCatalog",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_catalog(
+        self,
+        *,
+        catalog_id: str,
+        query: t.GetCatalogQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCatalogResponse:
+        return cast(
+            "t.GetCatalogResponse",
+            await self._transport.asend(
+                operation_id="getCatalog",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_catalog_products(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogProductsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogProductsResponse:
+        return cast(
+            "t.ListCatalogProductsResponse",
+            self._transport.send(
+                operation_id="listCatalogProducts",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_catalog_products(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogProductsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogProductsResponse:
+        return cast(
+            "t.ListCatalogProductsResponse",
+            await self._transport.asend(
+                operation_id="listCatalogProducts",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_catalog_products_all(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogProductsQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListCatalogProductsItem]:
+        return cast(
+            "Iterator[t.ListCatalogProductsItem]",
+            self._transport.paginate(
+                operation_id="listCatalogProducts",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_catalog_products_all(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogProductsQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListCatalogProductsItem]:
+        return cast(
+            "AsyncIterator[t.ListCatalogProductsItem]",
+            self._transport.apaginate(
+                operation_id="listCatalogProducts",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        product_id: str,
+        query: t.GetCatalogProductQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCatalogProductResponse:
+        return cast(
+            "t.GetCatalogProductResponse",
+            self._transport.send(
+                operation_id="getCatalogProduct",
+                path={"catalogId": catalog_id, "productId": product_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        product_id: str,
+        query: t.GetCatalogProductQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCatalogProductResponse:
+        return cast(
+            "t.GetCatalogProductResponse",
+            await self._transport.asend(
+                operation_id="getCatalogProduct",
+                path={"catalogId": catalog_id, "productId": product_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_catalog_product_sets(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogProductSetsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogProductSetsResponse:
+        return cast(
+            "t.ListCatalogProductSetsResponse",
+            self._transport.send(
+                operation_id="listCatalogProductSets",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_catalog_product_sets(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogProductSetsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogProductSetsResponse:
+        return cast(
+            "t.ListCatalogProductSetsResponse",
+            await self._transport.asend(
+                operation_id="listCatalogProductSets",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_catalog_feeds(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogFeedsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogFeedsResponse:
+        return cast(
+            "t.ListCatalogFeedsResponse",
+            self._transport.send(
+                operation_id="listCatalogFeeds",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_catalog_feeds(
+        self,
+        *,
+        catalog_id: str,
+        query: t.ListCatalogFeedsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogFeedsResponse:
+        return cast(
+            "t.ListCatalogFeedsResponse",
+            await self._transport.asend(
+                operation_id="listCatalogFeeds",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_catalog_batch(
+        self,
+        *,
+        catalog_id: str,
+        handle: str,
+        query: t.GetCatalogBatchQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCatalogBatchResponse:
+        return cast(
+            "t.GetCatalogBatchResponse",
+            self._transport.send(
+                operation_id="getCatalogBatch",
+                path={"catalogId": catalog_id, "handle": handle},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_catalog_batch(
+        self,
+        *,
+        catalog_id: str,
+        handle: str,
+        query: t.GetCatalogBatchQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCatalogBatchResponse:
+        return cast(
+            "t.GetCatalogBatchResponse",
+            await self._transport.asend(
+                operation_id="getCatalogBatch",
+                path={"catalogId": catalog_id, "handle": handle},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_images(
         self,
         *,
@@ -8542,6 +9570,44 @@ class AdsNamespace:
                 operation_id="listAdAccountImages",
                 path={"adAccountId": ad_account_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_image(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountImageQuery | None = None,
+        body: t.CreateAdAccountImageBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountImageResponse:
+        return cast(
+            "t.CreateAdAccountImageResponse",
+            self._transport.send(
+                operation_id="createAdAccountImage",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_image(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountImageQuery | None = None,
+        body: t.CreateAdAccountImageBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountImageResponse:
+        return cast(
+            "t.CreateAdAccountImageResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountImage",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
                 options=options,
             ),
         )
@@ -8688,6 +9754,42 @@ class AdsNamespace:
             ),
         )
 
+    def delete_ad_account_video(
+        self,
+        *,
+        ad_account_id: str,
+        video_id: str,
+        query: t.DeleteAdAccountVideoQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountVideoResponse:
+        return cast(
+            "t.DeleteAdAccountVideoResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountVideo",
+                path={"adAccountId": ad_account_id, "videoId": video_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_video(
+        self,
+        *,
+        ad_account_id: str,
+        video_id: str,
+        query: t.DeleteAdAccountVideoQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountVideoResponse:
+        return cast(
+            "t.DeleteAdAccountVideoResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountVideo",
+                path={"adAccountId": ad_account_id, "videoId": video_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def get_ad_media(
         self,
         *,
@@ -8717,6 +9819,392 @@ class AdsNamespace:
             await self._transport.asend(
                 operation_id="getAdMedia",
                 path={"adId": ad_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_high_demand_periods(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountHighDemandPeriodsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountHighDemandPeriodsResponse:
+        return cast(
+            "t.ListAdAccountHighDemandPeriodsResponse",
+            self._transport.send(
+                operation_id="listAdAccountHighDemandPeriods",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_high_demand_periods(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountHighDemandPeriodsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountHighDemandPeriodsResponse:
+        return cast(
+            "t.ListAdAccountHighDemandPeriodsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountHighDemandPeriods",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_high_demand_periods_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountHighDemandPeriodsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountHighDemandPeriodsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountHighDemandPeriodsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountHighDemandPeriods",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_high_demand_periods_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountHighDemandPeriodsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountHighDemandPeriodsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountHighDemandPeriodsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountHighDemandPeriods",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_high_demand_period(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountHighDemandPeriodQuery | None = None,
+        body: t.CreateAdAccountHighDemandPeriodBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountHighDemandPeriodResponse:
+        return cast(
+            "t.CreateAdAccountHighDemandPeriodResponse",
+            self._transport.send(
+                operation_id="createAdAccountHighDemandPeriod",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_high_demand_period(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountHighDemandPeriodQuery | None = None,
+        body: t.CreateAdAccountHighDemandPeriodBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountHighDemandPeriodResponse:
+        return cast(
+            "t.CreateAdAccountHighDemandPeriodResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountHighDemandPeriod",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_value_rule_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountValueRuleSetsResponse:
+        return cast(
+            "t.ListAdAccountValueRuleSetsResponse",
+            self._transport.send(
+                operation_id="listAdAccountValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_value_rule_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountValueRuleSetsResponse:
+        return cast(
+            "t.ListAdAccountValueRuleSetsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_value_rule_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountValueRuleSetsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountValueRuleSetsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_value_rule_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountValueRuleSetsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountValueRuleSetsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        value_rule_set_id: str,
+        query: t.GetAdAccountValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountValueRuleSetResponse:
+        return cast(
+            "t.GetAdAccountValueRuleSetResponse",
+            self._transport.send(
+                operation_id="getAdAccountValueRuleSet",
+                path={
+                    "adAccountId": ad_account_id,
+                    "valueRuleSetId": value_rule_set_id,
+                },
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        value_rule_set_id: str,
+        query: t.GetAdAccountValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountValueRuleSetResponse:
+        return cast(
+            "t.GetAdAccountValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountValueRuleSet",
+                path={
+                    "adAccountId": ad_account_id,
+                    "valueRuleSetId": value_rule_set_id,
+                },
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_studies(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountStudiesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountStudiesResponse:
+        return cast(
+            "t.ListAdAccountStudiesResponse",
+            self._transport.send(
+                operation_id="listAdAccountStudies",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_studies(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountStudiesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountStudiesResponse:
+        return cast(
+            "t.ListAdAccountStudiesResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountStudies",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_studies_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountStudiesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountStudiesItem]:
+        return cast(
+            "Iterator[t.ListAdAccountStudiesItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountStudies",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_studies_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountStudiesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountStudiesItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountStudiesItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountStudies",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_advertisable_apps(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAdvertisableAppsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAdvertisableAppsResponse:
+        return cast(
+            "t.ListAdAccountAdvertisableAppsResponse",
+            self._transport.send(
+                operation_id="listAdAccountAdvertisableApps",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_advertisable_apps(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAdvertisableAppsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAdvertisableAppsResponse:
+        return cast(
+            "t.ListAdAccountAdvertisableAppsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAdvertisableApps",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_dsa_defaults(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountDsaDefaultsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountDsaDefaultsResponse:
+        return cast(
+            "t.GetAdAccountDsaDefaultsResponse",
+            self._transport.send(
+                operation_id="getAdAccountDsaDefaults",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_dsa_defaults(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountDsaDefaultsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountDsaDefaultsResponse:
+        return cast(
+            "t.GetAdAccountDsaDefaultsResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountDsaDefaults",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_dsa_recommendations(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountDsaRecommendationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountDsaRecommendationsResponse:
+        return cast(
+            "t.ListAdAccountDsaRecommendationsResponse",
+            self._transport.send(
+                operation_id="listAdAccountDsaRecommendations",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_dsa_recommendations(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountDsaRecommendationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountDsaRecommendationsResponse:
+        return cast(
+            "t.ListAdAccountDsaRecommendationsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountDsaRecommendations",
+                path={"adAccountId": ad_account_id},
                 query=query,
                 options=options,
             ),
@@ -9258,6 +10746,324 @@ class AdsNamespace:
             ),
         )
 
+    def list_businesses(
+        self,
+        *,
+        account_id: str,
+        query: t.ListBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListBusinessesResponse:
+        return cast(
+            "t.ListBusinessesResponse",
+            self._transport.send(
+                operation_id="listBusinesses",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_businesses(
+        self,
+        *,
+        account_id: str,
+        query: t.ListBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListBusinessesResponse:
+        return cast(
+            "t.ListBusinessesResponse",
+            await self._transport.asend(
+                operation_id="listBusinesses",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_businesses_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListBusinessesItem]:
+        return cast(
+            "Iterator[t.ListBusinessesItem]",
+            self._transport.paginate(
+                operation_id="listBusinesses",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_businesses_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListBusinessesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListBusinessesItem]:
+        return cast(
+            "AsyncIterator[t.ListBusinessesItem]",
+            self._transport.apaginate(
+                operation_id="listBusinesses",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_business_users(
+        self, *, account_id: str, business_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListBusinessUsersResponse:
+        return cast(
+            "t.ListBusinessUsersResponse",
+            self._transport.send(
+                operation_id="listBusinessUsers",
+                path={"accountId": account_id, "businessId": business_id},
+                options=options,
+            ),
+        )
+
+    async def alist_business_users(
+        self, *, account_id: str, business_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListBusinessUsersResponse:
+        return cast(
+            "t.ListBusinessUsersResponse",
+            await self._transport.asend(
+                operation_id="listBusinessUsers",
+                path={"accountId": account_id, "businessId": business_id},
+                options=options,
+            ),
+        )
+
+    def list_page_users(
+        self,
+        *,
+        account_id: str,
+        page_id: str,
+        query: t.ListPageUsersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPageUsersResponse:
+        return cast(
+            "t.ListPageUsersResponse",
+            self._transport.send(
+                operation_id="listPageUsers",
+                path={"accountId": account_id, "pageId": page_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_page_users(
+        self,
+        *,
+        account_id: str,
+        page_id: str,
+        query: t.ListPageUsersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPageUsersResponse:
+        return cast(
+            "t.ListPageUsersResponse",
+            await self._transport.asend(
+                operation_id="listPageUsers",
+                path={"accountId": account_id, "pageId": page_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def assign_page_user(
+        self,
+        *,
+        account_id: str,
+        page_id: str,
+        user_id: str,
+        query: t.AssignPageUserQuery | None = None,
+        body: t.AssignPageUserBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AssignPageUserResponse:
+        return cast(
+            "t.AssignPageUserResponse",
+            self._transport.send(
+                operation_id="assignPageUser",
+                path={"accountId": account_id, "pageId": page_id, "userId": user_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aassign_page_user(
+        self,
+        *,
+        account_id: str,
+        page_id: str,
+        user_id: str,
+        query: t.AssignPageUserQuery | None = None,
+        body: t.AssignPageUserBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AssignPageUserResponse:
+        return cast(
+            "t.AssignPageUserResponse",
+            await self._transport.asend(
+                operation_id="assignPageUser",
+                path={"accountId": account_id, "pageId": page_id, "userId": user_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def remove_page_user(
+        self,
+        *,
+        account_id: str,
+        page_id: str,
+        user_id: str,
+        query: t.RemovePageUserQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.RemovePageUserResponse:
+        return cast(
+            "t.RemovePageUserResponse",
+            self._transport.send(
+                operation_id="removePageUser",
+                path={"accountId": account_id, "pageId": page_id, "userId": user_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aremove_page_user(
+        self,
+        *,
+        account_id: str,
+        page_id: str,
+        user_id: str,
+        query: t.RemovePageUserQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.RemovePageUserResponse:
+        return cast(
+            "t.RemovePageUserResponse",
+            await self._transport.asend(
+                operation_id="removePageUser",
+                path={"accountId": account_id, "pageId": page_id, "userId": user_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_users(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountUsersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountUsersResponse:
+        return cast(
+            "t.ListAdAccountUsersResponse",
+            self._transport.send(
+                operation_id="listAdAccountUsers",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_users(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountUsersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountUsersResponse:
+        return cast(
+            "t.ListAdAccountUsersResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountUsers",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def assign_ad_account_user(
+        self,
+        *,
+        ad_account_id: str,
+        user_id: str,
+        query: t.AssignAdAccountUserQuery | None = None,
+        body: t.AssignAdAccountUserBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AssignAdAccountUserResponse:
+        return cast(
+            "t.AssignAdAccountUserResponse",
+            self._transport.send(
+                operation_id="assignAdAccountUser",
+                path={"adAccountId": ad_account_id, "userId": user_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aassign_ad_account_user(
+        self,
+        *,
+        ad_account_id: str,
+        user_id: str,
+        query: t.AssignAdAccountUserQuery | None = None,
+        body: t.AssignAdAccountUserBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AssignAdAccountUserResponse:
+        return cast(
+            "t.AssignAdAccountUserResponse",
+            await self._transport.asend(
+                operation_id="assignAdAccountUser",
+                path={"adAccountId": ad_account_id, "userId": user_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def remove_ad_account_user(
+        self,
+        *,
+        ad_account_id: str,
+        user_id: str,
+        query: t.RemoveAdAccountUserQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveAdAccountUserResponse:
+        return cast(
+            "t.RemoveAdAccountUserResponse",
+            self._transport.send(
+                operation_id="removeAdAccountUser",
+                path={"adAccountId": ad_account_id, "userId": user_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aremove_ad_account_user(
+        self,
+        *,
+        ad_account_id: str,
+        user_id: str,
+        query: t.RemoveAdAccountUserQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveAdAccountUserResponse:
+        return cast(
+            "t.RemoveAdAccountUserResponse",
+            await self._transport.asend(
+                operation_id="removeAdAccountUser",
+                path={"adAccountId": ad_account_id, "userId": user_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_campaigns(
         self,
         *,
@@ -9322,6 +11128,82 @@ class AdsNamespace:
                 operation_id="listAdAccountCampaigns",
                 path={"adAccountId": ad_account_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_campaign(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCampaignQuery | None = None,
+        body: t.CreateAdAccountCampaignBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCampaignResponse:
+        return cast(
+            "t.CreateAdAccountCampaignResponse",
+            self._transport.send(
+                operation_id="createAdAccountCampaign",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_campaign(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCampaignQuery | None = None,
+        body: t.CreateAdAccountCampaignBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCampaignResponse:
+        return cast(
+            "t.CreateAdAccountCampaignResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountCampaign",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def validate_ad_account_campaign(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ValidateAdAccountCampaignQuery | None = None,
+        body: t.ValidateAdAccountCampaignBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ValidateAdAccountCampaignResponse:
+        return cast(
+            "t.ValidateAdAccountCampaignResponse",
+            self._transport.send(
+                operation_id="validateAdAccountCampaign",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def avalidate_ad_account_campaign(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ValidateAdAccountCampaignQuery | None = None,
+        body: t.ValidateAdAccountCampaignBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ValidateAdAccountCampaignResponse:
+        return cast(
+            "t.ValidateAdAccountCampaignResponse",
+            await self._transport.asend(
+                operation_id="validateAdAccountCampaign",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
                 options=options,
             ),
         )
@@ -28255,6 +30137,30 @@ class QueuesNamespace:
                 operation_id="createQueue",
                 path={"profileId": profile_id},
                 body=body,
+                options=options,
+            ),
+        )
+
+    def delete_queues(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeleteQueuesResponse:
+        return cast(
+            "t.DeleteQueuesResponse",
+            self._transport.send(
+                operation_id="deleteQueues",
+                path={"profileId": profile_id},
+                options=options,
+            ),
+        )
+
+    async def adelete_queues(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeleteQueuesResponse:
+        return cast(
+            "t.DeleteQueuesResponse",
+            await self._transport.asend(
+                operation_id="deleteQueues",
+                path={"profileId": profile_id},
                 options=options,
             ),
         )

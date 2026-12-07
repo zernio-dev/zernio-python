@@ -1701,6 +1701,9 @@ class AdAccountsResource:
         contact_phone: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
+        brand_name: str | None = None,
+        applying_for: str | None = None,
+        client_note: str | None = None,
         switch_billing: bool | None = None,
     ) -> dict[str, Any]:
         """Apply for ad accounts by Zernio"""
@@ -1718,6 +1721,9 @@ class AdAccountsResource:
                 "contactPhone": contact_phone,
                 "registeredAddress": registered_address,
                 "registrationDocumentKey": registration_document_key,
+                "brandName": brand_name,
+                "applyingFor": applying_for,
+                "clientNote": client_note,
                 "acceptFee": accept_fee,
                 "switchBilling": switch_billing,
             }
@@ -1765,6 +1771,21 @@ class AdAccountsResource:
         )
         return self._client._post(
             "/v1/ads/managed/enrollment/contact-email", data=payload
+        )
+
+    def answer_managed_ads_info_request(
+        self, enrollment_id: str, answer: str, *, request_id: str | None = None
+    ) -> dict[str, Any]:
+        """Answer the review's request for a detail"""
+        payload = self._build_body(
+            {
+                "enrollmentId": enrollment_id,
+                "requestId": request_id,
+                "answer": answer,
+            }
+        )
+        return self._client._post(
+            "/v1/ads/managed/enrollment/info-answer", data=payload
         )
 
     def prefill_managed_ads_enrollment(
@@ -3588,6 +3609,9 @@ class AdAccountsResource:
         contact_phone: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
+        brand_name: str | None = None,
+        applying_for: str | None = None,
+        client_note: str | None = None,
         switch_billing: bool | None = None,
     ) -> dict[str, Any]:
         """Apply for ad accounts by Zernio (async)"""
@@ -3605,6 +3629,9 @@ class AdAccountsResource:
                 "contactPhone": contact_phone,
                 "registeredAddress": registered_address,
                 "registrationDocumentKey": registration_document_key,
+                "brandName": brand_name,
+                "applyingFor": applying_for,
+                "clientNote": client_note,
                 "acceptFee": accept_fee,
                 "switchBilling": switch_billing,
             }
@@ -3656,6 +3683,21 @@ class AdAccountsResource:
         )
         return await self._client._apost(
             "/v1/ads/managed/enrollment/contact-email", data=payload
+        )
+
+    async def aanswer_managed_ads_info_request(
+        self, enrollment_id: str, answer: str, *, request_id: str | None = None
+    ) -> dict[str, Any]:
+        """Answer the review's request for a detail (async)"""
+        payload = self._build_body(
+            {
+                "enrollmentId": enrollment_id,
+                "requestId": request_id,
+                "answer": answer,
+            }
+        )
+        return await self._client._apost(
+            "/v1/ads/managed/enrollment/info-answer", data=payload
         )
 
     async def aprefill_managed_ads_enrollment(

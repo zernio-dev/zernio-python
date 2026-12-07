@@ -767,6 +767,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.add_account_callouts()` | Add account callouts |
 | `ad_accounts.add_account_sitelinks()` | Add account sitelinks |
 | `ad_accounts.add_account_structured_snippets()` | Add account snippets |
+| `ad_accounts.answer_managed_ads_info_request()` | Answer the review's request for a detail |
 | `ad_accounts.ask_managed_ads_owner()` | Ask an owner to finish the application |
 | `ad_accounts.assign_ad_account_user()` | Assign a user to an ad account |
 | `ad_accounts.assign_page_user()` | Assign a user to a Page |

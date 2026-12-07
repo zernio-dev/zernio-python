@@ -513,9 +513,21 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listBusinessAgentEvaluations": OperationSpec(
         method="GET", path="/accounts/{accountId}/business-agent/evaluations"
     ),
+    "updateAdIdentity": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/ad-identity"
+    ),
     "getPageInfo": OperationSpec(method="GET", path="/accounts/{accountId}/page-info"),
     "updatePageInfo": OperationSpec(
         method="PATCH", path="/accounts/{accountId}/page-info"
+    ),
+    "listBusinessPartners": OperationSpec(
+        method="GET", path="/accounts/{accountId}/business-partners"
+    ),
+    "createBusinessPartner": OperationSpec(
+        method="POST", path="/accounts/{accountId}/business-partners"
+    ),
+    "deleteBusinessPartner": OperationSpec(
+        method="DELETE", path="/accounts/{accountId}/business-partners/{businessId}"
     ),
     "listPostCollaborators": OperationSpec(
         method="GET", path="/accounts/{accountId}/posts/{postId}/collaborators"
@@ -691,14 +703,44 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteResultMetric": OperationSpec(
         method="DELETE", path="/campaign-results/metrics/{key}"
     ),
+    "browseAdAccountTargeting": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/targeting/browse"
+    ),
+    "getAdPreviews": OperationSpec(method="GET", path="/ads/{adId}/previews"),
+    "searchAdLibrary": OperationSpec(method="GET", path="/ad-library", cursor="query"),
     "listAccountLeadForms": OperationSpec(
         method="GET", path="/accounts/{accountId}/lead-forms", cursor="query"
     ),
+    "createAccountLeadForm": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/lead-forms",
+        idempotency_required=True,
+    ),
     "getLeadForm": OperationSpec(method="GET", path="/lead-forms/{formId}"),
+    "deleteLeadForm": OperationSpec(method="DELETE", path="/lead-forms/{formId}"),
+    "createLeadFormTestLead": OperationSpec(
+        method="POST", path="/lead-forms/{formId}/test-leads", idempotency_required=True
+    ),
+    "deleteLeadFormTestLeads": OperationSpec(
+        method="DELETE", path="/lead-forms/{formId}/test-leads"
+    ),
+    "deleteLeadFormTestLead": OperationSpec(
+        method="DELETE", path="/lead-forms/{formId}/test-leads/{leadId}"
+    ),
     "listAdAccountCreatives": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/creatives", cursor="query"
     ),
+    "createAdAccountCreative": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/creatives",
+        idempotency_required=True,
+    ),
     "getCreative": OperationSpec(method="GET", path="/creatives/{creativeId}"),
+    "updateCreative": OperationSpec(method="PATCH", path="/creatives/{creativeId}"),
+    "deleteCreative": OperationSpec(method="DELETE", path="/creatives/{creativeId}"),
+    "validateAdAccountCreative": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/creatives/validations"
+    ),
     "listAdAccountSmartPlusMaterials": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/smart-plus-materials",
@@ -712,8 +754,40 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdSmartPlusReview": OperationSpec(
         method="GET", path="/ads/{adId}/smart-plus-review"
     ),
+    "createAdAccountReachEstimate": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/reach-estimates"
+    ),
+    "createAdAccountPreview": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/previews"
+    ),
+    "listAccountInstagramPosts": OperationSpec(
+        method="GET", path="/accounts/{accountId}/instagram-posts", cursor="query"
+    ),
+    "listAdAccountInstagramIdentities": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/instagram-identities"
+    ),
+    "listAccountCatalogs": OperationSpec(
+        method="GET", path="/accounts/{accountId}/catalogs"
+    ),
+    "getCatalog": OperationSpec(method="GET", path="/catalogs/{catalogId}"),
+    "listCatalogProducts": OperationSpec(
+        method="GET", path="/catalogs/{catalogId}/products", cursor="query"
+    ),
+    "getCatalogProduct": OperationSpec(
+        method="GET", path="/catalogs/{catalogId}/products/{productId}"
+    ),
+    "listCatalogProductSets": OperationSpec(
+        method="GET", path="/catalogs/{catalogId}/product-sets"
+    ),
+    "listCatalogFeeds": OperationSpec(method="GET", path="/catalogs/{catalogId}/feeds"),
+    "getCatalogBatch": OperationSpec(
+        method="GET", path="/catalogs/{catalogId}/batches/{handle}"
+    ),
     "listAdAccountImages": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/images", cursor="query"
+    ),
+    "createAdAccountImage": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/images"
     ),
     "listAdAccountVideos": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/videos", cursor="query"
@@ -727,7 +801,38 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdAccountVideo": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/videos/{videoId}"
     ),
+    "deleteAdAccountVideo": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/videos/{videoId}"
+    ),
     "getAdMedia": OperationSpec(method="GET", path="/ads/{adId}/media"),
+    "listAdAccountHighDemandPeriods": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/high-demand-periods",
+        cursor="query",
+    ),
+    "createAdAccountHighDemandPeriod": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/high-demand-periods",
+        idempotency_required=True,
+    ),
+    "listAdAccountValueRuleSets": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/value-rule-sets", cursor="query"
+    ),
+    "getAdAccountValueRuleSet": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/value-rule-sets/{valueRuleSetId}"
+    ),
+    "listAdAccountStudies": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/studies", cursor="query"
+    ),
+    "listAdAccountAdvertisableApps": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/advertisable-apps"
+    ),
+    "getAdAccountDsaDefaults": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/dsa-defaults"
+    ),
+    "listAdAccountDsaRecommendations": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/dsa-recommendations"
+    ),
     "getAdAccount": OperationSpec(method="GET", path="/ad-accounts/{adAccountId}"),
     "createAdAccountFinanceRefresh": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/finance-refreshes"
@@ -772,8 +877,40 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listConnectionAdAccounts": OperationSpec(
         method="GET", path="/accounts/{accountId}/ad-accounts"
     ),
+    "listBusinesses": OperationSpec(
+        method="GET", path="/accounts/{accountId}/businesses", cursor="query"
+    ),
+    "listBusinessUsers": OperationSpec(
+        method="GET", path="/accounts/{accountId}/businesses/{businessId}/users"
+    ),
+    "listPageUsers": OperationSpec(
+        method="GET", path="/accounts/{accountId}/pages/{pageId}/users"
+    ),
+    "assignPageUser": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/pages/{pageId}/users/{userId}"
+    ),
+    "removePageUser": OperationSpec(
+        method="DELETE", path="/accounts/{accountId}/pages/{pageId}/users/{userId}"
+    ),
+    "listAdAccountUsers": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/users"
+    ),
+    "assignAdAccountUser": OperationSpec(
+        method="PATCH", path="/ad-accounts/{adAccountId}/users/{userId}"
+    ),
+    "removeAdAccountUser": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/users/{userId}"
+    ),
     "listAdAccountCampaigns": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/campaigns", cursor="query"
+    ),
+    "createAdAccountCampaign": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/campaigns",
+        idempotency_required=True,
+    ),
+    "validateAdAccountCampaign": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/campaigns/validations"
     ),
     "listLeads": OperationSpec(method="GET", path="/leads", cursor="query"),
     "listFormLeads": OperationSpec(
@@ -2529,6 +2666,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "createQueue": OperationSpec(
         method="POST", path="/profiles/{profileId}/queues", idempotency_required=True
+    ),
+    "deleteQueues": OperationSpec(
+        method="DELETE",
+        path="/profiles/{profileId}/queues",
+        idempotency_required=True,
+        job=True,
     ),
     "getQueue": OperationSpec(
         method="GET", path="/profiles/{profileId}/queues/{queueId}"
