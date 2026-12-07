@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.13440"
+  version: "1.20261207.14805"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -115341,6 +115341,13 @@ paths:
       description: |
         The legal name and registered address a public registry holds, to fill in the application: VIES for an EU VAT number, Companies House for a UK company number. Send `vatId` or `companyNumber`. Every field is null when no registry answered (Spain and Germany never disclose them through VIES).
 
+        Send `website` to check the site your ads will link to, as an ad reviewer meets it. Google and Meta disapprove ads to a site that fails it; it never blocks applying.
+
+        - `website.verdict`: `platform_admin` for a site builder's admin (admin.shopify.com), `password_protected`, `coming_soon`, `unreachable`, else `ok`.
+        - `website.suggestedWebsite`: the public address an admin URL names (admin.shopify.com/store/acme gives acme.myshopify.com).
+        - `website.industry`: `ecommerce` when the site is an online store for sure, else null.
+        - `website` is null when the site could not be checked, and absent when none was sent.
+
         - 429 `rate_limited`: 10 lookups a minute per workspace.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
@@ -115355,6 +115362,7 @@ paths:
                 country: { type: string, minLength: 2, maxLength: 2, description: 'Two-letter country code.' }
                 vatId: { type: string, minLength: 4, maxLength: 40, description: 'An EU VAT number.' }
                 companyNumber: { type: string, minLength: 6, maxLength: 12, description: 'UK only: the Companies House company number.' }
+                website: { type: string, minLength: 3, maxLength: 2048, description: 'The website your ads link to, to check it.' }
       responses:
         '200':
           description: What the registry holds
@@ -115371,6 +115379,15 @@ paths:
                       legalName: { type: [string, "null"] }
                       registeredAddress: { type: [string, "null"] }
                       source: { type: [string, "null"], enum: [vies, companies_house, null] }
+                      website:
+                        type: [object, "null"]
+                        description: 'Only when `website` was sent; null when it could not be checked.'
+                        required: [verdict, platform, suggestedWebsite, industry]
+                        properties:
+                          verdict: { type: string, enum: [ok, platform_admin, password_protected, coming_soon, unreachable] }
+                          platform: { type: [string, "null"], description: 'The site builder, e.g. Shopify.' }
+                          suggestedWebsite: { type: [string, "null"], description: 'The public address an admin URL names.' }
+                          industry: { type: [string, "null"], enum: [ecommerce, null] }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -115863,7 +115880,7 @@ paths:
                         items:
                           allOf:
                             - type: object
-                              required: [id, accountId, profileId, platform, name, platformAdAccountId, status, pause, monthlyCapCents, spendMonthCents, resumedAt, createdAt, conversions]
+                              required: [id, accountId, profileId, platform, name, platformAdAccountId, status, pause, monthlyCapCents, spendMonthCents, resumedAt, createdAt, conversions, transition]
                               properties:
                                 id: { type: string, description: 'The ad account by Zernio''s id (`managedAdAccountId`).' }
                                 accountId: { type: [string, "null"], description: 'The ads account id to use with the other ads endpoints. Null until the account is open, and once it is closed.' }
@@ -115887,6 +115904,7 @@ paths:
                                   anyOf:
                                     - $ref: '#/components/schemas/ManagedConversions'
                                     - type: "null"
+                                transition: { type: [string, "null"], enum: [switching_on, switching_off, null], description: 'Zernio is switching the account back on (`switching_on`: paused for the balance, now above `resumesAboveCents`) or off (`switching_off`: the balance is at or under `runsAboveCents`). Set until the network confirms, a minute at most; read the budget again until it is null.' }
                             - $ref: '#/components/schemas/ManagedAdAccountState'
         '401':
           $ref: '#/components/responses/Unauthorized'

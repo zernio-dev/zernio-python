@@ -1773,6 +1773,7 @@ class AdAccountsResource:
         *,
         vat_id: str | None = None,
         company_number: str | None = None,
+        website: str | None = None,
     ) -> dict[str, Any]:
         """Look up the business in a public registry"""
         payload = self._build_body(
@@ -1780,6 +1781,7 @@ class AdAccountsResource:
                 "country": country,
                 "vatId": vat_id,
                 "companyNumber": company_number,
+                "website": website,
             }
         )
         return self._client._post("/v1/ads/managed/enrollment/prefill", data=payload)
@@ -3662,6 +3664,7 @@ class AdAccountsResource:
         *,
         vat_id: str | None = None,
         company_number: str | None = None,
+        website: str | None = None,
     ) -> dict[str, Any]:
         """Look up the business in a public registry (async)"""
         payload = self._build_body(
@@ -3669,6 +3672,7 @@ class AdAccountsResource:
                 "country": country,
                 "vatId": vat_id,
                 "companyNumber": company_number,
+                "website": website,
             }
         )
         return await self._client._apost(
