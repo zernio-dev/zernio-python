@@ -44,6 +44,8 @@ EXPECTED_PINNED_TOOLS = [
     "validate_media",
     "create_media_upload",
     "complete_media_upload",
+    "create_media_upload_link",
+    "get_media_upload_link",
     "create_feedback",
 ]
 
@@ -92,7 +94,7 @@ def test_request_body_is_the_body_argument_with_its_definitions():
 
 
 def test_every_pinned_operation_is_in_the_snapshot_and_named_in_snake_case():
-    assert len(PINNED_OPERATIONS) == 24
+    assert len(PINNED_OPERATIONS) == 26
     assert all(op in SPEC.operations for op in PINNED_OPERATIONS)
 
 
@@ -572,7 +574,7 @@ async def test_v2_serves_its_own_protected_resource_metadata_and_challenge(
         )
 
 
-LISTED_SCHEMA_BUDGET_CHARS = 60_000
+LISTED_SCHEMA_BUDGET_CHARS = 61_000
 
 
 async def test_tools_list_stays_under_its_size_budget():

@@ -5,7 +5,6 @@ import logging
 import re
 from collections import OrderedDict
 from contextlib import asynccontextmanager
-from dataclasses import replace
 
 import httpx
 import pytest
@@ -48,6 +47,8 @@ EXPECTED_TOOLS = [
     "update_post",
     "delete_post",
     "get_job",
+    "create_media_upload_link",
+    "get_media_upload_link",
     "create_media_upload",
     "complete_media_upload",
     "get_post_metrics",
@@ -120,32 +121,20 @@ def text_of(result):
     return result["content"][0]["text"]
 
 
-def test_the_snapshot_has_every_hubspot_operation_but_the_upload_link_pair():
+def test_the_snapshot_has_every_hubspot_operation():
     assert list(hubspot_tools(SPEC)) == EXPECTED_TOOLS
-
-
-def test_the_upload_link_pair_is_listed_once_the_spec_has_it():
-    link_operations = {
-        op: replace(SPEC.operations["getJob"], operation_id=op)
-        for op in ("createMediaUploadLink", "getMediaUploadLink")
-    }
-    spec = LoadedSpec(
-        source="test",
-        operations={**SPEC.operations, **link_operations},
-        schemas=SPEC.schemas,
-    )
-
-    names = hubspot_tools(spec)
-
-    assert names == tuple(tool_name(op) for op in HUBSPOT_OPERATIONS)
-    assert {"create_media_upload_link", "get_media_upload_link"} <= set(names)
 
 
 def test_a_missing_hubspot_operation_is_logged_and_skipped(caplog):
     caplog.set_level(logging.WARNING, logger="late.mcp.v2.hubspot")
+    operations = dict(SPEC.operations)
+    del operations["createMediaUploadLink"]
+    spec = LoadedSpec(source="test", operations=operations, schemas=SPEC.schemas)
 
-    hubspot_tools(SPEC)
+    names = hubspot_tools(spec)
 
+    assert "create_media_upload_link" not in names
+    assert "get_media_upload_link" in names
     assert (
         "HubSpot v2 operation createMediaUploadLink is not in the spec" in caplog.text
     )
