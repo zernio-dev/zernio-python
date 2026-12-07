@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.110839"
+  version: "1.20261207.130533"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -18575,7 +18575,8 @@ components:
                       properties:
                         type: { type: string }
                         value:
-                          oneOf:
+                          description: "A string for a single-value clause, or the nested `{ type, value }` clauses of an audience clause (`views`, `purchases`, `audience`)."
+                          anyOf:
                             - type: string
                             - type: array
                               items:
@@ -25050,36 +25051,54 @@ components:
       description: "An `Ad` with `issuesInfo`."
       allOf:
         - $ref: '#/components/schemas/Ad'
+        - $ref: '#/components/schemas/AdIssues'
+    SingleAdWithIssues:
+      type: object
+      description: "An ad as single-ad responses return it (create, boost, update and GET /v1/ads/{adId}): its id in `id`, with `issuesInfo`."
+      allOf:
+        - $ref: '#/components/schemas/AdFields'
         - type: object
           properties:
-            issuesInfo:
-              type: [array, "null"]
-              maxItems: 10
-              items:
-                type: object
-                properties:
-                  level: { type: string, description: "Meta's `level`, verbatim." }
-                  error_code: { type: integer, format: int64 }
-                  error_type: { type: string }
-                  error_message: { type: string }
-                  error_summary: { type: string }
-              description: |
-                Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.
-
-                It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.
-
-                Returned by `GET /v1/ads`, `GET /v1/ads/{adId}`, the ad of the boost and update responses and the ads of `POST /v1/ads/create`. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.
-
-                `null` when that read found no issues, when no read has stored them yet, and on every other network.
-
-                The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.
-
-                A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
-    Ad:
+            id: { type: string, description: 'The ad id.' }
+        - $ref: '#/components/schemas/AdIssues'
+    AdIssues:
       type: object
       properties:
-        id: { type: string, description: 'The ad id, on single-ad responses (create, boost, update and GET /v1/ads/{adId}).' }
-        _id: { type: string, description: 'The ad id, on list responses (GET /v1/ads, the ad nodes of GET /v1/ads/tree).' }
+        issuesInfo:
+          type: [array, "null"]
+          maxItems: 10
+          items:
+            type: object
+            properties:
+              level: { type: string, description: "Meta's `level`, verbatim." }
+              error_code: { type: integer, format: int64 }
+              error_type: { type: string }
+              error_message: { type: string }
+              error_summary: { type: string }
+          description: |
+            Meta only. The ad's `issues_info` from the last Meta read whose issues Zernio stored: at most 10 issues, each text cut to 500 characters, with credentials redacted. A field Meta left out is absent.
+
+            It can include ad set and account level issues (see `level`), which are not necessarily why an ad was rejected.
+
+            Returned by `GET /v1/ads`, `GET /v1/ads/{adId}`, the ad of the boost and update responses and the ads of `POST /v1/ads/create`. An ad with `synced: false` carries the issues just read from Meta, and nothing is stored.
+
+            `null` when that read found no issues, when no read has stored them yet, and on every other network.
+
+            The sync adds no Meta request for this. Its recurring walk reads ads Meta lists as changed, plus the ads of changed campaigns and ad sets. An existing ad fills in when one of those reads, or a single-ad read, covers it.
+
+            A resolved issue can stay here until a later read of the ad finds none, so `null` or a listed issue is not a live answer. Read `GET /v1/ads/{adId}/review` for the issues Meta reports now.
+    Ad:
+      type: object
+      description: "An ad as list responses return it (GET /v1/ads, the ad nodes of GET /v1/ads/tree), its id in `_id`."
+      allOf:
+        - $ref: '#/components/schemas/AdFields'
+        - type: object
+          properties:
+            _id: { type: string, description: 'The ad id.' }
+    AdFields:
+      type: object
+      description: "The fields every ad response carries. The id is in `_id` on list responses (`Ad`) and in `id` on single-ad responses (`SingleAdWithIssues`)."
+      properties:
         name: { type: string }
         platform: { type: string, enum: [facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon] }
         profileId: { type: string, description: 'Profile the row belongs to: the profile of its owning connection (`accountId`); when that connection no longer exists, the requested profile (`profileId` filter) that reaches the row ad account, else the profile of the oldest connection of the row owner that reaches it.' }
@@ -98845,9 +98864,9 @@ paths:
 
         When an ad account connects, Zernio imports its last 90 days of metrics, so the metrics hold no data for days before that.
 
-        When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
+        When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
 
-        How far back: 730 days on Meta, Google, Microsoft and Pinterest, 400 on Reddit and 365 on TikTok. Other platforms never return `202`.
+        How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. Other platforms never return `202`.
 
         ### Finding the ad behind a comment
 
@@ -106438,9 +106457,9 @@ paths:
 
         When an ad account connects, Zernio imports its last 90 days of metrics, so the metrics hold no data for days before that.
 
-        When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part.
+        When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part.
 
-        The older days are imported in the background; repeat the request until it returns 200. How far back: 730 days on Meta, Google, Microsoft and Pinterest, 400 on Reddit and 365 on TikTok. Other platforms never return `202`.
+        The older days are imported in the background; repeat the request until it returns 200. How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. Other platforms never return `202`.
 
         ### Daily breakdown
 
@@ -106594,9 +106613,9 @@ paths:
 
         When an ad account connects, Zernio imports its last 90 days of metrics, so `rows` hold no data for days before that.
 
-        When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
+        When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
 
-        How far back: 730 days on Meta, Google, Microsoft and Pinterest, 400 on Reddit and 365 on TikTok. Other platforms never return `202`.
+        How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. Other platforms never return `202`.
       security:
         - bearerAuth: []
       parameters:
@@ -106741,7 +106760,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  ad: { anyOf: [{ $ref: '#/components/schemas/AdWithIssues' }, { type: "null" }], description: "Null only when `{adId}` is a Facebook ad dark post with no resolvable ad; `darkPost` then describes it." }
+                  ad: { anyOf: [{ $ref: '#/components/schemas/SingleAdWithIssues' }, { type: "null" }], description: "Null only when `{adId}` is a Facebook ad dark post with no resolvable ad; `darkPost` then describes it." }
                   cachedAt: { type: [string, "null"], format: date-time, description: "Google RSA details cache timestamp." }
                   stale: { type: boolean, description: "Whether Google RSA details use the last successful cached response." }
                   statusReadAt: { type: [string, "null"], format: date-time, description: "With `live=true`, when the switches were read from the platform; null when the live read failed and the stored values were returned. Always set on an unsynced Meta ad read with `accountId`, the time of that read." }
@@ -107199,7 +107218,7 @@ paths:
                 properties:
                   validateOnly: { type: boolean, description: 'Present and true when the request was sent with validateOnly: nothing was changed. The other fields of a real update are then absent.' }
                   results: { type: array, description: 'validateOnly only: one entry, the object Meta validated.', items: { $ref: '#/components/schemas/AdWriteValidationResult' } }
-                  ad: { $ref: '#/components/schemas/AdWithIssues' }
+                  ad: { $ref: '#/components/schemas/SingleAdWithIssues' }
                   message: { type: string }
         '400':
           x-summary: "The update is invalid: send a valid status change and budget, platform-required creative or targeting fields, and at least one updatable field."
@@ -108572,9 +108591,9 @@ paths:
 
         Breakdowns and Google's impression share are read live from the platform over the requested range, so they are not limited by the import.
 
-        When the campaign belongs to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
+        When the campaign belongs to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
 
-        How far back: 730 days on Meta, Google, Microsoft and Pinterest, 400 on Reddit and 365 on TikTok. Other platforms never return `202`.
+        How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. Other platforms never return `202`.
 
         ### Google impression share
 
@@ -109494,9 +109513,9 @@ paths:
         - `summary` and `daily` come from those synced metrics, so they hold no data for days before that.
         - Breakdowns are read live from the platform over the requested range, so they are not limited by the import.
 
-        When the ad belongs to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part, while the older days are imported in the background. Repeat the request until it returns 200.
+        When the ad belongs to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part, while the older days are imported in the background. Repeat the request until it returns 200.
 
-        How far back: 730 days on Meta, Google, Microsoft and Pinterest, 400 on Reddit and 365 on TikTok. Other platforms never return `202`.
+        How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. Other platforms never return `202`.
 
         The newer way to read this is `GET /v1/metrics/ads`, which reads up to 100 ads in one request, or one ad day by day with `granularity=day`.
       security:
@@ -119333,7 +119352,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  ad: { $ref: '#/components/schemas/AdWithIssues' }
+                  ad: { $ref: '#/components/schemas/SingleAdWithIssues' }
                   message: { type: string }
                   instagramVideoFallback: { $ref: '#/components/schemas/InstagramVideoFallback' }
                   recoveredWrites: { $ref: '#/components/schemas/MetaRecoveredWrites' }
@@ -121513,7 +121532,7 @@ paths:
                     description: "Legacy + attach shapes: one ad returned."
                     required: [ad]
                     properties:
-                      ad: { $ref: '#/components/schemas/AdWithIssues' }
+                      ad: { $ref: '#/components/schemas/SingleAdWithIssues' }
                       appliedDefaults: { $ref: '#/components/schemas/AdAppliedDefaults' }
                       message: { type: string }
                       recoveredWrites: { $ref: '#/components/schemas/MetaRecoveredWrites' }
@@ -121533,7 +121552,7 @@ paths:
                     properties:
                       ads:
                         type: array
-                        items: { $ref: '#/components/schemas/AdWithIssues' }
+                        items: { $ref: '#/components/schemas/SingleAdWithIssues' }
                       platformCampaignId: { type: string }
                       platformAdSetId: { type: string }
                       appliedDefaults: { $ref: '#/components/schemas/AdAppliedDefaults' }
@@ -124397,7 +124416,7 @@ paths:
 
         ### How the audience gets filled
 
-        - `customer_list` is created empty. Add members with `POST /v1/ads/audiences/{audienceId}/users`. On TikTok and Pinterest the audience is provisioned lazily on that first upload (until then its status is `pending`).
+        - `customer_list` is created empty. Add members with `POST /v1/ads/audiences/{audienceId}/users`. On TikTok and Pinterest the audience is provisioned lazily on that first upload (until then its status is `pending`). On Microsoft Ads members stay 30 days unless you set `retentionDays` (1-390, or -1 for no expiry).
         - `company_list` is filled AT CREATION from the `companies` array below, which is required. To change the list afterwards, send the new full list to `POST /v1/ads/audiences/{audienceId}/companies` (a replace, not a merge). The `/users` endpoint rejects these audiences with a 422.
         - `website`, `website_retargeting`, `engagement`, `meta_engagement`, `tiktok_engagement`, `pinterest_engagement` and `lookalike` fill themselves from the pixel, engagement source or seed audience you point them at. They take no member upload at all.
 
@@ -124492,7 +124511,14 @@ paths:
                           website: { type: string, maxLength: 100 }
                           linkedinPageUrl: { type: string }
                     pixelId: { type: string, description: "website: the Meta pixel, TikTok pixel, Pinterest tag or Reddit pixel id. Required on those four, rejected on Google." }
-                    retentionDays: { type: integer, minimum: 1, maximum: 540, description: "Required for website (Meta max 180, TikTok 7/14/30/60/90/180, Reddit max 90, Pinterest and Google max 540), meta_engagement (max 365) and tiktok_engagement (7/14/30/60/90/180; organic and live video and most business-account events only 7/14/30)." }
+                    retentionDays:
+                      anyOf:
+                        - { type: integer, minimum: 1, maximum: 540 }
+                        - { type: integer, const: -1 }
+                      description: |-
+                        Required for website (Meta max 180, TikTok 7/14/30/60/90/180, Reddit max 90, Pinterest and Google max 540), meta_engagement (max 365) and tiktok_engagement (7/14/30/60/90/180; organic and live video and most business-account events only 7/14/30).
+
+                        Optional on a Microsoft Ads customer_list: days each member stays on the list, 1-390, or -1 for no expiry. Microsoft keeps members 30 days when it is left out. Ignored on every other network's customer_list.
                     engagementSource:
                       type: string
                       enum: [page, instagram, video]

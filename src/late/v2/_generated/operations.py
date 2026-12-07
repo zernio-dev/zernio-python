@@ -805,6 +805,21 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="DELETE", path="/ad-accounts/{adAccountId}/videos/{videoId}"
     ),
     "getAdMedia": OperationSpec(method="GET", path="/ads/{adId}/media"),
+    "listManagedAdReviews": OperationSpec(
+        method="GET", path="/ads/managed-reviews", cursor="query"
+    ),
+    "getManagedAdsCapabilities": OperationSpec(
+        method="GET", path="/ads/managed-capabilities"
+    ),
+    "getManagedAdAccountPage": OperationSpec(
+        method="GET", path="/ads/managed-accounts/{managedAdAccountId}/page"
+    ),
+    "getManagedAdAccountMerchantCenter": OperationSpec(
+        method="GET", path="/ads/managed-accounts/{managedAdAccountId}/merchant-center"
+    ),
+    "getAdAccountAppAuthorization": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/app-authorizations/{appId}"
+    ),
     "listAdAccountHighDemandPeriods": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/high-demand-periods",
@@ -2623,6 +2638,18 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createVerificationCheck": OperationSpec(
         method="POST", path="/verifications/{verificationId}/checks"
     ),
+    "listWorkspaces": OperationSpec(method="GET", path="/workspaces", cursor="query"),
+    "createWorkspace": OperationSpec(
+        method="POST", path="/workspaces", idempotency_required=True
+    ),
+    "getWorkspace": OperationSpec(method="GET", path="/workspaces/{workspaceId}"),
+    "updateWorkspace": OperationSpec(method="PATCH", path="/workspaces/{workspaceId}"),
+    "deleteWorkspace": OperationSpec(
+        method="DELETE", path="/workspaces/{workspaceId}", idempotency_required=True
+    ),
+    "createWorkspaceApiKey": OperationSpec(
+        method="POST", path="/workspaces/{workspaceId}/api-keys"
+    ),
     "listPosts": OperationSpec(method="GET", path="/posts", cursor="query"),
     "createPost": OperationSpec(
         method="POST", path="/posts", idempotency_required=True
@@ -2664,6 +2691,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "completeMediaUpload": OperationSpec(
         method="POST", path="/media/uploads/{uploadId}/complete"
+    ),
+    "createMediaUploadLink": OperationSpec(
+        method="POST", path="/media/upload-links", idempotency_required=True
+    ),
+    "getMediaUploadLink": OperationSpec(
+        method="GET", path="/media/upload-links/{uploadLinkId}"
     ),
     "createMediaPreparation": OperationSpec(
         method="POST", path="/media/preparations", idempotency_required=True, job=True

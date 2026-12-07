@@ -9824,6 +9824,162 @@ class AdsNamespace:
             ),
         )
 
+    def list_managed_ad_reviews(
+        self,
+        *,
+        query: t.ListManagedAdReviewsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListManagedAdReviewsResponse:
+        return cast(
+            "t.ListManagedAdReviewsResponse",
+            self._transport.send(
+                operation_id="listManagedAdReviews", query=query, options=options
+            ),
+        )
+
+    async def alist_managed_ad_reviews(
+        self,
+        *,
+        query: t.ListManagedAdReviewsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListManagedAdReviewsResponse:
+        return cast(
+            "t.ListManagedAdReviewsResponse",
+            await self._transport.asend(
+                operation_id="listManagedAdReviews", query=query, options=options
+            ),
+        )
+
+    def list_managed_ad_reviews_all(
+        self,
+        *,
+        query: t.ListManagedAdReviewsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListManagedAdReviewsItem]:
+        return cast(
+            "Iterator[t.ListManagedAdReviewsItem]",
+            self._transport.paginate(
+                operation_id="listManagedAdReviews", query=query, options=options
+            ),
+        )
+
+    def alist_managed_ad_reviews_all(
+        self,
+        *,
+        query: t.ListManagedAdReviewsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListManagedAdReviewsItem]:
+        return cast(
+            "AsyncIterator[t.ListManagedAdReviewsItem]",
+            self._transport.apaginate(
+                operation_id="listManagedAdReviews", query=query, options=options
+            ),
+        )
+
+    def get_managed_ads_capabilities(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdsCapabilitiesResponse:
+        return cast(
+            "t.GetManagedAdsCapabilitiesResponse",
+            self._transport.send(
+                operation_id="getManagedAdsCapabilities", options=options
+            ),
+        )
+
+    async def aget_managed_ads_capabilities(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdsCapabilitiesResponse:
+        return cast(
+            "t.GetManagedAdsCapabilitiesResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdsCapabilities", options=options
+            ),
+        )
+
+    def get_managed_ad_account_page(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountPageResponse:
+        return cast(
+            "t.GetManagedAdAccountPageResponse",
+            self._transport.send(
+                operation_id="getManagedAdAccountPage",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_ad_account_page(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountPageResponse:
+        return cast(
+            "t.GetManagedAdAccountPageResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdAccountPage",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def get_managed_ad_account_merchant_center(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountMerchantCenterResponse:
+        return cast(
+            "t.GetManagedAdAccountMerchantCenterResponse",
+            self._transport.send(
+                operation_id="getManagedAdAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_ad_account_merchant_center(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountMerchantCenterResponse:
+        return cast(
+            "t.GetManagedAdAccountMerchantCenterResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def get_ad_account_app_authorization(
+        self,
+        *,
+        ad_account_id: str,
+        app_id: str,
+        query: t.GetAdAccountAppAuthorizationQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountAppAuthorizationResponse:
+        return cast(
+            "t.GetAdAccountAppAuthorizationResponse",
+            self._transport.send(
+                operation_id="getAdAccountAppAuthorization",
+                path={"adAccountId": ad_account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_app_authorization(
+        self,
+        *,
+        ad_account_id: str,
+        app_id: str,
+        query: t.GetAdAccountAppAuthorizationQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountAppAuthorizationResponse:
+        return cast(
+            "t.GetAdAccountAppAuthorizationResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountAppAuthorization",
+                path={"adAccountId": ad_account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_high_demand_periods(
         self,
         *,
@@ -29924,6 +30080,209 @@ class VerifyNamespace:
         )
 
 
+class WorkspacesNamespace:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def list_workspaces(
+        self,
+        *,
+        query: t.ListWorkspacesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListWorkspacesResponse:
+        return cast(
+            "t.ListWorkspacesResponse",
+            self._transport.send(
+                operation_id="listWorkspaces", query=query, options=options
+            ),
+        )
+
+    async def alist_workspaces(
+        self,
+        *,
+        query: t.ListWorkspacesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListWorkspacesResponse:
+        return cast(
+            "t.ListWorkspacesResponse",
+            await self._transport.asend(
+                operation_id="listWorkspaces", query=query, options=options
+            ),
+        )
+
+    def list_workspaces_all(
+        self,
+        *,
+        query: t.ListWorkspacesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListWorkspacesItem]:
+        return cast(
+            "Iterator[t.ListWorkspacesItem]",
+            self._transport.paginate(
+                operation_id="listWorkspaces", query=query, options=options
+            ),
+        )
+
+    def alist_workspaces_all(
+        self,
+        *,
+        query: t.ListWorkspacesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListWorkspacesItem]:
+        return cast(
+            "AsyncIterator[t.ListWorkspacesItem]",
+            self._transport.apaginate(
+                operation_id="listWorkspaces", query=query, options=options
+            ),
+        )
+
+    def create_workspace(
+        self, *, body: t.CreateWorkspaceBody, **options: Unpack[CallOptions]
+    ) -> t.CreateWorkspaceResponse:
+        return cast(
+            "t.CreateWorkspaceResponse",
+            self._transport.send(
+                operation_id="createWorkspace", body=body, options=options
+            ),
+        )
+
+    async def acreate_workspace(
+        self, *, body: t.CreateWorkspaceBody, **options: Unpack[CallOptions]
+    ) -> t.CreateWorkspaceResponse:
+        return cast(
+            "t.CreateWorkspaceResponse",
+            await self._transport.asend(
+                operation_id="createWorkspace", body=body, options=options
+            ),
+        )
+
+    def get_workspace(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceResponse:
+        return cast(
+            "t.GetWorkspaceResponse",
+            self._transport.send(
+                operation_id="getWorkspace",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    async def aget_workspace(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceResponse:
+        return cast(
+            "t.GetWorkspaceResponse",
+            await self._transport.asend(
+                operation_id="getWorkspace",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    def update_workspace(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceResponse:
+        return cast(
+            "t.UpdateWorkspaceResponse",
+            self._transport.send(
+                operation_id="updateWorkspace",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_workspace(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceResponse:
+        return cast(
+            "t.UpdateWorkspaceResponse",
+            await self._transport.asend(
+                operation_id="updateWorkspace",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_workspace(
+        self,
+        *,
+        workspace_id: str,
+        query: t.DeleteWorkspaceQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteWorkspaceResponse:
+        return cast(
+            "t.DeleteWorkspaceResponse",
+            self._transport.send(
+                operation_id="deleteWorkspace",
+                path={"workspaceId": workspace_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_workspace(
+        self,
+        *,
+        workspace_id: str,
+        query: t.DeleteWorkspaceQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteWorkspaceResponse:
+        return cast(
+            "t.DeleteWorkspaceResponse",
+            await self._transport.asend(
+                operation_id="deleteWorkspace",
+                path={"workspaceId": workspace_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_workspace_api_key(
+        self,
+        *,
+        workspace_id: str,
+        body: t.CreateWorkspaceApiKeyBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateWorkspaceApiKeyResponse:
+        return cast(
+            "t.CreateWorkspaceApiKeyResponse",
+            self._transport.send(
+                operation_id="createWorkspaceApiKey",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_workspace_api_key(
+        self,
+        *,
+        workspace_id: str,
+        body: t.CreateWorkspaceApiKeyBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateWorkspaceApiKeyResponse:
+        return cast(
+            "t.CreateWorkspaceApiKeyResponse",
+            await self._transport.asend(
+                operation_id="createWorkspaceApiKey",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+
 class JobsNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
@@ -30013,6 +30372,48 @@ class MediaNamespace:
             await self._transport.asend(
                 operation_id="completeMediaUpload",
                 path={"uploadId": upload_id},
+                options=options,
+            ),
+        )
+
+    def create_media_upload_link(
+        self, **options: Unpack[CallOptions]
+    ) -> t.CreateMediaUploadLinkResponse:
+        return cast(
+            "t.CreateMediaUploadLinkResponse",
+            self._transport.send(operation_id="createMediaUploadLink", options=options),
+        )
+
+    async def acreate_media_upload_link(
+        self, **options: Unpack[CallOptions]
+    ) -> t.CreateMediaUploadLinkResponse:
+        return cast(
+            "t.CreateMediaUploadLinkResponse",
+            await self._transport.asend(
+                operation_id="createMediaUploadLink", options=options
+            ),
+        )
+
+    def get_media_upload_link(
+        self, *, upload_link_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetMediaUploadLinkResponse:
+        return cast(
+            "t.GetMediaUploadLinkResponse",
+            self._transport.send(
+                operation_id="getMediaUploadLink",
+                path={"uploadLinkId": upload_link_id},
+                options=options,
+            ),
+        )
+
+    async def aget_media_upload_link(
+        self, *, upload_link_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetMediaUploadLinkResponse:
+        return cast(
+            "t.GetMediaUploadLinkResponse",
+            await self._transport.asend(
+                operation_id="getMediaUploadLink",
+                path={"uploadLinkId": upload_link_id},
                 options=options,
             ),
         )
@@ -32993,6 +33394,7 @@ class V2Namespaces:
         self.connected_apps = ConnectedAppsNamespace(transport)
         self.support = SupportNamespace(transport)
         self.verify = VerifyNamespace(transport)
+        self.workspaces = WorkspacesNamespace(transport)
         self.jobs = JobsNamespace(transport)
         self.media = MediaNamespace(transport)
         self.profiles = ProfilesNamespace(transport)

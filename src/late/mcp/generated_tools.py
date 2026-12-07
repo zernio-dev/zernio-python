@@ -9030,13 +9030,9 @@ def register_generated_tools(mcp, _get_client):
 
             When an ad account connects, Zernio imports its last 90 days of metrics, so the metrics hold no data for days before that.
 
-            When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
+            When `accountId` or `adAccountId` resolves to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part. The older days are imported in the background; repeat the request until it returns 200.
 
-            How far back: 730 days on Meta, Google, Microsoft and Pinterest, 400 on Reddit and 365 on TikTok. Other platforms never return `202`.
-
-            ### Finding the ad behind a comment
-
-            To ...
+            How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. ...
 
             Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads
 
@@ -17149,9 +17145,9 @@ def register_generated_tools(mcp, _get_client):
             - `summary` and `daily` come from those synced metrics, so they hold no data for days before that.
             - Breakdowns are read live from the platform over the requested range, so they are not limited by the import.
 
-            When the ad belongs to an ad account on Meta, Google, Microsoft, Pinterest, Reddit or TikTok, a range reaching further back answers `202` with `backfillPending: true` and the covered part, while the older days are imported in the background. Repeat the request until it returns 200.
+            When the ad belongs to an ad account on Meta, Google, Microsoft, Pinterest, LinkedIn, Snapchat, Reddit, X, TikTok or OpenAI, a range reaching further back answers `202` with `backfillPending: true` and the covered part, while the older days are imported in the background. Repeat the request until it returns 200.
 
-            How far back: 730 days on Meta, Google, Microsoft ...
+            How far back: 730 ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat
 

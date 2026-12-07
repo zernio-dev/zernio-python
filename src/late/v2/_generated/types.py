@@ -3529,6 +3529,7 @@ class AdAudienceRequestOption1(TypedDict, total=False):
     description: str
     type: Required[Literal["customer_list"]]
     dataSource: Literal["first_party", "partner_provided", "both"]
+    retentionDays: JsonValue
 
 
 class AdAudienceRequestOption2CompaniesItem(TypedDict, total=False):
@@ -3892,6 +3893,143 @@ class AdVideoUploadJob(TypedDict, total=False):
     type: Required[Literal["ad_video_upload"]]
     result: Required[AdVideoUploadJobResultOption1 | None]
     errors: Required[list[AdCreateJobErrorsItem]]
+
+
+class ManagedAdReviewPendingChangeOption1(TypedDict, total=False):
+    status: Required[Literal["pending", "rejected"]]
+    reason: Required[str | None]
+    submittedAt: Required[str]
+
+
+class ManagedAdReview(TypedDict, total=False):
+    adId: Required[str]
+    name: Required[str | None]
+    platform: Required[str]
+    managedAdAccountId: Required[str]
+    status: Required[Literal["pending", "approved", "rejected", "paused"]]
+    reason: Required[str | None]
+    stage: Required[
+        Literal["checking", "staff_review", "passed", "not_passed", "paused"]
+    ]
+    message: Required[str]
+    expectedBy: Required[str | None]
+    requestedStatus: Required[Literal["active", "paused"] | None]
+    createdAt: Required[str]
+    decidedAt: Required[str | None]
+    pendingChange: Required[ManagedAdReviewPendingChangeOption1 | None]
+
+
+class ManagedAdsCapabilitiesUnavailableCountriesItem(TypedDict, total=False):
+    code: Required[str]
+    name: Required[str]
+
+
+class ManagedAdsCapabilitiesReservedBuying(TypedDict, total=False):
+    available: Required[bool]
+    message: Required[str]
+
+
+class ManagedAdsCapabilities(TypedDict, total=False):
+    unavailableSpecialAdCategories: Required[list[str]]
+    unavailableSpecialAdCategoriesMessage: Required[str]
+    unavailableCountries: Required[list[ManagedAdsCapabilitiesUnavailableCountriesItem]]
+    unavailableCountryGroups: Required[list[str]]
+    unavailableCountriesMessage: Required[str]
+    unavailableCampaignTypes: Required[list[str]]
+    unavailableCampaignTypesMessage: Required[str]
+    unavailableMerchantCenter: Required[bool]
+    reservedBuying: Required[ManagedAdsCapabilitiesReservedBuying]
+    checkedChanges: Required[list[str]]
+
+
+class ManagedAdAccountPagePageConnectionNextActionOption1Option1(
+    TypedDict, total=False
+):
+    type: Required[Literal["reconnect_facebook"]]
+    accountId: Required[str]
+    connect: Required[str]
+
+
+class ManagedAdAccountPagePageConnectionNextActionOption1Option2(
+    TypedDict, total=False
+):
+    type: Required[Literal["approve_in_business_settings"]]
+    url: Required[str]
+
+
+class ManagedAdAccountPagePageConnectionNextActionOption1Option3(
+    TypedDict, total=False
+):
+    type: Required[Literal["add_page_to_business_portfolio"]]
+    url: Required[str]
+
+
+class ManagedAdAccountPagePageConnectionNextActionOption1Option4(
+    TypedDict, total=False
+):
+    type: Required[Literal["create_business_portfolio"]]
+    request: Required[str]
+    consent: Required[str]
+    fallbackUrl: Required[str]
+
+
+class ManagedAdAccountPagePageConnection(TypedDict, total=False):
+    status: Required[Literal["none", "pending", "approved", "failed"]]
+    pageId: Required[str | None]
+    instagramAccountId: Required[str | None]
+    waitingFor: Required[
+        Literal["facebook_permission", "business_settings_approval", "page_portfolio"]
+        | None
+    ]
+    nextAction: Required[
+        ManagedAdAccountPagePageConnectionNextActionOption1Option1
+        | ManagedAdAccountPagePageConnectionNextActionOption1Option2
+        | ManagedAdAccountPagePageConnectionNextActionOption1Option3
+        | ManagedAdAccountPagePageConnectionNextActionOption1Option4
+        | None
+    ]
+    failureReason: Required[str | None]
+    approvedAt: Required[str | None]
+    checkedAt: Required[str | None]
+    pickedAutomatically: Required[bool]
+
+
+class ManagedAdAccountPageCandidatesItem(TypedDict, total=False):
+    pageId: Required[str]
+    name: Required[str | None]
+    accountId: Required[str]
+
+
+class ManagedAdAccountPage(TypedDict, total=False):
+    pageConnection: Required[ManagedAdAccountPagePageConnection]
+    candidates: Required[list[ManagedAdAccountPageCandidatesItem]]
+    suggestedPageId: Required[str | None]
+
+
+class ManagedMerchantCenterMerchantCenterOption1Verification(TypedDict, total=False):
+    metaTag: Required[str | None]
+    dnsTxt: Required[str | None]
+
+
+class ManagedMerchantCenterMerchantCenterOption1(TypedDict, total=False):
+    merchantId: Required[str]
+    websiteUrl: Required[str]
+    status: Required[Literal["verify_website", "linking", "ready"]]
+    verification: Required[ManagedMerchantCenterMerchantCenterOption1Verification]
+    feedUrl: Required[str]
+    lastError: Required[str | None]
+
+
+class ManagedMerchantCenter(TypedDict, total=False):
+    merchantCenter: Required[ManagedMerchantCenterMerchantCenterOption1 | None]
+
+
+class ManagedAppAuthorization(TypedDict, total=False):
+    ready: Required[bool]
+    appId: Required[str]
+    adAccountId: Required[str]
+    settingsUrl: Required[str]
+    steps: Required[list[str]]
 
 
 class AdAccountFinanceFundingSourceOption1(TypedDict, total=False):
@@ -5294,6 +5432,17 @@ WhatsAppFlowResponse = TypedDict(
     },
     total=False,
 )
+
+
+class SharedWhatsAppSandboxOption1Template(TypedDict, total=False):
+    name: Required[str]
+    language: Required[str]
+
+
+class SharedWhatsAppSandboxOption1(TypedDict, total=False):
+    phoneNumber: Required[str]
+    accountId: Required[str | None]
+    template: Required[SharedWhatsAppSandboxOption1Template]
 
 
 class RcsBrand(TypedDict, total=False):
@@ -8503,6 +8652,23 @@ class VerificationCheck(TypedDict, total=False):
     valid: Required[bool]
 
 
+class WorkspaceBilling(TypedDict, total=False):
+    setUp: Required[bool]
+    setupUrl: Required[str | None]
+
+
+class Workspace(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    personal: Required[bool]
+    role: Required[
+        Literal["owner", "admin", "billing_admin", "member", "viewer", "approver"]
+    ]
+    createdAt: Required[str]
+    deletionScheduledAt: Required[str | None]
+    billing: WorkspaceBilling
+
+
 class MediaItem(TypedDict, total=False):
     type: Literal["image", "video", "gif", "document"]
     url: Required[str]
@@ -10886,6 +11052,24 @@ class CompletedMediaUpload(TypedDict, total=False):
     id: Required[str]
     url: Required[str]
     status: Required[Literal["completed"]]
+
+
+class MediaUploadLinkFilesItem(TypedDict, total=False):
+    type: Required[Literal["image", "video", "document"]]
+    url: Required[str]
+    filename: Required[str]
+    size: Required[float]
+    mimeType: Required[str]
+
+
+class MediaUploadLink(TypedDict, total=False):
+    id: Required[str]
+    uploadUrl: Required[str]
+    status: Required[Literal["pending", "completed", "expired"]]
+    files: Required[list[MediaUploadLinkFilesItem]]
+    expiresAt: Required[str]
+    createdAt: Required[str]
+    completedAt: Required[str | None]
 
 
 class ListedProfile(TypedDict, total=False):
@@ -14416,6 +14600,11 @@ class GetAdMediaResponse(TypedDict, total=False):
     media: Required[list[GetAdMediaResponseMediaItem]]
 
 
+class ListManagedAdReviewsResponse(TypedDict, total=False):
+    data: Required[list[ManagedAdReview]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class ListAdAccountHighDemandPeriodsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -17322,6 +17511,7 @@ class ListPhoneNumbersResponseDataItem(TypedDict, total=False):
 class ListPhoneNumbersResponse(TypedDict, total=False):
     data: Required[list[ListPhoneNumbersResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
+    sandbox: Required[SharedWhatsAppSandbox]
 
 
 class PurchasePhoneNumberBody(TypedDict, total=False):
@@ -21401,6 +21591,41 @@ CreateVerificationBody = TypedDict(
 )
 
 
+class ListWorkspacesResponse(TypedDict, total=False):
+    data: Required[list[Workspace]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class DeleteWorkspaceQuery(TypedDict, total=False):
+    moveBalanceTo: str
+    forfeitBalance: bool
+
+
+class CreateWorkspaceApiKeyBody(TypedDict, total=False):
+    name: Required[str]
+    permission: Literal["read-write", "read"]
+    expiresIn: int
+    disabledResourceGroups: list[
+        Literal[
+            "publishing",
+            "engagement",
+            "messages",
+            "contacts",
+            "analytics",
+            "ads",
+            "telephony",
+            "accounts",
+            "billing",
+            "webhooks",
+            "commerce",
+            "calendar",
+            "files",
+            "creator_campaigns",
+            "money",
+        ]
+    ]
+
+
 class ListPostsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -23166,6 +23391,7 @@ AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
 AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
 AutomationBacktest: TypeAlias = dict[str, JsonValue]
 AutomationPreview: TypeAlias = dict[str, JsonValue]
+SharedWhatsAppSandbox: TypeAlias = SharedWhatsAppSandboxOption1 | None
 ImessageGroup: TypeAlias = dict[str, JsonValue] | None
 SalesChannel: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
 ProductVariant: TypeAlias = ProductVariantsItem
@@ -23653,6 +23879,13 @@ GetAdAccountVideoQuery: TypeAlias = ValidateAdAccountCreativeQuery
 DeleteAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountVideoResponse: TypeAlias = AdChange
 GetAdMediaQuery: TypeAlias = ListEmailSignaturesQuery
+ListManagedAdReviewsQuery: TypeAlias = ListOAuthAppsQuery
+ListManagedAdReviewsItem: TypeAlias = ManagedAdReview
+GetManagedAdsCapabilitiesResponse: TypeAlias = ManagedAdsCapabilities
+GetManagedAdAccountPageResponse: TypeAlias = ManagedAdAccountPage
+GetManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
+GetAdAccountAppAuthorizationQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountAppAuthorizationResponse: TypeAlias = ManagedAppAuthorization
 ListAdAccountHighDemandPeriodsResponse: TypeAlias = ListAccountLeadFormsResponse
 ListAdAccountHighDemandPeriodsItem: TypeAlias = JsonValue
 CreateAdAccountHighDemandPeriodQuery: TypeAlias = CreateAdAccountAdQuery
@@ -24310,6 +24543,15 @@ CreateVerificationResponse: TypeAlias = CreatedVerification
 GetVerificationResponse: TypeAlias = Verification
 CreateVerificationCheckBody: TypeAlias = VerifyWhatsAppCallerIdBody
 CreateVerificationCheckResponse: TypeAlias = VerificationCheck
+ListWorkspacesQuery: TypeAlias = ListOAuthAppsQuery
+ListWorkspacesItem: TypeAlias = Workspace
+CreateWorkspaceBody: TypeAlias = UpdateCreativeBody
+CreateWorkspaceResponse: TypeAlias = Workspace
+GetWorkspaceResponse: TypeAlias = Workspace
+UpdateWorkspaceBody: TypeAlias = UpdateCreativeBody
+UpdateWorkspaceResponse: TypeAlias = Workspace
+DeleteWorkspaceResponse: TypeAlias = Workspace
+CreateWorkspaceApiKeyResponse: TypeAlias = CreatedApiKey
 ListPostsItem: TypeAlias = Post
 CreatePostResponse: TypeAlias = Post
 ValidatePostBody: TypeAlias = CreatePostBody
@@ -24354,6 +24596,8 @@ ValidateMediaBody: TypeAlias = (
 ValidateMediaResponse: TypeAlias = MediaValidation
 CreateMediaUploadResponse: TypeAlias = MediaUpload
 CompleteMediaUploadResponse: TypeAlias = CompletedMediaUpload
+CreateMediaUploadLinkResponse: TypeAlias = MediaUploadLink
+GetMediaUploadLinkResponse: TypeAlias = MediaUploadLink
 CreateMediaPreparationResponse: TypeAlias = MediaPreparationJob
 ListProfilesItem: TypeAlias = ListedProfile
 CreateProfileResponse: TypeAlias = Profile
@@ -25359,6 +25603,7 @@ __all__ = [
     "CreateMediaPreparationBody",
     "CreateMediaPreparationResponse",
     "CreateMediaUploadBody",
+    "CreateMediaUploadLinkResponse",
     "CreateMediaUploadResponse",
     "CreateMentionReplyBody",
     "CreateMentionReplyResponse",
@@ -25539,6 +25784,10 @@ __all__ = [
     "CreateWhatsAppTemplateBodyComponentsItemOption6",
     "CreateWhatsAppTemplateBodyComponentsItemOption6CardsItem",
     "CreateWhatsAppTemplateResponse",
+    "CreateWorkspaceApiKeyBody",
+    "CreateWorkspaceApiKeyResponse",
+    "CreateWorkspaceBody",
+    "CreateWorkspaceResponse",
     "CreateYouTubeVideoEditBody",
     "CreateYouTubeVideoEditResponse",
     "CreatedAdAccountCampaign",
@@ -25736,6 +25985,8 @@ __all__ = [
     "DeleteWhatsAppGroupResponse",
     "DeleteWhatsAppSandboxSessionResponse",
     "DeleteWhatsAppTemplateResponse",
+    "DeleteWorkspaceQuery",
+    "DeleteWorkspaceResponse",
     "DeletedBlogArticle",
     "DeletedConversation",
     "DeletedMessageReaction",
@@ -26016,6 +26267,8 @@ __all__ = [
     "GetAccountRelationshipResponse",
     "GetAccountResponse",
     "GetAccountSettingsResponse",
+    "GetAdAccountAppAuthorizationQuery",
+    "GetAdAccountAppAuthorizationResponse",
     "GetAdAccountDsaDefaultsQuery",
     "GetAdAccountDsaDefaultsResponse",
     "GetAdAccountMetricsQuery",
@@ -26186,6 +26439,10 @@ __all__ = [
     "GetJobResultResponse",
     "GetLeadFormQuery",
     "GetLeadFormResponse",
+    "GetManagedAdAccountMerchantCenterResponse",
+    "GetManagedAdAccountPageResponse",
+    "GetManagedAdsCapabilitiesResponse",
+    "GetMediaUploadLinkResponse",
     "GetMessageAttachmentResponse",
     "GetMessageUsageQuery",
     "GetMessageUsageResponse",
@@ -26323,6 +26580,7 @@ __all__ = [
     "GetWhatsAppLibraryTemplateResponse",
     "GetWhatsAppSdkConfigResponse",
     "GetWhatsAppTemplateResponse",
+    "GetWorkspaceResponse",
     "GetXPricingResponse",
     "GetXTweetResponse",
     "GetYouTubeVideoCaptionsQuery",
@@ -26815,6 +27073,9 @@ __all__ = [
     "ListLogsQuery",
     "ListLogsResponse",
     "ListLogsResponseDataItem",
+    "ListManagedAdReviewsItem",
+    "ListManagedAdReviewsQuery",
+    "ListManagedAdReviewsResponse",
     "ListMentionsItem",
     "ListMentionsQuery",
     "ListMentionsResponse",
@@ -27031,16 +27292,37 @@ __all__ = [
     "ListWhatsAppTemplatesQuery",
     "ListWhatsAppTemplatesResponse",
     "ListWhatsAppUsernameSuggestionsResponse",
+    "ListWorkspacesItem",
+    "ListWorkspacesQuery",
+    "ListWorkspacesResponse",
     "ListedContact",
     "ListedContactChannelOption1",
     "ListedProfile",
     "LookupSmsNumberQuery",
     "LookupSmsNumberResponse",
     "MailDiscovery",
+    "ManagedAdAccountPage",
+    "ManagedAdAccountPageCandidatesItem",
+    "ManagedAdAccountPagePageConnection",
+    "ManagedAdAccountPagePageConnectionNextActionOption1Option1",
+    "ManagedAdAccountPagePageConnectionNextActionOption1Option2",
+    "ManagedAdAccountPagePageConnectionNextActionOption1Option3",
+    "ManagedAdAccountPagePageConnectionNextActionOption1Option4",
+    "ManagedAdReview",
+    "ManagedAdReviewPendingChangeOption1",
+    "ManagedAdsCapabilities",
+    "ManagedAdsCapabilitiesReservedBuying",
+    "ManagedAdsCapabilitiesUnavailableCountriesItem",
+    "ManagedAppAuthorization",
+    "ManagedMerchantCenter",
+    "ManagedMerchantCenterMerchantCenterOption1",
+    "ManagedMerchantCenterMerchantCenterOption1Verification",
     "MediaItem",
     "MediaPreparationJob",
     "MediaPreparationJobResultOption1",
     "MediaUpload",
+    "MediaUploadLink",
+    "MediaUploadLinkFilesItem",
     "MediaValidation",
     "MediaValidationOption1",
     "MediaValidationOption1PlatformLimitsOption1Value",
@@ -27429,6 +27711,9 @@ __all__ = [
     "SettleCreatorCampaignParticipantResponse",
     "ShareTrackingTagBody",
     "ShareTrackingTagQuery",
+    "SharedWhatsAppSandbox",
+    "SharedWhatsAppSandboxOption1",
+    "SharedWhatsAppSandboxOption1Template",
     "ShipCreatorCampaignSampleBody",
     "ShipCreatorCampaignSampleResponse",
     "SlackDestination",
@@ -27907,6 +28192,8 @@ __all__ = [
     "UpdateWhatsAppGroupResponse",
     "UpdateWhatsAppTemplateBody",
     "UpdateWhatsAppTemplateResponse",
+    "UpdateWorkspaceBody",
+    "UpdateWorkspaceResponse",
     "UpdatedConversation",
     "UpdatedMessage",
     "UploadFileBody",
@@ -28006,6 +28293,8 @@ __all__ = [
     "WhatsAppTemplate",
     "WhatsappDestination",
     "WhatsappPostLeg",
+    "Workspace",
+    "WorkspaceBilling",
     "XBookmark",
     "XFollow",
     "XPricing",
