@@ -115,9 +115,13 @@ MESSAGE = {
             "type": "image",
             "url": "https://x/1.png",
             "previewUrl": "https://x/p.png",
+            "refreshUrl": "https://x/r",
             "mimeType": "image/png",
         }
     ],
+    "storyReply": {"storyId": "s1", "storyUrl": "https://x/s"},
+    "editHistory": [{"text": "helo", "editedAt": "2026-12-01T10:00:30Z"}],
+    "metadata": {"emailSubject": "Hi"},
     "deliveryStatus": "read",
     "deliveryError": {
         "code": 131047,
@@ -148,14 +152,24 @@ async def test_conversation_messages_keep_the_fields_an_agent_reads_and_full_kee
                 "id": "m1",
                 "direction": "incoming",
                 "message": "hello",
+                "senderId": "34600000000",
                 "senderName": "Ana",
                 "createdAt": "2026-12-01T10:00:00Z",
-                "attachments": [{"type": "image", "url": "https://x/1.png"}],
+                "attachments": [
+                    {
+                        "type": "image",
+                        "url": "https://x/1.png",
+                        "refreshUrl": "https://x/r",
+                    }
+                ],
                 "deliveryStatus": "read",
                 "deliveryError": {
                     "code": 131047,
                     "message": "Outside the 24 hour window",
                 },
+                "storyReply": {"storyId": "s1", "storyUrl": "https://x/s"},
+                "editHistory": [{"text": "helo", "editedAt": "2026-12-01T10:00:30Z"}],
+                "metadata": {"emailSubject": "Hi"},
                 "isDeleted": True,
             }
         ],
@@ -206,6 +220,7 @@ async def test_post_comments_keep_three_replies_true_flags_and_the_author_name()
     answer = await _call("list_post_comments", {"postId": "post1", "accountId": "a1"})
     flags = {"canReply": True, "canDelete": True, "canHide": True, "canLike": True}
     expected_reply = {
+        "platformCommentId": "p2",
         "message": "comment 2",
         "createdTime": "2026-12-01T10:00:00Z",
         "from": {"id": "u1", "name": "Ana"},
@@ -216,13 +231,14 @@ async def test_post_comments_keep_three_replies_true_flags_and_the_author_name()
     first = answer["data"][0]
     assert first["replyCount"] == 5
     assert [reply["id"] for reply in first["replies"]] == ["c2", "c3", "c4"]
+    assert first["repliesHasMore"] is True
     assert {k: v for k, v in first["replies"][0].items() if k != "id"} == expected_reply
     assert answer["post"] == {"id": "post1", "content": "launch"}
     assert answer["meta"] == body["meta"]
 
 
 @respx.mock
-async def test_commented_posts_cut_long_content_and_drop_pictures_and_skipped_accounts():
+async def test_commented_posts_cut_long_content_and_drop_pictures():
     row = {
         "id": "p1",
         "accountId": "a1",
@@ -255,9 +271,7 @@ async def test_commented_posts_cut_long_content_and_drop_pictures_and_skipped_ac
         }
     ]
     assert answer["meta"] == {
-        "accountsQueried": 2,
-        "accountsFailed": 1,
-        "failedAccounts": [{"accountId": "a2", "error": "Failed"}],
+        key: value for key, value in meta.items() if key != "lastUpdated"
     }
 
 
@@ -316,3 +330,82 @@ async def test_a_slim_read_that_answers_no_data_list_is_answered_as_is():
         return_value=httpx.Response(200, json={"status": "queued"})
     )
     assert await _call("get_post_metrics", {"accountId": "a1"}) == {"status": "queued"}
+
+
+@respx.mock
+async def test_bluesky_comments_keep_the_ids_a_like_or_reply_needs_and_flag_unread_replies():
+    bluesky = {
+        "id": "at://did:plc:a/app.bsky.feed.post/1",
+        "message": "nice",
+        "createdTime": "2026-12-01T10:00:00Z",
+        "from": {"id": "did:plc:a", "username": "ana.bsky.social"},
+        "likeCount": 1,
+        "replyCount": 2,
+        "platform": "bluesky",
+        "cid": "bafy1",
+        "likeUri": "at://did:plc:me/app.bsky.feed.like/9",
+        "rootUri": "at://did:plc:me/app.bsky.feed.post/0",
+        "rootCid": "bafy0",
+        "isLiked": True,
+        "replies": [
+            {
+                "id": "at://did:plc:b/app.bsky.feed.post/2",
+                "message": "agreed",
+                "replyCount": 1,
+                "cid": "bafy2",
+            }
+        ],
+    }
+    respx.get(f"{API}/comments").mock(
+        return_value=httpx.Response(200, json={"data": [bluesky], "pagination": PAGE})
+    )
+    answer = await _call("list_post_comments", {"postId": "post1", "accountId": "a1"})
+    row = answer["data"][0]
+    assert {key: row[key] for key in ("cid", "likeUri", "rootUri", "rootCid")} == {
+        "cid": "bafy1",
+        "likeUri": "at://did:plc:me/app.bsky.feed.like/9",
+        "rootUri": "at://did:plc:me/app.bsky.feed.post/0",
+        "rootCid": "bafy0",
+    }
+    assert row["isLiked"] is True
+    assert row["repliesHasMore"] is True
+    assert row["replies"] == [
+        {
+            "id": "at://did:plc:b/app.bsky.feed.post/2",
+            "message": "agreed",
+            "replyCount": 1,
+            "cid": "bafy2",
+            "repliesHasMore": True,
+        }
+    ]
+
+
+@respx.mock
+async def test_comments_whose_replies_are_all_shown_carry_no_more_flag():
+    reply = _comment(2)
+    respx.get(f"{API}/comments").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [_comment(1, replyCount=1, replies=[reply])],
+                "pagination": PAGE,
+            },
+        )
+    )
+    answer = await _call("list_post_comments", {"postId": "post1", "accountId": "a1"})
+    assert "repliesHasMore" not in answer["data"][0]
+    assert [shown["id"] for shown in answer["data"][0]["replies"]] == ["c2"]
+
+
+@respx.mock
+async def test_a_view_other_than_slim_or_full_is_refused_and_nothing_is_sent():
+    route = respx.get(f"{API}/comments/posts").mock(
+        return_value=httpx.Response(200, json={"data": [], "pagination": PAGE})
+    )
+    async with Client(v2_mcp) as client:
+        result = await client.call_tool(
+            "list_commented_posts", {"view": "summary"}, raise_on_error=False
+        )
+    assert result.is_error
+    assert 'view must be "slim" or "full"' in result.content[0].text
+    assert route.call_count == 0

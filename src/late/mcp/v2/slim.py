@@ -4,6 +4,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from fastmcp.exceptions import ToolError
+
 if TYPE_CHECKING:
     from late.mcp.v2.spec import JsonObject
 
@@ -34,12 +36,30 @@ _VIEW_DESCRIPTION = (
 
 
 @dataclass(frozen=True)
+class FirstItems:
+    count: int
+    total_key: str
+
+    def shown(self, row: JsonObject, key: str) -> tuple[list[object], bool]:
+        items = row.get(key)
+        listed = items if isinstance(items, list) else []
+        shown = listed[: self.count]
+        total = row.get(self.total_key)
+        more = (
+            len(listed) > len(shown)
+            or row.get(f"{key}HasMore") is True
+            or (isinstance(total, int) and total > len(shown))
+        )
+        return shown, more
+
+
+@dataclass(frozen=True)
 class RowView:
     keep: tuple[str, ...] = ()
     drop: tuple[str, ...] = ()
     true_only: tuple[str, ...] = ()
     nested: Mapping[str, RowView] = field(default_factory=dict)
-    first: Mapping[str, int] = field(default_factory=dict)
+    first: Mapping[str, FirstItems] = field(default_factory=dict)
     text_caps: Mapping[str, int] = field(default_factory=dict)
 
     def apply(self, value: object) -> object:
@@ -52,9 +72,14 @@ class RowView:
             for key, item in value.items()
             if self._keeps(key) and (key not in self.true_only or item is True)
         }
-        for key, limit in self.first.items():
-            if isinstance(row.get(key), list):
-                row[key] = row[key][:limit]
+        for key, first in self.first.items():
+            shown, more = first.shown(value, key)
+            row.pop(key, None)
+            row.pop(f"{key}HasMore", None)
+            if shown:
+                row[key] = shown
+            if more:
+                row[f"{key}HasMore"] = True
         for key, view in self.nested.items():
             if key in row:
                 row[key] = view.apply(row[key])
@@ -98,6 +123,11 @@ _COMMENT = RowView(
         "replyCount",
         "parentId",
         "attachment",
+        "platformCommentId",
+        "cid",
+        "likeUri",
+        "rootUri",
+        "rootCid",
     ),
     true_only=(
         "isHidden",
@@ -112,13 +142,14 @@ _COMMENT = RowView(
     nested={
         "from": RowView(keep=("id", "name", "username"), true_only=("isOwner",)),
     },
+    first={"replies": FirstItems(count=0, total_key="replyCount")},
 )
 
 _COMMENT_WITH_REPLIES = RowView(
-    keep=(*_COMMENT.keep, "replies"),
+    keep=_COMMENT.keep,
     true_only=_COMMENT.true_only,
     nested={**_COMMENT.nested, "replies": _COMMENT},
-    first={"replies": 3},
+    first={"replies": FirstItems(count=3, total_key="replyCount")},
 )
 
 SLIM_VIEWS: Mapping[str, SlimView] = {
@@ -127,6 +158,7 @@ SLIM_VIEWS: Mapping[str, SlimView] = {
             keep=(
                 "id",
                 "direction",
+                "senderId",
                 "senderName",
                 "message",
                 "subject",
@@ -134,6 +166,9 @@ SLIM_VIEWS: Mapping[str, SlimView] = {
                 "attachments",
                 "deliveryStatus",
                 "deliveryError",
+                "storyReply",
+                "editHistory",
+                "metadata",
             ),
             true_only=(
                 "isDeleted",
@@ -143,7 +178,9 @@ SLIM_VIEWS: Mapping[str, SlimView] = {
                 "isStoryMention",
             ),
             nested={
-                "attachments": RowView(keep=("type", "name", "url")),
+                "attachments": RowView(
+                    keep=("type", "name", "url", "refreshUrl", "payload")
+                ),
                 "deliveryError": RowView(keep=("code", "message")),
             },
         )
@@ -154,7 +191,7 @@ SLIM_VIEWS: Mapping[str, SlimView] = {
     ),
     "listCommentedPosts": SlimView(
         rows=RowView(drop=("picture",), text_caps={"content": 280}),
-        others={"meta": RowView(drop=("accountsSkipped", "lastUpdated"))},
+        others={"meta": RowView(drop=("lastUpdated",))},
     ),
     "getPostMetrics": SlimView(
         rows=RowView(
@@ -201,4 +238,8 @@ def agent_request(
     if view is None:
         return sent, None
     chosen = sent.pop(VIEW_ARGUMENT, SLIM_VIEW)
+    if chosen not in (SLIM_VIEW, FULL_VIEW):
+        raise ToolError(
+            f'view must be "{SLIM_VIEW}" or "{FULL_VIEW}", not {chosen!r}; nothing was sent.'
+        )
     return sent, None if chosen == FULL_VIEW else view.apply
