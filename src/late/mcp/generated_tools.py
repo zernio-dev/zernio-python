@@ -39483,10 +39483,11 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Update creator campaign
 
-            Updates any subset of the campaign's settings. `economics` (and with it the campaign type)
-            can only change while the campaign is a draft; afterwards that answers 409, and a live campaign's
-            budget is raised with `POST /v1/creator-campaigns/{campaignId}/budget`. An empty body
-            answers 400.
+            Updates any subset of the campaign's settings. An empty body answers 400.
+
+            - The pay terms in `economics` (and with them the campaign type) lock once the campaign is launched; changing them after that answers 409.
+            - A live campaign's budget is raised with `POST /v1/creator-campaigns/{campaignId}/budget`, and `settlement` and most other settings still change here.
+            - To change pay, create a new campaign and invite or move creators to it.
 
             Args:
                 campaign_id: Campaign ID. (required)
