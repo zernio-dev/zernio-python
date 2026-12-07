@@ -269,3 +269,10 @@ async def test_other_clients_keep_the_pinned_tools_and_the_dispatcher():
     names = {tool["name"] for tool in tools}
     assert {server.SEARCH_OPERATIONS_TOOL, server.CALL_OPERATION_TOOL} <= names
     assert "update_post" not in names
+
+
+async def test_hubspot_gets_no_tools_on_the_v2_chatgpt_endpoint():
+    async with mcp_client() as client:
+        tools = await listed(client, HUBSPOT_TOKEN, "/v2/chatgpt")
+
+    assert tools == []

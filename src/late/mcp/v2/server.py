@@ -52,7 +52,10 @@ from late.mcp.v2.spec import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Container, Sequence
 
+    import httpx
+
     from late.mcp.middleware.tool_guidance import ExplicitTools
+    from late.mcp.v2.execute import PreparedRequest
 
 PINNED_OPERATIONS = (
     "listPosts",
@@ -200,6 +203,11 @@ class Executor:
         shape: Shape | None = None,
     ) -> str:
         arguments = with_body_fields_folded(operation, arguments)
+        self.check(operation, arguments)
+        request, response = await self._send(operation, arguments)
+        return answer_text(response, request, shape=shape)
+
+    def check(self, operation: Operation, arguments: JsonObject) -> None:
         problems = self.schemas.problems(operation.operation_id, arguments)
         if problems:
             raise InvalidArgumentsError(
@@ -213,9 +221,18 @@ class Executor:
                     }
                 )
             )
+
+    async def read(self, operation: Operation, arguments: JsonObject) -> object:
+        self.check(operation, arguments)
+        request, response = await self._send(operation, arguments)
+        answer_text(response, request)
+        return body_of(response)
+
+    async def _send(
+        self, operation: Operation, arguments: JsonObject
+    ) -> tuple[PreparedRequest, httpx.Response]:
         request = prepare_request(operation, arguments)
-        response = await send(request, bearer=caller_bearer())
-        return answer_text(response, request, shape=shape)
+        return request, await send(request, bearer=caller_bearer())
 
 
 class OperationTool(Tool):
@@ -483,10 +500,10 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
     return server
 
 
-def _build_default_server() -> tuple[FastMCP, str]:
+def _build_default_server() -> tuple[FastMCP, LoadedSpec]:
     spec = load_spec()
     try:
-        return build_v2_server(spec), spec.source
+        return build_v2_server(spec), spec
     except (KeyError, TypeError, AttributeError, ValueError) as exc:
         logger.warning(
             "v2 spec at %s cannot build the tools (%s), using the snapshot",
@@ -494,11 +511,12 @@ def _build_default_server() -> tuple[FastMCP, str]:
             exc,
         )
     snapshot = index_spec(read_snapshot(), source=SNAPSHOT_SOURCE)
-    return build_v2_server(snapshot), snapshot.source
+    return build_v2_server(snapshot), snapshot
 
 
 def log_spec_source() -> None:
     logger.info("v2 MCP tools built from the spec at %s", v2_spec_source)
 
 
-v2_mcp, v2_spec_source = _build_default_server()
+v2_mcp, v2_spec = _build_default_server()
+v2_spec_source = v2_spec.source

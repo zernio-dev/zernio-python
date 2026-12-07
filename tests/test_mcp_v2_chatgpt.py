@@ -1,0 +1,439 @@
+from __future__ import annotations
+
+import json
+from contextlib import asynccontextmanager
+
+import httpx
+import pytest
+import respx
+from fastmcp import Client
+
+from late.mcp.http_server import build_app
+from late.mcp.v2 import execute, server
+from late.mcp.v2.chatgpt import (
+    CHATGPT_OPERATIONS,
+    WRITE_EFFECTS,
+    chatgpt_scopes,
+    is_chatgpt_read,
+    v2_chatgpt_mcp,
+)
+from late.mcp.v2.chatgpt_shaped import SHAPED_OPERATIONS
+from late.mcp.v2.input_schema import tool_name
+from late.mcp.v2.spec import index_spec, read_snapshot
+
+API = execute.DEFAULT_API_URL
+SPEC = index_spec(read_snapshot(), source="snapshot")
+SHAPED = list(SHAPED_OPERATIONS)
+
+
+def _account(account_id: str, platform: str, status: str = "connected") -> dict:
+    return {
+        "id": account_id,
+        "platform": platform,
+        "profileId": "prof_1",
+        "platformUserId": "pu",
+        "username": f"demo_{platform}",
+        "displayName": "Demo",
+        "profilePicture": None,
+        "profileUrl": f"https://{platform}.example/demo",
+        "status": status,
+        "platformStatus": "active",
+        "parentAccountId": None,
+        "createdAt": "2026-01-01",
+        "updatedAt": "2026-01-01",
+    }
+
+
+ACCOUNTS = {
+    "data": [
+        _account("acc_tw", "twitter"),
+        _account("acc_ig", "instagram", status="disconnected"),
+        _account("acc_ads", "metaads"),
+    ],
+    "pagination": {"nextCursor": None, "hasMore": False},
+}
+
+
+def _post(status: str) -> dict:
+    return {
+        "id": "post_1",
+        "status": status,
+        "title": None,
+        "content": "Hello",
+        "scheduledFor": "2030-01-01T09:00:00Z",
+        "timezone": "UTC",
+        "mediaItems": [],
+        "platforms": [
+            {
+                "id": "leg_1",
+                "accountId": "acc_tw",
+                "platform": "twitter",
+                "status": status,
+                "publishedAt": None,
+                "platformPostUrl": None,
+                "error": None,
+            }
+        ],
+    }
+
+
+@pytest.fixture(autouse=True)
+def _signed_in(monkeypatch):
+    monkeypatch.setattr(server, "caller_bearer", lambda: "sk_test")
+
+
+async def _tools():
+    async with Client(v2_chatgpt_mcp) as client:
+        return await client.list_tools()
+
+
+async def _call(name: str, arguments: dict):
+    async with Client(v2_chatgpt_mcp) as client:
+        return await client.call_tool(name, arguments, raise_on_error=False)
+
+
+def _text(result) -> str:
+    return result.content[0].text
+
+
+def test_every_curated_operation_is_in_the_spec():
+    assert [op for op in CHATGPT_OPERATIONS if op not in SPEC.operations] == []
+    assert len(CHATGPT_OPERATIONS) == len(set(CHATGPT_OPERATIONS))
+
+
+def test_every_listed_write_says_what_it_does():
+    writes = [
+        op for op in CHATGPT_OPERATIONS if not is_chatgpt_read(SPEC.operations[op])
+    ]
+    assert sorted(writes) == sorted(WRITE_EFFECTS)
+
+
+async def test_the_list_is_the_hand_shaped_tools_then_the_curated_operations():
+    names = [tool.name for tool in await _tools()]
+
+    assert names[: len(SHAPED)] == SHAPED
+    assert names[len(SHAPED) :] == [tool_name(op) for op in CHATGPT_OPERATIONS]
+    assert len(names) == len(set(names))
+    assert not {"call_operation", "search_operations"} & set(names)
+
+
+async def test_every_tool_is_fully_annotated_and_declares_its_oauth_scopes():
+    for tool in await _tools():
+        hints = tool.annotations
+        assert hints.read_only_hint is not None, tool.name
+        assert hints.destructive_hint is not None, tool.name
+        assert hints.open_world_hint is not None, tool.name
+        [scheme] = tool.meta["securitySchemes"]
+        assert scheme["type"] == "oauth2", tool.name
+        assert set(scheme["scopes"]) <= set(chatgpt_scopes(SPEC)), tool.name
+
+
+async def test_reads_declare_the_read_scope_and_writes_the_write_scope():
+    scopes = {
+        tool.name: tool.meta["securitySchemes"][0]["scopes"] for tool in await _tools()
+    }
+
+    assert scopes["list_conversations"] == ["messaging:read"]
+    assert scopes["send_message"] == ["messaging:write"]
+    assert scopes["list_posts"] == ["posts:read"]
+    assert scopes["schedule_post"] == ["posts:write", "accounts:read"]
+    assert scopes["update_scheduled_post"] == ["posts:write"]
+
+
+async def test_the_profile_tool_is_marked_for_openai():
+    [profile] = [tool for tool in await _tools() if tool.name == "get_profile"]
+    assert profile.meta["openai/profile"] is True
+
+
+@respx.mock
+async def test_get_profile_reads_the_verified_user():
+    respx.get(f"{API}/auth/verify").mock(
+        return_value=httpx.Response(
+            200, json={"user": {"id": "u1", "name": "Ana", "email": "ana@example.com"}}
+        )
+    )
+
+    result = await _call("get_profile", {})
+
+    assert result.structured_content == {
+        "id": "u1",
+        "name": "Ana",
+        "email": "ana@example.com",
+    }
+
+
+@respx.mock
+async def test_list_social_accounts_hides_ad_accounts_and_flags_disconnected_ones():
+    respx.get(f"{API}/accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
+
+    result = await _call("list_social_accounts", {})
+
+    accounts = result.structured_content["accounts"]
+    assert [a["id"] for a in accounts] == ["acc_tw", "acc_ig"]
+    assert accounts[1]["status"] == "needs_reconnection"
+    assert set(accounts[0]) <= {
+        "id",
+        "platform",
+        "username",
+        "display_name",
+        "status",
+        "profile_url",
+    }
+
+
+@respx.mock
+async def test_schedule_post_sends_explicit_targets_and_utc_time():
+    respx.get(f"{API}/accounts/acc_tw").mock(
+        return_value=httpx.Response(200, json=_account("acc_tw", "twitter"))
+    )
+    respx.get(f"{API}/accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
+    created = respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(201, json=_post("scheduled"))
+    )
+
+    result = await _call(
+        "schedule_post",
+        {
+            "content": "Hello",
+            "account_ids": ["acc_tw"],
+            "scheduled_for": "2030-01-01T10:00:00+01:00",
+        },
+    )
+
+    assert not result.is_error, _text(result)
+    request = created.calls.last.request
+    assert json.loads(request.content) == {
+        "content": "Hello",
+        "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
+        "scheduledFor": "2030-01-01T09:00:00Z",
+        "timezone": "UTC",
+    }
+    assert request.headers["Idempotency-Key"]
+    assert result.structured_content["post"]["targets"][0]["username"] == "demo_twitter"
+
+
+@respx.mock
+async def test_schedule_post_refuses_an_unknown_account_and_creates_nothing():
+    respx.get(f"{API}/accounts/acc_gone").mock(
+        return_value=httpx.Response(404, json={"error": {"code": "not_found"}})
+    )
+    created = respx.post(f"{API}/posts")
+
+    result = await _call(
+        "schedule_post",
+        {
+            "content": "Hello",
+            "account_ids": ["acc_gone"],
+            "scheduled_for": "2030-01-01T10:00:00+01:00",
+        },
+    )
+
+    assert result.is_error
+    assert "Unknown account id(s): acc_gone" in _text(result)
+    assert not created.called
+
+
+@respx.mock
+async def test_publish_post_now_is_explicit():
+    respx.get(f"{API}/accounts/acc_tw").mock(
+        return_value=httpx.Response(200, json=_account("acc_tw", "twitter"))
+    )
+    respx.get(f"{API}/accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
+    created = respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(201, json=_post("publishing"))
+    )
+
+    await _call("publish_post_now", {"content": "Hello", "account_ids": ["acc_tw"]})
+
+    assert json.loads(created.calls.last.request.content)["publishNow"] is True
+
+
+@pytest.mark.parametrize("tool", ["update_scheduled_post", "cancel_scheduled_post"])
+@respx.mock
+async def test_update_and_cancel_refuse_published_posts(tool):
+    respx.get(f"{API}/posts/post_1").mock(
+        return_value=httpx.Response(200, json=_post("published"))
+    )
+    changed = respx.route(method__in=["PATCH", "DELETE"])
+
+    result = await _call(
+        tool,
+        {"post_id": "post_1", "content": "New"}
+        if tool == "update_scheduled_post"
+        else {"post_id": "post_1"},
+    )
+
+    assert result.is_error
+    assert "is published and cannot be" in _text(result)
+    assert not changed.called
+
+
+@respx.mock
+async def test_retry_failed_post_starts_the_retry_and_answers_the_post():
+    retry = respx.post(f"{API}/posts/post_1/retries").mock(
+        return_value=httpx.Response(
+            202,
+            json={
+                "id": "job_9",
+                "status": "queued",
+                "progress": {"done": 0, "total": 1},
+            },
+        )
+    )
+    respx.get(f"{API}/posts/post_1").mock(
+        return_value=httpx.Response(200, json=_post("publishing"))
+    )
+    respx.get(f"{API}/accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
+
+    result = await _call("retry_failed_post", {"post_id": "post_1"})
+
+    assert json.loads(retry.calls.last.request.content) == {}
+    assert "Retry job job_9 is running." in _text(result)
+    assert result.structured_content["post"]["status"] == "publishing"
+
+
+@respx.mock
+async def test_get_post_analytics_sums_the_publications():
+    rows = [
+        {
+            "platform": "twitter",
+            "platformPostUrl": "https://x.com/1",
+            "syncStatus": "synced",
+            "publishedAt": "2026-12-01T10:00:00Z",
+            "metrics": {"impressions": 10, "likes": 2, "engagementRate": 5.0},
+        },
+        {
+            "platform": "threads",
+            "platformPostUrl": None,
+            "syncStatus": "pending",
+            "publishedAt": "2026-12-01T10:01:00Z",
+            "metrics": {"impressions": 5, "likes": None},
+        },
+    ]
+    route = respx.get(f"{API}/metrics/posts").mock(
+        return_value=httpx.Response(200, json={"data": rows})
+    )
+
+    result = await _call("get_post_analytics", {"post_id": "post_1"})
+
+    assert dict(route.calls.last.request.url.params) == {
+        "postId": "post_1",
+        "include": "post",
+    }
+    analytics = result.structured_content
+    assert analytics["metrics"]["impressions"] == 15
+    assert analytics["metrics"]["likes"] == 2
+    assert "engagement_rate" not in analytics["metrics"]
+    assert analytics["sync_status"] == "pending"
+    assert [p["platform"] for p in analytics["platforms"]] == ["twitter", "threads"]
+
+
+@respx.mock
+async def test_best_time_without_an_account_reads_the_posting_accounts():
+    respx.get(f"{API}/accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
+    slots = [
+        {"dayOfWeek": 1, "hour": 9, "postCount": 3, "metrics": {"engagementRate": 2.5}},
+        {
+            "dayOfWeek": 7,
+            "hour": 18,
+            "postCount": 4,
+            "metrics": {"engagementRate": 4.0},
+        },
+    ]
+    route = respx.get(f"{API}/metrics/posts").mock(
+        return_value=httpx.Response(200, json={"data": slots})
+    )
+
+    result = await _call("get_best_time_to_post", {})
+
+    params = dict(route.calls.last.request.url.params)
+    assert params["accountId"] == "acc_tw,acc_ig"
+    assert params["groupBy"] == "dayOfWeek,hour"
+    best = result.structured_content
+    assert [(s["day"], s["hour_utc"]) for s in best["slots"]] == [
+        ("Sunday", 18),
+        ("Monday", 9),
+    ]
+    assert best["based_on_posts"] == 7
+
+
+@respx.mock
+async def test_get_account_analytics_reads_days_and_platform_totals():
+    route = respx.get(f"{API}/metrics/accounts").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {"date": "2026-12-01", "metrics": {"postCount": 2, "likes": 4}}
+                    ]
+                },
+            ),
+            httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "date": "2026-11-07",
+                            "platform": "twitter",
+                            "metrics": {"postCount": 2, "impressions": 30},
+                        }
+                    ]
+                },
+            ),
+        ]
+    )
+
+    result = await _call("get_account_analytics", {"account_id": "acc_tw"})
+
+    first, second = (dict(call.request.url.params) for call in route.calls)
+    assert first["accountId"] == second["accountId"] == "acc_tw"
+    assert (first["groupBy"], first["granularity"]) == ("none", "day")
+    assert (second["groupBy"], second["granularity"]) == ("platform", "total")
+    analytics = result.structured_content
+    assert analytics["days"][0]["post_count"] == 2
+    assert analytics["platform_totals"][0]["metrics"]["impressions"] == 30
+
+
+@respx.mock
+async def test_a_curated_operation_runs_against_the_v2_api():
+    route = respx.get(f"{API}/conversations").mock(
+        return_value=httpx.Response(
+            200, json={"data": [], "pagination": {"nextCursor": None}}
+        )
+    )
+
+    result = await _call("list_conversations", {})
+
+    assert not result.is_error, _text(result)
+    assert route.called
+
+
+@asynccontextmanager
+async def _http():
+    app = build_app()
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as http,
+    ):
+        yield http
+
+
+async def test_v2_chatgpt_has_its_own_protected_resource_metadata():
+    async with _http() as http:
+        metadata = await http.get("/.well-known/oauth-protected-resource/v2/chatgpt")
+        challenge = await http.post(
+            "/v2/chatgpt",
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+            headers={"Accept": "application/json, text/event-stream"},
+        )
+
+    assert metadata.status_code == 200
+    assert metadata.json()["resource"] == "https://mcp.zernio.com/v2/chatgpt"
+    assert metadata.json()["scopes_supported"] == chatgpt_scopes(SPEC)
+    assert challenge.status_code == 401
+    assert (
+        "oauth-protected-resource/v2/chatgpt" in challenge.headers["www-authenticate"]
+    )

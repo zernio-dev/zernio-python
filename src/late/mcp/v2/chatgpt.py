@@ -1,0 +1,341 @@
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING
+
+from fastmcp import FastMCP
+
+from late.mcp.auth import build_auth_provider
+from late.mcp.chatgpt_tools import (
+    _ADDS,
+    _OVERWRITES,
+    _OVERWRITES_IN_PUBLIC,
+    _REACHES_OUT,
+)
+from late.mcp.hubspot import RefuseHubSpotMiddleware
+from late.mcp.middleware import (
+    ArgumentNamesMiddleware,
+    MissingScopeMiddleware,
+    RateLimitGuidanceMiddleware,
+    WellFormedOutputMiddleware,
+    WellFormedOutputTransform,
+)
+from late.mcp.v2.chatgpt_shaped import SHAPED_OPERATIONS, register_shaped_tools
+from late.mcp.v2.server import (
+    Executor,
+    OperationTool,
+    annotations_of,
+    describe,
+    is_read_only,
+    v2_spec,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+    from mcp.types import ToolAnnotations
+
+    from late.mcp.v2.spec import JsonObject, LoadedSpec, Operation
+
+CHATGPT_OPERATIONS = (
+    "listConversationMessages",
+    "listPostComments",
+    "listConversations",
+    "listCommentedPosts",
+    "listAutomationRuns",
+    "getAccountHealth",
+    "getConversation",
+    "getAutomation",
+    "listReviews",
+    "getInsightsMetrics",
+    "listAccountPosts",
+    "listProfiles",
+    "listAccountHealth",
+    "queryMetaAds",
+    "getWhatsAppAccount",
+    "listFormLeads",
+    "listBroadcastRecipients",
+    "listAdAccountCampaigns",
+    "getAd",
+    "listAutomations",
+    "listAdAccountAds",
+    "getGoogleBusinessLocation",
+    "getAdMetrics",
+    "listAdAccounts",
+    "getPostMetrics",
+    "getAdSet",
+    "getAccountRelationship",
+    "getAccountMetrics",
+    "listWhatsAppTemplates",
+    "listContacts",
+    "listLeads",
+    "getBroadcast",
+    "getCampaign",
+    "listAccountStories",
+    "getAdAccountMetrics",
+    "getPublishingLimits",
+    "listMentions",
+    "listQueues",
+    "getCreative",
+    "listPhoneNumbers",
+    "listAccountLeadForms",
+    "getAdAccount",
+    "getCampaignMetrics",
+    "getProfileLookup",
+    "searchAdAccountTargeting",
+    "listAdAccountCreatives",
+    "listEmailMessages",
+    "searchMessages",
+    "getContact",
+    "listCalls",
+    "listAdAccountAudiences",
+    "listAdAccountInstagramIdentities",
+    "getInboxMetrics",
+    "listTrackingTags",
+    "listBroadcasts",
+    "listAdAccountKeywords",
+    "listAccountInstagramPosts",
+    "listAdAccountVideos",
+    "getWhatsAppTemplate",
+    "getAccount",
+    "createAdReviewCheck",
+    "getTrackingTagStats",
+    "listAccountGroups",
+    "listAdAccountImages",
+    "getLeadForm",
+    "getWhatsAppBusinessProfile",
+    "getEmailThread",
+    "getTrackingTag",
+    "getAdUrlTags",
+    "getGoogleBusinessVerifications",
+    "listWhatsAppAccountEvents",
+    "getAccountMention",
+    "listAdAccountHighDemandPeriods",
+    "getGoogleBusinessServices",
+    "searchAdLibrary",
+    "listSounds",
+    "getEmailMessage",
+    "listWhatsAppGroups",
+    "sendMessage",
+    "createCommentPrivateReply",
+    "createComment",
+    "createCommentReply",
+    "createPostEdit",
+    "sendBroadcast",
+    "createBroadcast",
+    "addBroadcastRecipients",
+    "updateComment",
+    "createMessageReaction",
+    "createProfile",
+    "createWhatsAppTemplate",
+    "startAutomationRun",
+    "createReviewReply",
+    "createAdAccountAd",
+    "updateCampaign",
+    "deleteAccount",
+    "createMetricReport",
+    "deleteComment",
+    "getJob",
+    "getJobResult",
+)
+
+READS_SENT_AS_POST = frozenset({"createAdReviewCheck", "queryMetaAds"})
+
+WRITE_EFFECTS: Mapping[str, Mapping[str, bool]] = {
+    "sendMessage": _REACHES_OUT,
+    "createCommentPrivateReply": _REACHES_OUT,
+    "createComment": _REACHES_OUT,
+    "createCommentReply": _REACHES_OUT,
+    "createPostEdit": _OVERWRITES_IN_PUBLIC,
+    "sendBroadcast": _REACHES_OUT,
+    "createBroadcast": _ADDS,
+    "addBroadcastRecipients": _ADDS,
+    "updateComment": _OVERWRITES_IN_PUBLIC,
+    "createMessageReaction": _REACHES_OUT,
+    "createProfile": _ADDS,
+    "createWhatsAppTemplate": _ADDS,
+    "startAutomationRun": _OVERWRITES_IN_PUBLIC,
+    "createReviewReply": _OVERWRITES_IN_PUBLIC,
+    "createAdAccountAd": _OVERWRITES_IN_PUBLIC,
+    "updateCampaign": _OVERWRITES_IN_PUBLIC,
+    "deleteAccount": _OVERWRITES,
+    "createMetricReport": _OVERWRITES,
+    "deleteComment": _OVERWRITES_IN_PUBLIC,
+}
+
+DESCRIPTION_LEADS: Mapping[str, str] = {
+    "createBroadcast": (
+        "Creates a draft only: nothing is sent to anyone. Sending is a separate "
+        "call (send_broadcast) that the user confirms."
+    ),
+    "sendMessage": (
+        "Sends a message, as the user's own account, to a person outside it: in a "
+        "conversation, or a new one with a recipient. SMS and RCS messages are billed "
+        "per message. Confirm the text and the recipient with the user before calling."
+    ),
+    "createCommentPrivateReply": (
+        "Sends one private message, as the user's own account, to the person who "
+        "commented on the user's post, in reply to that comment. Confirm the text "
+        "with the user before calling."
+    ),
+    "startAutomationRun": (
+        "Runs one of the user's active workflows once, for one conversation or "
+        "contact on the workflow's account or, for a WhatsApp workflow, one phone "
+        "number (starting a conversation with it if there is none). Its steps may "
+        "message or call that person, or update the workflow's webhooks and CRM, "
+        "so confirm with the user before calling."
+    ),
+    "createAdAccountAd": (
+        "Spends the user's ad budget: anything the call does not create PAUSED "
+        "(status, or campaignStatus / adSetStatus / adStatus) goes live and starts "
+        "spending once the platform approves it. Confirm the ad account, budget, "
+        "schedule, targeting and creative with the user before calling."
+    ),
+    "updateCampaign": (
+        "Changes a live campaign: resuming restarts spending the user's ad budget, "
+        "pausing stops delivery, and a new budget or bidding changes what it spends. "
+        "Confirm the campaign and each change with the user before calling."
+    ),
+    "deleteAccount": (
+        "Disconnects the social account: its analytics history is deleted at once, "
+        "and after a 1-hour grace window the account and its scheduled posts are "
+        "removed for good (reconnecting it at zernio.com within that hour restores "
+        "them). Confirm the account with the user before calling."
+    ),
+}
+
+INSTRUCTIONS = (
+    "Zernio schedules and publishes posts to the user's own connected social media accounts, "
+    "reads and answers their inbox and comments, and reports how their posts, accounts and ads "
+    "perform. Every tool acts only inside the signed-in user's Zernio workspace. Before creating "
+    "a post, call list_social_accounts and pass the exact account_ids the user chose; if it is "
+    "unclear which account they mean, ask. publish_post_now makes content public right away, so "
+    "confirm the final text with the user before calling it. Times are ISO 8601; when a time has "
+    "no UTC offset, pass the user's IANA timezone. When the user asks whether a text or media can "
+    "go out on a platform, or whether it fits, call validate_post and report its result rather "
+    "than answering from general knowledge. Lists answer pagination.nextCursor: pass it as cursor, "
+    "with the same filters, for the next page. Long work answers a job at once; follow it with "
+    "get_job."
+)
+
+logger = logging.getLogger(__name__)
+
+
+def is_chatgpt_read(operation: Operation) -> bool:
+    return is_read_only(operation) or operation.operation_id in READS_SENT_AS_POST
+
+
+def chatgpt_scope(operation: Operation) -> tuple[str, ...]:
+    scopes = operation.oauth_scopes
+    if is_chatgpt_read(operation):
+        read = next((scope for scope in scopes if scope.endswith(":read")), None)
+        if read is not None:
+            return (read,)
+    return scopes[:1]
+
+
+def scopes_of(operations: Iterable[Operation]) -> tuple[str, ...]:
+    needed = dict.fromkeys(scope for op in operations for scope in chatgpt_scope(op))
+    return tuple(
+        scope
+        for scope in needed
+        if not (scope.endswith(":read") and scope.replace(":read", ":write") in needed)
+    )
+
+
+def security_meta(operations: tuple[Operation, ...]) -> JsonObject:
+    return {
+        "securitySchemes": [{"type": "oauth2", "scopes": list(scopes_of(operations))}]
+    }
+
+
+def chatgpt_annotations(operation: Operation) -> ToolAnnotations:
+    generated = annotations_of(operation)
+    if is_chatgpt_read(operation):
+        return generated.model_copy(
+            update={
+                "read_only_hint": True,
+                "destructive_hint": False,
+                "idempotent_hint": True,
+            }
+        )
+    effects = WRITE_EFFECTS.get(operation.operation_id)
+    if effects is None:
+        raise LookupError(
+            f"{operation.operation_id} is a write listed for ChatGPT without WRITE_EFFECTS: say "
+            "whether it overwrites and whether it reaches people outside the account"
+        )
+    return generated.model_copy(update=dict(effects))
+
+
+def chatgpt_description(operation: Operation) -> str:
+    lead = DESCRIPTION_LEADS.get(operation.operation_id)
+    return f"{lead} {describe(operation)}" if lead else describe(operation)
+
+
+def chatgpt_operation_tool(operation: Operation, executor: Executor) -> OperationTool:
+    return OperationTool.of(operation, executor).model_copy(
+        update={
+            "description": chatgpt_description(operation),
+            "annotations": chatgpt_annotations(operation),
+            "meta": security_meta((operation,)),
+        }
+    )
+
+
+def listed_operations(spec: LoadedSpec) -> list[Operation]:
+    listed = []
+    for operation_id in CHATGPT_OPERATIONS:
+        operation = spec.operations.get(operation_id)
+        if operation is None:
+            logger.warning(
+                "ChatGPT v2 operation %s is not in the spec from %s, not listed",
+                operation_id,
+                spec.source,
+            )
+            continue
+        listed.append(operation)
+    return listed
+
+
+def chatgpt_scopes(spec: LoadedSpec) -> list[str]:
+    shaped = [
+        spec.operations[op]
+        for ops in SHAPED_OPERATIONS.values()
+        for op in ops
+        if op in spec.operations
+    ]
+    operations = [*shaped, *listed_operations(spec)]
+    return list(
+        dict.fromkeys(scope for op in operations for scope in chatgpt_scope(op))
+    )
+
+
+def build_v2_chatgpt_server(spec: LoadedSpec) -> FastMCP:
+    executor = Executor(spec)
+    server = FastMCP(
+        "Zernio",
+        instructions=INSTRUCTIONS,
+        version="2.0.0",
+        website_url="https://zernio.com",
+        auth=build_auth_provider(scopes=chatgpt_scopes(spec)),
+    )
+    scopes_by_tool: dict[str, tuple[str, ...]] = {}
+    shaped = register_shaped_tools(server, executor=executor, meta_of=security_meta)
+    for name in shaped:
+        operations = [spec.operations[op] for op in SHAPED_OPERATIONS[name]]
+        scopes_by_tool[name] = scopes_of(operations)
+    for operation in listed_operations(spec):
+        tool = chatgpt_operation_tool(operation, executor)
+        server.add_tool(tool)
+        scopes_by_tool[tool.name] = chatgpt_scope(operation)
+    server.add_middleware(RefuseHubSpotMiddleware())
+    server.add_middleware(WellFormedOutputMiddleware())
+    server.add_middleware(RateLimitGuidanceMiddleware())
+    server.add_middleware(MissingScopeMiddleware(scopes_by_tool=scopes_by_tool))
+    server.add_middleware(ArgumentNamesMiddleware(camel_case_parameters=True))
+    server.add_transform(WellFormedOutputTransform())
+    return server
+
+
+v2_chatgpt_mcp = build_v2_chatgpt_server(v2_spec)

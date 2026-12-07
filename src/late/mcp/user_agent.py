@@ -2,7 +2,7 @@ import re
 
 from fastmcp.server.dependencies import get_http_headers, get_http_request
 
-from late.mcp.constants import ENDPOINT_CHATGPT, ENDPOINT_V2_MCP
+from late.mcp.constants import ENDPOINT_CHATGPT, ENDPOINT_V2_CHATGPT, ENDPOINT_V2_MCP
 
 _CLIENT_NAME_MAX = 64
 _USER_AGENT_MAX = 200
@@ -31,6 +31,8 @@ def _surface() -> str:
         return "stdio"
     if path.startswith(ENDPOINT_V2_MCP):
         return "v2"
+    if path.startswith(ENDPOINT_V2_CHATGPT):
+        return "v2-chatgpt"
     return "chatgpt" if path.startswith(ENDPOINT_CHATGPT) else "mcp"
 
 
@@ -38,7 +40,7 @@ def mcp_user_agent() -> str:
     """User-Agent product token for every request this server sends to Zernio.
 
     `zernio-mcp (<surface>; <client>)`, where surface is the endpoint the
-    current request came in on (mcp, chatgpt, v2) or stdio off HTTP. No version:
+    current request came in on (mcp, chatgpt, v2, v2-chatgpt) or stdio off HTTP. No version:
     the hosted server runs one deployment at a time, so the deploy history
     already dates a request.
     """
