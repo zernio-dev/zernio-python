@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.81202"
+  version: "1.20261207.82200"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -117369,6 +117369,7 @@ paths:
                       resumesAboveCents: { type: [integer, "null"], description: 'Ads Zernio paused for the balance switch back on once it is above this, in cents. On Google accounts it equals `runsAboveCents`; elsewhere it is about twice it. Null when the balance does not pay the ads.' }
                       fullSpeedAboveCents: { type: [integer, "null"], description: 'Google: above this balance, in cents, your campaigns run at your own daily budgets. Under it, Zernio lowers them on Google so a day at twice the budget plus the fee fits the balance. Null where Zernio does not size budgets.' }
                       firstAdRunsAboveCents: { type: [integer, "null"], description: 'Google, before any campaign has a budget: the balance, in cents, above which a first $1/day ad runs. Null otherwise.' }
+                      liveDailyBudgetCents: { type: integer, description: "Google: the sum of the daily budgets that can deliver now on your accounts by Zernio, in cents before the fee, as they run on Google. The runway counts at least this plus the fee a day. 0 when none are known (Meta, or not synced yet)." }
                       enrollment:
                         type: [object, "null"]
                         description: 'The application. Null before applying.'
