@@ -8973,6 +8973,7 @@ class Feedback(TypedDict, total=False):
 class ConnectedApp(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
+    logoUri: Required[str | None]
     redirectHost: Required[str | None]
     scopes: Required[list[str]]
     authorizedAt: Required[str | None]
