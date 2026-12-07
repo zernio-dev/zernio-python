@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.195417"
+  version: "1.20261207.212214"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -9806,7 +9806,7 @@ components:
         smsBrandName: { type: [string, "null"], description: 'Brand of the 10DLC registration covering the number.' }
         smsInboundWhileOff:
           type: object
-          description: 'Present when texts reached this number while SMS was off. Those texts are not stored and cannot be recovered; turn on SMS to receive them. Holds no message content.'
+          description: 'Present when texts reached this number while SMS was off. They are kept for 30 days and delivered to the Inbox (and the message.received webhook) once SMS is turned on, with their original time; the record clears then. Holds no message content.'
           properties:
             lastAt: { type: string, format: date-time, description: 'When the last such text arrived.' }
             count: { type: integer, description: 'How many arrived since SMS was last turned off.' }
