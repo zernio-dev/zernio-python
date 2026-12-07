@@ -232,6 +232,11 @@ def _verifier_counting(
 
 def _verified_seconds_ago(token: str, seconds: float) -> None:
     auth._VERIFIED_AT[auth.token_cache_key(token)] = time.monotonic() - seconds
+    # A 200 for an OAuth token always stores its identity, client included.
+    if token.startswith("late_at_"):
+        auth._remember_identity(
+            auth.token_cache_key(token), {"user_id": "u" * 24, "oauth_client_id": "late_cid_x"}
+        )
 
 
 async def test_an_oauth_token_verified_under_a_minute_ago_is_served_from_cache():
@@ -243,6 +248,23 @@ async def test_an_oauth_token_verified_under_a_minute_ago_is_served_from_cache()
     assert granted is not None
     assert granted.claims["resolved_by"] == "cache"
     assert upstream.calls == 0
+
+
+async def test_an_oauth_token_whose_client_is_not_on_hand_is_asked_about_again():
+    # Its identity (and so its OAuth client) was evicted: the cache cannot say
+    # which tool surface it gets, so upstream is asked.
+    verifier, upstream = _verifier_counting(
+        httpx.Response(200, json={"userId": "u" * 24, "clientId": "late_cid_x"})
+    )
+    _verified_seconds_ago("late_at_live", 50)
+    auth._IDENTITY_BY_TOKEN.clear()
+
+    granted = await verifier.verify_token("late_at_live")
+
+    assert granted is not None
+    assert granted.claims["resolved_by"] == "upstream"
+    assert granted.claims["oauth_client_id"] == "late_cid_x"
+    assert upstream.calls == 1
 
 
 async def test_an_oauth_token_is_asked_about_again_after_a_minute():

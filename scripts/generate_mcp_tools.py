@@ -129,6 +129,21 @@ AGENT_DESCRIPTIONS: dict[str, str] = {
         "\n"
         "Full reference: https://docs.zernio.com/messages/send-inbox-message"
     ),
+    "getMediaPresignedUrl": (
+        "Upload a file you hold yourself (bytes or a local path), up to 5 GB. Needs a shell "
+        "with internet access; without one, use media_generate_upload_link. Returns uploadUrl "
+        "(expires in 1 hour) and publicUrl.\n"
+        "\n"
+        "Not needed when the media is already at a public URL: pass that URL in media_urls "
+        "(or mediaItems) as is. For a file on the user's device, use media_generate_upload_link.\n"
+        "\n"
+        "Upload with one PUT, then pass publicUrl in media_urls:\n"
+        "curl -T <file> -H \"Content-Type: <content_type you passed>\" \"<uploadUrl>\"\n"
+        "\n"
+        "Quote uploadUrl (it contains &). Send the same Content-Type: the file is served with it. "
+        "Never use -d, which corrupts binary files. No Authorization header. Success is an empty "
+        "200; after 1 hour request a new uploadUrl."
+    ),
 }
 
 AGENT_PARAM_DESCRIPTIONS: dict[str, dict[str, str]] = {
@@ -183,6 +198,10 @@ AGENT_PARAM_DESCRIPTIONS: dict[str, dict[str, str]] = {
             "Optional key (e.g. a UUID), one per message. Retrying a timed-out send with the same key "
             "within 24 hours returns the first result instead of sending twice."
         ),
+    },
+    "getMediaPresignedUrl": {
+        "filename": "File name with its extension, e.g. photo.jpg.",
+        "content_type": "The file's MIME type. Send exactly this value as the Content-Type header of the PUT.",
     },
 }
 

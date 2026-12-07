@@ -71,6 +71,7 @@ from ..resources import (
     MessagesResource,
     MessagingAdsResource,
     MetricsResource,
+    OauthServerResource,
     PhoneNumbersResource,
     PostsResource,
     ProductCatalogsResource,
@@ -255,6 +256,7 @@ class Zernio(TrackingClient):
         self.messages = MessagesResource(self)
         self.messaging_ads = MessagingAdsResource(self)
         self.metrics = MetricsResource(self)
+        self.oauth_server = OauthServerResource(self)
         self.phone_numbers = PhoneNumbersResource(self)
         self.posts = PostsResource(self)
         self.product_catalogs = ProductCatalogsResource(self)

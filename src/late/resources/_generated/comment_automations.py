@@ -99,6 +99,19 @@ class CommentAutomationsResource:
 
         return self._build_body({to_camel(k): v for k, v in kwargs.items()})
 
+    def get_comment_link_tracking(self) -> dict[str, Any]:
+        """Get comment-to-DM link tracking"""
+        return self._client._get("/v1/user/comment-link-tracking")
+
+    def update_comment_link_tracking(self, enabled: bool) -> dict[str, Any]:
+        """Turn comment-to-DM link tracking on or off"""
+        payload = self._build_body(
+            {
+                "enabled": enabled,
+            }
+        )
+        return self._client._patch("/v1/user/comment-link-tracking", data=payload)
+
     def list_comment_automations(
         self, *, profile_id: str | None = None
     ) -> dict[str, Any]:
@@ -281,6 +294,21 @@ class CommentAutomationsResource:
         )
         return self._client._get(
             f"/v1/comment-automations/{automation_id}/logs", params=params
+        )
+
+    async def aget_comment_link_tracking(self) -> dict[str, Any]:
+        """Get comment-to-DM link tracking (async)"""
+        return await self._client._aget("/v1/user/comment-link-tracking")
+
+    async def aupdate_comment_link_tracking(self, enabled: bool) -> dict[str, Any]:
+        """Turn comment-to-DM link tracking on or off (async)"""
+        payload = self._build_body(
+            {
+                "enabled": enabled,
+            }
+        )
+        return await self._client._apatch(
+            "/v1/user/comment-link-tracking", data=payload
         )
 
     async def alist_comment_automations(

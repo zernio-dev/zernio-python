@@ -750,6 +750,48 @@ class AnalyticsResource:
             "/v1/analytics/googlesearchconsole/url-inspection", data=payload
         )
 
+    def get_campaign_manager_standard_report(
+        self,
+        account_id: str,
+        advertiser_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 standard report"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "advertiserId": advertiser_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return self._client._get(
+            "/v1/analytics/campaignmanager360/reports/standard", params=params
+        )
+
+    def get_campaign_manager_floodlight_report(
+        self,
+        account_id: str,
+        floodlight_configuration_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 Floodlight report"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "floodlightConfigurationId": floodlight_configuration_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return self._client._get(
+            "/v1/analytics/campaignmanager360/reports/floodlight", params=params
+        )
+
     def open_tracking_window(
         self,
         *,
@@ -891,6 +933,87 @@ class AnalyticsResource:
         return self._client._get(
             "/v1/analytics/googlebusiness/search-keywords", params=params
         )
+
+    def get_content_format_breakdown(
+        self,
+        *,
+        platform: str | None = "all",
+        profile_id: str | None = "all",
+        account_id: str | None = None,
+        source: str | None = "all",
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get performance by content format"""
+        params = self._build_query(
+            {
+                "platform": platform,
+                "profileId": profile_id,
+                "accountId": account_id,
+                "source": source,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return self._client._get("/v1/analytics/format-breakdown", params=params)
+
+    def get_analytics_share_card(
+        self,
+        from_date: str,
+        *,
+        to_date: str | None = None,
+        platform: str | None = "all",
+        profile_id: str | None = "all",
+        account_id: str | None = None,
+        source: str | None = "all",
+    ) -> dict[str, Any]:
+        """Get a period's shareable stats"""
+        params = self._build_query(
+            {
+                "fromDate": from_date,
+                "toDate": to_date,
+                "platform": platform,
+                "profileId": profile_id,
+                "accountId": account_id,
+                "source": source,
+            }
+        )
+        return self._client._get("/v1/analytics/share-card", params=params)
+
+    def get_analytics_share_card_image(
+        self,
+        from_date: str,
+        *,
+        to_date: str | None = None,
+        platform: str | None = "all",
+        profile_id: str | None = "all",
+        account_id: str | None = None,
+        source: str | None = "all",
+        format: str | None = "square",
+        theme: str | None = "coral",
+        hero: str | None = None,
+        stats: str | None = None,
+        top_post: bool | None = None,
+        download: bool | None = None,
+    ) -> dict[str, Any]:
+        """Get a period's share card image"""
+        params = self._build_query(
+            {
+                "fromDate": from_date,
+                "toDate": to_date,
+                "platform": platform,
+                "profileId": profile_id,
+                "accountId": account_id,
+                "source": source,
+                "format": format,
+                "theme": theme,
+                "hero": hero,
+                "stats": stats,
+                "topPost": top_post,
+                "download": download,
+            }
+        )
+        return self._client._get("/v1/analytics/share-card/image", params=params)
 
     def list_external_posts(
         self, account_id: str, *, limit: int | None = 50, page: int | None = 1
@@ -1691,6 +1814,48 @@ class AnalyticsResource:
             "/v1/analytics/googlesearchconsole/url-inspection", data=payload
         )
 
+    async def aget_campaign_manager_standard_report(
+        self,
+        account_id: str,
+        advertiser_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 standard report (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "advertiserId": advertiser_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return await self._client._aget(
+            "/v1/analytics/campaignmanager360/reports/standard", params=params
+        )
+
+    async def aget_campaign_manager_floodlight_report(
+        self,
+        account_id: str,
+        floodlight_configuration_id: str,
+        *,
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get a Campaign Manager 360 Floodlight report (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "floodlightConfigurationId": floodlight_configuration_id,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return await self._client._aget(
+            "/v1/analytics/campaignmanager360/reports/floodlight", params=params
+        )
+
     async def aopen_tracking_window(
         self,
         *,
@@ -1832,6 +1997,87 @@ class AnalyticsResource:
         return await self._client._aget(
             "/v1/analytics/googlebusiness/search-keywords", params=params
         )
+
+    async def aget_content_format_breakdown(
+        self,
+        *,
+        platform: str | None = "all",
+        profile_id: str | None = "all",
+        account_id: str | None = None,
+        source: str | None = "all",
+        from_date: str | None = None,
+        to_date: str | None = None,
+    ) -> dict[str, Any]:
+        """Get performance by content format (async)"""
+        params = self._build_query(
+            {
+                "platform": platform,
+                "profileId": profile_id,
+                "accountId": account_id,
+                "source": source,
+                "fromDate": from_date,
+                "toDate": to_date,
+            }
+        )
+        return await self._client._aget("/v1/analytics/format-breakdown", params=params)
+
+    async def aget_analytics_share_card(
+        self,
+        from_date: str,
+        *,
+        to_date: str | None = None,
+        platform: str | None = "all",
+        profile_id: str | None = "all",
+        account_id: str | None = None,
+        source: str | None = "all",
+    ) -> dict[str, Any]:
+        """Get a period's shareable stats (async)"""
+        params = self._build_query(
+            {
+                "fromDate": from_date,
+                "toDate": to_date,
+                "platform": platform,
+                "profileId": profile_id,
+                "accountId": account_id,
+                "source": source,
+            }
+        )
+        return await self._client._aget("/v1/analytics/share-card", params=params)
+
+    async def aget_analytics_share_card_image(
+        self,
+        from_date: str,
+        *,
+        to_date: str | None = None,
+        platform: str | None = "all",
+        profile_id: str | None = "all",
+        account_id: str | None = None,
+        source: str | None = "all",
+        format: str | None = "square",
+        theme: str | None = "coral",
+        hero: str | None = None,
+        stats: str | None = None,
+        top_post: bool | None = None,
+        download: bool | None = None,
+    ) -> dict[str, Any]:
+        """Get a period's share card image (async)"""
+        params = self._build_query(
+            {
+                "fromDate": from_date,
+                "toDate": to_date,
+                "platform": platform,
+                "profileId": profile_id,
+                "accountId": account_id,
+                "source": source,
+                "format": format,
+                "theme": theme,
+                "hero": hero,
+                "stats": stats,
+                "topPost": top_post,
+                "download": download,
+            }
+        )
+        return await self._client._aget("/v1/analytics/share-card/image", params=params)
 
     async def alist_external_posts(
         self, account_id: str, *, limit: int | None = 50, page: int | None = 1

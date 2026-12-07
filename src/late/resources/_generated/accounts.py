@@ -208,9 +208,16 @@ class AccountsResource:
         )
         return self._client._patch(f"/v1/accounts/{account_id}", data=payload)
 
-    def delete_account(self, account_id: str) -> dict[str, Any]:
+    def delete_account(
+        self, account_id: str, *, purge: bool | None = False
+    ) -> dict[str, Any]:
         """Disconnect account"""
-        return self._client._delete(f"/v1/accounts/{account_id}")
+        params = self._build_query(
+            {
+                "purge": purge,
+            }
+        )
+        return self._client._delete(f"/v1/accounts/{account_id}", params=params)
 
     def get_all_accounts_health(
         self,
@@ -1133,9 +1140,16 @@ class AccountsResource:
         )
         return await self._client._apatch(f"/v1/accounts/{account_id}", data=payload)
 
-    async def adelete_account(self, account_id: str) -> dict[str, Any]:
+    async def adelete_account(
+        self, account_id: str, *, purge: bool | None = False
+    ) -> dict[str, Any]:
         """Disconnect account (async)"""
-        return await self._client._adelete(f"/v1/accounts/{account_id}")
+        params = self._build_query(
+            {
+                "purge": purge,
+            }
+        )
+        return await self._client._adelete(f"/v1/accounts/{account_id}", params=params)
 
     async def aget_all_accounts_health(
         self,
