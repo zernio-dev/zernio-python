@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261206.231225"
+  version: "1.20261207.3551"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -14063,7 +14063,7 @@ components:
         endedAt: { type: [string, "null"], format: date-time }
         transferredAt: { type: [string, "null"], format: date-time, description: "When the call was blind-transferred (POST /v1/voice/calls/{id}/transfer)." }
         durationSeconds: { type: integer }
-        endReason: { type: string, enum: [hangup, no_answer, rejected, error] }
+        endReason: { type: string, enum: [hangup, no_answer, rejected, meta_rejected, error], description: "Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls." }
         hangupCause: { type: [string, "null"], description: "Raw carrier hangup cause behind endReason (e.g. normal_clearing, not_found, time_limit). The actual motive when endReason is a coarse bucket." }
         sipHangupCause: { type: [string, "null"], description: "SIP response code that ended the call, when SIP-signalled (e.g. '403', '488'). The real failure reason for SIP legs." }
         callErrors:
@@ -14172,9 +14172,9 @@ components:
             startedAt: { type: string, format: date-time }
             endedAt: { type: string, format: date-time }
             durationSeconds: { type: integer }
-            endReason: { type: string, enum: [hangup, no_answer, rejected, error] }
+            endReason: { type: string, enum: [hangup, no_answer, rejected, meta_rejected, error], description: "Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls." }
             hangupCause: { type: [string, "null"], description: "Raw carrier hangup cause behind endReason (e.g. normal_clearing, call_rejected, not_found). Null when the carrier reported none." }
-            sipHangupCause: { type: [string, "null"], description: "SIP response code that ended the call when SIP-signalled (e.g. '403', '486', '603'). endReason collapses all three to 'rejected', so this is what separates a refused destination from a busy line. Null on non-SIP legs." }
+            sipHangupCause: { type: [string, "null"], description: "SIP response code that ended the call when SIP-signalled (e.g. '403', '486', '603'). endReason collapses all three to 'rejected' (except a Meta refusal, which is `meta_rejected`), so this is what separates a refused destination from a busy line. Null on non-SIP legs." }
             isVoicemail: { type: boolean, description: 'True when the inbound call was handled by voicemail, whether scheduled or because the forward did not connect.' }
             callErrors:
               type: array
@@ -83243,7 +83243,7 @@ paths:
                         startedAt: { type: string, format: date-time }
                         endedAt: { type: string, format: date-time }
                         durationSeconds: { type: integer }
-                        endReason: { type: string, enum: [hangup, no_answer, rejected, error] }
+                        endReason: { type: string, enum: [hangup, no_answer, rejected, meta_rejected, error], description: "Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls." }
                         recordingUrl: { type: string }
                         billing:
                           type: object
