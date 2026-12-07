@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.130533"
+  version: "1.20261207.132915"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -13699,7 +13699,10 @@ components:
           description: 'UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.'
     WebhookPayloadMessageSent:
       type: object
-      description: Webhook payload for message sent events (fired when a message is sent via the API, or from the WhatsApp Business app on Coexistence numbers)
+      description: |
+        Webhook payload for message sent events (fired when a message is sent via the API, or from the WhatsApp Business app on Coexistence numbers)
+
+        On a WhatsApp send confirmed by Meta's status, `conversation.businessScopedUserId` (and `conversation.parentBusinessScopedUserId`) carry the recipient's BSUID, as on `message.delivered`.
       required: [id, event, message, conversation, account, timestamp]
       properties:
         id:
@@ -14115,6 +14118,10 @@ components:
         - message.held: WhatsApp only. Meta is holding the message for quality assessment (pacing); message.delivered or message.failed (code 135000 when Meta drops it) follows.
         - message.failed: WhatsApp, SMS, RCS and iMessage (other platforms don't expose per-message failure via webhook). On SMS, `error.code` is the carrier's numeric code and `error.message` its reason.
         - On iMessage, message.failed can follow message.delivered for the same message: the provider delivered it on iMessage, then reported its SMS or RCS fallback failed. The failure is final.
+
+        **WhatsApp recipient BSUID:** `conversation.businessScopedUserId` is the recipient's business-scoped user ID, from Meta's `recipient_user_id` on the status or else the conversation's stored BSUID. It matches `message.sender.businessScopedUserId` on `message.received`.
+
+        `conversation.parentBusinessScopedUserId` is set when parent BSUIDs are enabled. Both are absent on group messages and when no BSUID is known. `message.sent` carries them the same way.
       required: [id, event, message, statusAt, conversation, account, timestamp]
       properties:
         test:
