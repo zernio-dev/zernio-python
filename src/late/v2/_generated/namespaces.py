@@ -12,6 +12,2781 @@ if TYPE_CHECKING:
     from . import types as t
 
 
+class TrackingNamespace:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def create_custom_endpoint_test(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateCustomEndpointTestResponse:
+        return cast(
+            "t.CreateCustomEndpointTestResponse",
+            self._transport.send(
+                operation_id="createCustomEndpointTest",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_custom_endpoint_test(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateCustomEndpointTestResponse:
+        return cast(
+            "t.CreateCustomEndpointTestResponse",
+            await self._transport.asend(
+                operation_id="createCustomEndpointTest",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    def list_tracking_events(
+        self,
+        *,
+        query: t.ListTrackingEventsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingEventsResponse:
+        return cast(
+            "t.ListTrackingEventsResponse",
+            self._transport.send(
+                operation_id="listTrackingEvents", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_events(
+        self,
+        *,
+        query: t.ListTrackingEventsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingEventsResponse:
+        return cast(
+            "t.ListTrackingEventsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingEvents", query=query, options=options
+            ),
+        )
+
+    def list_tracking_events_all(
+        self,
+        *,
+        query: t.ListTrackingEventsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTrackingEventsItem]:
+        return cast(
+            "Iterator[t.ListTrackingEventsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingEvents", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_events_all(
+        self,
+        *,
+        query: t.ListTrackingEventsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTrackingEventsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingEventsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingEvents", query=query, options=options
+            ),
+        )
+
+    def create_tracking_events(
+        self, *, body: t.CreateTrackingEventsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingEventsResponse:
+        return cast(
+            "t.CreateTrackingEventsResponse",
+            self._transport.send(
+                operation_id="createTrackingEvents", body=body, options=options
+            ),
+        )
+
+    async def acreate_tracking_events(
+        self, *, body: t.CreateTrackingEventsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingEventsResponse:
+        return cast(
+            "t.CreateTrackingEventsResponse",
+            await self._transport.asend(
+                operation_id="createTrackingEvents", body=body, options=options
+            ),
+        )
+
+    def get_tracking_event(
+        self,
+        *,
+        event_id: str,
+        query: t.GetTrackingEventQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingEventResponse:
+        return cast(
+            "t.GetTrackingEventResponse",
+            self._transport.send(
+                operation_id="getTrackingEvent",
+                path={"eventId": event_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_event(
+        self,
+        *,
+        event_id: str,
+        query: t.GetTrackingEventQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingEventResponse:
+        return cast(
+            "t.GetTrackingEventResponse",
+            await self._transport.asend(
+                operation_id="getTrackingEvent",
+                path={"eventId": event_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_tracking_event(
+        self,
+        *,
+        event_id: str,
+        body: t.UpdateTrackingEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingEventResponse:
+        return cast(
+            "t.UpdateTrackingEventResponse",
+            self._transport.send(
+                operation_id="updateTrackingEvent",
+                path={"eventId": event_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_event(
+        self,
+        *,
+        event_id: str,
+        body: t.UpdateTrackingEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingEventResponse:
+        return cast(
+            "t.UpdateTrackingEventResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingEvent",
+                path={"eventId": event_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_event(
+        self,
+        *,
+        event_id: str,
+        query: t.DeleteTrackingEventQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingEventResponse:
+        return cast(
+            "t.DeleteTrackingEventResponse",
+            self._transport.send(
+                operation_id="deleteTrackingEvent",
+                path={"eventId": event_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_tracking_event(
+        self,
+        *,
+        event_id: str,
+        query: t.DeleteTrackingEventQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingEventResponse:
+        return cast(
+            "t.DeleteTrackingEventResponse",
+            await self._transport.asend(
+                operation_id="deleteTrackingEvent",
+                path={"eventId": event_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_forwarding_rules(
+        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+    ) -> t.ListForwardingRulesResponse:
+        return cast(
+            "t.ListForwardingRulesResponse",
+            self._transport.send(
+                operation_id="listForwardingRules", query=query, options=options
+            ),
+        )
+
+    async def alist_forwarding_rules(
+        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+    ) -> t.ListForwardingRulesResponse:
+        return cast(
+            "t.ListForwardingRulesResponse",
+            await self._transport.asend(
+                operation_id="listForwardingRules", query=query, options=options
+            ),
+        )
+
+    def list_forwarding_rules_all(
+        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListForwardingRulesItem]:
+        return cast(
+            "Iterator[t.ListForwardingRulesItem]",
+            self._transport.paginate(
+                operation_id="listForwardingRules", query=query, options=options
+            ),
+        )
+
+    def alist_forwarding_rules_all(
+        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListForwardingRulesItem]:
+        return cast(
+            "AsyncIterator[t.ListForwardingRulesItem]",
+            self._transport.apaginate(
+                operation_id="listForwardingRules", query=query, options=options
+            ),
+        )
+
+    def create_forwarding_rule(
+        self, *, body: t.CreateForwardingRuleBody, **options: Unpack[CallOptions]
+    ) -> t.CreateForwardingRuleResponse:
+        return cast(
+            "t.CreateForwardingRuleResponse",
+            self._transport.send(
+                operation_id="createForwardingRule", body=body, options=options
+            ),
+        )
+
+    async def acreate_forwarding_rule(
+        self, *, body: t.CreateForwardingRuleBody, **options: Unpack[CallOptions]
+    ) -> t.CreateForwardingRuleResponse:
+        return cast(
+            "t.CreateForwardingRuleResponse",
+            await self._transport.asend(
+                operation_id="createForwardingRule", body=body, options=options
+            ),
+        )
+
+    def get_forwarding_rule(
+        self, *, rule_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetForwardingRuleResponse:
+        return cast(
+            "t.GetForwardingRuleResponse",
+            self._transport.send(
+                operation_id="getForwardingRule",
+                path={"ruleId": rule_id},
+                options=options,
+            ),
+        )
+
+    async def aget_forwarding_rule(
+        self, *, rule_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetForwardingRuleResponse:
+        return cast(
+            "t.GetForwardingRuleResponse",
+            await self._transport.asend(
+                operation_id="getForwardingRule",
+                path={"ruleId": rule_id},
+                options=options,
+            ),
+        )
+
+    def update_forwarding_rule(
+        self,
+        *,
+        rule_id: str,
+        body: t.UpdateForwardingRuleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateForwardingRuleResponse:
+        return cast(
+            "t.UpdateForwardingRuleResponse",
+            self._transport.send(
+                operation_id="updateForwardingRule",
+                path={"ruleId": rule_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_forwarding_rule(
+        self,
+        *,
+        rule_id: str,
+        body: t.UpdateForwardingRuleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateForwardingRuleResponse:
+        return cast(
+            "t.UpdateForwardingRuleResponse",
+            await self._transport.asend(
+                operation_id="updateForwardingRule",
+                path={"ruleId": rule_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_forwarding_rule(
+        self, *, rule_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteForwardingRule",
+            path={"ruleId": rule_id},
+            options=options,
+        )
+
+    async def adelete_forwarding_rule(
+        self, *, rule_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteForwardingRule",
+            path={"ruleId": rule_id},
+            options=options,
+        )
+
+    def list_tracking_sites(
+        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSitesResponse:
+        return cast(
+            "t.ListTrackingSitesResponse",
+            self._transport.send(
+                operation_id="listTrackingSites", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_sites(
+        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSitesResponse:
+        return cast(
+            "t.ListTrackingSitesResponse",
+            await self._transport.asend(
+                operation_id="listTrackingSites", query=query, options=options
+            ),
+        )
+
+    def list_tracking_sites_all(
+        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListTrackingSitesItem]:
+        return cast(
+            "Iterator[t.ListTrackingSitesItem]",
+            self._transport.paginate(
+                operation_id="listTrackingSites", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_sites_all(
+        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListTrackingSitesItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingSitesItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingSites", query=query, options=options
+            ),
+        )
+
+    def create_tracking_site(
+        self, *, body: t.CreateTrackingSiteBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingSiteResponse:
+        return cast(
+            "t.CreateTrackingSiteResponse",
+            self._transport.send(
+                operation_id="createTrackingSite", body=body, options=options
+            ),
+        )
+
+    async def acreate_tracking_site(
+        self, *, body: t.CreateTrackingSiteBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingSiteResponse:
+        return cast(
+            "t.CreateTrackingSiteResponse",
+            await self._transport.asend(
+                operation_id="createTrackingSite", body=body, options=options
+            ),
+        )
+
+    def get_tracking_site(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetTrackingSiteResponse:
+        return cast(
+            "t.GetTrackingSiteResponse",
+            self._transport.send(
+                operation_id="getTrackingSite",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_site(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetTrackingSiteResponse:
+        return cast(
+            "t.GetTrackingSiteResponse",
+            await self._transport.asend(
+                operation_id="getTrackingSite",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def update_tracking_site(
+        self,
+        *,
+        site_id: str,
+        body: t.UpdateTrackingSiteBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingSiteResponse:
+        return cast(
+            "t.UpdateTrackingSiteResponse",
+            self._transport.send(
+                operation_id="updateTrackingSite",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_site(
+        self,
+        *,
+        site_id: str,
+        body: t.UpdateTrackingSiteBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingSiteResponse:
+        return cast(
+            "t.UpdateTrackingSiteResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingSite",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_site(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteTrackingSite", path={"siteId": site_id}, options=options
+        )
+
+    async def adelete_tracking_site(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteTrackingSite", path={"siteId": site_id}, options=options
+        )
+
+    def rotate_tracking_site_key(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.RotateTrackingSiteKeyResponse:
+        return cast(
+            "t.RotateTrackingSiteKeyResponse",
+            self._transport.send(
+                operation_id="rotateTrackingSiteKey",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def arotate_tracking_site_key(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.RotateTrackingSiteKeyResponse:
+        return cast(
+            "t.RotateTrackingSiteKeyResponse",
+            await self._transport.asend(
+                operation_id="rotateTrackingSiteKey",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def get_tracking_site_dns_setup(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetTrackingSiteDnsSetupResponse:
+        return cast(
+            "t.GetTrackingSiteDnsSetupResponse",
+            self._transport.send(
+                operation_id="getTrackingSiteDnsSetup",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_site_dns_setup(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetTrackingSiteDnsSetupResponse:
+        return cast(
+            "t.GetTrackingSiteDnsSetupResponse",
+            await self._transport.asend(
+                operation_id="getTrackingSiteDnsSetup",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def list_tracking_site_recent_hits(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSiteRecentHitsResponse:
+        return cast(
+            "t.ListTrackingSiteRecentHitsResponse",
+            self._transport.send(
+                operation_id="listTrackingSiteRecentHits",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_site_recent_hits(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSiteRecentHitsResponse:
+        return cast(
+            "t.ListTrackingSiteRecentHitsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingSiteRecentHits",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def create_tracking_site_check(
+        self,
+        *,
+        site_id: str,
+        body: t.CreateTrackingSiteCheckBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingSiteCheckResponse:
+        return cast(
+            "t.CreateTrackingSiteCheckResponse",
+            self._transport.send(
+                operation_id="createTrackingSiteCheck",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_site_check(
+        self,
+        *,
+        site_id: str,
+        body: t.CreateTrackingSiteCheckBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingSiteCheckResponse:
+        return cast(
+            "t.CreateTrackingSiteCheckResponse",
+            await self._transport.asend(
+                operation_id="createTrackingSiteCheck",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_tracking_site_tag_manager_install(
+        self,
+        *,
+        site_id: str,
+        body: t.CreateTrackingSiteTagManagerInstallBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingSiteTagManagerInstallResponse:
+        return cast(
+            "t.CreateTrackingSiteTagManagerInstallResponse",
+            self._transport.send(
+                operation_id="createTrackingSiteTagManagerInstall",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_site_tag_manager_install(
+        self,
+        *,
+        site_id: str,
+        body: t.CreateTrackingSiteTagManagerInstallBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingSiteTagManagerInstallResponse:
+        return cast(
+            "t.CreateTrackingSiteTagManagerInstallResponse",
+            await self._transport.asend(
+                operation_id="createTrackingSiteTagManagerInstall",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_tracking_site_install_retry(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingSiteInstallRetryResponse:
+        return cast(
+            "t.CreateTrackingSiteInstallRetryResponse",
+            self._transport.send(
+                operation_id="createTrackingSiteInstallRetry",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_site_install_retry(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingSiteInstallRetryResponse:
+        return cast(
+            "t.CreateTrackingSiteInstallRetryResponse",
+            await self._transport.asend(
+                operation_id="createTrackingSiteInstallRetry",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def create_tracking_site_install_email(
+        self,
+        *,
+        site_id: str,
+        body: t.CreateTrackingSiteInstallEmailBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingSiteInstallEmailResponse:
+        return cast(
+            "t.CreateTrackingSiteInstallEmailResponse",
+            self._transport.send(
+                operation_id="createTrackingSiteInstallEmail",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_site_install_email(
+        self,
+        *,
+        site_id: str,
+        body: t.CreateTrackingSiteInstallEmailBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingSiteInstallEmailResponse:
+        return cast(
+            "t.CreateTrackingSiteInstallEmailResponse",
+            await self._transport.asend(
+                operation_id="createTrackingSiteInstallEmail",
+                path={"siteId": site_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_tracking_site_seen_events(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSiteSeenEventsResponse:
+        return cast(
+            "t.ListTrackingSiteSeenEventsResponse",
+            self._transport.send(
+                operation_id="listTrackingSiteSeenEvents",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_site_seen_events(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSiteSeenEventsResponse:
+        return cast(
+            "t.ListTrackingSiteSeenEventsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingSiteSeenEvents",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def list_tracking_site_ad_clicks(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSiteAdClicksResponse:
+        return cast(
+            "t.ListTrackingSiteAdClicksResponse",
+            self._transport.send(
+                operation_id="listTrackingSiteAdClicks",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_site_ad_clicks(
+        self, *, site_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingSiteAdClicksResponse:
+        return cast(
+            "t.ListTrackingSiteAdClicksResponse",
+            await self._transport.asend(
+                operation_id="listTrackingSiteAdClicks",
+                path={"siteId": site_id},
+                options=options,
+            ),
+        )
+
+    def list_tracking_ad_accounts(
+        self, *, query: t.ListTrackingAdAccountsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingAdAccountsResponse:
+        return cast(
+            "t.ListTrackingAdAccountsResponse",
+            self._transport.send(
+                operation_id="listTrackingAdAccounts", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_ad_accounts(
+        self, *, query: t.ListTrackingAdAccountsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingAdAccountsResponse:
+        return cast(
+            "t.ListTrackingAdAccountsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingAdAccounts", query=query, options=options
+            ),
+        )
+
+    def create_tracking_ad_account_link(
+        self, *, body: t.CreateTrackingAdAccountLinkBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingAdAccountLinkResponse:
+        return cast(
+            "t.CreateTrackingAdAccountLinkResponse",
+            self._transport.send(
+                operation_id="createTrackingAdAccountLink", body=body, options=options
+            ),
+        )
+
+    async def acreate_tracking_ad_account_link(
+        self, *, body: t.CreateTrackingAdAccountLinkBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingAdAccountLinkResponse:
+        return cast(
+            "t.CreateTrackingAdAccountLinkResponse",
+            await self._transport.asend(
+                operation_id="createTrackingAdAccountLink", body=body, options=options
+            ),
+        )
+
+    def list_tracking_tag_manager_containers(
+        self,
+        *,
+        query: t.ListTrackingTagManagerContainersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagManagerContainersResponse:
+        return cast(
+            "t.ListTrackingTagManagerContainersResponse",
+            self._transport.send(
+                operation_id="listTrackingTagManagerContainers",
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_tag_manager_containers(
+        self,
+        *,
+        query: t.ListTrackingTagManagerContainersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagManagerContainersResponse:
+        return cast(
+            "t.ListTrackingTagManagerContainersResponse",
+            await self._transport.asend(
+                operation_id="listTrackingTagManagerContainers",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_links(
+        self,
+        *,
+        query: t.ListTrackingLinksQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingLinksResponse:
+        return cast(
+            "t.ListTrackingLinksResponse",
+            self._transport.send(
+                operation_id="listTrackingLinks", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_links(
+        self,
+        *,
+        query: t.ListTrackingLinksQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingLinksResponse:
+        return cast(
+            "t.ListTrackingLinksResponse",
+            await self._transport.asend(
+                operation_id="listTrackingLinks", query=query, options=options
+            ),
+        )
+
+    def list_tracking_links_all(
+        self,
+        *,
+        query: t.ListTrackingLinksQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTrackingLinksItem]:
+        return cast(
+            "Iterator[t.ListTrackingLinksItem]",
+            self._transport.paginate(
+                operation_id="listTrackingLinks", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_links_all(
+        self,
+        *,
+        query: t.ListTrackingLinksQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTrackingLinksItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingLinksItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingLinks", query=query, options=options
+            ),
+        )
+
+    def create_tracking_link(
+        self, *, body: t.CreateTrackingLinkBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingLinkResponse:
+        return cast(
+            "t.CreateTrackingLinkResponse",
+            self._transport.send(
+                operation_id="createTrackingLink", body=body, options=options
+            ),
+        )
+
+    async def acreate_tracking_link(
+        self, *, body: t.CreateTrackingLinkBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingLinkResponse:
+        return cast(
+            "t.CreateTrackingLinkResponse",
+            await self._transport.asend(
+                operation_id="createTrackingLink", body=body, options=options
+            ),
+        )
+
+    def get_tracking_link(
+        self, *, link_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetTrackingLinkResponse:
+        return cast(
+            "t.GetTrackingLinkResponse",
+            self._transport.send(
+                operation_id="getTrackingLink",
+                path={"linkId": link_id},
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_link(
+        self, *, link_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetTrackingLinkResponse:
+        return cast(
+            "t.GetTrackingLinkResponse",
+            await self._transport.asend(
+                operation_id="getTrackingLink",
+                path={"linkId": link_id},
+                options=options,
+            ),
+        )
+
+    def update_tracking_link(
+        self,
+        *,
+        link_id: str,
+        body: t.UpdateTrackingLinkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingLinkResponse:
+        return cast(
+            "t.UpdateTrackingLinkResponse",
+            self._transport.send(
+                operation_id="updateTrackingLink",
+                path={"linkId": link_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_link(
+        self,
+        *,
+        link_id: str,
+        body: t.UpdateTrackingLinkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingLinkResponse:
+        return cast(
+            "t.UpdateTrackingLinkResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingLink",
+                path={"linkId": link_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_link(
+        self, *, link_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteTrackingLink", path={"linkId": link_id}, options=options
+        )
+
+    async def adelete_tracking_link(
+        self, *, link_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteTrackingLink", path={"linkId": link_id}, options=options
+        )
+
+    def rotate_tracking_link_postback_token(
+        self, *, link_id: str, **options: Unpack[CallOptions]
+    ) -> t.RotateTrackingLinkPostbackTokenResponse:
+        return cast(
+            "t.RotateTrackingLinkPostbackTokenResponse",
+            self._transport.send(
+                operation_id="rotateTrackingLinkPostbackToken",
+                path={"linkId": link_id},
+                options=options,
+            ),
+        )
+
+    async def arotate_tracking_link_postback_token(
+        self, *, link_id: str, **options: Unpack[CallOptions]
+    ) -> t.RotateTrackingLinkPostbackTokenResponse:
+        return cast(
+            "t.RotateTrackingLinkPostbackTokenResponse",
+            await self._transport.asend(
+                operation_id="rotateTrackingLinkPostbackToken",
+                path={"linkId": link_id},
+                options=options,
+            ),
+        )
+
+    def get_tracking_link_stats(
+        self,
+        *,
+        link_id: str,
+        query: t.GetTrackingLinkStatsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingLinkStatsResponse:
+        return cast(
+            "t.GetTrackingLinkStatsResponse",
+            self._transport.send(
+                operation_id="getTrackingLinkStats",
+                path={"linkId": link_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_link_stats(
+        self,
+        *,
+        link_id: str,
+        query: t.GetTrackingLinkStatsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingLinkStatsResponse:
+        return cast(
+            "t.GetTrackingLinkStatsResponse",
+            await self._transport.asend(
+                operation_id="getTrackingLinkStats",
+                path={"linkId": link_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_conversions(
+        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListConversionsResponse:
+        return cast(
+            "t.ListConversionsResponse",
+            self._transport.send(
+                operation_id="listConversions", query=query, options=options
+            ),
+        )
+
+    async def alist_conversions(
+        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListConversionsResponse:
+        return cast(
+            "t.ListConversionsResponse",
+            await self._transport.asend(
+                operation_id="listConversions", query=query, options=options
+            ),
+        )
+
+    def list_conversions_all(
+        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListConversionsItem]:
+        return cast(
+            "Iterator[t.ListConversionsItem]",
+            self._transport.paginate(
+                operation_id="listConversions", query=query, options=options
+            ),
+        )
+
+    def alist_conversions_all(
+        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListConversionsItem]:
+        return cast(
+            "AsyncIterator[t.ListConversionsItem]",
+            self._transport.apaginate(
+                operation_id="listConversions", query=query, options=options
+            ),
+        )
+
+    def create_conversions(
+        self, *, body: t.CreateConversionsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateConversionsResponse:
+        return cast(
+            "t.CreateConversionsResponse",
+            self._transport.send(
+                operation_id="createConversions", body=body, options=options
+            ),
+        )
+
+    async def acreate_conversions(
+        self, *, body: t.CreateConversionsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateConversionsResponse:
+        return cast(
+            "t.CreateConversionsResponse",
+            await self._transport.asend(
+                operation_id="createConversions", body=body, options=options
+            ),
+        )
+
+    def create_conversion_adjustments(
+        self, *, body: t.CreateConversionAdjustmentsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateConversionAdjustmentsResponse:
+        return cast(
+            "t.CreateConversionAdjustmentsResponse",
+            self._transport.send(
+                operation_id="createConversionAdjustments", body=body, options=options
+            ),
+        )
+
+    async def acreate_conversion_adjustments(
+        self, *, body: t.CreateConversionAdjustmentsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateConversionAdjustmentsResponse:
+        return cast(
+            "t.CreateConversionAdjustmentsResponse",
+            await self._transport.asend(
+                operation_id="createConversionAdjustments", body=body, options=options
+            ),
+        )
+
+    def list_tracking_destinations(
+        self,
+        *,
+        query: t.ListTrackingDestinationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingDestinationsResponse:
+        return cast(
+            "t.ListTrackingDestinationsResponse",
+            self._transport.send(
+                operation_id="listTrackingDestinations", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_destinations(
+        self,
+        *,
+        query: t.ListTrackingDestinationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingDestinationsResponse:
+        return cast(
+            "t.ListTrackingDestinationsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingDestinations", query=query, options=options
+            ),
+        )
+
+    def list_tracking_destinations_all(
+        self,
+        *,
+        query: t.ListTrackingDestinationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTrackingDestinationsItem]:
+        return cast(
+            "Iterator[t.ListTrackingDestinationsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingDestinations", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_destinations_all(
+        self,
+        *,
+        query: t.ListTrackingDestinationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTrackingDestinationsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingDestinationsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingDestinations", query=query, options=options
+            ),
+        )
+
+    def create_tracking_destination(
+        self,
+        *,
+        query: t.CreateTrackingDestinationQuery | None = None,
+        body: t.CreateTrackingDestinationBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingDestinationResponse:
+        return cast(
+            "t.CreateTrackingDestinationResponse",
+            self._transport.send(
+                operation_id="createTrackingDestination",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_destination(
+        self,
+        *,
+        query: t.CreateTrackingDestinationQuery | None = None,
+        body: t.CreateTrackingDestinationBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingDestinationResponse:
+        return cast(
+            "t.CreateTrackingDestinationResponse",
+            await self._transport.asend(
+                operation_id="createTrackingDestination",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_tracking_destination(
+        self,
+        *,
+        destination_id: str,
+        query: t.GetTrackingDestinationQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingDestinationResponse:
+        return cast(
+            "t.GetTrackingDestinationResponse",
+            self._transport.send(
+                operation_id="getTrackingDestination",
+                path={"destinationId": destination_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_destination(
+        self,
+        *,
+        destination_id: str,
+        query: t.GetTrackingDestinationQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingDestinationResponse:
+        return cast(
+            "t.GetTrackingDestinationResponse",
+            await self._transport.asend(
+                operation_id="getTrackingDestination",
+                path={"destinationId": destination_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_tracking_destination(
+        self,
+        *,
+        destination_id: str,
+        query: t.UpdateTrackingDestinationQuery,
+        body: t.UpdateTrackingDestinationBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingDestinationResponse:
+        return cast(
+            "t.UpdateTrackingDestinationResponse",
+            self._transport.send(
+                operation_id="updateTrackingDestination",
+                path={"destinationId": destination_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_destination(
+        self,
+        *,
+        destination_id: str,
+        query: t.UpdateTrackingDestinationQuery,
+        body: t.UpdateTrackingDestinationBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingDestinationResponse:
+        return cast(
+            "t.UpdateTrackingDestinationResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingDestination",
+                path={"destinationId": destination_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_destination(
+        self,
+        *,
+        destination_id: str,
+        query: t.DeleteTrackingDestinationQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingDestinationResponse:
+        return cast(
+            "t.DeleteTrackingDestinationResponse",
+            self._transport.send(
+                operation_id="deleteTrackingDestination",
+                path={"destinationId": destination_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_tracking_destination(
+        self,
+        *,
+        destination_id: str,
+        query: t.DeleteTrackingDestinationQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingDestinationResponse:
+        return cast(
+            "t.DeleteTrackingDestinationResponse",
+            await self._transport.asend(
+                operation_id="deleteTrackingDestination",
+                path={"destinationId": destination_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_destination_campaigns(
+        self,
+        *,
+        destination_id: str,
+        query: t.ListTrackingDestinationCampaignsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingDestinationCampaignsResponse:
+        return cast(
+            "t.ListTrackingDestinationCampaignsResponse",
+            self._transport.send(
+                operation_id="listTrackingDestinationCampaigns",
+                path={"destinationId": destination_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_destination_campaigns(
+        self,
+        *,
+        destination_id: str,
+        query: t.ListTrackingDestinationCampaignsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingDestinationCampaignsResponse:
+        return cast(
+            "t.ListTrackingDestinationCampaignsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingDestinationCampaigns",
+                path={"destinationId": destination_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def link_tracking_destination_campaigns(
+        self,
+        *,
+        destination_id: str,
+        query: t.LinkTrackingDestinationCampaignsQuery,
+        body: t.LinkTrackingDestinationCampaignsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.LinkTrackingDestinationCampaignsResponse:
+        return cast(
+            "t.LinkTrackingDestinationCampaignsResponse",
+            self._transport.send(
+                operation_id="linkTrackingDestinationCampaigns",
+                path={"destinationId": destination_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def alink_tracking_destination_campaigns(
+        self,
+        *,
+        destination_id: str,
+        query: t.LinkTrackingDestinationCampaignsQuery,
+        body: t.LinkTrackingDestinationCampaignsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.LinkTrackingDestinationCampaignsResponse:
+        return cast(
+            "t.LinkTrackingDestinationCampaignsResponse",
+            await self._transport.asend(
+                operation_id="linkTrackingDestinationCampaigns",
+                path={"destinationId": destination_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def unlink_tracking_destination_campaigns(
+        self,
+        *,
+        destination_id: str,
+        query: t.UnlinkTrackingDestinationCampaignsQuery,
+        body: t.UnlinkTrackingDestinationCampaignsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UnlinkTrackingDestinationCampaignsResponse:
+        return cast(
+            "t.UnlinkTrackingDestinationCampaignsResponse",
+            self._transport.send(
+                operation_id="unlinkTrackingDestinationCampaigns",
+                path={"destinationId": destination_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aunlink_tracking_destination_campaigns(
+        self,
+        *,
+        destination_id: str,
+        query: t.UnlinkTrackingDestinationCampaignsQuery,
+        body: t.UnlinkTrackingDestinationCampaignsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UnlinkTrackingDestinationCampaignsResponse:
+        return cast(
+            "t.UnlinkTrackingDestinationCampaignsResponse",
+            await self._transport.asend(
+                operation_id="unlinkTrackingDestinationCampaigns",
+                path={"destinationId": destination_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_conversion_audit(
+        self, *, body: t.CreateConversionAuditBody, **options: Unpack[CallOptions]
+    ) -> t.CreateConversionAuditResponse:
+        return cast(
+            "t.CreateConversionAuditResponse",
+            self._transport.send(
+                operation_id="createConversionAudit", body=body, options=options
+            ),
+        )
+
+    async def acreate_conversion_audit(
+        self, *, body: t.CreateConversionAuditBody, **options: Unpack[CallOptions]
+    ) -> t.CreateConversionAuditResponse:
+        return cast(
+            "t.CreateConversionAuditResponse",
+            await self._transport.asend(
+                operation_id="createConversionAudit", body=body, options=options
+            ),
+        )
+
+    def get_conversion_audit(
+        self, *, host: str, **options: Unpack[CallOptions]
+    ) -> t.GetConversionAuditResponse:
+        return cast(
+            "t.GetConversionAuditResponse",
+            self._transport.send(
+                operation_id="getConversionAudit", path={"host": host}, options=options
+            ),
+        )
+
+    async def aget_conversion_audit(
+        self, *, host: str, **options: Unpack[CallOptions]
+    ) -> t.GetConversionAuditResponse:
+        return cast(
+            "t.GetConversionAuditResponse",
+            await self._transport.asend(
+                operation_id="getConversionAudit", path={"host": host}, options=options
+            ),
+        )
+
+    def list_conversion_audit_monitors(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ListConversionAuditMonitorsResponse:
+        return cast(
+            "t.ListConversionAuditMonitorsResponse",
+            self._transport.send(
+                operation_id="listConversionAuditMonitors", options=options
+            ),
+        )
+
+    async def alist_conversion_audit_monitors(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ListConversionAuditMonitorsResponse:
+        return cast(
+            "t.ListConversionAuditMonitorsResponse",
+            await self._transport.asend(
+                operation_id="listConversionAuditMonitors", options=options
+            ),
+        )
+
+    def create_conversion_audit_monitor(
+        self,
+        *,
+        body: t.CreateConversionAuditMonitorBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateConversionAuditMonitorResponse:
+        return cast(
+            "t.CreateConversionAuditMonitorResponse",
+            self._transport.send(
+                operation_id="createConversionAuditMonitor", body=body, options=options
+            ),
+        )
+
+    async def acreate_conversion_audit_monitor(
+        self,
+        *,
+        body: t.CreateConversionAuditMonitorBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateConversionAuditMonitorResponse:
+        return cast(
+            "t.CreateConversionAuditMonitorResponse",
+            await self._transport.asend(
+                operation_id="createConversionAuditMonitor", body=body, options=options
+            ),
+        )
+
+    def delete_conversion_audit_monitor(
+        self, *, monitor_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteConversionAuditMonitor",
+            path={"monitorId": monitor_id},
+            options=options,
+        )
+
+    async def adelete_conversion_audit_monitor(
+        self, *, monitor_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteConversionAuditMonitor",
+            path={"monitorId": monitor_id},
+            options=options,
+        )
+
+    def list_tracking_conversion_actions(
+        self,
+        *,
+        query: t.ListTrackingConversionActionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingConversionActionsResponse:
+        return cast(
+            "t.ListTrackingConversionActionsResponse",
+            self._transport.send(
+                operation_id="listTrackingConversionActions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_conversion_actions(
+        self,
+        *,
+        query: t.ListTrackingConversionActionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingConversionActionsResponse:
+        return cast(
+            "t.ListTrackingConversionActionsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingConversionActions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_conversion_actions_all(
+        self,
+        *,
+        query: t.ListTrackingConversionActionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTrackingConversionActionsItem]:
+        return cast(
+            "Iterator[t.ListTrackingConversionActionsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingConversionActions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_tracking_conversion_actions_all(
+        self,
+        *,
+        query: t.ListTrackingConversionActionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTrackingConversionActionsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingConversionActionsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingConversionActions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_tracking_conversion_action(
+        self,
+        *,
+        query: t.CreateTrackingConversionActionQuery | None = None,
+        body: t.CreateTrackingConversionActionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingConversionActionResponse:
+        return cast(
+            "t.CreateTrackingConversionActionResponse",
+            self._transport.send(
+                operation_id="createTrackingConversionAction",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_conversion_action(
+        self,
+        *,
+        query: t.CreateTrackingConversionActionQuery | None = None,
+        body: t.CreateTrackingConversionActionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingConversionActionResponse:
+        return cast(
+            "t.CreateTrackingConversionActionResponse",
+            await self._transport.asend(
+                operation_id="createTrackingConversionAction",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_tracking_conversion_action(
+        self,
+        *,
+        action_id: str,
+        query: t.UpdateTrackingConversionActionQuery,
+        body: t.UpdateTrackingConversionActionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingConversionActionResponse:
+        return cast(
+            "t.UpdateTrackingConversionActionResponse",
+            self._transport.send(
+                operation_id="updateTrackingConversionAction",
+                path={"actionId": action_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_conversion_action(
+        self,
+        *,
+        action_id: str,
+        query: t.UpdateTrackingConversionActionQuery,
+        body: t.UpdateTrackingConversionActionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingConversionActionResponse:
+        return cast(
+            "t.UpdateTrackingConversionActionResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingConversionAction",
+                path={"actionId": action_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_conversion_action(
+        self,
+        *,
+        action_id: str,
+        query: t.DeleteTrackingConversionActionQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingConversionActionResponse:
+        return cast(
+            "t.DeleteTrackingConversionActionResponse",
+            self._transport.send(
+                operation_id="deleteTrackingConversionAction",
+                path={"actionId": action_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_tracking_conversion_action(
+        self,
+        *,
+        action_id: str,
+        query: t.DeleteTrackingConversionActionQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingConversionActionResponse:
+        return cast(
+            "t.DeleteTrackingConversionActionResponse",
+            await self._transport.asend(
+                operation_id="deleteTrackingConversionAction",
+                path={"actionId": action_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_goals(
+        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingGoalsResponse:
+        return cast(
+            "t.ListTrackingGoalsResponse",
+            self._transport.send(
+                operation_id="listTrackingGoals", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_goals(
+        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingGoalsResponse:
+        return cast(
+            "t.ListTrackingGoalsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingGoals", query=query, options=options
+            ),
+        )
+
+    def list_tracking_goals_all(
+        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListTrackingGoalsItem]:
+        return cast(
+            "Iterator[t.ListTrackingGoalsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingGoals", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_goals_all(
+        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListTrackingGoalsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingGoalsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingGoals", query=query, options=options
+            ),
+        )
+
+    def update_tracking_goals(
+        self,
+        *,
+        query: t.UpdateTrackingGoalsQuery,
+        body: t.UpdateTrackingGoalsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingGoalsResponse:
+        return cast(
+            "t.UpdateTrackingGoalsResponse",
+            self._transport.send(
+                operation_id="updateTrackingGoals",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_goals(
+        self,
+        *,
+        query: t.UpdateTrackingGoalsQuery,
+        body: t.UpdateTrackingGoalsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingGoalsResponse:
+        return cast(
+            "t.UpdateTrackingGoalsResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingGoals",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_tracking_custom_goals(
+        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingCustomGoalsResponse:
+        return cast(
+            "t.ListTrackingCustomGoalsResponse",
+            self._transport.send(
+                operation_id="listTrackingCustomGoals", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_custom_goals(
+        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingCustomGoalsResponse:
+        return cast(
+            "t.ListTrackingCustomGoalsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingCustomGoals", query=query, options=options
+            ),
+        )
+
+    def list_tracking_custom_goals_all(
+        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListTrackingCustomGoalsItem]:
+        return cast(
+            "Iterator[t.ListTrackingCustomGoalsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingCustomGoals", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_custom_goals_all(
+        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListTrackingCustomGoalsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingCustomGoalsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingCustomGoals", query=query, options=options
+            ),
+        )
+
+    def create_tracking_custom_goal(
+        self,
+        *,
+        query: t.CreateTrackingCustomGoalQuery | None = None,
+        body: t.CreateTrackingCustomGoalBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingCustomGoalResponse:
+        return cast(
+            "t.CreateTrackingCustomGoalResponse",
+            self._transport.send(
+                operation_id="createTrackingCustomGoal",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_custom_goal(
+        self,
+        *,
+        query: t.CreateTrackingCustomGoalQuery | None = None,
+        body: t.CreateTrackingCustomGoalBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingCustomGoalResponse:
+        return cast(
+            "t.CreateTrackingCustomGoalResponse",
+            await self._transport.asend(
+                operation_id="createTrackingCustomGoal",
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_tracking_custom_goal(
+        self,
+        *,
+        goal_id: str,
+        query: t.UpdateTrackingCustomGoalQuery,
+        body: t.UpdateTrackingCustomGoalBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingCustomGoalResponse:
+        return cast(
+            "t.UpdateTrackingCustomGoalResponse",
+            self._transport.send(
+                operation_id="updateTrackingCustomGoal",
+                path={"goalId": goal_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_custom_goal(
+        self,
+        *,
+        goal_id: str,
+        query: t.UpdateTrackingCustomGoalQuery,
+        body: t.UpdateTrackingCustomGoalBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingCustomGoalResponse:
+        return cast(
+            "t.UpdateTrackingCustomGoalResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingCustomGoal",
+                path={"goalId": goal_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_custom_goal(
+        self,
+        *,
+        goal_id: str,
+        query: t.DeleteTrackingCustomGoalQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingCustomGoalResponse:
+        return cast(
+            "t.DeleteTrackingCustomGoalResponse",
+            self._transport.send(
+                operation_id="deleteTrackingCustomGoal",
+                path={"goalId": goal_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_tracking_custom_goal(
+        self,
+        *,
+        goal_id: str,
+        query: t.DeleteTrackingCustomGoalQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingCustomGoalResponse:
+        return cast(
+            "t.DeleteTrackingCustomGoalResponse",
+            await self._transport.asend(
+                operation_id="deleteTrackingCustomGoal",
+                path={"goalId": goal_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_custom_conversions(
+        self,
+        *,
+        query: t.ListTrackingCustomConversionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingCustomConversionsResponse:
+        return cast(
+            "t.ListTrackingCustomConversionsResponse",
+            self._transport.send(
+                operation_id="listTrackingCustomConversions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_custom_conversions(
+        self,
+        *,
+        query: t.ListTrackingCustomConversionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingCustomConversionsResponse:
+        return cast(
+            "t.ListTrackingCustomConversionsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingCustomConversions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_custom_conversions_all(
+        self,
+        *,
+        query: t.ListTrackingCustomConversionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTrackingCustomConversionsItem]:
+        return cast(
+            "Iterator[t.ListTrackingCustomConversionsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingCustomConversions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_tracking_custom_conversions_all(
+        self,
+        *,
+        query: t.ListTrackingCustomConversionsQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTrackingCustomConversionsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingCustomConversionsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingCustomConversions",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_tracking_custom_conversion(
+        self,
+        *,
+        body: t.CreateTrackingCustomConversionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingCustomConversionResponse:
+        return cast(
+            "t.CreateTrackingCustomConversionResponse",
+            self._transport.send(
+                operation_id="createTrackingCustomConversion",
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_custom_conversion(
+        self,
+        *,
+        body: t.CreateTrackingCustomConversionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingCustomConversionResponse:
+        return cast(
+            "t.CreateTrackingCustomConversionResponse",
+            await self._transport.asend(
+                operation_id="createTrackingCustomConversion",
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_tracking_custom_conversion(
+        self,
+        *,
+        custom_conversion_id: str,
+        query: t.GetTrackingCustomConversionQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingCustomConversionResponse:
+        return cast(
+            "t.GetTrackingCustomConversionResponse",
+            self._transport.send(
+                operation_id="getTrackingCustomConversion",
+                path={"customConversionId": custom_conversion_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_custom_conversion(
+        self,
+        *,
+        custom_conversion_id: str,
+        query: t.GetTrackingCustomConversionQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingCustomConversionResponse:
+        return cast(
+            "t.GetTrackingCustomConversionResponse",
+            await self._transport.asend(
+                operation_id="getTrackingCustomConversion",
+                path={"customConversionId": custom_conversion_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_tracking_custom_conversion(
+        self,
+        *,
+        custom_conversion_id: str,
+        query: t.UpdateTrackingCustomConversionQuery,
+        body: t.UpdateTrackingCustomConversionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingCustomConversionResponse:
+        return cast(
+            "t.UpdateTrackingCustomConversionResponse",
+            self._transport.send(
+                operation_id="updateTrackingCustomConversion",
+                path={"customConversionId": custom_conversion_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_custom_conversion(
+        self,
+        *,
+        custom_conversion_id: str,
+        query: t.UpdateTrackingCustomConversionQuery,
+        body: t.UpdateTrackingCustomConversionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingCustomConversionResponse:
+        return cast(
+            "t.UpdateTrackingCustomConversionResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingCustomConversion",
+                path={"customConversionId": custom_conversion_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_custom_conversion(
+        self,
+        *,
+        custom_conversion_id: str,
+        query: t.DeleteTrackingCustomConversionQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteTrackingCustomConversion",
+            path={"customConversionId": custom_conversion_id},
+            query=query,
+            options=options,
+        )
+
+    async def adelete_tracking_custom_conversion(
+        self,
+        *,
+        custom_conversion_id: str,
+        query: t.DeleteTrackingCustomConversionQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteTrackingCustomConversion",
+            path={"customConversionId": custom_conversion_id},
+            query=query,
+            options=options,
+        )
+
+    def list_tracking_tags(
+        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingTagsResponse:
+        return cast(
+            "t.ListTrackingTagsResponse",
+            self._transport.send(
+                operation_id="listTrackingTags", query=query, options=options
+            ),
+        )
+
+    async def alist_tracking_tags(
+        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListTrackingTagsResponse:
+        return cast(
+            "t.ListTrackingTagsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingTags", query=query, options=options
+            ),
+        )
+
+    def list_tracking_tags_all(
+        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListTrackingTagsItem]:
+        return cast(
+            "Iterator[t.ListTrackingTagsItem]",
+            self._transport.paginate(
+                operation_id="listTrackingTags", query=query, options=options
+            ),
+        )
+
+    def alist_tracking_tags_all(
+        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListTrackingTagsItem]:
+        return cast(
+            "AsyncIterator[t.ListTrackingTagsItem]",
+            self._transport.apaginate(
+                operation_id="listTrackingTags", query=query, options=options
+            ),
+        )
+
+    def create_tracking_tag(
+        self, *, body: t.CreateTrackingTagBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingTagResponse:
+        return cast(
+            "t.CreateTrackingTagResponse",
+            self._transport.send(
+                operation_id="createTrackingTag", body=body, options=options
+            ),
+        )
+
+    async def acreate_tracking_tag(
+        self, *, body: t.CreateTrackingTagBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingTagResponse:
+        return cast(
+            "t.CreateTrackingTagResponse",
+            await self._transport.asend(
+                operation_id="createTrackingTag", body=body, options=options
+            ),
+        )
+
+    def get_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagResponse:
+        return cast(
+            "t.GetTrackingTagResponse",
+            self._transport.send(
+                operation_id="getTrackingTag",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagResponse:
+        return cast(
+            "t.GetTrackingTagResponse",
+            await self._transport.asend(
+                operation_id="getTrackingTag",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        query: t.UpdateTrackingTagQuery,
+        body: t.UpdateTrackingTagBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingTagResponse:
+        return cast(
+            "t.UpdateTrackingTagResponse",
+            self._transport.send(
+                operation_id="updateTrackingTag",
+                path={"tagId": tag_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        query: t.UpdateTrackingTagQuery,
+        body: t.UpdateTrackingTagBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingTagResponse:
+        return cast(
+            "t.UpdateTrackingTagResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingTag",
+                path={"tagId": tag_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_tracking_tag_stats(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagStatsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagStatsResponse:
+        return cast(
+            "t.GetTrackingTagStatsResponse",
+            self._transport.send(
+                operation_id="getTrackingTagStats",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_tag_stats(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagStatsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagStatsResponse:
+        return cast(
+            "t.GetTrackingTagStatsResponse",
+            await self._transport.asend(
+                operation_id="getTrackingTagStats",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_tag_events(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagEventsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagEventsResponse:
+        return cast(
+            "t.ListTrackingTagEventsResponse",
+            self._transport.send(
+                operation_id="listTrackingTagEvents",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_tag_events(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagEventsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagEventsResponse:
+        return cast(
+            "t.ListTrackingTagEventsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingTagEvents",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_tracking_tag_event(
+        self,
+        *,
+        tag_id: str,
+        body: t.CreateTrackingTagEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingTagEventResponse:
+        return cast(
+            "t.CreateTrackingTagEventResponse",
+            self._transport.send(
+                operation_id="createTrackingTagEvent",
+                path={"tagId": tag_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tracking_tag_event(
+        self,
+        *,
+        tag_id: str,
+        body: t.CreateTrackingTagEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTrackingTagEventResponse:
+        return cast(
+            "t.CreateTrackingTagEventResponse",
+            await self._transport.asend(
+                operation_id="createTrackingTagEvent",
+                path={"tagId": tag_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_tracking_tag_event(
+        self,
+        *,
+        tag_id: str,
+        event_id: str,
+        query: t.UpdateTrackingTagEventQuery,
+        body: t.UpdateTrackingTagEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingTagEventResponse:
+        return cast(
+            "t.UpdateTrackingTagEventResponse",
+            self._transport.send(
+                operation_id="updateTrackingTagEvent",
+                path={"tagId": tag_id, "eventId": event_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_tracking_tag_event(
+        self,
+        *,
+        tag_id: str,
+        event_id: str,
+        query: t.UpdateTrackingTagEventQuery,
+        body: t.UpdateTrackingTagEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateTrackingTagEventResponse:
+        return cast(
+            "t.UpdateTrackingTagEventResponse",
+            await self._transport.asend(
+                operation_id="updateTrackingTagEvent",
+                path={"tagId": tag_id, "eventId": event_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_tracking_tag_event(
+        self,
+        *,
+        tag_id: str,
+        event_id: str,
+        query: t.DeleteTrackingTagEventQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingTagEventResponse:
+        return cast(
+            "t.DeleteTrackingTagEventResponse",
+            self._transport.send(
+                operation_id="deleteTrackingTagEvent",
+                path={"tagId": tag_id, "eventId": event_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_tracking_tag_event(
+        self,
+        *,
+        tag_id: str,
+        event_id: str,
+        query: t.DeleteTrackingTagEventQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteTrackingTagEventResponse:
+        return cast(
+            "t.DeleteTrackingTagEventResponse",
+            await self._transport.asend(
+                operation_id="deleteTrackingTagEvent",
+                path={"tagId": tag_id, "eventId": event_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_tracking_tag_diagnostics(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagDiagnosticsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagDiagnosticsResponse:
+        return cast(
+            "t.GetTrackingTagDiagnosticsResponse",
+            self._transport.send(
+                operation_id="getTrackingTagDiagnostics",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_tag_diagnostics(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagDiagnosticsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagDiagnosticsResponse:
+        return cast(
+            "t.GetTrackingTagDiagnosticsResponse",
+            await self._transport.asend(
+                operation_id="getTrackingTagDiagnostics",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_tracking_tag_audit(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagAuditQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagAuditResponse:
+        return cast(
+            "t.GetTrackingTagAuditResponse",
+            self._transport.send(
+                operation_id="getTrackingTagAudit",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_tag_audit(
+        self,
+        *,
+        tag_id: str,
+        query: t.GetTrackingTagAuditQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagAuditResponse:
+        return cast(
+            "t.GetTrackingTagAuditResponse",
+            await self._transport.asend(
+                operation_id="getTrackingTagAudit",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_tag_partners(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagPartnersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagPartnersResponse:
+        return cast(
+            "t.ListTrackingTagPartnersResponse",
+            self._transport.send(
+                operation_id="listTrackingTagPartners",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_tag_partners(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagPartnersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagPartnersResponse:
+        return cast(
+            "t.ListTrackingTagPartnersResponse",
+            await self._transport.asend(
+                operation_id="listTrackingTagPartners",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_tag_users(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagUsersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagUsersResponse:
+        return cast(
+            "t.ListTrackingTagUsersResponse",
+            self._transport.send(
+                operation_id="listTrackingTagUsers",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_tag_users(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagUsersQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagUsersResponse:
+        return cast(
+            "t.ListTrackingTagUsersResponse",
+            await self._transport.asend(
+                operation_id="listTrackingTagUsers",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def assign_tracking_tag_user(
+        self,
+        *,
+        tag_id: str,
+        user_id: str,
+        query: t.AssignTrackingTagUserQuery,
+        body: t.AssignTrackingTagUserBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AssignTrackingTagUserResponse:
+        return cast(
+            "t.AssignTrackingTagUserResponse",
+            self._transport.send(
+                operation_id="assignTrackingTagUser",
+                path={"tagId": tag_id, "userId": user_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aassign_tracking_tag_user(
+        self,
+        *,
+        tag_id: str,
+        user_id: str,
+        query: t.AssignTrackingTagUserQuery,
+        body: t.AssignTrackingTagUserBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AssignTrackingTagUserResponse:
+        return cast(
+            "t.AssignTrackingTagUserResponse",
+            await self._transport.asend(
+                operation_id="assignTrackingTagUser",
+                path={"tagId": tag_id, "userId": user_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def remove_tracking_tag_user(
+        self,
+        *,
+        tag_id: str,
+        user_id: str,
+        query: t.RemoveTrackingTagUserQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveTrackingTagUserResponse:
+        return cast(
+            "t.RemoveTrackingTagUserResponse",
+            self._transport.send(
+                operation_id="removeTrackingTagUser",
+                path={"tagId": tag_id, "userId": user_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aremove_tracking_tag_user(
+        self,
+        *,
+        tag_id: str,
+        user_id: str,
+        query: t.RemoveTrackingTagUserQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveTrackingTagUserResponse:
+        return cast(
+            "t.RemoveTrackingTagUserResponse",
+            await self._transport.asend(
+                operation_id="removeTrackingTagUser",
+                path={"tagId": tag_id, "userId": user_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_tracking_tag_shared_accounts(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagSharedAccountsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagSharedAccountsResponse:
+        return cast(
+            "t.ListTrackingTagSharedAccountsResponse",
+            self._transport.send(
+                operation_id="listTrackingTagSharedAccounts",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_tracking_tag_shared_accounts(
+        self,
+        *,
+        tag_id: str,
+        query: t.ListTrackingTagSharedAccountsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTrackingTagSharedAccountsResponse:
+        return cast(
+            "t.ListTrackingTagSharedAccountsResponse",
+            await self._transport.asend(
+                operation_id="listTrackingTagSharedAccounts",
+                path={"tagId": tag_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def share_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        query: t.ShareTrackingTagQuery,
+        body: t.ShareTrackingTagBody,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="shareTrackingTag",
+            path={"tagId": tag_id},
+            query=query,
+            body=body,
+            options=options,
+        )
+
+    async def ashare_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        query: t.ShareTrackingTagQuery,
+        body: t.ShareTrackingTagBody,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="shareTrackingTag",
+            path={"tagId": tag_id},
+            query=query,
+            body=body,
+            options=options,
+        )
+
+    def unshare_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        target_ad_account_id: str,
+        query: t.UnshareTrackingTagQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="unshareTrackingTag",
+            path={"tagId": tag_id, "targetAdAccountId": target_ad_account_id},
+            query=query,
+            options=options,
+        )
+
+    async def aunshare_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        target_ad_account_id: str,
+        query: t.UnshareTrackingTagQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="unshareTrackingTag",
+            path={"tagId": tag_id, "targetAdAccountId": target_ad_account_id},
+            query=query,
+            options=options,
+        )
+
+    def install_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        body: t.InstallTrackingTagBody,
+        **options: Unpack[CallOptions],
+    ) -> t.InstallTrackingTagResponse:
+        return cast(
+            "t.InstallTrackingTagResponse",
+            self._transport.send(
+                operation_id="installTrackingTag",
+                path={"tagId": tag_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def ainstall_tracking_tag(
+        self,
+        *,
+        tag_id: str,
+        body: t.InstallTrackingTagBody,
+        **options: Unpack[CallOptions],
+    ) -> t.InstallTrackingTagResponse:
+        return cast(
+            "t.InstallTrackingTagResponse",
+            await self._transport.asend(
+                operation_id="installTrackingTag",
+                path={"tagId": tag_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_tracking_tag_install(
+        self,
+        *,
+        tag_id: str,
+        store_account_id: str,
+        query: t.GetTrackingTagInstallQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagInstallResponse:
+        return cast(
+            "t.GetTrackingTagInstallResponse",
+            self._transport.send(
+                operation_id="getTrackingTagInstall",
+                path={"tagId": tag_id, "storeAccountId": store_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_tracking_tag_install(
+        self,
+        *,
+        tag_id: str,
+        store_account_id: str,
+        query: t.GetTrackingTagInstallQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetTrackingTagInstallResponse:
+        return cast(
+            "t.GetTrackingTagInstallResponse",
+            await self._transport.asend(
+                operation_id="getTrackingTagInstall",
+                path={"tagId": tag_id, "storeAccountId": store_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def remove_tracking_tag_install(
+        self,
+        *,
+        tag_id: str,
+        store_account_id: str,
+        query: t.RemoveTrackingTagInstallQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveTrackingTagInstallResponse:
+        return cast(
+            "t.RemoveTrackingTagInstallResponse",
+            self._transport.send(
+                operation_id="removeTrackingTagInstall",
+                path={"tagId": tag_id, "storeAccountId": store_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aremove_tracking_tag_install(
+        self,
+        *,
+        tag_id: str,
+        store_account_id: str,
+        query: t.RemoveTrackingTagInstallQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveTrackingTagInstallResponse:
+        return cast(
+            "t.RemoveTrackingTagInstallResponse",
+            await self._transport.asend(
+                operation_id="removeTrackingTagInstall",
+                path={"tagId": tag_id, "storeAccountId": store_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+
 class ConnectionsNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
@@ -13830,6 +16605,82 @@ class MetricsNamespace:
             "AsyncIterator[t.QueryGoogleAnalyticsItem]",
             self._transport.apaginate(
                 operation_id="queryGoogleAnalytics", body=body, options=options
+            ),
+        )
+
+    def get_google_analytics_metadata(
+        self,
+        *,
+        query: t.GetGoogleAnalyticsMetadataQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetGoogleAnalyticsMetadataResponse:
+        return cast(
+            "t.GetGoogleAnalyticsMetadataResponse",
+            self._transport.send(
+                operation_id="getGoogleAnalyticsMetadata", query=query, options=options
+            ),
+        )
+
+    async def aget_google_analytics_metadata(
+        self,
+        *,
+        query: t.GetGoogleAnalyticsMetadataQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetGoogleAnalyticsMetadataResponse:
+        return cast(
+            "t.GetGoogleAnalyticsMetadataResponse",
+            await self._transport.asend(
+                operation_id="getGoogleAnalyticsMetadata", query=query, options=options
+            ),
+        )
+
+    def list_search_console_sitemaps(
+        self, *, query: t.ListSearchConsoleSitemapsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListSearchConsoleSitemapsResponse:
+        return cast(
+            "t.ListSearchConsoleSitemapsResponse",
+            self._transport.send(
+                operation_id="listSearchConsoleSitemaps", query=query, options=options
+            ),
+        )
+
+    async def alist_search_console_sitemaps(
+        self, *, query: t.ListSearchConsoleSitemapsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListSearchConsoleSitemapsResponse:
+        return cast(
+            "t.ListSearchConsoleSitemapsResponse",
+            await self._transport.asend(
+                operation_id="listSearchConsoleSitemaps", query=query, options=options
+            ),
+        )
+
+    def create_search_console_url_inspection(
+        self,
+        *,
+        body: t.CreateSearchConsoleUrlInspectionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateSearchConsoleUrlInspectionResponse:
+        return cast(
+            "t.CreateSearchConsoleUrlInspectionResponse",
+            self._transport.send(
+                operation_id="createSearchConsoleUrlInspection",
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_search_console_url_inspection(
+        self,
+        *,
+        body: t.CreateSearchConsoleUrlInspectionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateSearchConsoleUrlInspectionResponse:
+        return cast(
+            "t.CreateSearchConsoleUrlInspectionResponse",
+            await self._transport.asend(
+                operation_id="createSearchConsoleUrlInspection",
+                body=body,
+                options=options,
             ),
         )
 
@@ -31449,2479 +34300,9 @@ class QueuesNamespace:
         )
 
 
-class TrackingNamespace:
-    def __init__(self, transport: Transport) -> None:
-        self._transport = transport
-
-    def list_tracking_events(
-        self,
-        *,
-        query: t.ListTrackingEventsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingEventsResponse:
-        return cast(
-            "t.ListTrackingEventsResponse",
-            self._transport.send(
-                operation_id="listTrackingEvents", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_events(
-        self,
-        *,
-        query: t.ListTrackingEventsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingEventsResponse:
-        return cast(
-            "t.ListTrackingEventsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingEvents", query=query, options=options
-            ),
-        )
-
-    def list_tracking_events_all(
-        self,
-        *,
-        query: t.ListTrackingEventsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> Iterator[t.ListTrackingEventsItem]:
-        return cast(
-            "Iterator[t.ListTrackingEventsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingEvents", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_events_all(
-        self,
-        *,
-        query: t.ListTrackingEventsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> AsyncIterator[t.ListTrackingEventsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingEventsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingEvents", query=query, options=options
-            ),
-        )
-
-    def create_tracking_events(
-        self, *, body: t.CreateTrackingEventsBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingEventsResponse:
-        return cast(
-            "t.CreateTrackingEventsResponse",
-            self._transport.send(
-                operation_id="createTrackingEvents", body=body, options=options
-            ),
-        )
-
-    async def acreate_tracking_events(
-        self, *, body: t.CreateTrackingEventsBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingEventsResponse:
-        return cast(
-            "t.CreateTrackingEventsResponse",
-            await self._transport.asend(
-                operation_id="createTrackingEvents", body=body, options=options
-            ),
-        )
-
-    def get_tracking_event(
-        self,
-        *,
-        event_id: str,
-        query: t.GetTrackingEventQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingEventResponse:
-        return cast(
-            "t.GetTrackingEventResponse",
-            self._transport.send(
-                operation_id="getTrackingEvent",
-                path={"eventId": event_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_event(
-        self,
-        *,
-        event_id: str,
-        query: t.GetTrackingEventQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingEventResponse:
-        return cast(
-            "t.GetTrackingEventResponse",
-            await self._transport.asend(
-                operation_id="getTrackingEvent",
-                path={"eventId": event_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def update_tracking_event(
-        self,
-        *,
-        event_id: str,
-        body: t.UpdateTrackingEventBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingEventResponse:
-        return cast(
-            "t.UpdateTrackingEventResponse",
-            self._transport.send(
-                operation_id="updateTrackingEvent",
-                path={"eventId": event_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_event(
-        self,
-        *,
-        event_id: str,
-        body: t.UpdateTrackingEventBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingEventResponse:
-        return cast(
-            "t.UpdateTrackingEventResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingEvent",
-                path={"eventId": event_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_event(
-        self,
-        *,
-        event_id: str,
-        query: t.DeleteTrackingEventQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingEventResponse:
-        return cast(
-            "t.DeleteTrackingEventResponse",
-            self._transport.send(
-                operation_id="deleteTrackingEvent",
-                path={"eventId": event_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def adelete_tracking_event(
-        self,
-        *,
-        event_id: str,
-        query: t.DeleteTrackingEventQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingEventResponse:
-        return cast(
-            "t.DeleteTrackingEventResponse",
-            await self._transport.asend(
-                operation_id="deleteTrackingEvent",
-                path={"eventId": event_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_forwarding_rules(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
-    ) -> t.ListForwardingRulesResponse:
-        return cast(
-            "t.ListForwardingRulesResponse",
-            self._transport.send(
-                operation_id="listForwardingRules", query=query, options=options
-            ),
-        )
-
-    async def alist_forwarding_rules(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
-    ) -> t.ListForwardingRulesResponse:
-        return cast(
-            "t.ListForwardingRulesResponse",
-            await self._transport.asend(
-                operation_id="listForwardingRules", query=query, options=options
-            ),
-        )
-
-    def list_forwarding_rules_all(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
-    ) -> Iterator[t.ListForwardingRulesItem]:
-        return cast(
-            "Iterator[t.ListForwardingRulesItem]",
-            self._transport.paginate(
-                operation_id="listForwardingRules", query=query, options=options
-            ),
-        )
-
-    def alist_forwarding_rules_all(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
-    ) -> AsyncIterator[t.ListForwardingRulesItem]:
-        return cast(
-            "AsyncIterator[t.ListForwardingRulesItem]",
-            self._transport.apaginate(
-                operation_id="listForwardingRules", query=query, options=options
-            ),
-        )
-
-    def create_forwarding_rule(
-        self, *, body: t.CreateForwardingRuleBody, **options: Unpack[CallOptions]
-    ) -> t.CreateForwardingRuleResponse:
-        return cast(
-            "t.CreateForwardingRuleResponse",
-            self._transport.send(
-                operation_id="createForwardingRule", body=body, options=options
-            ),
-        )
-
-    async def acreate_forwarding_rule(
-        self, *, body: t.CreateForwardingRuleBody, **options: Unpack[CallOptions]
-    ) -> t.CreateForwardingRuleResponse:
-        return cast(
-            "t.CreateForwardingRuleResponse",
-            await self._transport.asend(
-                operation_id="createForwardingRule", body=body, options=options
-            ),
-        )
-
-    def get_forwarding_rule(
-        self, *, rule_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetForwardingRuleResponse:
-        return cast(
-            "t.GetForwardingRuleResponse",
-            self._transport.send(
-                operation_id="getForwardingRule",
-                path={"ruleId": rule_id},
-                options=options,
-            ),
-        )
-
-    async def aget_forwarding_rule(
-        self, *, rule_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetForwardingRuleResponse:
-        return cast(
-            "t.GetForwardingRuleResponse",
-            await self._transport.asend(
-                operation_id="getForwardingRule",
-                path={"ruleId": rule_id},
-                options=options,
-            ),
-        )
-
-    def update_forwarding_rule(
-        self,
-        *,
-        rule_id: str,
-        body: t.UpdateForwardingRuleBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateForwardingRuleResponse:
-        return cast(
-            "t.UpdateForwardingRuleResponse",
-            self._transport.send(
-                operation_id="updateForwardingRule",
-                path={"ruleId": rule_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_forwarding_rule(
-        self,
-        *,
-        rule_id: str,
-        body: t.UpdateForwardingRuleBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateForwardingRuleResponse:
-        return cast(
-            "t.UpdateForwardingRuleResponse",
-            await self._transport.asend(
-                operation_id="updateForwardingRule",
-                path={"ruleId": rule_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_forwarding_rule(
-        self, *, rule_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteForwardingRule",
-            path={"ruleId": rule_id},
-            options=options,
-        )
-
-    async def adelete_forwarding_rule(
-        self, *, rule_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteForwardingRule",
-            path={"ruleId": rule_id},
-            options=options,
-        )
-
-    def list_tracking_sites(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingSitesResponse:
-        return cast(
-            "t.ListTrackingSitesResponse",
-            self._transport.send(
-                operation_id="listTrackingSites", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_sites(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingSitesResponse:
-        return cast(
-            "t.ListTrackingSitesResponse",
-            await self._transport.asend(
-                operation_id="listTrackingSites", query=query, options=options
-            ),
-        )
-
-    def list_tracking_sites_all(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
-    ) -> Iterator[t.ListTrackingSitesItem]:
-        return cast(
-            "Iterator[t.ListTrackingSitesItem]",
-            self._transport.paginate(
-                operation_id="listTrackingSites", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_sites_all(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
-    ) -> AsyncIterator[t.ListTrackingSitesItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingSitesItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingSites", query=query, options=options
-            ),
-        )
-
-    def create_tracking_site(
-        self, *, body: t.CreateTrackingSiteBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingSiteResponse:
-        return cast(
-            "t.CreateTrackingSiteResponse",
-            self._transport.send(
-                operation_id="createTrackingSite", body=body, options=options
-            ),
-        )
-
-    async def acreate_tracking_site(
-        self, *, body: t.CreateTrackingSiteBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingSiteResponse:
-        return cast(
-            "t.CreateTrackingSiteResponse",
-            await self._transport.asend(
-                operation_id="createTrackingSite", body=body, options=options
-            ),
-        )
-
-    def get_tracking_site(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetTrackingSiteResponse:
-        return cast(
-            "t.GetTrackingSiteResponse",
-            self._transport.send(
-                operation_id="getTrackingSite",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_site(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetTrackingSiteResponse:
-        return cast(
-            "t.GetTrackingSiteResponse",
-            await self._transport.asend(
-                operation_id="getTrackingSite",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    def update_tracking_site(
-        self,
-        *,
-        site_id: str,
-        body: t.UpdateTrackingSiteBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingSiteResponse:
-        return cast(
-            "t.UpdateTrackingSiteResponse",
-            self._transport.send(
-                operation_id="updateTrackingSite",
-                path={"siteId": site_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_site(
-        self,
-        *,
-        site_id: str,
-        body: t.UpdateTrackingSiteBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingSiteResponse:
-        return cast(
-            "t.UpdateTrackingSiteResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingSite",
-                path={"siteId": site_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_site(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteTrackingSite", path={"siteId": site_id}, options=options
-        )
-
-    async def adelete_tracking_site(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteTrackingSite", path={"siteId": site_id}, options=options
-        )
-
-    def rotate_tracking_site_key(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.RotateTrackingSiteKeyResponse:
-        return cast(
-            "t.RotateTrackingSiteKeyResponse",
-            self._transport.send(
-                operation_id="rotateTrackingSiteKey",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    async def arotate_tracking_site_key(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.RotateTrackingSiteKeyResponse:
-        return cast(
-            "t.RotateTrackingSiteKeyResponse",
-            await self._transport.asend(
-                operation_id="rotateTrackingSiteKey",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    def get_tracking_site_dns_setup(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetTrackingSiteDnsSetupResponse:
-        return cast(
-            "t.GetTrackingSiteDnsSetupResponse",
-            self._transport.send(
-                operation_id="getTrackingSiteDnsSetup",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_site_dns_setup(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetTrackingSiteDnsSetupResponse:
-        return cast(
-            "t.GetTrackingSiteDnsSetupResponse",
-            await self._transport.asend(
-                operation_id="getTrackingSiteDnsSetup",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    def list_tracking_site_recent_hits(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingSiteRecentHitsResponse:
-        return cast(
-            "t.ListTrackingSiteRecentHitsResponse",
-            self._transport.send(
-                operation_id="listTrackingSiteRecentHits",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_site_recent_hits(
-        self, *, site_id: str, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingSiteRecentHitsResponse:
-        return cast(
-            "t.ListTrackingSiteRecentHitsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingSiteRecentHits",
-                path={"siteId": site_id},
-                options=options,
-            ),
-        )
-
-    def list_tracking_links(
-        self,
-        *,
-        query: t.ListTrackingLinksQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingLinksResponse:
-        return cast(
-            "t.ListTrackingLinksResponse",
-            self._transport.send(
-                operation_id="listTrackingLinks", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_links(
-        self,
-        *,
-        query: t.ListTrackingLinksQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingLinksResponse:
-        return cast(
-            "t.ListTrackingLinksResponse",
-            await self._transport.asend(
-                operation_id="listTrackingLinks", query=query, options=options
-            ),
-        )
-
-    def list_tracking_links_all(
-        self,
-        *,
-        query: t.ListTrackingLinksQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> Iterator[t.ListTrackingLinksItem]:
-        return cast(
-            "Iterator[t.ListTrackingLinksItem]",
-            self._transport.paginate(
-                operation_id="listTrackingLinks", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_links_all(
-        self,
-        *,
-        query: t.ListTrackingLinksQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> AsyncIterator[t.ListTrackingLinksItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingLinksItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingLinks", query=query, options=options
-            ),
-        )
-
-    def create_tracking_link(
-        self, *, body: t.CreateTrackingLinkBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingLinkResponse:
-        return cast(
-            "t.CreateTrackingLinkResponse",
-            self._transport.send(
-                operation_id="createTrackingLink", body=body, options=options
-            ),
-        )
-
-    async def acreate_tracking_link(
-        self, *, body: t.CreateTrackingLinkBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingLinkResponse:
-        return cast(
-            "t.CreateTrackingLinkResponse",
-            await self._transport.asend(
-                operation_id="createTrackingLink", body=body, options=options
-            ),
-        )
-
-    def get_tracking_link(
-        self, *, link_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetTrackingLinkResponse:
-        return cast(
-            "t.GetTrackingLinkResponse",
-            self._transport.send(
-                operation_id="getTrackingLink",
-                path={"linkId": link_id},
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_link(
-        self, *, link_id: str, **options: Unpack[CallOptions]
-    ) -> t.GetTrackingLinkResponse:
-        return cast(
-            "t.GetTrackingLinkResponse",
-            await self._transport.asend(
-                operation_id="getTrackingLink",
-                path={"linkId": link_id},
-                options=options,
-            ),
-        )
-
-    def update_tracking_link(
-        self,
-        *,
-        link_id: str,
-        body: t.UpdateTrackingLinkBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingLinkResponse:
-        return cast(
-            "t.UpdateTrackingLinkResponse",
-            self._transport.send(
-                operation_id="updateTrackingLink",
-                path={"linkId": link_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_link(
-        self,
-        *,
-        link_id: str,
-        body: t.UpdateTrackingLinkBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingLinkResponse:
-        return cast(
-            "t.UpdateTrackingLinkResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingLink",
-                path={"linkId": link_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_link(
-        self, *, link_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteTrackingLink", path={"linkId": link_id}, options=options
-        )
-
-    async def adelete_tracking_link(
-        self, *, link_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteTrackingLink", path={"linkId": link_id}, options=options
-        )
-
-    def rotate_tracking_link_postback_token(
-        self, *, link_id: str, **options: Unpack[CallOptions]
-    ) -> t.RotateTrackingLinkPostbackTokenResponse:
-        return cast(
-            "t.RotateTrackingLinkPostbackTokenResponse",
-            self._transport.send(
-                operation_id="rotateTrackingLinkPostbackToken",
-                path={"linkId": link_id},
-                options=options,
-            ),
-        )
-
-    async def arotate_tracking_link_postback_token(
-        self, *, link_id: str, **options: Unpack[CallOptions]
-    ) -> t.RotateTrackingLinkPostbackTokenResponse:
-        return cast(
-            "t.RotateTrackingLinkPostbackTokenResponse",
-            await self._transport.asend(
-                operation_id="rotateTrackingLinkPostbackToken",
-                path={"linkId": link_id},
-                options=options,
-            ),
-        )
-
-    def get_tracking_link_stats(
-        self,
-        *,
-        link_id: str,
-        query: t.GetTrackingLinkStatsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingLinkStatsResponse:
-        return cast(
-            "t.GetTrackingLinkStatsResponse",
-            self._transport.send(
-                operation_id="getTrackingLinkStats",
-                path={"linkId": link_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_link_stats(
-        self,
-        *,
-        link_id: str,
-        query: t.GetTrackingLinkStatsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingLinkStatsResponse:
-        return cast(
-            "t.GetTrackingLinkStatsResponse",
-            await self._transport.asend(
-                operation_id="getTrackingLinkStats",
-                path={"linkId": link_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_conversions(
-        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListConversionsResponse:
-        return cast(
-            "t.ListConversionsResponse",
-            self._transport.send(
-                operation_id="listConversions", query=query, options=options
-            ),
-        )
-
-    async def alist_conversions(
-        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListConversionsResponse:
-        return cast(
-            "t.ListConversionsResponse",
-            await self._transport.asend(
-                operation_id="listConversions", query=query, options=options
-            ),
-        )
-
-    def list_conversions_all(
-        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
-    ) -> Iterator[t.ListConversionsItem]:
-        return cast(
-            "Iterator[t.ListConversionsItem]",
-            self._transport.paginate(
-                operation_id="listConversions", query=query, options=options
-            ),
-        )
-
-    def alist_conversions_all(
-        self, *, query: t.ListConversionsQuery, **options: Unpack[CallOptions]
-    ) -> AsyncIterator[t.ListConversionsItem]:
-        return cast(
-            "AsyncIterator[t.ListConversionsItem]",
-            self._transport.apaginate(
-                operation_id="listConversions", query=query, options=options
-            ),
-        )
-
-    def create_conversions(
-        self, *, body: t.CreateConversionsBody, **options: Unpack[CallOptions]
-    ) -> t.CreateConversionsResponse:
-        return cast(
-            "t.CreateConversionsResponse",
-            self._transport.send(
-                operation_id="createConversions", body=body, options=options
-            ),
-        )
-
-    async def acreate_conversions(
-        self, *, body: t.CreateConversionsBody, **options: Unpack[CallOptions]
-    ) -> t.CreateConversionsResponse:
-        return cast(
-            "t.CreateConversionsResponse",
-            await self._transport.asend(
-                operation_id="createConversions", body=body, options=options
-            ),
-        )
-
-    def create_conversion_adjustments(
-        self, *, body: t.CreateConversionAdjustmentsBody, **options: Unpack[CallOptions]
-    ) -> t.CreateConversionAdjustmentsResponse:
-        return cast(
-            "t.CreateConversionAdjustmentsResponse",
-            self._transport.send(
-                operation_id="createConversionAdjustments", body=body, options=options
-            ),
-        )
-
-    async def acreate_conversion_adjustments(
-        self, *, body: t.CreateConversionAdjustmentsBody, **options: Unpack[CallOptions]
-    ) -> t.CreateConversionAdjustmentsResponse:
-        return cast(
-            "t.CreateConversionAdjustmentsResponse",
-            await self._transport.asend(
-                operation_id="createConversionAdjustments", body=body, options=options
-            ),
-        )
-
-    def list_tracking_destinations(
-        self,
-        *,
-        query: t.ListTrackingDestinationsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingDestinationsResponse:
-        return cast(
-            "t.ListTrackingDestinationsResponse",
-            self._transport.send(
-                operation_id="listTrackingDestinations", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_destinations(
-        self,
-        *,
-        query: t.ListTrackingDestinationsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingDestinationsResponse:
-        return cast(
-            "t.ListTrackingDestinationsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingDestinations", query=query, options=options
-            ),
-        )
-
-    def list_tracking_destinations_all(
-        self,
-        *,
-        query: t.ListTrackingDestinationsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> Iterator[t.ListTrackingDestinationsItem]:
-        return cast(
-            "Iterator[t.ListTrackingDestinationsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingDestinations", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_destinations_all(
-        self,
-        *,
-        query: t.ListTrackingDestinationsQuery | None = None,
-        **options: Unpack[CallOptions],
-    ) -> AsyncIterator[t.ListTrackingDestinationsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingDestinationsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingDestinations", query=query, options=options
-            ),
-        )
-
-    def create_tracking_destination(
-        self,
-        *,
-        query: t.CreateTrackingDestinationQuery | None = None,
-        body: t.CreateTrackingDestinationBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingDestinationResponse:
-        return cast(
-            "t.CreateTrackingDestinationResponse",
-            self._transport.send(
-                operation_id="createTrackingDestination",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def acreate_tracking_destination(
-        self,
-        *,
-        query: t.CreateTrackingDestinationQuery | None = None,
-        body: t.CreateTrackingDestinationBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingDestinationResponse:
-        return cast(
-            "t.CreateTrackingDestinationResponse",
-            await self._transport.asend(
-                operation_id="createTrackingDestination",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def get_tracking_destination(
-        self,
-        *,
-        destination_id: str,
-        query: t.GetTrackingDestinationQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingDestinationResponse:
-        return cast(
-            "t.GetTrackingDestinationResponse",
-            self._transport.send(
-                operation_id="getTrackingDestination",
-                path={"destinationId": destination_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_destination(
-        self,
-        *,
-        destination_id: str,
-        query: t.GetTrackingDestinationQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingDestinationResponse:
-        return cast(
-            "t.GetTrackingDestinationResponse",
-            await self._transport.asend(
-                operation_id="getTrackingDestination",
-                path={"destinationId": destination_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def update_tracking_destination(
-        self,
-        *,
-        destination_id: str,
-        query: t.UpdateTrackingDestinationQuery,
-        body: t.UpdateTrackingDestinationBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingDestinationResponse:
-        return cast(
-            "t.UpdateTrackingDestinationResponse",
-            self._transport.send(
-                operation_id="updateTrackingDestination",
-                path={"destinationId": destination_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_destination(
-        self,
-        *,
-        destination_id: str,
-        query: t.UpdateTrackingDestinationQuery,
-        body: t.UpdateTrackingDestinationBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingDestinationResponse:
-        return cast(
-            "t.UpdateTrackingDestinationResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingDestination",
-                path={"destinationId": destination_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_destination(
-        self,
-        *,
-        destination_id: str,
-        query: t.DeleteTrackingDestinationQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingDestinationResponse:
-        return cast(
-            "t.DeleteTrackingDestinationResponse",
-            self._transport.send(
-                operation_id="deleteTrackingDestination",
-                path={"destinationId": destination_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def adelete_tracking_destination(
-        self,
-        *,
-        destination_id: str,
-        query: t.DeleteTrackingDestinationQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingDestinationResponse:
-        return cast(
-            "t.DeleteTrackingDestinationResponse",
-            await self._transport.asend(
-                operation_id="deleteTrackingDestination",
-                path={"destinationId": destination_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_destination_campaigns(
-        self,
-        *,
-        destination_id: str,
-        query: t.ListTrackingDestinationCampaignsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingDestinationCampaignsResponse:
-        return cast(
-            "t.ListTrackingDestinationCampaignsResponse",
-            self._transport.send(
-                operation_id="listTrackingDestinationCampaigns",
-                path={"destinationId": destination_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_destination_campaigns(
-        self,
-        *,
-        destination_id: str,
-        query: t.ListTrackingDestinationCampaignsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingDestinationCampaignsResponse:
-        return cast(
-            "t.ListTrackingDestinationCampaignsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingDestinationCampaigns",
-                path={"destinationId": destination_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def link_tracking_destination_campaigns(
-        self,
-        *,
-        destination_id: str,
-        query: t.LinkTrackingDestinationCampaignsQuery,
-        body: t.LinkTrackingDestinationCampaignsBody,
-        **options: Unpack[CallOptions],
-    ) -> t.LinkTrackingDestinationCampaignsResponse:
-        return cast(
-            "t.LinkTrackingDestinationCampaignsResponse",
-            self._transport.send(
-                operation_id="linkTrackingDestinationCampaigns",
-                path={"destinationId": destination_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def alink_tracking_destination_campaigns(
-        self,
-        *,
-        destination_id: str,
-        query: t.LinkTrackingDestinationCampaignsQuery,
-        body: t.LinkTrackingDestinationCampaignsBody,
-        **options: Unpack[CallOptions],
-    ) -> t.LinkTrackingDestinationCampaignsResponse:
-        return cast(
-            "t.LinkTrackingDestinationCampaignsResponse",
-            await self._transport.asend(
-                operation_id="linkTrackingDestinationCampaigns",
-                path={"destinationId": destination_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def unlink_tracking_destination_campaigns(
-        self,
-        *,
-        destination_id: str,
-        query: t.UnlinkTrackingDestinationCampaignsQuery,
-        body: t.UnlinkTrackingDestinationCampaignsBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UnlinkTrackingDestinationCampaignsResponse:
-        return cast(
-            "t.UnlinkTrackingDestinationCampaignsResponse",
-            self._transport.send(
-                operation_id="unlinkTrackingDestinationCampaigns",
-                path={"destinationId": destination_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aunlink_tracking_destination_campaigns(
-        self,
-        *,
-        destination_id: str,
-        query: t.UnlinkTrackingDestinationCampaignsQuery,
-        body: t.UnlinkTrackingDestinationCampaignsBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UnlinkTrackingDestinationCampaignsResponse:
-        return cast(
-            "t.UnlinkTrackingDestinationCampaignsResponse",
-            await self._transport.asend(
-                operation_id="unlinkTrackingDestinationCampaigns",
-                path={"destinationId": destination_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def create_conversion_audit(
-        self, *, body: t.CreateConversionAuditBody, **options: Unpack[CallOptions]
-    ) -> t.CreateConversionAuditResponse:
-        return cast(
-            "t.CreateConversionAuditResponse",
-            self._transport.send(
-                operation_id="createConversionAudit", body=body, options=options
-            ),
-        )
-
-    async def acreate_conversion_audit(
-        self, *, body: t.CreateConversionAuditBody, **options: Unpack[CallOptions]
-    ) -> t.CreateConversionAuditResponse:
-        return cast(
-            "t.CreateConversionAuditResponse",
-            await self._transport.asend(
-                operation_id="createConversionAudit", body=body, options=options
-            ),
-        )
-
-    def get_conversion_audit(
-        self, *, host: str, **options: Unpack[CallOptions]
-    ) -> t.GetConversionAuditResponse:
-        return cast(
-            "t.GetConversionAuditResponse",
-            self._transport.send(
-                operation_id="getConversionAudit", path={"host": host}, options=options
-            ),
-        )
-
-    async def aget_conversion_audit(
-        self, *, host: str, **options: Unpack[CallOptions]
-    ) -> t.GetConversionAuditResponse:
-        return cast(
-            "t.GetConversionAuditResponse",
-            await self._transport.asend(
-                operation_id="getConversionAudit", path={"host": host}, options=options
-            ),
-        )
-
-    def list_conversion_audit_monitors(
-        self, **options: Unpack[CallOptions]
-    ) -> t.ListConversionAuditMonitorsResponse:
-        return cast(
-            "t.ListConversionAuditMonitorsResponse",
-            self._transport.send(
-                operation_id="listConversionAuditMonitors", options=options
-            ),
-        )
-
-    async def alist_conversion_audit_monitors(
-        self, **options: Unpack[CallOptions]
-    ) -> t.ListConversionAuditMonitorsResponse:
-        return cast(
-            "t.ListConversionAuditMonitorsResponse",
-            await self._transport.asend(
-                operation_id="listConversionAuditMonitors", options=options
-            ),
-        )
-
-    def create_conversion_audit_monitor(
-        self,
-        *,
-        body: t.CreateConversionAuditMonitorBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateConversionAuditMonitorResponse:
-        return cast(
-            "t.CreateConversionAuditMonitorResponse",
-            self._transport.send(
-                operation_id="createConversionAuditMonitor", body=body, options=options
-            ),
-        )
-
-    async def acreate_conversion_audit_monitor(
-        self,
-        *,
-        body: t.CreateConversionAuditMonitorBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateConversionAuditMonitorResponse:
-        return cast(
-            "t.CreateConversionAuditMonitorResponse",
-            await self._transport.asend(
-                operation_id="createConversionAuditMonitor", body=body, options=options
-            ),
-        )
-
-    def delete_conversion_audit_monitor(
-        self, *, monitor_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteConversionAuditMonitor",
-            path={"monitorId": monitor_id},
-            options=options,
-        )
-
-    async def adelete_conversion_audit_monitor(
-        self, *, monitor_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteConversionAuditMonitor",
-            path={"monitorId": monitor_id},
-            options=options,
-        )
-
-    def list_tracking_conversion_actions(
-        self,
-        *,
-        query: t.ListTrackingConversionActionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingConversionActionsResponse:
-        return cast(
-            "t.ListTrackingConversionActionsResponse",
-            self._transport.send(
-                operation_id="listTrackingConversionActions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_conversion_actions(
-        self,
-        *,
-        query: t.ListTrackingConversionActionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingConversionActionsResponse:
-        return cast(
-            "t.ListTrackingConversionActionsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingConversionActions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_conversion_actions_all(
-        self,
-        *,
-        query: t.ListTrackingConversionActionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> Iterator[t.ListTrackingConversionActionsItem]:
-        return cast(
-            "Iterator[t.ListTrackingConversionActionsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingConversionActions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    def alist_tracking_conversion_actions_all(
-        self,
-        *,
-        query: t.ListTrackingConversionActionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> AsyncIterator[t.ListTrackingConversionActionsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingConversionActionsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingConversionActions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    def create_tracking_conversion_action(
-        self,
-        *,
-        query: t.CreateTrackingConversionActionQuery | None = None,
-        body: t.CreateTrackingConversionActionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingConversionActionResponse:
-        return cast(
-            "t.CreateTrackingConversionActionResponse",
-            self._transport.send(
-                operation_id="createTrackingConversionAction",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def acreate_tracking_conversion_action(
-        self,
-        *,
-        query: t.CreateTrackingConversionActionQuery | None = None,
-        body: t.CreateTrackingConversionActionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingConversionActionResponse:
-        return cast(
-            "t.CreateTrackingConversionActionResponse",
-            await self._transport.asend(
-                operation_id="createTrackingConversionAction",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def update_tracking_conversion_action(
-        self,
-        *,
-        action_id: str,
-        query: t.UpdateTrackingConversionActionQuery,
-        body: t.UpdateTrackingConversionActionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingConversionActionResponse:
-        return cast(
-            "t.UpdateTrackingConversionActionResponse",
-            self._transport.send(
-                operation_id="updateTrackingConversionAction",
-                path={"actionId": action_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_conversion_action(
-        self,
-        *,
-        action_id: str,
-        query: t.UpdateTrackingConversionActionQuery,
-        body: t.UpdateTrackingConversionActionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingConversionActionResponse:
-        return cast(
-            "t.UpdateTrackingConversionActionResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingConversionAction",
-                path={"actionId": action_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_conversion_action(
-        self,
-        *,
-        action_id: str,
-        query: t.DeleteTrackingConversionActionQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingConversionActionResponse:
-        return cast(
-            "t.DeleteTrackingConversionActionResponse",
-            self._transport.send(
-                operation_id="deleteTrackingConversionAction",
-                path={"actionId": action_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def adelete_tracking_conversion_action(
-        self,
-        *,
-        action_id: str,
-        query: t.DeleteTrackingConversionActionQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingConversionActionResponse:
-        return cast(
-            "t.DeleteTrackingConversionActionResponse",
-            await self._transport.asend(
-                operation_id="deleteTrackingConversionAction",
-                path={"actionId": action_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_goals(
-        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingGoalsResponse:
-        return cast(
-            "t.ListTrackingGoalsResponse",
-            self._transport.send(
-                operation_id="listTrackingGoals", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_goals(
-        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingGoalsResponse:
-        return cast(
-            "t.ListTrackingGoalsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingGoals", query=query, options=options
-            ),
-        )
-
-    def list_tracking_goals_all(
-        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
-    ) -> Iterator[t.ListTrackingGoalsItem]:
-        return cast(
-            "Iterator[t.ListTrackingGoalsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingGoals", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_goals_all(
-        self, *, query: t.ListTrackingGoalsQuery, **options: Unpack[CallOptions]
-    ) -> AsyncIterator[t.ListTrackingGoalsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingGoalsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingGoals", query=query, options=options
-            ),
-        )
-
-    def update_tracking_goals(
-        self,
-        *,
-        query: t.UpdateTrackingGoalsQuery,
-        body: t.UpdateTrackingGoalsBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingGoalsResponse:
-        return cast(
-            "t.UpdateTrackingGoalsResponse",
-            self._transport.send(
-                operation_id="updateTrackingGoals",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_goals(
-        self,
-        *,
-        query: t.UpdateTrackingGoalsQuery,
-        body: t.UpdateTrackingGoalsBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingGoalsResponse:
-        return cast(
-            "t.UpdateTrackingGoalsResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingGoals",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def list_tracking_custom_goals(
-        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingCustomGoalsResponse:
-        return cast(
-            "t.ListTrackingCustomGoalsResponse",
-            self._transport.send(
-                operation_id="listTrackingCustomGoals", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_custom_goals(
-        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingCustomGoalsResponse:
-        return cast(
-            "t.ListTrackingCustomGoalsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingCustomGoals", query=query, options=options
-            ),
-        )
-
-    def list_tracking_custom_goals_all(
-        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
-    ) -> Iterator[t.ListTrackingCustomGoalsItem]:
-        return cast(
-            "Iterator[t.ListTrackingCustomGoalsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingCustomGoals", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_custom_goals_all(
-        self, *, query: t.ListTrackingCustomGoalsQuery, **options: Unpack[CallOptions]
-    ) -> AsyncIterator[t.ListTrackingCustomGoalsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingCustomGoalsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingCustomGoals", query=query, options=options
-            ),
-        )
-
-    def create_tracking_custom_goal(
-        self,
-        *,
-        query: t.CreateTrackingCustomGoalQuery | None = None,
-        body: t.CreateTrackingCustomGoalBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingCustomGoalResponse:
-        return cast(
-            "t.CreateTrackingCustomGoalResponse",
-            self._transport.send(
-                operation_id="createTrackingCustomGoal",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def acreate_tracking_custom_goal(
-        self,
-        *,
-        query: t.CreateTrackingCustomGoalQuery | None = None,
-        body: t.CreateTrackingCustomGoalBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingCustomGoalResponse:
-        return cast(
-            "t.CreateTrackingCustomGoalResponse",
-            await self._transport.asend(
-                operation_id="createTrackingCustomGoal",
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def update_tracking_custom_goal(
-        self,
-        *,
-        goal_id: str,
-        query: t.UpdateTrackingCustomGoalQuery,
-        body: t.UpdateTrackingCustomGoalBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingCustomGoalResponse:
-        return cast(
-            "t.UpdateTrackingCustomGoalResponse",
-            self._transport.send(
-                operation_id="updateTrackingCustomGoal",
-                path={"goalId": goal_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_custom_goal(
-        self,
-        *,
-        goal_id: str,
-        query: t.UpdateTrackingCustomGoalQuery,
-        body: t.UpdateTrackingCustomGoalBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingCustomGoalResponse:
-        return cast(
-            "t.UpdateTrackingCustomGoalResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingCustomGoal",
-                path={"goalId": goal_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_custom_goal(
-        self,
-        *,
-        goal_id: str,
-        query: t.DeleteTrackingCustomGoalQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingCustomGoalResponse:
-        return cast(
-            "t.DeleteTrackingCustomGoalResponse",
-            self._transport.send(
-                operation_id="deleteTrackingCustomGoal",
-                path={"goalId": goal_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def adelete_tracking_custom_goal(
-        self,
-        *,
-        goal_id: str,
-        query: t.DeleteTrackingCustomGoalQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingCustomGoalResponse:
-        return cast(
-            "t.DeleteTrackingCustomGoalResponse",
-            await self._transport.asend(
-                operation_id="deleteTrackingCustomGoal",
-                path={"goalId": goal_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_custom_conversions(
-        self,
-        *,
-        query: t.ListTrackingCustomConversionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingCustomConversionsResponse:
-        return cast(
-            "t.ListTrackingCustomConversionsResponse",
-            self._transport.send(
-                operation_id="listTrackingCustomConversions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_custom_conversions(
-        self,
-        *,
-        query: t.ListTrackingCustomConversionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingCustomConversionsResponse:
-        return cast(
-            "t.ListTrackingCustomConversionsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingCustomConversions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_custom_conversions_all(
-        self,
-        *,
-        query: t.ListTrackingCustomConversionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> Iterator[t.ListTrackingCustomConversionsItem]:
-        return cast(
-            "Iterator[t.ListTrackingCustomConversionsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingCustomConversions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    def alist_tracking_custom_conversions_all(
-        self,
-        *,
-        query: t.ListTrackingCustomConversionsQuery,
-        **options: Unpack[CallOptions],
-    ) -> AsyncIterator[t.ListTrackingCustomConversionsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingCustomConversionsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingCustomConversions",
-                query=query,
-                options=options,
-            ),
-        )
-
-    def create_tracking_custom_conversion(
-        self,
-        *,
-        body: t.CreateTrackingCustomConversionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingCustomConversionResponse:
-        return cast(
-            "t.CreateTrackingCustomConversionResponse",
-            self._transport.send(
-                operation_id="createTrackingCustomConversion",
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def acreate_tracking_custom_conversion(
-        self,
-        *,
-        body: t.CreateTrackingCustomConversionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingCustomConversionResponse:
-        return cast(
-            "t.CreateTrackingCustomConversionResponse",
-            await self._transport.asend(
-                operation_id="createTrackingCustomConversion",
-                body=body,
-                options=options,
-            ),
-        )
-
-    def get_tracking_custom_conversion(
-        self,
-        *,
-        custom_conversion_id: str,
-        query: t.GetTrackingCustomConversionQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingCustomConversionResponse:
-        return cast(
-            "t.GetTrackingCustomConversionResponse",
-            self._transport.send(
-                operation_id="getTrackingCustomConversion",
-                path={"customConversionId": custom_conversion_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_custom_conversion(
-        self,
-        *,
-        custom_conversion_id: str,
-        query: t.GetTrackingCustomConversionQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingCustomConversionResponse:
-        return cast(
-            "t.GetTrackingCustomConversionResponse",
-            await self._transport.asend(
-                operation_id="getTrackingCustomConversion",
-                path={"customConversionId": custom_conversion_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def update_tracking_custom_conversion(
-        self,
-        *,
-        custom_conversion_id: str,
-        query: t.UpdateTrackingCustomConversionQuery,
-        body: t.UpdateTrackingCustomConversionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingCustomConversionResponse:
-        return cast(
-            "t.UpdateTrackingCustomConversionResponse",
-            self._transport.send(
-                operation_id="updateTrackingCustomConversion",
-                path={"customConversionId": custom_conversion_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_custom_conversion(
-        self,
-        *,
-        custom_conversion_id: str,
-        query: t.UpdateTrackingCustomConversionQuery,
-        body: t.UpdateTrackingCustomConversionBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingCustomConversionResponse:
-        return cast(
-            "t.UpdateTrackingCustomConversionResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingCustomConversion",
-                path={"customConversionId": custom_conversion_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_custom_conversion(
-        self,
-        *,
-        custom_conversion_id: str,
-        query: t.DeleteTrackingCustomConversionQuery,
-        **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteTrackingCustomConversion",
-            path={"customConversionId": custom_conversion_id},
-            query=query,
-            options=options,
-        )
-
-    async def adelete_tracking_custom_conversion(
-        self,
-        *,
-        custom_conversion_id: str,
-        query: t.DeleteTrackingCustomConversionQuery,
-        **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteTrackingCustomConversion",
-            path={"customConversionId": custom_conversion_id},
-            query=query,
-            options=options,
-        )
-
-    def list_tracking_tags(
-        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingTagsResponse:
-        return cast(
-            "t.ListTrackingTagsResponse",
-            self._transport.send(
-                operation_id="listTrackingTags", query=query, options=options
-            ),
-        )
-
-    async def alist_tracking_tags(
-        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
-    ) -> t.ListTrackingTagsResponse:
-        return cast(
-            "t.ListTrackingTagsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingTags", query=query, options=options
-            ),
-        )
-
-    def list_tracking_tags_all(
-        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
-    ) -> Iterator[t.ListTrackingTagsItem]:
-        return cast(
-            "Iterator[t.ListTrackingTagsItem]",
-            self._transport.paginate(
-                operation_id="listTrackingTags", query=query, options=options
-            ),
-        )
-
-    def alist_tracking_tags_all(
-        self, *, query: t.ListTrackingTagsQuery, **options: Unpack[CallOptions]
-    ) -> AsyncIterator[t.ListTrackingTagsItem]:
-        return cast(
-            "AsyncIterator[t.ListTrackingTagsItem]",
-            self._transport.apaginate(
-                operation_id="listTrackingTags", query=query, options=options
-            ),
-        )
-
-    def create_tracking_tag(
-        self, *, body: t.CreateTrackingTagBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingTagResponse:
-        return cast(
-            "t.CreateTrackingTagResponse",
-            self._transport.send(
-                operation_id="createTrackingTag", body=body, options=options
-            ),
-        )
-
-    async def acreate_tracking_tag(
-        self, *, body: t.CreateTrackingTagBody, **options: Unpack[CallOptions]
-    ) -> t.CreateTrackingTagResponse:
-        return cast(
-            "t.CreateTrackingTagResponse",
-            await self._transport.asend(
-                operation_id="createTrackingTag", body=body, options=options
-            ),
-        )
-
-    def get_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagResponse:
-        return cast(
-            "t.GetTrackingTagResponse",
-            self._transport.send(
-                operation_id="getTrackingTag",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagResponse:
-        return cast(
-            "t.GetTrackingTagResponse",
-            await self._transport.asend(
-                operation_id="getTrackingTag",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def update_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        query: t.UpdateTrackingTagQuery,
-        body: t.UpdateTrackingTagBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingTagResponse:
-        return cast(
-            "t.UpdateTrackingTagResponse",
-            self._transport.send(
-                operation_id="updateTrackingTag",
-                path={"tagId": tag_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        query: t.UpdateTrackingTagQuery,
-        body: t.UpdateTrackingTagBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingTagResponse:
-        return cast(
-            "t.UpdateTrackingTagResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingTag",
-                path={"tagId": tag_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def get_tracking_tag_stats(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagStatsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagStatsResponse:
-        return cast(
-            "t.GetTrackingTagStatsResponse",
-            self._transport.send(
-                operation_id="getTrackingTagStats",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_tag_stats(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagStatsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagStatsResponse:
-        return cast(
-            "t.GetTrackingTagStatsResponse",
-            await self._transport.asend(
-                operation_id="getTrackingTagStats",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_tag_events(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagEventsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagEventsResponse:
-        return cast(
-            "t.ListTrackingTagEventsResponse",
-            self._transport.send(
-                operation_id="listTrackingTagEvents",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_tag_events(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagEventsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagEventsResponse:
-        return cast(
-            "t.ListTrackingTagEventsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingTagEvents",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def create_tracking_tag_event(
-        self,
-        *,
-        tag_id: str,
-        body: t.CreateTrackingTagEventBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingTagEventResponse:
-        return cast(
-            "t.CreateTrackingTagEventResponse",
-            self._transport.send(
-                operation_id="createTrackingTagEvent",
-                path={"tagId": tag_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def acreate_tracking_tag_event(
-        self,
-        *,
-        tag_id: str,
-        body: t.CreateTrackingTagEventBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateTrackingTagEventResponse:
-        return cast(
-            "t.CreateTrackingTagEventResponse",
-            await self._transport.asend(
-                operation_id="createTrackingTagEvent",
-                path={"tagId": tag_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    def update_tracking_tag_event(
-        self,
-        *,
-        tag_id: str,
-        event_id: str,
-        query: t.UpdateTrackingTagEventQuery,
-        body: t.UpdateTrackingTagEventBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingTagEventResponse:
-        return cast(
-            "t.UpdateTrackingTagEventResponse",
-            self._transport.send(
-                operation_id="updateTrackingTagEvent",
-                path={"tagId": tag_id, "eventId": event_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aupdate_tracking_tag_event(
-        self,
-        *,
-        tag_id: str,
-        event_id: str,
-        query: t.UpdateTrackingTagEventQuery,
-        body: t.UpdateTrackingTagEventBody,
-        **options: Unpack[CallOptions],
-    ) -> t.UpdateTrackingTagEventResponse:
-        return cast(
-            "t.UpdateTrackingTagEventResponse",
-            await self._transport.asend(
-                operation_id="updateTrackingTagEvent",
-                path={"tagId": tag_id, "eventId": event_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def delete_tracking_tag_event(
-        self,
-        *,
-        tag_id: str,
-        event_id: str,
-        query: t.DeleteTrackingTagEventQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingTagEventResponse:
-        return cast(
-            "t.DeleteTrackingTagEventResponse",
-            self._transport.send(
-                operation_id="deleteTrackingTagEvent",
-                path={"tagId": tag_id, "eventId": event_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def adelete_tracking_tag_event(
-        self,
-        *,
-        tag_id: str,
-        event_id: str,
-        query: t.DeleteTrackingTagEventQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.DeleteTrackingTagEventResponse:
-        return cast(
-            "t.DeleteTrackingTagEventResponse",
-            await self._transport.asend(
-                operation_id="deleteTrackingTagEvent",
-                path={"tagId": tag_id, "eventId": event_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def get_tracking_tag_diagnostics(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagDiagnosticsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagDiagnosticsResponse:
-        return cast(
-            "t.GetTrackingTagDiagnosticsResponse",
-            self._transport.send(
-                operation_id="getTrackingTagDiagnostics",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_tag_diagnostics(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagDiagnosticsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagDiagnosticsResponse:
-        return cast(
-            "t.GetTrackingTagDiagnosticsResponse",
-            await self._transport.asend(
-                operation_id="getTrackingTagDiagnostics",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def get_tracking_tag_audit(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagAuditQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagAuditResponse:
-        return cast(
-            "t.GetTrackingTagAuditResponse",
-            self._transport.send(
-                operation_id="getTrackingTagAudit",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_tag_audit(
-        self,
-        *,
-        tag_id: str,
-        query: t.GetTrackingTagAuditQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagAuditResponse:
-        return cast(
-            "t.GetTrackingTagAuditResponse",
-            await self._transport.asend(
-                operation_id="getTrackingTagAudit",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_tag_partners(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagPartnersQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagPartnersResponse:
-        return cast(
-            "t.ListTrackingTagPartnersResponse",
-            self._transport.send(
-                operation_id="listTrackingTagPartners",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_tag_partners(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagPartnersQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagPartnersResponse:
-        return cast(
-            "t.ListTrackingTagPartnersResponse",
-            await self._transport.asend(
-                operation_id="listTrackingTagPartners",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def list_tracking_tag_users(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagUsersQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagUsersResponse:
-        return cast(
-            "t.ListTrackingTagUsersResponse",
-            self._transport.send(
-                operation_id="listTrackingTagUsers",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_tag_users(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagUsersQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagUsersResponse:
-        return cast(
-            "t.ListTrackingTagUsersResponse",
-            await self._transport.asend(
-                operation_id="listTrackingTagUsers",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def assign_tracking_tag_user(
-        self,
-        *,
-        tag_id: str,
-        user_id: str,
-        query: t.AssignTrackingTagUserQuery,
-        body: t.AssignTrackingTagUserBody,
-        **options: Unpack[CallOptions],
-    ) -> t.AssignTrackingTagUserResponse:
-        return cast(
-            "t.AssignTrackingTagUserResponse",
-            self._transport.send(
-                operation_id="assignTrackingTagUser",
-                path={"tagId": tag_id, "userId": user_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def aassign_tracking_tag_user(
-        self,
-        *,
-        tag_id: str,
-        user_id: str,
-        query: t.AssignTrackingTagUserQuery,
-        body: t.AssignTrackingTagUserBody,
-        **options: Unpack[CallOptions],
-    ) -> t.AssignTrackingTagUserResponse:
-        return cast(
-            "t.AssignTrackingTagUserResponse",
-            await self._transport.asend(
-                operation_id="assignTrackingTagUser",
-                path={"tagId": tag_id, "userId": user_id},
-                query=query,
-                body=body,
-                options=options,
-            ),
-        )
-
-    def list_tracking_tag_shared_accounts(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagSharedAccountsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagSharedAccountsResponse:
-        return cast(
-            "t.ListTrackingTagSharedAccountsResponse",
-            self._transport.send(
-                operation_id="listTrackingTagSharedAccounts",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def alist_tracking_tag_shared_accounts(
-        self,
-        *,
-        tag_id: str,
-        query: t.ListTrackingTagSharedAccountsQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.ListTrackingTagSharedAccountsResponse:
-        return cast(
-            "t.ListTrackingTagSharedAccountsResponse",
-            await self._transport.asend(
-                operation_id="listTrackingTagSharedAccounts",
-                path={"tagId": tag_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def share_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        query: t.ShareTrackingTagQuery,
-        body: t.ShareTrackingTagBody,
-        **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="shareTrackingTag",
-            path={"tagId": tag_id},
-            query=query,
-            body=body,
-            options=options,
-        )
-
-    async def ashare_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        query: t.ShareTrackingTagQuery,
-        body: t.ShareTrackingTagBody,
-        **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="shareTrackingTag",
-            path={"tagId": tag_id},
-            query=query,
-            body=body,
-            options=options,
-        )
-
-    def unshare_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        target_ad_account_id: str,
-        query: t.UnshareTrackingTagQuery,
-        **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="unshareTrackingTag",
-            path={"tagId": tag_id, "targetAdAccountId": target_ad_account_id},
-            query=query,
-            options=options,
-        )
-
-    async def aunshare_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        target_ad_account_id: str,
-        query: t.UnshareTrackingTagQuery,
-        **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="unshareTrackingTag",
-            path={"tagId": tag_id, "targetAdAccountId": target_ad_account_id},
-            query=query,
-            options=options,
-        )
-
-    def install_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        body: t.InstallTrackingTagBody,
-        **options: Unpack[CallOptions],
-    ) -> t.InstallTrackingTagResponse:
-        return cast(
-            "t.InstallTrackingTagResponse",
-            self._transport.send(
-                operation_id="installTrackingTag",
-                path={"tagId": tag_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def ainstall_tracking_tag(
-        self,
-        *,
-        tag_id: str,
-        body: t.InstallTrackingTagBody,
-        **options: Unpack[CallOptions],
-    ) -> t.InstallTrackingTagResponse:
-        return cast(
-            "t.InstallTrackingTagResponse",
-            await self._transport.asend(
-                operation_id="installTrackingTag",
-                path={"tagId": tag_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    def get_tracking_tag_install(
-        self,
-        *,
-        tag_id: str,
-        store_account_id: str,
-        query: t.GetTrackingTagInstallQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagInstallResponse:
-        return cast(
-            "t.GetTrackingTagInstallResponse",
-            self._transport.send(
-                operation_id="getTrackingTagInstall",
-                path={"tagId": tag_id, "storeAccountId": store_account_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aget_tracking_tag_install(
-        self,
-        *,
-        tag_id: str,
-        store_account_id: str,
-        query: t.GetTrackingTagInstallQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.GetTrackingTagInstallResponse:
-        return cast(
-            "t.GetTrackingTagInstallResponse",
-            await self._transport.asend(
-                operation_id="getTrackingTagInstall",
-                path={"tagId": tag_id, "storeAccountId": store_account_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    def remove_tracking_tag_install(
-        self,
-        *,
-        tag_id: str,
-        store_account_id: str,
-        query: t.RemoveTrackingTagInstallQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.RemoveTrackingTagInstallResponse:
-        return cast(
-            "t.RemoveTrackingTagInstallResponse",
-            self._transport.send(
-                operation_id="removeTrackingTagInstall",
-                path={"tagId": tag_id, "storeAccountId": store_account_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-    async def aremove_tracking_tag_install(
-        self,
-        *,
-        tag_id: str,
-        store_account_id: str,
-        query: t.RemoveTrackingTagInstallQuery,
-        **options: Unpack[CallOptions],
-    ) -> t.RemoveTrackingTagInstallResponse:
-        return cast(
-            "t.RemoveTrackingTagInstallResponse",
-            await self._transport.asend(
-                operation_id="removeTrackingTagInstall",
-                path={"tagId": tag_id, "storeAccountId": store_account_id},
-                query=query,
-                options=options,
-            ),
-        )
-
-
 class V2Namespaces:
     def __init__(self, transport: Transport) -> None:
+        self.tracking = TrackingNamespace(transport)
         self.connections = ConnectionsNamespace(transport)
         self.email = EmailNamespace(transport)
         self.address_book = AddressBookNamespace(transport)
@@ -33975,4 +34356,3 @@ class V2Namespaces:
         self.media = MediaNamespace(transport)
         self.profiles = ProfilesNamespace(transport)
         self.queues = QueuesNamespace(transport)
-        self.tracking = TrackingNamespace(transport)

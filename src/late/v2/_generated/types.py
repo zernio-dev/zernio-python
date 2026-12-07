@@ -25,16 +25,10 @@ class YouTubePostEditOptions(TypedDict, total=False):
     defaultAudioLanguage: str
 
 
-class MailDiscovery(TypedDict, total=False):
-    email: Required[str]
-    route: Required[Literal["imap", "google_oauth", "microsoft_oauth", "unsupported"]]
-    confidence: Required[Literal["high", "medium", "low"]]
-    imap: Required[JsonValue]
-    smtp: Required[JsonValue]
-    auth: Required[JsonValue]
-    preflight: Required[list[JsonValue]]
-    reason: str | None
-    suggestedEmail: Required[str | None]
+class CustomEndpointTest(TypedDict, total=False):
+    delivered: Required[bool]
+    statusCode: Required[float | None]
+    error: str
 
 
 class ErrorErrorIssuesItem(TypedDict, total=False):
@@ -327,6 +321,18 @@ class ErrorError(TypedDict, total=False):
 
 class Error(TypedDict, total=False):
     error: Required[ErrorError]
+
+
+class MailDiscovery(TypedDict, total=False):
+    email: Required[str]
+    route: Required[Literal["imap", "google_oauth", "microsoft_oauth", "unsupported"]]
+    confidence: Required[Literal["high", "medium", "low"]]
+    imap: Required[JsonValue]
+    smtp: Required[JsonValue]
+    auth: Required[JsonValue]
+    preflight: Required[list[JsonValue]]
+    reason: str | None
+    suggestedEmail: Required[str | None]
 
 
 class ImapConnectionAccountOption1(TypedDict, total=False):
@@ -5135,6 +5141,51 @@ class ResponseTimeBucket(TypedDict, total=False):
     label: Required[str]
     lowerSeconds: Required[int]
     upperSeconds: Required[int | None]
+
+
+class GoogleAnalyticsMetadata(TypedDict, total=False):
+    accountId: Required[str]
+    propertyId: Required[str]
+    dimensions: Required[list[dict[str, JsonValue]]]
+    metrics: Required[list[dict[str, JsonValue]]]
+
+
+class SearchConsoleSitemapsDataItemContentsItem(TypedDict, total=False):
+    type: str
+    submitted: str
+    indexed: str
+
+
+class SearchConsoleSitemapsDataItem(TypedDict, total=False):
+    path: Required[str]
+    lastSubmitted: str
+    lastDownloaded: str
+    isPending: bool
+    isSitemapsIndex: bool
+    type: str
+    warnings: str
+    errors: str
+    contents: list[SearchConsoleSitemapsDataItemContentsItem]
+
+
+class SearchConsoleSitemapsMeta(TypedDict, total=False):
+    accountId: Required[str]
+    siteUrl: Required[str]
+
+
+class SearchConsoleSitemaps(TypedDict, total=False):
+    data: Required[list[SearchConsoleSitemapsDataItem]]
+    meta: Required[SearchConsoleSitemapsMeta]
+
+
+class SearchConsoleUrlInspectionData(TypedDict, total=False):
+    inspectionUrl: Required[str]
+    result: Required[dict[str, JsonValue]]
+
+
+class SearchConsoleUrlInspection(TypedDict, total=False):
+    data: Required[SearchConsoleUrlInspectionData]
+    meta: Required[SearchConsoleSitemapsMeta]
 
 
 class MetricReportJobResultOption1(TypedDict, total=False):
@@ -11746,6 +11797,119 @@ class TrackingSiteHit(TypedDict, total=False):
     unmapped: Required[bool]
 
 
+class TrackingSiteCheckOption1(TypedDict, total=False):
+    kind: Required[Literal["proxy"]]
+    site: Required[TrackingSite]
+
+
+class TrackingSiteCheckOption2(TypedDict, total=False):
+    kind: Required[Literal["hostname"]]
+    site: Required[TrackingSite]
+
+
+class TrackingSiteCheckOption3(TypedDict, total=False):
+    kind: Required[Literal["tag"]]
+    tag: Required[TrackingSiteTagCheck]
+
+
+class TrackingSiteTagCheckFailureOption1(TypedDict, total=False):
+    reason: Required[Literal["status", "timeout", "off-site-redirect", "unreachable"]]
+    status: Required[float | None]
+    redirectHost: Required[str | None]
+
+
+class TrackingSiteTagCheckPublishedContainersItem(TypedDict, total=False):
+    id: Required[str]
+    holdsTag: Required[bool | None]
+
+
+class TrackingSiteTagCheck(TypedDict, total=False):
+    result: Required[
+        Literal["tag", "tag-manager", "store-pixel", "missing", "unreachable"]
+    ]
+    url: Required[str]
+    form: Required[Literal["script", "own-path", "own-subdomain", "app"] | None]
+    failure: Required[TrackingSiteTagCheckFailureOption1 | None]
+    tagManagerIds: Required[list[str]]
+    publishedContainers: Required[list[TrackingSiteTagCheckPublishedContainersItem]]
+    platform: Required[str | None]
+
+
+class TrackingSiteSeenEvent(TypedDict, total=False):
+    name: Required[str]
+    hits: Required[float]
+    lastSeenAt: Required[str]
+
+
+class TrackingSiteAdClicks(TypedDict, total=False):
+    platform: Required[str]
+    landings: Required[float]
+
+
+class TrackingAdAccountDestinationsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    type: str
+    status: Literal["active", "inactive"]
+
+
+class TrackingAdAccountRulesItemEventValuesOption1ValueOption1(TypedDict, total=False):
+    mode: Required[Literal["original"]]
+
+
+class TrackingAdAccountRulesItemEventValuesOption1ValueOption2(TypedDict, total=False):
+    mode: Required[Literal["fixed"]]
+    amount: Required[float]
+    currency: Required[str]
+
+
+class TrackingAdAccountRulesItemEventValuesOption1ValueOption3(TypedDict, total=False):
+    mode: Required[Literal["percent"]]
+    amount: Required[float]
+
+
+class TrackingAdAccountRulesItem(TypedDict, total=False):
+    id: Required[str]
+    destinationId: Required[str]
+    eventNames: Required[list[str] | None]
+    sources: Required[list[str] | None]
+    siteIds: Required[list[str] | None]
+    eventValues: Required[
+        dict[
+            str,
+            TrackingAdAccountRulesItemEventValuesOption1ValueOption1
+            | TrackingAdAccountRulesItemEventValuesOption1ValueOption2
+            | TrackingAdAccountRulesItemEventValuesOption1ValueOption3,
+        ]
+        | None
+    ]
+
+
+class TrackingAdAccount(TypedDict, total=False):
+    accountId: Required[str]
+    platform: Required[str]
+    adAccountId: Required[str | None]
+    name: Required[str | None]
+    destinations: Required[list[TrackingAdAccountDestinationsItem]]
+    canCreate: Required[bool]
+    picked: Required[bool]
+    error: str
+    rules: Required[list[TrackingAdAccountRulesItem]]
+
+
+class TrackingAdAccountLink(TypedDict, total=False):
+    ruleId: Required[str]
+    destination: Required[TrackingAdAccountDestinationsItem]
+    trackingTagProblem: str
+
+
+class TagManagerContainer(TypedDict, total=False):
+    path: Required[str]
+    accountName: Required[str]
+    name: Required[str]
+    publicId: Required[str]
+
+
 class TrackingLinkDestinationsItem(TypedDict, total=False):
     url: Required[str]
     weight: Required[float]
@@ -16966,6 +17130,12 @@ class QueryGoogleAnalyticsBodyOption2(TypedDict, total=False):
     orderBys: list[dict[str, JsonValue]]
     limit: int
     minuteRanges: list[QueryGoogleAnalyticsBodyOption2MinuteRangesItem]
+
+
+class CreateSearchConsoleUrlInspectionBody(TypedDict, total=False):
+    accountId: Required[str]
+    inspectionUrl: Required[str]
+    languageCode: str
 
 
 class CreateMetricReportBody(TypedDict, total=False):
@@ -22905,24 +23075,9 @@ class ListForwardingRulesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-class CreateForwardingRuleBodyValueOverrideOption1(TypedDict, total=False):
-    mode: Required[Literal["original"]]
-
-
 class CreateForwardingRuleBodyValueOverrideOption2(TypedDict, total=False):
     mode: Required[Literal["fixed"]]
     amount: Required[float]
-
-
-class CreateForwardingRuleBodyValueOverrideOption3(TypedDict, total=False):
-    mode: Required[Literal["percent"]]
-    amount: Required[float]
-
-
-class CreateForwardingRuleBodyEventValuesValueOption2(TypedDict, total=False):
-    mode: Required[Literal["fixed"]]
-    amount: Required[float]
-    currency: Required[str]
 
 
 class CreateForwardingRuleBody(TypedDict, total=False):
@@ -22954,16 +23109,16 @@ class CreateForwardingRuleBody(TypedDict, total=False):
     ]
     eventNameMap: dict[str, str]
     valueOverride: (
-        CreateForwardingRuleBodyValueOverrideOption1
+        TrackingAdAccountRulesItemEventValuesOption1ValueOption1
         | CreateForwardingRuleBodyValueOverrideOption2
-        | CreateForwardingRuleBodyValueOverrideOption3
+        | TrackingAdAccountRulesItemEventValuesOption1ValueOption3
     )
     valueCondition: ForwardingRuleValueConditionOption1
     eventValues: dict[
         str,
-        CreateForwardingRuleBodyValueOverrideOption1
-        | CreateForwardingRuleBodyEventValuesValueOption2
-        | CreateForwardingRuleBodyValueOverrideOption3,
+        TrackingAdAccountRulesItemEventValuesOption1ValueOption1
+        | TrackingAdAccountRulesItemEventValuesOption1ValueOption2
+        | TrackingAdAccountRulesItemEventValuesOption1ValueOption3,
     ]
     apiSecret: str
 
@@ -22972,17 +23127,17 @@ class UpdateForwardingRuleBody(TypedDict, total=False):
     apiSecret: str
     eventNameMap: dict[str, str] | None
     valueOverride: (
-        CreateForwardingRuleBodyValueOverrideOption1
+        TrackingAdAccountRulesItemEventValuesOption1ValueOption1
         | CreateForwardingRuleBodyValueOverrideOption2
-        | CreateForwardingRuleBodyValueOverrideOption3
+        | TrackingAdAccountRulesItemEventValuesOption1ValueOption3
     )
     valueCondition: ForwardingRuleValueConditionOption1 | None
     eventValues: (
         dict[
             str,
-            CreateForwardingRuleBodyValueOverrideOption1
-            | CreateForwardingRuleBodyEventValuesValueOption2
-            | CreateForwardingRuleBodyValueOverrideOption3,
+            TrackingAdAccountRulesItemEventValuesOption1ValueOption1
+            | TrackingAdAccountRulesItemEventValuesOption1ValueOption2
+            | TrackingAdAccountRulesItemEventValuesOption1ValueOption3,
         ]
         | None
     )
@@ -23023,6 +23178,86 @@ class UpdateTrackingSiteBody(TypedDict, total=False):
 
 class ListTrackingSiteRecentHitsResponse(TypedDict, total=False):
     data: Required[list[TrackingSiteHit]]
+
+
+class CreateTrackingSiteCheckBody(TypedDict, total=False):
+    kind: Required[Literal["proxy", "tag", "hostname"]]
+
+
+class CreateTrackingSiteTagManagerInstallBody(TypedDict, total=False):
+    storeAccountId: Required[str]
+    tagManagerContainer: Required[str]
+
+
+class CreateTrackingSiteInstallEmailBody(TypedDict, total=False):
+    to: Required[str]
+
+
+class ListTrackingSiteSeenEventsResponse(TypedDict, total=False):
+    data: Required[list[TrackingSiteSeenEvent]]
+
+
+class ListTrackingSiteAdClicksResponse(TypedDict, total=False):
+    data: Required[list[TrackingSiteAdClicks]]
+
+
+class ListTrackingAdAccountsResponse(TypedDict, total=False):
+    data: Required[list[TrackingAdAccount]]
+
+
+class CreateTrackingAdAccountLinkBody(TypedDict, total=False):
+    profileId: Required[str]
+    accountId: Required[str]
+    adAccountId: Required[str | None]
+    destinationId: str
+    replaceRuleId: str
+    eventNames: list[str] | None
+    sources: (
+        list[
+            Literal[
+                "api",
+                "relay",
+                "hubspot",
+                "meta_leads",
+                "google_leads",
+                "linkedin_leads",
+                "tiktok_leads",
+                "shopify",
+                "woocommerce",
+                "stripe",
+                "web",
+                "salesforce",
+                "postback",
+                "form_leads",
+                "gohighlevel",
+                "paddle",
+                "whop",
+                "chargebee",
+            ]
+        ]
+        | None
+    )
+    siteIds: list[str] | None
+    webEventNames: list[str] | None
+    eventValues: (
+        dict[
+            str,
+            TrackingAdAccountRulesItemEventValuesOption1ValueOption1
+            | TrackingAdAccountRulesItemEventValuesOption1ValueOption2
+            | TrackingAdAccountRulesItemEventValuesOption1ValueOption3,
+        ]
+        | None
+    )
+    newDestination: bool
+
+
+class ListTrackingTagManagerContainersQuery(TypedDict, total=False):
+    profileId: Required[str]
+    accountId: Required[str]
+
+
+class ListTrackingTagManagerContainersResponse(TypedDict, total=False):
+    data: Required[list[TagManagerContainer]]
 
 
 class ListTrackingLinksQuery(TypedDict, total=False):
@@ -23891,6 +24126,11 @@ class AssignTrackingTagUserBody(TypedDict, total=False):
     tasks: Required[list[str]]
 
 
+class RemoveTrackingTagUserResponse(TypedDict, total=False):
+    userId: Required[str]
+    removed: Required[Literal[True]]
+
+
 class ListTrackingTagSharedAccountsResponseDataItem(TypedDict, total=False):
     platformAdAccountId: Required[str]
     adAccountId: Required[str | None]
@@ -24114,7 +24354,11 @@ MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
 TrackingSiteDnsSetup: TypeAlias = (
     TrackingSiteDnsSetupOption1 | TrackingSiteDnsSetupOption2
 )
+TrackingSiteCheck: TypeAlias = (
+    TrackingSiteCheckOption1 | TrackingSiteCheckOption2 | TrackingSiteCheckOption3
+)
 ConversionAudit: TypeAlias = ConversionAuditScanJobResultOption1
+CreateCustomEndpointTestResponse: TypeAlias = CustomEndpointTest
 DiscoverImapSettingsResponse: TypeAlias = MailDiscovery
 ConnectImapMailboxResponse: TypeAlias = ImapConnection
 DeclareEmailSendAsResponse: TypeAlias = EmailSendAsIdentity
@@ -24673,6 +24917,11 @@ QueryGoogleAnalyticsBody: TypeAlias = (
 )
 QueryGoogleAnalyticsResponse: TypeAlias = PlatformQueryPage
 QueryGoogleAnalyticsItem: TypeAlias = JsonValue
+GetGoogleAnalyticsMetadataQuery: TypeAlias = ListEmailSendAsQuery
+GetGoogleAnalyticsMetadataResponse: TypeAlias = GoogleAnalyticsMetadata
+ListSearchConsoleSitemapsQuery: TypeAlias = ListEmailSendAsQuery
+ListSearchConsoleSitemapsResponse: TypeAlias = SearchConsoleSitemaps
+CreateSearchConsoleUrlInspectionResponse: TypeAlias = SearchConsoleUrlInspection
 CreateMetricReportResponse: TypeAlias = MetricReportJob
 GetJobResultQuery: TypeAlias = ListOAuthAppsQuery
 GetJobResultResponse: TypeAlias = PlatformQueryPage
@@ -25267,6 +25516,14 @@ GetTrackingSiteResponse: TypeAlias = TrackingSite
 UpdateTrackingSiteResponse: TypeAlias = TrackingSite
 RotateTrackingSiteKeyResponse: TypeAlias = TrackingSite
 GetTrackingSiteDnsSetupResponse: TypeAlias = TrackingSiteDnsSetup
+CreateTrackingSiteCheckResponse: TypeAlias = TrackingSiteCheck
+CreateTrackingSiteTagManagerInstallResponse: TypeAlias = TrackingSite
+CreateTrackingSiteInstallRetryResponse: TypeAlias = TrackingSite
+CreateTrackingSiteInstallEmailResponse: TypeAlias = (
+    SendBrandedCallingEmailVerificationResponse
+)
+ListTrackingAdAccountsQuery: TypeAlias = GetTrackingEventQuery
+CreateTrackingAdAccountLinkResponse: TypeAlias = TrackingAdAccountLink
 ListTrackingLinksItem: TypeAlias = TrackingLink
 CreateTrackingLinkResponse: TypeAlias = TrackingLink
 GetTrackingLinkResponse: TypeAlias = TrackingLink
@@ -25371,6 +25628,7 @@ ListTrackingTagUsersQuery: TypeAlias = GetTrackingDestinationQuery
 ListTrackingTagUsersResponse: TypeAlias = ListPageUsersResponse
 AssignTrackingTagUserQuery: TypeAlias = GetTrackingDestinationQuery
 AssignTrackingTagUserResponse: TypeAlias = AssignPageUserResponseOption1
+RemoveTrackingTagUserQuery: TypeAlias = GetTrackingDestinationQuery
 ListTrackingTagSharedAccountsQuery: TypeAlias = GetTrackingDestinationQuery
 ShareTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
 UnshareTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
@@ -26205,6 +26463,7 @@ __all__ = [
     "CreateCrmActivityResponse",
     "CreateCrmContactBody",
     "CreateCrmContactResponse",
+    "CreateCustomEndpointTestResponse",
     "CreateDiscordEventBody",
     "CreateDiscordEventBodyEntityOption1",
     "CreateDiscordEventBodyEntityOption2",
@@ -26231,10 +26490,7 @@ __all__ = [
     "CreateFileShareLinkBody",
     "CreateFileShareLinkResponse",
     "CreateForwardingRuleBody",
-    "CreateForwardingRuleBodyEventValuesValueOption2",
-    "CreateForwardingRuleBodyValueOverrideOption1",
     "CreateForwardingRuleBodyValueOverrideOption2",
-    "CreateForwardingRuleBodyValueOverrideOption3",
     "CreateForwardingRuleResponse",
     "CreateGoogleBusinessMediaBody",
     "CreateGoogleBusinessMediaResponse",
@@ -26318,6 +26574,8 @@ __all__ = [
     "CreateRcsAgentResponse",
     "CreateReviewReplyBody",
     "CreateReviewReplyResponse",
+    "CreateSearchConsoleUrlInspectionBody",
+    "CreateSearchConsoleUrlInspectionResponse",
     "CreateSipTrunkBody",
     "CreateSipTrunkResponse",
     "CreateSmsRegistrationBody",
@@ -26359,6 +26617,8 @@ __all__ = [
     "CreateTeamInvitationsResponse",
     "CreateThreadControlChangeBody",
     "CreateThreadControlChangeResponse",
+    "CreateTrackingAdAccountLinkBody",
+    "CreateTrackingAdAccountLinkResponse",
     "CreateTrackingConversionActionBody",
     "CreateTrackingConversionActionQuery",
     "CreateTrackingConversionActionResponse",
@@ -26392,7 +26652,14 @@ __all__ = [
     "CreateTrackingSiteBody",
     "CreateTrackingSiteBodyOption1",
     "CreateTrackingSiteBodyOption2",
+    "CreateTrackingSiteCheckBody",
+    "CreateTrackingSiteCheckResponse",
+    "CreateTrackingSiteInstallEmailBody",
+    "CreateTrackingSiteInstallEmailResponse",
+    "CreateTrackingSiteInstallRetryResponse",
     "CreateTrackingSiteResponse",
+    "CreateTrackingSiteTagManagerInstallBody",
+    "CreateTrackingSiteTagManagerInstallResponse",
     "CreateTrackingTagBody",
     "CreateTrackingTagEventBody",
     "CreateTrackingTagEventResponse",
@@ -26513,6 +26780,7 @@ __all__ = [
     "CrmDeal",
     "CrmOwner",
     "CrosspostDiscordMessageResponse",
+    "CustomEndpointTest",
     "CustomFieldDeleteJob",
     "CustomFieldDeleteJobResultOption1",
     "DeactivateRcsAgentResponse",
@@ -27069,6 +27337,8 @@ __all__ = [
     "GetFileQuery",
     "GetFileResponse",
     "GetForwardingRuleResponse",
+    "GetGoogleAnalyticsMetadataQuery",
+    "GetGoogleAnalyticsMetadataResponse",
     "GetGoogleBusinessAttributesResponse",
     "GetGoogleBusinessFoodMenusResponse",
     "GetGoogleBusinessLocationQuery",
@@ -27249,6 +27519,7 @@ __all__ = [
     "GetXTweetResponse",
     "GetYouTubeVideoCaptionsQuery",
     "GetYouTubeVideoCaptionsResponse",
+    "GoogleAnalyticsMetadata",
     "GoogleBusinessAttribute",
     "GoogleBusinessAttributeMetadata",
     "GoogleBusinessAttributes",
@@ -27820,6 +28091,8 @@ __all__ = [
     "ListScheduledEmailMessagesItem",
     "ListScheduledEmailMessagesQuery",
     "ListScheduledEmailMessagesResponse",
+    "ListSearchConsoleSitemapsQuery",
+    "ListSearchConsoleSitemapsResponse",
     "ListSipTrunksResponse",
     "ListSipTrunksResponseDataItem",
     "ListSipTrunksResponseDataItemTermination",
@@ -27870,6 +28143,8 @@ __all__ = [
     "ListTeamMembersQuery",
     "ListTeamMembersResponse",
     "ListTotal",
+    "ListTrackingAdAccountsQuery",
+    "ListTrackingAdAccountsResponse",
     "ListTrackingConversionActionsItem",
     "ListTrackingConversionActionsQuery",
     "ListTrackingConversionActionsResponse",
@@ -27908,12 +28183,16 @@ __all__ = [
     "ListTrackingLinksItem",
     "ListTrackingLinksQuery",
     "ListTrackingLinksResponse",
+    "ListTrackingSiteAdClicksResponse",
     "ListTrackingSiteRecentHitsResponse",
+    "ListTrackingSiteSeenEventsResponse",
     "ListTrackingSitesItem",
     "ListTrackingSitesQuery",
     "ListTrackingSitesResponse",
     "ListTrackingTagEventsQuery",
     "ListTrackingTagEventsResponse",
+    "ListTrackingTagManagerContainersQuery",
+    "ListTrackingTagManagerContainersResponse",
     "ListTrackingTagPartnersQuery",
     "ListTrackingTagPartnersResponse",
     "ListTrackingTagSharedAccountsQuery",
@@ -28280,6 +28559,8 @@ __all__ = [
     "RemoveTeamMemberResponse",
     "RemoveTrackingTagInstallQuery",
     "RemoveTrackingTagInstallResponse",
+    "RemoveTrackingTagUserQuery",
+    "RemoveTrackingTagUserResponse",
     "RemoveWhatsAppGroupParticipantsBody",
     "RemoveWhatsAppGroupParticipantsResponse",
     "RemoveXBookmarkResponse",
@@ -28362,6 +28643,12 @@ __all__ = [
     "SearchAddressBookPeopleQuery",
     "SearchAddressBookPeopleResponse",
     "SearchAddressBookPeopleResponseSourcesItem",
+    "SearchConsoleSitemaps",
+    "SearchConsoleSitemapsDataItem",
+    "SearchConsoleSitemapsDataItemContentsItem",
+    "SearchConsoleSitemapsMeta",
+    "SearchConsoleUrlInspection",
+    "SearchConsoleUrlInspectionData",
     "SearchConversationsItem",
     "SearchConversationsQuery",
     "SearchConversationsResponse",
@@ -28532,6 +28819,7 @@ __all__ = [
     "SuspendCreatorCampaignParticipantResponse",
     "SyncMentionsBody",
     "SyncMentionsResponse",
+    "TagManagerContainer",
     "TakeOverAutomationResponse",
     "TargetingPreset",
     "TargetingSpec",
@@ -28552,6 +28840,13 @@ __all__ = [
     "TiktokDestination",
     "TiktokPostLeg",
     "TiktokPostLegErrorOption1",
+    "TrackingAdAccount",
+    "TrackingAdAccountDestinationsItem",
+    "TrackingAdAccountLink",
+    "TrackingAdAccountRulesItem",
+    "TrackingAdAccountRulesItemEventValuesOption1ValueOption1",
+    "TrackingAdAccountRulesItemEventValuesOption1ValueOption2",
+    "TrackingAdAccountRulesItemEventValuesOption1ValueOption3",
     "TrackingLink",
     "TrackingLinkCampaignOption1",
     "TrackingLinkDestinationsItem",
@@ -28559,6 +28854,11 @@ __all__ = [
     "TrackingLinkStatsDestinationsItem",
     "TrackingLinkStatsRevenueItem",
     "TrackingSite",
+    "TrackingSiteAdClicks",
+    "TrackingSiteCheck",
+    "TrackingSiteCheckOption1",
+    "TrackingSiteCheckOption2",
+    "TrackingSiteCheckOption3",
     "TrackingSiteChecksItem",
     "TrackingSiteCustomEventsItem",
     "TrackingSiteCustomHostnameOption1",
@@ -28571,7 +28871,11 @@ __all__ = [
     "TrackingSitePixelsItem",
     "TrackingSiteProxyOption1",
     "TrackingSiteProxyOption1GoogleTagsItem",
+    "TrackingSiteSeenEvent",
     "TrackingSiteSetup",
+    "TrackingSiteTagCheck",
+    "TrackingSiteTagCheckFailureOption1",
+    "TrackingSiteTagCheckPublishedContainersItem",
     "TrackingTagAudit",
     "TrackingTagAuditDatasetOption1",
     "TrackingTagAuditDatasetsItem",

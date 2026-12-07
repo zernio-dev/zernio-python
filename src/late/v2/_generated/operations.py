@@ -3,6 +3,9 @@ from __future__ import annotations
 from ..operation import OperationSpec
 
 OPERATIONS: dict[str, OperationSpec] = {
+    "createCustomEndpointTest": OperationSpec(
+        method="POST", path="/accounts/{accountId}/custom-endpoint-tests"
+    ),
     "discoverImapSettings": OperationSpec(
         method="POST", path="/connections/imap/discovery"
     ),
@@ -1109,6 +1112,16 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "queryGoogleAnalytics": OperationSpec(
         method="POST", path="/metrics/platform-queries/google-analytics", cursor="body"
+    ),
+    "getGoogleAnalyticsMetadata": OperationSpec(
+        method="GET", path="/metrics/platform-queries/google-analytics/metadata"
+    ),
+    "listSearchConsoleSitemaps": OperationSpec(
+        method="GET", path="/metrics/platform-queries/google-search-console/sitemaps"
+    ),
+    "createSearchConsoleUrlInspection": OperationSpec(
+        method="POST",
+        path="/metrics/platform-queries/google-search-console/url-inspections",
     ),
     "createMetricReport": OperationSpec(
         method="POST", path="/metrics/jobs", idempotency_required=True, job=True
@@ -2858,6 +2871,35 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listTrackingSiteRecentHits": OperationSpec(
         method="GET", path="/tracking/sites/{siteId}/recent-hits"
     ),
+    "createTrackingSiteCheck": OperationSpec(
+        method="POST", path="/tracking/sites/{siteId}/checks"
+    ),
+    "createTrackingSiteTagManagerInstall": OperationSpec(
+        method="POST",
+        path="/tracking/sites/{siteId}/tag-manager-installs",
+        idempotency_required=True,
+    ),
+    "createTrackingSiteInstallRetry": OperationSpec(
+        method="POST", path="/tracking/sites/{siteId}/install-retries"
+    ),
+    "createTrackingSiteInstallEmail": OperationSpec(
+        method="POST",
+        path="/tracking/sites/{siteId}/install-emails",
+        idempotency_required=True,
+    ),
+    "listTrackingSiteSeenEvents": OperationSpec(
+        method="GET", path="/tracking/sites/{siteId}/seen-events"
+    ),
+    "listTrackingSiteAdClicks": OperationSpec(
+        method="GET", path="/tracking/sites/{siteId}/ad-clicks"
+    ),
+    "listTrackingAdAccounts": OperationSpec(method="GET", path="/tracking/ad-accounts"),
+    "createTrackingAdAccountLink": OperationSpec(
+        method="POST", path="/tracking/ad-account-links", idempotency_required=True
+    ),
+    "listTrackingTagManagerContainers": OperationSpec(
+        method="GET", path="/tracking/tag-manager-containers"
+    ),
     "listTrackingLinks": OperationSpec(
         method="GET", path="/tracking/links", cursor="query"
     ),
@@ -3007,6 +3049,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "assignTrackingTagUser": OperationSpec(
         method="PATCH", path="/tracking/tags/{tagId}/users/{userId}"
+    ),
+    "removeTrackingTagUser": OperationSpec(
+        method="DELETE", path="/tracking/tags/{tagId}/users/{userId}"
     ),
     "listTrackingTagSharedAccounts": OperationSpec(
         method="GET", path="/tracking/tags/{tagId}/shared-accounts"
