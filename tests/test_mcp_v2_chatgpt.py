@@ -554,8 +554,173 @@ async def test_list_posts_says_drafts_without_a_time_need_no_account_filter():
     assert "leave account_id out to list every draft" in tool.description
 
 
-def test_create_broadcast_is_not_listed_until_gemma_decides():
+async def test_creating_a_broadcast_is_not_listed_as_in_v1_chatgpt():
     assert "createBroadcast" not in CHATGPT_OPERATIONS
+    assert tool_name("createBroadcast") not in [tool.name for tool in await _tools()]
+
+
+async def test_creating_or_updating_an_automation_is_not_listed_as_in_v1_chatgpt():
+    names = [tool.name for tool in await _tools()]
+
+    for operation_id in ("createAutomation", "updateAutomation"):
+        assert operation_id in SPEC.operations
+        assert operation_id not in CHATGPT_OPERATIONS
+        assert tool_name(operation_id) not in names
+
+
+async def _listed(name: str) -> dict:
+    return next(tool for tool in await _tools() if tool.name == name).input_schema
+
+
+async def test_send_message_lists_no_sms_or_rcs_field_or_channel():
+    body = (await _listed("send_message"))["properties"]["body"]["properties"]
+
+    assert [f for f in ("mediaUrls", "sendAt", "rcs") if f in body] == []
+    assert body["channel"]["enum"] == ["imessage", "whatsapp"]
+    assert "SMS and RCS accounts are refused" in body["accountId"]["description"]
+
+
+def _sent_message():
+    return respx.post(f"{API}/messages").mock(
+        return_value=httpx.Response(200, json={"conversationId": "conv_1"})
+    )
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"conversationId": "conv_1", "message": "Hi", "sendAt": "2030-01-01T09:00:00Z"},
+        {"conversationId": "conv_1", "mediaUrls": ["https://example.com/a.png"]},
+        {"conversationId": "conv_1", "rcs": {"fallbackText": "Hi"}},
+        {"conversationId": "conv_1", "message": "Hi", "channel": "sms"},
+        {"conversationId": "conv_1", "message": "Hi", "channel": "rcs"},
+    ],
+)
+async def test_send_message_refuses_sms_and_rcs_fields_without_any_call(body):
+    result = await _call("send_message", {"body": body})
+
+    assert result.is_error
+    assert "Nothing was sent" in _text(result)
+    assert respx.calls.call_count == 0
+
+
+@respx.mock
+@pytest.mark.parametrize("platform", ["sms", "rcs", "SMS"])
+async def test_send_message_refuses_an_sms_or_rcs_conversation_after_one_read(
+    platform,
+):
+    read = respx.get(f"{API}/conversations/conv_1").mock(
+        return_value=httpx.Response(200, json={"id": "conv_1", "platform": platform})
+    )
+    sent = _sent_message()
+
+    result = await _call(
+        "send_message", {"body": {"conversationId": "conv_1", "message": "Hi"}}
+    )
+
+    assert result.is_error
+    assert "billed per message" in _text(result)
+    assert read.call_count == 1
+    assert not sent.called
+
+
+@respx.mock
+@pytest.mark.parametrize("platform", ["sms", "rcs"])
+async def test_send_message_refuses_starting_from_an_sms_or_rcs_account(platform):
+    read = respx.get(f"{API}/accounts/acc_1").mock(
+        return_value=httpx.Response(200, json=_account("acc_1", platform))
+    )
+    sent = _sent_message()
+
+    result = await _call(
+        "send_message",
+        {"body": {"accountId": "acc_1", "to": "+15551234567", "message": "Hi"}},
+    )
+
+    assert result.is_error
+    assert read.call_count == 1
+    assert not sent.called
+
+
+@respx.mock
+async def test_send_message_refuses_when_the_platform_is_unknown():
+    respx.get(f"{API}/conversations/conv_1").mock(
+        return_value=httpx.Response(200, json={"id": "conv_1"})
+    )
+    sent = _sent_message()
+
+    result = await _call(
+        "send_message", {"body": {"conversationId": "conv_1", "message": "Hi"}}
+    )
+
+    assert result.is_error
+    assert not sent.called
+
+
+@respx.mock
+async def test_send_message_on_whatsapp_sends_once_after_reading_the_conversation():
+    respx.get(f"{API}/conversations/conv_1").mock(
+        return_value=httpx.Response(200, json={"id": "conv_1", "platform": "whatsapp"})
+    )
+    sent = _sent_message()
+
+    result = await _call(
+        "send_message", {"body": {"conversationId": "conv_1", "message": "Hi"}}
+    )
+
+    assert not result.is_error, _text(result)
+    assert sent.call_count == 1
+    assert json.loads(sent.calls[0].request.content) == {
+        "conversationId": "conv_1",
+        "message": "Hi",
+    }
+
+
+async def test_update_campaign_lists_the_status_only():
+    schema = await _listed("update_campaign")
+
+    assert sorted(schema["properties"]) == ["body", "campaignId", "stage"]
+    assert schema["properties"]["body"]["properties"] == {
+        "status": {"type": "string", "enum": ["active", "paused"]}
+    }
+    assert schema["properties"]["body"]["required"] == ["status"]
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"campaignId": "c_1", "body": {"budget": {"amount": 50, "type": "daily"}}},
+        {"campaignId": "c_1", "body": {"status": "active", "bidAmount": 2}},
+        {"campaignId": "c_1", "body": {"status": "paused", "name": "New"}},
+        {"campaignId": "c_1", "body": {"status": "paused", "stage": True}},
+        {"campaignId": "c_1", "bidAmount": 2, "body": {"status": "paused"}},
+        {"campaignId": "c_1", "body": {}},
+    ],
+)
+async def test_update_campaign_refuses_anything_but_the_status_without_any_call(
+    arguments,
+):
+    result = await _call("update_campaign", arguments)
+
+    assert result.is_error
+    assert "nothing was sent" in _text(result).lower()
+    assert respx.calls.call_count == 0
+
+
+@respx.mock
+async def test_update_campaign_sends_the_status():
+    route = respx.patch(f"{API}/campaigns/c_1").mock(
+        return_value=httpx.Response(200, json={"id": "c_1", "status": "paused"})
+    )
+
+    result = await _call(
+        "update_campaign", {"campaignId": "c_1", "body": {"status": "paused"}}
+    )
+
+    assert not result.is_error, _text(result)
+    assert json.loads(route.calls[0].request.content) == {"status": "paused"}
 
 
 def _spec_with(operations: dict) -> LoadedSpec:

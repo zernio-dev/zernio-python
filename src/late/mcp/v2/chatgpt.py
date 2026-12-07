@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from fastmcp import FastMCP
@@ -20,10 +21,10 @@ from late.mcp.middleware import (
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
+from late.mcp.v2.chatgpt_limits import LimitedOperationTool
 from late.mcp.v2.chatgpt_shaped import SHAPED_OPERATIONS, register_shaped_tools
 from late.mcp.v2.server import (
     Executor,
-    OperationTool,
     annotations_of,
     describe,
     is_read_only,
@@ -165,8 +166,9 @@ WRITE_EFFECTS: Mapping[str, Mapping[str, bool]] = {
 DESCRIPTION_LEADS: Mapping[str, str] = {
     "sendMessage": (
         "Sends a message, as the user's own account, to a person outside it: in a "
-        "conversation, or a new one with a recipient. SMS and RCS messages are billed "
-        "per message. Confirm the text and the recipient with the user before calling."
+        "conversation, or a new one with a recipient. Never on SMS or RCS, which are "
+        "billed per message: a conversation or account on either is refused before "
+        "anything is sent. Confirm the text and the recipient with the user before calling."
     ),
     "createCommentPrivateReply": (
         "Sends one private message, as the user's own account, to the person who "
@@ -187,9 +189,9 @@ DESCRIPTION_LEADS: Mapping[str, str] = {
         "schedule, targeting and creative with the user before calling."
     ),
     "updateCampaign": (
-        "Changes a live campaign: resuming restarts spending the user's ad budget, "
-        "pausing stops delivery, and a new budget or bidding changes what it spends. "
-        "Confirm the campaign and each change with the user before calling."
+        "Changes only the campaign's status: body takes status alone, and budget, "
+        "bidding or any other field is refused before anything is sent. Resuming restarts spending the user's ad budget and pausing stops "
+        "delivery. Confirm the campaign and the new status with the user before calling."
     ),
     "deleteAccount": (
         "Disconnects the social account: its analytics history is deleted at once, "
@@ -197,6 +199,10 @@ DESCRIPTION_LEADS: Mapping[str, str] = {
         "removed for good (reconnecting it at zernio.com within that hour restores "
         "them). Confirm the account with the user before calling."
     ),
+}
+
+LISTED_SUMMARIES: Mapping[str, str] = {
+    "updateCampaign": "Pause or resume a campaign",
 }
 
 INSTRUCTIONS = (
@@ -262,13 +268,25 @@ def chatgpt_description(operation: Operation) -> str:
     return f"{lead} {describe(operation)}" if lead else describe(operation)
 
 
-def chatgpt_operation_tool(operation: Operation, executor: Executor) -> OperationTool:
-    return OperationTool.of(operation, executor).model_copy(
-        update={
-            "description": chatgpt_description(operation),
-            "annotations": chatgpt_annotations(operation),
-            "meta": security_meta((operation,)),
-        }
+def listed_summary(operation: Operation) -> Operation:
+    summary = LISTED_SUMMARIES.get(operation.operation_id)
+    return replace(operation, summary=summary) if summary else operation
+
+
+def chatgpt_operation_tool(
+    operation: Operation, executor: Executor
+) -> LimitedOperationTool:
+    listed = listed_summary(operation)
+    return (
+        LimitedOperationTool.of(operation, executor)
+        .narrowed()
+        .model_copy(
+            update={
+                "description": chatgpt_description(listed),
+                "annotations": chatgpt_annotations(listed),
+                "meta": security_meta((operation,)),
+            }
+        )
     )
 
 
