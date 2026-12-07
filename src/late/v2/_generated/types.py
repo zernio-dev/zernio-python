@@ -16147,6 +16147,10 @@ class UpdateAdChangeBody(TypedDict, total=False):
     body: Required[dict[str, JsonValue]]
 
 
+class RestageAdChangeBody(TypedDict, total=False):
+    acknowledge: bool
+
+
 class UpdateCampaignBody(TypedDict, total=False):
     allowSharedBudgetUpdate: bool
     budget: AdAccountBoostRequestBudget
@@ -28163,6 +28167,7 @@ __all__ = [
     "RespondToSmsRegistrationReviewBodyAnswersItem",
     "RespondToSmsRegistrationReviewResponse",
     "ResponseTimeBucket",
+    "RestageAdChangeBody",
     "RestageAdChangeResponse",
     "RestoreAutomationVersionResponse",
     "RetweetXTweetBody",

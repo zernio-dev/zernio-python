@@ -12641,25 +12641,35 @@ class AdsNamespace:
         )
 
     def restage_ad_change(
-        self, *, change_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        change_id: str,
+        body: t.RestageAdChangeBody,
+        **options: Unpack[CallOptions],
     ) -> t.RestageAdChangeResponse:
         return cast(
             "t.RestageAdChangeResponse",
             self._transport.send(
                 operation_id="restageAdChange",
                 path={"changeId": change_id},
+                body=body,
                 options=options,
             ),
         )
 
     async def arestage_ad_change(
-        self, *, change_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        change_id: str,
+        body: t.RestageAdChangeBody,
+        **options: Unpack[CallOptions],
     ) -> t.RestageAdChangeResponse:
         return cast(
             "t.RestageAdChangeResponse",
             await self._transport.asend(
                 operation_id="restageAdChange",
                 path={"changeId": change_id},
+                body=body,
                 options=options,
             ),
         )
