@@ -14135,6 +14135,268 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_labels(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLabelsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLabelsResponse:
+        return cast(
+            "t.ListAdAccountLabelsResponse",
+            self._transport.send(
+                operation_id="listAdAccountLabels",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_labels(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLabelsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLabelsResponse:
+        return cast(
+            "t.ListAdAccountLabelsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountLabels",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_labels_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLabelsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountLabelsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountLabelsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountLabels",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_labels_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLabelsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountLabelsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountLabelsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountLabels",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_label(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountLabelQuery | None = None,
+        body: t.CreateAdAccountLabelBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountLabelResponse:
+        return cast(
+            "t.CreateAdAccountLabelResponse",
+            self._transport.send(
+                operation_id="createAdAccountLabel",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_label(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountLabelQuery | None = None,
+        body: t.CreateAdAccountLabelBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountLabelResponse:
+        return cast(
+            "t.CreateAdAccountLabelResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountLabel",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_label(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.UpdateAdAccountLabelQuery | None = None,
+        body: t.UpdateAdAccountLabelBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountLabelResponse:
+        return cast(
+            "t.UpdateAdAccountLabelResponse",
+            self._transport.send(
+                operation_id="updateAdAccountLabel",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_label(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.UpdateAdAccountLabelQuery | None = None,
+        body: t.UpdateAdAccountLabelBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountLabelResponse:
+        return cast(
+            "t.UpdateAdAccountLabelResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountLabel",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_label(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.DeleteAdAccountLabelQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountLabelResponse:
+        return cast(
+            "t.DeleteAdAccountLabelResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountLabel",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_label(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.DeleteAdAccountLabelQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountLabelResponse:
+        return cast(
+            "t.DeleteAdAccountLabelResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountLabel",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_label_assignments(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.CreateAdAccountLabelAssignmentsQuery | None = None,
+        body: t.CreateAdAccountLabelAssignmentsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountLabelAssignmentsResponse:
+        return cast(
+            "t.CreateAdAccountLabelAssignmentsResponse",
+            self._transport.send(
+                operation_id="createAdAccountLabelAssignments",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_label_assignments(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.CreateAdAccountLabelAssignmentsQuery | None = None,
+        body: t.CreateAdAccountLabelAssignmentsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountLabelAssignmentsResponse:
+        return cast(
+            "t.CreateAdAccountLabelAssignmentsResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountLabelAssignments",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_label_assignments(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.DeleteAdAccountLabelAssignmentsQuery | None = None,
+        body: t.DeleteAdAccountLabelAssignmentsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountLabelAssignmentsResponse:
+        return cast(
+            "t.DeleteAdAccountLabelAssignmentsResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountLabelAssignments",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_label_assignments(
+        self,
+        *,
+        ad_account_id: str,
+        label_id: str,
+        query: t.DeleteAdAccountLabelAssignmentsQuery | None = None,
+        body: t.DeleteAdAccountLabelAssignmentsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountLabelAssignmentsResponse:
+        return cast(
+            "t.DeleteAdAccountLabelAssignmentsResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountLabelAssignments",
+                path={"adAccountId": ad_account_id, "labelId": label_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def validate_ad_account_ad(
         self,
         *,

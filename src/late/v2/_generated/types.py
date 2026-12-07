@@ -4542,6 +4542,22 @@ class GoogleAccountExtensionAssetAddedOption4(TypedDict, total=False):
     text: Required[str]
 
 
+class AdLabelOption1(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    status: Required[str]
+    backgroundColor: Required[str | None]
+    description: Required[str | None]
+
+
+class AdLabelOption2(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    createdTime: Required[str | None]
+    updatedTime: Required[str | None]
+
+
 class AdBoostJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
@@ -15663,6 +15679,55 @@ class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
     stage: Literal["true", "false"]
 
 
+class ListAdAccountLabelsResponse(TypedDict, total=False):
+    data: Required[list[AdLabel]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+
+
+class CreateAdAccountLabelBody(TypedDict, total=False):
+    name: Required[str]
+    backgroundColor: str
+    description: str
+
+
+class CreateAdAccountLabelResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+
+
+class UpdateAdAccountLabelBody(TypedDict, total=False):
+    name: str
+    backgroundColor: str
+    description: str
+
+
+class CreateAdAccountLabelAssignmentsBody(TypedDict, total=False):
+    campaignIds: list[str]
+    adSetIds: list[str]
+    adIds: list[str]
+    keywordIds: list[str]
+
+
+class CreateAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
+    attached: Required[float]
+    unchanged: Required[float]
+
+
+class DeleteAdAccountLabelAssignmentsQuery(TypedDict, total=False):
+    campaignIds: str | list[str]
+    adSetIds: str | list[str]
+    adIds: str | list[str]
+    keywordIds: str | list[str]
+    connectionId: str
+    stage: Literal["true", "false"]
+
+
+class DeleteAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
+    detached: Required[float]
+    unchanged: Required[float]
+
+
 class ValidateAdAccountAdResponseAppliedDefaults(TypedDict, total=False):
     name: str
     budgetType: Literal["daily"]
@@ -15709,6 +15774,7 @@ class ListBusinessesResponseDataItem(TypedDict, total=False):
     name: Required[str | None]
     verificationStatus: Required[str | None]
     createdAt: Required[str | None]
+    advertiserCount: Required[float | None]
 
 
 class ListBusinessesResponse(TypedDict, total=False):
@@ -24412,6 +24478,7 @@ GoogleAccountExtensionAssetAdded: TypeAlias = (
     | GoogleAccountExtensionAssetAddedOption3
     | GoogleAccountExtensionAssetAddedOption4
 )
+AdLabel: TypeAlias = AdLabelOption1 | AdLabelOption2
 AdValidation: TypeAlias = AdSetValidation
 PostMetricBreakdown: TypeAlias = dict[str, float]
 AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
@@ -24983,6 +25050,22 @@ UpdateAdAccountExtensionAssetsResponse: TypeAlias = (
     UpdateAdAccountExtensionAssetsResponseOption1 | AdChange
 )
 DeleteAdAccountExtensionAssetResponse: TypeAlias = AdChange
+ListAdAccountLabelsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountLabelsItem: TypeAlias = AdLabel
+CreateAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountLabelResponse: TypeAlias = CreateAdAccountLabelResponseOption1 | AdChange
+UpdateAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountLabelResponse: TypeAlias = AdLabelOption1 | AdChange
+DeleteAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountLabelResponse: TypeAlias = AdChange
+CreateAdAccountLabelAssignmentsQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountLabelAssignmentsResponse: TypeAlias = (
+    CreateAdAccountLabelAssignmentsResponseOption1 | AdChange
+)
+DeleteAdAccountLabelAssignmentsBody: TypeAlias = CreateAdAccountLabelAssignmentsBody
+DeleteAdAccountLabelAssignmentsResponse: TypeAlias = (
+    DeleteAdAccountLabelAssignmentsResponseOption1 | AdChange
+)
 ValidateAdAccountAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
@@ -26015,6 +26098,9 @@ __all__ = [
     "AdKeyword",
     "AdKeywordMetricsOption1",
     "AdKeywordQuality",
+    "AdLabel",
+    "AdLabelOption1",
+    "AdLabelOption2",
     "AdMessagingJob",
     "AdMetrics",
     "AdPostOption1",
@@ -26397,6 +26483,14 @@ __all__ = [
     "CreateAdAccountKeywordsQuery",
     "CreateAdAccountKeywordsResponse",
     "CreateAdAccountKeywordsResponseOption1",
+    "CreateAdAccountLabelAssignmentsBody",
+    "CreateAdAccountLabelAssignmentsQuery",
+    "CreateAdAccountLabelAssignmentsResponse",
+    "CreateAdAccountLabelAssignmentsResponseOption1",
+    "CreateAdAccountLabelBody",
+    "CreateAdAccountLabelQuery",
+    "CreateAdAccountLabelResponse",
+    "CreateAdAccountLabelResponseOption1",
     "CreateAdAccountMessagingAdBody",
     "CreateAdAccountMessagingAdQuery",
     "CreateAdAccountMessagingAdResponse",
@@ -26995,6 +27089,12 @@ __all__ = [
     "DeleteAccountResponse",
     "DeleteAdAccountExtensionAssetQuery",
     "DeleteAdAccountExtensionAssetResponse",
+    "DeleteAdAccountLabelAssignmentsBody",
+    "DeleteAdAccountLabelAssignmentsQuery",
+    "DeleteAdAccountLabelAssignmentsResponse",
+    "DeleteAdAccountLabelAssignmentsResponseOption1",
+    "DeleteAdAccountLabelQuery",
+    "DeleteAdAccountLabelResponse",
     "DeleteAdAccountVideoQuery",
     "DeleteAdAccountVideoResponse",
     "DeleteAdQuery",
@@ -27939,6 +28039,9 @@ __all__ = [
     "ListAdAccountKeywordsItem",
     "ListAdAccountKeywordsQuery",
     "ListAdAccountKeywordsResponse",
+    "ListAdAccountLabelsItem",
+    "ListAdAccountLabelsQuery",
+    "ListAdAccountLabelsResponse",
     "ListAdAccountSavedAudiencesItem",
     "ListAdAccountSavedAudiencesQuery",
     "ListAdAccountSavedAudiencesResponse",
@@ -29183,6 +29286,9 @@ __all__ = [
     "UpdateAdAccountExtensionAssetsQuery",
     "UpdateAdAccountExtensionAssetsResponse",
     "UpdateAdAccountExtensionAssetsResponseOption1",
+    "UpdateAdAccountLabelBody",
+    "UpdateAdAccountLabelQuery",
+    "UpdateAdAccountLabelResponse",
     "UpdateAdBody",
     "UpdateAdBodyAssetGroup",
     "UpdateAdBodyAssetGroupImages",
