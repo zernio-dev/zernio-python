@@ -79,7 +79,7 @@ from .middleware import (
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
-from .resources import register_resources
+from .resources import V2_NOTICE, register_resources
 from .tool_definitions import TOOL_DEFINITIONS
 from .user_agent import mcp_user_agent
 
@@ -556,7 +556,9 @@ something you need, call feedback_submit_feedback once: a type, a one-line
 summary, and the endpoint and request_id when you have them. Never include
 credentials, API keys or customer data such as message text or contact
 details.
-""",
+
+API V2:
+""" + V2_NOTICE,
     # Resource-server auth: validates the bearer against the Zernio API and
     # auto-serves RFC 9728 protected-resource discovery (see late.mcp.auth).
     auth=build_auth_provider(),
