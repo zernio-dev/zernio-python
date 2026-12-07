@@ -1,0 +1,318 @@
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING, Annotated, Any
+
+from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
+from fastmcp.server.dependencies import get_access_token
+from fastmcp.tools import Tool, ToolResult
+from mcp.types import TextContent, ToolAnnotations
+from pydantic import Field, PrivateAttr
+
+from late.mcp.auth import build_auth_provider
+from late.mcp.middleware import WellFormedOutputMiddleware
+from late.mcp.response_format import format_payload
+from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
+from late.mcp.v2.input_schema import InputSchemas, tool_name, top_level_arguments
+from late.mcp.v2.spec import (
+    SNAPSHOT_SOURCE,
+    JsonObject,
+    LoadedSpec,
+    Operation,
+    index_spec,
+    load_spec,
+    read_snapshot,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Container
+
+PINNED_OPERATIONS = (
+    "listPosts",
+    "getPost",
+    "createPost",
+    "deletePost",
+    "validatePostJob",
+    "createPostRetry",
+    "listProfiles",
+    "listAccounts",
+    "getAccount",
+    "listConversations",
+    "listConversationMessages",
+    "sendMessage",
+    "listPostComments",
+    "listCommentedPosts",
+    "createCommentReply",
+    "getPostMetrics",
+    "getAccountMetrics",
+    "getMetricsCatalog",
+    "getJob",
+    "getJobResult",
+    "validateMedia",
+    "createMediaUpload",
+    "completeMediaUpload",
+)
+SEARCH_OPERATIONS_TOOL = "search_operations"
+CALL_OPERATION_TOOL = "call_operation"
+CATALOG_OPERATION = "listOperations"
+MAX_SEARCH_ROWS = 25
+_SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
+_READ_METHODS = frozenset({"GET"})
+_IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
+_VALIDATION_PATH_SUFFIX = "/validations"
+
+INSTRUCTIONS = """
+Zernio API v2: social posting, inbox, comments, analytics, ads and more, over one REST API.
+
+The listed tools are the most used operations. Every other operation is one search away:
+call search_operations with a few words ("pause campaign", "whatsapp template"), then
+call_operation with the operationId and its arguments. Arguments are the operation's path
+and query parameters by name, plus `body` for the JSON request body.
+
+Lists answer { data, pagination: { nextCursor, hasMore } }: pass nextCursor as `cursor`, with
+the same filters, for the next page. Long work answers a job at once; follow it with get_job.
+Writes that take idempotencyKey generate one when you send none; send the same key to retry
+a write safely.
+"""
+
+logger = logging.getLogger(__name__)
+
+
+def caller_bearer() -> str:
+    try:
+        token = get_access_token()
+    except Exception:
+        token = None
+    if token is None or not token.token:
+        raise ToolError("Sign in to Zernio to use this tool.")
+    return token.token
+
+
+def describe(operation: Operation) -> str:
+    lines = [operation.summary.rstrip(".") + "."]
+    if operation.pagination == "cursor":
+        lines.append(
+            "Paginated: pass pagination.nextCursor as cursor with the same filters."
+        )
+    if operation.cost_class == "job":
+        lines.append("Answers a job at once; follow it with get_job.")
+    lines.append(
+        f"{operation.method} /v2{operation.path} (cost class {operation.cost_class})."
+    )
+    return " ".join(lines)
+
+
+def is_read_only(operation: Operation) -> bool:
+    return operation.method in _READ_METHODS or operation.path.endswith(
+        _VALIDATION_PATH_SUFFIX
+    )
+
+
+def annotations_of(operation: Operation) -> ToolAnnotations:
+    reads = is_read_only(operation)
+    return ToolAnnotations(
+        title=operation.summary[:80],
+        readOnlyHint=reads,
+        destructiveHint=not reads,
+        idempotentHint=reads or operation.method in _IDEMPOTENT_METHODS,
+        openWorldHint=True,
+    )
+
+
+def oauth_meta(operation: Operation) -> JsonObject | None:
+    if not operation.oauth_scopes:
+        return None
+    return {
+        "securitySchemes": [{"type": "oauth2", "scopes": list(operation.oauth_scopes)}]
+    }
+
+
+class InvalidArgumentsError(ToolError):
+    pass
+
+
+class Executor:
+    def __init__(self, spec: LoadedSpec) -> None:
+        self.spec = spec
+        self.schemas = InputSchemas(spec)
+        self._by_name = {tool_name(op_id): op_id for op_id in spec.operations}
+
+    def resolve(self, name: str) -> Operation | None:
+        operation_id = name if name in self.spec.operations else self._by_name.get(name)
+        return self.spec.operations.get(operation_id) if operation_id else None
+
+    async def run(self, operation: Operation, arguments: JsonObject) -> str:
+        problems = self.schemas.problems(operation.operation_id, arguments)
+        if problems:
+            raise InvalidArgumentsError(
+                format_payload(
+                    {
+                        "error": {
+                            "code": "invalid_arguments",
+                            "message": f"The arguments do not match {operation.operation_id}; nothing was sent.",
+                            "issues": problems,
+                        }
+                    }
+                )
+            )
+        request = prepare_request(operation, arguments)
+        response = await send(request, bearer=caller_bearer())
+        return answer_text(response, request)
+
+
+class OperationTool(Tool):
+    _operation: Operation = PrivateAttr()
+    _executor: Executor = PrivateAttr()
+
+    @classmethod
+    def of(cls, operation: Operation, executor: Executor) -> OperationTool:
+        tool = cls(
+            name=tool_name(operation.operation_id),
+            description=describe(operation),
+            parameters=executor.schemas.listed_schema(operation.operation_id),
+            annotations=annotations_of(operation),
+            meta=oauth_meta(operation),
+        )
+        tool._operation = operation
+        tool._executor = executor
+        return tool
+
+    async def run(self, arguments: dict[str, Any]) -> ToolResult:
+        text = await self._executor.run(self._operation, arguments)
+        return ToolResult(content=[TextContent(type="text", text=text)])
+
+
+def search_rows(body: object, *, known: Container[str]) -> JsonObject:
+    rows = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(rows, list):
+        return {"data": []}
+    compact = [_search_row(row, known=known) for row in rows if isinstance(row, dict)]
+    answer: JsonObject = {"data": compact[:MAX_SEARCH_ROWS]}
+    if len(compact) > MAX_SEARCH_ROWS:
+        answer["more"] = len(compact) - MAX_SEARCH_ROWS
+        answer["next"] = "More operations match; search with more specific words."
+    return answer
+
+
+def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
+    compact = {name: row.get(name) for name in _SEARCH_ROW_FIELDS}
+    if row.get("operationId") not in known:
+        compact["callable"] = False
+    return compact
+
+
+def build_v2_server(spec: LoadedSpec) -> FastMCP:
+    executor = Executor(spec)
+    server = FastMCP(
+        "Zernio API v2",
+        instructions=INSTRUCTIONS,
+        version="2.0.0",
+        website_url="https://zernio.com",
+        auth=build_auth_provider(),
+    )
+    server.add_middleware(WellFormedOutputMiddleware())
+    for operation_id in PINNED_OPERATIONS:
+        operation = spec.operations.get(operation_id)
+        if operation is None:
+            logger.warning(
+                "Pinned v2 operation %s is not in the spec from %s",
+                operation_id,
+                spec.source,
+            )
+            continue
+        server.add_tool(OperationTool.of(operation, executor))
+
+    @server.tool(
+        name=SEARCH_OPERATIONS_TOOL,
+        description=(
+            "Find any Zernio API v2 operation by words in its name, summary, path or tag. "
+            "Answers operationId, method, path, summary and costClass; run one with call_operation."
+        ),
+        annotations=ToolAnnotations(
+            title="Search API operations",
+            readOnlyHint=True,
+            idempotentHint=True,
+            openWorldHint=True,
+        ),
+    )
+    async def search_operations(
+        query: Annotated[
+            str,
+            Field(
+                min_length=1,
+                description="Words to look for, e.g. 'instagram story' or 'campaign status'.",
+            ),
+        ],
+    ) -> str:
+        catalog = spec.operations.get(CATALOG_OPERATION)
+        if catalog is None:
+            raise ToolError("The operation catalog is not in the loaded v2 spec.")
+        request = prepare_request(catalog, {"q": query})
+        response = await send(request, bearer=caller_bearer())
+        answer_text(response, request)
+        return format_payload(search_rows(body_of(response), known=spec.operations))
+
+    @server.tool(
+        name=CALL_OPERATION_TOOL,
+        description=(
+            "Run any Zernio API v2 operation by operationId (from search_operations). arguments holds "
+            "its path and query parameters by name and `body` for the JSON request body. Arguments are "
+            "checked against the operation's schema first; a mismatch answers the issues and sends nothing."
+        ),
+        annotations=ToolAnnotations(
+            title="Call an API operation",
+            readOnlyHint=False,
+            destructiveHint=True,
+            openWorldHint=True,
+        ),
+    )
+    async def call_operation(
+        operation_id: Annotated[
+            str,
+            Field(
+                min_length=1,
+                description="operationId, e.g. listPosts (snake_case tool names work too).",
+            ),
+        ],
+        arguments: Annotated[
+            dict[str, Any] | None,
+            Field(description="Path and query parameters by name, plus body."),
+        ] = None,
+    ) -> str:
+        operation = executor.resolve(operation_id)
+        if operation is None:
+            raise ToolError(
+                f"Unknown operation {operation_id!r}: this server's copy of the v2 "
+                "spec does not have it. Find operations with search_operations; "
+                "rows marked callable: false are newer than this copy."
+            )
+        try:
+            return await executor.run(operation, arguments or {})
+        except InvalidArgumentsError as exc:
+            schema = executor.schemas.schema(operation.operation_id)
+            arguments_hint = format_payload(top_level_arguments(schema))
+            raise ToolError(f"{exc}\nArguments: {arguments_hint}") from exc
+
+    return server
+
+
+def _build_default_server() -> tuple[FastMCP, str]:
+    spec = load_spec()
+    try:
+        return build_v2_server(spec), spec.source
+    except (KeyError, TypeError, AttributeError, ValueError) as exc:
+        logger.warning(
+            "v2 spec at %s cannot build the tools (%s), using the snapshot",
+            spec.source,
+            exc,
+        )
+    snapshot = index_spec(read_snapshot(), source=SNAPSHOT_SOURCE)
+    return build_v2_server(snapshot), snapshot.source
+
+
+def log_spec_source() -> None:
+    logger.info("v2 MCP tools built from the spec at %s", v2_spec_source)
+
+
+v2_mcp, v2_spec_source = _build_default_server()

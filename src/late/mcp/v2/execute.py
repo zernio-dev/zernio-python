@@ -1,0 +1,296 @@
+from __future__ import annotations
+
+import asyncio
+import os
+import re
+import time
+import uuid
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+from urllib.parse import quote
+
+import httpx
+from fastmcp.exceptions import ToolError
+
+from late.client.base import _retry_after_seconds
+from late.client.exceptions import LateAPIError
+from late.mcp.auth import forget_rejected_token
+from late.mcp.middleware.rate_limit import wait_hint
+from late.mcp.response_format import format_payload
+from late.mcp.user_agent import mcp_user_agent
+from late.mcp.v2.input_schema import (
+    BODY_ARGUMENT,
+    IDEMPOTENCY_ARGUMENT,
+    IDEMPOTENCY_HEADER,
+    argument_name,
+)
+
+if TYPE_CHECKING:
+    from late.mcp.v2.spec import JsonObject, Operation
+
+API_URL_ENV = "ZERNIO_V2_API_URL"
+DEFAULT_API_URL = "https://api.zernio.com/v2"
+REQUEST_TIMEOUT_SECONDS = 30.0
+TOTAL_BUDGET_SECONDS = 55.0
+MIN_ATTEMPT_SECONDS = 5.0
+MAX_ATTEMPTS = 3
+MAX_RETRY_WAIT_SECONDS = 10.0
+_REPLAY_SAFE_RETRIED_STATUSES = frozenset({429, 503})
+_NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_JOB_LOCATION = re.compile(r"/jobs/([^/?#]+)/?(?:[?#]|$)")
+_TEXT_CONTENT_TYPES = ("application/json", "+json", "text/")
+_ERROR_FIELDS = (
+    "code",
+    "type",
+    "message",
+    "param",
+    "issues",
+    "accepted",
+    "details",
+    "requestId",
+    "retryable",
+    "docUrl",
+)
+
+Sleep = Callable[[float], Awaitable[None]]
+Clock = Callable[[], float]
+
+
+@dataclass(frozen=True)
+class PreparedRequest:
+    method: str
+    path: str
+    params: JsonObject = field(default_factory=dict)
+    headers: dict[str, str] = field(default_factory=dict)
+    body: object = None
+    idempotency_key: str | None = None
+
+    @property
+    def replay_safe(self) -> bool:
+        return self.method == "GET" or self.idempotency_key is not None
+
+
+def api_url() -> str:
+    return os.getenv(API_URL_ENV, DEFAULT_API_URL).rstrip("/")
+
+
+def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequest:
+    path = operation.path
+    params: JsonObject = {}
+    headers: dict[str, str] = {}
+    for parameter in operation.parameters:
+        if parameter["name"].lower() == IDEMPOTENCY_HEADER:
+            continue
+        value = arguments.get(argument_name(parameter))
+        if value is None:
+            continue
+        if parameter["in"] == "path":
+            path = path.replace(
+                "{" + parameter["name"] + "}", quote(str(value), safe="")
+            )
+        elif parameter["in"] == "query":
+            params[parameter["name"]] = value
+        elif parameter["in"] == "header":
+            headers[parameter["name"]] = str(value)
+    idempotency_key = None
+    if operation.needs_idempotency_key:
+        idempotency_key = str(arguments.get(IDEMPOTENCY_ARGUMENT) or uuid.uuid4())
+        headers["Idempotency-Key"] = idempotency_key
+    return PreparedRequest(
+        method=operation.method,
+        path=path,
+        params=params,
+        headers=headers,
+        body=arguments.get(BODY_ARGUMENT),
+        idempotency_key=idempotency_key,
+    )
+
+
+async def send(
+    request: PreparedRequest,
+    *,
+    bearer: str,
+    sleep: Sleep = asyncio.sleep,
+    clock: Clock = time.monotonic,
+) -> httpx.Response:
+    headers = {
+        "Authorization": f"Bearer {bearer}",
+        "Accept": "application/json",
+        "User-Agent": mcp_user_agent(),
+        **request.headers,
+    }
+    deadline = clock() + TOTAL_BUDGET_SECONDS
+    async with httpx.AsyncClient(base_url=api_url()) as client:
+        attempt = 1
+        while True:
+            try:
+                response = await client.request(
+                    request.method,
+                    request.path,
+                    params=request.params or None,
+                    headers=headers,
+                    json=request.body,
+                    timeout=min(REQUEST_TIMEOUT_SECONDS, deadline - clock()),
+                )
+            except httpx.TransportError as exc:
+                wait = _backoff_seconds(attempt)
+                if not _may_resend(exc, request) or not _has_time(
+                    attempt=attempt, wait=wait, remaining=deadline - clock()
+                ):
+                    raise ToolError(_lost_answer_message(exc, request)) from exc
+                await sleep(wait)
+                attempt += 1
+                continue
+            wait_or_none = _retry_wait(response, request)
+            if wait_or_none is None or not _has_time(
+                attempt=attempt, wait=wait_or_none, remaining=deadline - clock()
+            ):
+                break
+            await sleep(wait_or_none)
+            attempt += 1
+    if response.status_code == 401:
+        forget_rejected_token(bearer)
+    return response
+
+
+def _has_time(*, attempt: int, wait: float, remaining: float) -> bool:
+    return attempt < MAX_ATTEMPTS and remaining - wait >= MIN_ATTEMPT_SECONDS
+
+
+def _may_resend(exc: httpx.TransportError, request: PreparedRequest) -> bool:
+    return isinstance(exc, _NEVER_SENT_ERRORS) or request.replay_safe
+
+
+def _backoff_seconds(attempt: int) -> float:
+    return float(2 ** (attempt - 1))
+
+
+def _retry_wait(response: httpx.Response, request: PreparedRequest) -> float | None:
+    if not _is_retried(response, request):
+        return None
+    retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
+    if retry_after is None:
+        return 1.0
+    return retry_after if retry_after <= MAX_RETRY_WAIT_SECONDS else None
+
+
+def _is_retried(response: httpx.Response, request: PreparedRequest) -> bool:
+    if response.status_code == 429 and _refused_by_zernio_limit(response):
+        return True
+    if not request.replay_safe:
+        return False
+    if response.status_code in _REPLAY_SAFE_RETRIED_STATUSES:
+        return True
+    return response.status_code >= 500 and _error_of(response).get("retryable") is True
+
+
+def _refused_by_zernio_limit(response: httpx.Response) -> bool:
+    details = _error_of(response).get("details")
+    return isinstance(details, dict) and isinstance(details.get("scope"), str)
+
+
+def _lost_answer_message(exc: httpx.TransportError, request: PreparedRequest) -> str:
+    failure = type(exc).__name__
+    if isinstance(exc, _NEVER_SENT_ERRORS):
+        return f"The Zernio API could not be reached ({failure}). Nothing was sent; retry in a moment."
+    if request.idempotency_key is not None:
+        return (
+            f"The request was sent but its answer was lost ({failure}). Retry with idempotencyKey "
+            f"{request.idempotency_key}: the API runs it at most once."
+        )
+    if request.method == "GET":
+        return f"The Zernio API did not answer ({failure}). Retry in a moment."
+    return (
+        f"The request was sent but its answer was lost ({failure}), so it may have been applied. "
+        "Read the resource to check before sending it again."
+    )
+
+
+def body_of(response: httpx.Response) -> object:
+    if not response.content:
+        return None
+    try:
+        return response.json()
+    except ValueError:
+        return response.text[:2000]
+
+
+def _error_of(response: httpx.Response) -> JsonObject:
+    body = body_of(response)
+    error = body.get("error") if isinstance(body, dict) else None
+    return error if isinstance(error, dict) else {}
+
+
+def answer_text(response: httpx.Response, request: PreparedRequest) -> str:
+    if response.status_code >= 400:
+        raise ToolError(_error_text(response, request)) from _api_error(response)
+    if _is_file(response):
+        return format_payload(_file_answer(response))
+    body = body_of(response)
+    if response.status_code == 202:
+        return format_payload(_accepted_answer(response, body))
+    if body is None:
+        return format_payload({"status": response.status_code})
+    return format_payload(body)
+
+
+def _is_file(response: httpx.Response) -> bool:
+    content_type = response.headers.get("Content-Type", "").lower()
+    if not response.content or not content_type:
+        return False
+    return not any(marker in content_type for marker in _TEXT_CONTENT_TYPES)
+
+
+def _file_answer(response: httpx.Response) -> JsonObject:
+    return {
+        "status": response.status_code,
+        "contentType": response.headers.get("Content-Type"),
+        "bytes": len(response.content),
+        "next": "This operation answers a file, which a tool cannot return. Download it from the REST API.",
+    }
+
+
+def _accepted_answer(response: httpx.Response, body: object) -> object:
+    if isinstance(body, dict) and "id" in body and "progress" in body:
+        return _job_answer(body)
+    match = _JOB_LOCATION.search(response.headers.get("Location", ""))
+    if match is None:
+        return {"status": response.status_code} if body is None else body
+    return {"data": body, **_job_answer({"id": match.group(1)})}
+
+
+def _job_answer(job: JsonObject) -> JsonObject:
+    kept = {key: job[key] for key in ("id", "type", "status", "progress") if key in job}
+    return {
+        "job": kept,
+        "next": f"The work runs in the background. Call get_job with jobId {job['id']} to follow it.",
+    }
+
+
+def _api_error(response: httpx.Response) -> LateAPIError:
+    error = _error_of(response)
+    message = error.get("message")
+    return LateAPIError(
+        message if isinstance(message, str) else f"HTTP {response.status_code}",
+        status_code=response.status_code,
+        details=error,
+    )
+
+
+def _error_text(response: httpx.Response, request: PreparedRequest) -> str:
+    error = _error_of(response)
+    compact: JsonObject = {
+        name: error[name]
+        for name in _ERROR_FIELDS
+        if error.get(name) not in (None, [], "")
+    }
+    if not compact:
+        compact = {"message": f"Zernio API returned HTTP {response.status_code}"}
+    answer: JsonObject = {"status": response.status_code, "error": compact}
+    if response.status_code == 429:
+        retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
+        answer["next"] = wait_hint(retry_after)
+    elif request.idempotency_key is not None and error.get("retryable") is True:
+        answer["next"] = f"Retry with idempotencyKey {request.idempotency_key}."
+    return format_payload(answer)

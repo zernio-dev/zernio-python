@@ -1,0 +1,659 @@
+from __future__ import annotations
+
+import json
+import uuid
+
+import httpx
+import pytest
+import respx
+from fastmcp import Client
+from starlette.testclient import TestClient
+
+from late.mcp import auth
+from late.mcp.constants import MCP_PUBLIC_URL, OAUTH_AUTHORIZATION_SERVER
+from late.mcp.http_server import build_app
+from late.mcp.v2 import execute, server
+from late.mcp.v2.input_schema import build_input_schema, build_listed_schema
+from late.mcp.v2.server import PINNED_OPERATIONS, v2_mcp
+from late.mcp.v2.spec import index_spec, read_snapshot
+
+API = execute.DEFAULT_API_URL
+SPEC = index_spec(read_snapshot(), source="snapshot")
+
+EXPECTED_PINNED_TOOLS = [
+    "list_posts",
+    "get_post",
+    "create_post",
+    "delete_post",
+    "validate_post_job",
+    "create_post_retry",
+    "list_profiles",
+    "list_accounts",
+    "get_account",
+    "list_conversations",
+    "list_conversation_messages",
+    "send_message",
+    "list_post_comments",
+    "list_commented_posts",
+    "create_comment_reply",
+    "get_post_metrics",
+    "get_account_metrics",
+    "get_metrics_catalog",
+    "get_job",
+    "get_job_result",
+    "validate_media",
+    "create_media_upload",
+    "complete_media_upload",
+]
+
+
+@pytest.fixture(autouse=True)
+def _signed_in(monkeypatch):
+    monkeypatch.setattr(server, "caller_bearer", lambda: "sk_test")
+
+
+async def _call(name: str, arguments: dict):
+    async with Client(v2_mcp) as client:
+        return await client.call_tool(name, arguments, raise_on_error=False)
+
+
+def _text(result) -> str:
+    return result.content[0].text
+
+
+def _schema(operation_id: str) -> dict:
+    return build_input_schema(SPEC.operations[operation_id], SPEC)
+
+
+def test_path_parameters_become_required_arguments():
+    schema = _schema("getPost")
+    assert schema["required"] == ["postId"]
+    assert schema["additionalProperties"] is False
+
+
+def test_query_parameters_are_optional_and_limit_is_not_sent_by_default():
+    schema = _schema("listPosts")
+    assert {"limit", "cursor", "status", "profileId"} <= set(schema["properties"])
+    assert "required" not in schema
+    request = execute.prepare_request(SPEC.operations["listPosts"], {})
+    assert request.params == {}
+
+
+def test_request_body_is_the_body_argument_with_its_definitions():
+    schema = _schema("createPost")
+    assert "body" in schema["required"]
+    assert "idempotencyKey" not in schema["required"]
+    assert "idempotency-key" not in schema["properties"]
+    dumped = json.dumps(schema)
+    assert "#/components/schemas/" not in dumped
+    assert '"pattern"' not in dumped
+    assert "MediaItem" in schema["$defs"]
+
+
+def test_every_pinned_operation_is_in_the_snapshot_and_named_in_snake_case():
+    assert len(PINNED_OPERATIONS) == 23
+    assert all(op in SPEC.operations for op in PINNED_OPERATIONS)
+
+
+async def test_tools_list_is_the_pinned_operations_plus_search_and_call():
+    async with Client(v2_mcp) as client:
+        names = [tool.name for tool in await client.list_tools()]
+    assert names == [*EXPECTED_PINNED_TOOLS, "search_operations", "call_operation"]
+
+
+@respx.mock
+async def test_a_write_that_requires_idempotency_gets_a_generated_key():
+    route = respx.post(f"{API}/media/uploads").mock(
+        return_value=httpx.Response(201, json={"id": "up_1"})
+    )
+    result = await _call(
+        "create_media_upload",
+        {"body": {"filename": "a.png", "contentType": "image/png"}},
+    )
+    assert not result.is_error
+    key = route.calls.last.request.headers["Idempotency-Key"]
+    assert uuid.UUID(key)
+    assert route.calls.last.request.headers["Authorization"] == "Bearer sk_test"
+
+
+@respx.mock
+async def test_the_agent_idempotency_key_is_sent_as_given():
+    route = respx.post(f"{API}/media/uploads").mock(
+        return_value=httpx.Response(201, json={"id": "up_1"})
+    )
+    await _call(
+        "create_media_upload",
+        {
+            "idempotencyKey": "retry-1",
+            "body": {"filename": "a.png", "contentType": "image/png"},
+        },
+    )
+    assert route.calls.last.request.headers["Idempotency-Key"] == "retry-1"
+
+
+def _recording_sleep():
+    waits: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    return waits, sleep
+
+
+@respx.mock
+async def test_a_429_is_retried_after_its_retry_after():
+    route = respx.get(f"{API}/posts").mock(
+        side_effect=[
+            httpx.Response(429, headers={"Retry-After": "2"}, json={"error": {}}),
+            httpx.Response(200, json={"data": []}),
+        ]
+    )
+    waits, sleep = _recording_sleep()
+    request = execute.prepare_request(SPEC.operations["listPosts"], {})
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 200
+    assert waits == [2.0]
+    assert route.call_count == 2
+
+
+@respx.mock
+async def test_a_retry_after_beyond_the_cap_answers_the_wait_instead_of_waiting():
+    respx.get(f"{API}/posts").mock(
+        return_value=httpx.Response(
+            429,
+            headers={"Retry-After": "120"},
+            json={"error": {"code": "rate_limited", "message": "Slow down"}},
+        )
+    )
+    result = await _call("list_posts", {})
+    assert result.is_error
+    assert "Wait 120 seconds" in _text(result)
+
+
+@respx.mock
+async def test_a_503_on_a_write_without_idempotency_is_not_retried():
+    route = respx.patch(f"{API}/posts/p1").mock(
+        return_value=httpx.Response(503, json={"error": {"retryable": True}})
+    )
+    waits, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["updatePost"], {"postId": "p1", "body": {}}
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 503
+    assert route.call_count == 1
+    assert waits == []
+
+
+@respx.mock
+async def test_a_retryable_error_on_an_idempotent_write_is_retried_with_the_same_key():
+    route = respx.post(f"{API}/media/uploads").mock(
+        side_effect=[
+            httpx.Response(503, json={"error": {"retryable": True}}),
+            httpx.Response(201, json={"id": "up_1"}),
+        ]
+    )
+    _, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["createMediaUpload"],
+        {"body": {"filename": "a.png", "contentType": "image/png"}},
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 201
+    keys = {call.request.headers["Idempotency-Key"] for call in route.calls}
+    assert keys == {request.idempotency_key}
+
+
+@respx.mock
+async def test_a_write_whose_answer_was_lost_is_never_resent():
+    route = respx.patch(f"{API}/posts/p1").mock(side_effect=httpx.ReadTimeout("lost"))
+    result = await _call(
+        "call_operation",
+        {"operation_id": "updatePost", "arguments": {"postId": "p1", "body": {}}},
+    )
+    assert result.is_error
+    assert route.call_count == 1
+    assert "may have been applied" in _text(result)
+
+
+@respx.mock
+async def test_a_write_that_never_reached_the_api_is_resent():
+    route = respx.patch(f"{API}/posts/p1").mock(
+        side_effect=[httpx.ConnectError("refused"), httpx.Response(200, json={})]
+    )
+    _, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["updatePost"], {"postId": "p1", "body": {}}
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 200
+    assert route.call_count == 2
+
+
+@respx.mock
+async def test_a_202_answers_the_job_at_once():
+    respx.post(f"{API}/post-jobs").mock(
+        return_value=httpx.Response(
+            202,
+            json={
+                "id": "job_1",
+                "type": "post_bulk_upload",
+                "status": "queued",
+                "progress": {"done": 0, "total": 3},
+                "result": None,
+                "errors": [],
+            },
+        )
+    )
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": "createPostJob",
+            "arguments": {"body": {"type": "delete", "postIds": ["p1", "p2", "p3"]}},
+        },
+    )
+    assert not result.is_error, _text(result)
+    answer = json.loads(_text(result))
+    assert answer["job"] == {
+        "id": "job_1",
+        "type": "post_bulk_upload",
+        "status": "queued",
+        "progress": {"done": 0, "total": 3},
+    }
+    assert "get_job" in answer["next"]
+
+
+@respx.mock
+async def test_a_202_whose_body_is_the_post_answers_the_job_from_the_location_header():
+    respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(
+            202,
+            json={"id": "post_1", "status": "publishing"},
+            headers={"Location": "/v2/jobs/job_9"},
+        )
+    )
+    result = await _call("create_post", {"body": {"content": "hi"}})
+    answer = json.loads(_text(result))
+    assert answer["data"] == {"id": "post_1", "status": "publishing"}
+    assert answer["job"] == {"id": "job_9"}
+    assert "jobId job_9" in answer["next"]
+
+
+@respx.mock
+async def test_a_202_staged_ad_change_answers_the_change_as_sent():
+    change = {
+        "id": "chg_1",
+        "object": "ad_change",
+        "status": "staged",
+        "preview": {"budget": 10},
+    }
+    respx.delete(f"{API}/campaigns/c1").mock(
+        return_value=httpx.Response(
+            202, json=change, headers={"Location": "/v2/ads/changes/chg_1"}
+        )
+    )
+    result = await _call(
+        "call_operation",
+        {"operation_id": "deleteCampaign", "arguments": {"campaignId": "c1"}},
+    )
+    assert json.loads(_text(result)) == change
+
+
+@respx.mock
+async def test_a_file_answer_names_its_type_and_size_instead_of_its_bytes():
+    respx.get(url__startswith=f"{API}/files/").mock(
+        return_value=httpx.Response(
+            200,
+            content=b"\x89PNG\r\n\x00\xff",
+            headers={"Content-Type": "application/octet-stream"},
+        )
+    )
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": "downloadFile",
+            "arguments": {"fileId": "f1", "accountId": "a1"},
+        },
+    )
+    answer = json.loads(_text(result))
+    assert answer["contentType"] == "application/octet-stream"
+    assert answer["bytes"] == 8
+
+
+@respx.mock
+async def test_get_job_follows_a_job():
+    respx.get(f"{API}/jobs/job_1").mock(
+        return_value=httpx.Response(200, json={"id": "job_1", "status": "running"})
+    )
+    result = await _call("get_job", {"jobId": "job_1"})
+    assert json.loads(_text(result)) == {"id": "job_1", "status": "running"}
+
+
+@respx.mock
+async def test_search_operations_answers_compact_rows_from_the_live_catalog():
+    rows = [
+        {
+            "operationId": f"op{i}",
+            "method": "GET",
+            "path": f"/v2/op{i}",
+            "summary": "An operation",
+            "tag": "Posts",
+            "costClass": "list",
+            "pagination": "cursor",
+            "idempotency": "none",
+        }
+        for i in range(30)
+    ]
+    route = respx.get(f"{API}/operations").mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": rows, "pagination": {"nextCursor": None, "hasMore": False}},
+        )
+    )
+    result = await _call("search_operations", {"query": "post"})
+    answer = json.loads(_text(result))
+    assert route.calls.last.request.url.params["q"] == "post"
+    assert route.calls.last.request.headers["Authorization"] == "Bearer sk_test"
+    assert len(answer["data"]) == server.MAX_SEARCH_ROWS
+    assert answer["data"][0] == {
+        "operationId": "op0",
+        "method": "GET",
+        "path": "/v2/op0",
+        "summary": "An operation",
+        "costClass": "list",
+        "callable": False,
+    }
+    assert answer["more"] == 5
+
+
+@respx.mock
+async def test_search_operations_marks_only_operations_missing_from_the_spec():
+    known = {"operationId": "listPosts", "method": "GET", "path": "/v2/posts"}
+    newer = {"operationId": "createFoo", "method": "POST", "path": "/v2/foo"}
+    respx.get(f"{API}/operations").mock(
+        return_value=httpx.Response(200, json={"data": [known, newer]})
+    )
+    result = await _call("search_operations", {"query": "o"})
+    rows = json.loads(_text(result))["data"]
+    assert "callable" not in rows[0]
+    assert rows[1]["callable"] is False
+
+
+@respx.mock
+async def test_call_operation_refuses_arguments_that_do_not_match_and_sends_nothing():
+    route = respx.get(url__startswith=API).mock(return_value=httpx.Response(200))
+    missing = await _call(
+        "call_operation", {"operation_id": "getPost", "arguments": {}}
+    )
+    unknown = await _call(
+        "call_operation",
+        {"operation_id": "getPost", "arguments": {"postId": "p1", "postID": "p1"}},
+    )
+    wrong_type = await _call(
+        "call_operation",
+        {"operation_id": "listPosts", "arguments": {"limit": "ten"}},
+    )
+    for result in (missing, unknown, wrong_type):
+        assert result.is_error
+        assert "invalid_arguments" in _text(result)
+        assert "Arguments: [" in _text(result)
+        assert "$defs" not in _text(result)
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_call_operation_runs_a_valid_call_by_operation_id_or_tool_name():
+    route = respx.get(f"{API}/posts/p%2F1").mock(
+        return_value=httpx.Response(200, json={"id": "p/1", "note": None})
+    )
+    by_id = await _call(
+        "call_operation", {"operation_id": "getPost", "arguments": {"postId": "p/1"}}
+    )
+    by_name = await _call(
+        "call_operation", {"operation_id": "get_post", "arguments": {"postId": "p/1"}}
+    )
+    assert json.loads(_text(by_id)) == {"id": "p/1"}
+    assert _text(by_name) == _text(by_id)
+    assert route.call_count == 2
+
+
+async def test_call_operation_refuses_an_unknown_operation():
+    result = await _call("call_operation", {"operation_id": "noSuchThing"})
+    assert result.is_error
+    assert "search_operations" in _text(result)
+
+
+@respx.mock
+async def test_api_errors_answer_the_compact_error_envelope():
+    respx.get(f"{API}/posts/p1").mock(
+        return_value=httpx.Response(
+            404,
+            json={
+                "error": {
+                    "code": "not_found",
+                    "type": "invalid_request",
+                    "message": "No post p1",
+                    "param": None,
+                    "issues": [],
+                    "requestId": "req_1",
+                    "retryable": False,
+                    "docUrl": "https://docs.zernio.com/errors/not_found",
+                }
+            },
+        )
+    )
+    result = await _call("get_post", {"postId": "p1"})
+    assert result.is_error
+    answer = json.loads(_text(result))
+    assert answer["status"] == 404
+    assert answer["error"]["code"] == "not_found"
+    assert "param" not in answer["error"] and "issues" not in answer["error"]
+
+
+V2_METADATA_URL = f"{MCP_PUBLIC_URL}/.well-known/oauth-protected-resource/v2/mcp"
+
+
+async def test_v2_serves_its_own_protected_resource_metadata_and_challenge(
+    monkeypatch,
+):
+    async def rejected(_token, **_options):
+        return auth.Verification.INVALID
+
+    monkeypatch.setattr(auth, "verify_late_api_key", rejected)
+    app = build_app()
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client,
+    ):
+        metadata = await client.get("/.well-known/oauth-protected-resource/v2/mcp")
+        unauthenticated = await client.post(
+            "/v2/mcp",
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            headers={"Accept": "application/json, text/event-stream"},
+        )
+        rejected_token = await client.post(
+            "/v2/mcp",
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            headers={
+                "Accept": "application/json, text/event-stream",
+                "Authorization": "Bearer late_at_revoked",
+            },
+        )
+    assert metadata.status_code == 200
+    assert metadata.json()["resource"] == f"{MCP_PUBLIC_URL}/v2/mcp"
+    assert metadata.json()["authorization_servers"] == [OAUTH_AUTHORIZATION_SERVER]
+    for response in (unauthenticated, rejected_token):
+        assert response.status_code == 401
+        assert (
+            f'resource_metadata="{V2_METADATA_URL}"'
+            in response.headers["www-authenticate"]
+        )
+
+
+LISTED_SCHEMA_BUDGET_CHARS = 60_000
+
+
+async def test_tools_list_stays_under_its_size_budget():
+    async with Client(v2_mcp) as client:
+        tools = await client.list_tools()
+    assert (
+        sum(len(tool.model_dump_json()) for tool in tools) < LISTED_SCHEMA_BUDGET_CHARS
+    )
+
+
+def test_create_post_lists_slim_destinations_but_validates_the_full_shape():
+    listed = build_listed_schema(SPEC.operations["createPost"], SPEC)
+    items = listed["properties"]["body"]["properties"]["platforms"]["items"]
+    assert items["required"] == ["platform", "accountId"]
+    assert {"twitter", "instagram", "tiktok"} <= set(
+        items["properties"]["platform"]["enum"]
+    )
+    assert "TwitterPlatformOptions" not in listed.get("$defs", {})
+    full = build_input_schema(SPEC.operations["createPost"], SPEC)
+    assert "TwitterPlatformOptions" in full["$defs"]
+
+
+@respx.mock
+async def test_a_platform_field_the_full_schema_refuses_is_named_and_nothing_is_sent():
+    route = respx.post(f"{API}/posts").mock(return_value=httpx.Response(201))
+    destination = {
+        "platform": "twitter",
+        "accountId": "a1",
+        "platformOptions": {"nope": 1},
+    }
+    result = await _call(
+        "create_post", {"body": {"content": "hi", "platforms": [destination]}}
+    )
+    assert result.is_error
+    assert "body.platforms.0.platformOptions" in _text(result)
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_a_provider_429_on_a_write_without_a_key_is_not_resent():
+    route = respx.patch(f"{API}/posts/p1").mock(
+        return_value=httpx.Response(
+            429, json={"error": {"code": "platform_rate_limited", "retryable": True}}
+        )
+    )
+    waits, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["updatePost"], {"postId": "p1", "body": {}}
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 429
+    assert route.call_count == 1
+    assert waits == []
+
+
+@respx.mock
+async def test_a_zernio_limit_429_on_a_write_without_a_key_is_resent():
+    refused = httpx.Response(
+        429,
+        headers={"Retry-After": "1"},
+        json={
+            "error": {
+                "details": {"scope": "minute", "limit": 60, "retryAfterSeconds": 1}
+            }
+        },
+    )
+    route = respx.patch(f"{API}/posts/p1").mock(
+        side_effect=[refused, httpx.Response(200, json={})]
+    )
+    _, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["updatePost"], {"postId": "p1", "body": {}}
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 200
+    assert route.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "operation_id,read_only,destructive",
+    [
+        ("createPost", False, True),
+        ("validatePost", True, False),
+        ("validatePostJob", True, False),
+        ("validateMedia", True, False),
+        ("listPosts", True, False),
+        ("deletePost", False, True),
+        ("sendMessage", False, True),
+    ],
+)
+def test_annotations_mark_publishing_writes_destructive_and_validations_read_only(
+    operation_id, read_only, destructive
+):
+    hints = server.annotations_of(SPEC.operations[operation_id])
+    assert hints.readOnlyHint is read_only
+    assert hints.destructiveHint is destructive
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@respx.mock
+async def test_one_call_never_spends_more_than_its_total_budget():
+    clock = _Clock()
+    timeouts: list[float] = []
+
+    def timing_out(request: httpx.Request) -> httpx.Response:
+        timeout = request.extensions["timeout"]["read"]
+        timeouts.append(timeout)
+        clock.now += timeout
+        raise httpx.ReadTimeout("slow", request=request)
+
+    respx.get(f"{API}/posts").mock(side_effect=timing_out)
+
+    async def sleep(seconds: float) -> None:
+        clock.now += seconds
+
+    request = execute.prepare_request(SPEC.operations["listPosts"], {})
+    with pytest.raises(Exception, match="did not answer"):
+        await execute.send(request, bearer="sk_test", sleep=sleep, clock=clock)
+    assert clock.now <= execute.TOTAL_BUDGET_SECONDS
+    assert timeouts[0] == execute.REQUEST_TIMEOUT_SECONDS
+    assert len(timeouts) == 2
+
+
+@respx.mock
+async def test_api_errors_are_logged_with_their_status_and_code(caplog):
+    respx.get(f"{API}/posts/p1").mock(
+        return_value=httpx.Response(
+            404, json={"error": {"code": "not_found", "message": "No post p1"}}
+        )
+    )
+    with caplog.at_level("INFO", logger="late.mcp.tools"):
+        await _call(
+            "call_operation",
+            {"operation_id": "getPost", "arguments": {"postId": "p1"}},
+        )
+    lines = [
+        json.loads(record.getMessage())
+        for record in caplog.records
+        if record.name == "late.mcp.tools" and "mcp_tool_call" in record.getMessage()
+    ]
+    fields = lines[-1]
+    assert fields["status_code"] == 404
+    assert fields["error_code"] == "not_found"
+    assert fields["operation_id"] == "getPost"
+    assert fields["surface"] == "v2"
+
+
+def test_health_and_root_say_which_spec_loaded():
+    client = TestClient(build_app())
+    assert client.get("/health").json()["v2_spec"] == server.v2_spec_source
+    assert client.get("/").json()["v2_spec"] == "snapshot"
+
+
+def test_the_spec_source_is_logged(caplog):
+    with caplog.at_level("INFO", logger=server.logger.name):
+        server.log_spec_source()
+    assert "snapshot" in caplog.text

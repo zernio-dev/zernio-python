@@ -1,10 +1,13 @@
 """Pytest configuration and fixtures."""
 
 import importlib.util
+import os
 import re
 from pathlib import Path
 
 import pytest
+
+os.environ.setdefault("ZERNIO_V2_SPEC_URL", "")
 
 # FastMCP 4 needs Python 3.11+, so the MCP server and its tests cannot run on 3.10.
 if importlib.util.find_spec("fastmcp") is None:

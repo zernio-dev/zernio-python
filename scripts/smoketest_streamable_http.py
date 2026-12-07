@@ -14,6 +14,7 @@ drives it with the official MCP Python client over Streamable HTTP. Covers:
 from __future__ import annotations
 
 import asyncio
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -165,7 +166,43 @@ def check_root_advertises_both() -> None:
     print(f"[ok]    root advertises both transports: {body['transport']}")
 
 
+async def run_v2_checks() -> None:
+    headers = {"Authorization": f"Bearer {FAKE_KEY}"}
+    url = f"{BASE}/v2/mcp"
+    print(f"[client] connecting to {url} via streamable_http_client")
+    async with (
+        httpx2.AsyncClient(headers=headers) as http_client,
+        streamable_http_client(url, http_client=http_client) as (read, write),
+        ClientSession(read, write) as session,
+    ):
+        init = await session.initialize()
+        print(f"[ok]    initialize -> serverInfo.name={init.server_info.name!r}")
+        tools = await session.list_tools()
+        names = [t.name for t in tools.tools]
+        assert "search_operations" in names and "call_operation" in names, names
+        size = sum(len(t.model_dump_json()) for t in tools.tools)
+        print(f"[ok]    list_tools -> {len(names)} tools, {size} chars")
+        for name in names:
+            print(f"        {name}")
+
+
+def check_v2_challenge() -> None:
+    r = httpx.post(
+        f"{BASE}/v2/mcp",
+        headers={"Accept": "application/json, text/event-stream"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+    )
+    assert r.status_code == 401, f"expected 401, got {r.status_code}: {r.text}"
+    print(f"[ok]    /v2/mcp no-auth -> 401 {r.headers['www-authenticate']}")
+
+
 def main() -> None:
+    if sys.argv[1:] == ["v2"]:
+        with run_server():
+            check_v2_challenge()
+            asyncio.run(run_v2_checks())
+        print("\nV2 CHECKS PASSED")
+        return
     with run_server():
         check_no_redirect()
         check_sse_still_works()

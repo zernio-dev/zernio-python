@@ -66,6 +66,7 @@ all = [
 mcp = [
     # FastMCP 4 needs Python 3.11+; on 3.10 the MCP server is unavailable.
     "fastmcp>=4.2.1; python_version >= '3.11'",
+    "jsonschema>=4.20.0",
     "mcp>=2.3.0",
     "pypdf>=6.21.4",
     "sentry-sdk>=2.43.0",

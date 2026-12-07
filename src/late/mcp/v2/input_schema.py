@@ -1,0 +1,269 @@
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+from typing import TYPE_CHECKING
+
+from jsonschema import Draft202012Validator
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from jsonschema.exceptions import ValidationError
+
+    from late.mcp.v2.spec import JsonObject, LoadedSpec, Operation
+
+IDEMPOTENCY_HEADER = "idempotency-key"
+IDEMPOTENCY_ARGUMENT = "idempotencyKey"
+BODY_ARGUMENT = "body"
+_COMPONENT_REF = "#/components/schemas/"
+_DEFS_REF = "#/$defs/"
+_MAX_PROBLEMS = 10
+_MAX_PROBLEM_CHARS = 300
+_DESTINATIONS_PROPERTY = "platforms"
+_SLIM_DESTINATION_DESCRIPTION = (
+    "One destination: platform and accountId, plus that platform's own fields "
+    "(customContent, customMedia, scheduledFor, platformOptions), checked on call. "
+    "A refused field is named in the answer; search_operations('validate post') and "
+    "call_operation validatePost check a post without publishing it."
+)
+_IDEMPOTENCY_KEY_DESCRIPTION = (
+    "Optional. Generated when omitted. Send the key of an earlier attempt to retry it "
+    "without doing the work twice."
+)
+
+
+def argument_name(parameter: JsonObject) -> str:
+    name: str = parameter["name"]
+    if parameter["in"] != "header":
+        return name
+    head, *rest = name.lower().split("-")
+    return head + "".join(part.capitalize() for part in rest)
+
+
+def tool_name(operation_id: str) -> str:
+    spaced = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", operation_id)
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", spaced).lower()
+
+
+def build_input_schema(operation: Operation, spec: LoadedSpec) -> JsonObject:
+    properties, required = _input_properties(operation)
+    return _assemble(properties=properties, required=required, spec=spec)
+
+
+def build_listed_schema(operation: Operation, spec: LoadedSpec) -> JsonObject:
+    properties, required = _input_properties(operation)
+    body = properties.get(BODY_ARGUMENT)
+    if isinstance(body, dict):
+        properties[BODY_ARGUMENT] = _with_slim_destinations(body, spec)
+    return _assemble(properties=properties, required=required, spec=spec)
+
+
+def top_level_arguments(schema: JsonObject) -> list[str]:
+    required = set(schema.get("required", ()))
+    return [
+        f"{name} (required)" if name in required else name
+        for name in schema.get("properties", {})
+    ]
+
+
+def _input_properties(operation: Operation) -> tuple[JsonObject, list[str]]:
+    properties: JsonObject = {}
+    required: list[str] = []
+    for parameter in operation.parameters:
+        name = argument_name(parameter)
+        properties[name] = _parameter_schema(parameter)
+        if (
+            parameter.get("required")
+            and parameter["name"].lower() != IDEMPOTENCY_HEADER
+        ):
+            required.append(name)
+    if operation.needs_idempotency_key:
+        properties[IDEMPOTENCY_ARGUMENT] = {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": _IDEMPOTENCY_KEY_DESCRIPTION,
+        }
+    if operation.request_body is not None:
+        properties[BODY_ARGUMENT] = operation.request_body
+        if operation.body_required:
+            required.append(BODY_ARGUMENT)
+    return properties, required
+
+
+def _assemble(
+    *, properties: JsonObject, required: list[str], spec: LoadedSpec
+) -> JsonObject:
+    schema: JsonObject = {
+        "type": "object",
+        "properties": _portable(properties),
+        "additionalProperties": False,
+    }
+    if required:
+        schema["required"] = required
+    definitions = _referenced_definitions(properties, spec.schemas)
+    if definitions:
+        schema["$defs"] = definitions
+    return schema
+
+
+def _with_slim_destinations(body: JsonObject, spec: LoadedSpec) -> JsonObject:
+    destinations = body.get("properties", {}).get(_DESTINATIONS_PROPERTY)
+    items = destinations.get("items") if isinstance(destinations, dict) else None
+    branches = items.get("oneOf") if isinstance(items, dict) else None
+    if not isinstance(branches, list):
+        return body
+    platforms = [_destination_platform(branch, spec) for branch in branches]
+    slim_items: JsonObject = {
+        "type": "object",
+        "description": _SLIM_DESTINATION_DESCRIPTION,
+        "properties": {
+            "platform": {"type": "string", "enum": [p for p in platforms if p]},
+            "accountId": {"type": "string"},
+        },
+        "required": ["platform", "accountId"],
+        "additionalProperties": True,
+    }
+    slim_destinations = {**destinations, "items": slim_items}
+    return {
+        **body,
+        "properties": {**body["properties"], _DESTINATIONS_PROPERTY: slim_destinations},
+    }
+
+
+def _destination_platform(branch: object, spec: LoadedSpec) -> str | None:
+    ref = branch.get("$ref") if isinstance(branch, dict) else None
+    if not isinstance(ref, str) or not ref.startswith(_COMPONENT_REF):
+        return None
+    schema = spec.schemas.get(ref[len(_COMPONENT_REF) :], {})
+    platform = schema.get("properties", {}).get("platform", {}).get("const")
+    return platform if isinstance(platform, str) else None
+
+
+def _parameter_schema(parameter: JsonObject) -> JsonObject:
+    schema = dict(parameter.get("schema") or {})
+    description = parameter.get("description")
+    if description and "description" not in schema:
+        schema["description"] = description
+    return schema
+
+
+def _referenced_definitions(
+    root: JsonObject, schemas: dict[str, JsonObject]
+) -> JsonObject:
+    found: JsonObject = {}
+    pending = list(_component_refs(root))
+    while pending:
+        name = pending.pop()
+        if name in found or name not in schemas:
+            continue
+        found[name] = _portable(schemas[name])
+        pending.extend(_component_refs(schemas[name]))
+    return found
+
+
+def _component_refs(node: object) -> set[str]:
+    names: set[str] = set()
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, dict):
+            ref = current.get("$ref")
+            if isinstance(ref, str) and ref.startswith(_COMPONENT_REF):
+                names.add(ref[len(_COMPONENT_REF) :])
+            stack.extend(current.values())
+        elif isinstance(current, list):
+            stack.extend(current)
+    return names
+
+
+def _portable(node: object) -> JsonObject:
+    converted = _portable_value(node)
+    return converted if isinstance(converted, dict) else {}
+
+
+def _is_openapi_only(key: str, value: object) -> bool:
+    if key == "pattern":
+        return isinstance(value, str)
+    return (
+        key == "discriminator" and isinstance(value, dict) and "propertyName" in value
+    )
+
+
+def _portable_value(node: object) -> object:
+    if isinstance(node, list):
+        return [_portable_value(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    portable: JsonObject = {}
+    for key, value in node.items():
+        if _is_openapi_only(key, value):
+            continue
+        if (
+            key == "$ref"
+            and isinstance(value, str)
+            and value.startswith(_COMPONENT_REF)
+        ):
+            portable[key] = _DEFS_REF + value[len(_COMPONENT_REF) :]
+            continue
+        portable[key] = _portable_value(value)
+    return portable
+
+
+class InputSchemas:
+    def __init__(self, spec: LoadedSpec) -> None:
+        self._spec = spec
+        self._schema_of = lru_cache(maxsize=256)(self._build)
+        self._validator_of = lru_cache(maxsize=256)(self._build_validator)
+
+    def schema(self, operation_id: str) -> JsonObject:
+        return self._schema_of(operation_id)
+
+    def listed_schema(self, operation_id: str) -> JsonObject:
+        return build_listed_schema(self._spec.operations[operation_id], self._spec)
+
+    def problems(self, operation_id: str, arguments: JsonObject) -> list[JsonObject]:
+        validator = self._validator_of(operation_id)
+        leaves = [
+            leaf
+            for error in validator.iter_errors(arguments)
+            for leaf in _leaves(error)
+        ]
+        errors = sorted(leaves, key=lambda error: [str(p) for p in error.absolute_path])
+        return [
+            _problem(error.absolute_path, error.message)
+            for error in errors[:_MAX_PROBLEMS]
+        ]
+
+    def _build(self, operation_id: str) -> JsonObject:
+        return build_input_schema(self._spec.operations[operation_id], self._spec)
+
+    def _build_validator(self, operation_id: str) -> Draft202012Validator:
+        return Draft202012Validator(self._build(operation_id))
+
+
+def _leaves(error: ValidationError) -> list[ValidationError]:
+    if not error.context:
+        return [error]
+    branches: dict[object, list[ValidationError]] = {}
+    for sub_error in error.context:
+        branch = (
+            sub_error.relative_schema_path[0]
+            if sub_error.relative_schema_path
+            else None
+        )
+        branches.setdefault(branch, []).append(sub_error)
+    matching = [
+        errors
+        for errors in branches.values()
+        if not any(sub_error.validator == "const" for sub_error in errors)
+    ]
+    if len(matching) != 1:
+        return [error]
+    return [leaf for sub_error in matching[0] for leaf in _leaves(sub_error)]
+
+
+def _problem(path: Iterable[str | int], message: str) -> JsonObject:
+    location = ".".join(str(segment) for segment in path)
+    return {"path": location or "(arguments)", "message": message[:_MAX_PROBLEM_CHARS]}
