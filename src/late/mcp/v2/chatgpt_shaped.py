@@ -364,7 +364,7 @@ class ShapedTools:
         rows = rows_of(body)
         usernames = await self._usernames(rows)
         posts = [shape_post(r, usernames) for r in rows]
-        total = int((body.get("pagination") or {}).get("total") or len(posts))
+        total = total_count(body, fallback=len(posts))
         return posts_result(
             PostList(posts=posts, total=total), status=status, limit=limit
         )
@@ -662,6 +662,12 @@ def metric_day(row: JsonObject) -> DailyMetrics:
         post_count=int(metrics.get("postCount") or 0),
         metrics=shape_metrics(metrics),
     )
+
+
+def total_count(body: JsonObject, *, fallback: int) -> int:
+    total = (body.get("pagination") or {}).get("total")
+    count = total.get("count") if isinstance(total, dict) else None
+    return count if isinstance(count, int) else fallback
 
 
 def platform_total(row: JsonObject) -> PlatformTotals:

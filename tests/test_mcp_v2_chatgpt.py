@@ -526,6 +526,28 @@ async def test_list_posts_with_status_only_sends_no_window():
     assert "fromDate" not in dict(route.calls.last.request.url.params)
 
 
+@respx.mock
+async def test_list_posts_reads_the_total_count_the_api_answers():
+    respx.get(f"{API}/posts").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [],
+                "pagination": {
+                    "nextCursor": None,
+                    "hasMore": False,
+                    "total": {"count": 9, "precision": "exact"},
+                },
+            },
+        )
+    )
+
+    result = await _call("list_posts", {"limit": 2})
+
+    assert not result.is_error
+    assert result.structured_content["total"] == 9
+
+
 async def test_list_posts_says_drafts_without_a_time_need_no_account_filter():
     [tool] = [t for t in await _tools() if t.name == "list_posts"]
 
