@@ -15937,6 +15937,7 @@ class ListAdAccountCampaignsResponseDataItem(TypedDict, total=False):
     adCount: Required[float]
     adSetCount: Required[float]
     currency: str | None
+    specialAdCategories: list[str]
     metrics: ListAdAccountCampaignsResponseDataItemMetrics
     previousMetrics: ListAdAccountCampaignsResponseDataItemMetrics
     daily: list[ListAdAccountCampaignsResponseDataItemDailyItem]
@@ -18370,6 +18371,11 @@ class ListPhoneNumbersResponseDataItemSmsOption1(TypedDict, total=False):
     checkedAt: Required[str]
 
 
+class ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1(TypedDict, total=False):
+    lastAt: Required[str]
+    count: Required[int]
+
+
 class ListPhoneNumbersResponseDataItemVoice(TypedDict, total=False):
     pstnEnabled: Required[bool]
     whatsAppCallingEnabled: Required[bool]
@@ -18403,6 +18409,9 @@ class ListPhoneNumbersResponseDataItem(TypedDict, total=False):
     sipTrunkId: Required[str | None]
     monthlyCents: Required[int]
     sms: Required[ListPhoneNumbersResponseDataItemSmsOption1 | None]
+    smsInboundWhileOff: Required[
+        ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1 | None
+    ]
     voice: Required[ListPhoneNumbersResponseDataItemVoice]
     paymentHold: Required[ListPhoneNumbersResponseDataItemPaymentHoldOption1 | None]
     createdAt: Required[str]
@@ -28258,6 +28267,7 @@ __all__ = [
     "ListPhoneNumbersResponse",
     "ListPhoneNumbersResponseDataItem",
     "ListPhoneNumbersResponseDataItemPaymentHoldOption1",
+    "ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1",
     "ListPhoneNumbersResponseDataItemSmsOption1",
     "ListPhoneNumbersResponseDataItemVoice",
     "ListPostCollaboratorsResponse",
