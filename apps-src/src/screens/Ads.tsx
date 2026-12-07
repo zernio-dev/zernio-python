@@ -3,7 +3,7 @@ import { Megaphone } from "pixelarticons/react/Megaphone.js";
 import { useState } from "react";
 import { type AdsAlert, type AdsData, formatNumber, platformName } from "../api";
 import { Button, Empty, Kpis, PlatformTile, Row, Rows, Section, StatusPill, type Tone } from "../ui";
-import type { Ctx } from "./context";
+import { askLabel, type Ctx } from "./context";
 
 const SEVERITY: Record<AdsAlert["severity"], { label: string; tone: Tone }> = {
   error: { label: "Error", tone: "danger" },
@@ -67,12 +67,12 @@ function AlertRow({ ctx, alert, onDismiss }: { ctx: Ctx; alert: AdsAlert; onDism
             <Button
               size="sm"
               onClick={() =>
-                ctx.ask(
+                void ctx.ask(
                   `Help me fix this ${platformName(alert.platform)} ads alert${entity ? ` on "${entity}"` : ""}: ${alert.title}. ${alert.message ?? ""} (alert id ${alert.id})`,
                 )
               }
             >
-              Ask Claude
+              {askLabel(ctx)}
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={onDismiss} title="Hide for 30 days">Dismiss</Button>

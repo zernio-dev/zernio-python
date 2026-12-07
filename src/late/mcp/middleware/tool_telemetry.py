@@ -80,6 +80,8 @@ def _auth_fields() -> dict[str, Any]:
     fields = {"auth": claims["resolved_by"], "auth_wait_ms": claims.get("waited_ms", 0)}
     if claims.get("user_id"):
         fields["user_id"] = claims["user_id"]
+    if claims.get("oauth_client_id"):
+        fields["oauth_client_id"] = claims["oauth_client_id"]
     return fields
 
 

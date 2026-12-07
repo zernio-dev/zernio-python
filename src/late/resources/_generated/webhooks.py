@@ -222,6 +222,48 @@ class WebhooksResource:
         )
         return self._client._post("/v1/webhooks/test", data=payload)
 
+    def get_webhook_log_facets(
+        self, *, webhook_id: str | None = None, days: int | None = 7
+    ) -> dict[str, Any]:
+        """Count webhook deliveries by status and event"""
+        params = self._build_query(
+            {
+                "webhookId": webhook_id,
+                "days": days,
+            }
+        )
+        return self._client._get("/v1/webhooks/logs/facets", params=params)
+
+    def get_webhook_log_histogram(
+        self,
+        *,
+        status: str | None = None,
+        event: str | None = None,
+        webhook_id: str | None = None,
+        days: int | None = 7,
+        bucket_seconds: int | None = 3600,
+    ) -> dict[str, Any]:
+        """Count webhook deliveries over time"""
+        params = self._build_query(
+            {
+                "status": status,
+                "event": event,
+                "webhookId": webhook_id,
+                "days": days,
+                "bucketSeconds": bucket_seconds,
+            }
+        )
+        return self._client._get("/v1/webhooks/logs/histogram", params=params)
+
+    def get_webhook_delivery_stats(self, *, days: int | None = 7) -> dict[str, Any]:
+        """Get delivery stats per webhook"""
+        params = self._build_query(
+            {
+                "days": days,
+            }
+        )
+        return self._client._get("/v1/webhooks/logs/stats", params=params)
+
     async def aget_webhook_settings(self) -> dict[str, Any]:
         """List webhooks (async)"""
         return await self._client._aget("/v1/webhooks/settings")
@@ -346,3 +388,47 @@ class WebhooksResource:
             }
         )
         return await self._client._apost("/v1/webhooks/test", data=payload)
+
+    async def aget_webhook_log_facets(
+        self, *, webhook_id: str | None = None, days: int | None = 7
+    ) -> dict[str, Any]:
+        """Count webhook deliveries by status and event (async)"""
+        params = self._build_query(
+            {
+                "webhookId": webhook_id,
+                "days": days,
+            }
+        )
+        return await self._client._aget("/v1/webhooks/logs/facets", params=params)
+
+    async def aget_webhook_log_histogram(
+        self,
+        *,
+        status: str | None = None,
+        event: str | None = None,
+        webhook_id: str | None = None,
+        days: int | None = 7,
+        bucket_seconds: int | None = 3600,
+    ) -> dict[str, Any]:
+        """Count webhook deliveries over time (async)"""
+        params = self._build_query(
+            {
+                "status": status,
+                "event": event,
+                "webhookId": webhook_id,
+                "days": days,
+                "bucketSeconds": bucket_seconds,
+            }
+        )
+        return await self._client._aget("/v1/webhooks/logs/histogram", params=params)
+
+    async def aget_webhook_delivery_stats(
+        self, *, days: int | None = 7
+    ) -> dict[str, Any]:
+        """Get delivery stats per webhook (async)"""
+        params = self._build_query(
+            {
+                "days": days,
+            }
+        )
+        return await self._client._aget("/v1/webhooks/logs/stats", params=params)

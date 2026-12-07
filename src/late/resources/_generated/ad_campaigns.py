@@ -1386,6 +1386,8 @@ class AdCampaignsResource:
         structured_snippets: list[Any] | None = None,
         call_assets: list[Any] | None = None,
         images: list[str] | None = None,
+        business_name: str | None = None,
+        business_logo: str | None = None,
     ) -> dict[str, Any]:
         """Attach campaign assets"""
         payload = self._build_body(
@@ -1399,6 +1401,8 @@ class AdCampaignsResource:
                 "structuredSnippets": structured_snippets,
                 "callAssets": call_assets,
                 "images": images,
+                "businessName": business_name,
+                "businessLogo": business_logo,
             }
         )
         return self._client._post(
@@ -1984,6 +1988,7 @@ class AdCampaignsResource:
         multi_advertiser: str | None = None,
         ai_disclosure: str | None = None,
         website_only: bool | None = None,
+        allow_comments: bool | None = None,
         retry_on_server_error: bool | None = None,
         validate_only: bool | None = None,
         budget_amount: float | None = None,
@@ -2116,6 +2121,7 @@ class AdCampaignsResource:
                 "multiAdvertiser": multi_advertiser,
                 "aiDisclosure": ai_disclosure,
                 "websiteOnly": website_only,
+                "allowComments": allow_comments,
                 "retryOnServerError": retry_on_server_error,
                 "validateOnly": validate_only,
                 "budgetAmount": budget_amount,
@@ -3558,6 +3564,8 @@ class AdCampaignsResource:
         structured_snippets: list[Any] | None = None,
         call_assets: list[Any] | None = None,
         images: list[str] | None = None,
+        business_name: str | None = None,
+        business_logo: str | None = None,
     ) -> dict[str, Any]:
         """Attach campaign assets (async)"""
         payload = self._build_body(
@@ -3571,6 +3579,8 @@ class AdCampaignsResource:
                 "structuredSnippets": structured_snippets,
                 "callAssets": call_assets,
                 "images": images,
+                "businessName": business_name,
+                "businessLogo": business_logo,
             }
         )
         return await self._client._apost(
@@ -4164,6 +4174,7 @@ class AdCampaignsResource:
         multi_advertiser: str | None = None,
         ai_disclosure: str | None = None,
         website_only: bool | None = None,
+        allow_comments: bool | None = None,
         retry_on_server_error: bool | None = None,
         validate_only: bool | None = None,
         budget_amount: float | None = None,
@@ -4296,6 +4307,7 @@ class AdCampaignsResource:
                 "multiAdvertiser": multi_advertiser,
                 "aiDisclosure": ai_disclosure,
                 "websiteOnly": website_only,
+                "allowComments": allow_comments,
                 "retryOnServerError": retry_on_server_error,
                 "validateOnly": validate_only,
                 "budgetAmount": budget_amount,

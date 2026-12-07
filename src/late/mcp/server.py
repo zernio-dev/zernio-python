@@ -44,6 +44,7 @@ from fastmcp.exceptions import McpError
 from fastmcp.server.dependencies import get_access_token, get_http_request
 from fastmcp.server.transforms.search import BM25SearchTransform
 from fastmcp.server.transforms.search.base import serialize_tools_for_output_markdown
+from fastmcp.server.transforms.search.bm25 import _BM25Index
 from mcp.types import INVALID_PARAMS, ToolAnnotations
 
 from late import Late, PostStatus
@@ -60,6 +61,12 @@ from .conversion_snippets import (
     python_snippet,
     site_label,
     site_tag_snippet,
+)
+from .hubspot import (
+    HUBSPOT_INSTRUCTIONS,
+    HUBSPOT_TOOLS,
+    ExplicitToolsInstructionsMiddleware,
+    is_hubspot_client,
 )
 from .idempotency import same_arguments_key
 from .media_items import media_item
@@ -79,8 +86,15 @@ from .user_agent import mcp_user_agent
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from fastmcp.resources import Resource, ResourceTemplate
     from fastmcp.server.context import Context
+    from fastmcp.server.transforms import (
+        GetResourceNext,
+        GetResourceTemplateNext,
+        GetToolNext,
+    )
     from fastmcp.tools import Tool
+    from fastmcp.utilities.versions import VersionSpec
 
 # Context variable to store the Zernio API key for the current connection
 _zernio_api_key: ContextVar[str | None] = ContextVar("zernio_api_key", default=None)
@@ -88,6 +102,14 @@ _zernio_api_key: ContextVar[str | None] = ContextVar("zernio_api_key", default=N
 # Cache for documentation content
 _docs_cache: dict[str, tuple[str, datetime]] = {}
 _DOCS_URL = "https://docs.zernio.com/llms-full.txt"
+_CONNECT_ACCOUNTS_URL = "https://zernio.com/dashboard/connections"
+# Platforms a post can target (POSTING_PLATFORMS in the API). A name outside
+# this set is a typo or alias, never "connect an account first".
+_POSTING_PLATFORMS = (
+    "twitter", "instagram", "facebook", "linkedin", "tiktok", "youtube", "threads",
+    "pinterest", "reddit", "bluesky", "googlebusiness", "telegram", "snapchat",
+    "whatsapp", "discord", "slack",
+)
 _CACHE_TTL_HOURS = 24
 
 _ACCOUNT_CANDIDATES_SHOWN = 25
@@ -265,6 +287,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return self._visible_tools
 
     async def transform_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        if is_hubspot_client():
+            # HubSpot's app: its explicit tools only, whatever the URL asks.
+            by_name = {t.name: t for t in tools}
+            return [by_name[name] for name in HUBSPOT_TOOLS if name in by_name]
         requested = _requested_tools()
         if requested is None:
             return await super().transform_tools(tools)
@@ -277,15 +303,52 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             raise McpError(code=INVALID_PARAMS, message=message)
         return [by_name[name] for name in requested]
 
-    # The catalog last passed to FastMCP's _search, whose index is still current.
+    async def get_tool(
+        self, name: str, call_next: GetToolNext, *, version: VersionSpec | None = None
+    ) -> Tool | None:
+        # HubSpot's app may call only what it lists: search_tools, call_tool
+        # and every other tool are unknown to it.
+        if is_hubspot_client() and name not in HUBSPOT_TOOLS:
+            return None
+        return await super().get_tool(name, call_next, version=version)
+
+    # The resources describe search_tools/call_tool, which HubSpot's app lacks.
+    async def transform_resources(self, resources: Sequence[Resource]) -> Sequence[Resource]:
+        return [] if is_hubspot_client() else resources
+
+    async def transform_resource_templates(
+        self, templates: Sequence[ResourceTemplate]
+    ) -> Sequence[ResourceTemplate]:
+        return [] if is_hubspot_client() else templates
+
+    async def get_resource(
+        self, uri: str, call_next: GetResourceNext, *, version: VersionSpec | None = None
+    ) -> Resource | None:
+        if is_hubspot_client():
+            return None
+        return await call_next(uri, version=version)
+
+    async def get_resource_template(
+        self,
+        uri: str,
+        call_next: GetResourceTemplateNext,
+        *,
+        version: VersionSpec | None = None,
+    ) -> ResourceTemplate | None:
+        if is_hubspot_client():
+            return None
+        return await call_next(uri, version=version)
+
+    # The catalog the BM25 index was last built from.
     _indexed_tools: Sequence[Tool] = ()
 
     async def _search_by_text(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
         if tools is not self._indexed_tools:
-            results = await super()._search(tools, query)
+            index = _BM25Index(self._index.k1, self._index.b)
+            index.build([_searchable_text(t) for t in tools])
+            self._index, self._indexed_names = index, [t.name for t in tools]
             self._indexed_tools = tools
             self._indexed_by_name = {t.name: t for t in tools}
-            return results
         indices = self._index.query(query, self._max_results)
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
 
@@ -296,7 +359,15 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         # spells out leads.
         by_text = await self._search_by_text(tools, query)
         named = _tools_named_by(query, tools)
-        return list({t.name: t for t in [*named, *by_text]}.values())[: self._max_results]
+        spanned = self._by_text_rank(_tools_whose_action_spans(query, tools), query)
+        return list({t.name: t for t in [*named, *spanned, *by_text]}.values())[: self._max_results]
+
+    def _by_text_rank(self, tools: list[Tool], query: str) -> list[Tool]:
+        if not tools:
+            return tools
+        ranked = [self._indexed_names[i] for i in self._index.query(query, len(self._indexed_names))]
+        position = {name: i for i, name in enumerate(ranked)}
+        return sorted(tools, key=lambda t: position.get(t.name, len(ranked)))
 
     async def closest_tools(self, name: str, ctx: Context | None) -> list[str]:
         """Real tool names nearest a mistyped or guessed one, pinned tools included."""
@@ -317,6 +388,22 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return list(dict.fromkeys(interleaved))[:_MAX_TOOL_SUGGESTIONS]
 
 
+# The overview ends at the first heading ("### Request shapes") or the Args section.
+_END_OF_OVERVIEW = re.compile(r"^\s*(?:#{1,6}\s|Args:\s*$)", re.MULTILINE)
+
+
+def _searchable_text(tool: Tool) -> str:
+    """The tool's name and the overview of what it does.
+
+    FastMCP indexes the whole description plus every argument's description.
+    The ad create tools carry a full field reference (~100K characters for
+    ad_campaigns_create_standalone_ad, ~90x the average tool), so BM25's length
+    normalisation kept them out of the results even for "standalone ad" and
+    "lead form ad".
+    """
+    return f"{tool.name} {_END_OF_OVERVIEW.split(tool.description or '', maxsplit=1)[0]}"
+
+
 def _tools_named_by(query: str, tools: Sequence[Tool]) -> list[Tool]:
     """Tools whose name, past its area prefix, is three or more words all in the query."""
     query_words = {_singular(w) for w in re.findall(r"[a-z0-9]+", query.lower())}
@@ -326,6 +413,27 @@ def _tools_named_by(query: str, tools: Sequence[Tool]) -> list[Tool]:
         if len(action_words) >= 3 and action_words <= query_words:
             named.append(tool)
     return named
+
+
+def _tools_whose_action_spans(query: str, tools: Sequence[Tool]) -> list[Tool]:
+    """Tools whose name, from the query's first word on, ends with its last word and holds all of its words.
+
+    "create ad" (or "create_ad") then finds ad_campaigns_create_standalone_ad and
+    the messaging ad creates. Two words this common carry almost no BM25 signal,
+    so short "create ... ad" overviews (ad_audiences_create_ad_audience) led.
+    """
+    words = [_singular(w) for w in re.findall(r"[a-z0-9]+", query.lower())]
+    if len(words) < 2:
+        return []
+    spanned = []
+    for tool in tools:
+        name_words = [_singular(w) for w in tool.name.split("_")]
+        if words[0] not in name_words:
+            continue
+        action = name_words[name_words.index(words[0]) :]
+        if action[-1] == words[-1] and set(words) <= set(action):
+            spanned.append(tool)
+    return spanned
 
 
 def _singular(word: str) -> str:
@@ -468,9 +576,28 @@ mcp.add_middleware(
         search_tool=_SEARCH_TOOL,
         call_tool=_CALL_TOOL,
         closest_tools=_search_transform.closest_tools,
+        explicit_tools=lambda: HUBSPOT_TOOLS if is_hubspot_client() else None,
     )
 )
 mcp.add_middleware(FeedbackSourceMiddleware())
+mcp.add_middleware(ExplicitToolsInstructionsMiddleware())
+
+_default_initialization_options = mcp._mcp_server.create_initialization_options
+
+
+def _initialization_options_for_caller(*args: Any, **kwargs: Any) -> Any:
+    """The initialize answer, with instructions that name only HubSpot's tools for HubSpot's app.
+
+    Stateless HTTP builds it per initialize request, inside the request's
+    context, so the caller's token is readable here.
+    """
+    options = _default_initialization_options(*args, **kwargs)
+    if is_hubspot_client():
+        return options.model_copy(update={"instructions": HUBSPOT_INSTRUCTIONS})
+    return options
+
+
+mcp._mcp_server.create_initialization_options = _initialization_options_for_caller  # type: ignore[method-assign]
 
 register_resources(mcp)
 
@@ -624,14 +751,55 @@ def _next_cursor(response: Any) -> str | None:
     return getattr(response.pagination, "nextCursor", None)
 
 
+class _NoAccountError(ValueError):
+    """No account is connected for the platform (as opposed to an ambiguous pick).
+
+    Drafts save without such a platform; everything else surfaces the message.
+    """
+
+    def __init__(self, message: str, platform: str) -> None:
+        super().__init__(message)
+        self.platform = platform
+
+
+def _connect_hint(platforms: list[str], profile_id: str = "") -> str:
+    """How to connect accounts, for messages read by the model and the user."""
+    if is_hubspot_client():
+        return f"Connect {'one' if len(platforms) == 1 else 'accounts'} at {_CONNECT_ACCOUNTS_URL}."
+    platform_arg = platforms[0] if len(platforms) == 1 else "<platform>"
+    profile_arg = f"profile_id={profile_id}" if profile_id else "profile_id from profiles_list"
+    return (
+        f"Connect {'one' if len(platforms) == 1 else 'accounts'} at {_CONNECT_ACCOUNTS_URL}, "
+        f"or get a connect link with "
+        f"connect_get_connect_url (platform={platform_arg}, {profile_arg}; "
+        f"run it with call_tool)."
+    )
+
+
 def _no_account_message(client: Late, platform: str, profile_id: str) -> str:
     if not profile_id:
-        return f"No {platform} account found. Call accounts_list to see the connected accounts."
+        return f"No {platform} account connected. {_connect_hint([platform])}"
     pool = client.accounts.list(profile_id=profile_id, limit=_ACCOUNTS_PAGE_SIZE).accounts or []
     available = sorted({_platform_str(a.platform) for a in pool if a.platform})
     return (
-        f"No {platform} account found in profile {profile_id}. "
-        f"Available platforms: {', '.join(available) or '(none)'}."
+        f"No {platform} account in profile {profile_id}. "
+        f"Available platforms: {', '.join(available) or '(none)'}. "
+        f"{_connect_hint([platform], profile_id)}"
+    )
+
+
+def _draft_missing_accounts_note(platforms: list[str], profile_id: str = "") -> str:
+    """Tail of a draft reply when some platforms were left off for lack of an account."""
+    unique = list(dict.fromkeys(platforms))
+    if is_hubspot_client():
+        return (
+            f"\nNot on the draft yet: {', '.join(unique)} (no account connected). "
+            f"{_connect_hint(unique, profile_id)} Then add it to this draft in the dashboard."
+        )
+    return (
+        f"\nNot on the draft yet: {', '.join(unique)} (no account connected). "
+        f"{_connect_hint(unique, profile_id)} "
+        f"Then add it to this draft with posts_update_post (run it with call_tool) or in the dashboard."
     )
 
 
@@ -666,7 +834,14 @@ def _resolve_account(
     matching = response.accounts or []
 
     if not matching:
-        raise ValueError(_no_account_message(client, platform_l, profile_id))
+        if platform_l not in _POSTING_PLATFORMS:
+            # Not "connect one first": a typo or alias such as "x" must not
+            # turn a draft into a platformless one with bogus connect steps.
+            raise ValueError(
+                f"No {platform_l} account found, and {platform_l} is not a platform posts "
+                f"can target. Use one of: {', '.join(_POSTING_PLATFORMS)}."
+            )
+        raise _NoAccountError(_no_account_message(client, platform_l, profile_id), platform_l)
 
     if len(matching) > 1:
         listing = "\n".join(
@@ -713,7 +888,7 @@ def accounts_list(
     if not accounts:
         if platform or profile_id or search or cursor:
             return "No accounts match these filters."
-        return "No accounts connected. Connect accounts at https://zernio.com"
+        return f"No accounts connected. {_connect_hint([])}"
 
     next_cursor = _next_cursor(response)
     heading = "Showing" if next_cursor or cursor else "Found"
@@ -975,21 +1150,35 @@ def posts_create(
     # helpful candidate list when the user has multiple accounts and no
     # account_id was passed - we surface that string back to the LLM so it
     # can retry. Previously this silently picked accounts[0].
+    # A draft needs no account: with none connected it saves with no platform
+    # (POST /v1/posts accepts a draft without platforms) and the reply says
+    # what to connect, so a brand-new user's first draft is not lost.
+    account: Any = None
     try:
         account = _resolve_account(client, platform, account_id, profile_id)
+    except _NoAccountError as e:
+        if not is_draft:
+            return f"❌ {e} Or save it as a draft now: posts_create with is_draft=true."
     except ValueError as e:
         return f"❌ {e}"
 
     # Build request
     params: dict[str, Any] = {
         "content": content,
-        "platforms": [
-            {
-                "platform": _platform_str(account.platform),
-                "accountId": account.field_id,
-            }
-        ],
+        "platforms": (
+            [
+                {
+                    "platform": _platform_str(account.platform),
+                    "accountId": account.field_id,
+                }
+            ]
+            if account
+            else []
+        ),
     }
+    if account is None and profile_id:
+        # Files the platformless draft under the profile the user named.
+        params["profile_id"] = profile_id
 
     if title:
         params["title"] = title
@@ -1010,15 +1199,22 @@ def posts_create(
     response = client.posts.create(**params)
     post = response.post
 
-    handle = account.username or account.displayName
-    target_label = f"@{handle}" if handle else f"account {account.field_id}"
     media_info = (
         f" with {len(params.get('media_items', []))} media file(s)"
         if params.get("media_items")
         else ""
     )
-
     post_id = post.field_id if post else "N/A"
+
+    if account is None:
+        return (
+            f"📝 Draft saved{media_info}\nPost ID: {post_id}\nStatus: draft"
+            + _draft_missing_accounts_note([platform.lower()], profile_id)
+        )
+
+    handle = account.username or account.displayName
+    target_label = f"@{handle}" if handle else f"account {account.field_id}"
+
     if is_draft:
         return f"📝 Draft saved for {platform} ({target_label}){media_info}\nPost ID: {post_id}\nStatus: draft"
     elif publish_now:
@@ -1066,6 +1262,10 @@ def posts_cross_post(
 
     platform_targets = []
     errors = []
+    unconnected: list[str] = []
+    # A missing account is the one error is_draft=true gets past; ambiguity is not.
+    draft_would_save = False
+    other_errors = False
 
     # Resolve each (platform, account_id) pair via the shared resolver so the
     # ambiguity / not-found behaviour matches posts_create exactly. Repeating
@@ -1082,19 +1282,35 @@ def posts_cross_post(
                     "accountId": acc.field_id,
                 }
             )
+        except _NoAccountError as e:
+            # A draft saves without this platform; anything else reports it.
+            if is_draft:
+                unconnected.append(e.platform)
+            else:
+                errors.append(f"{plat}: {e}")
+                draft_would_save = True
         except ValueError as e:
             errors.append(f"{plat}: {e}")
+            other_errors = True
 
     if errors:
-        return "❌ Could not resolve account(s):\n" + "\n".join(errors)
+        tail = (
+            "\nOr save it as a draft now: posts_cross_post with is_draft=true."
+            if draft_would_save and not other_errors
+            else ""
+        )
+        return "❌ Could not resolve account(s):\n" + "\n".join(errors) + tail
 
-    if not platform_targets:
+    if not platform_targets and not unconnected:
         return "❌ No platforms specified."
 
     params: dict[str, Any] = {
         "content": content,
         "platforms": platform_targets,
     }
+    if not platform_targets and profile_id:
+        # Files the platformless draft under the profile the user named.
+        params["profile_id"] = profile_id
 
     if media_urls:
         urls = [u.strip() for u in media_urls.split(",") if u.strip()]
@@ -1120,7 +1336,10 @@ def posts_cross_post(
 
     post_id = post.field_id if post else "N/A"
     if is_draft:
-        result = f"📝 Draft saved for: {', '.join(posted_to)}{media_info}\nPost ID: {post_id}\nStatus: draft"
+        saved_for = f" for: {', '.join(posted_to)}" if posted_to else ""
+        result = f"📝 Draft saved{saved_for}{media_info}\nPost ID: {post_id}\nStatus: draft"
+        if unconnected:
+            result += _draft_missing_accounts_note(unconnected, profile_id)
     else:
         result = f"\u2705 {'Published' if publish_now else 'Scheduled'} to: {', '.join(posted_to)}{media_info}\nPost ID: {post_id}"
 

@@ -31,6 +31,7 @@ from late.mcp.chatgpt_tools import (
     register_chatgpt_generated_tools,
 )
 from late.mcp.generated_tools import TOOL_OAUTH_SCOPES
+from late.mcp.hubspot import RefuseHubSpotMiddleware
 from late.mcp.media_items import media_item
 from late.mcp.middleware import (
     ArgumentNamesMiddleware,
@@ -570,6 +571,7 @@ chatgpt_mcp = FastMCP(
     website_url="https://zernio.com",
     auth=build_auth_provider(scopes=CHATGPT_SCOPES),
 )
+chatgpt_mcp.add_middleware(RefuseHubSpotMiddleware())
 chatgpt_mcp.add_middleware(WellFormedOutputMiddleware())
 chatgpt_mcp.add_middleware(RateLimitGuidanceMiddleware())
 chatgpt_mcp.add_middleware(MissingScopeMiddleware(scopes_by_tool=TOOL_OAUTH_SCOPES))

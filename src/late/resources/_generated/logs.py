@@ -101,6 +101,101 @@ class LogsResource:
 
         return self._build_body({to_camel(k): v for k, v in kwargs.items()})
 
+    def export_logs(
+        self,
+        *,
+        format: str | None = "ndjson",
+        type: str | None = "all",
+        status: str | None = None,
+        platform: str | None = None,
+        search: str | None = None,
+        days: int | None = 7,
+        from_: datetime | str | None = None,
+        to: datetime | str | None = None,
+        route: str | None = None,
+        error: str | None = None,
+        account_id: str | None = None,
+        status_code: str | None = None,
+        api_key_id: str | None = None,
+        include_read_receipts: bool | None = False,
+    ) -> dict[str, Any]:
+        """Export activity logs"""
+        params = self._build_query(
+            {
+                "format": format,
+                "type": type,
+                "status": status,
+                "platform": platform,
+                "search": search,
+                "days": days,
+                "from": from_,
+                "to": to,
+                "route": route,
+                "error": error,
+                "accountId": account_id,
+                "statusCode": status_code,
+                "apiKeyId": api_key_id,
+                "includeReadReceipts": include_read_receipts,
+            }
+        )
+        return self._client._get("/v1/logs/export", params=params)
+
+    def get_log_facets(
+        self,
+        *,
+        days: int | None = 7,
+        from_: datetime | str | None = None,
+        search: str | None = None,
+        include_read_receipts: bool | None = False,
+    ) -> dict[str, Any]:
+        """Count activity logs by field value"""
+        params = self._build_query(
+            {
+                "days": days,
+                "from": from_,
+                "search": search,
+                "includeReadReceipts": include_read_receipts,
+            }
+        )
+        return self._client._get("/v1/logs/facets", params=params)
+
+    def get_log_histogram(
+        self,
+        *,
+        type: str | None = "all",
+        status: str | None = None,
+        platform: str | None = None,
+        days: int | None = 7,
+        bucket_seconds: int | None = 3600,
+        from_: datetime | str | None = None,
+        to: datetime | str | None = None,
+        route: str | None = None,
+        error: str | None = None,
+        account_id: str | None = None,
+        status_code: str | None = None,
+        api_key_id: str | None = None,
+        include_read_receipts: bool | None = False,
+    ) -> dict[str, Any]:
+        """Count activity logs over time"""
+        params = self._build_query(
+            {
+                "type": type,
+                "status": status,
+                "platform": platform,
+                "days": days,
+                "bucketSeconds": bucket_seconds,
+                "from": from_,
+                "to": to,
+                "route": route,
+                "error": error,
+                "accountId": account_id,
+                "statusCode": status_code,
+                "apiKeyId": api_key_id,
+                "includeReadReceipts": include_read_receipts,
+            }
+        )
+        return self._client._get("/v1/logs/histogram", params=params)
+
     def list_logs(
         self,
         *,
@@ -145,6 +240,101 @@ class LogsResource:
             }
         )
         return self._client._get("/v1/logs", params=params)
+
+    async def aexport_logs(
+        self,
+        *,
+        format: str | None = "ndjson",
+        type: str | None = "all",
+        status: str | None = None,
+        platform: str | None = None,
+        search: str | None = None,
+        days: int | None = 7,
+        from_: datetime | str | None = None,
+        to: datetime | str | None = None,
+        route: str | None = None,
+        error: str | None = None,
+        account_id: str | None = None,
+        status_code: str | None = None,
+        api_key_id: str | None = None,
+        include_read_receipts: bool | None = False,
+    ) -> dict[str, Any]:
+        """Export activity logs (async)"""
+        params = self._build_query(
+            {
+                "format": format,
+                "type": type,
+                "status": status,
+                "platform": platform,
+                "search": search,
+                "days": days,
+                "from": from_,
+                "to": to,
+                "route": route,
+                "error": error,
+                "accountId": account_id,
+                "statusCode": status_code,
+                "apiKeyId": api_key_id,
+                "includeReadReceipts": include_read_receipts,
+            }
+        )
+        return await self._client._aget("/v1/logs/export", params=params)
+
+    async def aget_log_facets(
+        self,
+        *,
+        days: int | None = 7,
+        from_: datetime | str | None = None,
+        search: str | None = None,
+        include_read_receipts: bool | None = False,
+    ) -> dict[str, Any]:
+        """Count activity logs by field value (async)"""
+        params = self._build_query(
+            {
+                "days": days,
+                "from": from_,
+                "search": search,
+                "includeReadReceipts": include_read_receipts,
+            }
+        )
+        return await self._client._aget("/v1/logs/facets", params=params)
+
+    async def aget_log_histogram(
+        self,
+        *,
+        type: str | None = "all",
+        status: str | None = None,
+        platform: str | None = None,
+        days: int | None = 7,
+        bucket_seconds: int | None = 3600,
+        from_: datetime | str | None = None,
+        to: datetime | str | None = None,
+        route: str | None = None,
+        error: str | None = None,
+        account_id: str | None = None,
+        status_code: str | None = None,
+        api_key_id: str | None = None,
+        include_read_receipts: bool | None = False,
+    ) -> dict[str, Any]:
+        """Count activity logs over time (async)"""
+        params = self._build_query(
+            {
+                "type": type,
+                "status": status,
+                "platform": platform,
+                "days": days,
+                "bucketSeconds": bucket_seconds,
+                "from": from_,
+                "to": to,
+                "route": route,
+                "error": error,
+                "accountId": account_id,
+                "statusCode": status_code,
+                "apiKeyId": api_key_id,
+                "includeReadReceipts": include_read_receipts,
+            }
+        )
+        return await self._client._aget("/v1/logs/histogram", params=params)
 
     async def alist_logs(
         self,

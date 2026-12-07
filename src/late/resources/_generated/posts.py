@@ -289,6 +289,22 @@ class PostsResource:
         )
         return self._client._post("/v1/posts/bulk-upload", params=params)
 
+    def bulk_delete_posts(
+        self, *, post_ids: Any | None = None, filters: Any | None = None
+    ) -> dict[str, Any]:
+        """Delete posts in bulk"""
+        payload = self._build_body(
+            {
+                "postIds": post_ids,
+                "filters": filters,
+            }
+        )
+        return self._client._delete("/v1/posts/bulk-delete", data=payload)
+
+    def hide_post(self, post_id: str) -> dict[str, Any]:
+        """Hide post"""
+        return self._client._post(f"/v1/posts/{post_id}/hide")
+
     def retry_post(
         self, post_id: str, *, platforms: list[dict[str, Any]] | None = None
     ) -> dict[str, Any]:
@@ -613,6 +629,22 @@ class PostsResource:
             }
         )
         return await self._client._apost("/v1/posts/bulk-upload", params=params)
+
+    async def abulk_delete_posts(
+        self, *, post_ids: Any | None = None, filters: Any | None = None
+    ) -> dict[str, Any]:
+        """Delete posts in bulk (async)"""
+        payload = self._build_body(
+            {
+                "postIds": post_ids,
+                "filters": filters,
+            }
+        )
+        return await self._client._adelete("/v1/posts/bulk-delete", data=payload)
+
+    async def ahide_post(self, post_id: str) -> dict[str, Any]:
+        """Hide post (async)"""
+        return await self._client._apost(f"/v1/posts/{post_id}/hide")
 
     async def aretry_post(
         self, post_id: str, *, platforms: list[dict[str, Any]] | None = None

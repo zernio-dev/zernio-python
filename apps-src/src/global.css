@@ -119,12 +119,18 @@ img { display: block; }
 .icon { width: var(--size-icon-md); height: var(--size-icon-md); flex: none; }
 .icon-sm { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
 
-.app { padding: 2px 0 4px; }
-.app-fullscreen { min-height: 100vh; max-width: 960px; margin: 0 auto; padding: 12px 12px calc(var(--safe-bottom, 0px) + 112px); background: var(--bg-base); }
+/* An inset all round, so panels and buttons never touch the host's frame; the host's safe-area insets add to it. */
+.app { padding: calc(4px + var(--inset-top, 0px)) calc(12px + var(--inset-right, 0px)) 12px calc(12px + var(--inset-left, 0px)); }
+/* A frame the host will not grow (fixed height, or it ignored our size report):
+   fit it. The header stays, the screen scrolls, the screen's actions stick to the bottom. */
+.app-bounded { padding-bottom: 4px; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.app-bounded > .header { flex: none; }
+.app-bounded > .stack-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.app-fullscreen { min-height: 100vh; max-width: 960px; margin: 0 auto; padding: calc(12px + var(--inset-top, 0px)) calc(12px + var(--inset-right, 0px)) calc(var(--safe-bottom, 0px) + 112px) calc(12px + var(--inset-left, 0px)); background: var(--bg-base); }
 .header { display: flex; align-items: center; gap: 8px; min-height: var(--size-control-md); margin-bottom: 8px; }
 .crumb { color: var(--text-tertiary); }
 .crumb::before { content: "/"; margin-right: 8px; color: var(--border-default); }
-.header-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--text-tertiary); }
+.header-actions { margin-right: -8px; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; color: var(--text-tertiary); }
 
 /* 28. Underline tabs: the active one marked, the rest grey; hover darkens the text only. */
 .tabs { display: flex; gap: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border-default); }
@@ -139,6 +145,12 @@ img { display: block; }
   border: 1px solid var(--border-default);
   border-radius: var(--radius-surface);
   background: var(--bg-raised);
+}
+/* More content under the bar: fade it out above the bar so the cut reads as "scroll". */
+.app-bounded .stack-more .actions-sticky::before {
+  content: ""; position: absolute; left: 1px; right: 1px; bottom: 100%; height: 16px;
+  margin-bottom: 1px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bg-raised));
 }
 .section-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -202,6 +214,8 @@ button.kpi:hover { background: var(--fill-hover); }
 .row-name > * { overflow: hidden; text-overflow: ellipsis; }
 .row-secondary { color: var(--text-tertiary); }
 .row-fix { min-width: 96px; display: flex; justify-content: flex-end; flex: none; }
+/* A row without a fix puts its state at the right edge, like the rest. */
+.row-fix:empty { display: none; }
 .row-actions { display: inline-flex; align-items: center; gap: 4px; }
 .platform-tiles { display: inline-flex; align-items: center; gap: 2px; flex: none; }
 
@@ -253,7 +267,15 @@ button.kpi:hover { background: var(--fill-hover); }
 .btn:focus-visible { outline: none; border-color: var(--border-focus); }
 .btn-primary:focus-visible { background: var(--brand-hover); }
 
-.actions { display: flex; align-items: center; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions-hint { flex: 1 1 160px; min-width: 0; color: var(--text-tertiary); }
+/* A screen's closing actions stay in reach when the screen scrolls inside its frame. */
+.app-bounded .actions-sticky {
+  position: sticky; bottom: 0; z-index: 1;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-raised);
+}
 
 /* 15. A notice is coloured text with its icon, no fill, no border. */
 .notice { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
@@ -279,8 +301,11 @@ button.kpi:hover { background: var(--fill-hover); }
 
 @media (max-width: 420px) {
   .kpi { padding: 8px; }
+  .actions-sticky:not(:has(.actions-hint)) > .btn { flex: 1 1 0; min-width: 0; }
   .type-metric { font-size: 16px; line-height: 24px; }
   .row-fix { min-width: 0; }
+  /* Narrow: a row with a fix button lets the button speak (e.g. Connect); its pill would squeeze the name. */
+  .row:has(.row-fix .btn) > .status-pill { display: none; }
   .row-secondary { display: none; }
   .share-col { display: none; }
 }

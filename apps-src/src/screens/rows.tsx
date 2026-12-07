@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { type Account, type FailedPost, formatDate, platformName } from "../api";
 import { Button, PlatformTile, PlatformTiles, Row, StatusPill, type Tone } from "../ui";
-import type { Ctx } from "./context";
+import { askLabel, type Ctx } from "./context";
 
 /** 48. Green works, amber needs action, red is broken. */
 const ACCOUNT_STATE: Record<Account["status"], { label: string; tone: Tone }> = {
@@ -72,12 +72,12 @@ export function AccountRow({ ctx, account }: { ctx: Ctx; account: Account }) {
           <Button
             size="sm"
             onClick={() =>
-              ctx.ask(
+              void ctx.ask(
                 `My ${platformName(account.platform)} account ${handle ?? account.accountId} (account_id ${account.accountId}) shows "${reason || state.label}" in Zernio. Help me fix it.`,
               )
             }
           >
-            Ask Claude
+            {askLabel(ctx)}
           </Button>
         ) : null
       }
@@ -121,7 +121,9 @@ export function FailedPostRow({ ctx, post }: { ctx: Ctx; post: FailedPost }) {
         )
       }
       fix={
-        state === "queued" ? null : (
+        state === "queued" ? null : !ctx.hostGuardsWrites ? (
+          <Button size="sm" onClick={() => void ctx.ask(`Retry my failed Zernio post ${post.id}.`)}>Ask to retry</Button>
+        ) : (
           <Button size="sm" disabled={state === "busy"} onClick={() => void retry()}>
             {state === "busy" ? "Retrying…" : "Retry"}
           </Button>

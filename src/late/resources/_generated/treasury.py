@@ -172,6 +172,19 @@ class TreasuryResource:
         )
         return self._client._post("/v1/balance/top-ups/preview", data=payload)
 
+    def create_hosted_topup(
+        self, funding_key: str, amount_cents: int, expected_total_cents: int
+    ) -> dict[str, Any]:
+        """Add funds on a hosted payment page"""
+        payload = self._build_body(
+            {
+                "fundingKey": funding_key,
+                "amountCents": amount_cents,
+                "expectedTotalCents": expected_total_cents,
+            }
+        )
+        return self._client._post("/v1/balance/top-ups/hosted", data=payload)
+
     def get_topup_receipt(
         self, topup_id: str, *, download: bool | None = None
     ) -> dict[str, Any]:
@@ -258,6 +271,27 @@ class TreasuryResource:
         """Cancel an unpaid payout batch"""
         return self._client._post(f"/v1/payout-batches/{batch_id}/cancel")
 
+    def list_payment_methods(self) -> dict[str, Any]:
+        """List saved cards"""
+        return self._client._get("/v1/billing/payment-methods")
+
+    def create_payment_method_setup_link(
+        self, *, make_default: bool | None = True
+    ) -> dict[str, Any]:
+        """Get a link to add a card"""
+        payload = self._build_body(
+            {
+                "makeDefault": make_default,
+            }
+        )
+        return self._client._post(
+            "/v1/billing/payment-methods/setup-link", data=payload
+        )
+
+    def get_payment_method_setup_link(self, session_id: str) -> dict[str, Any]:
+        """Get where a card link stands"""
+        return self._client._get(f"/v1/billing/payment-methods/setup-link/{session_id}")
+
     async def aget_balance(self) -> dict[str, Any]:
         """Get balance (async)"""
         return await self._client._aget("/v1/balance")
@@ -332,6 +366,19 @@ class TreasuryResource:
             }
         )
         return await self._client._apost("/v1/balance/top-ups/preview", data=payload)
+
+    async def acreate_hosted_topup(
+        self, funding_key: str, amount_cents: int, expected_total_cents: int
+    ) -> dict[str, Any]:
+        """Add funds on a hosted payment page (async)"""
+        payload = self._build_body(
+            {
+                "fundingKey": funding_key,
+                "amountCents": amount_cents,
+                "expectedTotalCents": expected_total_cents,
+            }
+        )
+        return await self._client._apost("/v1/balance/top-ups/hosted", data=payload)
 
     async def aget_topup_receipt(
         self, topup_id: str, *, download: bool | None = None
@@ -418,3 +465,26 @@ class TreasuryResource:
     async def acancel_payout_batch(self, batch_id: str) -> dict[str, Any]:
         """Cancel an unpaid payout batch (async)"""
         return await self._client._apost(f"/v1/payout-batches/{batch_id}/cancel")
+
+    async def alist_payment_methods(self) -> dict[str, Any]:
+        """List saved cards (async)"""
+        return await self._client._aget("/v1/billing/payment-methods")
+
+    async def acreate_payment_method_setup_link(
+        self, *, make_default: bool | None = True
+    ) -> dict[str, Any]:
+        """Get a link to add a card (async)"""
+        payload = self._build_body(
+            {
+                "makeDefault": make_default,
+            }
+        )
+        return await self._client._apost(
+            "/v1/billing/payment-methods/setup-link", data=payload
+        )
+
+    async def aget_payment_method_setup_link(self, session_id: str) -> dict[str, Any]:
+        """Get where a card link stands (async)"""
+        return await self._client._aget(
+            f"/v1/billing/payment-methods/setup-link/{session_id}"
+        )

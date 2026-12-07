@@ -150,3 +150,27 @@ async def test_muse_challenge_file(token, status):
     if status == 200:
         assert response.text == f"muse-challenge={MUSE_CHALLENGE_TOKEN}"
         assert response.headers["content-type"].startswith("text/plain")
+
+
+@pytest.mark.parametrize("configured", [True, False])
+async def test_google_connected_apps_challenge_file(monkeypatch, configured):
+    from late.mcp import http_server
+
+    body = '{"challenge":"abc123"}'
+    monkeypatch.setattr(
+        http_server, "GOOGLE_CONNECTED_APPS_CHALLENGE", body if configured else ""
+    )
+    app = build_app()
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client,
+    ):
+        response = await client.get("/.well-known/google-connected-apps")
+    if configured:
+        assert response.status_code == 200
+        assert response.text == body
+        assert response.headers["content-type"].startswith("application/json")
+    else:
+        assert response.status_code == 404

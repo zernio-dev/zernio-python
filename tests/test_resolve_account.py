@@ -120,8 +120,11 @@ def test_ambiguous_selection_in_a_huge_workspace_says_the_list_is_cut(
 def test_no_match_without_profile_spends_no_second_request(client: Late) -> None:
     route = respx.get(f"{API}/v1/accounts").mock(return_value=_page([]))
 
-    with pytest.raises(ValueError, match="No twitter account found"):
+    with pytest.raises(ValueError, match="No twitter account connected") as exc_info:
         _resolve_account(client, "twitter")
+
+    assert "https://zernio.com/dashboard/connections" in str(exc_info.value)
+    assert "connect_get_connect_url (platform=twitter" in str(exc_info.value)
 
     assert route.call_count == 1
 

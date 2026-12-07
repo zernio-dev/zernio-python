@@ -43,6 +43,12 @@ MUSE_CHALLENGE_TOKEN = os.getenv(
     "MUSE_CHALLENGE_TOKEN",
     "d86b1ebf67cc8cb2fbfaa00176ba2981b871f8dddd03c3ac70593b969455f8ea",
 )
+# Google Connected Apps Platform (Gemini) domain verification: Google Connected
+# Console issues a JSON challenge token file that must be served verbatim at
+# this path on the MCP server's domain, with HTTP 200 and no redirects. Set the
+# env var to the exact file body the console shows; unset answers 404.
+ENDPOINT_GOOGLE_CONNECTED_APPS = "/.well-known/google-connected-apps"
+GOOGLE_CONNECTED_APPS_CHALLENGE = os.getenv("GOOGLE_CONNECTED_APPS_CHALLENGE", "")
 
 # --- OAuth 2.0 protected-resource discovery (RFC 9728 / MCP authorization spec) ---
 # This MCP server is a *resource server*: it does not mint tokens, it accepts
@@ -67,6 +73,15 @@ MCP_PUBLIC_URL = os.getenv("MCP_PUBLIC_URL", "https://mcp.zernio.com")
 
 # The Zernio authorization server that issues OAuth tokens for this resource.
 OAUTH_AUTHORIZATION_SERVER = "https://zernio.com"
+
+# RFC 8414 authorization-server metadata path. Clients that skip RFC 9728 and
+# look for it at the domain root of the MCP URL (HubSpot's MCP connector does:
+# it fetches https://mcp.zernio.com/.well-known/oauth-authorization-server)
+# get the authorization server's document relayed verbatim from this origin.
+ENDPOINT_OAUTH_AUTHORIZATION_SERVER = "/.well-known/oauth-authorization-server"
+OAUTH_AUTHORIZATION_SERVER_METADATA_URL = (
+    f"{OAUTH_AUTHORIZATION_SERVER}{ENDPOINT_OAUTH_AUTHORIZATION_SERVER}"
+)
 
 # OAuth scopes advertised in protected-resource metadata. Mirrors the set the
 # authorization server defines at zernio.com/.well-known/oauth-authorization-server
@@ -97,6 +112,7 @@ OAUTH_SCOPES = [
     "campaigns:read",
     "money:read",
     "automations:read",
+    "analytics:write",
 ]
 
 # Documentation

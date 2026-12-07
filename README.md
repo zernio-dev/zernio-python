@@ -271,6 +271,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `posts.list_posts()` | List posts |
+| `posts.bulk_delete_posts()` | Delete posts in bulk |
 | `posts.bulk_upload_posts()` | Bulk upload from CSV |
 | `posts.create_post()` | Create post |
 | `posts.get_post()` | Get post |
@@ -278,6 +279,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `posts.update_post_metadata()` | Update post metadata |
 | `posts.delete_post()` | Delete post |
 | `posts.edit_post()` | Edit published post |
+| `posts.hide_post()` | Hide post |
 | `posts.pin_post()` | Pin post |
 | `posts.retry_post()` | Retry failed post |
 | `posts.review_post()` | Approve or reject a post |
@@ -360,8 +362,13 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `analytics.get_analytics()` | Get post analytics |
 | `analytics.get_analytics_dashboard()` | Get an analytics dashboard |
 | `analytics.get_analytics_delta()` | Analytics changed since a cursor |
+| `analytics.get_analytics_share_card()` | Get a period's shareable stats |
+| `analytics.get_analytics_share_card_image()` | Get a period's share card image |
 | `analytics.get_best_time_to_post()` | Get best times to post |
+| `analytics.get_campaign_manager_floodlight_report()` | Get a Campaign Manager 360 Floodlight report |
+| `analytics.get_campaign_manager_standard_report()` | Get a Campaign Manager 360 standard report |
 | `analytics.get_content_decay()` | Get content performance decay |
+| `analytics.get_content_format_breakdown()` | Get performance by content format |
 | `analytics.get_daily_metrics()` | Get daily aggregated metrics |
 | `analytics.get_facebook_demographics()` | Get Facebook Page demographics |
 | `analytics.get_facebook_page_insights()` | Get Facebook Page insights |
@@ -421,6 +428,9 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `webhooks.create_webhook_settings()` | Create webhook |
+| `webhooks.get_webhook_delivery_stats()` | Get delivery stats per webhook |
+| `webhooks.get_webhook_log_facets()` | Count webhook deliveries by status and event |
+| `webhooks.get_webhook_log_histogram()` | Count webhook deliveries over time |
 | `webhooks.get_webhook_logs()` | List webhook delivery logs |
 | `webhooks.get_webhook_settings()` | List webhooks |
 | `webhooks.update_webhook_settings()` | Update webhook |
@@ -458,17 +468,26 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Usage
 | Method | Description |
 |--------|-------------|
+| `usage.get_ads_addon_access()` | Check Ads add-on access |
+| `usage.get_analytics_addon_access()` | Check Analytics add-on access |
 | `usage.get_billing()` | Account billing snapshot (plan, cycle, balance, caps, status) |
+| `usage.get_billing_details()` | Get billing details |
 | `usage.get_calls_usage()` | Calling usage and cost |
+| `usage.get_inbox_addon_access()` | Check Inbox add-on access |
 | `usage.get_sms_usage()` | SMS usage (volumes) |
 | `usage.get_usage()` | Usage snapshot (default) or billed-spend metering (with params) |
 | `usage.get_usage_stats()` | Get plan and usage snapshot (plan, limits, payment status) |
 | `usage.get_x_api_pricing()` | Get X API pricing table |
+| `usage.update_auto_upgrade()` | Turn plan auto-upgrade on or off |
+| `usage.update_billing_details()` | Update billing details |
 
 ### Logs
 | Method | Description |
 |--------|-------------|
 | `logs.list_logs()` | List activity logs |
+| `logs.get_log_facets()` | Count activity logs by field value |
+| `logs.get_log_histogram()` | Count activity logs over time |
+| `logs.export_logs()` | Export activity logs |
 
 ### Connect (OAuth)
 | Method | Description |
@@ -524,6 +543,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.get_subreddit_rules()` | Get subreddit rules |
 | `connect.get_telegram_connect_status()` | Generate Telegram code |
 | `connect.get_webflow_connect_url()` | Get Webflow OAuth URL |
+| `connect.get_wechat_connect_url()` | Get WeChat QR authorization URL |
 | `connect.get_wechat_ip_whitelist()` | Get WeChat IP whitelist |
 | `connect.get_whats_app_sdk_config()` | Get Embedded Signup SDK config |
 | `connect.get_wix_connect_url()` | Get Wix site install URL |
@@ -549,23 +569,29 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `connect.complete_telegram_connect()` | Check Telegram status |
 | `connect.complete_whats_app_phone_selection()` | Complete number selection |
 | `connect.configure_tik_tok_ads_brand_identity()` | Set TikTok brand identity |
+| `connect.connect_ad_roll_ads_credentials()` | Connect AdRoll conversions |
 | `connect.connect_ads()` | Connect ads for a platform |
 | `connect.connect_app_lovin_ads_credentials()` | Connect an AppLovin account (not available yet) |
 | `connect.connect_attentive_credentials()` | Connect an Attentive company |
 | `connect.connect_awin_credentials()` | Connect an Awin advertiser |
 | `connect.connect_bluesky_credentials()` | Connect Bluesky account |
 | `connect.connect_chargebee_credentials()` | Connect a Chargebee site |
+| `connect.connect_criteo_ads_credentials()` | Connect a Criteo partner |
+| `connect.connect_custom_endpoint_credentials()` | Connect a custom endpoint |
 | `connect.connect_discord_channel()` | Connect a Discord channel |
 | `connect.connect_impact_credentials()` | Connect an Impact program |
 | `connect.connect_klaviyo_credentials()` | Connect a Klaviyo account |
 | `connect.connect_line_credentials()` | Connect LINE Official Account |
 | `connect.connect_mailchimp_credentials()` | Connect a Mailchimp account |
+| `connect.connect_nextdoor_ads_credentials()` | Connect Nextdoor Ads conversions |
 | `connect.connect_open_ai_ads_credentials()` | Connect an OpenAI Ads account |
 | `connect.connect_outbrain_ads_credentials()` | Connect an Outbrain marketer |
 | `connect.connect_paddle_credentials()` | Connect a Paddle account |
+| `connect.connect_quora_ads_credentials()` | Connect Quora Ads conversions |
 | `connect.connect_shopify_with_token()` | Connect a Shopify store with a custom-app Admin token |
 | `connect.connect_slack_channel()` | Connect a Slack channel |
 | `connect.connect_snapchat_ads_credentials()` | Connect a Snapchat Ads pixel |
+| `connect.connect_spotify_ads_credentials()` | Connect Spotify Ads conversions |
 | `connect.connect_taboola_ads_credentials()` | Connect a Taboola account |
 | `connect.connect_trade_desk_ads_credentials()` | Connect a Trade Desk tracking tag |
 | `connect.connect_trade_desk_ads_partner()` | Connect a Trade Desk partner for ads management |
@@ -653,6 +679,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.list_advertisable_applications()` | List advertisable apps |
 | `ad_accounts.list_custom_conversions()` | List custom conversions |
 | `ad_accounts.list_high_demand_periods()` | List high-demand periods |
+| `ad_accounts.list_managed_ad_reviews()` | List the Zernio check of ads |
 | `ad_accounts.list_meta_business_users()` | Business users |
 | `ad_accounts.list_meta_businesses()` | Businesses list |
 | `ad_accounts.list_page_users()` | Page users of a business |
@@ -663,18 +690,29 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.create_ad_negative_keyword_list()` | Create a negative keyword list |
 | `ad_accounts.create_custom_conversion()` | Create custom conversion |
 | `ad_accounts.create_high_demand_period()` | Schedule a budget increase |
+| `ad_accounts.create_managed_ad_account_page_portfolio()` | Create a business portfolio for the Page |
+| `ad_accounts.create_managed_ads_document_upload()` | Get an upload link for a verification document |
+| `ad_accounts.create_managed_ads_enrollment()` | Apply for ad accounts by Zernio |
 | `ad_accounts.create_value_rule_set()` | Create a value rule set |
+| `ad_accounts.create_zernio_managed_ad_account()` | Open an ad account by Zernio |
 | `ad_accounts.get_ad_account_billing()` | Get ad account billing |
 | `ad_accounts.get_ad_account_finance()` | Ad account finances |
 | `ad_accounts.get_ad_account_health()` | Check an ad account before creating ads |
 | `ad_accounts.get_ad_account_hierarchy()` | Get manager account hierarchy |
 | `ad_accounts.get_ad_account_live_entities()` | Read an ad account's campaigns and ad sets live |
+| `ad_accounts.get_ad_budget()` | Get the ad budget of ad accounts by Zernio |
 | `ad_accounts.get_ad_comments()` | List comments on an ad |
 | `ad_accounts.get_ad_negative_keyword_list()` | Get a negative keyword list |
+| `ad_accounts.get_ad_spend_statement()` | Get the ad spend statement |
 | `ad_accounts.get_ads_activity_log()` | Ad account change / audit log |
 | `ad_accounts.get_dsa_defaults()` | Get ad account DSA defaults |
 | `ad_accounts.get_dsa_recommendations()` | Get DSA recommendations |
 | `ad_accounts.get_ios_fourteen_campaign_limits()` | Get iOS 14 campaign limits |
+| `ad_accounts.get_managed_ad_account_page()` | Get the Page step of a Meta ad account by Zernio |
+| `ad_accounts.get_managed_ads_capabilities()` | What ad accounts by Zernio cannot run |
+| `ad_accounts.get_managed_ads_enrollment()` | Get the application for ad accounts by Zernio |
+| `ad_accounts.get_managed_app_authorization()` | Check a Meta app's authorization of an ad account by Zernio |
+| `ad_accounts.get_managed_merchant_center()` | Get the Merchant Center of a Google ad account by Zernio |
 | `ad_accounts.get_value_rule_set()` | Read a value rule set |
 | `ad_accounts.update_account_call_assets()` | Update account call assets |
 | `ad_accounts.update_account_callouts()` | Update account callouts |
@@ -684,6 +722,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.update_ad_account_manager_link()` | Accept, decline, cancel or end a manager link |
 | `ad_accounts.update_ad_label()` | Update a Google Ads label |
 | `ad_accounts.update_ad_negative_keyword_list()` | Rename a negative keyword list |
+| `ad_accounts.update_managed_ads_enrollment()` | Add verification details to the application |
 | `ad_accounts.update_value_rule_set()` | Replace a value rule set |
 | `ad_accounts.delete_ad_comment()` | Delete an ad comment |
 | `ad_accounts.delete_ad_negative_keyword_list()` | Delete a negative keyword list |
@@ -692,14 +731,26 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.add_account_callouts()` | Add account callouts |
 | `ad_accounts.add_account_sitelinks()` | Add account sitelinks |
 | `ad_accounts.add_account_structured_snippets()` | Add account snippets |
+| `ad_accounts.ask_managed_ads_owner()` | Ask an owner to finish the application |
 | `ad_accounts.assign_ad_account_user()` | Assign a user to an ad account |
 | `ad_accounts.assign_page_user()` | Assign a user to a Page |
 | `ad_accounts.attach_ad_label()` | Attach a Google Ads label |
+| `ad_accounts.change_managed_ads_contact_email()` | Change the application's contact email |
+| `ad_accounts.check_managed_ad_account_page()` | Re-check the Page step now |
+| `ad_accounts.check_managed_merchant_center()` | Check the Merchant Center website now |
+| `ad_accounts.close_managed_ad_account()` | Close an ad account by Zernio |
+| `ad_accounts.connect_managed_ad_account_conversions()` | Connect conversion tracking to an ad account by Zernio |
+| `ad_accounts.connect_managed_ad_account_page()` | Connect a Page to a Meta ad account by Zernio |
 | `ad_accounts.detach_ad_label()` | Detach a Google Ads label |
+| `ad_accounts.dispute_managed_ad_review()` | Ask a person to review an ad |
 | `ad_accounts.edit_ad_negative_keyword_list_keywords()` | Add or remove negative list keywords |
 | `ad_accounts.hide_ad_comment()` | Hide or unhide an ad comment |
 | `ad_accounts.invite_ad_account_to_manager()` | Invite a client account to a manager |
 | `ad_accounts.invite_ad_account_user()` | Invite a user to an ad account by email |
+| `ad_accounts.keep_managed_ad_account()` | Keep an unused ad account by Zernio |
+| `ad_accounts.pause_managed_ad_account()` | Pause an ad account by Zernio |
+| `ad_accounts.prefill_managed_ads_enrollment()` | Look up the business in a public registry |
+| `ad_accounts.recheck_managed_ad_review()` | Ask for a recheck of a paused ad |
 | `ad_accounts.remove_account_call_asset()` | Remove account call asset |
 | `ad_accounts.remove_account_callout()` | Remove account callout |
 | `ad_accounts.remove_account_sitelink()` | Remove account sitelink |
@@ -709,8 +760,14 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.remove_page_user()` | Remove a user from a Page |
 | `ad_accounts.replace_ad_negative_keyword_list_keywords()` | Replace negative list keywords |
 | `ad_accounts.reply_to_ad_comment()` | Reply to an ad comment |
+| `ad_accounts.resend_managed_ads_verification()` | Resend the contact email code |
+| `ad_accounts.resume_managed_ad_account()` | Resume an ad account by Zernio |
 | `ad_accounts.revoke_ad_account_user_invitation()` | Revoke a user access invitation |
+| `ad_accounts.set_managed_ad_account_monthly_cap()` | Set the monthly cap of an ad account by Zernio |
 | `ad_accounts.set_up_ad_account_billing()` | Set up ad account billing (monthly invoicing) |
+| `ad_accounts.start_managed_merchant_center()` | Set up Merchant Center for a Google ad account by Zernio |
+| `ad_accounts.stop_managed_ad_account_spend()` | Stop all ad spend on an ad account by Zernio |
+| `ad_accounts.verify_managed_ads_contact_email()` | Confirm the application's contact email |
 | `ad_accounts.withdraw_ad_account_user_invitation_approval()` | Withdraw an invitation awaiting multi-party approval |
 
 ### Ad Audiences
@@ -911,6 +968,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Automations
 | Method | Description |
 |--------|-------------|
+| `automations.list_ai_provider_keys()` | List AI provider keys |
 | `automations.list_automation_actions()` | List automation actions |
 | `automations.list_automation_approvals()` | List an automation's approval requests |
 | `automations.list_automation_checks()` | List an automation's checks |
@@ -928,10 +986,12 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `automations.get_automation_test_sample()` | Get a sample test body for an automation |
 | `automations.get_shared_automation_template()` | Get a shared automation template |
 | `automations.get_zernio_automation_template()` | Get a Zernio automation template |
+| `automations.update_ai_provider_fallback()` | Let members use the workspace's AI keys |
 | `automations.update_automation()` | Edit an automation |
 | `automations.update_automation_ad_account_controls()` | Update one ad account's controls |
 | `automations.update_automation_controls()` | Turn every ad automation off or on |
 | `automations.update_automation_template()` | Update an automation template |
+| `automations.delete_ai_provider_key()` | Remove an AI provider key |
 | `automations.delete_automation()` | Delete an automation |
 | `automations.delete_automation_template()` | Delete an automation template |
 | `automations.activate_automation()` | Turn an automation on |
@@ -945,6 +1005,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `automations.preview_automation()` | Preview a saved automation |
 | `automations.preview_automation_draft()` | Preview an unsaved automation |
 | `automations.reject_automation_approval()` | Reject an approval request |
+| `automations.set_ai_provider_key()` | Set an AI provider key |
 | `automations.take_over_automation()` | Take over an automation |
 | `automations.test_automation()` | Test an automation on a sample event |
 
@@ -1089,7 +1150,9 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `comment_automations.list_comment_automations()` | List comment-to-DM automations |
 | `comment_automations.create_comment_automation()` | Create comment-to-DM automation |
 | `comment_automations.get_comment_automation()` | Get automation details |
+| `comment_automations.get_comment_link_tracking()` | Get comment-to-DM link tracking |
 | `comment_automations.update_comment_automation()` | Update automation settings |
+| `comment_automations.update_comment_link_tracking()` | Turn comment-to-DM link tracking on or off |
 | `comment_automations.delete_comment_automation()` | Delete automation |
 
 ### Comments (Inbox)
@@ -1250,6 +1313,11 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.list_event_names()` | List stored event names |
 | `conversions.list_events()` | List stored events |
 | `conversions.list_forwarding_rules()` | List forwarding rules |
+| `conversions.list_tag_manager_containers()` | List Google Tag Manager containers |
+| `conversions.list_tracking_site_ad_accounts()` | List a profile's ad accounts that can receive conversions |
+| `conversions.list_tracking_site_ad_clicks()` | List a tracking site's ad clicks by platform |
+| `conversions.list_tracking_site_recent_hits()` | List a tracking site's latest hits |
+| `conversions.list_tracking_site_seen_events()` | List unmapped events seen on a tracking site |
 | `conversions.list_tracking_sites()` | List tracking sites |
 | `conversions.create_ad_conversion_destination()` | Create a conversion destination |
 | `conversions.create_ad_custom_conversion()` | Create custom conversion |
@@ -1273,6 +1341,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.get_ltv_cohorts()` | Get buyer cohorts by first purchase month and first channel |
 | `conversions.get_survey_answers()` | Get post-purchase survey answers |
 | `conversions.get_tracking_site()` | Get a tracking site |
+| `conversions.get_tracking_site_dns_setup()` | Get a one-click DNS setup link for a tracking site |
 | `conversions.update_ad_conversion_destination()` | Update a conversion destination |
 | `conversions.update_ad_conversion_goals()` | Update account conversion goals |
 | `conversions.update_conversion_action()` | Update a conversion action's settings |
@@ -1288,16 +1357,22 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `conversions.add_ad_conversion_associations()` | Associate campaigns |
 | `conversions.add_conversion_associations()` | Associate campaigns |
 | `conversions.adjust_conversions()` | Adjust uploaded conversions |
+| `conversions.check_tracking_site_hostname()` | Check a tracking site's custom subdomain now |
 | `conversions.check_tracking_site_proxy()` | Check a tracking site's own-domain path |
 | `conversions.check_tracking_site_tag()` | Check the tag on a tracking site's homepage |
+| `conversions.install_tracking_site_with_tag_manager()` | Install a tracking site's tag through Google Tag Manager |
+| `conversions.link_tracking_site_ad_account()` | Send a profile's conversions to an ad account |
 | `conversions.remove_ad_conversion_associations()` | Remove associated campaigns |
 | `conversions.remove_conversion_associations()` | Remove associated campaigns |
 | `conversions.remove_custom_conversion_goal()` | Remove a custom conversion goal |
 | `conversions.restate_event()` | Change a stored event's value |
 | `conversions.retract_event()` | Retract a stored event |
+| `conversions.retry_tracking_site_install()` | Retry a tracking site's tag install |
 | `conversions.rotate_tracking_site_key()` | Rotate a tracking site's key |
 | `conversions.send_conversions()` | Send conversion events to one destination (legacy) |
 | `conversions.send_events()` | Send events to every destination |
+| `conversions.send_tracking_site_install_email()` | Email a tracking site's install line |
+| `conversions.test_custom_endpoint()` | Send a test event to a custom endpoint |
 
 ### Creator Campaigns
 | Method | Description |
@@ -1637,6 +1712,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Messaging Ads
 | Method | Description |
 |--------|-------------|
+| `messaging_ads.list_ad_presets()` | List ad presets |
 | `messaging_ads.create_call_ad()` | Create Click-to-Call ad |
 | `messaging_ads.create_ctwa_ad()` | Create CTWA ad (deprecated) |
 | `messaging_ads.create_messaging_ad()` | Create messaging ad |
@@ -1657,6 +1733,15 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `metrics.query_google_analytics()` | Run a GA4 standard or realtime report on one property |
 | `metrics.query_meta_ads()` | Run a Meta Marketing API insights query on one ad account |
 | `metrics.query_tik_tok_ads()` | Run a TikTok Marketing API report on one advertiser |
+
+### OAuth Server
+| Method | Description |
+|--------|-------------|
+| `oauth_server.get_o_auth_user_info()` | Get the signed-in user |
+| `oauth_server.delete_o_auth_client()` | Delete an OAuth client |
+| `oauth_server.exchange_o_auth_token()` | Exchange a code or refresh token |
+| `oauth_server.register_o_auth_client()` | Register an OAuth client |
+| `oauth_server.revoke_o_auth_token()` | Revoke a token |
 
 ### Phone Numbers
 | Method | Description |
@@ -1850,13 +1935,17 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | Method | Description |
 |--------|-------------|
 | `treasury.list_payees()` | List payees |
+| `treasury.list_payment_methods()` | List saved cards |
 | `treasury.list_topups()` | List top-ups |
 | `treasury.list_transfers()` | List transfers |
+| `treasury.create_hosted_topup()` | Add funds on a hosted payment page |
 | `treasury.create_payee_onboarding_link()` | Create a payee onboarding link |
+| `treasury.create_payment_method_setup_link()` | Get a link to add a card |
 | `treasury.create_topup()` | Add funds |
 | `treasury.create_transfer()` | Create a transfer (removed) |
 | `treasury.get_auto_recharge()` | Get auto top-up settings |
 | `treasury.get_balance()` | Get balance |
+| `treasury.get_payment_method_setup_link()` | Get where a card link stands |
 | `treasury.get_payout_batch()` | Get a payout batch |
 | `treasury.get_topup_invoice()` | Get a top-up invoice |
 | `treasury.get_topup_receipt()` | Get a top-up receipt |

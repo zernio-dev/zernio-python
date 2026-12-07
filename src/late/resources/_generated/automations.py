@@ -101,6 +101,32 @@ class AutomationsResource:
 
         return self._build_body({to_camel(k): v for k, v in kwargs.items()})
 
+    def list_ai_provider_keys(self) -> dict[str, Any]:
+        """List AI provider keys"""
+        return self._client._get("/v1/me/ai-providers")
+
+    def update_ai_provider_fallback(self, workspace_fallback: bool) -> dict[str, Any]:
+        """Let members use the workspace's AI keys"""
+        payload = self._build_body(
+            {
+                "workspaceFallback": workspace_fallback,
+            }
+        )
+        return self._client._patch("/v1/me/ai-providers", data=payload)
+
+    def set_ai_provider_key(self, provider: str, api_key: str) -> dict[str, Any]:
+        """Set an AI provider key"""
+        payload = self._build_body(
+            {
+                "apiKey": api_key,
+            }
+        )
+        return self._client._put(f"/v1/me/ai-providers/{provider}", data=payload)
+
+    def delete_ai_provider_key(self, provider: str) -> dict[str, Any]:
+        """Remove an AI provider key"""
+        return self._client._delete(f"/v1/me/ai-providers/{provider}")
+
     def list_automations(
         self,
         *,
@@ -565,6 +591,34 @@ class AutomationsResource:
         return self._client._post(
             f"/v1/automations/{automation_id}/backtest", params=params
         )
+
+    async def alist_ai_provider_keys(self) -> dict[str, Any]:
+        """List AI provider keys (async)"""
+        return await self._client._aget("/v1/me/ai-providers")
+
+    async def aupdate_ai_provider_fallback(
+        self, workspace_fallback: bool
+    ) -> dict[str, Any]:
+        """Let members use the workspace's AI keys (async)"""
+        payload = self._build_body(
+            {
+                "workspaceFallback": workspace_fallback,
+            }
+        )
+        return await self._client._apatch("/v1/me/ai-providers", data=payload)
+
+    async def aset_ai_provider_key(self, provider: str, api_key: str) -> dict[str, Any]:
+        """Set an AI provider key (async)"""
+        payload = self._build_body(
+            {
+                "apiKey": api_key,
+            }
+        )
+        return await self._client._aput(f"/v1/me/ai-providers/{provider}", data=payload)
+
+    async def adelete_ai_provider_key(self, provider: str) -> dict[str, Any]:
+        """Remove an AI provider key (async)"""
+        return await self._client._adelete(f"/v1/me/ai-providers/{provider}")
 
     async def alist_automations(
         self,

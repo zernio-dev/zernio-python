@@ -1261,6 +1261,33 @@ class ConnectResource:
         )
         return self._client._post("/v1/connect/chargebee/credentials", data=payload)
 
+    def connect_custom_endpoint_credentials(
+        self,
+        url: str,
+        profile_id: str,
+        *,
+        headers: dict[str, Any] | None = None,
+        signing_secret: str | None = None,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a custom endpoint"""
+        payload = self._build_body(
+            {
+                "url": url,
+                "headers": headers,
+                "signingSecret": signing_secret,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post(
+            "/v1/connect/custom-endpoint/credentials", data=payload
+        )
+
     def connect_attentive_credentials(
         self,
         api_key: str,
@@ -1385,6 +1412,8 @@ class ConnectResource:
         taboola_account_id: str,
         profile_id: str,
         *,
+        client_id: str | None = None,
+        client_secret: str | None = None,
         name: str | None = None,
         state: str | None = None,
         redirect_url: str | None = None,
@@ -1393,6 +1422,8 @@ class ConnectResource:
         payload = self._build_body(
             {
                 "taboolaAccountId": taboola_account_id,
+                "clientId": client_id,
+                "clientSecret": client_secret,
                 "name": name,
                 "profileId": profile_id,
                 "state": state,
@@ -1421,6 +1452,121 @@ class ConnectResource:
             }
         )
         return self._client._post("/v1/connect/outbrain-ads/credentials", data=payload)
+
+    def connect_criteo_ads_credentials(
+        self,
+        criteo_partner_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Criteo partner"""
+        payload = self._build_body(
+            {
+                "criteoPartnerId": criteo_partner_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/criteo-ads/credentials", data=payload)
+
+    def connect_spotify_ads_credentials(
+        self,
+        access_token: str,
+        spotify_connection_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Spotify Ads conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "spotifyConnectionId": spotify_connection_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/spotify-ads/credentials", data=payload)
+
+    def connect_quora_ads_credentials(
+        self,
+        access_token: str,
+        quora_account_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Quora Ads conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "quoraAccountId": quora_account_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/quora-ads/credentials", data=payload)
+
+    def connect_nextdoor_ads_credentials(
+        self,
+        access_token: str,
+        nextdoor_pixel_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Nextdoor Ads conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "nextdoorPixelId": nextdoor_pixel_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/nextdoor-ads/credentials", data=payload)
+
+    def connect_ad_roll_ads_credentials(
+        self,
+        access_token: str,
+        advertisable_eid: str,
+        pixel_eid: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect AdRoll conversions"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "advertisableEid": advertisable_eid,
+                "pixelEid": pixel_eid,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return self._client._post("/v1/connect/adroll-ads/credentials", data=payload)
 
     def connect_whop_ads_credentials(
         self,
@@ -1653,6 +1799,23 @@ class ConnectResource:
             }
         )
         return self._client._post("/v1/connect/line/credentials", data=payload)
+
+    def get_wechat_connect_url(
+        self,
+        profile_id: str,
+        *,
+        redirect_url: str | None = None,
+        reconnect_account_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Get WeChat QR authorization URL"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+                "reconnectAccountId": reconnect_account_id,
+            }
+        )
+        return self._client._get("/v1/connect/wechat", params=params)
 
     def connect_wechat_credentials(
         self,
@@ -3384,6 +3547,33 @@ class ConnectResource:
             "/v1/connect/chargebee/credentials", data=payload
         )
 
+    async def aconnect_custom_endpoint_credentials(
+        self,
+        url: str,
+        profile_id: str,
+        *,
+        headers: dict[str, Any] | None = None,
+        signing_secret: str | None = None,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a custom endpoint (async)"""
+        payload = self._build_body(
+            {
+                "url": url,
+                "headers": headers,
+                "signingSecret": signing_secret,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/custom-endpoint/credentials", data=payload
+        )
+
     async def aconnect_attentive_credentials(
         self,
         api_key: str,
@@ -3514,6 +3704,8 @@ class ConnectResource:
         taboola_account_id: str,
         profile_id: str,
         *,
+        client_id: str | None = None,
+        client_secret: str | None = None,
         name: str | None = None,
         state: str | None = None,
         redirect_url: str | None = None,
@@ -3522,6 +3714,8 @@ class ConnectResource:
         payload = self._build_body(
             {
                 "taboolaAccountId": taboola_account_id,
+                "clientId": client_id,
+                "clientSecret": client_secret,
                 "name": name,
                 "profileId": profile_id,
                 "state": state,
@@ -3553,6 +3747,131 @@ class ConnectResource:
         )
         return await self._client._apost(
             "/v1/connect/outbrain-ads/credentials", data=payload
+        )
+
+    async def aconnect_criteo_ads_credentials(
+        self,
+        criteo_partner_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect a Criteo partner (async)"""
+        payload = self._build_body(
+            {
+                "criteoPartnerId": criteo_partner_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/criteo-ads/credentials", data=payload
+        )
+
+    async def aconnect_spotify_ads_credentials(
+        self,
+        access_token: str,
+        spotify_connection_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Spotify Ads conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "spotifyConnectionId": spotify_connection_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/spotify-ads/credentials", data=payload
+        )
+
+    async def aconnect_quora_ads_credentials(
+        self,
+        access_token: str,
+        quora_account_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Quora Ads conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "quoraAccountId": quora_account_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/quora-ads/credentials", data=payload
+        )
+
+    async def aconnect_nextdoor_ads_credentials(
+        self,
+        access_token: str,
+        nextdoor_pixel_id: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect Nextdoor Ads conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "nextdoorPixelId": nextdoor_pixel_id,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/nextdoor-ads/credentials", data=payload
+        )
+
+    async def aconnect_ad_roll_ads_credentials(
+        self,
+        access_token: str,
+        advertisable_eid: str,
+        pixel_eid: str,
+        profile_id: str,
+        *,
+        name: str | None = None,
+        state: str | None = None,
+        redirect_url: str | None = None,
+    ) -> dict[str, Any]:
+        """Connect AdRoll conversions (async)"""
+        payload = self._build_body(
+            {
+                "accessToken": access_token,
+                "advertisableEid": advertisable_eid,
+                "pixelEid": pixel_eid,
+                "name": name,
+                "profileId": profile_id,
+                "state": state,
+                "redirect_url": redirect_url,
+            }
+        )
+        return await self._client._apost(
+            "/v1/connect/adroll-ads/credentials", data=payload
         )
 
     async def aconnect_whop_ads_credentials(
@@ -3792,6 +4111,23 @@ class ConnectResource:
             }
         )
         return await self._client._apost("/v1/connect/line/credentials", data=payload)
+
+    async def aget_wechat_connect_url(
+        self,
+        profile_id: str,
+        *,
+        redirect_url: str | None = None,
+        reconnect_account_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Get WeChat QR authorization URL (async)"""
+        params = self._build_query(
+            {
+                "profileId": profile_id,
+                "redirect_url": redirect_url,
+                "reconnectAccountId": reconnect_account_id,
+            }
+        )
+        return await self._client._aget("/v1/connect/wechat", params=params)
 
     async def aconnect_wechat_credentials(
         self,

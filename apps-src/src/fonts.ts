@@ -4,7 +4,10 @@
  * server serves them; it writes its own public URL over ZERNIO_ORIGIN when it
  * serves this bundle, and lists that origin in the resource's CSP.
  */
-const ORIGIN = "__ZERNIO_ORIGIN__";
+export const ORIGIN = document.querySelector('meta[name="zernio-origin"]')?.getAttribute("content") ?? "";
+
+/** False in a dev build the server did not fill in. */
+export const HAS_ORIGIN = ORIGIN.startsWith("http");
 
 const FACES = [
   { family: "Geist", file: "Geist-Variable.woff2", weight: "100 900" },
@@ -13,7 +16,7 @@ const FACES = [
 ];
 
 export function installFonts(): void {
-  if (ORIGIN.startsWith("__")) return;
+  if (!HAS_ORIGIN) return;
   const style = document.createElement("style");
   style.textContent = FACES.map(
     (f) =>

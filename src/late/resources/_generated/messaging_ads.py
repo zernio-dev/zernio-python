@@ -109,6 +109,7 @@ class MessagingAdsResource:
         stage: bool | None = None,
         retry_on_server_error: bool | None = True,
         creative_features: Any | None = None,
+        ai_disclosure: str | None = None,
         tracking: Any | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -181,6 +182,7 @@ class MessagingAdsResource:
         regional_regulation_identities: dict[str, Any] | None = None,
         destination: str | None = None,
         destinations: list[str] | None = None,
+        preset: str | None = None,
         optimization_goal: str | None = None,
         placement_assets: Any | None = None,
         workflow_id: str | None = None,
@@ -192,6 +194,7 @@ class MessagingAdsResource:
                 "stage": stage,
                 "retryOnServerError": retry_on_server_error,
                 "creativeFeatures": creative_features,
+                "aiDisclosure": ai_disclosure,
                 "tracking": tracking,
                 "accountId": account_id,
                 "adAccountId": ad_account_id,
@@ -267,6 +270,7 @@ class MessagingAdsResource:
                 "regionalRegulationIdentities": regional_regulation_identities,
                 "destination": destination,
                 "destinations": destinations,
+                "preset": preset,
                 "optimizationGoal": optimization_goal,
                 "placementAssets": placement_assets,
                 "workflowId": workflow_id,
@@ -277,6 +281,19 @@ class MessagingAdsResource:
         if idempotency_key is not None:
             headers["Idempotency-Key"] = idempotency_key
         return self._client._post("/v1/ads/messaging", data=payload, headers=headers)
+
+    def list_ad_presets(
+        self, account_id: str, ad_account_id: str, *, page_id: str | None = None
+    ) -> dict[str, Any]:
+        """List ad presets"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "pageId": page_id,
+            }
+        )
+        return self._client._get("/v1/ads/presets", params=params)
 
     def create_call_ad(
         self,
@@ -290,6 +307,7 @@ class MessagingAdsResource:
         stage: bool | None = None,
         retry_on_server_error: bool | None = True,
         creative_features: Any | None = None,
+        ai_disclosure: str | None = None,
         tracking: Any | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -367,6 +385,7 @@ class MessagingAdsResource:
                 "stage": stage,
                 "retryOnServerError": retry_on_server_error,
                 "creativeFeatures": creative_features,
+                "aiDisclosure": ai_disclosure,
                 "tracking": tracking,
                 "accountId": account_id,
                 "adAccountId": ad_account_id,
@@ -459,6 +478,7 @@ class MessagingAdsResource:
         stage: bool | None = None,
         retry_on_server_error: bool | None = True,
         creative_features: Any | None = None,
+        ai_disclosure: str | None = None,
         tracking: Any | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -536,6 +556,7 @@ class MessagingAdsResource:
                 "stage": stage,
                 "retryOnServerError": retry_on_server_error,
                 "creativeFeatures": creative_features,
+                "aiDisclosure": ai_disclosure,
                 "tracking": tracking,
                 "accountId": account_id,
                 "adAccountId": ad_account_id,
@@ -626,6 +647,7 @@ class MessagingAdsResource:
         stage: bool | None = None,
         retry_on_server_error: bool | None = True,
         creative_features: Any | None = None,
+        ai_disclosure: str | None = None,
         tracking: Any | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -698,6 +720,7 @@ class MessagingAdsResource:
         regional_regulation_identities: dict[str, Any] | None = None,
         destination: str | None = None,
         destinations: list[str] | None = None,
+        preset: str | None = None,
         optimization_goal: str | None = None,
         placement_assets: Any | None = None,
         workflow_id: str | None = None,
@@ -709,6 +732,7 @@ class MessagingAdsResource:
                 "stage": stage,
                 "retryOnServerError": retry_on_server_error,
                 "creativeFeatures": creative_features,
+                "aiDisclosure": ai_disclosure,
                 "tracking": tracking,
                 "accountId": account_id,
                 "adAccountId": ad_account_id,
@@ -784,6 +808,7 @@ class MessagingAdsResource:
                 "regionalRegulationIdentities": regional_regulation_identities,
                 "destination": destination,
                 "destinations": destinations,
+                "preset": preset,
                 "optimizationGoal": optimization_goal,
                 "placementAssets": placement_assets,
                 "workflowId": workflow_id,
@@ -797,6 +822,19 @@ class MessagingAdsResource:
             "/v1/ads/messaging", data=payload, headers=headers
         )
 
+    async def alist_ad_presets(
+        self, account_id: str, ad_account_id: str, *, page_id: str | None = None
+    ) -> dict[str, Any]:
+        """List ad presets (async)"""
+        params = self._build_query(
+            {
+                "accountId": account_id,
+                "adAccountId": ad_account_id,
+                "pageId": page_id,
+            }
+        )
+        return await self._client._aget("/v1/ads/presets", params=params)
+
     async def acreate_call_ad(
         self,
         account_id: str,
@@ -809,6 +847,7 @@ class MessagingAdsResource:
         stage: bool | None = None,
         retry_on_server_error: bool | None = True,
         creative_features: Any | None = None,
+        ai_disclosure: str | None = None,
         tracking: Any | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -886,6 +925,7 @@ class MessagingAdsResource:
                 "stage": stage,
                 "retryOnServerError": retry_on_server_error,
                 "creativeFeatures": creative_features,
+                "aiDisclosure": ai_disclosure,
                 "tracking": tracking,
                 "accountId": account_id,
                 "adAccountId": ad_account_id,
@@ -978,6 +1018,7 @@ class MessagingAdsResource:
         stage: bool | None = None,
         retry_on_server_error: bool | None = True,
         creative_features: Any | None = None,
+        ai_disclosure: str | None = None,
         tracking: Any | None = None,
         campaign_name: str | None = None,
         ad_set_name: str | None = None,
@@ -1055,6 +1096,7 @@ class MessagingAdsResource:
                 "stage": stage,
                 "retryOnServerError": retry_on_server_error,
                 "creativeFeatures": creative_features,
+                "aiDisclosure": ai_disclosure,
                 "tracking": tracking,
                 "accountId": account_id,
                 "adAccountId": ad_account_id,

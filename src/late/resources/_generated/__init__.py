@@ -56,6 +56,7 @@ from .mentions import MentionsResource
 from .messages import MessagesResource
 from .messaging_ads import MessagingAdsResource
 from .metrics import MetricsResource
+from .oauth_server import OauthServerResource
 from .phone_numbers import PhoneNumbersResource
 from .posts import PostsResource
 from .product_catalogs import ProductCatalogsResource
@@ -144,6 +145,7 @@ __all__ = [
     "MessagesResource",
     "MessagingAdsResource",
     "MetricsResource",
+    "OauthServerResource",
     "PhoneNumbersResource",
     "PostsResource",
     "ProductCatalogsResource",
