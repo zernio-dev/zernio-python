@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`client.v2`: the Zernio API v2** (`https://api.zernio.com/v2`, available from December 7, 2026) as a second namespace generated from the v2 spec (946 operations in 53 namespaces, sync and `a`-prefixed async methods), with typed `ZernioV2Error`s, automatic `Idempotency-Key`s, retries that honour `Retry-After`, a 60 s per-attempt timeout, `..._all` cursor iterators and `wait_for_job()` / `await_for_job()`. Types live in `zernio.v2.types`. `from zernio import Zernio`, `from late import Zernio` and every v1 resource are unchanged; v1 is supported until March 7, 2027. Ships as 1.5.1: pyproject is 1.5.0 and the regeneration workflow bumps the patch before it publishes.
+
 ### Removed
 - **The hosted MCP server's legacy SSE transport (`GET /sse` + `POST /messages/`).** It kept each session in one worker's memory, so with 4 workers 72% of `POST /messages/` reached a worker without the session and got a 404: the transport was already failing for the clients still on it. Connect with Streamable HTTP at `https://mcp.zernio.com/mcp` (Claude Code: `claude mcp add --transport http zernio https://mcp.zernio.com/mcp`). The `/sse` URL now serves Streamable HTTP, so clients that saved it and try Streamable HTTP there first, Claude.ai among them, keep working with nothing to change. A legacy SSE handshake on `GET /sse` and any request to `/messages/` get a 410 whose body names the `/mcp` URL.
 
