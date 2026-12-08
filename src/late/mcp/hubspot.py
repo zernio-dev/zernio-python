@@ -25,8 +25,12 @@ from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 # The mcpClientId of the "Zernio Social Media" app's mcp-server component
 # (HubSpot developer portal 149921101, project zernio-agents-mcp). Extend at
 # runtime with MCP_HUBSPOT_CLIENT_IDS (comma-separated), for a second app.
-_HUBSPOT_CLIENT_ID = (
-    "late_cid_ecb137cf1135e362bb1715ecd2787487bc14537ec1fff0bbcd73b9d3589d9a63"
+_HUBSPOT_CLIENT_IDS = frozenset(
+    {
+        "late_cid_ecb137cf1135e362bb1715ecd2787487bc14537ec1fff0bbcd73b9d3589d9a63",
+        # PromptArmor security scan used by HubSpot's review of app 64976597 (12-08)
+        "late_cid_44aad38d8266f35d437a2620423258939d46d4277a8452aaa6ba7ea051ae55f3",
+    }
 )
 
 # Each one is a named tool with its own description and typed parameters, run
@@ -93,7 +97,7 @@ replies.
 def hubspot_client_ids() -> frozenset[str]:
     extra = os.getenv("MCP_HUBSPOT_CLIENT_IDS", "")
     return frozenset(
-        {_HUBSPOT_CLIENT_ID, *(c.strip() for c in extra.split(",") if c.strip())}
+        {*_HUBSPOT_CLIENT_IDS, *(c.strip() for c in extra.split(",") if c.strip())}
     )
 
 

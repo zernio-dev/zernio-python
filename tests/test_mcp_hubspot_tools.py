@@ -27,11 +27,21 @@ OTHER_OAUTH_TOKEN = "late_at_claude"
 RATE_LIMITED_OAUTH_TOKEN = "late_at_rate_limited"
 RATE_LIMITED_API_KEY = "sk_rate_limited"
 API_KEY = "sk_test_key"
-HUBSPOT_CLIENT_ID = next(iter(sorted(hubspot_client_ids())))
+HUBSPOT_CLIENT_ID = (
+    "late_cid_ecb137cf1135e362bb1715ecd2787487bc14537ec1fff0bbcd73b9d3589d9a63"
+)
+# The PromptArmor scan HubSpot's review runs connects as its own OAuth client.
+PROMPTARMOR_TOKEN = "late_at_promptarmor"
+PROMPTARMOR_CLIENT_ID = (
+    "late_cid_44aad38d8266f35d437a2620423258939d46d4277a8452aaa6ba7ea051ae55f3"
+)
+UNKNOWN_OAUTH_TOKEN = "late_at_unknown"
 _REAL_VERIFY = auth.verify_late_api_key
 CLIENT_BY_TOKEN = {
     HUBSPOT_TOKEN: HUBSPOT_CLIENT_ID,
+    PROMPTARMOR_TOKEN: PROMPTARMOR_CLIENT_ID,
     OTHER_OAUTH_TOKEN: "late_cid_someone_else",
+    UNKNOWN_OAUTH_TOKEN: "late_cid_unknown_0000",
 }
 INITIALIZE = {
     "protocolVersion": "2025-06-18",
@@ -145,6 +155,29 @@ async def test_hubspot_lists_exactly_its_explicit_tools():
     assert [t["name"] for t in tools] == list(HUBSPOT_TOOLS)
     assert server._SEARCH_TOOL not in {t["name"] for t in tools}
     assert server._CALL_TOOL not in {t["name"] for t in tools}
+
+
+def test_hubspot_client_ids_include_the_review_scan():
+    assert {HUBSPOT_CLIENT_ID, PROMPTARMOR_CLIENT_ID} <= hubspot_client_ids()
+
+
+async def test_promptarmor_review_scan_gets_exactly_the_hubspot_tools():
+    async with mcp_client() as client:
+        tools = await listed(client, PROMPTARMOR_TOKEN)
+
+    names = [t["name"] for t in tools]
+    assert names == list(HUBSPOT_TOOLS)
+    assert len(names) == 21
+    assert server._CALL_TOOL not in names
+    assert server._SEARCH_TOOL not in names
+
+
+async def test_unknown_oauth_client_keeps_the_default_surface():
+    async with mcp_client() as client:
+        tools = await listed(client, UNKNOWN_OAUTH_TOKEN)
+
+    names = {t["name"] for t in tools}
+    assert names == {*server._PINNED_TOOLS, server._SEARCH_TOOL, server._CALL_TOOL}
 
 
 async def test_every_hubspot_tool_has_a_description_typed_parameters_and_hints():
