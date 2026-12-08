@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261208.1308"
+  version: "1.20261208.11616"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -2582,10 +2582,8 @@ components:
                 description: 'How the network gets its conversions: `verified`, `likely` or `possible` server path, `not-visible` (browser pixel, no server path visible), `not-firing` (installed, sent nothing), `configured` (tag manager only, never seen firing, not at risk) or `missing`.'
               leakPct:
                 type: [integer, 'null']
-                minimum: 0
-                maximum: 100
                 deprecated: true
-                description: 'Deprecated: shown on no report, kept so existing integrations keep working. This network''s share, 0-100, null without a working browser pixel, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.'
+                description: 'Deprecated, always null. It held a figure from fixed per-network constants with no cited source, the same for every site. Use `setup` instead.'
               loadedBy:
                 type: [string, 'null']
                 enum: [zernio-tag, null]
@@ -2631,7 +2629,7 @@ components:
     ConversionAuditReport:
       type: object
       description: The scored conversion-tracking audit of one page.
-      required: [url, domain, score, grade, estimatedSignalLossPct, platforms, browserOnly, consentManager, activePlatformCount, visibility, siteSignals, summary]
+      required: [url, domain, score, grade, platforms, browserOnly, consentManager, activePlatformCount, visibility, siteSignals, summary]
       properties:
         url:
           type: string
@@ -2654,12 +2652,6 @@ components:
           properties:
             low: { type: number, description: 'The score with every check the scan could not verify at zero.' }
             high: { type: number, description: 'The score with every check the scan could not verify at full credit.' }
-        estimatedSignalLossPct:
-          type: number
-          minimum: 0
-          maximum: 100
-          deprecated: true
-          description: 'Deprecated: shown on no report, kept so existing integrations keep working. The per-network shares averaged over the networks that fire, 0-100, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.'
         gradeReason:
           type: string
           description: 'One plain line naming what cost the grade points (networks with no verified server path, consent, tags not firing, matching). Absent when the score lost no points.'
@@ -2668,7 +2660,7 @@ components:
           description: One finding per ad platform the scan looked for.
           items:
             type: object
-            required: [key, name, browserPixel, serverSide, status, estimatedLossBrowserOnly, note]
+            required: [key, name, browserPixel, serverSide, status, note]
             properties:
               key:
                 type: string
@@ -2700,10 +2692,6 @@ components:
                 type: string
                 enum: [good, warn, missing, not-firing, configured]
                 description: '`good`: server-side. `warn`: browser-only (the gap). `missing`: not tracked. `not-firing`: installed but sent nothing during a full visit. `configured`: only in a Google Tag Manager container and not seen firing on a visit where silence proves nothing, so not counted as tracked.'
-              estimatedLossBrowserOnly:
-                type: number
-                deprecated: true
-                description: 'Deprecated: shown on no report, kept so existing integrations keep working. A per-network share, 0-1, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.'
               note:
                 type: string
                 description: Short explanation of the finding.

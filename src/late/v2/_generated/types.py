@@ -10951,7 +10951,6 @@ class FinishedJobOption36ResultOption1ReportPlatformsItem(TypedDict, total=False
     browserPixel: Required[bool]
     serverSide: Required[bool]
     status: Required[Literal["good", "warn", "missing", "not-firing", "configured"]]
-    estimatedLossBrowserOnly: Required[float]
     note: Required[str]
 
 
@@ -10960,7 +10959,6 @@ class FinishedJobOption36ResultOption1Report(TypedDict, total=False):
     domain: Required[str]
     score: Required[float]
     grade: Required[Literal["A", "B", "C", "D", "F"]]
-    estimatedSignalLossPct: Required[float]
     platforms: Required[list[FinishedJobOption36ResultOption1ReportPlatformsItem]]
     browserOnly: Required[bool]
     consentManager: Required[str | None]
