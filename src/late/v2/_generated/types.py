@@ -23666,6 +23666,18 @@ class CreateTrackingSiteTagManagerInstallBody(TypedDict, total=False):
 
 class CreateTrackingSiteInstallEmailBody(TypedDict, total=False):
     to: Required[str]
+    platform: Literal[
+        "shopify",
+        "wix",
+        "webflow",
+        "squarespace",
+        "framer",
+        "highlevel",
+        "nextjs",
+        "wordpress",
+        "lovable",
+        "vite",
+    ]
 
 
 class ListTrackingSiteSeenEventsResponse(TypedDict, total=False):
