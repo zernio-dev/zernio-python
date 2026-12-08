@@ -191,7 +191,7 @@ def _plain_overview(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="zernio_overview",
-        description="Show an overview of what this Zernio MCP server can do (accounts, posts, analytics, ads, inbox) and how to find the right tool.",
+        description="Show an overview of what this Zernio MCP server can do (posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls, conversions) and how to find the right tool.",
         annotations=ToolAnnotations(
             title="Zernio server overview",
             readOnlyHint=True,

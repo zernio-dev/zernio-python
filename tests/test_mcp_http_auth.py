@@ -174,3 +174,23 @@ async def test_google_connected_apps_challenge_file(monkeypatch, configured):
         assert response.headers["content-type"].startswith("application/json")
     else:
         assert response.status_code == 404
+
+
+
+async def test_served_registry_manifest_mirrors_the_repo_server_json() -> None:
+    import json
+    from pathlib import Path
+
+    repo_manifest = json.loads((Path(__file__).resolve().parents[1] / "server.json").read_text())
+    app = build_app()
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client,
+    ):
+        served = (await client.get("/server.json")).json()
+
+    for key in ("name", "title", "description", "version"):
+        assert served[key] == repo_manifest[key]
+    assert served["remotes"] == repo_manifest["remotes"]

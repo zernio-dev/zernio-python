@@ -210,19 +210,21 @@ async def handle_health(_request: Request) -> JSONResponse:
     )
 
 
+# /v2/mcp is the canonical endpoint; /mcp is v1 (legacy).
 _REMOTES = [
-    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
     {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_V2_MCP}"},
+    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
 ]
 
 _SERVER_CARD = {
     "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/schema/server-card.schema.json",
     "name": "zernio",
-    "title": "Zernio Social Media API",
+    "title": "Zernio: marketing infrastructure for agents",
     "version": SERVICE_VERSION,
     "description": (
-        "Post, schedule, and analyze social media content across 15+ platforms "
-        "plus ad management on 7 ad networks, via MCP."
+        "Marketing infrastructure for agents: posting, DMs and comments inbox, ads, "
+        "analytics, SMS/WhatsApp/calls and conversions, through one API and MCP. "
+        "11 social platforms, 7 messaging channels and 12 ad networks."
     ),
     "icon": "https://media.zernio.com/site-assets/brand/icon-primary.png",
     "websiteUrl": "https://zernio.com",
@@ -230,7 +232,7 @@ _SERVER_CARD = {
     "remotes": _REMOTES,
     "serverInfo": {
         "name": "zernio",
-        "title": "Zernio Social Media API",
+        "title": "Zernio: marketing infrastructure for agents",
         "version": SERVICE_VERSION,
         "vendor": "Zernio",
         "homepage": "https://zernio.com",
@@ -279,8 +281,8 @@ async def handle_registry_manifest(_request: Request) -> JSONResponse:
             "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
             "name": "com.zernio/zernio",
             "title": "Zernio",
-            "description": "Schedule, publish, and analyze social media across 15+ platforms, plus inbox, ads, and analytics.",
-            "version": "1.0.0",
+            "description": "Marketing infrastructure for agents: posting, inbox, ads, analytics, SMS/WhatsApp/calls, conversions",
+            "version": "1.1.0",
             "repository": {"url": "https://github.com/zernio-dev/zernio-python", "source": "github"},
             "remotes": _REMOTES,
         },
