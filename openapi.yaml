@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261208.155736"
+  version: "1.20261208.161329"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -118466,7 +118466,7 @@ paths:
                               spendCents: { type: integer }
                               feeCents: { type: integer }
                               final: { type: boolean, description: 'True once the charge will not move; false while a true-up may still adjust it.' }
-                              heldSpendCents: { type: integer, description: 'Google: cost Google served that day above what it bills (past twice the daily budget, or the month''s limit). Google covers it, so it is never charged to your balance.' }
+                              heldSpendCents: { type: integer, description: 'Google: spend Google served above what can be billed so far. Cost above 2x the daily budget is never charged; other excess may be charged later in the month.' }
                   businesses:
                     type: array
                     description: 'The same charges added up per business (application): one balance pays for every business of the workspace.'
