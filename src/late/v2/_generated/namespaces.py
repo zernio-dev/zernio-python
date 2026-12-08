@@ -16925,6 +16925,68 @@ class AdsNamespace:
             ),
         )
 
+    def get_ad_set_audiences(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdSetAudiencesResponse:
+        return cast(
+            "t.GetAdSetAudiencesResponse",
+            self._transport.send(
+                operation_id="getAdSetAudiences",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
+    async def aget_ad_set_audiences(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdSetAudiencesResponse:
+        return cast(
+            "t.GetAdSetAudiencesResponse",
+            await self._transport.asend(
+                operation_id="getAdSetAudiences",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
+    def update_ad_set_audiences(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.UpdateAdSetAudiencesQuery | None = None,
+        body: t.UpdateAdSetAudiencesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdSetAudiencesResponse:
+        return cast(
+            "t.UpdateAdSetAudiencesResponse",
+            self._transport.send(
+                operation_id="updateAdSetAudiences",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_set_audiences(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.UpdateAdSetAudiencesQuery | None = None,
+        body: t.UpdateAdSetAudiencesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdSetAudiencesResponse:
+        return cast(
+            "t.UpdateAdSetAudiencesResponse",
+            await self._transport.asend(
+                operation_id="updateAdSetAudiences",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_ad(
         self,
         *,

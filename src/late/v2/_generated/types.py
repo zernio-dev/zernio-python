@@ -4932,6 +4932,25 @@ class AdSetValidation(TypedDict, total=False):
     message: Required[str]
 
 
+class AdSetAudiencesAudienceOption1(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    usedElsewhere: Required[int]
+
+
+class AdSetAudiences(TypedDict, total=False):
+    adSetId: Required[str]
+    adGroupId: Required[str]
+    campaignId: Required[str]
+    channelType: Required[str]
+    storage: Required[Literal["audience", "user_list_criteria"]]
+    audienceInclude: Required[list[str]]
+    audienceExclude: Required[list[str]]
+    audience: Required[AdSetAudiencesAudienceOption1 | None]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
 class AdIssuesInfoOption1Item(TypedDict, total=False):
     level: str
     error_code: float
@@ -17094,6 +17113,11 @@ class UpdateAdSetBody(TypedDict, total=False):
     rawTargeting: dict[str, JsonValue]
 
 
+class UpdateAdSetAudiencesBody(TypedDict, total=False):
+    audienceInclude: list[str] | None
+    audienceExclude: list[str] | None
+
+
 class UpdateAdBodyAssetGroupImages(TypedDict, total=False):
     landscape: list[str]
     square: list[str]
@@ -25528,6 +25552,9 @@ DeleteAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteAdSetResponse: TypeAlias = AdChange
 ValidateAdSetUpdateBody: TypeAlias = UpdateAdSetBody
 ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
+GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
+UpdateAdSetAudiencesQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAdSetAudiencesResponse: TypeAlias = AdSetAudiences | AdChange
 GetAdQuery: TypeAlias = GetAccountQuery
 GetAdResponse: TypeAlias = Ad
 UpdateAdQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -26476,6 +26503,8 @@ __all__ = [
     "AdReviewCheck",
     "AdSet",
     "AdSetAttributionSpecItem",
+    "AdSetAudiences",
+    "AdSetAudiencesAudienceOption1",
     "AdSetCopyJob",
     "AdSetCopyJobResultOption1",
     "AdSetLearningOption1",
@@ -27925,6 +27954,7 @@ __all__ = [
     "GetAdPreviewsResponsePreviewsItem",
     "GetAdQuery",
     "GetAdResponse",
+    "GetAdSetAudiencesResponse",
     "GetAdSetMetricsItem",
     "GetAdSetMetricsQuery",
     "GetAdSetMetricsResponse",
@@ -29730,6 +29760,9 @@ __all__ = [
     "UpdateAdIdentityResponse",
     "UpdateAdQuery",
     "UpdateAdResponse",
+    "UpdateAdSetAudiencesBody",
+    "UpdateAdSetAudiencesQuery",
+    "UpdateAdSetAudiencesResponse",
     "UpdateAdSetBody",
     "UpdateAdSetBodyTargeting",
     "UpdateAdSetBodyTargetingCitiesItem",
