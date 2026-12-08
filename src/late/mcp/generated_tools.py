@@ -36247,13 +36247,13 @@ def register_generated_tools(mcp, _get_client):
 
         It names the networks that depend on the browser alone, where ad blockers and browser privacy limits can stop conversions. It estimates no share of lost conversions.
 
-        Visitors who decline consent are never treated as a leak.
+        Visitors who decline consent are never treated as a gap.
 
         The scan reads the page only and changes nothing on the site. Like the free page, it publishes the result as the host's public report.
 
         Reading the result:
 
-        - `report.visibility: \"limited\"` means some pixels load through a ...
+        - `report.visibility: \"limited\"` means some pixels load through a tag ...
 
         Args:
             url: The website address to audit. A bare domain is accepted and normalized to https. (required)"""
@@ -36275,7 +36275,7 @@ def register_generated_tools(mcp, _get_client):
     def conversion_audit_get_latest_conversion_audit(host: str) -> str:
         """Get a host's latest stored conversion audit
 
-        Read the latest stored Conversion Leak Report for a host without running a new scan. Each homepage scan on is-bleeding.com that could read the site's pixels replaces that host's stored report. Scans made with `auditConversionTracking` are stored the same way.
+        Read the latest stored Conversion Tracking Report for a host without running a new scan. Each homepage scan on is-bleeding.com that could read the site's pixels replaces that host's stored report. Scans made with `auditConversionTracking` are stored the same way.
 
         The API key is optional. Without one, a caller's IP address gets 60 requests a minute. The Zernio MCP server always needs a key.
 
@@ -36303,7 +36303,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Audit a connected Meta pixel from inside Events Manager
 
-        The connected follow-up to the Conversion Leak Report. A page scan only sees the browser; this reads what Meta itself recorded for the ad account's pixel (dataset) with the connection's own token, over the last 7 days.
+        The connected follow-up to the Conversion Tracking Report. A page scan only sees the browser; this reads what Meta itself recorded for the ad account's pixel (dataset) with the connection's own token, over the last 7 days.
 
         ### What it reads
 
@@ -36316,7 +36316,7 @@ def register_generated_tools(mcp, _get_client):
 
         Each `findings` entry is a problem one of those numbers shows, with its fix and who makes it (`fix.by`):
 
-        - `zernio`: turning ...
+        - `zernio`: ...
 
         Platforms: meta
 
@@ -36344,7 +36344,7 @@ def register_generated_tools(mcp, _get_client):
     def conversion_audit_list_conversion_audit_monitors() -> str:
         """List watched domains
 
-        The domains you watch with the Conversion Leak Report, each with its last score and the score of each daily check.
+        The domains you watch with the Conversion Tracking Report, each with its last score and the score of each daily check.
 
         Zernio rescans every watched domain once a day. When tracking breaks, it emails you what changed and the fix prompt. `createConversionAuditMonitor` lists what counts as a break."""
         client = _get_client()
