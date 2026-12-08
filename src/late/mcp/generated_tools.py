@@ -10869,7 +10869,7 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Read a Google campaign's device, location, excluded location, and language targe",
+            title="Read a Google campaign's device, location, excluded location, language, and user",
             readOnlyHint=True,
             destructiveHint=False,
             openWorldHint=False,
@@ -10878,9 +10878,9 @@ def register_generated_tools(mcp, _get_client):
     def ad_campaigns_get_campaign_targeting(
         campaign_id: str, platform: Literal["google"] | None = None
     ) -> str:
-        """Read a Google campaign's device, location, excluded location, and language targeting
+        """Read a Google campaign's device, location, excluded location, language, and user list targeting
 
-        Shows a Google campaign's device, location, excluded location and language targeting so you can build an editor for it.
+        Shows a Google campaign's device, location, excluded location, language and user list targeting, with its audience mode, so you can build an editor for it.
 
         Google Ads compliance requires geo, language, budget, and bidding targeting set at creation to stay editable afterwards. This reads the campaign state so an integrator can build an editor around it.
 
@@ -10898,9 +10898,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Locations
 
-        `excludedLocations` lists the campaign's negative location criteria (the places it never serves in).
-
-        `locations` still lists every location ...
+        `excludedLocations` lists the campaign's negative location criteria (the places it never serves in). ...
 
         Platforms: google
 
@@ -10918,7 +10916,7 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Edit a Google campaign's device, location, excluded location, language, or user ",
+            title="Edit a Google campaign's device, location, excluded location, language, user lis",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
@@ -10930,20 +10928,20 @@ def register_generated_tools(mcp, _get_client):
         targeting: dict[str, Any] | None,
         stage: bool | None = None,
     ) -> str:
-        """Edit a Google campaign's device, location, excluded location, language, or user list targeting
+        """Edit a Google campaign's device, location, excluded location, language, user list, or audience mode targeting
 
-        Changes a Google campaign's device, location, excluded location, language or user list targeting after it was created. Google only; every other platform returns 501.
+        Changes a Google campaign's device, location, excluded location, language or user list targeting, or its audience mode, after it was created. Google only; every other platform returns 501.
 
         Google Ads compliance row M.10: geo and language targeting set at creation must stay editable afterwards.
 
-        Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `locationTargetingType`, `audienceInclude`, `audienceExclude`. Each provided field REPLACES that field's existing criteria on the campaign (a full set, not a delta). Fields left out of the body are untouched.
+        Send at least one of `devices`, `locations`, `excludedLocations`, `languages`, `locationTargetingType`, `audienceInclude`, `audienceExclude`, `audienceMode`. Each provided field REPLACES that field's existing criteria on the campaign (a full set, not a delta). Fields left out of the body are untouched.
 
         ### Fields
 
         - `devices`: the full set of device bid modifiers. A supported device you leave out is switched off with a bid modifier of 0, since Google cannot remove a device criterion. A device the campaign's channel does not carry, and a set that switches every device off, both return 422.
         - `locations`: see below.
         - `excludedLocations`: see below.
-        - `languages`: an array of Google's language codes (ISO 639-1, plus variants such ...
+        - `languages`: an array of Google's language ...
 
         Platforms: google
 
@@ -10951,7 +10949,7 @@ def register_generated_tools(mcp, _get_client):
             campaign_id: Google platform campaign ID (required)
             stage: Send true to stage this change instead of applying it. Nothing is written to the ad network; the response is `202` with the staged change and its diff. Apply it with POST /v1/ads/changes/{changeId}/confirm. Cannot be combined with `validateOnly` or `dryRun`.
             platform: (required)
-            targeting: Object with keys: devices (list of any) - Devices to include. Devices not listed become excluded (negative) criteria, same contract as the existing devices-only edit.; locations (any) - Bare country-code array, or the nested creation-time shape (countries/regions/cities/zips/metros).; languages (list of string) - Google's language codes (ISO 639-1, plus variants such as `zh_CN`), e.g. [\"en\", \"de\"].; excludedLocations (any) - Locations the campaign never serves in, as a bare country-code array or the nested countries/regions/cities/zips/metros shape. Replaces the excluded set; [] ...; locationTargetingType (one of: presence, presence_or_interest); audienceInclude (list of string) - Google Ads user list ids the campaign includes. Replaces the included set; [] or null clears it.; audienceExclude (list of string) - Google Ads user list ids the campaign excludes. Replaces the excluded set; [] or null clears it. (required)"""
+            targeting: Object with keys: devices (list of any) - Devices to include. Devices not listed become excluded (negative) criteria, same contract as the existing devices-only edit.; locations (any) - Bare country-code array, or the nested creation-time shape (countries/regions/cities/zips/metros).; languages (list of string) - Google's language codes (ISO 639-1, plus variants such as `zh_CN`), e.g. [\"en\", \"de\"].; excludedLocations (any) - Locations the campaign never serves in, as a bare country-code array or the nested countries/regions/cities/zips/metros shape. Replaces the excluded set; [] ...; locationTargetingType (one of: presence, presence_or_interest); audienceInclude (list of string) - Google Ads user list ids the campaign includes. Replaces the included set; [] or null clears it.; audienceExclude (list of string) - Google Ads user list ids the campaign excludes. Replaces the excluded set; [] or null clears it.; audienceMode (one of: observation, targeting) - How every included list on the campaign acts: observation (bid only) or targeting (restricts the campaign to its lists). Left out with included lists: the ... (required)"""
         client = _get_client()
         try:
             response = client.ad_campaigns.update_campaign_targeting(

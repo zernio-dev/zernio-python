@@ -1162,6 +1162,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getCampaign": OperationSpec(method="GET", path="/campaigns/{campaignId}"),
     "updateCampaign": OperationSpec(method="PATCH", path="/campaigns/{campaignId}"),
     "deleteCampaign": OperationSpec(method="DELETE", path="/campaigns/{campaignId}"),
+    "getCampaignTargeting": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/targeting"
+    ),
+    "updateCampaignTargeting": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/targeting"
+    ),
     "getAdSet": OperationSpec(method="GET", path="/ad-sets/{adSetId}"),
     "updateAdSet": OperationSpec(method="PATCH", path="/ad-sets/{adSetId}"),
     "deleteAdSet": OperationSpec(method="DELETE", path="/ad-sets/{adSetId}"),

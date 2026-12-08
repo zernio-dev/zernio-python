@@ -16737,6 +16737,68 @@ class AdsNamespace:
             ),
         )
 
+    def get_campaign_targeting(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignTargetingResponse:
+        return cast(
+            "t.GetCampaignTargetingResponse",
+            self._transport.send(
+                operation_id="getCampaignTargeting",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_targeting(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignTargetingResponse:
+        return cast(
+            "t.GetCampaignTargetingResponse",
+            await self._transport.asend(
+                operation_id="getCampaignTargeting",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def update_campaign_targeting(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignTargetingQuery | None = None,
+        body: t.UpdateCampaignTargetingBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignTargetingResponse:
+        return cast(
+            "t.UpdateCampaignTargetingResponse",
+            self._transport.send(
+                operation_id="updateCampaignTargeting",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_targeting(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignTargetingQuery | None = None,
+        body: t.UpdateCampaignTargetingBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignTargetingResponse:
+        return cast(
+            "t.UpdateCampaignTargetingResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignTargeting",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_ad_set(
         self, *, ad_set_id: str, **options: Unpack[CallOptions]
     ) -> t.GetAdSetResponse:

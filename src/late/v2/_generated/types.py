@@ -4845,6 +4845,43 @@ class Campaign(TypedDict, total=False):
     syncedAt: Required[str | None]
 
 
+class CampaignTargetingDevicesItem(TypedDict, total=False):
+    device: Required[str]
+    included: Required[bool]
+    bidModifier: Required[float | None]
+
+
+class CampaignTargetingLocationsItem(TypedDict, total=False):
+    geoTargetId: Required[str]
+    negative: Required[bool]
+    name: Required[str | None]
+    canonicalName: Required[str | None]
+    type: Required[str | None]
+    countryCode: Required[str | None]
+
+
+class CampaignTargetingLanguagesItem(TypedDict, total=False):
+    code: Required[str]
+    id: Required[str]
+    name: Required[str]
+
+
+class CampaignTargeting(TypedDict, total=False):
+    campaignId: Required[str]
+    devices: Required[list[CampaignTargetingDevicesItem]]
+    locations: Required[list[CampaignTargetingLocationsItem]]
+    excludedLocations: Required[list[CampaignTargetingLocationsItem]]
+    excludedLocationsEditable: Required[bool]
+    languages: Required[list[CampaignTargetingLanguagesItem]]
+    locationTargetingType: Required[Literal["presence", "presence_or_interest"] | None]
+    audienceInclude: Required[list[str]]
+    audienceExclude: Required[list[str]]
+    audienceMode: Required[Literal["observation", "targeting"] | None]
+    audienceModeEditable: Required[bool]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
 class AdSetLearningOption1(TypedDict, total=False):
     status: str
     lastSigEditAt: str
@@ -12062,6 +12099,7 @@ class TrackingAdAccount(TypedDict, total=False):
     canCreate: Required[bool]
     picked: Required[bool]
     error: str
+    deliveryProblem: str
     rules: Required[list[TrackingAdAccountRulesItem]]
 
 
@@ -16834,6 +16872,33 @@ class UpdateCampaignBody(TypedDict, total=False):
     status: Literal["active", "paused"]
 
 
+class UpdateCampaignTargetingBodyDevicesItemOption2(TypedDict, total=False):
+    device: Required[Literal["MOBILE", "DESKTOP", "TABLET", "CONNECTED_TV"]]
+    bidModifier: Required[Literal[0] | float]
+
+
+class UpdateCampaignTargetingBodyLocationsOption2(TypedDict, total=False):
+    countries: list[str]
+    regions: list[AdAccountAdRequestZipsItem]
+    cities: list[AdAccountAdRequestZipsItem]
+    zips: list[AdAccountAdRequestZipsItem]
+    metros: list[AdAccountAdRequestZipsItem]
+
+
+class UpdateCampaignTargetingBody(TypedDict, total=False):
+    devices: list[
+        Literal["MOBILE", "DESKTOP", "TABLET", "CONNECTED_TV"]
+        | UpdateCampaignTargetingBodyDevicesItemOption2
+    ]
+    locations: list[str] | UpdateCampaignTargetingBodyLocationsOption2
+    excludedLocations: list[str] | UpdateCampaignTargetingBodyLocationsOption2
+    languages: list[str]
+    locationTargetingType: Literal["presence", "presence_or_interest"]
+    audienceInclude: list[str] | None
+    audienceExclude: list[str] | None
+    audienceMode: Literal["observation", "targeting"]
+
+
 class UpdateAdSetBodyTargetingRegionsItem(TypedDict, total=False):
     key: Required[str]
     name: str
@@ -17075,11 +17140,6 @@ class UpdateAdBodyDemandGen(TypedDict, total=False):
     audienceId: str
 
 
-class UpdateAdBodyTargetingDevicesItemOption2(TypedDict, total=False):
-    device: Required[Literal["MOBILE", "DESKTOP", "TABLET", "CONNECTED_TV"]]
-    bidModifier: Required[Literal[0] | float]
-
-
 class UpdateAdBodyTargetingInterestsOption1Item(TypedDict, total=False):
     id: Required[str | float]
     name: str
@@ -17116,7 +17176,7 @@ class UpdateAdBodyTargeting(TypedDict, total=False):
     negativeKeywords: list[JsonValue]
     devices: list[
         Literal["MOBILE", "DESKTOP", "TABLET", "CONNECTED_TV"]
-        | UpdateAdBodyTargetingDevicesItemOption2
+        | UpdateCampaignTargetingBodyDevicesItemOption2
     ]
     languages: list[str]
     interests: list[UpdateAdBodyTargetingInterestsOption1Item] | None
@@ -25458,6 +25518,9 @@ UpdateCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignResponse: TypeAlias = Campaign | AdChange
 DeleteCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteCampaignResponse: TypeAlias = AdChange
+GetCampaignTargetingResponse: TypeAlias = CampaignTargeting
+UpdateCampaignTargetingQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignTargetingResponse: TypeAlias = CampaignTargeting | AdChange
 GetAdSetResponse: TypeAlias = AdSet
 UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetResponse: TypeAlias = AdSet | AdChange
@@ -26635,6 +26698,10 @@ __all__ = [
     "CampaignStatusChangeJobResultOption1",
     "CampaignStatusChangeJobResultOption1ResultsItem",
     "CampaignStatusChangeJobResultOption1Totals",
+    "CampaignTargeting",
+    "CampaignTargetingDevicesItem",
+    "CampaignTargetingLanguagesItem",
+    "CampaignTargetingLocationsItem",
     "CancelBalanceTopUpResponse",
     "CancelBroadcastResponse",
     "CancelImessageSenderResponse",
@@ -27917,6 +27984,7 @@ __all__ = [
     "GetCampaignMetricsResponseDataItemMetrics",
     "GetCampaignMetricsResponseMeta",
     "GetCampaignResponse",
+    "GetCampaignTargetingResponse",
     "GetCatalogBatchQuery",
     "GetCatalogBatchResponse",
     "GetCatalogProductQuery",
@@ -29655,7 +29723,6 @@ __all__ = [
     "UpdateAdBodyDemandGen",
     "UpdateAdBodyDemandGenImages",
     "UpdateAdBodyTargeting",
-    "UpdateAdBodyTargetingDevicesItemOption2",
     "UpdateAdBodyTargetingInterestsOption1Item",
     "UpdateAdChangeBody",
     "UpdateAdChangeResponse",
@@ -29726,6 +29793,11 @@ __all__ = [
     "UpdateCampaignBody",
     "UpdateCampaignQuery",
     "UpdateCampaignResponse",
+    "UpdateCampaignTargetingBody",
+    "UpdateCampaignTargetingBodyDevicesItemOption2",
+    "UpdateCampaignTargetingBodyLocationsOption2",
+    "UpdateCampaignTargetingQuery",
+    "UpdateCampaignTargetingResponse",
     "UpdateCollectionBody",
     "UpdateCollectionResponse",
     "UpdateCommentBody",

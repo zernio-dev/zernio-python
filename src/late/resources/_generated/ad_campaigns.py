@@ -845,7 +845,7 @@ class AdCampaignsResource:
     def get_campaign_targeting(
         self, campaign_id: str, *, platform: str | None = None
     ) -> dict[str, Any]:
-        """Read a Google campaign's device, location, excluded location, and language targeting"""
+        """Read a Google campaign's device, location, excluded location, language, and user list targeting"""
         params = self._build_query(
             {
                 "platform": platform,
@@ -863,7 +863,7 @@ class AdCampaignsResource:
         *,
         stage: bool | None = None,
     ) -> dict[str, Any]:
-        """Edit a Google campaign's device, location, excluded location, language, or user list targeting"""
+        """Edit a Google campaign's device, location, excluded location, language, user list, or audience mode targeting"""
         payload = self._build_body(
             {
                 "stage": stage,
@@ -3015,7 +3015,7 @@ class AdCampaignsResource:
     async def aget_campaign_targeting(
         self, campaign_id: str, *, platform: str | None = None
     ) -> dict[str, Any]:
-        """Read a Google campaign's device, location, excluded location, and language targeting (async)"""
+        """Read a Google campaign's device, location, excluded location, language, and user list targeting (async)"""
         params = self._build_query(
             {
                 "platform": platform,
@@ -3033,7 +3033,7 @@ class AdCampaignsResource:
         *,
         stage: bool | None = None,
     ) -> dict[str, Any]:
-        """Edit a Google campaign's device, location, excluded location, language, or user list targeting (async)"""
+        """Edit a Google campaign's device, location, excluded location, language, user list, or audience mode targeting (async)"""
         payload = self._build_body(
             {
                 "stage": stage,
