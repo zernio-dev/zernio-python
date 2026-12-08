@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261207.212647"
+  version: "1.20261207.232825"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -2565,7 +2565,7 @@ components:
           $ref: '#/components/schemas/ConversionAuditReport'
         networks:
           type: array
-          description: 'Each ad network with its final setup and leak, computed exactly as the public report page shows them, best setup first. Empty when `report.scannerBlocked` is set: the scan could not see any network.'
+          description: 'Each ad network with its final setup, computed exactly as the public report page shows them, best setup first. Empty when `report.scannerBlocked` is set: the scan could not see any network.'
           items:
             type: object
             required: [key, name, setup, leakPct, loadedBy]
@@ -2584,7 +2584,8 @@ components:
                 type: [integer, 'null']
                 minimum: 0
                 maximum: 100
-                description: 'Share of this network''s conversions at risk, 0-100 (0 once a server path is verified). Null when the network has no working browser pixel to measure.'
+                deprecated: true
+                description: 'Deprecated: shown on no report, kept so existing integrations keep working. This network''s share, 0-100, null without a working browser pixel, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.'
               loadedBy:
                 type: [string, 'null']
                 enum: [zernio-tag, null]
@@ -2642,7 +2643,7 @@ components:
           type: number
           minimum: 0
           maximum: 100
-          description: 'Conversion tracking score, 0-100. Higher means a more complete setup and less signal at risk.'
+          description: 'Conversion tracking score, 0-100. Higher means a more complete setup: server paths, consent handling, firing tags and matching.'
         grade:
           type: string
           enum: [A, B, C, D, F]
@@ -2657,10 +2658,11 @@ components:
           type: number
           minimum: 0
           maximum: 100
-          description: 'Share of the conversions across every network that fires which is at risk if the networks without a verified server path run browser-only, 0-100. A verified network counts as 0. Consent checks and tags that never fire are not counted here; `gradeReason` says how they affect the grade.'
+          deprecated: true
+          description: 'Deprecated: shown on no report, kept so existing integrations keep working. The per-network shares averaged over the networks that fire, 0-100, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.'
         gradeReason:
           type: string
-          description: 'One plain line tying the grade to `estimatedSignalLossPct`: whether the grade comes mostly from the conversions at risk or from what that share leaves out (consent, tags not firing, matching), named. Absent when the score lost no points.'
+          description: 'One plain line naming what cost the grade points (networks with no verified server path, consent, tags not firing, matching). Absent when the score lost no points.'
         platforms:
           type: array
           description: One finding per ad platform the scan looked for.
@@ -2700,7 +2702,8 @@ components:
                 description: '`good`: server-side. `warn`: browser-only (the leak). `missing`: not tracked. `not-firing`: installed but sent nothing during a full visit. `configured`: only in a Google Tag Manager container and not seen firing on a visit where silence proves nothing, so not counted as tracked.'
               estimatedLossBrowserOnly:
                 type: number
-                description: 'Share of conversions typically lost when this platform runs browser-only, 0-1.'
+                deprecated: true
+                description: 'Deprecated: shown on no report, kept so existing integrations keep working. A per-network share, 0-1, from fixed per-network constants with no cited source, the same for every site. Use `networks[].setup` instead.'
               note:
                 type: string
                 description: Short explanation of the finding.
@@ -7681,12 +7684,13 @@ components:
 
             **ai**: `{ provider: anthropic|openai|google|mistral|groq|openrouter, model, preset: smart|tools|cheap, systemPrompt, userPromptTemplate, saveAs, temperature, maxTokens, outputType: text|json, tools:[{ name, description, parameters }] }`. Set `provider` + `model` for BYOK (uses your stored API key); omit `provider` for the legacy Telnyx path. Edges: `'success'`, `'tool:<name>'` (model picked a tool), `'error'`.
 
-            **agent**: `{ provider, model, instructions, allowedTools:[lookup_order|add_tag|remove_tag|set_field|handoff_to_human], writableFields:[string], maxTurns:int (1-20, default 6), timeoutMinutes:int (max 43200, default 1440), outputSchema:[{ name, type: string|number|boolean, description, required }], handoffPolicy: end_run|follow_edge, saveAs }`. An AI agent that holds a conversation with the contact using your stored provider key (BYOK, as `ai`).
+            **agent**: `{ provider, model, instructions, allowedTools:[lookup_order|add_tag|remove_tag|set_field|handoff_to_human], writableFields:[string], maxTurns:int (1-20, default 6), timeoutMinutes:int (max 43200, default 1440), outputSchema:[{ name, type: string|number|boolean, description, required }], handoffPolicy: end_run|follow_edge, conversion:{ eventName: QualifiedLead|Schedule, whenField, idField }, saveAs }`. An AI agent that holds a conversation with the contact using your stored provider key (BYOK, as `ai`).
 
             - Each answer is sent to the contact, then the run waits for their reply (up to `timeoutMinutes`) and the agent continues with it.
             - `instructions` is the system prompt and supports `{{variable}}`. The agent is offered only `allowedTools` plus `complete`; `set_field` writes only the fields in `writableFields`.
             - `lookup_order` reads the connected store: an order found by number is returned only when it belongs to the contact (email or phone).
             - `complete` writes the `outputSchema` fields to `vars[saveAs]` (default `agent`). `handoff_to_human` flags the conversation for a person and ends the run (`end_run`) or follows the `'handoff'` edge (`follow_edge`).
+            - `conversion` sends `complete` to the forwarding rules that list the `agent_conversation` source or name `eventName`, as an AI agent conversion. `whenField` names a boolean output field that must be true; `idField` names the output field holding a booking id, which keeps the booking from counting twice.
             - After `maxTurns` answers the agent hands off when it can (`handoff_to_human` allowed with `end_run`, or a `'handoff'` edge with `follow_edge`), else it exits on `'error'`. 150,000 tokens also end it on `'error'`.
             - Run variables starting with `__` (the agent's transcript while it is active) are never sent by a webhook or filled into another step's text. For teams that keep no message content, the run history records tool names and outcomes only.
             - Edges: `'complete'`, `'handoff'`, `'timeout'` (no reply in time), `'error'` (`vars[saveAs + '_error']` says why, such as `max_turns`).
@@ -8265,7 +8269,7 @@ components:
             - `ad_account_policy_not_accepted`: a business admin has to accept Meta's non-discrimination policy (subcode 2859002, 2859024).
             - `lead_ads_terms_not_accepted`: the Facebook Page has not accepted the Lead Ads terms (subcode 1815089).
             - `custom_audience_terms_not_accepted`: the ad account has not accepted Meta's Custom Audience terms, needed for customer list audiences; `details.fix` links its terms page (subcode 1870090).
-            - `verified_advertiser_required`: the targeting includes a market that requires a Meta Verified identity; send `regionalRegulationIdentities` or remove that market. The EU DSA fields (`dsaBeneficiary`, `dsaPayor`) do not satisfy it (subcode 3858634, 3858636, 3858442, 3858548, 3858495).
+            - `verified_advertiser_required`: a targeted location needs a Meta Verified identity (regulated markets; EU countries on some ad accounts). Send `regionalRegulatedCategories` (`VOLUNTARY_VERIFICATION` outside regulated markets) with `regionalRegulationIdentities`, or remove that location. The EU DSA fields (`dsaBeneficiary`, `dsaPayor`) do not satisfy it (subcode 3858634, 3858636, 3858442, 3858548, 3858495).
             - `ad_account_unusable`: the ad account is not active, or the business is restricted from advertising (subcode 1885316, 2446325, and 2490592, 4841021 below).
             - `meta_security_check_required`: the login behind the connection is held at a security check (code 31). When the connection records that login, `details.heldLogin` names it (`{ kind: "facebook_user", facebookUserId }` or `{ kind: "system_user", businessId }`) and `details.hint` says who clears it.
             - `meta_action_blocked`: Meta temporarily blocked the Facebook user from this action (subcode 2859015).
@@ -28501,7 +28505,7 @@ components:
           description: 'Event names forwarded to this destination; null forwards every event.'
         sources:
           type: [array, "null"]
-          items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
+          items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads, agentic_order, agent_conversation] }
           description: 'Event sources forwarded to this destination; null forwards events from every source.'
         apiSecretVerified:
           type: boolean
@@ -28524,7 +28528,21 @@ components:
             - $ref: '#/components/schemas/ForwardingRuleEventValues'
             - type: "null"
           description: 'The value each listed event is sent with; null sends every event with the value `valueOverride` gives it.'
+        agentPolicy: { $ref: '#/components/schemas/ForwardingRuleAgentPolicy' }
+        agentEventName:
+          type: [string, "null"]
+          description: 'The name a `rename` policy sends agent conversions under, `{event}` standing for the event name; null means `{event}_agent`.'
         createdAt: { type: string, format: date-time }
+    ForwardingRuleAgentPolicy:
+      type: string
+      enum: [send, rename, only, exclude]
+      description: |-
+        What the rule does with conversions an AI agent made itself (`agent.involvement` executed, such as an agentic checkout). Conversions an assistant only referred always go as normal.
+
+        - `send` (the default): as any other conversion.
+        - `rename`: under `agentEventName`. Refused for Google Ads, Campaign Manager 360, Microsoft Ads, LinkedIn and X, whose conversion action is the event: add a second rule with `only` that points at a secondary conversion action instead.
+        - `only`: only agent conversions, for a destination that counts them apart.
+        - `exclude`: never, so they stay out of the platform's bidding. Left out events are not failures.
     ForwardingRuleEventValues:
       type: object
       maxProperties: 50
@@ -126448,7 +126466,7 @@ paths:
           in: query
           required: false
           description: 'Only events from this source, such as `stripe` for the payments of a connected Stripe account.'
-          schema: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
+          schema: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads, agentic_order, agent_conversation] }
         - name: platform
           in: query
           required: false
@@ -127663,6 +127681,7 @@ paths:
         - `valueOverride` changes the value it gets (a fixed amount or a percent of the event's value).
         - `valueCondition` forwards only events above, below or equal to a value.
         - `eventValues` sets the value of each event name (a `Lead` worth 20 EUR, a `QualifiedLead` worth 150 EUR) and wins over `valueOverride` for the names it lists.
+        - `agentPolicy` decides what happens to conversions an AI agent made itself: sent as usual, renamed, sent alone, or left out.
 
         Each applies to this rule only: the event is stored, and sent to other rules, as received.
       security:
@@ -127687,12 +127706,14 @@ paths:
                 sources:
                   type: array
                   minItems: 1
-                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
+                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads, agentic_order, agent_conversation] }
                   description: 'Forward only events from these sources, such as only `web` for a tracked website. Leave it out to forward events from every source.'
                 eventNameMap: { $ref: '#/components/schemas/ForwardingRuleEventNameMap' }
                 valueOverride: { $ref: '#/components/schemas/ForwardingRuleValueOverride' }
                 valueCondition: { $ref: '#/components/schemas/ForwardingRuleValueCondition' }
                 eventValues: { $ref: '#/components/schemas/ForwardingRuleEventValues' }
+                agentPolicy: { $ref: '#/components/schemas/ForwardingRuleAgentPolicy' }
+                agentEventName: { type: string, minLength: 1, maxLength: 100, description: 'The name a `rename` policy sends agent conversions under, `{event}` standing for the event name. Defaults to `{event}_agent`.' }
                 apiSecret: { type: string, writeOnly: true, maxLength: 200, description: 'Google Analytics streams only: the stream''s Measurement Protocol API secret (GA4 Admin › Data streams). Optional when the connection has edit access, since Zernio then creates it. Checked against Google''s validation server, stored encrypted, never returned. Change it with `PATCH /v1/events/forwarding-rules/{ruleId}`.' }
       responses:
         '201':
@@ -127757,6 +127778,12 @@ paths:
                   oneOf:
                     - $ref: '#/components/schemas/ForwardingRuleEventValues'
                     - type: "null"
+                agentPolicy:
+                  oneOf:
+                    - $ref: '#/components/schemas/ForwardingRuleAgentPolicy'
+                    - type: "null"
+                  description: 'null sets it back to `send`.'
+                agentEventName: { type: [string, "null"], minLength: 1, maxLength: 100 }
             example: { eventValues: { Lead: { mode: fixed, amount: 20, currency: EUR }, QualifiedLead: { mode: fixed, amount: 150, currency: EUR }, Purchase: { mode: original } } }
       responses:
         '200':
@@ -128701,7 +128728,7 @@ paths:
                 sources:
                   type: [array, "null"]
                   minItems: 1
-                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads] }
+                  items: { type: string, enum: [api, relay, hubspot, meta_leads, google_leads, linkedin_leads, tiktok_leads, shopify, woocommerce, stripe, paddle, whop, chargebee, web, salesforce, gohighlevel, postback, form_leads, agentic_order, agent_conversation] }
                   description: 'Event sources to forward; null or left out forwards every source.'
                 siteIds:
                   type: [array, "null"]
@@ -140003,13 +140030,15 @@ paths:
         - {}
         - bearerAuth: []
       description: |
-        Scan any public URL for ad-platform conversion tracking, score how much conversion signal it leaks before the ad platforms see it, and get a fix prompt to hand to a coding agent.
+        Scan any public URL for ad-platform conversion tracking, score its conversion tracking setup, and get a fix prompt to hand to a coding agent.
 
         The API key is optional. Without one, a caller's IP address gets 20 scans a minute. The Zernio MCP server always needs a key, because its sign-in covers the whole connection.
 
-        The scan fetches the page (SSRF-guarded) and its Google Tag Manager containers, and can render it in a headless browser. It finds every ad platform's browser pixel, checks for visible server-side (Conversions API) tracking, and estimates the signal lost to ad blockers, browser limits and short cookie windows.
+        The scan fetches the page (SSRF-guarded) and its Google Tag Manager containers, and can render it in a headless browser. It finds every ad platform's browser pixel and checks for visible server-side (Conversions API) tracking.
 
-        Visitors who decline consent are never counted as lost.
+        It names the networks that depend on the browser alone, where ad blockers and browser privacy limits can stop conversions. It estimates no share of lost conversions.
+
+        Visitors who decline consent are never treated as a leak.
 
         The scan reads the page only and changes nothing on the site. Like the free page, it publishes the result as the host's public report.
 
@@ -140018,7 +140047,7 @@ paths:
         - `report.visibility: "limited"` means some pixels load through a tag manager or a store platform, so only part of the setup is visible from outside. It does not mean the tracking failed or is missing.
         - `status: "warn"` (browser-only) is the leak: the platform is tracked in the browser but not server-side.
         - `status: "good"` (server-side) means conversions reach the platform server-side, which recovers most of that signal.
-        - `networks` and `topFixes` are the per-network setup, leak and ordered fixes exactly as the public report page
+        - `networks` and `topFixes` are the per-network setup and ordered fixes exactly as the public report page
         computes them; read them instead of deriving your own from `report`.
 
         - `fixPrompt` is the same fix prompt the Conversion Leak Report page shows: this scan's findings, then the steps to send conversions server-side with `POST /v1/events` and to verify them.

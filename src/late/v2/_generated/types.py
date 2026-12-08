@@ -11796,6 +11796,19 @@ class NextQueueSlot(TypedDict, total=False):
     slot: Required[str]
 
 
+class AgenticOrder(TypedDict, total=False):
+    id: Required[str]
+    checkoutId: str
+    value: Required[float]
+    currency: Required[str]
+    createdAt: str
+    email: str
+    phone: str
+    firstName: str
+    lastName: str
+    attribution: dict[str, str]
+
+
 class ForwardingRuleValueOverride(TypedDict, total=False):
     mode: Required[Literal["original", "fixed", "percent"]]
     amount: Required[float | None]
@@ -11823,6 +11836,8 @@ class ForwardingRule(TypedDict, total=False):
     valueOverride: Required[ForwardingRuleValueOverride]
     valueCondition: Required[ForwardingRuleValueConditionOption1 | None]
     eventValues: Required[dict[str, ForwardingRuleEventValuesOption1Value] | None]
+    agentPolicy: Required[Literal["send", "rename", "only", "exclude"]]
+    agentEventName: Required[str | None]
     createdAt: Required[str]
     apiSecretVerified: bool
     trackingTagProblem: str
@@ -12296,11 +12311,20 @@ class EventsDailyBreakdownAssistantsItem(TypedDict, total=False):
     credit: Required[dict[str, EventsDailyBreakdownAssistantsItemCreditValue]]
 
 
+class EventsDailyBreakdownAgentsItem(TypedDict, total=False):
+    involvement: Required[Literal["executed", "referred"]]
+    name: Required[str]
+    protocol: Required[str]
+    conversions: Required[float]
+    value: Required[float]
+
+
 class EventsDailyBreakdown(TypedDict, total=False):
     events: Required[list[EventsDailyBreakdownEventsItem]]
     sources: Required[list[EventsDailyBreakdownSourcesItem]]
     campaigns: Required[list[EventsDailyBreakdownCampaignsItem]]
     assistants: Required[list[EventsDailyBreakdownAssistantsItem]]
+    agents: Required[list[EventsDailyBreakdownAgentsItem]]
 
 
 class EventsDailyPrevious(TypedDict, total=False):
@@ -23049,7 +23073,7 @@ ListTrackingEventsQuery = TypedDict(
         "from": "str",
         "to": "str",
         "eventName": "str",
-        "source": 'Literal["api", "relay", "hubspot", "meta_leads", "google_leads", "linkedin_leads", "tiktok_leads", "shopify", "woocommerce", "stripe", "web", "salesforce", "postback", "form_leads", "gohighlevel", "paddle", "whop", "chargebee"]',
+        "source": 'Literal["api", "relay", "hubspot", "meta_leads", "google_leads", "linkedin_leads", "tiktok_leads", "shopify", "woocommerce", "stripe", "web", "salesforce", "postback", "form_leads", "gohighlevel", "paddle", "whop", "chargebee", "agentic_order", "agent_conversation"]',
         "platform": "str",
         "deliveryStatus": 'Literal["sent", "failed"]',
         "fromAd": "bool",
@@ -23448,6 +23472,69 @@ class DeleteTrackingEventResponse(TypedDict, total=False):
     destinations: Required[list[UpdateTrackingEventResponseDestinationsItem]]
 
 
+class CreateTrackingAgenticOrderBodyOption1Agent(TypedDict, total=False):
+    name: Required[
+        Literal[
+            "chatgpt",
+            "claude",
+            "perplexity",
+            "gemini",
+            "copilot",
+            "meta_ai",
+            "grok",
+            "deepseek",
+            "other",
+        ]
+    ]
+    vendor: str
+    protocol: Literal[
+        "acp",
+        "ucp",
+        "shopify_agentic",
+        "copilot_checkout",
+        "perplexity_buy",
+        "mcp",
+        "business_agent",
+        "browser",
+    ]
+    sessionId: str
+    runId: str
+
+
+class CreateTrackingAgenticOrderBodyOption1Buyer(TypedDict, total=False):
+    email: str
+    phone: str
+    firstName: str
+    lastName: str
+
+
+class CreateTrackingAgenticOrderBodyOption1(TypedDict, total=False):
+    profileId: Required[str]
+    consent: CreateTrackingEventsBodyEventsItemConsent
+    format: Required[Literal["ucp"]]
+    payload: Required[dict[str, JsonValue]]
+    agent: CreateTrackingAgenticOrderBodyOption1Agent
+    buyer: CreateTrackingAgenticOrderBodyOption1Buyer
+
+
+class CreateTrackingAgenticOrderBodyOption2(TypedDict, total=False):
+    profileId: Required[str]
+    consent: CreateTrackingEventsBodyEventsItemConsent
+    format: Required[Literal["acp"]]
+    payload: Required[dict[str, JsonValue]]
+    agent: CreateTrackingAgenticOrderBodyOption1Agent
+    buyer: CreateTrackingAgenticOrderBodyOption1Buyer
+    currency: str
+
+
+class CreateTrackingAgenticOrderBodyOption3(TypedDict, total=False):
+    profileId: Required[str]
+    consent: CreateTrackingEventsBodyEventsItemConsent
+    format: Required[Literal["order"]]
+    order: Required[AgenticOrder]
+    agent: Required[CreateTrackingAgenticOrderBodyOption1Agent]
+
+
 class ListForwardingRulesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -23489,6 +23576,8 @@ class CreateForwardingRuleBody(TypedDict, total=False):
             "paddle",
             "whop",
             "chargebee",
+            "agentic_order",
+            "agent_conversation",
         ]
     ]
     eventNameMap: dict[str, str]
@@ -23504,6 +23593,8 @@ class CreateForwardingRuleBody(TypedDict, total=False):
         | TrackingAdAccountRulesItemEventValuesOption1ValueOption2
         | TrackingAdAccountRulesItemEventValuesOption1ValueOption3,
     ]
+    agentPolicy: Literal["send", "rename", "only", "exclude"]
+    agentEventName: str
     apiSecret: str
 
 
@@ -23525,6 +23616,8 @@ class UpdateForwardingRuleBody(TypedDict, total=False):
         ]
         | None
     )
+    agentPolicy: Literal["send", "rename", "only", "exclude"] | None
+    agentEventName: str | None
 
 
 class ListTrackingSitesResponse(TypedDict, total=False):
@@ -23617,6 +23710,8 @@ class CreateTrackingAdAccountLinkBody(TypedDict, total=False):
                 "paddle",
                 "whop",
                 "chargebee",
+                "agentic_order",
+                "agent_conversation",
             ]
         ]
         | None
@@ -23632,6 +23727,8 @@ class CreateTrackingAdAccountLinkBody(TypedDict, total=False):
         ]
         | None
     )
+    agentPolicy: Literal["send", "rename", "only", "exclude"]
+    agentEventName: str | None
     newDestination: bool
 
 
@@ -25962,6 +26059,12 @@ ListQueueSlotsResponse: TypeAlias = QueueSlotPreview
 GetNextQueueSlotResponse: TypeAlias = NextQueueSlot
 ListTrackingEventsItem: TypeAlias = ListTrackingEventsResponseDataItem
 DeleteTrackingEventQuery: TypeAlias = GetTrackingEventQuery
+CreateTrackingAgenticOrderBody: TypeAlias = (
+    CreateTrackingAgenticOrderBodyOption1
+    | CreateTrackingAgenticOrderBodyOption2
+    | CreateTrackingAgenticOrderBodyOption3
+)
+CreateTrackingAgenticOrderResponse: TypeAlias = CreateTrackingEventsResponse
 ListForwardingRulesItem: TypeAlias = ForwardingRule
 CreateForwardingRuleResponse: TypeAlias = ForwardingRule
 GetForwardingRuleResponse: TypeAlias = ForwardingRule
@@ -26334,6 +26437,7 @@ __all__ = [
     "AdsResultsSettingsProfit",
     "AdsSyncJob",
     "AdsSyncJobResultOption1",
+    "AgenticOrder",
     "AnalyticsOffAccount",
     "AnswerManagedBusinessInfoRequestBody",
     "AnswerManagedBusinessInfoRequestResponse",
@@ -27108,6 +27212,13 @@ __all__ = [
     "CreateThreadControlChangeResponse",
     "CreateTrackingAdAccountLinkBody",
     "CreateTrackingAdAccountLinkResponse",
+    "CreateTrackingAgenticOrderBody",
+    "CreateTrackingAgenticOrderBodyOption1",
+    "CreateTrackingAgenticOrderBodyOption1Agent",
+    "CreateTrackingAgenticOrderBodyOption1Buyer",
+    "CreateTrackingAgenticOrderBodyOption2",
+    "CreateTrackingAgenticOrderBodyOption3",
+    "CreateTrackingAgenticOrderResponse",
     "CreateTrackingConversionActionBody",
     "CreateTrackingConversionActionQuery",
     "CreateTrackingConversionActionResponse",
@@ -27532,6 +27643,7 @@ __all__ = [
     "EstimateWhatsAppCallResponse",
     "EventsDaily",
     "EventsDailyBreakdown",
+    "EventsDailyBreakdownAgentsItem",
     "EventsDailyBreakdownAssistantsItem",
     "EventsDailyBreakdownAssistantsItemCreditValue",
     "EventsDailyBreakdownCampaignsItem",

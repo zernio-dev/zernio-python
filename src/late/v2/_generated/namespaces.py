@@ -214,6 +214,26 @@ class TrackingNamespace:
             ),
         )
 
+    def create_tracking_agentic_order(
+        self, *, body: t.CreateTrackingAgenticOrderBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingAgenticOrderResponse:
+        return cast(
+            "t.CreateTrackingAgenticOrderResponse",
+            self._transport.send(
+                operation_id="createTrackingAgenticOrder", body=body, options=options
+            ),
+        )
+
+    async def acreate_tracking_agentic_order(
+        self, *, body: t.CreateTrackingAgenticOrderBody, **options: Unpack[CallOptions]
+    ) -> t.CreateTrackingAgenticOrderResponse:
+        return cast(
+            "t.CreateTrackingAgenticOrderResponse",
+            await self._transport.asend(
+                operation_id="createTrackingAgenticOrder", body=body, options=options
+            ),
+        )
+
     def list_forwarding_rules(
         self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
     ) -> t.ListForwardingRulesResponse:

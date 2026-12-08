@@ -641,6 +641,8 @@ class ConversionsResource:
         value_override: Any | None = None,
         value_condition: Any | None = None,
         event_values: Any | None = None,
+        agent_policy: Any | None = None,
+        agent_event_name: str | None = None,
         api_secret: str | None = None,
     ) -> dict[str, Any]:
         """Add a forwarding rule"""
@@ -655,6 +657,8 @@ class ConversionsResource:
                 "valueOverride": value_override,
                 "valueCondition": value_condition,
                 "eventValues": event_values,
+                "agentPolicy": agent_policy,
+                "agentEventName": agent_event_name,
                 "apiSecret": api_secret,
             }
         )
@@ -669,6 +673,8 @@ class ConversionsResource:
         value_override: Any | None = None,
         value_condition: Any | None = None,
         event_values: Any | None = None,
+        agent_policy: Any | None = None,
+        agent_event_name: Any | None = None,
     ) -> dict[str, Any]:
         """Update a forwarding rule"""
         payload = self._build_body(
@@ -678,6 +684,8 @@ class ConversionsResource:
                 "valueOverride": value_override,
                 "valueCondition": value_condition,
                 "eventValues": event_values,
+                "agentPolicy": agent_policy,
+                "agentEventName": agent_event_name,
             }
         )
         return self._client._patch(
@@ -1831,6 +1839,8 @@ class ConversionsResource:
         value_override: Any | None = None,
         value_condition: Any | None = None,
         event_values: Any | None = None,
+        agent_policy: Any | None = None,
+        agent_event_name: str | None = None,
         api_secret: str | None = None,
     ) -> dict[str, Any]:
         """Add a forwarding rule (async)"""
@@ -1845,6 +1855,8 @@ class ConversionsResource:
                 "valueOverride": value_override,
                 "valueCondition": value_condition,
                 "eventValues": event_values,
+                "agentPolicy": agent_policy,
+                "agentEventName": agent_event_name,
                 "apiSecret": api_secret,
             }
         )
@@ -1859,6 +1871,8 @@ class ConversionsResource:
         value_override: Any | None = None,
         value_condition: Any | None = None,
         event_values: Any | None = None,
+        agent_policy: Any | None = None,
+        agent_event_name: Any | None = None,
     ) -> dict[str, Any]:
         """Update a forwarding rule (async)"""
         payload = self._build_body(
@@ -1868,6 +1882,8 @@ class ConversionsResource:
                 "valueOverride": value_override,
                 "valueCondition": value_condition,
                 "eventValues": event_values,
+                "agentPolicy": agent_policy,
+                "agentEventName": agent_event_name,
             }
         )
         return await self._client._apatch(

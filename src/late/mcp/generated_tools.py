@@ -36239,19 +36239,21 @@ def register_generated_tools(mcp, _get_client):
     def conversion_audit_audit_conversion_tracking(url: str) -> str:
         """Audit a site's ad conversion tracking
 
-        Scan any public URL for ad-platform conversion tracking, score how much conversion signal it leaks before the ad platforms see it, and get a fix prompt to hand to a coding agent.
+        Scan any public URL for ad-platform conversion tracking, score its conversion tracking setup, and get a fix prompt to hand to a coding agent.
 
         The API key is optional. Without one, a caller's IP address gets 20 scans a minute. The Zernio MCP server always needs a key, because its sign-in covers the whole connection.
 
-        The scan fetches the page (SSRF-guarded) and its Google Tag Manager containers, and can render it in a headless browser. It finds every ad platform's browser pixel, checks for visible server-side (Conversions API) tracking, and estimates the signal lost to ad blockers, browser limits and short cookie windows.
+        The scan fetches the page (SSRF-guarded) and its Google Tag Manager containers, and can render it in a headless browser. It finds every ad platform's browser pixel and checks for visible server-side (Conversions API) tracking.
 
-        Visitors who decline consent are never counted as lost.
+        It names the networks that depend on the browser alone, where ad blockers and browser privacy limits can stop conversions. It estimates no share of lost conversions.
+
+        Visitors who decline consent are never treated as a leak.
 
         The scan reads the page only and changes nothing on the site. Like the free page, it publishes the result as the host's public report.
 
         Reading the result:
 
-        - `report.visibility: \"limited\"` means some pixels load through a tag manager or a store platform, so only part of ...
+        - `report.visibility: \"limited\"` means some pixels load through a ...
 
         Args:
             url: The website address to audit. A bare domain is accepted and normalized to https. (required)"""
@@ -37170,6 +37172,8 @@ def register_generated_tools(mcp, _get_client):
             "gohighlevel",
             "postback",
             "form_leads",
+            "agentic_order",
+            "agent_conversation",
         ]
         | None = None,
         platform: str | None = None,
@@ -37736,6 +37740,8 @@ def register_generated_tools(mcp, _get_client):
                 "gohighlevel",
                 "postback",
                 "form_leads",
+                "agentic_order",
+                "agent_conversation",
             ]
         ]
         | None = None,
@@ -37743,6 +37749,8 @@ def register_generated_tools(mcp, _get_client):
         value_override: dict[str, Any] | None = None,
         value_condition: dict[str, Any] | None = None,
         event_values: dict[str, Any] | None = None,
+        agent_policy: Literal["send", "rename", "only", "exclude"] | None = None,
+        agent_event_name: str | None = None,
         api_secret: str | None = None,
     ) -> str:
         """Add a forwarding rule
@@ -37755,6 +37763,7 @@ def register_generated_tools(mcp, _get_client):
         - `valueOverride` changes the value it gets (a fixed amount or a percent of the event's value).
         - `valueCondition` forwards only events above, below or equal to a value.
         - `eventValues` sets the value of each event name (a `Lead` worth 20 EUR, a `QualifiedLead` worth 150 EUR) and wins over `valueOverride` for the names it lists.
+        - `agentPolicy` decides what happens to conversions an AI agent made itself: sent as usual, renamed, sent alone, or left out.
 
         Each applies to this rule only: the event is stored, and sent to other rules, as received.
 
@@ -37770,6 +37779,8 @@ def register_generated_tools(mcp, _get_client):
             value_override: Object with keys: mode (one of: original, fixed, percent; required); amount (number) - Required for `fixed` and `percent` (at most 1000 for `percent`); null for `original`.
             value_condition: Object with keys: operator (one of: gt, lt, eq; required); amount (number, required)
             event_values
+            agent_policy
+            agent_event_name: The name a `rename` policy sends agent conversions under, `{event}` standing for the event name. Defaults to `{event}_agent`.
             api_secret: Google Analytics streams only: the stream's Measurement Protocol API secret (GA4 Admin › Data streams). Optional when the connection has edit access, since Zernio then creates it. Checked against Google's validation server, stored encrypted, never returned. Change it with `PATCH /v1/events/forwarding-rules/{ruleId}`."""
         client = _get_client()
         try:
@@ -37783,6 +37794,8 @@ def register_generated_tools(mcp, _get_client):
                 value_override=value_override,
                 value_condition=value_condition,
                 event_values=event_values,
+                agent_policy=agent_policy,
+                agent_event_name=agent_event_name,
                 api_secret=api_secret,
             )
             return _format_response(response)
@@ -37804,6 +37817,8 @@ def register_generated_tools(mcp, _get_client):
         value_override: dict[str, Any] | None = None,
         value_condition: dict[str, Any] | None = None,
         event_values: dict[str, Any] | None = None,
+        agent_policy: Literal["send", "rename", "only", "exclude"] | None = None,
+        agent_event_name: str | None = None,
     ) -> str:
         """Update a forwarding rule
 
@@ -37819,7 +37834,9 @@ def register_generated_tools(mcp, _get_client):
             event_name_map
             value_override: Object with keys: mode (one of: original, fixed, percent; required); amount (number) - Required for `fixed` and `percent` (at most 1000 for `percent`); null for `original`.
             value_condition: Object with keys: operator (one of: gt, lt, eq; required); amount (number, required)
-            event_values"""
+            event_values
+            agent_policy: null sets it back to `send`.
+            agent_event_name"""
         client = _get_client()
         try:
             response = client.conversions.update_forwarding_rule(
@@ -37829,6 +37846,8 @@ def register_generated_tools(mcp, _get_client):
                 value_override=value_override,
                 value_condition=value_condition,
                 event_values=event_values,
+                agent_policy=agent_policy,
+                agent_event_name=agent_event_name,
             )
             return _format_response(response)
         except Exception as e:
@@ -38368,6 +38387,8 @@ def register_generated_tools(mcp, _get_client):
                 "gohighlevel",
                 "postback",
                 "form_leads",
+                "agentic_order",
+                "agent_conversation",
             ]
         ]
         | None = None,

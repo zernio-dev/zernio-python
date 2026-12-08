@@ -2916,6 +2916,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteTrackingEvent": OperationSpec(
         method="DELETE", path="/tracking/events/{eventId}"
     ),
+    "createTrackingAgenticOrder": OperationSpec(
+        method="POST", path="/tracking/agentic-orders", idempotency_required=True
+    ),
     "listForwardingRules": OperationSpec(
         method="GET", path="/tracking/forwarding-rules", cursor="query"
     ),
