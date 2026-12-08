@@ -37974,6 +37974,7 @@ def register_generated_tools(mcp, _get_client):
         custom_events: list[dict[str, Any]] | None = None,
         capture_leads: bool | None = None,
         capture_widgets: bool | None = None,
+        links_only: bool | None = None,
         custom_hostname: str | None = None,
         proxy_path: str | None = None,
         google_tag_ids: list[str] | None = None,
@@ -38002,6 +38003,7 @@ def register_generated_tools(mcp, _get_client):
             custom_events: Up to 50, names unique ignoring case. `null` or `[]` removes them. Each item is an object with keys: name (string, required) - The event name the site sends.; as (string, required) - The name it is recorded as, such as `Schedule`.; conversion (boolean, required) - Store and forward it as a conversion.
             capture_leads: Turn a submitted form with an email or phone into a lead, besides its Lead conversion.
             capture_widgets: Turn a booking or form submission in an embedded widget (Calendly, Cal.com, HubSpot, Typeform, Jotform) into a `Schedule` or `Lead`.
+            links_only: The site only uses Zernio tracking links and needs no tag: stops the install check and setup reminders. `false` waits for the tag again.
             custom_hostname: A subdomain of one of the site's domains, never the domain itself. `null` removes it.
             proxy_path: The path your server forwards to the collector, such as `/zt`. `null` removes it.
             google_tag_ids: Google tag ids such as `GTM-XXXXXXX`, `G-XXXXXXXXXX` or `AW-XXXXXXXXXX`, up to 10. `null` or `[]` removes them."""
@@ -38019,6 +38021,7 @@ def register_generated_tools(mcp, _get_client):
                 custom_events=custom_events,
                 capture_leads=capture_leads,
                 capture_widgets=capture_widgets,
+                links_only=links_only,
                 custom_hostname=custom_hostname,
                 proxy_path=proxy_path,
                 google_tag_ids=google_tag_ids,

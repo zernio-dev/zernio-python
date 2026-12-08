@@ -11934,6 +11934,7 @@ class TrackingSite(TypedDict, total=False):
     captureWidgets: Required[bool]
     pixels: Required[list[TrackingSitePixelsItem]]
     consentModeBridge: Required[bool]
+    linksOnly: Required[bool]
     checks: Required[list[TrackingSiteChecksItem]]
     setup: Required[TrackingSiteSetup]
     createdAt: Required[str]
@@ -23649,6 +23650,7 @@ class UpdateTrackingSiteBody(TypedDict, total=False):
     googleTagIds: list[str] | None
     pixels: list[TrackingSitePixelsItem] | None
     consentModeBridge: bool
+    linksOnly: bool
 
 
 class ListTrackingSiteRecentHitsResponse(TypedDict, total=False):

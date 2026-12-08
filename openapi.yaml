@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261208.30431"
+  version: "1.20261208.50113"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -28683,6 +28683,7 @@ components:
               conversion: { type: boolean }
         captureLeads: { type: boolean, description: 'A submitted form with an email or phone becomes a lead, besides its Lead conversion.' }
         captureWidgets: { type: boolean, description: 'The tag turns a booking or form submission in an embedded widget (Calendly, Cal.com, HubSpot, Typeform, Jotform) into a `Schedule` or `Lead`.' }
+        linksOnly: { type: boolean, description: 'The site only uses Zernio tracking links and needs no tag: its install is not checked and setup reminders stop.' }
         pixels:
           type: array
           items: { $ref: '#/components/schemas/TrackingSitePixel' }
@@ -128028,6 +128029,7 @@ paths:
                       conversion: { type: boolean, description: 'Store and forward it as a conversion.' }
                 captureLeads: { type: boolean, description: 'Turn a submitted form with an email or phone into a lead, besides its Lead conversion.' }
                 captureWidgets: { type: boolean, description: 'Turn a booking or form submission in an embedded widget (Calendly, Cal.com, HubSpot, Typeform, Jotform) into a `Schedule` or `Lead`.' }
+                linksOnly: { type: boolean, description: 'The site only uses Zernio tracking links and needs no tag: stops the install check and setup reminders. `false` waits for the tag again.' }
                 customHostname:
                   type: [string, "null"]
                   maxLength: 253
