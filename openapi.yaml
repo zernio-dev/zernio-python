@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261208.11616"
+  version: "1.20261208.30431"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -127909,7 +127909,7 @@ paths:
                 properties:
                   site: { $ref: '#/components/schemas/TrackingSite' }
         '400':
-          description: 'Invalid body, an unsupported store (code `store_not_supported`) or a store with no known address (code `store_url_unknown`).'
+          description: 'Invalid body, an unsupported store (code `store_not_supported`), a store with no known address (code `store_url_unknown`), or a `url` no tag can run on (code `invalid_field_value`): a shared platform page (google.com, claude.ai), an example domain, an IP or nip.io host, or a domain with no DNS record.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -127917,7 +127917,7 @@ paths:
         '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: 'The store already has a site (code `store_already_tracked`, with `details.siteId`) or is disconnected (code `reconnect_required`).'
+          description: 'The store already has a site (code `store_already_tracked`, with `details.siteId`), the workspace already tracks the `url` with another site, profile or install method (code `site_already_tracked`, with `details.siteId` when the caller can see it), or the store is disconnected (code `reconnect_required`).'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
