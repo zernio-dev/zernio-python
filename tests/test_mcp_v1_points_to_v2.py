@@ -24,7 +24,7 @@ def test_mcp_instructions_end_with_the_v2_notice() -> None:
     instructions = server.mcp.instructions or ""
 
     assert instructions.endswith(V2_NOTICE)
-    assert instructions.startswith("\nZernio API server for social posting")
+    assert instructions.startswith("\nZernio is marketing infrastructure for agents")
 
 
 async def test_zernio_overview_tells_agents_about_v2() -> None:

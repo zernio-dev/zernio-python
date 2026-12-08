@@ -502,13 +502,19 @@ _search_transform = _AnnotatedBM25SearchTransform(
 mcp = FastMCP(
     "Zernio",
     instructions="""
-Zernio API server for social posting, messaging, email and ads.
+Zernio is marketing infrastructure for agents: posting, DMs and comments inbox,
+ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
 
 Available tools are prefixed by resource:
 - accounts_* : Manage connected social media accounts
 - profiles_* : Manage profiles (groups of accounts)
 - posts_*    : Create, list, update, delete posts
 - media_*    : Upload images and videos
+- messages_*, comments_* : The inbox: DMs and comments across platforms
+- ad_*       : Ad accounts, campaigns, creatives, audiences and insights
+- analytics_* : Post, account and ads analytics
+- whatsapp_*, sms_*, calls_*, phone_numbers_* : WhatsApp, SMS, calls and numbers
+- conversions_* : Conversion tracking and server-side events
 - email_*    : Read, send, schedule, forward and track mail in connected
                Gmail, Outlook and IMAP mailboxes; drafts, labels, signatures
 - calendar_* : Google and Outlook calendar events and availability

@@ -14,25 +14,36 @@ https://docs.zernio.com/resources/migrations/migrate-sdk-and-mcp-to-v2
 """
 
 _OVERVIEW = """\
-# Zernio — social media and messaging API
+# Zernio: marketing infrastructure for agents
 
-Zernio lets you publish and schedule posts to 16 platforms (TikTok, Instagram,
-WhatsApp, Facebook, YouTube, LinkedIn, X/Twitter, Threads, Reddit, Pinterest,
-Bluesky, Google Business, Telegram, Snapchat, Discord, Slack), send and receive
-messages through a unified inbox (WhatsApp Cloud API, Instagram DMs, Messenger,
-Telegram, X DMs), read cross-platform analytics, and run paid ads on 7 ad
-networks (Meta, Google, TikTok, LinkedIn, Pinterest, X, OpenAI Ads).
+Posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and
+conversions, through one API and MCP.
+
+- Posting: publish and schedule posts to 18 platforms (Instagram, TikTok, X,
+  LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business,
+  Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat).
+- Inbox: read and answer DMs and comments across platforms in one place.
+- Ads: create and manage campaigns on 12 ad networks (Meta, Google, TikTok,
+  LinkedIn, Pinterest, X, OpenAI Ads, Reddit, Microsoft, Amazon, The Trade
+  Desk, Snapchat).
+- Analytics: post, account and ads performance across platforms.
+- SMS, WhatsApp and calls: buy or port phone numbers, send SMS and WhatsApp
+  messages and templates, read calls and their recordings.
+- Conversions: track conversions on the site and the server and send them to
+  the ad networks.
 
 ## When to use this server
 
 - Publish or schedule a post to one or many social accounts in one call.
-- List connected accounts and profiles, check post status, read analytics.
-- Send WhatsApp/Instagram/Messenger/Telegram messages programmatically.
-- Create and manage ad campaigns.
+- Read and reply to DMs and comments.
+- Create, pause and report on ad campaigns.
+- Send SMS and WhatsApp messages, manage numbers and calls.
+- Set up conversion tracking and read analytics.
 
 Tools are named by resource: `accounts_*`, `profiles_*`, `posts_*`, `media_*`,
-`docs_*`. The long tail of endpoints is reachable through `search_tools` +
-`call_tool`.
+`messages_*`, `comments_*`, `ad_*`, `analytics_*`, `whatsapp_*`, `sms_*`,
+`calls_*`, `phone_numbers_*`, `conversions_*`, `docs_*`. The long tail of
+endpoints is reachable through `search_tools` + `call_tool`.
 
 ## Links
 
@@ -102,7 +113,7 @@ _OVERVIEW_VIEW_HTML = """\
 </head>
 <body>
   <h1>Zernio</h1>
-  <p>Social media and messaging API: publish, schedule, and analyze across 16 platforms, plus unified inbox and ads on 7 networks.</p>
+  <p>Marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.</p>
   <ul>
     <li>Post or schedule with <code>posts_create</code> / <code>posts_cross_post</code></li>
     <li>Discover accounts with <code>accounts_list</code> and <code>profiles_list</code></li>
@@ -146,7 +157,7 @@ def register_resources(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="zernio_overview",
-        description="Show an overview of what this Zernio MCP server can do (accounts, posts, analytics, ads, inbox) and how to find the right tool.",
+        description="Show an overview of what this Zernio MCP server can do (posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls, conversions) and how to find the right tool.",
         annotations=ToolAnnotations(
             title="Zernio server overview",
             readOnlyHint=True,

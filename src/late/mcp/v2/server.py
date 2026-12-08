@@ -68,7 +68,8 @@ _IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
 _VALIDATION_PATH_SUFFIX = "/validations"
 
 INSTRUCTIONS = """
-Zernio API v2: social posting, inbox, comments, analytics, ads and more, over one REST API.
+Zernio API v2, marketing infrastructure for agents: posting, DMs and comments inbox, ads,
+analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
 
 The listed tools are the most used operations. Every other operation is one search away:
 call search_operations with a few words ("pause campaign", "whatsapp template"), then
