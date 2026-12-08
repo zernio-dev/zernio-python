@@ -19,9 +19,10 @@ _OVERVIEW = """\
 Posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and
 conversions, through one API and MCP.
 
-- Posting: publish and schedule posts to 18 platforms (Instagram, TikTok, X,
-  LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business,
-  Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat).
+- Posting: publish and schedule posts to 11 social platforms (Instagram,
+  TikTok, X, LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google
+  Business, Snapchat) and 7 messaging channels (WhatsApp, Telegram, Discord,
+  Slack, iMessage, LINE, WeChat).
 - Inbox: read and answer DMs and comments across platforms in one place.
 - Ads: create and manage campaigns on 12 ad networks (Meta, Google, TikTok,
   LinkedIn, Pinterest, X, OpenAI Ads, Reddit, Microsoft, Amazon, The Trade

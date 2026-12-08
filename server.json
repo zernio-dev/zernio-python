@@ -11,11 +11,11 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.zernio.com/mcp"
+      "url": "https://mcp.zernio.com/v2/mcp"
     },
     {
       "type": "streamable-http",
-      "url": "https://mcp.zernio.com/v2/mcp"
+      "url": "https://mcp.zernio.com/mcp"
     }
   ]
 }

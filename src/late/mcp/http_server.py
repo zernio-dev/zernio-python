@@ -210,9 +210,10 @@ async def handle_health(_request: Request) -> JSONResponse:
     )
 
 
+# /v2/mcp is the canonical endpoint; /mcp is v1 (legacy).
 _REMOTES = [
-    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
     {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_V2_MCP}"},
+    {"type": "streamable-http", "url": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
 ]
 
 _SERVER_CARD = {
@@ -223,7 +224,7 @@ _SERVER_CARD = {
     "description": (
         "Marketing infrastructure for agents: posting, DMs and comments inbox, ads, "
         "analytics, SMS/WhatsApp/calls and conversions, through one API and MCP. "
-        "18 platforms and 12 ad networks."
+        "11 social platforms, 7 messaging channels and 12 ad networks."
     ),
     "icon": "https://media.zernio.com/site-assets/brand/icon-primary.png",
     "websiteUrl": "https://zernio.com",
