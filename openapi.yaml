@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261208.102506"
+  version: "1.20261208.133430"
   description: |
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -126506,6 +126506,7 @@ paths:
                                 properties:
                                   platform: { type: string, description: 'Ad platform of the destination, such as `metaads`; empty when the send failed before the platform was known.' }
                                   status: { type: string, enum: [sent, retrying, failed, dropped], description: '`dropped`: not sent, the visitor did not consent.' }
+                                  eventNameSent: { type: [string, "null"], description: 'The event name this destination got when its forwarding rule''s `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.' }
                   nextCursor: { type: [string, "null"], description: 'Pass as `cursor` to get the next page; `null` on the last page.' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -127385,6 +127386,7 @@ paths:
                         sentAt: { type: string, format: date-time }
                         valueSent: { type: [number, "null"], description: 'The value this destination got, after its forwarding rule''s `eventValues` or `valueOverride`. Null when it got none, and on sends before 2026-11-24.' }
                         currencySent: { type: [string, "null"], description: 'The currency sent with `valueSent`.' }
+                        eventNameSent: { type: [string, "null"], description: 'The event name this destination got when its forwarding rule''s `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.' }
                   touches:
                     type: array
                     description: 'The touches the event is split across, oldest first: website visits (an ad click, search, a tagged link), the first and latest visits HubSpot recorded for a deal, earlier lead forms or sales, and a Shopify buyer''s post-purchase survey answer. Empty when the event counts whole for its own campaign.'
@@ -128670,6 +128672,13 @@ paths:
                                 oneOf:
                                   - $ref: '#/components/schemas/ForwardingRuleEventValues'
                                   - type: "null"
+                              eventNameMap: { type: [object, "null"], additionalProperties: { type: string }, description: 'Renames: the event name as received, mapped to the name the destination gets. Null renames nothing.' }
+                              valueCondition:
+                                oneOf:
+                                  - $ref: '#/components/schemas/ForwardingRuleValueCondition'
+                                  - type: "null"
+                                description: 'Only events whose value as received meets it are sent; the others are not sent and get no delivery record. Null sends every value.'
+                              valueOverride: { $ref: '#/components/schemas/ForwardingRuleValueOverride' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ResourceGroupForbidden' }

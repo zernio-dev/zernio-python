@@ -12048,6 +12048,9 @@ class TrackingAdAccountRulesItem(TypedDict, total=False):
         ]
         | None
     ]
+    eventNameMap: Required[dict[str, str] | None]
+    valueCondition: Required[ForwardingRuleValueConditionOption1 | None]
+    valueOverride: Required[ForwardingRuleValueOverride]
 
 
 class TrackingAdAccount(TypedDict, total=False):
@@ -23120,6 +23123,7 @@ class ListTrackingEventsResponseDataItemCampaignOption1(TypedDict, total=False):
 class ListTrackingEventsResponseDataItemDeliveriesItem(TypedDict, total=False):
     platform: Required[str]
     status: Required[str]
+    eventNameSent: Required[str | None]
 
 
 class ListTrackingEventsResponseDataItem(TypedDict, total=False):
@@ -23417,6 +23421,7 @@ class GetTrackingEventResponseDeliveriesItem(TypedDict, total=False):
     sentAt: Required[str]
     valueSent: Required[float | None]
     currencySent: Required[str | None]
+    eventNameSent: Required[str | None]
 
 
 class GetTrackingEventResponseTouchesItem(TypedDict, total=False):
