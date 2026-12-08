@@ -16747,9 +16747,17 @@ class GetAudienceResponse(TypedDict, total=False):
     platformData: Required[dict[str, JsonValue] | None]
 
 
+class UpdateAudienceBodyCombinedListRulesItem(TypedDict, total=False):
+    operator: Required[Literal["any", "all", "none"]]
+    userListIds: Required[list[str]]
+
+
 class UpdateAudienceBody(TypedDict, total=False):
     name: str
     description: str
+    urlContains: str | list[str] | None
+    retentionDays: int
+    combinedListRules: list[UpdateAudienceBodyCombinedListRulesItem]
 
 
 class ReplaceAudienceCompaniesBody(TypedDict, total=False):
@@ -29778,6 +29786,7 @@ __all__ = [
     "UpdateAdUrlTagsQuery",
     "UpdateAdUrlTagsResponse",
     "UpdateAudienceBody",
+    "UpdateAudienceBodyCombinedListRulesItem",
     "UpdateAudienceQuery",
     "UpdateAudienceResponse",
     "UpdateAutomationBody",
