@@ -29,6 +29,137 @@ class ParkAccountsRequest(TypedDict, total=False):
     accountIds: Required[list[str]]
 
 
+class AccountConnectedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account"]]
+
+
+class AccountConnectedWebhookData(TypedDict, total=False):
+    reconnected: Required[bool]
+    replacedAccountId: str
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class AccountConnectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account.connected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AccountConnectedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AccountDisconnectedWebhookDataReasonProviderError(TypedDict, total=False):
+    code: Required[str]
+    error: Required[str]
+    message: Required[str | None]
+    errorCodes: list[float]
+
+
+class AccountDisconnectedWebhookDataReason(TypedDict, total=False):
+    type: Required[Literal["intentional", "unintentional"]]
+    message: Required[str]
+    code: Literal[
+        "auth_failed",
+        "imap_disabled",
+        "tls_error",
+        "unreachable",
+        "replaced",
+        "app_uninstalled",
+    ]
+    reconnectUrl: str
+    providerError: AccountDisconnectedWebhookDataReasonProviderError
+
+
+class AccountDisconnectedWebhookData(TypedDict, total=False):
+    reason: Required[AccountDisconnectedWebhookDataReason]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class AccountDisconnectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account.disconnected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AccountDisconnectedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AnalyticsSyncedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account_sync"]]
+
+
+class AnalyticsSyncedWebhookData(TypedDict, total=False):
+    object: Required[AccountSync | AnalyticsSyncedWebhookDataObjectOption2]
+    legId: str
+
+
+class AnalyticsSyncedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["analytics.synced"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AnalyticsSyncedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AccountSync(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    syncedAt: Required[str]
+    postsUpdated: Required[int]
+
+
+class ExternalPostCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["external_post"]]
+
+
+class ExternalPostCreatedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    upcomingStartAt: str
+    object: Required[ExternalPost | ExternalPostCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ExternalPostCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.external.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ExternalPostCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ExternalPostUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.external.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ExternalPostCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ExternalPostDeletedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    upcomingStartAt: str
+    deletedAt: Required[str | None]
+    object: Required[ExternalPost | ExternalPostCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ExternalPostDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.external.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ExternalPostDeletedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CustomEndpointTest(TypedDict, total=False):
     delivered: Required[bool]
     statusCode: Required[float | None]
@@ -7402,6 +7533,42 @@ class ImessageAudienceContact(TypedDict, total=False):
     optIn: Required[ImessageAudienceContactOptInOption1 | None]
 
 
+class CommentReceivedWebhookDataPost(TypedDict, total=False):
+    id: Required[str | None]
+    platformPostId: Required[str]
+    permalink: Required[str | None]
+
+
+class CommentReceivedWebhookDataAd(TypedDict, total=False):
+    id: str
+    title: str
+    originalMediaId: str
+    promotionStatus: str
+    isDarkPost: bool
+
+
+class CommentReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment"]]
+
+
+class CommentReceivedWebhookData(TypedDict, total=False):
+    post: Required[CommentReceivedWebhookDataPost]
+    isLive: Literal[True]
+    ad: CommentReceivedWebhookDataAd
+    object: Required[Comment | CommentReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class CommentReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommentReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CommentedPost(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
@@ -9015,6 +9182,273 @@ class RcsCard(TypedDict, total=False):
     suggestions: list[RcsSuggestion]
 
 
+class MessageReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message"]]
+
+
+class MessageReceivedWebhookData(TypedDict, total=False):
+    metadata: dict[str, JsonValue]
+    object: Required[Message | MessageReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MessageReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageAttachmentsItem(TypedDict, total=False):
+    id: str
+    type: Required[str]
+    url: str
+    refreshUrl: str
+    name: str
+    mimeType: str
+    previewUrl: str
+    requiresExternalView: bool
+    payload: JsonValue
+
+
+class MessageStoryReply(TypedDict, total=False):
+    storyId: str
+    storyUrl: str
+
+
+class MessageDeliveryError(TypedDict, total=False):
+    code: float
+    title: str
+    message: str
+
+
+class MessageEditHistoryItem(TypedDict, total=False):
+    text: Required[str | None]
+    attachments: Required[list[JsonValue]]
+    editedAt: Required[JsonValue]
+
+
+class Message(TypedDict, total=False):
+    id: Required[str]
+    conversationId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    direction: Required[Literal["incoming", "outgoing"]]
+    message: Required[str | None]
+    senderId: str
+    senderName: str | None
+    contentNotRetained: Literal[True]
+    createdAt: str
+    sentVia: Required[
+        Literal[
+            "human",
+            "api",
+            "broadcast",
+            "sequence",
+            "workflow",
+            "comment_automation",
+            "bulk-api",
+        ]
+        | None
+    ]
+    attachments: list[MessageAttachmentsItem]
+    storyReply: MessageStoryReply
+    isStoryMention: bool
+    noRenderableContent: bool
+    subject: str
+    senderPhoneNumber: str
+    deliveryError: MessageDeliveryError
+    isEdited: bool
+    editedAt: str
+    editCount: float
+    editHistory: list[MessageEditHistoryItem]
+    isDeleted: bool
+    deletedAt: str
+    deliveryStatus: (
+        Literal[
+            "pending",
+            "sent",
+            "queued",
+            "delivered",
+            "read",
+            "played",
+            "failed",
+            "deleted",
+        ]
+        | None
+    )
+    deliveredAt: str
+    readAt: str
+    sentAt: str
+    reactions: list[JsonValue]
+    metadata: dict[str, JsonValue]
+
+
+class MessageSentWebhookData(TypedDict, total=False):
+    metadata: dict[str, JsonValue]
+    pricing: JsonValue
+    billingConversation: JsonValue
+    object: Required[Message | MessageReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MessageSentWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.sent"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageSentWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageDeliveredWebhookData(TypedDict, total=False):
+    pricing: JsonValue
+    billingConversation: JsonValue
+    object: Required[Message | MessageReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MessageDeliveredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.delivered"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageDeliveredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageReadWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.read"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageDeliveredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageDeliveredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageEditedWebhookData(TypedDict, total=False):
+    object: Required[Message | MessageReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MessageEditedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.edited"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageEditedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageEditedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ConversationStartedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversation"]]
+
+
+class ConversationStartedWebhookData(TypedDict, total=False):
+    object: Required[Conversation | ConversationStartedWebhookDataObjectOption2]
+    legId: str
+
+
+class ConversationStartedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversation.started"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ConversationStartedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ConversationControlChangedWebhookDataControl(TypedDict, total=False):
+    owner: Required[Literal["app", "ai_agent", "other"]]
+    previousOwner: Required[Literal["app", "ai_agent", "other"] | None]
+    ownerAppId: str
+    metadata: str
+
+
+class ConversationControlChangedWebhookData(TypedDict, total=False):
+    control: Required[ConversationControlChangedWebhookDataControl]
+    object: Required[Conversation | ConversationStartedWebhookDataObjectOption2]
+    legId: str
+
+
+class ConversationControlChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversation.control_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ConversationControlChangedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ReactionReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["reaction"]]
+
+
+class ReactionReceivedWebhookData(TypedDict, total=False):
+    object: Required[Reaction | ReactionReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class ReactionReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["reaction.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ReactionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class Reaction(TypedDict, total=False):
+    id: Required[str]
+    messageId: Required[str]
+    conversationId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    emoji: Required[str]
+    action: Required[Literal["added", "removed"]]
+    senderId: Required[str]
+    senderName: Required[str | None]
+    reactedAt: Required[str]
+
+
+class ReferralReceivedWebhookData(TypedDict, total=False):
+    referral: Required[dict[str, JsonValue]]
+    object: Required[Conversation | ConversationStartedWebhookDataObjectOption2]
+    legId: str
+
+
+class ReferralReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["referral.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ReferralReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class Conversation(TypedDict, total=False):
     id: Required[str | None]
     platformConversationId: Required[str]
@@ -9161,6 +9595,91 @@ class SentMessage(TypedDict, total=False):
     attachments: list[SentMessageAttachmentsItem]
     partialFailure: JsonValue
     warnings: list[JsonValue]
+
+
+class MessageOutputAttachmentsItem(TypedDict, total=False):
+    id: str
+    type: Required[str]
+    url: str
+    refreshUrl: str
+    name: str
+    mimeType: str
+    previewUrl: str
+    requiresExternalView: bool
+    payload: JsonValue
+
+
+class MessageOutputStoryReply(TypedDict, total=False):
+    storyId: str
+    storyUrl: str
+
+
+class MessageOutputDeliveryError(TypedDict, total=False):
+    code: float
+    title: str
+    message: str
+
+
+class MessageOutputEditHistoryItem(TypedDict, total=False):
+    text: Required[str | None]
+    attachments: Required[list[JsonValue]]
+    editedAt: Required[JsonValue]
+
+
+class MessageOutput(TypedDict, total=False):
+    id: Required[str]
+    conversationId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    direction: Required[Literal["incoming", "outgoing"]]
+    message: Required[str | None]
+    senderId: str
+    senderName: str | None
+    contentNotRetained: Literal[True]
+    createdAt: str
+    sentVia: Required[
+        Literal[
+            "human",
+            "api",
+            "broadcast",
+            "sequence",
+            "workflow",
+            "comment_automation",
+            "bulk-api",
+        ]
+        | None
+    ]
+    attachments: list[MessageOutputAttachmentsItem]
+    storyReply: MessageOutputStoryReply
+    isStoryMention: bool
+    noRenderableContent: bool
+    subject: str
+    senderPhoneNumber: str
+    deliveryError: MessageOutputDeliveryError
+    isEdited: bool
+    editedAt: str
+    editCount: float
+    editHistory: list[MessageOutputEditHistoryItem]
+    isDeleted: bool
+    deletedAt: str
+    deliveryStatus: (
+        Literal[
+            "pending",
+            "sent",
+            "queued",
+            "delivered",
+            "read",
+            "played",
+            "failed",
+            "deleted",
+        ]
+        | None
+    )
+    deliveredAt: str
+    readAt: str
+    sentAt: str
+    reactions: list[JsonValue]
+    metadata: dict[str, JsonValue]
 
 
 class CreatorCampaignPayTerms(TypedDict, total=False):
@@ -10056,6 +10575,12 @@ class TeamMemberRemovalJob(TypedDict, total=False):
     type: Required[Literal["team_member_removal"]]
     result: Required[TeamMemberRemovalJobResultOption1 | None]
     errors: Required[list[ConnectionErrorOption1]]
+
+
+class ChangedTeamMemberRole(TypedDict, total=False):
+    id: Required[str]
+    role: Required[Literal["admin", "billing_admin", "member", "viewer", "approver"]]
+    changed: Required[bool]
 
 
 class LinkInvitation(TypedDict, total=False):
@@ -12393,6 +12918,7 @@ class Post(TypedDict, total=False):
     status: Required[str]
     title: Required[str | None]
     content: Required[str | None]
+    contentNotRetained: Required[bool]
     profileId: Required[str | None]
     createdBy: Required[str]
     queueId: Required[str | None]
@@ -19124,6 +19650,7 @@ class UpdateAdBodyCreative(TypedDict, total=False):
     videoId: str
     existingCreativeId: str
     leadGenFormId: str
+    placementAssets: AdAccountAdRequestPlacementAssets
     caption: str
     platformPostId: str
     sparkAuthCode: str
@@ -20582,6 +21109,7 @@ class ListPhoneNumbersResponseDataItemWhatsApp(TypedDict, total=False):
     verificationStatus: Required[
         Literal["pending", "code_requested", "verified", "expired"] | None
     ]
+    preverifiedId: Required[str | None]
     poolAddRejectedAt: Required[str | None]
     signupError: Required[
         ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1 | None
@@ -23418,93 +23946,8 @@ class ListConversationMessagesQuery(TypedDict, total=False):
     include: str
 
 
-class ListConversationMessagesResponseDataItemAttachmentsItem(TypedDict, total=False):
-    id: str
-    type: Required[str]
-    url: str
-    refreshUrl: str
-    name: str
-    mimeType: str
-    previewUrl: str
-    requiresExternalView: bool
-    payload: JsonValue
-
-
-class ListConversationMessagesResponseDataItemStoryReply(TypedDict, total=False):
-    storyId: str
-    storyUrl: str
-
-
-class ListConversationMessagesResponseDataItemDeliveryError(TypedDict, total=False):
-    code: float
-    title: str
-    message: str
-
-
-class ListConversationMessagesResponseDataItemEditHistoryItem(TypedDict, total=False):
-    text: Required[str | None]
-    attachments: Required[list[JsonValue]]
-    editedAt: Required[JsonValue]
-
-
-class ListConversationMessagesResponseDataItem(TypedDict, total=False):
-    id: Required[str]
-    conversationId: Required[str]
-    accountId: Required[str]
-    platform: Required[str]
-    direction: Required[Literal["incoming", "outgoing"]]
-    message: Required[str | None]
-    senderId: str
-    senderName: str | None
-    contentNotRetained: Literal[True]
-    createdAt: str
-    sentVia: Required[
-        Literal[
-            "human",
-            "api",
-            "broadcast",
-            "sequence",
-            "workflow",
-            "comment_automation",
-            "bulk-api",
-        ]
-        | None
-    ]
-    attachments: list[ListConversationMessagesResponseDataItemAttachmentsItem]
-    storyReply: ListConversationMessagesResponseDataItemStoryReply
-    isStoryMention: bool
-    noRenderableContent: bool
-    subject: str
-    senderPhoneNumber: str
-    deliveryError: ListConversationMessagesResponseDataItemDeliveryError
-    isEdited: bool
-    editedAt: str
-    editCount: float
-    editHistory: list[ListConversationMessagesResponseDataItemEditHistoryItem]
-    isDeleted: bool
-    deletedAt: str
-    deliveryStatus: (
-        Literal[
-            "pending",
-            "sent",
-            "queued",
-            "delivered",
-            "read",
-            "played",
-            "failed",
-            "deleted",
-        ]
-        | None
-    )
-    deliveredAt: str
-    readAt: str
-    sentAt: str
-    reactions: list[JsonValue]
-    metadata: dict[str, JsonValue]
-
-
 class ListConversationMessagesResponse(TypedDict, total=False):
-    data: Required[list[ListConversationMessagesResponseDataItem]]
+    data: Required[list[MessageOutput]]
     pagination: Required[ListExternalPostsResponsePagination]
     sortApplied: Required[Literal["sent-asc", "sent-desc"]]
 
@@ -24269,6 +24712,24 @@ class CreateWebhookBody(TypedDict, total=False):
                 "post.platform.failed",
                 "post.platform.deleted",
                 "post.tiktok.url_resolved",
+                "account.connected",
+                "account.disconnected",
+                "message.received",
+                "message.sent",
+                "message.delivered",
+                "message.read",
+                "message.failed",
+                "message.edited",
+                "message.deleted",
+                "conversation.started",
+                "conversation.control_changed",
+                "comment.received",
+                "reaction.received",
+                "referral.received",
+                "analytics.synced",
+                "post.external.created",
+                "post.external.updated",
+                "post.external.deleted",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -24320,6 +24781,24 @@ class UpdateWebhookBody(TypedDict, total=False):
             "post.platform.failed",
             "post.platform.deleted",
             "post.tiktok.url_resolved",
+            "account.connected",
+            "account.disconnected",
+            "message.received",
+            "message.sent",
+            "message.delivered",
+            "message.read",
+            "message.failed",
+            "message.edited",
+            "message.deleted",
+            "conversation.started",
+            "conversation.control_changed",
+            "comment.received",
+            "reaction.received",
+            "referral.received",
+            "analytics.synced",
+            "post.external.created",
+            "post.external.updated",
+            "post.external.deleted",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -24762,6 +25241,10 @@ class ListTeamMembersResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class ChangeTeamMemberRoleBody(TypedDict, total=False):
+    role: Required[Literal["admin", "billing_admin", "member", "viewer", "approver"]]
+
+
 class CreateTeamInvitationsBody(TypedDict, total=False):
     scope: Required[Literal["all", "profiles"]]
     profileIds: list[str]
@@ -24966,6 +25449,7 @@ class ListPostsQuery(TypedDict, total=False):
     fromDate: str
     toDate: str
     externalId: str
+    platform: str
     sort: Literal["scheduled-desc", "scheduled-asc", "created-desc", "created-asc"]
     include: str
 
@@ -27852,6 +28336,9 @@ UpdateBlogResponse: TypeAlias = Blog
 DeleteBlogResponse: TypeAlias = DeletedResource
 ListBlogArticlesItem: TypeAlias = BlogArticle
 CreateBlogArticleResponse: TypeAlias = BlogArticle
+ListBlogDraftsQuery: TypeAlias = ListOAuthAppsQuery
+ListBlogDraftsResponse: TypeAlias = ListBlogArticlesResponse
+ListBlogDraftsItem: TypeAlias = BlogArticle
 GetBlogArticleResponse: TypeAlias = BlogArticle
 UpdateBlogArticleResponse: TypeAlias = BlogArticle
 DeleteBlogArticleResponse: TypeAlias = DeletedBlogArticle
@@ -28169,7 +28656,7 @@ GetConversationResponse: TypeAlias = ConversationDetail
 UpdateConversationResponse: TypeAlias = UpdatedConversation
 DeleteConversationResponse: TypeAlias = DeletedConversation
 GetMessengerContactResponse: TypeAlias = MessengerContact
-ListConversationMessagesItem: TypeAlias = ListConversationMessagesResponseDataItem
+ListConversationMessagesItem: TypeAlias = MessageOutput
 CreateTypingIndicatorResponse: TypeAlias = TypingIndicator
 CreateThreadControlChangeResponse: TypeAlias = ThreadControlChange
 UpdateMessageResponse: TypeAlias = UpdatedMessage
@@ -28285,6 +28772,7 @@ VerifyAuthResponse: TypeAlias = VerifiedKey
 ListTeamMembersQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamMembersItem: TypeAlias = TeamMember
 RemoveTeamMemberResponse: TypeAlias = RemovedTeamMember | TeamMemberRemovalJob
+ChangeTeamMemberRoleResponse: TypeAlias = ChangedTeamMemberRole
 CreateTeamInvitationsResponse: TypeAlias = LinkInvitation | EmailedInvitations
 ResendTeamInvitationResponse: TypeAlias = ResentInvitation
 ListTeamAuditLogQuery: TypeAlias = ListOAuthAppsQuery
@@ -28544,10 +29032,17 @@ __all__ = [
     "AccountCapabilitiesPostingSchedulingOption1",
     "AccountCapabilitiesPostingTextOption1",
     "AccountCapabilitiesPostingThreadItems",
+    "AccountConnectedWebhook",
+    "AccountConnectedWebhookData",
+    "AccountConnectedWebhookDataObjectOption2",
     "AccountDestination",
     "AccountDisconnectJob",
     "AccountDisconnectJobProgress",
     "AccountDisconnectJobResultOption1",
+    "AccountDisconnectedWebhook",
+    "AccountDisconnectedWebhookData",
+    "AccountDisconnectedWebhookDataReason",
+    "AccountDisconnectedWebhookDataReasonProviderError",
     "AccountGroup",
     "AccountHealth",
     "AccountHealthAnalyticsSyncOption1",
@@ -28601,6 +29096,7 @@ __all__ = [
     "AccountSettingsOption9",
     "AccountSettingsOption9Settings",
     "AccountStory",
+    "AccountSync",
     "ActivateAutomationResponse",
     "ActivateCreatorCampaignResponse",
     "Ad",
@@ -28781,6 +29277,9 @@ __all__ = [
     "AdsSyncJobResultOption1",
     "AgenticOrder",
     "AnalyticsOffAccount",
+    "AnalyticsSyncedWebhook",
+    "AnalyticsSyncedWebhookData",
+    "AnalyticsSyncedWebhookDataObjectOption2",
     "AnswerManagedBusinessInfoRequestBody",
     "AnswerManagedBusinessInfoRequestResponse",
     "ApiKey",
@@ -29036,7 +29535,10 @@ __all__ = [
     "ChangeProductInventoryBody",
     "ChangeProductInventoryBodyChangesItem",
     "ChangeProductInventoryResponse",
+    "ChangeTeamMemberRoleBody",
+    "ChangeTeamMemberRoleResponse",
     "ChangedComment",
+    "ChangedTeamMemberRole",
     "CheckBrandedCallingIdentityBody",
     "CheckBrandedCallingIdentityBodyAuthorizer",
     "CheckBrandedCallingIdentityBodyReferences",
@@ -29061,6 +29563,11 @@ __all__ = [
     "CollectionProductsChangeJobResultOption1",
     "Comment",
     "CommentFrom",
+    "CommentReceivedWebhook",
+    "CommentReceivedWebhookData",
+    "CommentReceivedWebhookDataAd",
+    "CommentReceivedWebhookDataObjectOption2",
+    "CommentReceivedWebhookDataPost",
     "CommentedPost",
     "CompleteConnectionBody",
     "CompleteConnectionResponse",
@@ -29096,11 +29603,17 @@ __all__ = [
     "ContactOptOut",
     "ContactWithChannels",
     "Conversation",
+    "ConversationControlChangedWebhook",
+    "ConversationControlChangedWebhookData",
+    "ConversationControlChangedWebhookDataControl",
     "ConversationDetail",
     "ConversationDetailParticipantsItem",
     "ConversationLabel",
     "ConversationLabelChange",
     "ConversationParticipantMatch",
+    "ConversationStartedWebhook",
+    "ConversationStartedWebhookData",
+    "ConversationStartedWebhookDataObjectOption2",
     "ConversionAudit",
     "ConversionAuditMonitor",
     "ConversionAuditMonitorScoreHistoryItem",
@@ -30139,7 +30652,13 @@ __all__ = [
     "EventsOverviewWebsiteOption1",
     "EventsOverviewWebsiteOption1StepsItem",
     "ExternalPost",
+    "ExternalPostCreatedWebhook",
+    "ExternalPostCreatedWebhookData",
+    "ExternalPostCreatedWebhookDataObjectOption2",
+    "ExternalPostDeletedWebhook",
+    "ExternalPostDeletedWebhookData",
     "ExternalPostMediaItem",
+    "ExternalPostUpdatedWebhook",
     "ExternalPostsSyncJob",
     "ExternalPostsSyncJobResultOption1",
     "ExternalPostsSyncJobResultOption1PostOption1",
@@ -31018,6 +31537,9 @@ __all__ = [
     "ListBlogArticlesItem",
     "ListBlogArticlesQuery",
     "ListBlogArticlesResponse",
+    "ListBlogDraftsItem",
+    "ListBlogDraftsQuery",
+    "ListBlogDraftsResponse",
     "ListBlogsItem",
     "ListBlogsQuery",
     "ListBlogsResponse",
@@ -31127,11 +31649,6 @@ __all__ = [
     "ListConversationMessagesItem",
     "ListConversationMessagesQuery",
     "ListConversationMessagesResponse",
-    "ListConversationMessagesResponseDataItem",
-    "ListConversationMessagesResponseDataItemAttachmentsItem",
-    "ListConversationMessagesResponseDataItemDeliveryError",
-    "ListConversationMessagesResponseDataItemEditHistoryItem",
-    "ListConversationMessagesResponseDataItemStoryReply",
     "ListConversationsItem",
     "ListConversationsQuery",
     "ListConversationsResponse",
@@ -31554,9 +32071,31 @@ __all__ = [
     "MediaValidationOption2",
     "MentionsSyncJob",
     "MentionsSyncJobResultOption1",
+    "Message",
     "MessageAttachment",
+    "MessageAttachmentsItem",
+    "MessageDeletedWebhook",
+    "MessageDeliveredWebhook",
+    "MessageDeliveredWebhookData",
+    "MessageDeliveryError",
+    "MessageEditHistoryItem",
+    "MessageEditedWebhook",
+    "MessageEditedWebhookData",
+    "MessageFailedWebhook",
+    "MessageOutput",
+    "MessageOutputAttachmentsItem",
+    "MessageOutputDeliveryError",
+    "MessageOutputEditHistoryItem",
+    "MessageOutputStoryReply",
     "MessageReaction",
+    "MessageReadWebhook",
+    "MessageReceivedWebhook",
+    "MessageReceivedWebhookData",
+    "MessageReceivedWebhookDataObjectOption2",
     "MessageSearchHit",
+    "MessageSentWebhook",
+    "MessageSentWebhookData",
+    "MessageStoryReply",
     "MessageUsage",
     "MessageUsageGroupsItem",
     "MessageUsageTotals",
@@ -31790,12 +32329,18 @@ __all__ = [
     "RcsSuggestionOption5",
     "RcsSuggestionOption6",
     "RcsTestDevice",
+    "Reaction",
+    "ReactionReceivedWebhook",
+    "ReactionReceivedWebhookData",
+    "ReactionReceivedWebhookDataObjectOption2",
     "ReadKeywordHistoricalMetricsBody",
     "ReadKeywordHistoricalMetricsQuery",
     "ReadKeywordHistoricalMetricsResponse",
     "RedditPlatformOptions",
     "RedditPostEdit",
     "RedditPostLeg",
+    "ReferralReceivedWebhook",
+    "ReferralReceivedWebhookData",
     "RegisterImessageSenderBody",
     "RegisterImessageSenderResponse",
     "RegisterWhatsAppNumberBody",

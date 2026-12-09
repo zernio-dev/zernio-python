@@ -1594,6 +1594,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createBlogArticle": OperationSpec(
         method="POST", path="/blogs/{blogId}/articles", idempotency_required=True
     ),
+    "listBlogDrafts": OperationSpec(
+        method="GET", path="/blogs/{blogId}/drafts", cursor="query"
+    ),
     "getBlogArticle": OperationSpec(
         method="GET", path="/blogs/{blogId}/articles/{articleId}"
     ),
@@ -3014,6 +3017,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/team/members/{userId}",
         idempotency_required=True,
         job=True,
+    ),
+    "changeTeamMemberRole": OperationSpec(
+        method="PATCH", path="/team/members/{userId}/role"
     ),
     "createTeamInvitations": OperationSpec(
         method="POST", path="/team/invitations", idempotency_required=True

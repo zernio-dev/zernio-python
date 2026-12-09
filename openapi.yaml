@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.151532"
+  version: "1.20261209.171139"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -8310,8 +8310,8 @@ components:
         token_endpoint_auth_method: { type: string, enum: [none, client_secret_post, client_secret_basic] }
         scope: { type: string, description: Space-separated scopes the client may request. }
         logo_uri: { type: string, format: uri, description: 'Present when the logo was kept (see the request field).' }
-        registration_access_token: { type: string, description: 'Shown once. Authenticates DELETE on registration_client_uri (RFC 7592).' }
-        registration_client_uri: { type: string, format: uri, description: 'https://zernio.com/api/oauth/register/{client_id}.' }
+        registration_access_token: { type: string, description: 'Shown once. Authenticates DELETE on registration_client_uri (RFC 7592). Absent on a shared client.' }
+        registration_client_uri: { type: string, format: uri, description: 'https://zernio.com/api/oauth/register/{client_id}. Absent on a shared client.' }
     ErrorResponse:
       type: object
       description: |
@@ -25561,7 +25561,7 @@ components:
                       resourceName: { type: string, description: "Google asset resource name, for example customers/1234567890/assets/124." }
             videoId: { type: [string, "null"], description: "Meta video ID for VIDEO-type ads (TikTok: the ad library `video_id`). Null for non-video ads. Callers that need an embeddable MP4 can call GET /{videoId}?fields=source with the page access token." }
             videoUrl: { type: [string, "null"], description: "Public Facebook watch URL for VIDEO-type ads (https://www.facebook.com/watch/?v={videoId}). Null for non-video ads." }
-            creativeId: { type: [string, "null"], description: "Meta ad creative id backing this ad, refreshed from Meta on every sync. Reusable via existingCreativeId on POST /v1/ads/create, and readable raw through GET /v1/ads/creatives/{creativeId}. Ads synced from Meta also carry it as the legacy `id` key." }
+            creativeId: { type: [string, "null"], description: "Meta ad creative id backing this ad. Set on create (POST /v1/ads/create and POST /v1/ads/boost) and refreshed from Meta on every sync.\n\nReusable via existingCreativeId on POST /v1/ads/create, and readable raw through GET /v1/ads/creatives/{creativeId}. Ads synced from Meta also carry it as the legacy `id` key." }
             creativeFeatures:
               $ref: '#/components/schemas/MetaCreativeFeatures'
               description: "Meta only. The creativeFeatures map sent at creation (degrees_of_freedom_spec.creative_features_spec). Absent on ads synced from Meta."
@@ -46261,7 +46261,8 @@ paths:
         - `scope`: what the client may request, from the scopes of the `oauth2` security scheme. Omit it to allow every resource scope (`email` must be named).
         - `logo_uri`: shown on the consent screen. Kept only when it is a public https URL on the same registrable domain as every non-loopback redirect URI; otherwise dropped without an error.
         - The response carries a `registration_access_token` and a `registration_client_uri`: send `DELETE` there with the token to delete the client (RFC 7592). There is no endpoint to update a client: register a new one.
-        - Limited to 5 registrations a minute per IP address.
+        - Google Antigravity (public client, every redirect URI on `antigravity.google`) registering exactly the metadata of an earlier registration gets a shared client back, the same `client_id` every time, without `registration_access_token` or `registration_client_uri`: nobody can delete a shared client.
+        - Limited to 60 requests a minute and 20 new clients a minute per IP address (an IPv6 address counts by its /64). A registration answered with a shared client creates no client.
       requestBody:
         required: true
         content:
@@ -46286,7 +46287,7 @@ paths:
               logo_uri: https://app.acme.com/logo.png
       responses:
         '201':
-          description: Registered. Store `client_secret` and `registration_access_token` now; they are not shown again.
+          description: Registered. Store `client_secret` and `registration_access_token` (absent on a shared client) now; they are not shown again.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/OAuthClientRegistration' }
@@ -46297,7 +46298,7 @@ paths:
               schema: { $ref: '#/components/schemas/OAuthError' }
               example: { error: invalid_redirect_uri, error_description: "Redirect URI not allowed: http://app.acme.com/cb" }
         '429':
-          description: More than 5 registrations a minute from this IP address. Wait for `Retry-After` seconds.
+          description: More than 60 requests or 20 new clients a minute from this IP address. Wait for `Retry-After` seconds, or reuse the `client_id` you already have.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/OAuthError' }
@@ -46313,8 +46314,10 @@ paths:
 
         - `authorization_code`: send `code`, the same `redirect_uri` as the authorization request, and `code_verifier`. A code is single-use and expires after 10 minutes.
         - `refresh_token`: send `refresh_token`. Every refresh returns a new refresh token and retires the one you sent. Pass `scope` to narrow the new tokens to a subset of the grant.
-        - A retired refresh token keeps working for 60 seconds, and after that until its replacement is used, so concurrent refreshes or a lost response do not log the user out.
-        - Refresh token reuse: a retired refresh token sent again after that, once its replacement has been used, answers `invalid_grant` with `Refresh token reused`. Only that token is refused: the grant and the current access and refresh tokens keep working.
+        - A retired refresh token keeps working for 60 seconds. The same client sending it again in that time usually gets the same new tokens the first refresh returned (best effort), so concurrent refreshes usually end on one token.
+        - After those 60 seconds it works until its replacement is used, so a lost response does not log the user out.
+        - Refresh token reuse: a retired refresh token sent again after that, once its replacement has been used, answers `invalid_grant` with `Refresh token reused. Use your newest refresh token, or start a new authorization.`
+        - Only that token is refused: the grant and the current access and refresh tokens keep working.
 
         Responses are sent with `Cache-Control: no-store`.
       requestBody:
@@ -108611,7 +108614,7 @@ paths:
                     amount: { type: number }
                     type: { type: string, enum: [daily, lifetime] }
                 status: { type: string, enum: [active, paused], description: "Writes the ad set's own on/off switch (Meta: `configured_status`; X: the line item's `entity_status` ACTIVE / PAUSED), whatever delivery status its ads report. Omit if not toggling delivery state." }
-                name: { type: string, maxLength: 255, description: "Rename the ad set. At least one of budget/status/bidStrategy/name is required.\n\nSupported on Meta, Google (the ad group), TikTok, LinkedIn (the campaign), Pinterest, X (the line item `name`), OpenAI, Reddit and Apple Ads (the ad group). Platforms without a rename return 501.\n\nThe new name is stored right away, so GET /v1/ads/ad-sets and GET /v1/ads/tree return it without a sync." }
+                name: { type: string, maxLength: 255, description: "Rename the ad set.\n\nSupported on Meta, Google (the ad group), TikTok, LinkedIn (the campaign), Pinterest, X (the line item `name`), OpenAI, Reddit and Apple Ads (the ad group). Platforms without a rename return 501.\n\nThe new name is stored right away, so GET /v1/ads/ad-sets and GET /v1/ads/tree return it without a sync." }
                 bidStrategy:
                   allOf: [{ $ref: '#/components/schemas/BidStrategy' }]
                   description: |
@@ -108820,7 +108823,14 @@ paths:
                         `attributionSpec` is not accepted here for the same reason (400 with `param: platformSpecificData.attributionSpec`).
                     billingEvent: { type: string, description: "Meta ad-set billing_event (e.g. IMPRESSIONS, LINK_CLICKS, THRUPLAY)." }
                     startDate: { type: string, description: "Ad set start_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone." }
-                    endDate: { type: string, description: "Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone." }
+                    endDate:
+                      type: [string, "null"]
+                      description: |
+                        Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
+
+                        `null` removes the end date, so the ad set runs until it is paused. Meta allows that only on a daily budget.
+
+                        A lifetime budget needs an end date: the ad set's own, its campaign's under Advantage campaign budget, or one sent in the same request. `null` with one returns 400 with `param: platformSpecificData.endDate` and nothing is written.
                     dailyMinSpendTarget:
                       type: number
                       description: |
@@ -108921,7 +108931,7 @@ paths:
                   dsaPayor: { type: string, description: 'Meta only. The payor written. Present when `dsaPayor` was sent.' }
                   regionalRegulatedCategories: { type: array, items: { type: string }, description: 'Meta only. The regional regulated categories written. Present when sent.' }
                   regionalRegulationIdentities: { type: object, additionalProperties: { type: string }, description: 'Meta only. The regional regulation identities written. Present when sent.' }
-        '400': { x-summary: "The update is invalid for this platform: fix the placements, targeting or platform-specific fields the message names.", description: "Invalid input, including:\n\n- `placements` on a platform other than Meta, or `targeting` on a platform other than Meta and Reddit.\n- A Reddit `startDate` or `endDate` that is not a date, or a Reddit schedule the campaign does not allow.\n- A targeting field the platform cannot honour.\n- `placements` sent both at the top level and inside `targeting`.\n- A `platformSpecificData.promotedObject` key Meta cannot change on an existing ad set (anything but `pixelId`, `customEventType`, `customEventStr`, `applicationId` and `productCatalogId`).", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '400': { x-summary: "The update is invalid for this platform: fix the placements, targeting or platform-specific fields the message names.", description: "Invalid input, including:\n\n- `placements` on a platform other than Meta, or `targeting` on a platform other than Meta and Reddit.\n- A Reddit `startDate` or `endDate` that is not a date, or a Reddit schedule the campaign does not allow.\n- A targeting field the platform cannot honour.\n- `placements` sent both at the top level and inside `targeting`.\n- A `platformSpecificData.promotedObject` key Meta cannot change on an existing ad set (anything but `pixelId`, `customEventType`, `customEventStr`, `applicationId` and `productCatalogId`).\n- `platformSpecificData.endDate: null` on a Meta ad set with a lifetime budget.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
@@ -109923,7 +109933,7 @@ paths:
                     - Partial patching reads the live `object_story_spec`, which Meta strips on SHARE / page-post / dark post creatives; those return 422 asking for the full set. A `videoUrl`/`videoId` on an image creative is a type change and also needs the full set.
                     - Creatives with an `asset_feed_spec` (several text options, placement or language rules) take text, link, tracking and enhancement edits in place. The new creative is built from the live asset feed with the edited text, and every video, image, label and rule is kept.
                     - On those, `body`, `headline` and `description` replace the one option of that kind. When the feed has several, send `bodies`, `headlines` or `descriptions` with one text per option, in order. `linkUrl` replaces the feed's only destination link.
-                    - Image, video and call-to-action changes on asset_feed creatives apply to the story spec (Multiple Text Options creatives). They return 422 when the feed itself holds the images, videos or call-to-action options.
+                    - Image, video and call-to-action changes on asset_feed creatives apply to the story spec (Multiple Text Options creatives). They return 422 when the feed itself holds the images, videos or call-to-action options. Send `placementAssets` to replace a placement feed's media.
                     - The live creative's deprecated `standard_enhancements` setting (Meta subcode 3858504) is never sent back; every other enhancement setting is kept.
                     - `existingCreativeId` repoints the ad at a creative from GET /v1/ads/creatives and ignores every other field.
                     - `leadGenFormId` moves a lead ad to another instant form. `caption` sets the display link of a link ad.
@@ -109993,6 +110003,18 @@ paths:
                     existingCreativeId: { type: string, description: "Meta only. Repoint the ad at an existing library creative (from GET /v1/ads/creatives); all other creative fields are ignored." }
                     leadGenFormId: { type: string, pattern: "^\\d+$", description: "Meta only. Moves a lead ad to another instant form (from GET /v1/ads/lead-forms), keeping the rest of the creative. Returns 422 on an ad that does not open an instant form." }
                     caption: { type: string, minLength: 1, description: "Meta only. The display link shown on link (image) ads, Meta link_data.caption. Returns 422 on video creatives and on asset feeds without a link." }
+                    placementAssets:
+                      allOf: [{ $ref: '#/components/schemas/MetaPlacementAssets' }]
+                      description: |
+                        Meta only. Replaces the ad's media with a placement asset feed (`optimization_type: PLACEMENT`), in the shape POST /v1/ads/create takes, and repoints the ad at the new creative. Works on an ad that already runs a placement feed and on a single image or video ad.
+
+                        - The live creative's copy, link, call to action, instant form, Page, Instagram account, `url_tags` and enhancement settings are carried over. Its display link (`caption`) is not: a placement feed has no slot for it.
+                        - `headline`, `headlines`, `body`, `bodies`, `description`, `callToAction`, `linkUrl` and `leadGenFormId` sent beside it replace the carried values, as on create. Copy pinned to an old rule is not carried: pin it on the new rules.
+                        - The stored ad shows the default media as `imageUrl`, `videoUrl` or `videoId`.
+                        - 400 with `imageUrl`, `videoUrl`, `videoId`, `existingCreativeId`, `catalogFormat`, `descriptions`, `caption`, `callToActionLink` or `callToAction: GET_DIRECTIONS`, on the same block errors as create, and on other networks.
+                        - 422 on catalog, carousel, language, dynamic creative, click-to-message and call creatives, and in a dynamic creative ad set.
+                        - 422 when the live creative has several descriptions (send `description`), a `GET_DIRECTIONS` button (send `callToAction`), rules linking to different URLs (send `linkUrl`), or lacks copy create requires.
+                        - `validateOnly` returns 400, as for any rebuilt creative.
                     callToActionLink:
                       $ref: '#/components/schemas/MetaCallToActionLink'
                       description: |
@@ -144083,6 +144105,9 @@ paths:
         submit: Zernio tracks each post through a tracking window, scores its authenticity and records
         every earning in a ledger. Activate the campaign to start accepting submissions.
 
+        On `per_post` and `retainer` economics a budget above zero must cover at least one payout
+        (`perApprovedPostCents` or `amountCents`), otherwise 400 `invalid_field_value`.
+
         Creator campaigns run on usage-based billing; a workspace not on it gets 403
         `feature_not_available`. `profileId` must be a profile this key can reach, otherwise 404.
       security: [{ bearerAuth: [] }]
@@ -144303,6 +144328,9 @@ paths:
         Moves a `draft` or `paused` campaign to `active`, where creators can join and submit posts and
         tracked views accrue earnings. Needs at least one platform and a budget above zero; any other
         starting state answers 409.
+
+        On `per_post` and `retainer` campaigns the budget must cover at least one payout
+        (`perApprovedPostCents` or `amountCents`), otherwise 409.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: campaignId

@@ -22438,6 +22438,74 @@ class BlogsNamespace:
             ),
         )
 
+    def list_blog_drafts(
+        self,
+        *,
+        blog_id: str,
+        query: t.ListBlogDraftsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListBlogDraftsResponse:
+        return cast(
+            "t.ListBlogDraftsResponse",
+            self._transport.send(
+                operation_id="listBlogDrafts",
+                path={"blogId": blog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_blog_drafts(
+        self,
+        *,
+        blog_id: str,
+        query: t.ListBlogDraftsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListBlogDraftsResponse:
+        return cast(
+            "t.ListBlogDraftsResponse",
+            await self._transport.asend(
+                operation_id="listBlogDrafts",
+                path={"blogId": blog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_blog_drafts_all(
+        self,
+        *,
+        blog_id: str,
+        query: t.ListBlogDraftsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListBlogDraftsItem]:
+        return cast(
+            "Iterator[t.ListBlogDraftsItem]",
+            self._transport.paginate(
+                operation_id="listBlogDrafts",
+                path={"blogId": blog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_blog_drafts_all(
+        self,
+        *,
+        blog_id: str,
+        query: t.ListBlogDraftsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListBlogDraftsItem]:
+        return cast(
+            "AsyncIterator[t.ListBlogDraftsItem]",
+            self._transport.apaginate(
+                operation_id="listBlogDrafts",
+                path={"blogId": blog_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def get_blog_article(
         self, *, blog_id: str, article_id: str, **options: Unpack[CallOptions]
     ) -> t.GetBlogArticleResponse:
@@ -37042,6 +37110,40 @@ class TeamNamespace:
             await self._transport.asend(
                 operation_id="removeTeamMember",
                 path={"userId": user_id},
+                options=options,
+            ),
+        )
+
+    def change_team_member_role(
+        self,
+        *,
+        user_id: str,
+        body: t.ChangeTeamMemberRoleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ChangeTeamMemberRoleResponse:
+        return cast(
+            "t.ChangeTeamMemberRoleResponse",
+            self._transport.send(
+                operation_id="changeTeamMemberRole",
+                path={"userId": user_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def achange_team_member_role(
+        self,
+        *,
+        user_id: str,
+        body: t.ChangeTeamMemberRoleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ChangeTeamMemberRoleResponse:
+        return cast(
+            "t.ChangeTeamMemberRoleResponse",
+            await self._transport.asend(
+                operation_id="changeTeamMemberRole",
+                path={"userId": user_id},
+                body=body,
                 options=options,
             ),
         )
