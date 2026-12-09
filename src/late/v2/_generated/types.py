@@ -7460,6 +7460,42 @@ class ImessageAudienceContact(TypedDict, total=False):
     optIn: Required[ImessageAudienceContactOptInOption1 | None]
 
 
+class CommentReceivedWebhookDataPost(TypedDict, total=False):
+    id: Required[str | None]
+    platformPostId: Required[str]
+    permalink: Required[str | None]
+
+
+class CommentReceivedWebhookDataAd(TypedDict, total=False):
+    id: str
+    title: str
+    originalMediaId: str
+    promotionStatus: str
+    isDarkPost: bool
+
+
+class CommentReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment"]]
+
+
+class CommentReceivedWebhookData(TypedDict, total=False):
+    post: Required[CommentReceivedWebhookDataPost]
+    isLive: Literal[True]
+    ad: CommentReceivedWebhookDataAd
+    object: Required[Comment | CommentReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class CommentReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommentReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CommentedPost(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
@@ -9290,6 +9326,53 @@ class ConversationControlChangedWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[ConversationControlChangedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ReactionReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["reaction"]]
+
+
+class ReactionReceivedWebhookData(TypedDict, total=False):
+    object: Required[Reaction | ReactionReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class ReactionReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["reaction.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ReactionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class Reaction(TypedDict, total=False):
+    id: Required[str]
+    messageId: Required[str]
+    conversationId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    emoji: Required[str]
+    action: Required[Literal["added", "removed"]]
+    senderId: Required[str]
+    senderName: Required[str | None]
+    reactedAt: Required[str]
+
+
+class ReferralReceivedWebhookData(TypedDict, total=False):
+    referral: Required[dict[str, JsonValue]]
+    object: Required[Conversation | ConversationStartedWebhookDataObjectOption2]
+    legId: str
+
+
+class ReferralReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["referral.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ReferralReceivedWebhookData]
     dataTruncated: Literal[True]
 
 
@@ -19494,6 +19577,7 @@ class UpdateAdBodyCreative(TypedDict, total=False):
     videoId: str
     existingCreativeId: str
     leadGenFormId: str
+    placementAssets: AdAccountAdRequestPlacementAssets
     caption: str
     platformPostId: str
     sparkAuthCode: str
@@ -24566,6 +24650,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "message.deleted",
                 "conversation.started",
                 "conversation.control_changed",
+                "comment.received",
+                "reaction.received",
+                "referral.received",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -24628,6 +24715,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "message.deleted",
             "conversation.started",
             "conversation.control_changed",
+            "comment.received",
+            "reaction.received",
+            "referral.received",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -29387,6 +29477,11 @@ __all__ = [
     "CollectionProductsChangeJobResultOption1",
     "Comment",
     "CommentFrom",
+    "CommentReceivedWebhook",
+    "CommentReceivedWebhookData",
+    "CommentReceivedWebhookDataAd",
+    "CommentReceivedWebhookDataObjectOption2",
+    "CommentReceivedWebhookDataPost",
     "CommentedPost",
     "CompleteConnectionBody",
     "CompleteConnectionResponse",
@@ -32142,12 +32237,18 @@ __all__ = [
     "RcsSuggestionOption5",
     "RcsSuggestionOption6",
     "RcsTestDevice",
+    "Reaction",
+    "ReactionReceivedWebhook",
+    "ReactionReceivedWebhookData",
+    "ReactionReceivedWebhookDataObjectOption2",
     "ReadKeywordHistoricalMetricsBody",
     "ReadKeywordHistoricalMetricsQuery",
     "ReadKeywordHistoricalMetricsResponse",
     "RedditPlatformOptions",
     "RedditPostEdit",
     "RedditPostLeg",
+    "ReferralReceivedWebhook",
+    "ReferralReceivedWebhookData",
     "RegisterImessageSenderBody",
     "RegisterImessageSenderResponse",
     "RegisterWhatsAppNumberBody",
