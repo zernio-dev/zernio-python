@@ -7610,6 +7610,11 @@ class MetricReportJob(TypedDict, total=False):
     errors: Required[list[ConnectionErrorOption1]]
 
 
+class AutomationRewind(TypedDict, total=False):
+    enabled: Required[bool]
+    windowHours: int
+
+
 class AutomationRunCompletedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["automation_run"]]
@@ -7908,6 +7913,27 @@ class Automation(TypedDict, total=False):
     contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
     warnings: list[str]
+
+
+class ActivatedAutomationRewind(TypedDict, total=False):
+    jobId: Required[str]
+    windowHours: Required[float]
+
+
+class ActivatedAutomation(TypedDict, total=False):
+    id: Required[str]
+    kind: Required[
+        Literal["ad_rule", "event", "scheduled", "sequence", "comment", "workflow"]
+    ]
+    name: Required[str]
+    status: Required[str]
+    version: Required[str]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    contactGate: AutomationContactGateOption1 | None
+    keywordMisses: AutomationKeywordMisses
+    warnings: list[str]
+    rewind: ActivatedAutomationRewind
 
 
 class AutomationApproval(TypedDict, total=False):
@@ -8923,6 +8949,25 @@ class DeletedReview(TypedDict, total=False):
     locationId: Required[str]
     rating: Required[int | None]
     createdAt: Required[str | None]
+
+
+class MentionReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["mention"]]
+
+
+class MentionReceivedWebhookData(TypedDict, total=False):
+    object: Required[StoredMention | MentionReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MentionReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["mention.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MentionReceivedWebhookData]
+    dataTruncated: Literal[True]
 
 
 class CommentedPost(TypedDict, total=False):
@@ -10843,6 +10888,38 @@ class MessageReadWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[MessageDeliveredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessagePlayedWebhookData(TypedDict, total=False):
+    playedAt: Required[str]
+    pricing: JsonValue
+    billingConversation: JsonValue
+    object: Required[Message | MessageReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MessagePlayedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.played"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessagePlayedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class MessageHeldWebhookData(TypedDict, total=False):
+    heldAt: Required[str]
+    object: Required[Message | MessageReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class MessageHeldWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["message.held"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[MessageHeldWebhookData]
     dataTruncated: Literal[True]
 
 
@@ -13538,6 +13615,24 @@ class PostCancelledWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class PostPendingApprovalWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.pending_approval"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[PostScheduledWebhookData]
+    dataTruncated: Literal[True]
+
+
+class PostRecycledWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.recycled"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[PostScheduledWebhookData]
+    dataTruncated: Literal[True]
+
+
 class PostPlatformPublishedWebhook(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["post.platform.published"]]
@@ -14540,6 +14635,34 @@ class FinishedJobOption43(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedJobOption44ResultOption1(TypedDict, total=False):
+    automationId: Required[str]
+    activatedAt: Required[str | None]
+    skipped: Required[str | None]
+    windowStart: Required[str | None]
+    postsRead: Required[float]
+    readFailures: Required[float]
+    commentsRead: Required[float]
+    alreadyAnswered: Required[float]
+    dmsQueued: Required[float]
+    keywordMisses: Required[float]
+    otherSkips: Required[float]
+    capped: Required[bool]
+    complete: Required[bool]
+    alreadyRewound: Literal[True]
+
+
+class FinishedJobOption44(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["comment_automation_rewind"]]
+    result: Required[FinishedJobOption44ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
 class PostJobValidationResultsItem(TypedDict, total=False):
     rowIndex: Required[float]
     ok: Required[bool]
@@ -15265,6 +15388,32 @@ class ManagedAdAccountStopDeliveryJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["managed_ad_account_stop_delivery"]]
     result: Required[ManagedAdAccountStopDeliveryStartedJobResultOption1 | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
+class CommentAutomationRewindJobResultOption1(TypedDict, total=False):
+    automationId: Required[str]
+    activatedAt: Required[str | None]
+    skipped: Required[str | None]
+    windowStart: Required[str | None]
+    postsRead: Required[float]
+    readFailures: Required[float]
+    commentsRead: Required[float]
+    alreadyAnswered: Required[float]
+    dmsQueued: Required[float]
+    keywordMisses: Required[float]
+    otherSkips: Required[float]
+    capped: Required[bool]
+    complete: Required[bool]
+    alreadyRewound: Literal[True]
+
+
+class CommentAutomationRewindJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["comment_automation_rewind"]]
+    result: Required[CommentAutomationRewindJobResultOption1 | None]
     errors: Required[list[ConnectionErrorOption1]]
 
 
@@ -22230,6 +22379,10 @@ class ListAutomationsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class ActivateAutomationBody(TypedDict, total=False):
+    rewind: AutomationRewind
+
+
 class DuplicateAutomationBody(TypedDict, total=False):
     name: str
 
@@ -26815,6 +26968,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "post.failed",
                 "post.partial",
                 "post.cancelled",
+                "post.pending_approval",
+                "post.recycled",
                 "post.platform.published",
                 "post.platform.failed",
                 "post.platform.deleted",
@@ -26836,11 +26991,14 @@ class CreateWebhookBody(TypedDict, total=False):
                 "message.failed",
                 "message.edited",
                 "message.deleted",
+                "message.played",
+                "message.held",
                 "conversation.started",
                 "conversation.control_changed",
                 "comment.received",
                 "reaction.received",
                 "referral.received",
+                "mention.received",
                 "analytics.synced",
                 "post.external.created",
                 "post.external.updated",
@@ -26944,6 +27102,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "post.failed",
             "post.partial",
             "post.cancelled",
+            "post.pending_approval",
+            "post.recycled",
             "post.platform.published",
             "post.platform.failed",
             "post.platform.deleted",
@@ -26965,11 +27125,14 @@ class UpdateWebhookBody(TypedDict, total=False):
             "message.failed",
             "message.edited",
             "message.deleted",
+            "message.played",
+            "message.held",
             "conversation.started",
             "conversation.control_changed",
             "comment.received",
             "reaction.received",
             "referral.received",
+            "mention.received",
             "analytics.synced",
             "post.external.created",
             "post.external.updated",
@@ -29818,6 +29981,7 @@ FinishedJob: TypeAlias = (
     | FinishedJobOption41
     | FinishedJobOption42
     | FinishedJobOption43
+    | FinishedJobOption44
 )
 Job: TypeAlias = (
     PublishJob
@@ -29867,6 +30031,7 @@ Job: TypeAlias = (
     | PostBulkValidationJob
     | ManagedAdAccountStopDeliveryJob
     | ManagedAdReviewRecheckJob
+    | CommentAutomationRewindJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
 ProfileMoveRefusal: TypeAlias = ConnectionErrorOption1
@@ -30726,7 +30891,7 @@ GetAutomationResponse: TypeAlias = Automation
 UpdateAutomationBody: TypeAlias = PreviewAutomationDraftBody
 UpdateAutomationResponse: TypeAlias = Automation
 DeleteAutomationResponse: TypeAlias = DeletedResource
-ActivateAutomationResponse: TypeAlias = Automation
+ActivateAutomationResponse: TypeAlias = ActivatedAutomation
 PauseAutomationResponse: TypeAlias = Automation
 PreviewAutomationQuery: TypeAlias = GetHashtagQuery
 PreviewAutomationResponse: TypeAlias = AutomationPreview
@@ -31564,8 +31729,11 @@ __all__ = [
     "AccountSettingsOption9Settings",
     "AccountStory",
     "AccountSync",
+    "ActivateAutomationBody",
     "ActivateAutomationResponse",
     "ActivateCreatorCampaignResponse",
+    "ActivatedAutomation",
+    "ActivatedAutomationRewind",
     "Ad",
     "AdAccountAdRequest",
     "AdAccountAdRequestAdditionalDescriptionsItemOption2",
@@ -31837,6 +32005,7 @@ __all__ = [
     "AutomationKeywordMisses",
     "AutomationKeywordMissesSamplesItem",
     "AutomationPreview",
+    "AutomationRewind",
     "AutomationRun",
     "AutomationRunClickedWebhook",
     "AutomationRunComment",
@@ -32121,6 +32290,8 @@ __all__ = [
     "CollectionProductsChangeJob",
     "CollectionProductsChangeJobResultOption1",
     "Comment",
+    "CommentAutomationRewindJob",
+    "CommentAutomationRewindJobResultOption1",
     "CommentFrom",
     "CommentReceivedWebhook",
     "CommentReceivedWebhookData",
@@ -33408,6 +33579,8 @@ __all__ = [
     "FinishedJobOption42ResultOption1",
     "FinishedJobOption43",
     "FinishedJobOption43ResultOption1",
+    "FinishedJobOption44",
+    "FinishedJobOption44ResultOption1",
     "FinishedJobOption4ResultOption1",
     "FinishedJobOption4ResultOption1FailedItem",
     "FinishedJobOption5",
@@ -34789,6 +34962,9 @@ __all__ = [
     "MediaValidationOption1",
     "MediaValidationOption1PlatformLimitsOption1Value",
     "MediaValidationOption2",
+    "MentionReceivedWebhook",
+    "MentionReceivedWebhookData",
+    "MentionReceivedWebhookDataObjectOption2",
     "MentionsSyncJob",
     "MentionsSyncJobResultOption1",
     "Message",
@@ -34802,11 +34978,15 @@ __all__ = [
     "MessageEditedWebhook",
     "MessageEditedWebhookData",
     "MessageFailedWebhook",
+    "MessageHeldWebhook",
+    "MessageHeldWebhookData",
     "MessageOutput",
     "MessageOutputAttachmentsItem",
     "MessageOutputDeliveryError",
     "MessageOutputEditHistoryItem",
     "MessageOutputStoryReply",
+    "MessagePlayedWebhook",
+    "MessagePlayedWebhookData",
     "MessageReaction",
     "MessageReadWebhook",
     "MessageReceivedWebhook",
@@ -34940,6 +35120,7 @@ __all__ = [
     "PostMetricSample",
     "PostMetricSlot",
     "PostPartialWebhook",
+    "PostPendingApprovalWebhook",
     "PostPin",
     "PostPlatformDeletedWebhook",
     "PostPlatformFailedWebhook",
@@ -34947,6 +35128,7 @@ __all__ = [
     "PostPublishedWebhook",
     "PostReaction",
     "PostReactionFrom",
+    "PostRecycledWebhook",
     "PostRecyclingUpdate",
     "PostScheduledWebhook",
     "PostScheduledWebhookData",

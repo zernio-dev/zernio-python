@@ -22544,25 +22544,35 @@ class AutomationsNamespace:
         )
 
     def activate_automation(
-        self, *, automation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        automation_id: str,
+        body: t.ActivateAutomationBody,
+        **options: Unpack[CallOptions],
     ) -> t.ActivateAutomationResponse:
         return cast(
             "t.ActivateAutomationResponse",
             self._transport.send(
                 operation_id="activateAutomation",
                 path={"automationId": automation_id},
+                body=body,
                 options=options,
             ),
         )
 
     async def aactivate_automation(
-        self, *, automation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        automation_id: str,
+        body: t.ActivateAutomationBody,
+        **options: Unpack[CallOptions],
     ) -> t.ActivateAutomationResponse:
         return cast(
             "t.ActivateAutomationResponse",
             await self._transport.asend(
                 operation_id="activateAutomation",
                 path={"automationId": automation_id},
+                body=body,
                 options=options,
             ),
         )
