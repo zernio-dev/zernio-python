@@ -11485,6 +11485,37 @@ class CampaignDraftRejectedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class BalanceChargedWebhookDataCardOption1(TypedDict, total=False):
+    brand: Required[str]
+    last4: Required[str | None]
+
+
+class BalanceChargedWebhookDataBalance(TypedDict, total=False):
+    spendableCents: Required[int]
+
+
+class BalanceChargedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["balance_top_up"]]
+
+
+class BalanceChargedWebhookData(TypedDict, total=False):
+    trigger: Required[Literal["manual", "auto_top_up"]]
+    card: Required[BalanceChargedWebhookDataCardOption1 | None]
+    balance: Required[BalanceChargedWebhookDataBalance]
+    object: Required[BalanceTopUp | BalanceChargedWebhookDataObjectOption2]
+    legId: str
+
+
+class BalanceChargedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["balance.charged"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BalanceChargedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CreatorCampaignPayTerms(TypedDict, total=False):
     state: Required[Literal["open", "increase_only", "locked"]]
     reason: Required[Literal["closed", "started", "earned", "joined"] | None]
@@ -27292,6 +27323,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_draft.approved",
                 "campaign_draft.revision_requested",
                 "campaign_draft.rejected",
+                "balance.charged",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -27443,6 +27475,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_draft.approved",
             "campaign_draft.revision_requested",
             "campaign_draft.rejected",
+            "balance.charged",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -32292,6 +32325,11 @@ __all__ = [
     "BacktestAutomationResponse",
     "Balance",
     "BalanceAutoRecharge",
+    "BalanceChargedWebhook",
+    "BalanceChargedWebhookData",
+    "BalanceChargedWebhookDataBalance",
+    "BalanceChargedWebhookDataCardOption1",
+    "BalanceChargedWebhookDataObjectOption2",
     "BalanceHostedTopUp",
     "BalancePendingReleasesItem",
     "BalanceRecentCreditRechargesItem",
