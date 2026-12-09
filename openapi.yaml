@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.162634"
+  version: "1.20261209.163223"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -108614,7 +108614,7 @@ paths:
                     amount: { type: number }
                     type: { type: string, enum: [daily, lifetime] }
                 status: { type: string, enum: [active, paused], description: "Writes the ad set's own on/off switch (Meta: `configured_status`; X: the line item's `entity_status` ACTIVE / PAUSED), whatever delivery status its ads report. Omit if not toggling delivery state." }
-                name: { type: string, maxLength: 255, description: "Rename the ad set. At least one of budget/status/bidStrategy/name is required.\n\nSupported on Meta, Google (the ad group), TikTok, LinkedIn (the campaign), Pinterest, X (the line item `name`), OpenAI, Reddit and Apple Ads (the ad group). Platforms without a rename return 501.\n\nThe new name is stored right away, so GET /v1/ads/ad-sets and GET /v1/ads/tree return it without a sync." }
+                name: { type: string, maxLength: 255, description: "Rename the ad set.\n\nSupported on Meta, Google (the ad group), TikTok, LinkedIn (the campaign), Pinterest, X (the line item `name`), OpenAI, Reddit and Apple Ads (the ad group). Platforms without a rename return 501.\n\nThe new name is stored right away, so GET /v1/ads/ad-sets and GET /v1/ads/tree return it without a sync." }
                 bidStrategy:
                   allOf: [{ $ref: '#/components/schemas/BidStrategy' }]
                   description: |
@@ -108823,7 +108823,14 @@ paths:
                         `attributionSpec` is not accepted here for the same reason (400 with `param: platformSpecificData.attributionSpec`).
                     billingEvent: { type: string, description: "Meta ad-set billing_event (e.g. IMPRESSIONS, LINK_CLICKS, THRUPLAY)." }
                     startDate: { type: string, description: "Ad set start_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone." }
-                    endDate: { type: string, description: "Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone." }
+                    endDate:
+                      type: [string, "null"]
+                      description: |
+                        Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
+
+                        `null` removes the end date, so the ad set runs until it is paused. Meta allows that only on a daily budget.
+
+                        A lifetime budget needs an end date: the ad set's own, its campaign's under Advantage campaign budget, or one sent in the same request. `null` with one returns 400 with `param: platformSpecificData.endDate` and nothing is written.
                     dailyMinSpendTarget:
                       type: number
                       description: |
@@ -108924,7 +108931,7 @@ paths:
                   dsaPayor: { type: string, description: 'Meta only. The payor written. Present when `dsaPayor` was sent.' }
                   regionalRegulatedCategories: { type: array, items: { type: string }, description: 'Meta only. The regional regulated categories written. Present when sent.' }
                   regionalRegulationIdentities: { type: object, additionalProperties: { type: string }, description: 'Meta only. The regional regulation identities written. Present when sent.' }
-        '400': { x-summary: "The update is invalid for this platform: fix the placements, targeting or platform-specific fields the message names.", description: "Invalid input, including:\n\n- `placements` on a platform other than Meta, or `targeting` on a platform other than Meta and Reddit.\n- A Reddit `startDate` or `endDate` that is not a date, or a Reddit schedule the campaign does not allow.\n- A targeting field the platform cannot honour.\n- `placements` sent both at the top level and inside `targeting`.\n- A `platformSpecificData.promotedObject` key Meta cannot change on an existing ad set (anything but `pixelId`, `customEventType`, `customEventStr`, `applicationId` and `productCatalogId`).", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '400': { x-summary: "The update is invalid for this platform: fix the placements, targeting or platform-specific fields the message names.", description: "Invalid input, including:\n\n- `placements` on a platform other than Meta, or `targeting` on a platform other than Meta and Reddit.\n- A Reddit `startDate` or `endDate` that is not a date, or a Reddit schedule the campaign does not allow.\n- A targeting field the platform cannot honour.\n- `placements` sent both at the top level and inside `targeting`.\n- A `platformSpecificData.promotedObject` key Meta cannot change on an existing ad set (anything but `pixelId`, `customEventType`, `customEventStr`, `applicationId` and `productCatalogId`).\n- `platformSpecificData.endDate: null` on a Meta ad set with a lifetime budget.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':

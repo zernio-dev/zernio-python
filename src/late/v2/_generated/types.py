@@ -27864,6 +27864,9 @@ UpdateBlogResponse: TypeAlias = Blog
 DeleteBlogResponse: TypeAlias = DeletedResource
 ListBlogArticlesItem: TypeAlias = BlogArticle
 CreateBlogArticleResponse: TypeAlias = BlogArticle
+ListBlogDraftsQuery: TypeAlias = ListOAuthAppsQuery
+ListBlogDraftsResponse: TypeAlias = ListBlogArticlesResponse
+ListBlogDraftsItem: TypeAlias = BlogArticle
 GetBlogArticleResponse: TypeAlias = BlogArticle
 UpdateBlogArticleResponse: TypeAlias = BlogArticle
 DeleteBlogArticleResponse: TypeAlias = DeletedBlogArticle
@@ -31034,6 +31037,9 @@ __all__ = [
     "ListBlogArticlesItem",
     "ListBlogArticlesQuery",
     "ListBlogArticlesResponse",
+    "ListBlogDraftsItem",
+    "ListBlogDraftsQuery",
+    "ListBlogDraftsResponse",
     "ListBlogsItem",
     "ListBlogsQuery",
     "ListBlogsResponse",
