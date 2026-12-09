@@ -83,6 +83,7 @@ from .middleware import (
     WellFormedOutputTransform,
 )
 from .resources import V2_NOTICE, register_resources
+from .token_access import caller_scope, reachable_tools
 from .tool_definitions import TOOL_DEFINITIONS
 from .user_agent import mcp_user_agent
 
@@ -193,6 +194,15 @@ _PINNED_TOOLS = [
     *(APP_TOOLS if apps_enabled() else []),
 ]
 
+def _tool_oauth_scopes() -> dict[str, tuple[str, ...]]:
+    """The spec's x-oauth-scopes by generated tool name; empty before generation."""
+    try:
+        from .generated_tools import TOOL_OAUTH_SCOPES
+    except ImportError:
+        return {}
+    return TOOL_OAUTH_SCOPES
+
+
 _SEARCH_TOOL = "search_tools"
 _CALL_TOOL = "call_tool"
 _MAX_TOOL_SUGGESTIONS = 3
@@ -292,6 +302,12 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return self._visible_tools
 
     async def transform_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        # Filtered here, not in a list_tools middleware: the search catalog is
+        # read through list_tools middleware and cached for every caller
+        # (_get_visible_tools), while transforms are bypassed for it.
+        return reachable_tools(await self._listed(tools), _tool_oauth_scopes())
+
+    async def _listed(self, tools: Sequence[Tool]) -> Sequence[Tool]:
         if is_hubspot_client():
             # HubSpot's app: its explicit tools only, whatever the URL asks.
             by_name = {t.name: t for t in tools}
@@ -347,14 +363,16 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
     # The catalog the BM25 index was last built from.
     _indexed_tools: Sequence[Tool] = ()
 
-    async def _search_by_text(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
+    async def _search_by_text(
+        self, tools: Sequence[Tool], query: str, limit: int | None = None
+    ) -> Sequence[Tool]:
         if tools is not self._indexed_tools:
             index = _BM25Index(self._index.k1, self._index.b)
             index.build([_searchable_text(t) for t in tools])
             self._index, self._indexed_names = index, [t.name for t in tools]
             self._indexed_tools = tools
             self._indexed_by_name = {t.name: t for t in tools}
-        indices = self._index.query(query, self._max_results)
+        indices = self._index.query(query, limit or self._max_results)
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
 
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
@@ -362,10 +380,19 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         # length normalisation buried messages_send_inbox_message (then ~15K)
         # even for the query "send inbox message". A tool whose name the query
         # spells out leads.
-        by_text = await self._search_by_text(tools, query)
+        # A connector token finds only the tools it can call (late.mcp.token_access):
+        # the text search then ranks the whole catalog, so hiding the rest leaves
+        # the result as long as before. The index stays the one built for the catalog.
+        restricted = caller_scope() is not None
+        by_text = await self._search_by_text(
+            tools, query, len(tools) if restricted else None
+        )
         named = _tools_named_by(query, tools)
         spanned = self._by_text_rank(_tools_whose_action_spans(query, tools), query)
-        return list({t.name: t for t in [*named, *spanned, *by_text]}.values())[: self._max_results]
+        found = list({t.name: t for t in [*named, *spanned, *by_text]}.values())
+        if restricted:
+            found = reachable_tools(found, _tool_oauth_scopes())
+        return found[: self._max_results]
 
     def _by_text_rank(self, tools: list[Tool], query: str) -> list[Tool]:
         if not tools:
