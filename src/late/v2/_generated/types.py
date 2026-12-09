@@ -11276,6 +11276,215 @@ class MessageOutput(TypedDict, total=False):
     metadata: dict[str, JsonValue]
 
 
+class CreatorCampaignBudgetExhaustedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["creator_campaign"]]
+
+
+class CreatorCampaignBudgetExhaustedWebhookData(TypedDict, total=False):
+    object: Required[
+        CreatorCampaign | CreatorCampaignBudgetExhaustedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CreatorCampaignBudgetExhaustedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["creator_campaign.budget_exhausted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CreatorCampaignBudgetExhaustedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CreatorCampaignClosedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["creator_campaign.closed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CreatorCampaignBudgetExhaustedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignParticipantJoinedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant"]]
+
+
+class CampaignParticipantJoinedWebhookData(TypedDict, total=False):
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignParticipantJoinedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.joined"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantJoinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignParticipantPendingWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.pending"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantJoinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignParticipantApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantJoinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignParticipantDeniedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.denied"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantJoinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignParticipantSuspendedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.suspended"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantJoinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignParticipantRemovedWebhookData(TypedDict, total=False):
+    movedToCampaignId: str
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignParticipantRemovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.removed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantRemovedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSubmissionReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission"]]
+
+
+class CampaignSubmissionReceivedWebhookData(TypedDict, total=False):
+    object: Required[
+        CreatorCampaignSubmission | CampaignSubmissionReceivedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignSubmissionReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSubmissionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSubmissionFlaggedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission.flagged"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSubmissionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSubmissionPendingReviewWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission.pending_review"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSubmissionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSubmissionApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSubmissionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSubmissionRejectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission.rejected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSubmissionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignDraftSubmittedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_draft"]]
+
+
+class CampaignDraftSubmittedWebhookData(TypedDict, total=False):
+    object: Required[
+        CreatorCampaignDraft | CampaignDraftSubmittedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignDraftSubmittedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_draft.submitted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignDraftSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignDraftApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_draft.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignDraftSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignDraftRevisionRequestedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_draft.revision_requested"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignDraftSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignDraftRejectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_draft.rejected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignDraftSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CreatorCampaignPayTerms(TypedDict, total=False):
     state: Required[Literal["open", "increase_only", "locked"]]
     reason: Required[Literal["closed", "started", "earned", "joined"] | None]
@@ -27055,6 +27264,23 @@ class CreateWebhookBody(TypedDict, total=False):
                 "automation.alert.opened",
                 "automation.alert.escalated",
                 "automation.alert.resolved",
+                "creator_campaign.budget_exhausted",
+                "creator_campaign.closed",
+                "campaign_participant.joined",
+                "campaign_participant.pending",
+                "campaign_participant.approved",
+                "campaign_participant.denied",
+                "campaign_participant.suspended",
+                "campaign_participant.removed",
+                "campaign_submission.received",
+                "campaign_submission.flagged",
+                "campaign_submission.pending_review",
+                "campaign_submission.approved",
+                "campaign_submission.rejected",
+                "campaign_draft.submitted",
+                "campaign_draft.approved",
+                "campaign_draft.revision_requested",
+                "campaign_draft.rejected",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -27189,6 +27415,23 @@ class UpdateWebhookBody(TypedDict, total=False):
             "automation.alert.opened",
             "automation.alert.escalated",
             "automation.alert.resolved",
+            "creator_campaign.budget_exhausted",
+            "creator_campaign.closed",
+            "campaign_participant.joined",
+            "campaign_participant.pending",
+            "campaign_participant.approved",
+            "campaign_participant.denied",
+            "campaign_participant.suspended",
+            "campaign_participant.removed",
+            "campaign_submission.received",
+            "campaign_submission.flagged",
+            "campaign_submission.pending_review",
+            "campaign_submission.approved",
+            "campaign_submission.rejected",
+            "campaign_draft.submitted",
+            "campaign_draft.approved",
+            "campaign_draft.revision_requested",
+            "campaign_draft.rejected",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -32196,6 +32439,12 @@ __all__ = [
     "CampaignCreatedWebhook",
     "CampaignCreatedWebhookData",
     "CampaignCreatedWebhookDataObjectOption2",
+    "CampaignDraftApprovedWebhook",
+    "CampaignDraftRejectedWebhook",
+    "CampaignDraftRevisionRequestedWebhook",
+    "CampaignDraftSubmittedWebhook",
+    "CampaignDraftSubmittedWebhookData",
+    "CampaignDraftSubmittedWebhookDataObjectOption2",
     "CampaignListItem",
     "CampaignListItemAdSetsItem",
     "CampaignListItemAdSetsItemAdsItem",
@@ -32216,6 +32465,15 @@ __all__ = [
     "CampaignManagerStandardReportOption2Meta",
     "CampaignNegativeKeywordListsChanged",
     "CampaignNegativeKeywordsChange",
+    "CampaignParticipantApprovedWebhook",
+    "CampaignParticipantDeniedWebhook",
+    "CampaignParticipantJoinedWebhook",
+    "CampaignParticipantJoinedWebhookData",
+    "CampaignParticipantJoinedWebhookDataObjectOption2",
+    "CampaignParticipantPendingWebhook",
+    "CampaignParticipantRemovedWebhook",
+    "CampaignParticipantRemovedWebhookData",
+    "CampaignParticipantSuspendedWebhook",
     "CampaignResultMetric",
     "CampaignResultsUploadJob",
     "CampaignResultsUploadJobResult",
@@ -32227,6 +32485,13 @@ __all__ = [
     "CampaignStatusChangedWebhookData",
     "CampaignStatusChangedWebhookDataReasons",
     "CampaignStatusChangedWebhookDataStatus",
+    "CampaignSubmissionApprovedWebhook",
+    "CampaignSubmissionFlaggedWebhook",
+    "CampaignSubmissionPendingReviewWebhook",
+    "CampaignSubmissionReceivedWebhook",
+    "CampaignSubmissionReceivedWebhookData",
+    "CampaignSubmissionReceivedWebhookDataObjectOption2",
+    "CampaignSubmissionRejectedWebhook",
     "CampaignTargeting",
     "CampaignTargetingDevicesItem",
     "CampaignTargetingLanguagesItem",
@@ -33062,6 +33327,10 @@ __all__ = [
     "CreatorAdsLaunchJobResultOption1ResultsItem",
     "CreatorCampaign",
     "CreatorCampaignAdjustment",
+    "CreatorCampaignBudgetExhaustedWebhook",
+    "CreatorCampaignBudgetExhaustedWebhookData",
+    "CreatorCampaignBudgetExhaustedWebhookDataObjectOption2",
+    "CreatorCampaignClosedWebhook",
     "CreatorCampaignDraft",
     "CreatorCampaignDraftVersionsItem",
     "CreatorCampaignInviteLink",
