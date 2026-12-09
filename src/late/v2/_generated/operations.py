@@ -815,6 +815,15 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createAdAccountReachEstimate": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/reach-estimates"
     ),
+    "createAdAccountBidPricingEstimate": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/bid-pricing-estimates"
+    ),
+    "createAdAccountSupplyForecast": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/supply-forecasts"
+    ),
+    "getAdAccountIosFourteenCampaignLimits": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/ios-fourteen-campaign-limits"
+    ),
     "createAdAccountPreview": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/previews"
     ),
@@ -1512,6 +1521,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getJobResult": OperationSpec(
         method="GET", path="/jobs/{jobId}/result", cursor="query"
     ),
+    "getShareCard": OperationSpec(method="GET", path="/metrics/share-card"),
+    "getShareCardImage": OperationSpec(
+        method="GET", path="/metrics/share-card/image", binary=True
+    ),
     "listAutomationTemplates": OperationSpec(
         method="GET", path="/automations/templates", cursor="query"
     ),
@@ -1665,6 +1678,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listBlogDrafts": OperationSpec(
         method="GET", path="/blogs/{blogId}/drafts", cursor="query"
+    ),
+    "unscheduleBlogArticles": OperationSpec(
+        method="POST", path="/blogs/{blogId}/articles/unschedule"
+    ),
+    "createBlogArticleOnBlogs": OperationSpec(
+        method="POST", path="/blog-articles", idempotency_required=True, job=True
     ),
     "getBlogArticle": OperationSpec(
         method="GET", path="/blogs/{blogId}/articles/{articleId}"
@@ -1835,6 +1854,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateWhatsAppBusinessProfile": OperationSpec(
         method="PATCH", path="/channels/whatsapp/{accountId}/business-profile"
+    ),
+    "getWhatsAppPricingAnalytics": OperationSpec(
+        method="GET", path="/channels/whatsapp/{accountId}/pricing-analytics"
     ),
     "listWhatsAppFlowResponses": OperationSpec(
         method="GET",

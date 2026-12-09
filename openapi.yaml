@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.180532"
+  version: "1.20261209.192553"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -193,6 +193,8 @@ x-documentation:
     - `post.external.created` - A native post authored outside Zernio (e.g. a Google Business Profile localPost created in the Google UI) was detected by our sync for the first time. Poll-driven (~hourly), not real-time. Payload carries `post.source: "external"`.
     - `post.external.updated` - A tracked native post's text or media changed on the platform. Edits are detected by comparing text/media structure and (where the platform exposes it) the platform's own edit timestamp; media-URL-only refreshes do not fire this.
     - `post.external.deleted` - A tracked native post was detected as removed from the platform. `post.deletedAt` carries the detection time. Coverage is bounded to the most recent posts the platform listing returns, and detection is a diff against posts a prior sync already indexed, so an account for which no post has ever been indexed never emits it.
+    - `blog.article.published` - A blog article scheduled through the API went live on the platform. `article.url` is its live address. Checked every few minutes after its publish time.
+    - `blog.article.failed` - A blog article scheduled through the API is not live an hour after its publish time, or the platform no longer has it. `failure.reason` says which. Sent once per publish time.
     - `account.connected` - Account connected
     - `account.disconnected` - Account disconnected: deactivated after its token was revoked or rejected (or the platform refused it, e.g. a Facebook Page left out of a later authorization), or flagged as needing reconnection. Not sent again while the account stays deactivated
     - `account.permissions_changed` - An account connected with `scopes` or through your own OAuth app lost a permission area (for example posting) while staying connected
@@ -843,6 +845,7 @@ tags:
       **Events:**
 
       - Posts: `post.scheduled`, `post.pending_approval`, `post.published`, `post.failed`, `post.partial`, `post.cancelled`, `post.recycled`, `post.platform.published`, `post.platform.failed`, `post.platform.deleted`, `post.tiktok.url_resolved`, `post.external.created`, `post.external.updated`, `post.external.deleted`, `post.tracking_completed`, `post.authenticity_changed`
+      - Blogs: `blog.article.published`, `blog.article.failed`
       - Accounts and analytics: `account.connected`, `account.disconnected`, `account.permissions_changed`, `account.ads.initial_sync_completed`, `account.ads.sync_failed`, `account.ads.sync_recovered`, `account.rate_limited`, `account.restricted`, `account.recovered`, `account.privacy_request`, `analytics.synced`
       - Messages: `message.received`, `message.sent`, `message.edited`, `message.deleted`, `message.delivered`, `message.read`, `message.played`, `message.held`, `message.failed`, `reaction.received`, `referral.received`, `conversation.started`, `conversation.control_changed`
       - Calls: `call.received`, `call.ended`, `call.failed`, `call.permission_request`, `call.transcript_segment`, `call.recording_ready`
@@ -9521,7 +9524,7 @@ components:
           type: array
           items:
             type: string
-            enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, account.rate_limited, account.privacy_request, calendar.event.created, calendar.event.updated, calendar.event.deleted, email.sent, email.opened, email.link_clicked, email.thread_replied, email.send_failed, email.bounced, email.updated, email.deleted, file.created, file.updated, file.deleted, file.picked, contact.updated, contact.deleted, balance.low, balance.empty, balance.charged, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
+            enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, account.rate_limited, account.privacy_request, calendar.event.created, calendar.event.updated, calendar.event.deleted, email.sent, email.opened, email.link_clicked, email.thread_replied, email.send_failed, email.bounced, email.updated, email.deleted, file.created, file.updated, file.deleted, file.picked, contact.updated, contact.deleted, balance.low, balance.empty, balance.charged, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
           description: Events subscribed to
         isActive:
           type: boolean
@@ -12118,6 +12121,98 @@ components:
           enum: [tracking_site.ready]
         trackingSite: { $ref: '#/components/schemas/TrackingSite' }
         profileId: { type: string }
+        timestamp:
+          type: string
+          format: date-time
+          description: 'UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.'
+    WebhookBlogArticle:
+      type: object
+      description: The article a blog.article.* event is about. `GET /v2/blogs/{blogId}/articles/{id}` returns all of it.
+      required: [id, blogId, platform, title, handle, url, publishDate, publishedAt]
+      properties:
+        id: { type: string, description: The platform's article id. }
+        blogId: { type: string, description: 'The blog id of `GET /v2/blogs`: `{accountId}.{platformBlogId}`.' }
+        platform: { type: string, enum: [shopify, wordpress, wix, webflow] }
+        title: { type: string }
+        handle: { type: string }
+        url: { type: [string, 'null'], description: 'The live address, when the platform gives one (WordPress, Wix, Webflow).' }
+        publishDate: { type: string, format: date-time, description: The time the article was scheduled for. }
+        publishedAt: { type: [string, 'null'], format: date-time, description: When the platform published it. Null on `blog.article.failed`. }
+    WebhookPayloadBlogArticlePublished:
+      type: object
+      description: Webhook payload for blog.article.published events.
+      required: [id, event, article, account, profileId, timestamp]
+      properties:
+        id:
+          type: string
+          description: 'Webhook event ID: the dedupe key, also sent as the X-Zernio-Event-Id header.'
+        profiles: { $ref: '#/components/schemas/WebhookProfiles' }
+        test:
+          type: boolean
+          description: 'Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.'
+        truncated:
+          type: boolean
+          description: 'Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.'
+        event:
+          type: string
+          enum: [blog.article.published]
+        article: { $ref: '#/components/schemas/WebhookBlogArticle' }
+        account:
+          type: object
+          required: [id, platform, username]
+          properties:
+            id: { type: string, description: The connected blog account. }
+            platform: { type: string, enum: [shopify, wordpress, wix, webflow] }
+            username: { type: [string, 'null'] }
+        profileId:
+          type: [string, 'null']
+          description: The account's profile. Null when the account was disconnected.
+        timestamp:
+          type: string
+          format: date-time
+          description: 'UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.'
+    WebhookPayloadBlogArticleFailed:
+      type: object
+      description: Webhook payload for blog.article.failed events.
+      required: [id, event, article, account, profileId, failure, timestamp]
+      properties:
+        id:
+          type: string
+          description: 'Webhook event ID: the dedupe key, also sent as the X-Zernio-Event-Id header.'
+        profiles: { $ref: '#/components/schemas/WebhookProfiles' }
+        test:
+          type: boolean
+          description: 'Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.'
+        truncated:
+          type: boolean
+          description: 'Always true when present: the payload was over the delivery size limit (about 125 KB), so its longest text fields, such as an email body, were cut to fit. Fetch the full resource by its id for the cut text.'
+        event:
+          type: string
+          enum: [blog.article.failed]
+        article: { $ref: '#/components/schemas/WebhookBlogArticle' }
+        account:
+          type: object
+          required: [id, platform, username]
+          properties:
+            id: { type: string, description: The connected blog account. }
+            platform: { type: string, enum: [shopify, wordpress, wix, webflow] }
+            username: { type: [string, 'null'] }
+        profileId:
+          type: [string, 'null']
+          description: The account's profile. Null when the account was disconnected.
+        failure:
+          type: object
+          required: [reason, message]
+          properties:
+            reason:
+              type: string
+              enum: [not_published, not_found, platform_error, account_unavailable]
+              description: |
+                - `not_published`: an hour after its publish time the platform still had it scheduled (a WordPress site whose WP-Cron did not run, for example).
+                - `not_found`: the platform no longer has the article (deleted on the platform).
+                - `platform_error`: for an hour after its publish time the platform answered errors when Zernio read the article.
+                - `account_unavailable`: the account was disconnected, so Zernio could not read the article for an hour after its publish time.
+            message: { type: string, description: 'What happened, in a sentence.' }
         timestamp:
           type: string
           format: date-time
@@ -34830,6 +34925,95 @@ webhooks:
       responses:
         '200':
           description: Webhook received successfully
+  blog.article.published:
+    post:
+      operationId: onBlogArticlePublished
+      summary: Blog article published event
+      description: |
+        A blog article scheduled through the API (a future `publishDate`, or Shopify's future `publishedAt`) went live on the platform. `article.url` is its live address.
+
+        ### When it fires
+
+        From its publish time, Zernio reads the article on the platform every few minutes until it is live, then fires this event once.
+
+        - Only articles written through Zernio are followed.
+        - An article published at once (`isPublished: true`, or a past `publishDate`) fires nothing: the create or update answer already confirms it.
+        - An article rescheduled on the platform is followed to its new time; one taken back to draft fires nothing.
+
+        ### Deduplication
+
+        Delivered once per article and publish time. Deduplicate on the event `id`.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadBlogArticlePublished' }
+            example:
+              id: 00000000-0000-4000-8000-000000000000
+              event: blog.article.published
+              timestamp: '2026-01-15T10:00:00Z'
+              article:
+                id: '4821'
+                blogId: 507f1f77bcf86cd799439011.1
+                platform: wordpress
+                title: Five ways to plan your launch week
+                handle: plan-your-launch-week
+                publishDate: '2026-01-15T10:00:00.000Z'
+                url: https://blog.example.com/plan-your-launch-week
+                publishedAt: '2026-01-15T10:00:00.000Z'
+              account: { id: 507f1f77bcf86cd799439011, platform: wordpress, username: blog.example.com }
+              profileId: 507f1f77bcf86cd799439012
+              profiles:
+                - id: 507f1f77bcf86cd799439012
+                  externalId: cus_8f3a2
+      responses:
+        '200':
+          description: Webhook received successfully
+  blog.article.failed:
+    post:
+      operationId: onBlogArticleFailed
+      summary: Blog article failed event
+      description: |
+        A blog article scheduled through the API did not go live. `failure.reason` says why: still not published an hour after its publish time (`not_published`), gone from the platform (`not_found`), the platform answering errors for that hour (`platform_error`), or the account disconnected (`account_unavailable`).
+
+        ### When it fires
+
+        `not_found` fires as soon as Zernio finds the article missing; the other reasons an hour after the publish time, the margin a WordPress site needs when its WP-Cron runs only on visits. Fires once per publish time: if the platform publishes the article later, no `blog.article.published` follows.
+
+        ### Deduplication
+
+        Delivered once per article and publish time. Deduplicate on the event `id`.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadBlogArticleFailed' }
+            example:
+              id: 00000000-0000-4000-8000-000000000000
+              event: blog.article.failed
+              timestamp: '2026-01-15T10:00:00Z'
+              article:
+                id: '4821'
+                blogId: 507f1f77bcf86cd799439011.1
+                platform: wordpress
+                title: Five ways to plan your launch week
+                handle: plan-your-launch-week
+                publishDate: '2026-01-15T10:00:00.000Z'
+                url: null
+                publishedAt: null
+              account: { id: 507f1f77bcf86cd799439011, platform: wordpress, username: blog.example.com }
+              profileId: 507f1f77bcf86cd799439012
+              failure:
+                reason: not_published
+                message: The article was due at 2026-01-15T10:00:00.000Z and the platform still has not published it.
+              profiles:
+                - id: 507f1f77bcf86cd799439012
+                  externalId: cus_8f3a2
+      responses:
+        '200':
+          description: Webhook received successfully
   managed_ads.application.submitted:
     post:
       operationId: onManagedAdsApplicationSubmitted
@@ -48054,7 +48238,7 @@ paths:
           schema:
             type: string
             pattern: '^\d{1,20}$'
-          description: 'Floodlight configuration ID: the part before the colon of a destination `id` from GET /v1/ads/conversions/destinations.'
+          description: 'Floodlight configuration ID: the part before the colon of a destination `id` from GET /v1/ads/conversions/destinations, or, for any advertiser including one with no Floodlight activities, its `floodlightConfigurationId` in `meta.advertisers` of GET /v2/tracking/destinations.'
         - name: fromDate
           in: query
           schema:
@@ -76000,7 +76184,7 @@ paths:
                   minItems: 1
                   items:
                     type: string
-                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
+                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
                   description: Events to subscribe to (at least one required)
                 isActive:
                   type: boolean
@@ -76172,7 +76356,7 @@ paths:
                   minItems: 1
                   items:
                     type: string
-                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
+                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
                   description: Events to subscribe to. Must contain at least one event if provided.
                 isActive:
                   type: boolean
@@ -76541,6 +76725,8 @@ paths:
                     - post.external.created
                     - post.external.updated
                     - post.external.deleted
+                    - blog.article.published
+                    - blog.article.failed
                     - account.connected
                     - account.disconnected
                     - account.permissions_changed
@@ -132537,7 +132723,7 @@ paths:
       x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: listAdConversionDestinations
       tags: [Conversions]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "reddit"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "reddit", "campaignmanager360"]
       summary: List conversion destinations
       description: |
         Lists where an ad account can receive conversion events (pixels, conversion actions or rules), so you know where to send them.
@@ -132560,6 +132746,11 @@ paths:
         account the connected token can access; the `adAccountId` field on
         each destination identifies the parent ad account and is required for
         subsequent CRUD calls (update, delete, associations, metrics).
+
+        For Campaign Manager 360, the Floodlight activities of every advertiser the connected
+        profile reaches, each listed once with one advertiser of its Floodlight configuration as
+        `adAccountId`. Each advertiser's `floodlightConfigurationId`, also for an advertiser with no
+        activities Zernio can read, is in `GET /v2/tracking/destinations` with the connection as `accountId`.
       security:
         - bearerAuth: []
       parameters:
@@ -132604,6 +132795,8 @@ paths:
                             Nextdoor Ads: pixel ID.
 
                             AdRoll: Advertisable EID.
+
+                            Campaign Manager 360: `<floodlightConfigurationId>:<floodlightActivityId>`.
                         name: { type: string }
                         type:
                           type: string
@@ -132617,7 +132810,9 @@ paths:
                           description: |
                             Set by adapters whose destinations are scoped to a
                             specific ad account (LinkedIn, Reddit). On LinkedIn,
-                            pass it back on subsequent CRUD calls.
+                            pass it back on subsequent CRUD calls. On Campaign
+                            Manager 360, one advertiser of the activity's Floodlight
+                            configuration.
                         conversionEvents:
                           type: array
                           description: |

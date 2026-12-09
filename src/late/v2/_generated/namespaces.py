@@ -12409,6 +12409,116 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_bid_pricing_estimate(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountBidPricingEstimateQuery | None = None,
+        body: t.CreateAdAccountBidPricingEstimateBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountBidPricingEstimateResponse:
+        return cast(
+            "t.CreateAdAccountBidPricingEstimateResponse",
+            self._transport.send(
+                operation_id="createAdAccountBidPricingEstimate",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_bid_pricing_estimate(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountBidPricingEstimateQuery | None = None,
+        body: t.CreateAdAccountBidPricingEstimateBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountBidPricingEstimateResponse:
+        return cast(
+            "t.CreateAdAccountBidPricingEstimateResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountBidPricingEstimate",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_supply_forecast(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountSupplyForecastQuery | None = None,
+        body: t.CreateAdAccountSupplyForecastBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountSupplyForecastResponse:
+        return cast(
+            "t.CreateAdAccountSupplyForecastResponse",
+            self._transport.send(
+                operation_id="createAdAccountSupplyForecast",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_supply_forecast(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountSupplyForecastQuery | None = None,
+        body: t.CreateAdAccountSupplyForecastBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountSupplyForecastResponse:
+        return cast(
+            "t.CreateAdAccountSupplyForecastResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountSupplyForecast",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_ios_fourteen_campaign_limits(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountIosFourteenCampaignLimitsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountIosFourteenCampaignLimitsResponse:
+        return cast(
+            "t.GetAdAccountIosFourteenCampaignLimitsResponse",
+            self._transport.send(
+                operation_id="getAdAccountIosFourteenCampaignLimits",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_ios_fourteen_campaign_limits(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountIosFourteenCampaignLimitsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountIosFourteenCampaignLimitsResponse:
+        return cast(
+            "t.GetAdAccountIosFourteenCampaignLimitsResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountIosFourteenCampaignLimits",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_ad_account_preview(
         self,
         *,
@@ -21006,6 +21116,46 @@ class MetricsNamespace:
             ),
         )
 
+    def get_share_card(
+        self, *, query: t.GetShareCardQuery, **options: Unpack[CallOptions]
+    ) -> t.GetShareCardResponse:
+        return cast(
+            "t.GetShareCardResponse",
+            self._transport.send(
+                operation_id="getShareCard", query=query, options=options
+            ),
+        )
+
+    async def aget_share_card(
+        self, *, query: t.GetShareCardQuery, **options: Unpack[CallOptions]
+    ) -> t.GetShareCardResponse:
+        return cast(
+            "t.GetShareCardResponse",
+            await self._transport.asend(
+                operation_id="getShareCard", query=query, options=options
+            ),
+        )
+
+    def get_share_card_image(
+        self, *, query: t.GetShareCardImageQuery, **options: Unpack[CallOptions]
+    ) -> bytes:
+        return cast(
+            "bytes",
+            self._transport.send(
+                operation_id="getShareCardImage", query=query, options=options
+            ),
+        )
+
+    async def aget_share_card_image(
+        self, *, query: t.GetShareCardImageQuery, **options: Unpack[CallOptions]
+    ) -> bytes:
+        return cast(
+            "bytes",
+            await self._transport.asend(
+                operation_id="getShareCardImage", query=query, options=options
+            ),
+        )
+
     def get_creator_campaign_metrics(
         self, *, query: t.GetCreatorCampaignMetricsQuery, **options: Unpack[CallOptions]
     ) -> t.GetCreatorCampaignMetricsResponse:
@@ -23054,6 +23204,50 @@ class BlogsNamespace:
             ),
         )
 
+    def unschedule_blog_articles(
+        self, *, blog_id: str, **options: Unpack[CallOptions]
+    ) -> t.UnscheduleBlogArticlesResponse:
+        return cast(
+            "t.UnscheduleBlogArticlesResponse",
+            self._transport.send(
+                operation_id="unscheduleBlogArticles",
+                path={"blogId": blog_id},
+                options=options,
+            ),
+        )
+
+    async def aunschedule_blog_articles(
+        self, *, blog_id: str, **options: Unpack[CallOptions]
+    ) -> t.UnscheduleBlogArticlesResponse:
+        return cast(
+            "t.UnscheduleBlogArticlesResponse",
+            await self._transport.asend(
+                operation_id="unscheduleBlogArticles",
+                path={"blogId": blog_id},
+                options=options,
+            ),
+        )
+
+    def create_blog_article_on_blogs(
+        self, *, body: t.CreateBlogArticleOnBlogsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateBlogArticleOnBlogsResponse:
+        return cast(
+            "t.CreateBlogArticleOnBlogsResponse",
+            self._transport.send(
+                operation_id="createBlogArticleOnBlogs", body=body, options=options
+            ),
+        )
+
+    async def acreate_blog_article_on_blogs(
+        self, *, body: t.CreateBlogArticleOnBlogsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateBlogArticleOnBlogsResponse:
+        return cast(
+            "t.CreateBlogArticleOnBlogsResponse",
+            await self._transport.asend(
+                operation_id="createBlogArticleOnBlogs", body=body, options=options
+            ),
+        )
+
     def get_blog_article(
         self, *, blog_id: str, article_id: str, **options: Unpack[CallOptions]
     ) -> t.GetBlogArticleResponse:
@@ -24874,6 +25068,40 @@ class WhatsappNamespace:
                 operation_id="updateWhatsAppBusinessProfile",
                 path={"accountId": account_id},
                 body=body,
+                options=options,
+            ),
+        )
+
+    def get_whats_app_pricing_analytics(
+        self,
+        *,
+        account_id: str,
+        query: t.GetWhatsAppPricingAnalyticsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWhatsAppPricingAnalyticsResponse:
+        return cast(
+            "t.GetWhatsAppPricingAnalyticsResponse",
+            self._transport.send(
+                operation_id="getWhatsAppPricingAnalytics",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_whats_app_pricing_analytics(
+        self,
+        *,
+        account_id: str,
+        query: t.GetWhatsAppPricingAnalyticsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWhatsAppPricingAnalyticsResponse:
+        return cast(
+            "t.GetWhatsAppPricingAnalyticsResponse",
+            await self._transport.asend(
+                operation_id="getWhatsAppPricingAnalytics",
+                path={"accountId": account_id},
+                query=query,
                 options=options,
             ),
         )

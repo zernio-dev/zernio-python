@@ -20005,7 +20005,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Zernio account ID of the Campaign Manager 360 connection. (required)
-            floodlight_configuration_id: Floodlight configuration ID: the part before the colon of a destination `id` from GET /v1/ads/conversions/destinations. (required)
+            floodlight_configuration_id: Floodlight configuration ID: the part before the colon of a destination `id` from GET /v1/ads/conversions/destinations, or, for any advertiser including one with no Floodlight activities, its `floodlightConfigurationId` in `meta.advertisers` of GET /v2/tracking/destinations. (required)
             from_date: First day, inclusive (YYYY-MM-DD). Defaults to 27 days before toDate.
             to_date: Last day, inclusive (YYYY-MM-DD). Defaults to yesterday, Pacific time. At most 366 days after fromDate."""
         client = _get_client()
@@ -38585,7 +38585,7 @@ def register_generated_tools(mcp, _get_client):
 
         For LinkedIn, destinations are returned ...
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, reddit
+        Platforms: meta, google, tiktok, linkedin, pinterest, reddit, campaignmanager360
 
         Args:
             account_id: SocialAccount ID (metaads, googleads, linkedinads, tiktokads, openaiads, pinterestads, or redditads). (required)"""
@@ -61474,6 +61474,8 @@ def register_generated_tools(mcp, _get_client):
                 "post.external.created",
                 "post.external.updated",
                 "post.external.deleted",
+                "blog.article.published",
+                "blog.article.failed",
                 "account.connected",
                 "account.disconnected",
                 "account.permissions_changed",
@@ -61734,6 +61736,8 @@ def register_generated_tools(mcp, _get_client):
                 "post.external.created",
                 "post.external.updated",
                 "post.external.deleted",
+                "blog.article.published",
+                "blog.article.failed",
                 "account.connected",
                 "account.disconnected",
                 "account.permissions_changed",
@@ -62135,6 +62139,8 @@ def register_generated_tools(mcp, _get_client):
             "post.external.created",
             "post.external.updated",
             "post.external.deleted",
+            "blog.article.published",
+            "blog.article.failed",
             "account.connected",
             "account.disconnected",
             "account.permissions_changed",
