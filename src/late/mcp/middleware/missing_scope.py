@@ -1,4 +1,6 @@
-"""The re-link steps carry no _meta["mcp/www_authenticate"]: for an account that
+"""A ChatGPT link refused for a scope it lacks answers one line: what this
+connection cannot do, and that reconnecting Zernio in ChatGPT enables it. The
+answer carries no _meta["mcp/www_authenticate"]: for an account that
 is already linked, ChatGPT shows no re-link prompt for that challenge and hides
 the result's text from the model, so the user only heard "it failed" (tested in
 a live account on 2026-11-24). A 403 the token's scope already covers (a team
@@ -27,40 +29,59 @@ from late.mcp.telemetry import tool_call_logger
 
 _INSUFFICIENT_PERMISSIONS = "insufficient_permissions"
 
-# The plugin's public page. ChatGPT documents no link that opens its Reconnect.
-_PLUGIN_URL = (
-    "https://chatgpt.com/plugins/plugin_asdk_app_6aad5ef1fadc81919260bddebb06a407"
-)
-
-_SCOPE_PURPOSE = {
-    "messaging:read": "read your inbox, comments and messages",
-    "ads:read": "read your ad accounts, campaigns and results",
-    "contacts:read": "read your contacts and leads",
-    "messaging:write": "send messages, replies and broadcasts for you",
-    "ads:write": "create ads and pause or resume campaigns, which spends your ad budget",
-    "accounts:write": "create, change or remove your profiles and connected accounts",
-    "commerce:read": "read your shop's orders, products and promotions",
-    "calendar:read": "read your calendar events and availability",
-    "files:read": "list and download your Drive and OneDrive files",
-    "campaigns:read": "read your creator campaigns, creators and payouts",
-    "money:read": "read your balance, ledger and transfers",
-    "automations:read": "read your contacts and webhooks",
-    "commerce:write": "fulfil orders, handle returns and refunds, and manage your shop's catalog and promotions",
-    "calendar:write": "create, edit and RSVP to events on your calendars",
-    "files:write": "upload and share files in your Drive and OneDrive",
-    "campaigns:write": "create and run creator campaigns, invite creators and record payouts",
-    "money:write": "add funds to your balance and transfer money to creators and other payees",
-    "automations:write": "create, edit and delete contacts and leads, and manage SMS opt-outs and webhooks",
+# What each scope's area is called to a ChatGPT user, by the scope's prefix.
+_AREA = {
+    "posts": "posts",
+    "accounts": "accounts",
+    "analytics": "analytics",
+    "messaging": "inbox",
+    "ads": "ads",
+    "contacts": "contacts",
+    "automations": "contacts and webhooks",
+    "commerce": "shop",
+    "calendar": "calendar",
+    "files": "files",
+    "campaigns": "creator campaigns",
+    "money": "balance",
 }
 
 
-def relink_instructions(needed: str) -> str:
-    purpose = _SCOPE_PURPOSE.get(needed, f"use this ({needed})")
+def area_of(scope: str) -> str:
+    prefix = scope.split(":", 1)[0]
+    return _AREA.get(prefix, prefix)
+
+
+def _holds_area(granted: set[str], scope: str) -> bool:
+    prefix = scope.split(":", 1)[0]
+    return f"{prefix}:read" in granted or f"{prefix}:write" in granted
+
+
+def _joined(areas: list[str]) -> str:
+    return areas[0] if len(areas) == 1 else f"{', '.join(areas[:-1])} and {areas[-1]}"
+
+
+def relink_instructions(
+    needed: str, granted: set[str] | None = None, offered: Sequence[str] = ()
+) -> str:
+    """One line: what this ChatGPT connection cannot do, and the fix.
+
+    Reconnecting is offered every scope (Schedule-Posts-API widens ChatGPT at
+    consent), so the line names every area of `offered` the link lacks
+    altogether, the refused one first.
+    """
+    held = granted or set()
+    area = area_of(needed)
+    if needed.endswith(":write") and _holds_area(held, needed):
+        return (
+            f"This connection can only read {area}. "
+            f"Reconnect Zernio in ChatGPT to enable changes to {area}."
+        )
+    missing = [area] + [
+        area_of(scope) for scope in offered if not _holds_area(held, scope)
+    ]
     return (
-        f"Zernio needs one more permission to {purpose} ('{needed}'); this ChatGPT "
-        "connection was set up before Zernio asked for it. Do not retry. Nothing "
-        f"changed. Tell the user: open {_PLUGIN_URL}, Settings, ... by your account, "
-        "Reconnect, approve, ask again."
+        f"This connection can't use {area}. "
+        f"Reconnect Zernio in ChatGPT to enable {_joined(list(dict.fromkeys(missing)))}."
     )
 
 
@@ -95,8 +116,14 @@ def _refused_for_a_group(cause: BaseException | None) -> bool:
 
 
 class MissingScopeMiddleware(Middleware):
-    def __init__(self, *, scopes_by_tool: Mapping[str, Sequence[str]]) -> None:
+    def __init__(
+        self,
+        *,
+        scopes_by_tool: Mapping[str, Sequence[str]],
+        offered_scopes: Sequence[str] = (),
+    ) -> None:
         self._scopes_by_tool = scopes_by_tool
+        self._offered_scopes = offered_scopes
 
     async def on_call_tool(
         self,
@@ -121,7 +148,12 @@ class MissingScopeMiddleware(Middleware):
                 raise
             return ToolResult(
                 content=[
-                    TextContent(type="text", text=relink_instructions(reaching[0]))
+                    TextContent(
+                        type="text",
+                        text=relink_instructions(
+                            reaching[0], granted, self._offered_scopes
+                        ),
+                    )
                 ],
                 is_error=True,
             )

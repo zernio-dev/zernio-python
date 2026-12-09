@@ -6,7 +6,7 @@ from starlette.testclient import TestClient
 
 from late.mcp.auth import build_auth_provider
 from late.mcp.constants import OAUTH_AUTHORIZATION_SERVER
-from late.mcp.middleware.missing_scope import relink_instructions
+from late.mcp.middleware.missing_scope import _AREA, relink_instructions
 
 
 def _metadata(scopes: list[str] | None = None) -> dict:
@@ -62,11 +62,12 @@ def test_metadata_advertises_the_area_read_scopes_at_the_end() -> None:
     assert _metadata()["scopes_supported"][-1] == "analytics:write"
 
 
-def test_every_area_scope_has_a_relink_purpose() -> None:
+def test_every_area_scope_has_a_relink_area() -> None:
     # A token narrowed to an area's :read reaches its write tools, whose first declared scope is the :write.
     area_write_scopes = [scope.replace(":read", ":write") for scope in AREA_READ_SCOPES]
     for scope in AREA_READ_SCOPES + area_write_scopes:
-        assert f"use this ({scope})" not in relink_instructions(scope)
+        assert scope.split(":")[0] in _AREA, scope
+        assert ":" not in relink_instructions(scope), scope
 
 
 def test_metadata_scopes_match_the_live_authorization_server() -> None:

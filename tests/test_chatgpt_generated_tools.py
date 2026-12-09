@@ -249,11 +249,7 @@ async def _list_conversations(response: httpx.Response):
             )
 
 
-RELINK_STEPS = (
-    "Do not retry. Nothing changed. Tell the user: open "
-    "https://chatgpt.com/plugins/plugin_asdk_app_6aad5ef1fadc81919260bddebb06a407, "
-    "Settings, ... by your account, Reconnect, approve, ask again."
-)
+RELINK = "Reconnect Zernio in ChatGPT to enable"
 
 
 async def test_a_link_without_the_tools_scope_is_asked_to_relink(monkeypatch):
@@ -265,8 +261,10 @@ async def test_a_link_without_the_tools_scope_is_asked_to_relink(monkeypatch):
 
     assert result.is_error
     text = result.content[0].text
-    assert "read your inbox" in text and "'messaging:read'" in text
-    assert RELINK_STEPS in text
+    # One line, the problem and the fix: every area the link lacks, inbox first.
+    assert text.startswith("This connection can't use inbox. " + RELINK + " inbox")
+    assert "ads" in text and "\n" not in text
+    assert "messaging:read" not in text
 
 
 async def test_the_relink_steps_carry_no_auth_challenge_chatgpt_would_hide_them_behind(
@@ -311,8 +309,10 @@ async def test_a_link_that_only_reads_messages_is_asked_to_relink_before_a_send(
             )
 
     assert result.is_error
-    text = result.content[0].text
-    assert "send messages" in text and "'messaging:write'" in text
+    assert result.content[0].text == (
+        "This connection can only read inbox. "
+        "Reconnect Zernio in ChatGPT to enable changes to inbox."
+    )
 
 
 ACCOUNTS_READ_ONLY = {
@@ -345,9 +345,10 @@ async def test_a_link_that_only_reads_accounts_is_asked_to_relink_before_a_write
     result = await _create_profile(httpx.Response(403, json=ACCOUNTS_READ_ONLY))
 
     assert result.is_error
-    text = result.content[0].text
-    assert "'accounts:write'" in text
-    assert RELINK_STEPS in text
+    assert result.content[0].text == (
+        "This connection can only read accounts. "
+        "Reconnect Zernio in ChatGPT to enable changes to accounts."
+    )
 
 
 @pytest.mark.parametrize(
@@ -369,7 +370,7 @@ async def test_a_write_refused_despite_its_scope_keeps_the_apis_own_error(
     result = await _create_profile(httpx.Response(403, json=ACCOUNTS_READ_ONLY))
 
     assert result.is_error
-    assert "Do not retry" not in result.content[0].text
+    assert RELINK not in result.content[0].text
     assert "can only read the 'accounts' resource group" in result.content[0].text
 
 
