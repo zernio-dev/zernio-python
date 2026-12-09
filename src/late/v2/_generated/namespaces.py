@@ -13443,6 +13443,74 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_activity(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountActivityQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountActivityResponse:
+        return cast(
+            "t.ListAdAccountActivityResponse",
+            self._transport.send(
+                operation_id="listAdAccountActivity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_activity(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountActivityQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountActivityResponse:
+        return cast(
+            "t.ListAdAccountActivityResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountActivity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_activity_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountActivityQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountActivityItem]:
+        return cast(
+            "Iterator[t.ListAdAccountActivityItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountActivity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_activity_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountActivityQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountActivityItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountActivityItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountActivity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_value_rule_sets(
         self,
         *,

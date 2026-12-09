@@ -16203,6 +16203,15 @@ class CreateAdAccountHighDemandPeriodResponseOption1(TypedDict, total=False):
     objectId: Required[str]
 
 
+class ListAdAccountActivityQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    since: str
+    until: str
+    objectId: str
+
+
 class ListAdAccountValueRuleSetsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -26051,6 +26060,8 @@ CreateAdAccountHighDemandPeriodQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountHighDemandPeriodResponse: TypeAlias = (
     CreateAdAccountHighDemandPeriodResponseOption1 | AdChange
 )
+ListAdAccountActivityResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountActivityItem: TypeAlias = JsonValue
 ListAdAccountValueRuleSetsItem: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
 GetAdAccountValueRuleSetQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountValueRuleSetResponse: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
@@ -29195,6 +29206,9 @@ __all__ = [
     "ListAccountsItem",
     "ListAccountsQuery",
     "ListAccountsResponse",
+    "ListAdAccountActivityItem",
+    "ListAdAccountActivityQuery",
+    "ListAdAccountActivityResponse",
     "ListAdAccountAdsItem",
     "ListAdAccountAdsQuery",
     "ListAdAccountAdsResponse",

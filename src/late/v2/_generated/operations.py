@@ -893,6 +893,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/ad-accounts/{adAccountId}/high-demand-periods",
         idempotency_required=True,
     ),
+    "listAdAccountActivity": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/activity", cursor="query"
+    ),
     "listAdAccountValueRuleSets": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/value-rule-sets", cursor="query"
     ),
