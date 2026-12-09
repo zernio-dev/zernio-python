@@ -7368,6 +7368,39 @@ class CampaignManagerFloodlightReportOption1(TypedDict, total=False):
     meta: Required[CampaignManagerStandardReportOption2Meta]
 
 
+class CampaignManagerCampaign(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    advertiserId: Required[str]
+    status: Required[Literal["archived", "scheduled", "running", "ended"]]
+    archived: Required[bool]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+
+
+class CampaignManagerAdLandingPageOption1(TypedDict, total=False):
+    id: Required[str]
+    url: Required[str | None]
+
+
+class CampaignManagerAdCreativesItem(TypedDict, total=False):
+    creativeId: Required[str]
+    clickThroughUrl: Required[str | None]
+    landingPage: Required[CampaignManagerAdLandingPageOption1 | None]
+
+
+class CampaignManagerAd(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    campaignId: Required[str | None]
+    active: Required[bool]
+    archived: Required[bool]
+    type: Required[str | None]
+    clickThroughUrl: Required[str | None]
+    landingPage: Required[CampaignManagerAdLandingPageOption1 | None]
+    creatives: Required[list[CampaignManagerAdCreativesItem]]
+
+
 class MetricReportJobResultOption1(TypedDict, total=False):
     source: Required[Literal["meta-ads"]]
     accountId: Required[str]
@@ -11710,6 +11743,19 @@ class ChangedTeamMemberRole(TypedDict, total=False):
     changed: Required[bool]
 
 
+class PendingInvitation(TypedDict, total=False):
+    id: Required[str]
+    token: Required[str]
+    role: Required[str]
+    scope: Required[Literal["all", "profiles"]]
+    invitedProfileIds: Required[list[str]]
+    disabledResourceGroups: Required[list[str]]
+    inviteeEmail: str
+    expiresAt: Required[str]
+    createdAt: Required[str]
+    inviteUrl: Required[str]
+
+
 class LinkInvitation(TypedDict, total=False):
     id: Required[str]
     token: Required[str]
@@ -11766,6 +11812,26 @@ class TeamAuditEntry(TypedDict, total=False):
     target: Required[TeamAuditEntryActorOption1 | None]
     payload: Required[dict[str, JsonValue]]
     createdAt: Required[str]
+
+
+class CancelledInvitation(TypedDict, total=False):
+    id: Required[str]
+    revoked: Required[Literal[True]]
+    alreadyRevoked: Required[bool]
+
+
+class JoinRequest(TypedDict, total=False):
+    id: Required[str]
+    userId: Required[str]
+    name: Required[str]
+    email: str
+    message: Required[str | None]
+    createdAt: Required[str]
+
+
+class DecidedJoinRequest(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["approved", "declined"]]
 
 
 class ApiKey(TypedDict, total=False):
@@ -21450,6 +21516,32 @@ class GetCampaignManagerFloodlightReportQuery(TypedDict, total=False):
     floodlightConfigurationId: Required[str]
 
 
+class ListCampaignManagerCampaignsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    accountId: Required[str]
+    advertiserId: Required[str]
+    archived: bool
+
+
+class ListCampaignManagerCampaignsResponse(TypedDict, total=False):
+    data: Required[list[CampaignManagerCampaign]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class ListCampaignManagerAdsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    accountId: Required[str]
+    advertiserId: Required[str]
+    campaignId: str
+
+
+class ListCampaignManagerAdsResponse(TypedDict, total=False):
+    data: Required[list[CampaignManagerAd]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class CreateMetricReportBody(TypedDict, total=False):
     accountId: Required[str]
     adAccountId: Required[str]
@@ -26895,6 +26987,12 @@ class GetLogBreakdownResponse(TypedDict, total=False):
     meta: Required[GetLogBreakdownResponseMeta]
 
 
+class ListTeamMembersQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    workspaceId: str
+
+
 class ListTeamMembersResponse(TypedDict, total=False):
     data: Required[list[TeamMember]]
     pagination: Required[PlatformQueryPagePagination]
@@ -26902,6 +27000,11 @@ class ListTeamMembersResponse(TypedDict, total=False):
 
 class ChangeTeamMemberRoleBody(TypedDict, total=False):
     role: Required[Literal["admin", "billing_admin", "member", "viewer", "approver"]]
+
+
+class ListTeamInvitationsResponse(TypedDict, total=False):
+    data: Required[list[PendingInvitation]]
+    pagination: Required[PlatformQueryPagePagination]
 
 
 class CreateTeamInvitationsBody(TypedDict, total=False):
@@ -26928,11 +27031,47 @@ class CreateTeamInvitationsBody(TypedDict, total=False):
         ]
     ]
     emails: list[str]
+    workspaceId: str
 
 
 class ListTeamAuditLogResponse(TypedDict, total=False):
     data: Required[list[TeamAuditEntry]]
     pagination: Required[PlatformQueryPagePagination]
+
+
+class CancelTeamInvitationQuery(TypedDict, total=False):
+    workspaceId: str
+
+
+class ListTeamJoinRequestsResponse(TypedDict, total=False):
+    data: Required[list[JoinRequest]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class ApproveTeamJoinRequestBody(TypedDict, total=False):
+    scope: Required[Literal["all", "profiles"]]
+    profileIds: list[str]
+    role: Literal["admin", "member", "billing_admin", "viewer", "approver"]
+    disabledResourceGroups: list[
+        Literal[
+            "publishing",
+            "engagement",
+            "messages",
+            "contacts",
+            "analytics",
+            "ads",
+            "telephony",
+            "accounts",
+            "billing",
+            "webhooks",
+            "commerce",
+            "calendar",
+            "files",
+            "creator_campaigns",
+            "money",
+        ]
+    ]
+    workspaceId: str
 
 
 class ListApiKeysQuery(TypedDict, total=False):
@@ -30064,6 +30203,8 @@ ListSearchConsoleSitemapsResponse: TypeAlias = SearchConsoleSitemaps
 CreateSearchConsoleUrlInspectionResponse: TypeAlias = SearchConsoleUrlInspection
 GetCampaignManagerStandardReportResponse: TypeAlias = CampaignManagerStandardReport
 GetCampaignManagerFloodlightReportResponse: TypeAlias = CampaignManagerFloodlightReport
+ListCampaignManagerCampaignsItem: TypeAlias = CampaignManagerCampaign
+ListCampaignManagerAdsItem: TypeAlias = CampaignManagerAd
 CreateMetricReportResponse: TypeAlias = MetricReportJob
 GetJobResultQuery: TypeAlias = ListOAuthAppsQuery
 GetJobResultResponse: TypeAlias = PlatformQueryPage
@@ -30559,14 +30700,21 @@ ListPostLogsQuery: TypeAlias = ListExternalPostsQuery
 ListPostLogsResponse: TypeAlias = ListLogsResponse
 ListPostLogsItem: TypeAlias = ListLogsResponseDataItem
 VerifyAuthResponse: TypeAlias = VerifiedKey
-ListTeamMembersQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamMembersItem: TypeAlias = TeamMember
 RemoveTeamMemberResponse: TypeAlias = RemovedTeamMember | TeamMemberRemovalJob
 ChangeTeamMemberRoleResponse: TypeAlias = ChangedTeamMemberRole
+ListTeamInvitationsQuery: TypeAlias = ListTeamMembersQuery
+ListTeamInvitationsItem: TypeAlias = PendingInvitation
 CreateTeamInvitationsResponse: TypeAlias = LinkInvitation | EmailedInvitations
 ResendTeamInvitationResponse: TypeAlias = ResentInvitation
 ListTeamAuditLogQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamAuditLogItem: TypeAlias = TeamAuditEntry
+CancelTeamInvitationResponse: TypeAlias = CancelledInvitation
+ListTeamJoinRequestsQuery: TypeAlias = ListTeamMembersQuery
+ListTeamJoinRequestsItem: TypeAlias = JoinRequest
+ApproveTeamJoinRequestResponse: TypeAlias = DecidedJoinRequest
+DeclineTeamJoinRequestQuery: TypeAlias = CancelTeamInvitationQuery
+DeclineTeamJoinRequestResponse: TypeAlias = DecidedJoinRequest
 ListApiKeysItem: TypeAlias = ApiKey
 CreateApiKeyResponse: TypeAlias = CreatedApiKey
 GetApiKeyResponse: TypeAlias = ApiKey
@@ -31130,6 +31278,8 @@ __all__ = [
     "ApproveCreatorCampaignParticipantResponse",
     "ApproveCreatorCampaignSampleResponse",
     "ApproveCreatorCampaignSubmissionResponse",
+    "ApproveTeamJoinRequestBody",
+    "ApproveTeamJoinRequestResponse",
     "ApproveWhatsAppGroupJoinRequestsBody",
     "ApproveWhatsAppGroupJoinRequestsResponse",
     "AskManagedAdsOwnersResponse",
@@ -31352,6 +31502,10 @@ __all__ = [
     "CampaignListItemAdSetsItemAdsItem",
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
+    "CampaignManagerAd",
+    "CampaignManagerAdCreativesItem",
+    "CampaignManagerAdLandingPageOption1",
+    "CampaignManagerCampaign",
     "CampaignManagerFloodlightReport",
     "CampaignManagerFloodlightReportOption1",
     "CampaignManagerFloodlightReportOption1DataItem",
@@ -31389,6 +31543,9 @@ __all__ = [
     "CancelScheduledEmailMessageResponse",
     "CancelStoreOrderBody",
     "CancelStoreOrderResponse",
+    "CancelTeamInvitationQuery",
+    "CancelTeamInvitationResponse",
+    "CancelledInvitation",
     "CardPayment",
     "CatalogSync",
     "CatalogSyncRunJob",
@@ -32258,10 +32415,13 @@ __all__ = [
     "CustomFieldDeleteJobResultOption1",
     "DeactivateRcsAgentResponse",
     "DeactivateSmsRegistrationResponse",
+    "DecidedJoinRequest",
     "DeclareEmailSendAsBody",
     "DeclareEmailSendAsResponse",
     "DeclineCreatorCampaignSampleBody",
     "DeclineCreatorCampaignSampleResponse",
+    "DeclineTeamJoinRequestQuery",
+    "DeclineTeamJoinRequestResponse",
     "DefaultDestination",
     "DeleteAccountConversationLabelResponse",
     "DeleteAccountGroupResponse",
@@ -33269,6 +33429,7 @@ __all__ = [
     "JobSucceededWebhookDataObjectOption2",
     "JoinCreatorCampaignBody",
     "JoinCreatorCampaignResponse",
+    "JoinRequest",
     "JsonValue",
     "KeepManagedAdAccountQuery",
     "KeepManagedAdAccountResponse",
@@ -33573,6 +33734,12 @@ __all__ = [
     "ListCallsQuery",
     "ListCallsResponse",
     "ListCampaignAssetsResponse",
+    "ListCampaignManagerAdsItem",
+    "ListCampaignManagerAdsQuery",
+    "ListCampaignManagerAdsResponse",
+    "ListCampaignManagerCampaignsItem",
+    "ListCampaignManagerCampaignsQuery",
+    "ListCampaignManagerCampaignsResponse",
     "ListCampaignNegativeKeywordListsResponse",
     "ListCampaignNegativeKeywordsItem",
     "ListCampaignNegativeKeywordsQuery",
@@ -33885,6 +34052,12 @@ __all__ = [
     "ListTeamAuditLogItem",
     "ListTeamAuditLogQuery",
     "ListTeamAuditLogResponse",
+    "ListTeamInvitationsItem",
+    "ListTeamInvitationsQuery",
+    "ListTeamInvitationsResponse",
+    "ListTeamJoinRequestsItem",
+    "ListTeamJoinRequestsQuery",
+    "ListTeamJoinRequestsResponse",
     "ListTeamMembersItem",
     "ListTeamMembersQuery",
     "ListTeamMembersResponse",
@@ -34163,6 +34336,7 @@ __all__ = [
     "PayoutBatchItemsItemCreator",
     "PayoutBatchItemsItemTransferOption1",
     "PayoutBatchPreview",
+    "PendingInvitation",
     "PickerSession",
     "PinDiscordMessageBody",
     "PinDiscordMessageResponse",

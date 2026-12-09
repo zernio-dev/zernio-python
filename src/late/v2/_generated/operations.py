@@ -1534,6 +1534,16 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET",
         path="/metrics/platform-queries/campaign-manager-360/floodlight-report",
     ),
+    "listCampaignManagerCampaigns": OperationSpec(
+        method="GET",
+        path="/metrics/platform-queries/campaign-manager-360/campaigns",
+        cursor="query",
+    ),
+    "listCampaignManagerAds": OperationSpec(
+        method="GET",
+        path="/metrics/platform-queries/campaign-manager-360/ads",
+        cursor="query",
+    ),
     "createMetricReport": OperationSpec(
         method="POST", path="/metrics/jobs", idempotency_required=True, job=True
     ),
@@ -3131,6 +3141,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "changeTeamMemberRole": OperationSpec(
         method="PATCH", path="/team/members/{userId}/role"
     ),
+    "listTeamInvitations": OperationSpec(
+        method="GET", path="/team/invitations", cursor="query"
+    ),
     "createTeamInvitations": OperationSpec(
         method="POST", path="/team/invitations", idempotency_required=True
     ),
@@ -3141,6 +3154,22 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listTeamAuditLog": OperationSpec(
         method="GET", path="/team/audit-log", cursor="query"
+    ),
+    "cancelTeamInvitation": OperationSpec(
+        method="DELETE", path="/team/invitations/{invitationId}"
+    ),
+    "listTeamJoinRequests": OperationSpec(
+        method="GET", path="/team/join-requests", cursor="query"
+    ),
+    "approveTeamJoinRequest": OperationSpec(
+        method="POST",
+        path="/team/join-requests/{requestId}/approve",
+        idempotency_required=True,
+    ),
+    "declineTeamJoinRequest": OperationSpec(
+        method="POST",
+        path="/team/join-requests/{requestId}/decline",
+        idempotency_required=True,
     ),
     "listApiKeys": OperationSpec(method="GET", path="/api-keys", cursor="query"),
     "createApiKey": OperationSpec(method="POST", path="/api-keys"),

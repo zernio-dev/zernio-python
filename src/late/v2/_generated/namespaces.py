@@ -21264,6 +21264,106 @@ class MetricsNamespace:
             ),
         )
 
+    def list_campaign_manager_campaigns(
+        self,
+        *,
+        query: t.ListCampaignManagerCampaignsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCampaignManagerCampaignsResponse:
+        return cast(
+            "t.ListCampaignManagerCampaignsResponse",
+            self._transport.send(
+                operation_id="listCampaignManagerCampaigns",
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_campaign_manager_campaigns(
+        self,
+        *,
+        query: t.ListCampaignManagerCampaignsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCampaignManagerCampaignsResponse:
+        return cast(
+            "t.ListCampaignManagerCampaignsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignManagerCampaigns",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_campaign_manager_campaigns_all(
+        self,
+        *,
+        query: t.ListCampaignManagerCampaignsQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListCampaignManagerCampaignsItem]:
+        return cast(
+            "Iterator[t.ListCampaignManagerCampaignsItem]",
+            self._transport.paginate(
+                operation_id="listCampaignManagerCampaigns",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_campaign_manager_campaigns_all(
+        self,
+        *,
+        query: t.ListCampaignManagerCampaignsQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListCampaignManagerCampaignsItem]:
+        return cast(
+            "AsyncIterator[t.ListCampaignManagerCampaignsItem]",
+            self._transport.apaginate(
+                operation_id="listCampaignManagerCampaigns",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_campaign_manager_ads(
+        self, *, query: t.ListCampaignManagerAdsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignManagerAdsResponse:
+        return cast(
+            "t.ListCampaignManagerAdsResponse",
+            self._transport.send(
+                operation_id="listCampaignManagerAds", query=query, options=options
+            ),
+        )
+
+    async def alist_campaign_manager_ads(
+        self, *, query: t.ListCampaignManagerAdsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignManagerAdsResponse:
+        return cast(
+            "t.ListCampaignManagerAdsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignManagerAds", query=query, options=options
+            ),
+        )
+
+    def list_campaign_manager_ads_all(
+        self, *, query: t.ListCampaignManagerAdsQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListCampaignManagerAdsItem]:
+        return cast(
+            "Iterator[t.ListCampaignManagerAdsItem]",
+            self._transport.paginate(
+                operation_id="listCampaignManagerAds", query=query, options=options
+            ),
+        )
+
+    def alist_campaign_manager_ads_all(
+        self, *, query: t.ListCampaignManagerAdsQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListCampaignManagerAdsItem]:
+        return cast(
+            "AsyncIterator[t.ListCampaignManagerAdsItem]",
+            self._transport.apaginate(
+                operation_id="listCampaignManagerAds", query=query, options=options
+            ),
+        )
+
     def create_metric_report(
         self, *, body: t.CreateMetricReportBody, **options: Unpack[CallOptions]
     ) -> t.CreateMetricReportResponse:
@@ -38160,6 +38260,58 @@ class TeamNamespace:
             ),
         )
 
+    def list_team_invitations(
+        self,
+        *,
+        query: t.ListTeamInvitationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamInvitationsResponse:
+        return cast(
+            "t.ListTeamInvitationsResponse",
+            self._transport.send(
+                operation_id="listTeamInvitations", query=query, options=options
+            ),
+        )
+
+    async def alist_team_invitations(
+        self,
+        *,
+        query: t.ListTeamInvitationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamInvitationsResponse:
+        return cast(
+            "t.ListTeamInvitationsResponse",
+            await self._transport.asend(
+                operation_id="listTeamInvitations", query=query, options=options
+            ),
+        )
+
+    def list_team_invitations_all(
+        self,
+        *,
+        query: t.ListTeamInvitationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTeamInvitationsItem]:
+        return cast(
+            "Iterator[t.ListTeamInvitationsItem]",
+            self._transport.paginate(
+                operation_id="listTeamInvitations", query=query, options=options
+            ),
+        )
+
+    def alist_team_invitations_all(
+        self,
+        *,
+        query: t.ListTeamInvitationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTeamInvitationsItem]:
+        return cast(
+            "AsyncIterator[t.ListTeamInvitationsItem]",
+            self._transport.apaginate(
+                operation_id="listTeamInvitations", query=query, options=options
+            ),
+        )
+
     def create_team_invitations(
         self, *, body: t.CreateTeamInvitationsBody, **options: Unpack[CallOptions]
     ) -> t.CreateTeamInvitationsResponse:
@@ -38253,6 +38405,160 @@ class TeamNamespace:
             "AsyncIterator[t.ListTeamAuditLogItem]",
             self._transport.apaginate(
                 operation_id="listTeamAuditLog", query=query, options=options
+            ),
+        )
+
+    def cancel_team_invitation(
+        self,
+        *,
+        invitation_id: str,
+        query: t.CancelTeamInvitationQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CancelTeamInvitationResponse:
+        return cast(
+            "t.CancelTeamInvitationResponse",
+            self._transport.send(
+                operation_id="cancelTeamInvitation",
+                path={"invitationId": invitation_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def acancel_team_invitation(
+        self,
+        *,
+        invitation_id: str,
+        query: t.CancelTeamInvitationQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CancelTeamInvitationResponse:
+        return cast(
+            "t.CancelTeamInvitationResponse",
+            await self._transport.asend(
+                operation_id="cancelTeamInvitation",
+                path={"invitationId": invitation_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_team_join_requests(
+        self,
+        *,
+        query: t.ListTeamJoinRequestsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamJoinRequestsResponse:
+        return cast(
+            "t.ListTeamJoinRequestsResponse",
+            self._transport.send(
+                operation_id="listTeamJoinRequests", query=query, options=options
+            ),
+        )
+
+    async def alist_team_join_requests(
+        self,
+        *,
+        query: t.ListTeamJoinRequestsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamJoinRequestsResponse:
+        return cast(
+            "t.ListTeamJoinRequestsResponse",
+            await self._transport.asend(
+                operation_id="listTeamJoinRequests", query=query, options=options
+            ),
+        )
+
+    def list_team_join_requests_all(
+        self,
+        *,
+        query: t.ListTeamJoinRequestsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTeamJoinRequestsItem]:
+        return cast(
+            "Iterator[t.ListTeamJoinRequestsItem]",
+            self._transport.paginate(
+                operation_id="listTeamJoinRequests", query=query, options=options
+            ),
+        )
+
+    def alist_team_join_requests_all(
+        self,
+        *,
+        query: t.ListTeamJoinRequestsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTeamJoinRequestsItem]:
+        return cast(
+            "AsyncIterator[t.ListTeamJoinRequestsItem]",
+            self._transport.apaginate(
+                operation_id="listTeamJoinRequests", query=query, options=options
+            ),
+        )
+
+    def approve_team_join_request(
+        self,
+        *,
+        request_id: str,
+        body: t.ApproveTeamJoinRequestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ApproveTeamJoinRequestResponse:
+        return cast(
+            "t.ApproveTeamJoinRequestResponse",
+            self._transport.send(
+                operation_id="approveTeamJoinRequest",
+                path={"requestId": request_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aapprove_team_join_request(
+        self,
+        *,
+        request_id: str,
+        body: t.ApproveTeamJoinRequestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ApproveTeamJoinRequestResponse:
+        return cast(
+            "t.ApproveTeamJoinRequestResponse",
+            await self._transport.asend(
+                operation_id="approveTeamJoinRequest",
+                path={"requestId": request_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def decline_team_join_request(
+        self,
+        *,
+        request_id: str,
+        query: t.DeclineTeamJoinRequestQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeclineTeamJoinRequestResponse:
+        return cast(
+            "t.DeclineTeamJoinRequestResponse",
+            self._transport.send(
+                operation_id="declineTeamJoinRequest",
+                path={"requestId": request_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adecline_team_join_request(
+        self,
+        *,
+        request_id: str,
+        query: t.DeclineTeamJoinRequestQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeclineTeamJoinRequestResponse:
+        return cast(
+            "t.DeclineTeamJoinRequestResponse",
+            await self._transport.asend(
+                operation_id="declineTeamJoinRequest",
+                path={"requestId": request_id},
+                query=query,
+                options=options,
             ),
         )
 
