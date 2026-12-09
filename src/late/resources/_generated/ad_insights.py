@@ -112,7 +112,7 @@ class AdInsightsResource:
         ad_group_id: str | None = None,
         page_token: str | None = None,
     ) -> dict[str, Any]:
-        """Google Ads search terms report"""
+        """Search terms report"""
         params = self._build_query(
             {
                 "accountId": account_id,
@@ -445,7 +445,7 @@ class AdInsightsResource:
         ad_group_id: str | None = None,
         page_token: str | None = None,
     ) -> dict[str, Any]:
-        """Google Ads search terms report (async)"""
+        """Search terms report (async)"""
         params = self._build_query(
             {
                 "accountId": account_id,

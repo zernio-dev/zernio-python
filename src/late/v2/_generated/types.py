@@ -21401,6 +21401,25 @@ class ListContactsQuery(TypedDict, total=False):
     search: str
     tags: str
     isSubscribed: bool
+    platform: Literal[
+        "instagram",
+        "facebook",
+        "telegram",
+        "twitter",
+        "bluesky",
+        "reddit",
+        "whatsapp",
+        "slack",
+        "sms",
+        "rcs",
+        "imessage",
+        "line",
+        "wechat",
+        "tiktok",
+        "google",
+        "microsoft",
+        "imap",
+    ]
     include: str
 
 
