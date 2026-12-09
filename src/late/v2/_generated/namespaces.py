@@ -12617,6 +12617,34 @@ class AdsNamespace:
             ),
         )
 
+    def delete_catalog(
+        self,
+        *,
+        catalog_id: str,
+        query: t.DeleteCatalogQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteCatalog",
+            path={"catalogId": catalog_id},
+            query=query,
+            options=options,
+        )
+
+    async def adelete_catalog(
+        self,
+        *,
+        catalog_id: str,
+        query: t.DeleteCatalogQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteCatalog",
+            path={"catalogId": catalog_id},
+            query=query,
+            options=options,
+        )
+
     def list_catalog_products(
         self,
         *,
@@ -12685,6 +12713,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogProductQuery,
+        body: t.CreateCatalogProductBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogProductResponse:
+        return cast(
+            "t.CreateCatalogProductResponse",
+            self._transport.send(
+                operation_id="createCatalogProduct",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogProductQuery,
+        body: t.CreateCatalogProductBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogProductResponse:
+        return cast(
+            "t.CreateCatalogProductResponse",
+            await self._transport.asend(
+                operation_id="createCatalogProduct",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_catalog_product(
         self,
         *,
@@ -12719,6 +12785,76 @@ class AdsNamespace:
                 query=query,
                 options=options,
             ),
+        )
+
+    def update_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        product_id: str,
+        query: t.UpdateCatalogProductQuery,
+        body: t.UpdateCatalogProductBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCatalogProductResponse:
+        return cast(
+            "t.UpdateCatalogProductResponse",
+            self._transport.send(
+                operation_id="updateCatalogProduct",
+                path={"catalogId": catalog_id, "productId": product_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        product_id: str,
+        query: t.UpdateCatalogProductQuery,
+        body: t.UpdateCatalogProductBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCatalogProductResponse:
+        return cast(
+            "t.UpdateCatalogProductResponse",
+            await self._transport.asend(
+                operation_id="updateCatalogProduct",
+                path={"catalogId": catalog_id, "productId": product_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        product_id: str,
+        query: t.DeleteCatalogProductQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteCatalogProduct",
+            path={"catalogId": catalog_id, "productId": product_id},
+            query=query,
+            options=options,
+        )
+
+    async def adelete_catalog_product(
+        self,
+        *,
+        catalog_id: str,
+        product_id: str,
+        query: t.DeleteCatalogProductQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteCatalogProduct",
+            path={"catalogId": catalog_id, "productId": product_id},
+            query=query,
+            options=options,
         )
 
     def list_catalog_product_sets(
@@ -12789,6 +12925,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_catalog_feed(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogFeedQuery,
+        body: t.CreateCatalogFeedBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogFeedResponse:
+        return cast(
+            "t.CreateCatalogFeedResponse",
+            self._transport.send(
+                operation_id="createCatalogFeed",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_catalog_feed(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogFeedQuery,
+        body: t.CreateCatalogFeedBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogFeedResponse:
+        return cast(
+            "t.CreateCatalogFeedResponse",
+            await self._transport.asend(
+                operation_id="createCatalogFeed",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_catalog_batch(
         self,
         *,
@@ -12823,6 +12997,190 @@ class AdsNamespace:
                 query=query,
                 options=options,
             ),
+        )
+
+    def create_catalog_product_operations(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogProductOperationsQuery,
+        body: t.CreateCatalogProductOperationsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogProductOperationsResponse:
+        return cast(
+            "t.CreateCatalogProductOperationsResponse",
+            self._transport.send(
+                operation_id="createCatalogProductOperations",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_catalog_product_operations(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogProductOperationsQuery,
+        body: t.CreateCatalogProductOperationsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogProductOperationsResponse:
+        return cast(
+            "t.CreateCatalogProductOperationsResponse",
+            await self._transport.asend(
+                operation_id="createCatalogProductOperations",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_catalog_feed_uploads(
+        self,
+        *,
+        catalog_id: str,
+        feed_id: str,
+        query: t.ListCatalogFeedUploadsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogFeedUploadsResponse:
+        return cast(
+            "t.ListCatalogFeedUploadsResponse",
+            self._transport.send(
+                operation_id="listCatalogFeedUploads",
+                path={"catalogId": catalog_id, "feedId": feed_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_catalog_feed_uploads(
+        self,
+        *,
+        catalog_id: str,
+        feed_id: str,
+        query: t.ListCatalogFeedUploadsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCatalogFeedUploadsResponse:
+        return cast(
+            "t.ListCatalogFeedUploadsResponse",
+            await self._transport.asend(
+                operation_id="listCatalogFeedUploads",
+                path={"catalogId": catalog_id, "feedId": feed_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_catalog_feed_upload(
+        self,
+        *,
+        catalog_id: str,
+        feed_id: str,
+        query: t.CreateCatalogFeedUploadQuery,
+        body: t.CreateCatalogFeedUploadBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogFeedUploadResponse:
+        return cast(
+            "t.CreateCatalogFeedUploadResponse",
+            self._transport.send(
+                operation_id="createCatalogFeedUpload",
+                path={"catalogId": catalog_id, "feedId": feed_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_catalog_feed_upload(
+        self,
+        *,
+        catalog_id: str,
+        feed_id: str,
+        query: t.CreateCatalogFeedUploadQuery,
+        body: t.CreateCatalogFeedUploadBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogFeedUploadResponse:
+        return cast(
+            "t.CreateCatalogFeedUploadResponse",
+            await self._transport.asend(
+                operation_id="createCatalogFeedUpload",
+                path={"catalogId": catalog_id, "feedId": feed_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_catalog_product_set(
+        self,
+        *,
+        catalog_id: str,
+        product_set_id: str,
+        query: t.UpdateCatalogProductSetQuery,
+        body: t.UpdateCatalogProductSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCatalogProductSetResponse:
+        return cast(
+            "t.UpdateCatalogProductSetResponse",
+            self._transport.send(
+                operation_id="updateCatalogProductSet",
+                path={"catalogId": catalog_id, "productSetId": product_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_catalog_product_set(
+        self,
+        *,
+        catalog_id: str,
+        product_set_id: str,
+        query: t.UpdateCatalogProductSetQuery,
+        body: t.UpdateCatalogProductSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCatalogProductSetResponse:
+        return cast(
+            "t.UpdateCatalogProductSetResponse",
+            await self._transport.asend(
+                operation_id="updateCatalogProductSet",
+                path={"catalogId": catalog_id, "productSetId": product_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_catalog_product_set(
+        self,
+        *,
+        catalog_id: str,
+        product_set_id: str,
+        query: t.DeleteCatalogProductSetQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteCatalogProductSet",
+            path={"catalogId": catalog_id, "productSetId": product_set_id},
+            query=query,
+            options=options,
+        )
+
+    async def adelete_catalog_product_set(
+        self,
+        *,
+        catalog_id: str,
+        product_set_id: str,
+        query: t.DeleteCatalogProductSetQuery,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteCatalogProductSet",
+            path={"catalogId": catalog_id, "productSetId": product_set_id},
+            query=query,
+            options=options,
         )
 
     def list_ad_account_images(
@@ -16107,6 +16465,112 @@ class AdsNamespace:
             await self._transport.asend(
                 operation_id="updateAdAccountManagerLink",
                 path={"adAccountId": ad_account_id, "managerLinkId": manager_link_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_hierarchy(
+        self,
+        *,
+        account_id: str,
+        query: t.GetAdAccountHierarchyQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountHierarchyResponse:
+        return cast(
+            "t.GetAdAccountHierarchyResponse",
+            self._transport.send(
+                operation_id="getAdAccountHierarchy",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_hierarchy(
+        self,
+        *,
+        account_id: str,
+        query: t.GetAdAccountHierarchyQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountHierarchyResponse:
+        return cast(
+            "t.GetAdAccountHierarchyResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountHierarchy",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_billing(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountBillingQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountBillingResponse:
+        return cast(
+            "t.GetAdAccountBillingResponse",
+            self._transport.send(
+                operation_id="getAdAccountBilling",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_billing(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountBillingQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountBillingResponse:
+        return cast(
+            "t.GetAdAccountBillingResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountBilling",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_billing_setup(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountBillingSetupQuery | None = None,
+        body: t.CreateAdAccountBillingSetupBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountBillingSetupResponse:
+        return cast(
+            "t.CreateAdAccountBillingSetupResponse",
+            self._transport.send(
+                operation_id="createAdAccountBillingSetup",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_billing_setup(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountBillingSetupQuery | None = None,
+        body: t.CreateAdAccountBillingSetupBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountBillingSetupResponse:
+        return cast(
+            "t.CreateAdAccountBillingSetupResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountBillingSetup",
+                path={"adAccountId": ad_account_id},
                 query=query,
                 body=body,
                 options=options,

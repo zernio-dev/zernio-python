@@ -4989,6 +4989,120 @@ class GoogleManagerLink(TypedDict, total=False):
     validateOnly: Required[bool]
 
 
+class GoogleAdsAccountHierarchyRootsItemManagerLinksItem(TypedDict, total=False):
+    managerCustomerId: Required[str]
+    managerLinkId: Required[str]
+    status: Required[str]
+
+
+class GoogleAdsAccountHierarchyRootsItemClientsItem(TypedDict, total=False):
+    customerId: Required[str]
+    name: Required[str | None]
+    currency: Required[str | None]
+    timeZone: Required[str | None]
+    manager: Required[bool]
+    testAccount: Required[bool]
+    status: Required[str | None]
+    hidden: Required[bool]
+    level: Required[float]
+    parentCustomerId: Required[str | None]
+    managerLinkId: Required[str | None]
+    linkStatus: Required[str | None]
+
+
+class GoogleAdsAccountHierarchyRootsItem(TypedDict, total=False):
+    customerId: Required[str]
+    name: Required[str | None]
+    currency: Required[str | None]
+    timeZone: Required[str | None]
+    manager: Required[bool]
+    testAccount: Required[bool]
+    status: Required[str | None]
+    managerLinks: Required[list[GoogleAdsAccountHierarchyRootsItemManagerLinksItem]]
+    clients: Required[list[GoogleAdsAccountHierarchyRootsItemClientsItem]]
+
+
+class GoogleAdsAccountHierarchyDirectCustomersItemPendingInvitationsItem(
+    TypedDict, total=False
+):
+    managerCustomerId: Required[str]
+    managerLinkId: Required[str]
+
+
+class GoogleAdsAccountHierarchyDirectCustomersItem(TypedDict, total=False):
+    customerId: Required[str]
+    manager: Required[bool]
+    pendingInvitations: Required[
+        list[GoogleAdsAccountHierarchyDirectCustomersItemPendingInvitationsItem]
+    ]
+
+
+class GoogleAdsAccountHierarchyUnavailableItem(TypedDict, total=False):
+    customerId: Required[str]
+    reason: Required[str]
+
+
+class GoogleAdsAccountHierarchy(TypedDict, total=False):
+    roots: Required[list[GoogleAdsAccountHierarchyRootsItem]]
+    directCustomers: Required[list[GoogleAdsAccountHierarchyDirectCustomersItem]]
+    unavailable: Required[list[GoogleAdsAccountHierarchyUnavailableItem]]
+    truncated: Required[bool]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+    accountId: Required[str]
+
+
+class GoogleAdsBillingPaymentsAccountsItem(TypedDict, total=False):
+    paymentsAccountId: Required[str]
+    name: Required[str | None]
+    currency: Required[str | None]
+    paymentsProfileId: Required[str | None]
+    payingManagerCustomerId: Required[str | None]
+
+
+class GoogleAdsBillingBillingSetupsItem(TypedDict, total=False):
+    billingSetupId: Required[str]
+    status: Required[str]
+    paymentsAccountId: Required[str | None]
+    startDateTime: Required[str | None]
+    endDateTime: Required[str | None]
+
+
+class GoogleAdsBillingAccountBudgetsItem(TypedDict, total=False):
+    accountBudgetId: Required[str]
+    status: Required[str]
+    billingSetupId: Required[str | None]
+    approvedSpendingLimitMicros: Required[str | None]
+    approvedSpendingLimitType: Required[str | None]
+    pendingProposalId: Required[str | None]
+
+
+class GoogleAdsBillingPendingBudgetProposalsItem(TypedDict, total=False):
+    accountBudgetProposalId: Required[str]
+    billingSetupId: Required[str | None]
+
+
+class GoogleAdsBilling(TypedDict, total=False):
+    customerId: Required[str]
+    paymentsAccounts: Required[list[GoogleAdsBillingPaymentsAccountsItem]]
+    billingSetups: Required[list[GoogleAdsBillingBillingSetupsItem]]
+    accountBudgets: Required[list[GoogleAdsBillingAccountBudgetsItem]]
+    pendingBudgetProposals: Required[list[GoogleAdsBillingPendingBudgetProposalsItem]]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
+class GoogleAdsBillingSetup(TypedDict, total=False):
+    customerId: Required[str]
+    paymentsAccountId: Required[str]
+    paymentsAccountName: Required[str | None]
+    validateOnly: Required[bool]
+    billingSetupId: Required[str | None]
+    reusedBillingSetup: Required[bool]
+    accountBudgetProposalId: Required[str | None]
+    nextSteps: str
+
+
 class AdBoostJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
@@ -16804,6 +16918,120 @@ class ListCatalogProductsQuery(TypedDict, total=False):
     retailerId: str
 
 
+class CreateCatalogProductBody(TypedDict, total=False):
+    name: str
+    description: str
+    url: str
+    imageUrl: str
+    additionalImageUrls: list[str]
+    price: float
+    currency: str
+    salePrice: float
+    salePriceStartDate: str
+    salePriceEndDate: str
+    availability: Literal[
+        "in stock",
+        "out of stock",
+        "preorder",
+        "available for order",
+        "discontinued",
+        "pending",
+    ]
+    condition: Literal["new", "refurbished", "used"]
+    brand: str
+    category: str
+    googleProductCategory: str
+    productType: str
+    gtin: str
+    mpn: str
+    inventory: int
+    visibility: Literal["published", "staging"]
+    color: str
+    size: str
+    gender: Literal["female", "male", "unisex"]
+    material: str
+    pattern: str
+    customLabel0: str
+    customLabel1: str
+    customLabel2: str
+    customLabel3: str
+    customLabel4: str
+    retailerId: Required[str]
+
+
+class UpdateCatalogProductBody(TypedDict, total=False):
+    name: str
+    description: str
+    url: str
+    imageUrl: str
+    additionalImageUrls: list[str]
+    price: float
+    currency: str
+    salePrice: float
+    salePriceStartDate: str
+    salePriceEndDate: str
+    availability: Literal[
+        "in stock",
+        "out of stock",
+        "preorder",
+        "available for order",
+        "discontinued",
+        "pending",
+    ]
+    condition: Literal["new", "refurbished", "used"]
+    brand: str
+    category: str
+    googleProductCategory: str
+    productType: str
+    gtin: str
+    mpn: str
+    inventory: int
+    visibility: Literal["published", "staging"]
+    color: str
+    size: str
+    gender: Literal["female", "male", "unisex"]
+    material: str
+    pattern: str
+    customLabel0: str
+    customLabel1: str
+    customLabel2: str
+    customLabel3: str
+    customLabel4: str
+
+
+class CreateCatalogFeedBodySchedule(TypedDict, total=False):
+    interval: Required[Literal["HOURLY", "DAILY", "WEEKLY"]]
+    url: Required[str]
+    hour: int
+    dayOfWeek: Literal[
+        "SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"
+    ]
+
+
+class CreateCatalogFeedBody(TypedDict, total=False):
+    name: Required[str]
+    schedule: CreateCatalogFeedBodySchedule
+
+
+class CreateCatalogProductOperationsBodyRequestsItem(TypedDict, total=False):
+    method: Required[Literal["CREATE", "UPDATE", "DELETE"]]
+    product: Required[CreateCatalogProductBody]
+
+
+class CreateCatalogProductOperationsBody(TypedDict, total=False):
+    requests: Required[list[CreateCatalogProductOperationsBodyRequestsItem]]
+
+
+class CreateCatalogProductOperationsResponse(TypedDict, total=False):
+    handles: Required[list[str]]
+    statusUrl: Required[str]
+
+
+class UpdateCatalogProductSetBody(TypedDict, total=False):
+    name: str
+    filter: dict[str, JsonValue]
+
+
 class ListAdAccountImagesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -17474,6 +17702,18 @@ class UpdateAdAccountManagerLinkBody(TypedDict, total=False):
     managerCustomerId: Required[str]
     validateOnly: bool
     action: Required[Literal["accept", "decline", "cancel", "unlink"]]
+
+
+class GetAdAccountHierarchyQuery(TypedDict, total=False):
+    customerId: str
+
+
+class CreateAdAccountBillingSetupBody(TypedDict, total=False):
+    paymentsAccountId: Required[str]
+    spendingLimit: float
+    budgetName: str
+    purchaseOrderNumber: str
+    validateOnly: bool
 
 
 class ValidateAdAccountAdResponseAppliedDefaults(TypedDict, total=False):
@@ -27095,16 +27335,35 @@ CreateAdAccountPreviewQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAccountInstagramPostsItem: TypeAlias = ListAccountInstagramPostsResponseDataItem
 ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetCatalogResponse: TypeAlias = JsonValue
+DeleteCatalogQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductsResponse: TypeAlias = ListAccountLeadFormsResponse
 ListCatalogProductsItem: TypeAlias = JsonValue
+CreateCatalogProductQuery: TypeAlias = GetCatalogQuery
+CreateCatalogProductResponse: TypeAlias = JsonValue
 GetCatalogProductQuery: TypeAlias = GetCatalogQuery
 GetCatalogProductResponse: TypeAlias = JsonValue
+UpdateCatalogProductQuery: TypeAlias = GetCatalogQuery
+UpdateCatalogProductResponse: TypeAlias = JsonValue
+DeleteCatalogProductQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductSetsQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductSetsResponse: TypeAlias = BusinessAgentEvalSummaries
 ListCatalogFeedsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedsResponse: TypeAlias = BusinessAgentEvalSummaries
+CreateCatalogFeedQuery: TypeAlias = GetCatalogQuery
+CreateCatalogFeedResponse: TypeAlias = JsonValue
 GetCatalogBatchQuery: TypeAlias = GetCatalogQuery
 GetCatalogBatchResponse: TypeAlias = JsonValue
+CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
+ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
+ListCatalogFeedUploadsResponse: TypeAlias = BusinessAgentEvalSummaries
+CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
+CreateCatalogFeedUploadBody: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+CreateCatalogFeedUploadResponse: TypeAlias = AdChangeJobOption1
+UpdateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
+UpdateCatalogProductSetResponse: TypeAlias = JsonValue
+DeleteCatalogProductSetQuery: TypeAlias = GetCatalogQuery
 ListAdAccountImagesResponse: TypeAlias = ListAccountLeadFormsResponse
 ListAdAccountImagesItem: TypeAlias = JsonValue
 CreateAdAccountImageQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -27266,6 +27525,11 @@ CreateAdAccountManagerLinkQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountManagerLinkResponse: TypeAlias = GoogleManagerLink | AdChange
 UpdateAdAccountManagerLinkQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountManagerLinkResponse: TypeAlias = GoogleManagerLink | AdChange
+GetAdAccountHierarchyResponse: TypeAlias = GoogleAdsAccountHierarchy
+GetAdAccountBillingQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountBillingResponse: TypeAlias = GoogleAdsBilling
+CreateAdAccountBillingSetupQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountBillingSetupResponse: TypeAlias = GoogleAdsBillingSetup | AdChange
 ValidateAdAccountAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
@@ -28821,6 +29085,9 @@ __all__ = [
     "CreateAdAccountBidStrategyQuery",
     "CreateAdAccountBidStrategyResponse",
     "CreateAdAccountBidStrategyResponseOption1",
+    "CreateAdAccountBillingSetupBody",
+    "CreateAdAccountBillingSetupQuery",
+    "CreateAdAccountBillingSetupResponse",
     "CreateAdAccountBody",
     "CreateAdAccountBodyOption1",
     "CreateAdAccountBodyOption2",
@@ -29033,6 +29300,20 @@ __all__ = [
     "CreateCampaignStatusChangeBodyCampaignsItem",
     "CreateCampaignStatusChangeQuery",
     "CreateCampaignStatusChangeResponse",
+    "CreateCatalogFeedBody",
+    "CreateCatalogFeedBodySchedule",
+    "CreateCatalogFeedQuery",
+    "CreateCatalogFeedResponse",
+    "CreateCatalogFeedUploadBody",
+    "CreateCatalogFeedUploadQuery",
+    "CreateCatalogFeedUploadResponse",
+    "CreateCatalogProductBody",
+    "CreateCatalogProductOperationsBody",
+    "CreateCatalogProductOperationsBodyRequestsItem",
+    "CreateCatalogProductOperationsQuery",
+    "CreateCatalogProductOperationsResponse",
+    "CreateCatalogProductQuery",
+    "CreateCatalogProductResponse",
     "CreateCollectionBody",
     "CreateCollectionResponse",
     "CreateCommentBody",
@@ -29554,6 +29835,9 @@ __all__ = [
     "DeleteCampaignAssetsResponse",
     "DeleteCampaignQuery",
     "DeleteCampaignResponse",
+    "DeleteCatalogProductQuery",
+    "DeleteCatalogProductSetQuery",
+    "DeleteCatalogQuery",
     "DeleteCollectionMetafieldsBody",
     "DeleteCollectionMetafieldsResponse",
     "DeleteCollectionResponse",
@@ -29950,12 +30234,16 @@ __all__ = [
     "GetAccountSettingsResponse",
     "GetAdAccountAppAuthorizationQuery",
     "GetAdAccountAppAuthorizationResponse",
+    "GetAdAccountBillingQuery",
+    "GetAdAccountBillingResponse",
     "GetAdAccountDsaDefaultsQuery",
     "GetAdAccountDsaDefaultsResponse",
     "GetAdAccountHealthQuery",
     "GetAdAccountHealthResponse",
     "GetAdAccountHealthResponseBlockersItem",
     "GetAdAccountHealthResponseChecksItem",
+    "GetAdAccountHierarchyQuery",
+    "GetAdAccountHierarchyResponse",
     "GetAdAccountMetricsQuery",
     "GetAdAccountMetricsResponse",
     "GetAdAccountMetricsResponseDailyItem",
@@ -30317,8 +30605,21 @@ __all__ = [
     "GoogleAccountExtensionAssetOption2",
     "GoogleAccountExtensionAssetOption3",
     "GoogleAccountExtensionAssetOption4",
+    "GoogleAdsAccountHierarchy",
+    "GoogleAdsAccountHierarchyDirectCustomersItem",
+    "GoogleAdsAccountHierarchyDirectCustomersItemPendingInvitationsItem",
+    "GoogleAdsAccountHierarchyRootsItem",
+    "GoogleAdsAccountHierarchyRootsItemClientsItem",
+    "GoogleAdsAccountHierarchyRootsItemManagerLinksItem",
+    "GoogleAdsAccountHierarchyUnavailableItem",
     "GoogleAdsBidStrategy",
     "GoogleAdsBidStrategyTargetImpressionShareOption1",
+    "GoogleAdsBilling",
+    "GoogleAdsBillingAccountBudgetsItem",
+    "GoogleAdsBillingBillingSetupsItem",
+    "GoogleAdsBillingPaymentsAccountsItem",
+    "GoogleAdsBillingPendingBudgetProposalsItem",
+    "GoogleAdsBillingSetup",
     "GoogleAdsConversionActionName",
     "GoogleAdsRecommendation",
     "GoogleAdsRecommendationImpactOption1",
@@ -30717,6 +31018,8 @@ __all__ = [
     "ListCampaignNegativeKeywordsItem",
     "ListCampaignNegativeKeywordsQuery",
     "ListCampaignNegativeKeywordsResponse",
+    "ListCatalogFeedUploadsQuery",
+    "ListCatalogFeedUploadsResponse",
     "ListCatalogFeedsQuery",
     "ListCatalogFeedsResponse",
     "ListCatalogProductSetsQuery",
@@ -32028,6 +32331,12 @@ __all__ = [
     "UpdateCampaignTargetingBodyLocationsOption2",
     "UpdateCampaignTargetingQuery",
     "UpdateCampaignTargetingResponse",
+    "UpdateCatalogProductBody",
+    "UpdateCatalogProductQuery",
+    "UpdateCatalogProductResponse",
+    "UpdateCatalogProductSetBody",
+    "UpdateCatalogProductSetQuery",
+    "UpdateCatalogProductSetResponse",
     "UpdateCollectionBody",
     "UpdateCollectionResponse",
     "UpdateCommentBody",

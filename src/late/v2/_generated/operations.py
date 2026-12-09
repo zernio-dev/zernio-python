@@ -828,18 +828,50 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/accounts/{accountId}/catalogs"
     ),
     "getCatalog": OperationSpec(method="GET", path="/catalogs/{catalogId}"),
+    "deleteCatalog": OperationSpec(method="DELETE", path="/catalogs/{catalogId}"),
     "listCatalogProducts": OperationSpec(
         method="GET", path="/catalogs/{catalogId}/products", cursor="query"
     ),
+    "createCatalogProduct": OperationSpec(
+        method="POST", path="/catalogs/{catalogId}/products", idempotency_required=True
+    ),
     "getCatalogProduct": OperationSpec(
         method="GET", path="/catalogs/{catalogId}/products/{productId}"
+    ),
+    "updateCatalogProduct": OperationSpec(
+        method="PATCH", path="/catalogs/{catalogId}/products/{productId}"
+    ),
+    "deleteCatalogProduct": OperationSpec(
+        method="DELETE", path="/catalogs/{catalogId}/products/{productId}"
     ),
     "listCatalogProductSets": OperationSpec(
         method="GET", path="/catalogs/{catalogId}/product-sets"
     ),
     "listCatalogFeeds": OperationSpec(method="GET", path="/catalogs/{catalogId}/feeds"),
+    "createCatalogFeed": OperationSpec(
+        method="POST", path="/catalogs/{catalogId}/feeds", idempotency_required=True
+    ),
     "getCatalogBatch": OperationSpec(
         method="GET", path="/catalogs/{catalogId}/batches/{handle}"
+    ),
+    "createCatalogProductOperations": OperationSpec(
+        method="POST",
+        path="/catalogs/{catalogId}/product-operations",
+        idempotency_required=True,
+    ),
+    "listCatalogFeedUploads": OperationSpec(
+        method="GET", path="/catalogs/{catalogId}/feeds/{feedId}/uploads"
+    ),
+    "createCatalogFeedUpload": OperationSpec(
+        method="POST",
+        path="/catalogs/{catalogId}/feeds/{feedId}/uploads",
+        idempotency_required=True,
+    ),
+    "updateCatalogProductSet": OperationSpec(
+        method="PATCH", path="/catalogs/{catalogId}/product-sets/{productSetId}"
+    ),
+    "deleteCatalogProductSet": OperationSpec(
+        method="DELETE", path="/catalogs/{catalogId}/product-sets/{productSetId}"
     ),
     "listAdAccountImages": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/images", cursor="query"
@@ -1094,6 +1126,17 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateAdAccountManagerLink": OperationSpec(
         method="PATCH", path="/ad-accounts/{adAccountId}/manager-links/{managerLinkId}"
+    ),
+    "getAdAccountHierarchy": OperationSpec(
+        method="GET", path="/accounts/{accountId}/ad-account-hierarchy"
+    ),
+    "getAdAccountBilling": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/billing"
+    ),
+    "createAdAccountBillingSetup": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/billing-setups",
+        idempotency_required=True,
     ),
     "validateAdAccountAd": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/ads/validations"
