@@ -5536,6 +5536,7 @@ class AssetGroup(TypedDict, total=False):
 
 
 class AssetGroupCreatedOption1(TypedDict, total=False):
+    id: Required[str | None]
     platformAssetGroupId: Required[str]
     resourceName: Required[str]
     campaignId: Required[str]

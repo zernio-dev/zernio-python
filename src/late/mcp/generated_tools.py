@@ -26090,6 +26090,7 @@ def register_generated_tools(mcp, _get_client):
             "comment", "live_comment", "story_reply", "story_mention"
         ] = "comment",
         platform_post_id: str | None = None,
+        target_type: Literal["post", "ad"] = "post",
         post_id: str | None = None,
         post_title: str | None = None,
         keywords: list[str] | None = None,
@@ -26144,7 +26145,10 @@ def register_generated_tools(mcp, _get_client):
         - 'story_mention': a story mentioning the Instagram account.
 
         Every trigger but 'comment' is Instagram only; reply-only platforms accept 'comment' only.
-                platform_post_id: Platform media/post ID (or story media id when trigger=story_reply). Omit for an account-wide (any-post / any-story) automation.
+                platform_post_id: Platform media/post ID (or story media id when trigger=story_reply, or the Meta ad id when targetType is ad: pass the ad id itself, since a post id that several ads share binds just one of them). Omit for an account-wide (any-post / any-story) automation.
+                target_type: ad: platformPostId is a Meta ad id (platformAdId from GET /v1/ads) of the profile's ad accounts, running on this account.
+
+        A comment on any post of that ad fires the automation: its placement and dynamic creative variants, its story and its Instagram media. Comment trigger on Instagram and Facebook only. postTitle defaults to the ad's name.
                 post_id: Zernio post ID (24 hexadecimal characters); platform IDs return 400. Optional and never required.
 
         Use it INSTEAD of platformPostId to bind a per-post automation to a not-yet-published Zernio post: the automation stays pending and arms itself when that post publishes. For a post already live on the platform, pass platformPostId alone and omit this.
@@ -26189,6 +26193,7 @@ def register_generated_tools(mcp, _get_client):
                 account_id=account_id,
                 trigger=trigger,
                 platform_post_id=platform_post_id,
+                target_type=target_type,
                 post_id=post_id,
                 post_title=post_title,
                 name=name,
@@ -26263,6 +26268,7 @@ def register_generated_tools(mcp, _get_client):
         exclude_keywords: list[str] | None = None,
         typo_tolerance: bool | None = None,
         platform_post_id: str | None = None,
+        target_type: Literal["post", "ad"] | None = None,
         post_id: str | None = None,
         post_title: str | None = None,
         dm_message: str | None = None,
@@ -26310,13 +26316,18 @@ def register_generated_tools(mcp, _get_client):
                 match_mode: How a keyword is compared with the comment. 'contains' (default) matches anywhere, even inside another word (keyword 'app' fires on 'happy'). 'word' matches the keyword only as a standalone word. 'exact' requires the whole comment to be exactly the keyword.
                 exclude_keywords: Comments containing one of these never trigger the automation, even when a trigger keyword also matches. Compared using the same matchMode.
                 typo_tolerance: Only with matchMode=word: also fire on close misspellings of a keyword (one edit for 4-7 character keywords, two from 8 up). Keywords shorter than 4 characters are never fuzzy-matched.
-                platform_post_id: Re-binds the automation to another post: the platform media/post ID (or story media id when trigger=story_reply). 409 when another active automation already owns the new post.
+                platform_post_id: Re-binds the automation to another post: the platform media/post ID (or story media id when trigger=story_reply, or the Meta ad id when targetType is ad). 409 when another active automation already owns the new post.
 
-        postId, platformPostId and postTitle move as a unit:
+        With targetType ad, pass the ad id itself: a post id that several ads share binds just one of them.
 
-        - Sending any of them replaces all three; an omitted one is cleared.
-        - All three null (or empty): account-wide (any post / any story).
-        - All three omitted: keeps the current binding.
+        postId, platformPostId, targetType and postTitle move as a unit:
+
+        - Sending any of them replaces all four; an omitted one is cleared.
+        - All four null (or empty): account-wide (any post / any story).
+        - All four omitted: keeps the current binding.
+                target_type: ad: platformPostId is a Meta ad id (platformAdId from GET /v1/ads), and a comment on any post of that ad fires the automation (placement and dynamic creative variants, its story and Instagram media).
+
+        Moves as a unit with platformPostId: a binding sent without it binds a post, except when platformPostId is the ad id the automation already holds.
                 post_id: Zernio post ID (24 hexadecimal characters); platform IDs return 400. Use it INSTEAD of platformPostId to bind to a not-yet-published Zernio post: the automation stays pending and arms itself when that post publishes. Moves as a unit with platformPostId and postTitle (see platformPostId).
                 post_title: Post content snippet for display. Moves as a unit with platformPostId and postId (see platformPostId).
                 dm_message
@@ -26352,6 +26363,7 @@ def register_generated_tools(mcp, _get_client):
                 exclude_keywords=exclude_keywords,
                 typo_tolerance=typo_tolerance,
                 platform_post_id=platform_post_id,
+                target_type=target_type,
                 post_id=post_id,
                 post_title=post_title,
                 dm_message=dm_message,

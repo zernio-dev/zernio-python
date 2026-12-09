@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.145216"
+  version: "1.20261209.151532"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -27232,7 +27232,8 @@ components:
             type: { type: string, enum: [comment.keyword, comment.live, story.reply, story.mention], description: '`comment.keyword` for a comment on a post or reel. The `comment.received` event starts an event automation, not comment to DM.' }
             profileId: { type: string }
             accountId: { type: string, description: 'The account it answers on, on the profile. It cannot change once saved.' }
-            platformPostId: { type: [string, 'null'], description: 'The platform post or story it answers. Null answers every one. One active automation per post.' }
+            platformPostId: { type: [string, 'null'], description: 'The platform post or story it answers, or the Meta ad id when targetType is ad. Null answers every one. One active automation per post.' }
+            targetType: { type: string, enum: [post, ad], default: post, description: 'ad: platformPostId is a Meta ad id, an ad of the profile ad accounts running on this account, and a comment on any post of that ad answers: its placement and dynamic creative variants, its story and its Instagram media. comment.keyword on Instagram and Facebook only.' }
             postId: { type: [string, 'null'], description: A Zernio post. A scheduled one is answered once it publishes. }
             postTitle: { type: [string, 'null'] }
             filter: { $ref: '#/components/schemas/CommentAutomationFilter' }
@@ -100641,6 +100642,7 @@ paths:
                         trigger: { type: string, enum: [comment, live_comment, story_reply, story_mention] }
                         accountId: { type: string }
                         platformPostId: { type: string }
+                        targetType: { type: string, enum: [post, ad], description: 'ad: platformPostId is the Meta ad id the automation answers every post of.' }
                         postTitle: { type: string }
                         postId: { type: string }
                         keywords: { type: array, items: { type: string } }
@@ -100797,7 +100799,8 @@ paths:
                 profileId: { type: string }
                 accountId: { type: string, description: "Instagram, Facebook, TikTok, Threads, LinkedIn or YouTube account ID. On the last four the automation only posts the public reply. X accounts are refused (400, code platform_not_supported) while X comment polling is off." }
                 trigger: { type: string, enum: [comment, live_comment, story_reply, story_mention], default: comment, description: "What fires the automation:\n\n- 'comment': keyword comment on a post.\n- 'live_comment': keyword comment on an Instagram live broadcast.\n- 'story_reply': keyword reply to an Instagram story. platformPostId is the story media id (omit for any story).\n- 'story_mention': a story mentioning the Instagram account.\n\nEvery trigger but 'comment' is Instagram only; reply-only platforms accept 'comment' only." }
-                platformPostId: { type: string, description: "Platform media/post ID (or story media id when trigger=story_reply). Omit for an account-wide (any-post / any-story) automation." }
+                platformPostId: { type: string, description: "Platform media/post ID (or story media id when trigger=story_reply, or the Meta ad id when targetType is ad: pass the ad id itself, since a post id that several ads share binds just one of them). Omit for an account-wide (any-post / any-story) automation." }
+                targetType: { type: string, enum: [post, ad], default: post, description: "ad: platformPostId is a Meta ad id (platformAdId from GET /v1/ads) of the profile's ad accounts, running on this account.\n\nA comment on any post of that ad fires the automation: its placement and dynamic creative variants, its story and its Instagram media. Comment trigger on Instagram and Facebook only. postTitle defaults to the ad's name." }
                 postId: { type: string, pattern: "^[a-fA-F0-9]{24}$", description: "Zernio post ID (24 hexadecimal characters); platform IDs return 400. Optional and never required.\n\nUse it INSTEAD of platformPostId to bind a per-post automation to a not-yet-published Zernio post: the automation stays pending and arms itself when that post publishes. For a post already live on the platform, pass platformPostId alone and omit this." }
                 postTitle: { type: string, description: Post content snippet for display }
                 name: { type: string, description: Automation label }
@@ -100967,6 +100970,7 @@ paths:
                       trigger: { type: string, enum: [comment, live_comment, story_reply, story_mention] }
                       accountId: { type: string }
                       platformPostId: { type: string }
+                      targetType: { type: string, enum: [post, ad], description: 'ad: platformPostId is the Meta ad id the automation answers every post of.' }
                       postId: { type: string }
                       postTitle: { type: string }
                       keywords: { type: array, items: { type: string } }
@@ -101046,7 +101050,8 @@ paths:
                 matchMode: { type: string, enum: [exact, contains, word], description: "How a keyword is compared with the comment. 'contains' (default) matches anywhere, even inside another word (keyword 'app' fires on 'happy'). 'word' matches the keyword only as a standalone word. 'exact' requires the whole comment to be exactly the keyword." }
                 excludeKeywords: { type: array, items: { type: string }, description: "Comments containing one of these never trigger the automation, even when a trigger keyword also matches. Compared using the same matchMode." }
                 typoTolerance: { type: boolean, description: "Only with matchMode=word: also fire on close misspellings of a keyword (one edit for 4-7 character keywords, two from 8 up). Keywords shorter than 4 characters are never fuzzy-matched." }
-                platformPostId: { type: [string, "null"], description: "Re-binds the automation to another post: the platform media/post ID (or story media id when trigger=story_reply). 409 when another active automation already owns the new post.\n\npostId, platformPostId and postTitle move as a unit:\n\n- Sending any of them replaces all three; an omitted one is cleared.\n- All three null (or empty): account-wide (any post / any story).\n- All three omitted: keeps the current binding." }
+                platformPostId: { type: [string, "null"], description: "Re-binds the automation to another post: the platform media/post ID (or story media id when trigger=story_reply, or the Meta ad id when targetType is ad). 409 when another active automation already owns the new post.\n\nWith targetType ad, pass the ad id itself: a post id that several ads share binds just one of them.\n\npostId, platformPostId, targetType and postTitle move as a unit:\n\n- Sending any of them replaces all four; an omitted one is cleared.\n- All four null (or empty): account-wide (any post / any story).\n- All four omitted: keeps the current binding." }
+                targetType: { type: [string, "null"], enum: [post, ad, null], description: "ad: platformPostId is a Meta ad id (platformAdId from GET /v1/ads), and a comment on any post of that ad fires the automation (placement and dynamic creative variants, its story and Instagram media).\n\nMoves as a unit with platformPostId: a binding sent without it binds a post, except when platformPostId is the ad id the automation already holds." }
                 postId: { type: [string, "null"], pattern: "^[a-fA-F0-9]{24}$", description: "Zernio post ID (24 hexadecimal characters); platform IDs return 400. Use it INSTEAD of platformPostId to bind to a not-yet-published Zernio post: the automation stays pending and arms itself when that post publishes. Moves as a unit with platformPostId and postTitle (see platformPostId)." }
                 postTitle: { type: [string, "null"], description: "Post content snippet for display. Moves as a unit with platformPostId and postId (see platformPostId)." }
                 dmMessage: { type: string }
