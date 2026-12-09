@@ -12171,6 +12171,36 @@ class Billing(TypedDict, total=False):
     planLimits: Required[BillingPlanLimitsOption1 | None]
 
 
+class PaymentMethodList(TypedDict, total=False):
+    data: Required[list[PaymentMethod]]
+
+
+class PaymentMethod(TypedDict, total=False):
+    id: Required[str]
+    brand: Required[str]
+    last4: Required[str | None]
+    expMonth: Required[int | None]
+    expYear: Required[int | None]
+    linkEmail: str | None
+    isDefault: Required[bool]
+    payerWallet: bool
+
+
+class DefaultPaymentMethodChange(TypedDict, total=False):
+    data: Required[list[PaymentMethod]]
+    gracePaymentStatus: Required[
+        Literal["not_in_grace", "paid", "declined", "nothing_owed"]
+    ]
+    collectionErrorMessage: Required[str | None]
+
+
+class CardVerification(TypedDict, total=False):
+    status: Required[Literal["verified", "not_required", "requires_action"]]
+    clientSecret: Required[str | None]
+    pageUrl: Required[str | None]
+    stillHeld: Required[bool]
+
+
 class BillingCredits(TypedDict, total=False):
     recurringCreditRemaining: Required[Money]
     oneTimeCreditRemaining: Required[Money]
@@ -27383,6 +27413,10 @@ class GetMessageUsageQuery(TypedDict, total=False):
     groupBy: Literal["day", "number", "profile"]
 
 
+class UpdatePaymentMethodBody(TypedDict, total=False):
+    isDefault: Required[Literal[True]]
+
+
 class UpdateBillingEmailBody(TypedDict, total=False):
     billingEmail: Required[str | None]
 
@@ -30982,6 +31016,10 @@ GetUsageResponse: TypeAlias = Usage
 GetCallUsageResponse: TypeAlias = CallUsage
 GetMessageUsageResponse: TypeAlias = MessageUsage
 GetBillingResponse: TypeAlias = Billing
+ListPaymentMethodsResponse: TypeAlias = PaymentMethodList
+UpdatePaymentMethodResponse: TypeAlias = DefaultPaymentMethodChange
+DeletePaymentMethodResponse: TypeAlias = PaymentMethodList
+CreateCardVerificationResponse: TypeAlias = CardVerification
 GetBillingCreditsResponse: TypeAlias = BillingCredits
 GetBillingEmailResponse: TypeAlias = BillingEmail
 UpdateBillingEmailResponse: TypeAlias = BillingEmail
@@ -31822,6 +31860,7 @@ __all__ = [
     "CancelTeamInvitationResponse",
     "CancelledInvitation",
     "CardPayment",
+    "CardVerification",
     "CatalogSync",
     "CatalogSyncRunJob",
     "CatalogSyncRunJobResult",
@@ -32204,6 +32243,7 @@ __all__ = [
     "CreateCampaignStatusChangeBodyCampaignsItem",
     "CreateCampaignStatusChangeQuery",
     "CreateCampaignStatusChangeResponse",
+    "CreateCardVerificationResponse",
     "CreateCatalogFeedBody",
     "CreateCatalogFeedBodySchedule",
     "CreateCatalogFeedQuery",
@@ -32700,6 +32740,7 @@ __all__ = [
     "DeclineTeamJoinRequestQuery",
     "DeclineTeamJoinRequestResponse",
     "DefaultDestination",
+    "DefaultPaymentMethodChange",
     "DeleteAccountConversationLabelResponse",
     "DeleteAccountGroupResponse",
     "DeleteAccountQuery",
@@ -32803,6 +32844,7 @@ __all__ = [
     "DeleteMessageResponse",
     "DeleteOAuthAppQuery",
     "DeleteOAuthAppResponse",
+    "DeletePaymentMethodResponse",
     "DeletePostPinQuery",
     "DeletePostPinResponse",
     "DeletePostRecyclingResponse",
@@ -34228,6 +34270,7 @@ __all__ = [
     "ListPageUsersQuery",
     "ListPageUsersResponse",
     "ListPageUsersResponseDataItem",
+    "ListPaymentMethodsResponse",
     "ListPayoutBatchesItem",
     "ListPayoutBatchesQuery",
     "ListPayoutBatchesResponse",
@@ -34624,6 +34667,8 @@ __all__ = [
     "PauseCreatorCampaignResponse",
     "PauseManagedAdAccountQuery",
     "PauseManagedAdAccountResponse",
+    "PaymentMethod",
+    "PaymentMethodList",
     "PayoutBatch",
     "PayoutBatchItemsItem",
     "PayoutBatchItemsItemCreator",
@@ -35537,6 +35582,8 @@ __all__ = [
     "UpdatePageImagesResponse",
     "UpdatePageInfoBody",
     "UpdatePageInfoResponse",
+    "UpdatePaymentMethodBody",
+    "UpdatePaymentMethodResponse",
     "UpdatePhoneNumberBody",
     "UpdatePhoneNumberResponse",
     "UpdatePostBody",

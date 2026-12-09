@@ -38772,6 +38772,102 @@ class UsageAndBillingNamespace:
             await self._transport.asend(operation_id="getBilling", options=options),
         )
 
+    def list_payment_methods(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ListPaymentMethodsResponse:
+        return cast(
+            "t.ListPaymentMethodsResponse",
+            self._transport.send(operation_id="listPaymentMethods", options=options),
+        )
+
+    async def alist_payment_methods(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ListPaymentMethodsResponse:
+        return cast(
+            "t.ListPaymentMethodsResponse",
+            await self._transport.asend(
+                operation_id="listPaymentMethods", options=options
+            ),
+        )
+
+    def update_payment_method(
+        self,
+        *,
+        payment_method_id: str,
+        body: t.UpdatePaymentMethodBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdatePaymentMethodResponse:
+        return cast(
+            "t.UpdatePaymentMethodResponse",
+            self._transport.send(
+                operation_id="updatePaymentMethod",
+                path={"paymentMethodId": payment_method_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_payment_method(
+        self,
+        *,
+        payment_method_id: str,
+        body: t.UpdatePaymentMethodBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdatePaymentMethodResponse:
+        return cast(
+            "t.UpdatePaymentMethodResponse",
+            await self._transport.asend(
+                operation_id="updatePaymentMethod",
+                path={"paymentMethodId": payment_method_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_payment_method(
+        self, *, payment_method_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeletePaymentMethodResponse:
+        return cast(
+            "t.DeletePaymentMethodResponse",
+            self._transport.send(
+                operation_id="deletePaymentMethod",
+                path={"paymentMethodId": payment_method_id},
+                options=options,
+            ),
+        )
+
+    async def adelete_payment_method(
+        self, *, payment_method_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeletePaymentMethodResponse:
+        return cast(
+            "t.DeletePaymentMethodResponse",
+            await self._transport.asend(
+                operation_id="deletePaymentMethod",
+                path={"paymentMethodId": payment_method_id},
+                options=options,
+            ),
+        )
+
+    def create_card_verification(
+        self, **options: Unpack[CallOptions]
+    ) -> t.CreateCardVerificationResponse:
+        return cast(
+            "t.CreateCardVerificationResponse",
+            self._transport.send(
+                operation_id="createCardVerification", options=options
+            ),
+        )
+
+    async def acreate_card_verification(
+        self, **options: Unpack[CallOptions]
+    ) -> t.CreateCardVerificationResponse:
+        return cast(
+            "t.CreateCardVerificationResponse",
+            await self._transport.asend(
+                operation_id="createCardVerification", options=options
+            ),
+        )
+
     def get_billing_credits(
         self, **options: Unpack[CallOptions]
     ) -> t.GetBillingCreditsResponse:

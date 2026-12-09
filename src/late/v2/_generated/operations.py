@@ -3182,6 +3182,18 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getCallUsage": OperationSpec(method="GET", path="/usage/calls"),
     "getMessageUsage": OperationSpec(method="GET", path="/usage/messages"),
     "getBilling": OperationSpec(method="GET", path="/billing"),
+    "listPaymentMethods": OperationSpec(method="GET", path="/billing/payment-methods"),
+    "updatePaymentMethod": OperationSpec(
+        method="PATCH",
+        path="/billing/payment-methods/{paymentMethodId}",
+        idempotency_required=True,
+    ),
+    "deletePaymentMethod": OperationSpec(
+        method="DELETE", path="/billing/payment-methods/{paymentMethodId}"
+    ),
+    "createCardVerification": OperationSpec(
+        method="POST", path="/billing/card-verifications"
+    ),
     "getBillingCredits": OperationSpec(method="GET", path="/billing/credits"),
     "getBillingEmail": OperationSpec(method="GET", path="/billing/email"),
     "updateBillingEmail": OperationSpec(method="PATCH", path="/billing/email"),
