@@ -4,18 +4,20 @@ Agents send the names the REST API and its docs use (postId, accountId,
 contentType, mediaItems); every tool takes snake_case, so pydantic rejected
 several hundred calls a day from 100+ users (Axiom zernio-mcp, 2026-11).
 
-A key the tool does not take is renamed only when, with case, underscores and
-hyphens ignored, it names exactly one parameter that the call did not also
-pass and no other key claims. An explicit snake_case value is never
-overwritten, nested keys are left as they are (dict parameters go to the API
-verbatim), and an unknown key is left for validation to reject. FastMCP runs the middleware again for the tool
-call_tool dispatches, so proxied arguments are covered too.
+A key the tool does not take is renamed when, with case, underscores and
+hyphens ignored, it names exactly one parameter, or when it is one of the
+tool's aliases. Keys naming one parameter with equal values collapse into it;
+with different values the call is refused naming the keys, so an explicit value
+is never silently overwritten. Nested keys are left as they are (dict
+parameters go to the API verbatim), and an unknown key is left for validation
+to reject. FastMCP runs the middleware again for the tool call_tool
+dispatches, so proxied arguments are covered too.
 """
 
-from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
+from fastmcp.exceptions import ToolError
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from mcp.types import CallToolRequestParams
 
@@ -55,7 +57,10 @@ class ArgumentNamesMiddleware(Middleware):
         parameters = await self._tool_parameters(params.name, context)
         if parameters is None:
             return await call_next(context)
-        renamed = _renamed(arguments, *parameters, aliases)
+        try:
+            renamed = _renamed(arguments, *parameters, aliases)
+        except ConflictingArgumentsError as exc:
+            raise ToolError(str(exc)) from None
         if renamed is None:
             return await call_next(context)
         return await call_next(
@@ -87,24 +92,42 @@ class ArgumentNamesMiddleware(Middleware):
         return self._parameters[name]
 
 
+class ConflictingArgumentsError(ValueError):
+    """Two keys of one call name the same parameter with different values."""
+
+
 def _renamed(
     arguments: dict[str, Any],
     names: frozenset[str],
     by_folded: dict[str, str | None],
     aliases: dict[str, str],
 ) -> dict[str, Any] | None:
-    """The arguments with misnamed keys renamed, or None when none were."""
+    """The arguments with misnamed keys renamed, or None when none were.
+
+    Keys naming one parameter (date_from and since, postId and PostID) with
+    equal values collapse into it; with different values which one was meant is
+    unknowable, so ConflictingArgumentsError names them.
+    """
     targets: dict[str, str] = {}
     for key in arguments:
         if key in names:
             continue
         target = aliases.get(key) or by_folded.get(_folded(key))
-        if target and target in names and target not in arguments:
+        if target and target in names:
             targets[key] = target
-    claims = Counter(targets.values())
-    # Two keys claiming one parameter (postId and PostID): which value was
-    # meant is unknowable, so both are left for validation to reject.
-    targets = {key: target for key, target in targets.items() if claims[target] == 1}
     if not targets:
         return None
-    return {targets.get(key, key): value for key, value in arguments.items()}
+    claims: dict[str, list[str]] = {}
+    for key, target in targets.items():
+        claims.setdefault(target, [target] if target in arguments else []).append(key)
+    for target, keys in claims.items():
+        values = [arguments[key] for key in keys]
+        if any(value != values[0] for value in values[1:]):
+            named = ", ".join(repr(key) for key in keys[:-1]) + f" and {keys[-1]!r}"
+            raise ConflictingArgumentsError(
+                f"{named} both set {target!r} with different values; send {target!r} once."
+            )
+    renamed = {key: value for key, value in arguments.items() if key not in targets}
+    for key, target in targets.items():
+        renamed.setdefault(target, arguments[key])
+    return renamed
