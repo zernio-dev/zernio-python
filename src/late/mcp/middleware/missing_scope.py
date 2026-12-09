@@ -26,23 +26,26 @@ from mcp.types import CallToolRequestParams, TextContent
 
 from late.client.exceptions import LateAPIError
 from late.mcp.telemetry import tool_call_logger
+from late.mcp.token_access import granted_scopes, reaches
 
 _INSUFFICIENT_PERMISSIONS = "insufficient_permissions"
 
-# What each scope's area is called to a ChatGPT user, by the scope's prefix.
+# What the consent page calls each scope's area (Schedule-Posts-API
+# libs/oauth/consent-areas.ts), by the scope's prefix: contacts:read is the
+# older read of the contacts and webhooks area.
 _AREA = {
     "posts": "posts",
-    "accounts": "accounts",
+    "accounts": "accounts and profiles",
     "analytics": "analytics",
-    "messaging": "inbox",
+    "messaging": "inbox and messages",
     "ads": "ads",
-    "contacts": "contacts",
+    "contacts": "contacts and webhooks",
     "automations": "contacts and webhooks",
     "commerce": "shop",
-    "calendar": "calendar",
+    "calendar": "calendars",
     "files": "files",
     "campaigns": "creator campaigns",
-    "money": "balance",
+    "money": "balance and payouts",
 }
 
 
@@ -51,9 +54,10 @@ def area_of(scope: str) -> str:
     return _AREA.get(prefix, prefix)
 
 
-def _holds_area(granted: set[str], scope: str) -> bool:
-    prefix = scope.split(":", 1)[0]
-    return f"{prefix}:read" in granted or f"{prefix}:write" in granted
+def _holds_area(granted: set[str] | frozenset[str], scope: str) -> bool:
+    """Whether the link holds any scope of `scope`'s area, read or write."""
+    area = area_of(scope)
+    return any(area_of(held) == area for held in granted)
 
 
 def _joined(areas: list[str]) -> str:
@@ -61,20 +65,22 @@ def _joined(areas: list[str]) -> str:
 
 
 def relink_instructions(
-    needed: str, granted: set[str] | None = None, offered: Sequence[str] = ()
+    needed: str, granted: set[str] | frozenset[str] | None = None, offered: Sequence[str] = ()
 ) -> str:
     """One line: what this ChatGPT connection cannot do, and the fix.
 
     Reconnecting is offered every scope (Schedule-Posts-API widens ChatGPT at
     consent), so the line names every area of `offered` the link lacks
-    altogether, the refused one first.
+    altogether, the refused one first. A write refused to a link that reads
+    its area was held back at consent (Recommended keeps the ads, shop,
+    payout and money writes off): Full access turns it on.
     """
     held = granted or set()
     area = area_of(needed)
     if needed.endswith(":write") and _holds_area(held, needed):
         return (
-            f"This connection can only read {area}. "
-            f"Reconnect Zernio in ChatGPT to enable changes to {area}."
+            f"This connection can only read {area}. Reconnect Zernio in ChatGPT "
+            f"and choose Full access to enable {area} changes."
         )
     missing = [area] + [
         area_of(scope) for scope in offered if not _holds_area(held, scope)
@@ -93,17 +99,10 @@ def _token_claims() -> dict[str, Any]:
     return token.claims if token else {}
 
 
-def _granted_scopes() -> set[str] | None:
-    """The OAuth scope of the calling token, or None for an API key."""
+def _granted_scopes() -> frozenset[str] | None:
+    """The OAuth scope of the calling token, an earlier full list read as every scope; None for an API key."""
     scope = _token_claims().get("scope")
-    return set(scope.split()) if isinstance(scope, str) else None
-
-
-def _holds(granted: set[str], needed: str) -> bool:
-    """A :write scope includes its :read."""
-    return needed in granted or (
-        needed.endswith(":read") and f"{needed[: -len(':read')]}:write" in granted
-    )
+    return granted_scopes(scope) if isinstance(scope, str) else None
 
 
 def _refused_for_a_group(cause: BaseException | None) -> bool:
@@ -137,7 +136,10 @@ class MissingScopeMiddleware(Middleware):
             if not reaching or not _refused_for_a_group(exc.__cause__):
                 raise
             granted = _granted_scopes()
-            relink_helps = granted is not None and not _holds(granted, reaching[0])
+            # Any scope that reaches the tool will do; a write needs a write one.
+            relink_helps = granted is not None and not reaches(
+                granted, reaching, write=reaching[0].endswith(":write")
+            )
             _log_group_refusal(
                 tool=context.message.name,
                 needed=reaching[0],
@@ -160,7 +162,7 @@ class MissingScopeMiddleware(Middleware):
 
 
 def _log_group_refusal(
-    *, tool: str, needed: str, granted: set[str] | None, challenged: bool
+    *, tool: str, needed: str, granted: frozenset[str] | None, challenged: bool
 ) -> None:
     """`mcp_scope_challenge` and `challenged` keep their names from before the
     challenge was dropped, so Axiom re-link tracking spans the change;

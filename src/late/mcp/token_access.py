@@ -68,11 +68,18 @@ def reaches(granted: frozenset[str] | set[str], scopes: Sequence[str], *, write:
 
 
 def declared_scopes(tool: Tool, scopes_by_tool: Mapping[str, Sequence[str]]) -> Sequence[str]:
-    """The scopes that reach `tool`: its securitySchemes, else the spec's table by name."""
+    """Every scope that reaches `tool`: the spec's table by name, else its securitySchemes.
+
+    The table comes first: a /chatgpt tool declares only its first scope in
+    securitySchemes (what ChatGPT asks for), so a contacts tool would read as
+    needing contacts:read while automations:read and :write reach it too.
+    """
+    if tool.name in scopes_by_tool:
+        return scopes_by_tool[tool.name]
     for scheme in (tool.meta or {}).get("securitySchemes") or ():
         if isinstance(scheme, dict) and scheme.get("scopes"):
             return tuple(scheme["scopes"])
-    return scopes_by_tool.get(tool.name, ())
+    return ()
 
 
 def is_write(tool: Tool) -> bool:

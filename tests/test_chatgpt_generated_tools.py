@@ -262,7 +262,9 @@ async def test_a_link_without_the_tools_scope_is_asked_to_relink(monkeypatch):
     assert result.is_error
     text = result.content[0].text
     # One line, the problem and the fix: every area the link lacks, inbox first.
-    assert text.startswith("This connection can't use inbox. " + RELINK + " inbox")
+    assert text.startswith(
+        "This connection can't use inbox and messages. " + RELINK + " inbox and messages"
+    )
     assert "ads" in text and "\n" not in text
     assert "messaging:read" not in text
 
@@ -310,8 +312,8 @@ async def test_a_link_that_only_reads_messages_is_asked_to_relink_before_a_send(
 
     assert result.is_error
     assert result.content[0].text == (
-        "This connection can only read inbox. "
-        "Reconnect Zernio in ChatGPT to enable changes to inbox."
+        "This connection can only read inbox and messages. Reconnect Zernio in "
+        "ChatGPT and choose Full access to enable inbox and messages changes."
     )
 
 
@@ -346,8 +348,8 @@ async def test_a_link_that_only_reads_accounts_is_asked_to_relink_before_a_write
 
     assert result.is_error
     assert result.content[0].text == (
-        "This connection can only read accounts. "
-        "Reconnect Zernio in ChatGPT to enable changes to accounts."
+        "This connection can only read accounts and profiles. Reconnect Zernio in "
+        "ChatGPT and choose Full access to enable accounts and profiles changes."
     )
 
 
@@ -370,7 +372,7 @@ async def test_a_write_refused_despite_its_scope_keeps_the_apis_own_error(
     result = await _create_profile(httpx.Response(403, json=ACCOUNTS_READ_ONLY))
 
     assert result.is_error
-    assert RELINK not in result.content[0].text
+    assert "Reconnect Zernio" not in result.content[0].text
     assert "can only read the 'accounts' resource group" in result.content[0].text
 
 

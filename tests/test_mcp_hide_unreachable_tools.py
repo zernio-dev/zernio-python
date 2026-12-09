@@ -35,6 +35,20 @@ PUBLISHING_ONLY = "posts:read posts:write accounts:read analytics:read"
 FULL = " ".join(OAUTH_SCOPES)
 ORIGINAL_8 = " ".join(OAUTH_SCOPES[:8])
 INBOX_READS = {"messages_list_inbox_conversations", "comments_list_inbox_comments"}
+# The consent page's Recommended default: every scope but the ads, shop, payout
+# and money writes, and the older contacts:read (automations:read covers it).
+RECOMMENDED = " ".join(
+    s
+    for s in OAUTH_SCOPES
+    if s not in {"ads:write", "commerce:write", "campaigns:write", "money:write", "contacts:read"}
+)
+CONTACTS_TOOLS = {
+    "contacts_list_contacts",
+    "contacts_get_contact",
+    "lead_gen_list_leads",
+    "lead_gen_count_leads",
+    "lead_gen_list_form_leads",
+}
 
 
 @pytest.fixture
@@ -102,7 +116,9 @@ async def test_chatgpt_hides_the_inbox_and_ads_tools_from_a_publishing_only_link
     assert not any(name.startswith(("ad_", "ads_")) for name in listed)
     granted = set(PUBLISHING_ONLY.split())
     for name, tool in every_tool.items():
-        declared = tuple(tool.meta["securitySchemes"][0]["scopes"])
+        declared = TOOL_OAUTH_SCOPES.get(
+            name, tuple(tool.meta["securitySchemes"][0]["scopes"])
+        )
         write = not (tool.annotations and tool.annotations.readOnlyHint)
         usable = token_access.reaches(frozenset(granted), declared, write=write)
         assert (name in listed) is usable, name
@@ -182,6 +198,7 @@ V2_SCOPES = {
     "listConversations": ["messaging:write", "messaging:read"],
     "sendMessage": ["messaging:write"],
     "listPostComments": ["messaging:write", "messaging:read"],
+    "listContacts": ["automations:write", "contacts:read", "automations:read"],
 }
 
 
@@ -247,3 +264,74 @@ async def test_v2_search_drops_rows_the_link_cannot_call(caller, monkeypatch):
     async with Client(server) as client:
         result = await client.call_tool("search_operations", {"query": "o"})
     assert len(json.loads(result.content[0].text)["data"]) == 3
+
+
+# ---------------------------------------------------------------------------
+# The Recommended grant (review 2026-12-09: contacts tools were hidden from it)
+# ---------------------------------------------------------------------------
+
+
+async def test_chatgpt_lists_the_contacts_and_leads_tools_to_a_recommended_grant(caller):
+    caller(RECOMMENDED)
+    listed = await _names(chatgpt_mcp)
+
+    assert listed >= CONTACTS_TOOLS
+    assert listed >= INBOX_READS | {"messages_send_inbox_message"}
+    assert "ad_campaigns_create_standalone_ad" not in listed
+
+
+async def test_mcp_finds_the_contacts_tools_for_a_recommended_grant(caller):
+    caller(RECOMMENDED)
+    assert "contacts_list_contacts" in await _search_names("list contacts")
+    assert await _names(mcp) >= INBOX_READS
+
+
+async def test_v2_lists_contacts_to_a_recommended_grant(caller):
+    spec, server = _v2_with_scopes()
+    caller(RECOMMENDED)
+    listed = await _names(server)
+    assert v2_server.caller_reaches_operation(spec)("listContacts")
+    assert {"list_conversations", "send_message", "list_post_comments"} <= listed
+
+
+async def test_a_restricted_search_first_leaves_the_catalog_whole_for_an_api_key(caller):
+    caller(PUBLISHING_ONLY)
+    assert "messages_edit_inbox_message" not in await _search_names("edit inbox message")
+    caller(None)
+    assert (await _search_names("edit inbox message"))[0] == "messages_edit_inbox_message"
+
+
+# ---------------------------------------------------------------------------
+# The ChatGPT reconnect line
+# ---------------------------------------------------------------------------
+
+
+def test_the_reconnect_line_uses_the_consent_area_names_once():
+    from late.mcp.middleware.missing_scope import relink_instructions
+
+    line = relink_instructions(
+        "contacts:read",
+        frozenset(PUBLISHING_ONLY.split()),
+        ["messaging:read", "automations:read", "contacts:read", "ads:read", "commerce:read", "money:read"],
+    )
+    assert line == (
+        "This connection can't use contacts and webhooks. Reconnect Zernio in ChatGPT to enable "
+        "contacts and webhooks, inbox and messages, ads, shop and balance and payouts."
+    )
+
+
+def test_an_automations_write_refused_to_a_link_that_reads_contacts_asks_for_full_access():
+    from late.mcp.middleware.missing_scope import relink_instructions
+
+    assert relink_instructions("automations:write", frozenset({"contacts:read"})) == (
+        "This connection can only read contacts and webhooks. Reconnect Zernio in ChatGPT "
+        "and choose Full access to enable contacts and webhooks changes."
+    )
+
+
+def test_the_refusal_reads_an_earlier_full_list_as_every_scope(monkeypatch):
+    from late.mcp.middleware import missing_scope
+
+    token = AccessToken(token="t", client_id="zernio", scopes=[], claims={"scope": ORIGINAL_8})
+    monkeypatch.setattr(missing_scope, "get_access_token", lambda: token)
+    assert missing_scope._granted_scopes() == frozenset(OAUTH_SCOPES)
