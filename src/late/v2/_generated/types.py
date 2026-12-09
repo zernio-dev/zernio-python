@@ -16822,6 +16822,57 @@ class UpdateAdAccountResponseOption1(TypedDict, total=False):
     settings: dict[str, JsonValue]
 
 
+class GetAdAccountHealthResponseBlockersItem(TypedDict, total=False):
+    check: Required[
+        Literal[
+            "account_status",
+            "payment",
+            "spend_cap",
+            "page",
+            "instagram",
+            "lead_terms",
+            "pixel",
+            "whatsapp",
+            "last_refusal",
+        ]
+    ]
+    code: Required[str]
+    message: Required[str]
+    hint: Required[str]
+    fix: ErrorErrorDetailsOption10Fix
+
+
+class GetAdAccountHealthResponseChecksItem(TypedDict, total=False):
+    id: Required[
+        Literal[
+            "account_status",
+            "payment",
+            "spend_cap",
+            "page",
+            "instagram",
+            "lead_terms",
+            "pixel",
+            "whatsapp",
+            "last_refusal",
+        ]
+    ]
+    status: Required[Literal["ok", "warning", "error", "missing", "unknown"]]
+    title: Required[str]
+    message: Required[str]
+    code: str
+    hint: str
+    fix: ErrorErrorDetailsOption10Fix
+
+
+class GetAdAccountHealthResponse(TypedDict, total=False):
+    adAccountId: Required[str]
+    status: Required[Literal["ok", "attention", "blocked"]]
+    ready: Required[bool]
+    blockers: Required[list[GetAdAccountHealthResponseBlockersItem]]
+    checks: Required[list[GetAdAccountHealthResponseChecksItem]]
+    checkedAt: Required[str]
+
+
 class ListAdAccountTikTokIdentitiesResponseDataItem(TypedDict, total=False):
     identityId: Required[str]
     identityType: Required[str]
@@ -26701,6 +26752,9 @@ UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
 CreateAdAccountFinanceRefreshQuery: TypeAlias = ValidateAdAccountCreativeQuery
 CreateAdAccountFinanceRefreshResponse: TypeAlias = AdAccountFinance
+GetAdAccountHealthQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountHealthCheckQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountHealthCheckResponse: TypeAlias = GetAdAccountHealthResponse
 ListAdAccountTikTokIdentitiesQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountTikTokIdentitiesItem: TypeAlias = (
     ListAdAccountTikTokIdentitiesResponseDataItem
@@ -28316,6 +28370,8 @@ __all__ = [
     "CreateAdAccountExtensionAssetsResponseOption1",
     "CreateAdAccountFinanceRefreshQuery",
     "CreateAdAccountFinanceRefreshResponse",
+    "CreateAdAccountHealthCheckQuery",
+    "CreateAdAccountHealthCheckResponse",
     "CreateAdAccountHighDemandPeriodBody",
     "CreateAdAccountHighDemandPeriodQuery",
     "CreateAdAccountHighDemandPeriodResponse",
@@ -29401,6 +29457,10 @@ __all__ = [
     "GetAdAccountAppAuthorizationResponse",
     "GetAdAccountDsaDefaultsQuery",
     "GetAdAccountDsaDefaultsResponse",
+    "GetAdAccountHealthQuery",
+    "GetAdAccountHealthResponse",
+    "GetAdAccountHealthResponseBlockersItem",
+    "GetAdAccountHealthResponseChecksItem",
     "GetAdAccountMetricsQuery",
     "GetAdAccountMetricsResponse",
     "GetAdAccountMetricsResponseDailyItem",

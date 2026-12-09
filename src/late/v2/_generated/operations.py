@@ -967,6 +967,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createAdAccountFinanceRefresh": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/finance-refreshes"
     ),
+    "getAdAccountHealth": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/health"
+    ),
+    "createAdAccountHealthCheck": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/health-checks"
+    ),
     "listAdAccountTikTokIdentities": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/tiktok-identities",

@@ -14521,6 +14521,74 @@ class AdsNamespace:
             ),
         )
 
+    def get_ad_account_health(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountHealthQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountHealthResponse:
+        return cast(
+            "t.GetAdAccountHealthResponse",
+            self._transport.send(
+                operation_id="getAdAccountHealth",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_health(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountHealthQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountHealthResponse:
+        return cast(
+            "t.GetAdAccountHealthResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountHealth",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_health_check(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountHealthCheckQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountHealthCheckResponse:
+        return cast(
+            "t.CreateAdAccountHealthCheckResponse",
+            self._transport.send(
+                operation_id="createAdAccountHealthCheck",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_health_check(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountHealthCheckQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountHealthCheckResponse:
+        return cast(
+            "t.CreateAdAccountHealthCheckResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountHealthCheck",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_tik_tok_identities(
         self,
         *,
