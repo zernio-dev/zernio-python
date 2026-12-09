@@ -51962,8 +51962,9 @@ def register_generated_tools(mcp, _get_client):
 
         - `authorization_code`: send `code`, the same `redirect_uri` as the authorization request, and `code_verifier`. A code is single-use and expires after 10 minutes.
         - `refresh_token`: send `refresh_token`. Every refresh returns a new refresh token and retires the one you sent. Pass `scope` to narrow the new tokens to a subset of the grant.
-        - A retired refresh token keeps working for 60 seconds, and after that until its replacement is used, so concurrent refreshes or a lost response do not log the user out.
-        - Refresh token reuse: a retired refresh token sent again after that, once its replacement has been used, answers `invalid_grant` with `Refresh token reused`. Only that token is refused: the grant and the current access ..."""
+        - A retired refresh token keeps working for 60 seconds. The same client sending it again in that time usually gets the same new tokens the first refresh returned (best effort), so concurrent refreshes usually end on one token.
+        - After those 60 seconds it works until its replacement is used, so a lost response does not log the user out.
+        - Refresh token reuse: a retired refresh token sent ..."""
         client = _get_client()
         try:
             response = client.oauth_server.exchange_o_auth_token()
