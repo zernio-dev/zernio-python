@@ -7490,6 +7490,32 @@ class AutomationRunClickedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class SequenceEnrolledWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["sequence.enrolled"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationRunCompletedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class SequenceExitedWebhookData(TypedDict, total=False):
+    exitReason: Required[
+        Literal["replied", "unsubscribed", "manual", "failed", "completed"]
+    ]
+    object: Required[AutomationRun | AutomationRunCompletedWebhookDataObjectOption2]
+    legId: str
+
+
+class SequenceExitedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["sequence.exited"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[SequenceExitedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class AutomationTemplateSummaryPublisher(TypedDict, total=False):
     type: Required[Literal["team", "zernio"]]
 
@@ -9592,6 +9618,78 @@ class StoreDraftOrder(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     completedAt: Required[str | None]
+
+
+class ContactUpdatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["contact"]]
+
+
+class ContactUpdatedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    object: Required[Contact | ContactUpdatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ContactUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["contact.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ContactUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ContactDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["contact.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ContactUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ContactTagAddedWebhookData(TypedDict, total=False):
+    tag: Required[str]
+    source: Required[Literal["api", "workflow", "automation"]]
+    object: Required[Contact | ContactUpdatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ContactTagAddedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["contact.tag_added"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ContactTagAddedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ContactTagRemovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["contact.tag_removed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ContactTagAddedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ContactFieldChangedWebhookData(TypedDict, total=False):
+    field: Required[str]
+    previousValue: Required[JsonValue]
+    value: Required[JsonValue]
+    source: Required[Literal["api", "workflow", "automation"]]
+    object: Required[Contact | ContactUpdatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ContactFieldChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["contact.field_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ContactFieldChangedWebhookData]
+    dataTruncated: Literal[True]
 
 
 class ListedContactChannelOption1(TypedDict, total=False):
@@ -14052,6 +14150,7 @@ class Post(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     metadata: dict[str, JsonValue]
+    warnings: list[str]
 
 
 class PostMediaItem(TypedDict, total=False):
@@ -14074,6 +14173,12 @@ class TiktokPostLegErrorOption1(TypedDict, total=False):
     source: Required[str | None]
 
 
+class TiktokPostLegDeferralOption1(TypedDict, total=False):
+    reason: Required[Literal["tiktok_daily_cap", "tiktok_minute_cap"]]
+    estimatedPublishAt: Required[str | None]
+    queuePosition: Required[int | None]
+
+
 class TiktokPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
@@ -14085,6 +14190,7 @@ class TiktokPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["tiktok"]]
     platformOptions: TikTokPlatformOptions
 
@@ -14100,6 +14206,7 @@ class InstagramPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["instagram"]]
     platformOptions: InstagramPlatformOptions
 
@@ -14115,6 +14222,7 @@ class FacebookPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["facebook"]]
     platformOptions: FacebookPlatformOptions
 
@@ -14130,6 +14238,7 @@ class YoutubePostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["youtube"]]
     platformOptions: YouTubePlatformOptions
 
@@ -14145,6 +14254,7 @@ class LinkedinPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["linkedin"]]
     platformOptions: LinkedInPlatformOptions
 
@@ -14160,6 +14270,7 @@ class TwitterPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["twitter"]]
     platformOptions: TwitterPlatformOptions
 
@@ -14175,6 +14286,7 @@ class ThreadsPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["threads"]]
     platformOptions: ThreadsPlatformOptions
 
@@ -14190,6 +14302,7 @@ class PinterestPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["pinterest"]]
     platformOptions: PinterestPlatformOptions
 
@@ -14205,6 +14318,7 @@ class RedditPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["reddit"]]
     platformOptions: RedditPlatformOptions
 
@@ -14235,6 +14349,7 @@ class BlueskyPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["bluesky"]]
     platformOptions: BlueskyPlatformOptions
 
@@ -14250,6 +14365,7 @@ class GooglebusinessPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["googlebusiness"]]
     platformOptions: GoogleBusinessPlatformOptions
 
@@ -14265,6 +14381,7 @@ class TelegramPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["telegram"]]
     platformOptions: TelegramPlatformOptions
 
@@ -14280,6 +14397,7 @@ class SnapchatPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["snapchat"]]
     platformOptions: SnapchatPlatformOptions
 
@@ -14295,6 +14413,7 @@ class WhatsappPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["whatsapp"]]
     platformOptions: WhatsAppPlatformOptions
 
@@ -14310,6 +14429,7 @@ class DiscordPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["discord"]]
     platformOptions: DiscordPlatformOptions
 
@@ -14325,6 +14445,7 @@ class SlackPostLeg(TypedDict, total=False):
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
     error: Required[TiktokPostLegErrorOption1 | None]
+    deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["slack"]]
     platformOptions: SlackPlatformOptions
 
@@ -26219,6 +26340,13 @@ class CreateWebhookBody(TypedDict, total=False):
                 "calendar.event.created",
                 "calendar.event.updated",
                 "calendar.event.deleted",
+                "contact.updated",
+                "contact.deleted",
+                "contact.tag_added",
+                "contact.tag_removed",
+                "contact.field_changed",
+                "sequence.enrolled",
+                "sequence.exited",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -26321,6 +26449,13 @@ class UpdateWebhookBody(TypedDict, total=False):
             "calendar.event.created",
             "calendar.event.updated",
             "calendar.event.deleted",
+            "contact.updated",
+            "contact.deleted",
+            "contact.tag_added",
+            "contact.tag_removed",
+            "contact.field_changed",
+            "sequence.enrolled",
+            "sequence.exited",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -31332,11 +31467,20 @@ __all__ = [
     "ConnectionSettingsWelcomeScreenThemeOption1",
     "Contact",
     "ContactChannel",
+    "ContactDeletedWebhook",
     "ContactField",
+    "ContactFieldChangedWebhook",
+    "ContactFieldChangedWebhookData",
     "ContactImportJob",
     "ContactImportJobResultOption1",
     "ContactImportJobResultOption1FailedItem",
     "ContactOptOut",
+    "ContactTagAddedWebhook",
+    "ContactTagAddedWebhookData",
+    "ContactTagRemovedWebhook",
+    "ContactUpdatedWebhook",
+    "ContactUpdatedWebhookData",
+    "ContactUpdatedWebhookDataObjectOption2",
     "ContactWithChannels",
     "Conversation",
     "ConversationControlChangedWebhook",
@@ -34387,9 +34531,12 @@ __all__ = [
     "SentMessage",
     "SentMessageAttachmentsItem",
     "SentPrivateReply",
+    "SequenceEnrolledWebhook",
     "SequenceEnrollmentJob",
     "SequenceEnrollmentJobResultOption1",
     "SequenceEnrollmentJobResultOption1FailedItem",
+    "SequenceExitedWebhook",
+    "SequenceExitedWebhookData",
     "SetAdAccountMonthlyCapBody",
     "SetAdAccountMonthlyCapQuery",
     "SetAdAccountMonthlyCapResponse",
@@ -34546,6 +34693,7 @@ __all__ = [
     "TikTokPlatformOptionsMusicSoundInfo",
     "TiktokDestination",
     "TiktokPostLeg",
+    "TiktokPostLegDeferralOption1",
     "TiktokPostLegErrorOption1",
     "TrackingAdAccount",
     "TrackingAdAccountDestinationsItem",
