@@ -10058,6 +10058,12 @@ class TeamMemberRemovalJob(TypedDict, total=False):
     errors: Required[list[ConnectionErrorOption1]]
 
 
+class ChangedTeamMemberRole(TypedDict, total=False):
+    id: Required[str]
+    role: Required[Literal["admin", "billing_admin", "member", "viewer", "approver"]]
+    changed: Required[bool]
+
+
 class LinkInvitation(TypedDict, total=False):
     id: Required[str]
     token: Required[str]
@@ -20583,6 +20589,7 @@ class ListPhoneNumbersResponseDataItemWhatsApp(TypedDict, total=False):
     verificationStatus: Required[
         Literal["pending", "code_requested", "verified", "expired"] | None
     ]
+    preverifiedId: Required[str | None]
     poolAddRejectedAt: Required[str | None]
     signupError: Required[
         ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1 | None
@@ -24763,6 +24770,10 @@ class ListTeamMembersResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class ChangeTeamMemberRoleBody(TypedDict, total=False):
+    role: Required[Literal["admin", "billing_admin", "member", "viewer", "approver"]]
+
+
 class CreateTeamInvitationsBody(TypedDict, total=False):
     scope: Required[Literal["all", "profiles"]]
     profileIds: list[str]
@@ -28286,6 +28297,7 @@ VerifyAuthResponse: TypeAlias = VerifiedKey
 ListTeamMembersQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamMembersItem: TypeAlias = TeamMember
 RemoveTeamMemberResponse: TypeAlias = RemovedTeamMember | TeamMemberRemovalJob
+ChangeTeamMemberRoleResponse: TypeAlias = ChangedTeamMemberRole
 CreateTeamInvitationsResponse: TypeAlias = LinkInvitation | EmailedInvitations
 ResendTeamInvitationResponse: TypeAlias = ResentInvitation
 ListTeamAuditLogQuery: TypeAlias = ListOAuthAppsQuery
@@ -29037,7 +29049,10 @@ __all__ = [
     "ChangeProductInventoryBody",
     "ChangeProductInventoryBodyChangesItem",
     "ChangeProductInventoryResponse",
+    "ChangeTeamMemberRoleBody",
+    "ChangeTeamMemberRoleResponse",
     "ChangedComment",
+    "ChangedTeamMemberRole",
     "CheckBrandedCallingIdentityBody",
     "CheckBrandedCallingIdentityBodyAuthorizer",
     "CheckBrandedCallingIdentityBodyReferences",

@@ -3015,6 +3015,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         idempotency_required=True,
         job=True,
     ),
+    "changeTeamMemberRole": OperationSpec(
+        method="PATCH", path="/team/members/{userId}/role"
+    ),
     "createTeamInvitations": OperationSpec(
         method="POST", path="/team/invitations", idempotency_required=True
     ),

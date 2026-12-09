@@ -37046,6 +37046,40 @@ class TeamNamespace:
             ),
         )
 
+    def change_team_member_role(
+        self,
+        *,
+        user_id: str,
+        body: t.ChangeTeamMemberRoleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ChangeTeamMemberRoleResponse:
+        return cast(
+            "t.ChangeTeamMemberRoleResponse",
+            self._transport.send(
+                operation_id="changeTeamMemberRole",
+                path={"userId": user_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def achange_team_member_role(
+        self,
+        *,
+        user_id: str,
+        body: t.ChangeTeamMemberRoleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ChangeTeamMemberRoleResponse:
+        return cast(
+            "t.ChangeTeamMemberRoleResponse",
+            await self._transport.asend(
+                operation_id="changeTeamMemberRole",
+                path={"userId": user_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def create_team_invitations(
         self, *, body: t.CreateTeamInvitationsBody, **options: Unpack[CallOptions]
     ) -> t.CreateTeamInvitationsResponse:
