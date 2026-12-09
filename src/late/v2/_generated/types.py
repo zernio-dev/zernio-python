@@ -7637,6 +7637,77 @@ class SequenceExitedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class WorkflowRunStartedWebhookData(TypedDict, total=False):
+    contactId: Required[str | None]
+    object: Required[AutomationRun | AutomationRunCompletedWebhookDataObjectOption2]
+    legId: str
+
+
+class WorkflowRunStartedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["workflow.run.started"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WorkflowRunStartedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WorkflowRunCompletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["workflow.run.completed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WorkflowRunStartedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WorkflowRunFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["workflow.run.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WorkflowRunStartedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AutomationAlertOpenedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation_alert"]]
+
+
+class AutomationAlertOpenedWebhookData(TypedDict, total=False):
+    checkId: Required[str]
+    object: Required[AutomationAlert | AutomationAlertOpenedWebhookDataObjectOption2]
+    legId: str
+
+
+class AutomationAlertOpenedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.alert.opened"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationAlertOpenedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AutomationAlertEscalatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.alert.escalated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationAlertOpenedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AutomationAlertResolvedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.alert.resolved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationAlertOpenedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class AutomationTemplateSummaryPublisher(TypedDict, total=False):
     type: Required[Literal["team", "zernio"]]
 
@@ -7703,6 +7774,11 @@ class AutomationCatalog(TypedDict, total=False):
     triggers: Required[list[JsonValue]]
 
 
+class AutomationContactGateOption1(TypedDict, total=False):
+    field: Required[Literal["email", "phone", "either"]]
+    message: Required[str]
+
+
 class AutomationKeywordMissesSamplesItem(TypedDict, total=False):
     commentText: str | None
     commenterName: str | None
@@ -7726,6 +7802,7 @@ class Automation(TypedDict, total=False):
     version: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
+    contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
     warnings: list[str]
 
@@ -18387,6 +18464,7 @@ class CreateManagedBusinessBody(TypedDict, total=False):
     clientNote: str
     acceptFee: Required[Literal[True]]
     profileId: str
+    taxCertificateKey: str
 
 
 class UpdateManagedBusinessBody(TypedDict, total=False):
@@ -22036,6 +22114,7 @@ class PreviewAutomationDraftBody(TypedDict, total=False):
     steps: JsonValue
     limits: JsonValue
     graph: JsonValue
+    contactGate: JsonValue
 
 
 class BacktestAutomationDraftQuery(TypedDict, total=False):
@@ -26713,6 +26792,12 @@ class CreateWebhookBody(TypedDict, total=False):
                 "email.updated",
                 "email.deleted",
                 "email.send_failed",
+                "workflow.run.started",
+                "workflow.run.completed",
+                "workflow.run.failed",
+                "automation.alert.opened",
+                "automation.alert.escalated",
+                "automation.alert.resolved",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -26831,6 +26916,12 @@ class UpdateWebhookBody(TypedDict, total=False):
             "email.updated",
             "email.deleted",
             "email.send_failed",
+            "workflow.run.started",
+            "workflow.run.completed",
+            "workflow.run.failed",
+            "automation.alert.opened",
+            "automation.alert.escalated",
+            "automation.alert.resolved",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -31609,12 +31700,18 @@ __all__ = [
     "AutomationAction",
     "AutomationActionUndo",
     "AutomationAlert",
+    "AutomationAlertEscalatedWebhook",
+    "AutomationAlertOpenedWebhook",
+    "AutomationAlertOpenedWebhookData",
+    "AutomationAlertOpenedWebhookDataObjectOption2",
+    "AutomationAlertResolvedWebhook",
     "AutomationApproval",
     "AutomationApprovalJob",
     "AutomationApprovalJobResultOption1",
     "AutomationApprovalJobResultOption1Changes",
     "AutomationBacktest",
     "AutomationCatalog",
+    "AutomationContactGateOption1",
     "AutomationControls",
     "AutomationControlsAdAccountsItem",
     "AutomationDraftPreview",
@@ -35795,6 +35892,10 @@ __all__ = [
     "WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2",
     "WhatsappDestination",
     "WhatsappPostLeg",
+    "WorkflowRunCompletedWebhook",
+    "WorkflowRunFailedWebhook",
+    "WorkflowRunStartedWebhook",
+    "WorkflowRunStartedWebhookData",
     "Workspace",
     "WorkspaceBilling",
     "XBookmark",
