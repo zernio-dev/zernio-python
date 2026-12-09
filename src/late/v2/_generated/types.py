@@ -87,6 +87,79 @@ class AccountDisconnectedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class AnalyticsSyncedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account_sync"]]
+
+
+class AnalyticsSyncedWebhookData(TypedDict, total=False):
+    object: Required[AccountSync | AnalyticsSyncedWebhookDataObjectOption2]
+    legId: str
+
+
+class AnalyticsSyncedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["analytics.synced"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AnalyticsSyncedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AccountSync(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    syncedAt: Required[str]
+    postsUpdated: Required[int]
+
+
+class ExternalPostCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["external_post"]]
+
+
+class ExternalPostCreatedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    upcomingStartAt: str
+    object: Required[ExternalPost | ExternalPostCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ExternalPostCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.external.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ExternalPostCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ExternalPostUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.external.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ExternalPostCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ExternalPostDeletedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    upcomingStartAt: str
+    deletedAt: Required[str | None]
+    object: Required[ExternalPost | ExternalPostCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class ExternalPostDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.external.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ExternalPostDeletedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CustomEndpointTest(TypedDict, total=False):
     delivered: Required[bool]
     statusCode: Required[float | None]
@@ -24653,6 +24726,10 @@ class CreateWebhookBody(TypedDict, total=False):
                 "comment.received",
                 "reaction.received",
                 "referral.received",
+                "analytics.synced",
+                "post.external.created",
+                "post.external.updated",
+                "post.external.deleted",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -24718,6 +24795,10 @@ class UpdateWebhookBody(TypedDict, total=False):
             "comment.received",
             "reaction.received",
             "referral.received",
+            "analytics.synced",
+            "post.external.created",
+            "post.external.updated",
+            "post.external.deleted",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -29014,6 +29095,7 @@ __all__ = [
     "AccountSettingsOption9",
     "AccountSettingsOption9Settings",
     "AccountStory",
+    "AccountSync",
     "ActivateAutomationResponse",
     "ActivateCreatorCampaignResponse",
     "Ad",
@@ -29194,6 +29276,9 @@ __all__ = [
     "AdsSyncJobResultOption1",
     "AgenticOrder",
     "AnalyticsOffAccount",
+    "AnalyticsSyncedWebhook",
+    "AnalyticsSyncedWebhookData",
+    "AnalyticsSyncedWebhookDataObjectOption2",
     "AnswerManagedBusinessInfoRequestBody",
     "AnswerManagedBusinessInfoRequestResponse",
     "ApiKey",
@@ -30566,7 +30651,13 @@ __all__ = [
     "EventsOverviewWebsiteOption1",
     "EventsOverviewWebsiteOption1StepsItem",
     "ExternalPost",
+    "ExternalPostCreatedWebhook",
+    "ExternalPostCreatedWebhookData",
+    "ExternalPostCreatedWebhookDataObjectOption2",
+    "ExternalPostDeletedWebhook",
+    "ExternalPostDeletedWebhookData",
     "ExternalPostMediaItem",
+    "ExternalPostUpdatedWebhook",
     "ExternalPostsSyncJob",
     "ExternalPostsSyncJobResultOption1",
     "ExternalPostsSyncJobResultOption1PostOption1",
