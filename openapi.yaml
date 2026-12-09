@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.102107"
+  version: "1.20261209.103440"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -12513,6 +12513,17 @@ components:
         reviewUrl:
           type: string
           description: "Same link as reviewUrl in GET /v1/inbox/reviews. Facebook: the review itself. Google Business Profile: a Google Maps search for the location's name, the same for every review of the location, because Google gives no link to one review. Absent when Google Business Profile has no location name."
+        photos:
+          type: array
+          description: "Google Business Profile only, absent on Facebook. Photos the reviewer attached (videos are left out), the same list as photos in GET /v1/inbox/reviews. Empty when there are none."
+          items:
+            type: object
+            required: [url]
+            properties:
+              url:
+                type: string
+                format: uri
+                description: Google's thumbnail URL for the photo.
     WebhookPayloadReviewNew:
       type: object
       description: Webhook payload for the review.new event (new review posted on a connected account).
@@ -34264,6 +34275,8 @@ webhooks:
                 createdAt: '2026-01-15T10:00:00.000Z'
                 hasReply: false
                 reviewUrl: https://www.google.com/maps/search/?api=1&query=Sample%20Business
+                photos:
+                  - url: https://lh3.googleusercontent.com/p/sample-review-photo
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
@@ -34331,6 +34344,8 @@ webhooks:
                   text: Thanks for visiting!
                   createdAt: '2026-01-15T10:00:00.000Z'
                 reviewUrl: https://www.google.com/maps/search/?api=1&query=Sample%20Business
+                photos:
+                  - url: https://lh3.googleusercontent.com/p/sample-review-photo
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
@@ -34425,6 +34440,8 @@ webhooks:
                 createdAt: '2026-01-15T10:00:00.000Z'
                 hasReply: false
                 reviewUrl: https://www.google.com/maps/search/?api=1&query=Sample%20Business
+                photos:
+                  - url: https://lh3.googleusercontent.com/p/sample-review-photo
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011

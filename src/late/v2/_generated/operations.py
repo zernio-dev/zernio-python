@@ -732,6 +732,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdUrlTags": OperationSpec(method="GET", path="/ads/{adId}/url-tags"),
     "updateAdUrlTags": OperationSpec(method="PATCH", path="/ads/{adId}/url-tags"),
     "listAdAccounts": OperationSpec(method="GET", path="/ad-accounts", cursor="query"),
+    "createAdAccount": OperationSpec(
+        method="POST", path="/ad-accounts", idempotency_required=True
+    ),
     "listAdAccountAds": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/ads", cursor="query"
     ),
@@ -909,8 +912,14 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/ad-accounts/{adAccountId}/dsa-recommendations"
     ),
     "getAdAccount": OperationSpec(method="GET", path="/ad-accounts/{adAccountId}"),
+    "updateAdAccount": OperationSpec(method="PATCH", path="/ad-accounts/{adAccountId}"),
     "createAdAccountFinanceRefresh": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/finance-refreshes"
+    ),
+    "listAdAccountTikTokIdentities": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/tiktok-identities",
+        cursor="query",
     ),
     "listAdAccountKeywords": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/keywords", cursor="query"
@@ -1036,6 +1045,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listConnectionAdAccounts": OperationSpec(
         method="GET", path="/accounts/{accountId}/ad-accounts"
     ),
+    "validateAdAccount": OperationSpec(method="POST", path="/ad-accounts/validations"),
     "listBusinesses": OperationSpec(
         method="GET", path="/accounts/{accountId}/businesses", cursor="query"
     ),
@@ -1072,6 +1082,11 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST", path="/ad-accounts/{adAccountId}/campaigns/validations"
     ),
     "listLeads": OperationSpec(method="GET", path="/leads", cursor="query"),
+    "createLead": OperationSpec(
+        method="POST", path="/leads", idempotency_required=True
+    ),
+    "updateLead": OperationSpec(method="PATCH", path="/leads/{leadId}"),
+    "deleteLead": OperationSpec(method="DELETE", path="/leads/{leadId}"),
     "listFormLeads": OperationSpec(
         method="GET", path="/lead-forms/{formId}/leads", cursor="query"
     ),

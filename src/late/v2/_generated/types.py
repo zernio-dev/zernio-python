@@ -15577,6 +15577,47 @@ class ListAdAccountsResponse(TypedDict, total=False):
     meta: Required[ListAdAccountsResponseMeta]
 
 
+class CreateAdAccountBodyOption1(TypedDict, total=False):
+    accountId: Required[str]
+    platform: Literal["meta"]
+    businessId: Required[str]
+    name: Required[str]
+    currency: Required[str]
+    timezoneId: Required[int]
+    endAdvertiser: Literal["NONE"] | str
+    mediaAgency: Literal["NONE"] | str
+    partner: Literal["NONE"] | str
+    invoice: bool
+    invoiceGroupId: str
+    invoicingEmails: list[str]
+    io: bool
+    poNumber: str
+    fundingId: str
+    adAccountCreatedFromBmFlag: bool
+
+
+class CreateAdAccountBodyOption2(TypedDict, total=False):
+    accountId: Required[str]
+    platform: Required[Literal["google"]]
+    managerCustomerId: Required[str]
+    name: Required[str]
+    currency: Required[str]
+    timeZone: Required[str]
+
+
+class CreateAdAccountResponse(TypedDict, total=False):
+    platform: Literal["google"]
+    adAccountId: str
+    businessId: str
+    managerCustomerId: str
+    connectionUpdated: bool
+    warnings: list[str]
+    paymentMethodRequired: bool
+    adsManagerUrl: str
+    nextSteps: str
+    validateOnly: bool
+
+
 class ListAdAccountAdsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -16234,6 +16275,42 @@ class GetAdAccountResponse(TypedDict, total=False):
     finance: Required[AdAccountFinance | None]
 
 
+class UpdateAdAccountBody(TypedDict, total=False):
+    defaultDsaBeneficiary: str
+    defaultDsaPayor: str
+    name: str
+    spendCap: float | None
+    resetAmountSpent: bool
+    trackingUrlTemplate: str
+    finalUrlSuffix: str
+
+
+class UpdateAdAccountResponseOption1UrlTracking(TypedDict, total=False):
+    trackingUrlTemplate: str
+    finalUrlSuffix: str
+
+
+class UpdateAdAccountResponseOption1(TypedDict, total=False):
+    adAccountId: Required[str]
+    urlTracking: UpdateAdAccountResponseOption1UrlTracking
+    dsaDefaults: JsonValue
+    settings: dict[str, JsonValue]
+
+
+class ListAdAccountTikTokIdentitiesResponseDataItem(TypedDict, total=False):
+    identityId: Required[str]
+    identityType: Required[str]
+    displayName: Required[str | None]
+    username: Required[str | None]
+    profileImage: Required[str | None]
+    identityAuthorizedBcId: Required[str | None]
+
+
+class ListAdAccountTikTokIdentitiesResponse(TypedDict, total=False):
+    data: Required[list[ListAdAccountTikTokIdentitiesResponseDataItem]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class ListAdAccountKeywordsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -16729,6 +16806,47 @@ class ListLeadsResponse(TypedDict, total=False):
     data: Required[list[ListLeadsResponseDataItem]]
     pagination: Required[ListExternalPostsResponsePagination]
     meta: Required[ListLeadsResponseMeta]
+
+
+class CreateLeadBody(TypedDict, total=False):
+    profileId: Required[str]
+    email: str
+    phone: str
+    fields: dict[str, str]
+    formId: str
+    formName: str
+    leadId: str
+    submittedAt: str
+    sourceUrl: str
+    visitorId: str
+    clickIds: dict[str, str]
+    utm: dict[str, str]
+
+
+class CreateLeadResponseOption1(TypedDict, total=False):
+    lead: Required[ListLeadsResponseDataItem]
+    created: Required[bool]
+
+
+class UpdateLeadBody(TypedDict, total=False):
+    status: Required[
+        Literal[
+            "new", "contacted", "unreachable", "qualified", "converted", "disqualified"
+        ]
+    ]
+    value: float
+    currency: str
+
+
+class DeleteLeadResponseDeleted(TypedDict, total=False):
+    id: Required[str]
+    leadgenId: Required[str]
+
+
+class DeleteLeadResponse(TypedDict, total=False):
+    deleted: Required[DeleteLeadResponseDeleted]
+    metaDeletion: Required[Literal["deleted", "not_found", "kept", "failed"]]
+    metaError: str
 
 
 class ListFormLeadsQuery(TypedDict, total=False):
@@ -25855,6 +25973,7 @@ GetManagedAdBudgetResponse: TypeAlias = ManagedAdBudget
 GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
 UpdateAdUrlTagsResponse: TypeAlias = GetAdUrlTagsResponse | AdChange
 ListAdAccountsItem: TypeAlias = ListAdAccountsResponseDataItem
+CreateAdAccountBody: TypeAlias = CreateAdAccountBodyOption1 | CreateAdAccountBodyOption2
 ListAdAccountAdsItem: TypeAlias = Ad
 CreateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountAdResponse: TypeAlias = AdCreateJob | AdChange
@@ -25941,8 +26060,14 @@ ListAdAccountStudiesItem: TypeAlias = JsonValue
 ListAdAccountAdvertisableAppsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountDsaDefaultsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountDsaRecommendationsQuery: TypeAlias = ValidateAdAccountCreativeQuery
+UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
 CreateAdAccountFinanceRefreshQuery: TypeAlias = ValidateAdAccountCreativeQuery
 CreateAdAccountFinanceRefreshResponse: TypeAlias = AdAccountFinance
+ListAdAccountTikTokIdentitiesQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountTikTokIdentitiesItem: TypeAlias = (
+    ListAdAccountTikTokIdentitiesResponseDataItem
+)
 ListAdAccountKeywordsItem: TypeAlias = AdKeyword
 CreateAdAccountKeywordsQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountKeywordsResponse: TypeAlias = (
@@ -26031,6 +26156,8 @@ CreateAdAccountMessagingAdResponse: TypeAlias = AdMessagingJob | AdChange
 ValidateAdAccountMessagingAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountMessagingAdBody: TypeAlias = AdAccountMessagingAdRequest
 ValidateAdAccountMessagingAdResponse: TypeAlias = ValidateAdAccountCreativeResponse
+ValidateAdAccountBody: TypeAlias = CreateAdAccountBodyOption2
+ValidateAdAccountResponse: TypeAlias = CreateAdAccountResponse
 ListBusinessesQuery: TypeAlias = ListOAuthAppsQuery
 ListBusinessesItem: TypeAlias = ListBusinessesResponseDataItem
 AssignPageUserQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -26050,6 +26177,10 @@ ValidateAdAccountCampaignQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountCampaignBody: TypeAlias = AdAccountCampaignRequest
 ValidateAdAccountCampaignResponse: TypeAlias = ValidateAdAccountCreativeResponse
 ListLeadsItem: TypeAlias = ListLeadsResponseDataItem
+CreateLeadResponse: TypeAlias = CreateLeadResponseOption1
+UpdateLeadQuery: TypeAlias = ListEmailSignaturesQuery
+UpdateLeadResponse: TypeAlias = ListLeadsResponseDataItem
+DeleteLeadQuery: TypeAlias = ListEmailSignaturesQuery
 ListFormLeadsResponse: TypeAlias = ListLeadsResponse
 ListFormLeadsItem: TypeAlias = ListLeadsResponseDataItem
 GetCampaignMetricsItem: TypeAlias = GetCampaignMetricsResponseDataItem
@@ -27451,6 +27582,9 @@ __all__ = [
     "CreateAdAccountAudienceBody",
     "CreateAdAccountAudienceQuery",
     "CreateAdAccountAudienceResponse",
+    "CreateAdAccountBody",
+    "CreateAdAccountBodyOption1",
+    "CreateAdAccountBodyOption2",
     "CreateAdAccountBoostBody",
     "CreateAdAccountBoostQuery",
     "CreateAdAccountBoostResponse",
@@ -27509,6 +27643,7 @@ __all__ = [
     "CreateAdAccountReachEstimateResponse",
     "CreateAdAccountReachEstimateResponseOption1",
     "CreateAdAccountReachEstimateResponseOption2",
+    "CreateAdAccountResponse",
     "CreateAdAccountUserInvitationBody",
     "CreateAdAccountUserInvitationQuery",
     "CreateAdAccountUserInvitationResponse",
@@ -27803,8 +27938,11 @@ __all__ = [
     "CreateImessageOptInLinkResponse",
     "CreateInboundBrowserSessionBody",
     "CreateInboundBrowserSessionResponse",
+    "CreateLeadBody",
     "CreateLeadFormTestLeadBody",
     "CreateLeadFormTestLeadResponse",
+    "CreateLeadResponse",
+    "CreateLeadResponseOption1",
     "CreateManagedAdsDocumentUploadBody",
     "CreateManagedAdsDocumentUploadResponse",
     "CreateManagedBusinessBody",
@@ -28182,6 +28320,9 @@ __all__ = [
     "DeleteLeadFormTestLeadResponse",
     "DeleteLeadFormTestLeadsQuery",
     "DeleteLeadFormTestLeadsResponse",
+    "DeleteLeadQuery",
+    "DeleteLeadResponse",
+    "DeleteLeadResponseDeleted",
     "DeleteMessageReactionResponse",
     "DeleteMessageResponse",
     "DeleteOAuthAppQuery",
@@ -29119,6 +29260,10 @@ __all__ = [
     "ListAdAccountStudiesItem",
     "ListAdAccountStudiesQuery",
     "ListAdAccountStudiesResponse",
+    "ListAdAccountTikTokIdentitiesItem",
+    "ListAdAccountTikTokIdentitiesQuery",
+    "ListAdAccountTikTokIdentitiesResponse",
+    "ListAdAccountTikTokIdentitiesResponseDataItem",
     "ListAdAccountUserInvitationApprovalsItem",
     "ListAdAccountUserInvitationApprovalsQuery",
     "ListAdAccountUserInvitationApprovalsResponse",
@@ -30382,6 +30527,7 @@ __all__ = [
     "UpdateAccountSettingsResponse",
     "UpdateAdAccountAutomationControlsBody",
     "UpdateAdAccountAutomationControlsResponse",
+    "UpdateAdAccountBody",
     "UpdateAdAccountExtensionAssetsBody",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItem",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset",
@@ -30399,6 +30545,10 @@ __all__ = [
     "UpdateAdAccountNegativeKeywordListQuery",
     "UpdateAdAccountNegativeKeywordListResponse",
     "UpdateAdAccountNegativeKeywordListResponseOption1",
+    "UpdateAdAccountQuery",
+    "UpdateAdAccountResponse",
+    "UpdateAdAccountResponseOption1",
+    "UpdateAdAccountResponseOption1UrlTracking",
     "UpdateAdBody",
     "UpdateAdBodyAssetGroup",
     "UpdateAdBodyAssetGroupImages",
@@ -30562,6 +30712,9 @@ __all__ = [
     "UpdateKeywordBody",
     "UpdateKeywordQuery",
     "UpdateKeywordResponse",
+    "UpdateLeadBody",
+    "UpdateLeadQuery",
+    "UpdateLeadResponse",
     "UpdateManagedBusinessBody",
     "UpdateManagedBusinessResponse",
     "UpdateMessageBody",
@@ -30683,6 +30836,7 @@ __all__ = [
     "ValidateAdAccountAdQuery",
     "ValidateAdAccountAdResponse",
     "ValidateAdAccountAdResponseAppliedDefaults",
+    "ValidateAdAccountBody",
     "ValidateAdAccountBoostBody",
     "ValidateAdAccountBoostQuery",
     "ValidateAdAccountBoostResponse",
@@ -30696,6 +30850,7 @@ __all__ = [
     "ValidateAdAccountMessagingAdBody",
     "ValidateAdAccountMessagingAdQuery",
     "ValidateAdAccountMessagingAdResponse",
+    "ValidateAdAccountResponse",
     "ValidateAdSetUpdateBody",
     "ValidateAdSetUpdateResponse",
     "ValidateAdUpdateBody",
