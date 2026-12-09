@@ -986,6 +986,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "readKeywordHistoricalMetrics": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/keyword-historical-metrics"
     ),
+    "listAdAccountSearchTerms": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/search-terms", cursor="query"
+    ),
     "updateKeyword": OperationSpec(method="PATCH", path="/keywords/{keywordId}"),
     "deleteKeyword": OperationSpec(method="DELETE", path="/keywords/{keywordId}"),
     "listAdAccountExtensionAssets": OperationSpec(

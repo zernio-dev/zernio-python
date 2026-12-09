@@ -4664,6 +4664,22 @@ class AdKeyword(TypedDict, total=False):
     metrics: Required[AdKeywordMetricsOption1 | None]
 
 
+class AdSearchTerm(TypedDict, total=False):
+    searchTerm: Required[str | None]
+    status: Required[str | None]
+    matchType: Required[str | None]
+    matchSource: Required[str | None]
+    platformCampaignId: Required[str | None]
+    campaignName: Required[str | None]
+    platformAdSetId: Required[str | None]
+    adSetName: Required[str | None]
+    impressions: Required[float]
+    clicks: Required[float]
+    costMicros: Required[float]
+    conversions: Required[float]
+    conversionsValue: Required[float]
+
+
 class GoogleAccountExtensionAssetOption1AdScheduleItem(TypedDict, total=False):
     dayOfWeek: Required[str]
     startHour: Required[float]
@@ -16680,6 +16696,21 @@ class ReadKeywordHistoricalMetricsResponse(TypedDict, total=False):
     aggregateMetricResults: Required[JsonValue]
 
 
+class ListAdAccountSearchTermsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    fromDate: str
+    toDate: str
+    campaignId: str
+    adSetId: str
+
+
+class ListAdAccountSearchTermsResponse(TypedDict, total=False):
+    data: Required[list[AdSearchTerm]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class UpdateKeywordBody(TypedDict, total=False):
     status: Literal["active", "paused"]
     cpcBid: float
@@ -26418,6 +26449,7 @@ CreateAdAccountKeywordsResponse: TypeAlias = (
 )
 GenerateKeywordIdeasQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ReadKeywordHistoricalMetricsQuery: TypeAlias = ValidateAdAccountCreativeQuery
+ListAdAccountSearchTermsItem: TypeAlias = AdSearchTerm
 UpdateKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateKeywordResponse: TypeAlias = AdKeyword | AdChange
 DeleteKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -27575,6 +27607,7 @@ __all__ = [
     "AdPreset",
     "AdPresetWelcomeMessage",
     "AdReviewCheck",
+    "AdSearchTerm",
     "AdSet",
     "AdSetAttributionSpecItem",
     "AdSetAudiences",
@@ -29659,6 +29692,9 @@ __all__ = [
     "ListAdAccountSavedAudiencesItem",
     "ListAdAccountSavedAudiencesQuery",
     "ListAdAccountSavedAudiencesResponse",
+    "ListAdAccountSearchTermsItem",
+    "ListAdAccountSearchTermsQuery",
+    "ListAdAccountSearchTermsResponse",
     "ListAdAccountSharedBudgetsItem",
     "ListAdAccountSharedBudgetsQuery",
     "ListAdAccountSharedBudgetsResponse",

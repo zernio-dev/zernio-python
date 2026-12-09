@@ -14771,6 +14771,74 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_search_terms(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSearchTermsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountSearchTermsResponse:
+        return cast(
+            "t.ListAdAccountSearchTermsResponse",
+            self._transport.send(
+                operation_id="listAdAccountSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_search_terms(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSearchTermsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountSearchTermsResponse:
+        return cast(
+            "t.ListAdAccountSearchTermsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_search_terms_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSearchTermsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountSearchTermsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountSearchTermsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_search_terms_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSearchTermsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountSearchTermsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountSearchTermsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def update_keyword(
         self,
         *,
