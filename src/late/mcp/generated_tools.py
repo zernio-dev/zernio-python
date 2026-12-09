@@ -3733,8 +3733,8 @@ def register_generated_tools(mcp, _get_client):
             ad_id: Internal Zernio ad ID or indexed platform ad/post ID. (required)
             placement: Which side of the ad to return comments for. Omit to default to the Instagram side when present, else Facebook. Returns ad_not_commentable if the ad has no such placement.
             limit
-            since: TikTok-only start date. Defaults to 30 days before until. Maximum window is 30 days.
-            until: TikTok-only end date. Defaults to today in UTC.
+            since: TikTok-only start date, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until. Maximum window is 30 days. Other ads ignore it.
+            until: TikTok-only end date, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC. Other ads ignore it.
             cursor: Pagination cursor from a previous response."""
         client = _get_client()
         try:
@@ -3793,8 +3793,8 @@ def register_generated_tools(mcp, _get_client):
         Args:
             ad_id: Internal Zernio ad ID or indexed platform ad ID. (required)
             comment_id: TikTok comment ID from the ad comment listing. A Meta comment ID (post_comment) answers 501 with the inbox comment endpoints to use. (required)
-            since: Start date of the comment lookup window. Defaults to 30 days before until.
-            until: End date of the comment lookup window. Defaults to today in UTC.
+            since: Start date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until.
+            until: End date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC.
             text: Non-empty reply text. (required)"""
         client = _get_client()
         try:
@@ -3845,8 +3845,8 @@ def register_generated_tools(mcp, _get_client):
         Args:
             ad_id: Internal Zernio ad ID or indexed platform ad ID. (required)
             comment_id: TikTok comment ID from the ad comment listing. A Meta comment ID (post_comment) answers 501 with the inbox comment endpoints to use. (required)
-            since: Start date of the comment lookup window. Defaults to 30 days before until.
-            until: End date of the comment lookup window. Defaults to today in UTC.
+            since: Start date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until.
+            until: End date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC.
             hidden: True to hide the comment; false to restore it. (required)"""
         client = _get_client()
         try:
@@ -3901,8 +3901,8 @@ def register_generated_tools(mcp, _get_client):
         Args:
             ad_id: Internal Zernio ad ID or indexed platform ad ID. (required)
             comment_id: TikTok comment ID from the ad comment listing. A Meta comment ID (post_comment) answers 501 with the inbox comment endpoints to use. (required)
-            since: Start date of the comment lookup window. Defaults to 30 days before until.
-            until: End date of the comment lookup window. Defaults to today in UTC."""
+            since: Start date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until.
+            until: End date of the comment lookup window, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC."""
         client = _get_client()
         try:
             response = client.ad_accounts.delete_ad_comment(
