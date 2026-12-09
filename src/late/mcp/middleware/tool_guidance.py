@@ -112,7 +112,7 @@ class ToolGuidanceMiddleware(Middleware):
         self, name: str, context: MiddlewareContext[CallToolRequestParams]
     ) -> str:
         closest = await self._closest_tools(name, context.fastmcp_context)
-        hint = f" Closest tools: {', '.join(closest)}." if closest else ""
+        hint = f" Did you mean: {', '.join(closest)}?" if closest else ""
         return (
             f"Unknown tool {name!r}.{hint} Never guess tool names: call {self._search_tool} "
             f"with what you want to do, then {self._call_tool} with the exact name it returns."

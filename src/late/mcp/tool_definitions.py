@@ -164,16 +164,27 @@ filter by platform, profile_id or search instead of paging through everything.""
 
 ACCOUNTS_GET = ToolDef(
     name="accounts_get",
-    summary="Get account details for a specific platform.",
-    description="""Get account details for a specific platform.
+    summary="Get one connected account, by account ID or by platform.",
+    description="""Get one connected account, by account ID or by platform.
 
-Returns username and ID for the first account matching the platform.""",
+Pass account_id to look the account up by ID, or platform for the account on
+that platform. When the platform has no account, or more than one, the answer
+lists the matches (ID and name) instead; pick one and call again with
+account_id.""",
     params=[
         ParamDef(
             name="platform",
             type="str",
             description="Platform name: twitter, instagram, linkedin, tiktok, bluesky, facebook, youtube, pinterest, threads",
-            required=True,
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="account_id",
+            type="str",
+            description="Account ID from accounts_list. Takes precedence over platform",
+            required=False,
+            default="",
         ),
     ],
 )
@@ -318,9 +329,10 @@ PROFILES_DELETE = ToolDef(
 POSTS_LIST = ToolDef(
     name="posts_list",
     summary="List posts with optional filtering.",
-    description="""List posts with optional filtering by status.
+    description="""List posts, newest scheduled first, with optional filters.
 
-Status options: draft, scheduled, published, failed""",
+Filter by status, account, profile, platform, date range or text. Status
+options: draft, scheduled, published, failed""",
     params=[
         ParamDef(
             name="status",
@@ -335,6 +347,55 @@ Status options: draft, scheduled, published, failed""",
             description="Maximum number of posts to return",
             required=False,
             default=10,
+        ),
+        ParamDef(
+            name="account_id",
+            type="str",
+            description="Only posts published via this account (ID from accounts_list)",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="profile_id",
+            type="str",
+            description="Only posts in this profile (ID from profiles_list)",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="platform",
+            type="str",
+            description="Only posts with a destination on this platform, e.g. instagram. Comma-separate several",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="date_from",
+            type="str",
+            description="Only posts on or after this date: YYYY-MM-DD or an ISO 8601 datetime",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="date_to",
+            type="str",
+            description="Only posts on or before this date: YYYY-MM-DD or an ISO 8601 datetime",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="search",
+            type="str",
+            description="Only posts whose text contains this",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="page",
+            type="int",
+            description="Page number, from 1",
+            required=False,
+            default=1,
         ),
     ],
 )
