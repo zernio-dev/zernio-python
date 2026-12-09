@@ -34633,6 +34633,26 @@ class ApiKeysNamespace:
             ),
         )
 
+    def get_api_key(
+        self, *, key_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetApiKeyResponse:
+        return cast(
+            "t.GetApiKeyResponse",
+            self._transport.send(
+                operation_id="getApiKey", path={"keyId": key_id}, options=options
+            ),
+        )
+
+    async def aget_api_key(
+        self, *, key_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetApiKeyResponse:
+        return cast(
+            "t.GetApiKeyResponse",
+            await self._transport.asend(
+                operation_id="getApiKey", path={"keyId": key_id}, options=options
+            ),
+        )
+
     def delete_api_key(
         self, *, key_id: str, **options: Unpack[CallOptions]
     ) -> t.DeleteApiKeyResponse:

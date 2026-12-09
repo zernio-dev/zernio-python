@@ -190,6 +190,12 @@ class ErrorErrorDetailsOption11(TypedDict, total=False):
     candidates: list[ErrorErrorDetailsOption11CandidatesItem]
 
 
+class ErrorErrorDetailsOption12EnrollmentsItem(TypedDict, total=False):
+    id: Required[str]
+    legalName: Required[str]
+    status: Required[str]
+
+
 class ErrorErrorDetailsOption12FailedItem(TypedDict, total=False):
     id: Required[str]
     code: Required[str]
@@ -218,13 +224,38 @@ class ErrorErrorDetailsOption12ErrorsItem(TypedDict, total=False):
     fields: list[str]
 
 
+class ErrorErrorDetailsOption12InstallationsItemError(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    param: str
+    details: dict[str, JsonValue]
+
+
+class ErrorErrorDetailsOption12InstallationsItem(TypedDict, total=False):
+    target: Required[float]
+    status: Required[Literal["failed"]]
+    error: Required[ErrorErrorDetailsOption12InstallationsItemError]
+
+
 class ErrorErrorDetailsOption12(TypedDict, total=False):
     accountId: str
     platform: str
     username: str
     disconnectReason: str | None
-    lastFailedAt: str
+    disconnectionType: Literal["intentional", "unintentional"] | None
+    unhealthySince: str | None
     reason: str | None
+    requiredGroup: str
+    selectedAdAccountIds: list[str]
+    metaCode: float
+    metaSubcode: float
+    fbtraceId: str
+    enrollmentId: str
+    enrollments: list[ErrorErrorDetailsOption12EnrollmentsItem]
+    fundingUrl: str
+    requiredCents: float
+    planName: str
+    current: float
     requiredScope: str
     rateLimitedUntil: str
     failed: list[ErrorErrorDetailsOption12FailedItem]
@@ -247,6 +278,7 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     scope: str | None
     existingId: str | None
     errors: list[ErrorErrorDetailsOption12ErrorsItem]
+    installations: list[ErrorErrorDetailsOption12InstallationsItem]
 
 
 class ErrorErrorDetailsOption13Suggestion(TypedDict, total=False):
@@ -4680,6 +4712,133 @@ class AdMessagingJob(TypedDict, total=False):
     errors: Required[list[AdCreateJobErrorsItem]]
 
 
+class CampaignListItemMetrics(TypedDict, total=False):
+    spend: Required[float]
+    impressions: Required[float]
+    reach: Required[float]
+    clicks: Required[float]
+    engagement: Required[float]
+    ctr: Required[float]
+    cpc: Required[float]
+    cpm: Required[float]
+    conversions: Required[float]
+    allConversions: Required[float]
+    costPerConversion: Required[float]
+    actions: Required[dict[str, float]]
+    actionValues: Required[dict[str, float]]
+    purchaseValue: Required[float]
+    roas: Required[float]
+    costPerAction: Required[dict[str, float]]
+    outboundClicks: Required[float]
+    outboundClicksCtr: Required[float]
+    inlineLinkClicks: Required[float]
+    inlineLinkClickCtr: Required[float]
+    uniqueClicks: Required[float]
+    uniqueCtr: Required[float]
+    funnel: Required[dict[str, float]]
+    engagementBreakdown: Required[dict[str, float]]
+    videoPlayActions: Required[float]
+    video30SecWatchedActions: Required[float]
+    videoThruplayWatchedActions: Required[float]
+    videoP25WatchedActions: Required[float]
+    videoP50WatchedActions: Required[float]
+    videoP75WatchedActions: Required[float]
+    videoP95WatchedActions: Required[float]
+    videoP100WatchedActions: Required[float]
+    videoAvgTimeWatchedActions: Required[float]
+    video2SecWatchedActions: Required[float]
+    video6SecWatchedActions: Required[float]
+    video6SecFocusedViews: Required[float]
+    costPerThruplay: Required[float]
+
+
+class CampaignListItemDailyItem(TypedDict, total=False):
+    spend: Required[float]
+    impressions: Required[float]
+    reach: Required[float]
+    clicks: Required[float]
+    engagement: Required[float]
+    ctr: Required[float]
+    cpc: Required[float]
+    cpm: Required[float]
+    conversions: Required[float]
+    allConversions: Required[float]
+    costPerConversion: Required[float]
+    actions: Required[dict[str, float]]
+    actionValues: Required[dict[str, float]]
+    purchaseValue: Required[float]
+    roas: Required[float]
+    costPerAction: Required[dict[str, float]]
+    outboundClicks: Required[float]
+    outboundClicksCtr: float
+    inlineLinkClicks: Required[float]
+    inlineLinkClickCtr: float
+    uniqueClicks: Required[float]
+    uniqueCtr: float
+    funnel: Required[dict[str, float]]
+    engagementBreakdown: Required[dict[str, float]]
+    videoPlayActions: Required[float]
+    video30SecWatchedActions: Required[float]
+    videoThruplayWatchedActions: Required[float]
+    videoP25WatchedActions: Required[float]
+    videoP50WatchedActions: Required[float]
+    videoP75WatchedActions: Required[float]
+    videoP95WatchedActions: Required[float]
+    videoP100WatchedActions: Required[float]
+    videoAvgTimeWatchedActions: float
+    video2SecWatchedActions: Required[float]
+    video6SecWatchedActions: Required[float]
+    video6SecFocusedViews: Required[float]
+    costPerThruplay: Required[float]
+    date: Required[str]
+    qualityRanking: str
+    engagementRateRanking: str
+    conversionRateRanking: str
+
+
+class CampaignListItemAdSetsItemAdsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    platform: Required[str]
+    status: Required[str]
+    platformAdId: str | None
+    thumbnailUrl: Required[str | None]
+    creativeType: Required[str | None]
+    platformCreativeType: str
+    creative: dict[str, JsonValue]
+    metrics: Required[CampaignListItemMetrics]
+    previousMetrics: CampaignListItemMetrics
+    daily: list[CampaignListItemDailyItem]
+
+
+class CampaignListItemAdSetsItem(TypedDict, total=False):
+    id: Required[str | None]
+    platformAdSetId: Required[str]
+    adSetName: Required[str]
+    status: Required[str]
+    adCount: Required[float]
+    metrics: Required[CampaignListItemMetrics]
+    previousMetrics: CampaignListItemMetrics
+    daily: list[CampaignListItemDailyItem]
+    ads: list[CampaignListItemAdSetsItemAdsItem]
+
+
+class CampaignListItem(TypedDict, total=False):
+    id: Required[str]
+    platformCampaignId: Required[str]
+    platform: Required[str]
+    campaignName: Required[str]
+    status: Required[str]
+    adCount: Required[float]
+    adSetCount: Required[float]
+    currency: str | None
+    specialAdCategories: list[str]
+    metrics: CampaignListItemMetrics
+    previousMetrics: CampaignListItemMetrics
+    daily: list[CampaignListItemDailyItem]
+    adSets: list[CampaignListItemAdSetsItem]
+
+
 class CreatedAdAccountCampaign(TypedDict, total=False):
     campaignId: Required[str | None]
     platformAdAccountId: Required[str]
@@ -9030,12 +9189,17 @@ class LogBreakdown(TypedDict, total=False):
     distinctApiKeys: Required[float]
 
 
-class VerifiedKeyKey(TypedDict, total=False):
+class VerifiedKeyKeyOption1(TypedDict, total=False):
     id: Required[str]
     permission: Required[Literal["read-write", "read"]]
     scope: Required[Literal["full", "profiles"]]
     profileIds: Required[list[str]]
     disabledResourceGroups: Required[list[str]]
+
+
+class VerifiedKeyOauthTokenOption1(TypedDict, total=False):
+    clientId: Required[str]
+    scopes: Required[list[str]]
 
 
 class VerifiedKeyUser(TypedDict, total=False):
@@ -9056,7 +9220,9 @@ class VerifiedKeyLimits(TypedDict, total=False):
 
 
 class VerifiedKey(TypedDict, total=False):
-    key: Required[VerifiedKeyKey]
+    apiKeyId: Required[str | None]
+    key: Required[VerifiedKeyKeyOption1 | None]
+    oauthToken: Required[VerifiedKeyOauthTokenOption1 | None]
     user: Required[VerifiedKeyUser]
     team: Required[VerifiedKeyTeam]
     workspace: Required[ErrorErrorDetailsOption11BusinessesItem | None]
@@ -9167,6 +9333,7 @@ class TeamAuditEntry(TypedDict, total=False):
 class ApiKey(TypedDict, total=False):
     id: Required[str]
     userId: Required[str]
+    workspaceId: Required[str | None]
     name: Required[str]
     keyPreview: Required[str | None]
     isActive: Required[bool]
@@ -9182,6 +9349,7 @@ class ApiKey(TypedDict, total=False):
 class CreatedApiKey(TypedDict, total=False):
     id: Required[str]
     userId: Required[str]
+    workspaceId: Required[str | None]
     name: Required[str]
     keyPreview: Required[str | None]
     isActive: Required[bool]
@@ -16468,131 +16636,6 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
     includeMetrics: bool
 
 
-class ListAdAccountCampaignsResponseDataItemMetrics(TypedDict, total=False):
-    spend: Required[float]
-    impressions: Required[float]
-    reach: Required[float]
-    clicks: Required[float]
-    engagement: Required[float]
-    ctr: Required[float]
-    cpc: Required[float]
-    cpm: Required[float]
-    conversions: Required[float]
-    allConversions: Required[float]
-    costPerConversion: Required[float]
-    actions: Required[dict[str, float]]
-    actionValues: Required[dict[str, float]]
-    purchaseValue: Required[float]
-    roas: Required[float]
-    costPerAction: Required[dict[str, float]]
-    outboundClicks: Required[float]
-    outboundClicksCtr: Required[float]
-    inlineLinkClicks: Required[float]
-    inlineLinkClickCtr: Required[float]
-    uniqueClicks: Required[float]
-    uniqueCtr: Required[float]
-    funnel: Required[dict[str, float]]
-    engagementBreakdown: Required[dict[str, float]]
-    videoPlayActions: Required[float]
-    video30SecWatchedActions: Required[float]
-    videoThruplayWatchedActions: Required[float]
-    videoP25WatchedActions: Required[float]
-    videoP50WatchedActions: Required[float]
-    videoP75WatchedActions: Required[float]
-    videoP95WatchedActions: Required[float]
-    videoP100WatchedActions: Required[float]
-    videoAvgTimeWatchedActions: Required[float]
-    video2SecWatchedActions: Required[float]
-    video6SecWatchedActions: Required[float]
-    video6SecFocusedViews: Required[float]
-    costPerThruplay: Required[float]
-
-
-class ListAdAccountCampaignsResponseDataItemDailyItem(TypedDict, total=False):
-    spend: Required[float]
-    impressions: Required[float]
-    reach: Required[float]
-    clicks: Required[float]
-    engagement: Required[float]
-    ctr: Required[float]
-    cpc: Required[float]
-    cpm: Required[float]
-    conversions: Required[float]
-    allConversions: Required[float]
-    costPerConversion: Required[float]
-    actions: Required[dict[str, float]]
-    actionValues: Required[dict[str, float]]
-    purchaseValue: Required[float]
-    roas: Required[float]
-    costPerAction: Required[dict[str, float]]
-    outboundClicks: Required[float]
-    outboundClicksCtr: float
-    inlineLinkClicks: Required[float]
-    inlineLinkClickCtr: float
-    uniqueClicks: Required[float]
-    uniqueCtr: float
-    funnel: Required[dict[str, float]]
-    engagementBreakdown: Required[dict[str, float]]
-    videoPlayActions: Required[float]
-    video30SecWatchedActions: Required[float]
-    videoThruplayWatchedActions: Required[float]
-    videoP25WatchedActions: Required[float]
-    videoP50WatchedActions: Required[float]
-    videoP75WatchedActions: Required[float]
-    videoP95WatchedActions: Required[float]
-    videoP100WatchedActions: Required[float]
-    videoAvgTimeWatchedActions: float
-    video2SecWatchedActions: Required[float]
-    video6SecWatchedActions: Required[float]
-    video6SecFocusedViews: Required[float]
-    costPerThruplay: Required[float]
-    date: Required[str]
-    qualityRanking: str
-    engagementRateRanking: str
-    conversionRateRanking: str
-
-
-class ListAdAccountCampaignsResponseDataItemAdSetsItemAdsItem(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str]
-    platform: Required[str]
-    status: Required[str]
-    platformAdId: str | None
-    thumbnailUrl: Required[str | None]
-    creativeType: Required[str | None]
-    platformCreativeType: str
-    creative: dict[str, JsonValue]
-    metrics: Required[ListAdAccountCampaignsResponseDataItemMetrics]
-    previousMetrics: ListAdAccountCampaignsResponseDataItemMetrics
-    daily: list[ListAdAccountCampaignsResponseDataItemDailyItem]
-
-
-class ListAdAccountCampaignsResponseDataItemAdSetsItem(TypedDict, total=False):
-    platformAdSetId: Required[str]
-    adSetName: Required[str]
-    status: Required[str]
-    adCount: Required[float]
-    metrics: Required[ListAdAccountCampaignsResponseDataItemMetrics]
-    previousMetrics: ListAdAccountCampaignsResponseDataItemMetrics
-    daily: list[ListAdAccountCampaignsResponseDataItemDailyItem]
-    ads: list[ListAdAccountCampaignsResponseDataItemAdSetsItemAdsItem]
-
-
-class ListAdAccountCampaignsResponseDataItem(TypedDict, total=False):
-    platformCampaignId: Required[str]
-    platform: Required[str]
-    campaignName: Required[str]
-    status: Required[str]
-    adCount: Required[float]
-    adSetCount: Required[float]
-    currency: str | None
-    specialAdCategories: list[str]
-    metrics: ListAdAccountCampaignsResponseDataItemMetrics
-    previousMetrics: ListAdAccountCampaignsResponseDataItemMetrics
-    daily: list[ListAdAccountCampaignsResponseDataItemDailyItem]
-    adSets: list[ListAdAccountCampaignsResponseDataItemAdSetsItem]
-
-
 class ListAdAccountCampaignsResponseMetaPreviousRange(TypedDict, total=False):
     fromDate: Required[str]
     toDate: Required[str]
@@ -16619,7 +16662,7 @@ class ListAdAccountCampaignsResponseMeta(TypedDict, total=False):
 
 
 class ListAdAccountCampaignsResponse(TypedDict, total=False):
-    data: Required[list[ListAdAccountCampaignsResponseDataItem]]
+    data: Required[list[CampaignListItem]]
     pagination: Required[ListExternalPostsResponsePagination]
     meta: Required[ListAdAccountCampaignsResponseMeta]
 
@@ -16758,7 +16801,7 @@ class GetAdMetricsResponseDataItem(TypedDict, total=False):
     status: Required[str]
     currency: Required[str | None]
     summary: Required[GetAdMetricsResponseDataItemSummary]
-    daily: list[ListAdAccountCampaignsResponseDataItemDailyItem]
+    daily: list[CampaignListItemDailyItem]
     breakdowns: dict[str, JsonValue]
     unsupportedBreakdowns: list[str]
     breakdownHints: dict[str, str]
@@ -23268,6 +23311,12 @@ class ListTeamAuditLogResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class ListApiKeysQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    userId: str
+
+
 class ListApiKeysResponse(TypedDict, total=False):
     data: Required[list[ApiKey]]
     pagination: Required[PlatformQueryPagePagination]
@@ -23298,6 +23347,7 @@ class CreateApiKeyBody(TypedDict, total=False):
             "money",
         ]
     ]
+    workspaceId: str
 
 
 class GetCallUsageQuery(TypedDict, total=False):
@@ -25992,7 +26042,7 @@ AssignAdAccountUserQuery: TypeAlias = CreateAdAccountAdQuery
 AssignAdAccountUserResponse: TypeAlias = AssignPageUserResponseOption1 | AdChange
 RemoveAdAccountUserQuery: TypeAlias = CreateAdAccountAdQuery
 RemoveAdAccountUserResponse: TypeAlias = AdChange
-ListAdAccountCampaignsItem: TypeAlias = ListAdAccountCampaignsResponseDataItem
+ListAdAccountCampaignsItem: TypeAlias = CampaignListItem
 CreateAdAccountCampaignQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountCampaignBody: TypeAlias = AdAccountCampaignRequest
 CreateAdAccountCampaignResponse: TypeAlias = CreatedAdAccountCampaign | AdChange
@@ -26601,9 +26651,9 @@ CreateTeamInvitationsResponse: TypeAlias = LinkInvitation | EmailedInvitations
 ResendTeamInvitationResponse: TypeAlias = ResentInvitation
 ListTeamAuditLogQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamAuditLogItem: TypeAlias = TeamAuditEntry
-ListApiKeysQuery: TypeAlias = ListOAuthAppsQuery
 ListApiKeysItem: TypeAlias = ApiKey
 CreateApiKeyResponse: TypeAlias = CreatedApiKey
+GetApiKeyResponse: TypeAlias = ApiKey
 DeleteApiKeyResponse: TypeAlias = DeletedResource
 GetUsageResponse: TypeAlias = Usage
 GetCallUsageResponse: TypeAlias = CallUsage
@@ -27256,6 +27306,11 @@ __all__ = [
     "CampaignBudgetOption1",
     "CampaignCopyJob",
     "CampaignCopyJobResultOption1",
+    "CampaignListItem",
+    "CampaignListItemAdSetsItem",
+    "CampaignListItemAdSetsItemAdsItem",
+    "CampaignListItemDailyItem",
+    "CampaignListItemMetrics",
     "CampaignResultMetric",
     "CampaignResultsUploadJob",
     "CampaignResultsUploadJobResult",
@@ -28268,9 +28323,12 @@ __all__ = [
     "ErrorErrorDetailsOption11CandidatesItem",
     "ErrorErrorDetailsOption11LeftBehindItem",
     "ErrorErrorDetailsOption12",
+    "ErrorErrorDetailsOption12EnrollmentsItem",
     "ErrorErrorDetailsOption12ErrorsItem",
     "ErrorErrorDetailsOption12FailedItem",
     "ErrorErrorDetailsOption12FilesItem",
+    "ErrorErrorDetailsOption12InstallationsItem",
+    "ErrorErrorDetailsOption12InstallationsItemError",
     "ErrorErrorDetailsOption12MentionsItem",
     "ErrorErrorDetailsOption13",
     "ErrorErrorDetailsOption13Stages",
@@ -28510,6 +28568,7 @@ __all__ = [
     "GetAdSetTargetingResponse",
     "GetAdSmartPlusReviewResponse",
     "GetAdUrlTagsResponse",
+    "GetApiKeyResponse",
     "GetAudienceResponse",
     "GetAutomationApprovalResponse",
     "GetAutomationCatalogResponse",
@@ -29012,11 +29071,6 @@ __all__ = [
     "ListAdAccountCampaignsItem",
     "ListAdAccountCampaignsQuery",
     "ListAdAccountCampaignsResponse",
-    "ListAdAccountCampaignsResponseDataItem",
-    "ListAdAccountCampaignsResponseDataItemAdSetsItem",
-    "ListAdAccountCampaignsResponseDataItemAdSetsItemAdsItem",
-    "ListAdAccountCampaignsResponseDataItemDailyItem",
-    "ListAdAccountCampaignsResponseDataItemMetrics",
     "ListAdAccountCampaignsResponseMeta",
     "ListAdAccountCampaignsResponseMetaPreviousRange",
     "ListAdAccountCampaignsResponseMetaResultMetricsItem",
@@ -30663,8 +30717,9 @@ __all__ = [
     "Verification",
     "VerificationCheck",
     "VerifiedKey",
-    "VerifiedKeyKey",
+    "VerifiedKeyKeyOption1",
     "VerifiedKeyLimits",
+    "VerifiedKeyOauthTokenOption1",
     "VerifiedKeyTeam",
     "VerifiedKeyUser",
     "VerifyAuthResponse",

@@ -2819,6 +2819,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listApiKeys": OperationSpec(method="GET", path="/api-keys", cursor="query"),
     "createApiKey": OperationSpec(method="POST", path="/api-keys"),
+    "getApiKey": OperationSpec(method="GET", path="/api-keys/{keyId}"),
     "deleteApiKey": OperationSpec(method="DELETE", path="/api-keys/{keyId}"),
     "getUsage": OperationSpec(method="GET", path="/usage"),
     "getCallUsage": OperationSpec(method="GET", path="/usage/calls"),
