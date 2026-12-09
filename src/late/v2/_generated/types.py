@@ -29,6 +29,64 @@ class ParkAccountsRequest(TypedDict, total=False):
     accountIds: Required[list[str]]
 
 
+class AccountConnectedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account"]]
+
+
+class AccountConnectedWebhookData(TypedDict, total=False):
+    reconnected: Required[bool]
+    replacedAccountId: str
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class AccountConnectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account.connected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AccountConnectedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AccountDisconnectedWebhookDataReasonProviderError(TypedDict, total=False):
+    code: Required[str]
+    error: Required[str]
+    message: Required[str | None]
+    errorCodes: list[float]
+
+
+class AccountDisconnectedWebhookDataReason(TypedDict, total=False):
+    type: Required[Literal["intentional", "unintentional"]]
+    message: Required[str]
+    code: Literal[
+        "auth_failed",
+        "imap_disabled",
+        "tls_error",
+        "unreachable",
+        "replaced",
+        "app_uninstalled",
+    ]
+    reconnectUrl: str
+    providerError: AccountDisconnectedWebhookDataReasonProviderError
+
+
+class AccountDisconnectedWebhookData(TypedDict, total=False):
+    reason: Required[AccountDisconnectedWebhookDataReason]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class AccountDisconnectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["account.disconnected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AccountDisconnectedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CustomEndpointTest(TypedDict, total=False):
     delivered: Required[bool]
     statusCode: Required[float | None]
@@ -24277,6 +24335,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "post.platform.failed",
                 "post.platform.deleted",
                 "post.tiktok.url_resolved",
+                "account.connected",
+                "account.disconnected",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -24328,6 +24388,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "post.platform.failed",
             "post.platform.deleted",
             "post.tiktok.url_resolved",
+            "account.connected",
+            "account.disconnected",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -28560,10 +28622,17 @@ __all__ = [
     "AccountCapabilitiesPostingSchedulingOption1",
     "AccountCapabilitiesPostingTextOption1",
     "AccountCapabilitiesPostingThreadItems",
+    "AccountConnectedWebhook",
+    "AccountConnectedWebhookData",
+    "AccountConnectedWebhookDataObjectOption2",
     "AccountDestination",
     "AccountDisconnectJob",
     "AccountDisconnectJobProgress",
     "AccountDisconnectJobResultOption1",
+    "AccountDisconnectedWebhook",
+    "AccountDisconnectedWebhookData",
+    "AccountDisconnectedWebhookDataReason",
+    "AccountDisconnectedWebhookDataReasonProviderError",
     "AccountGroup",
     "AccountHealth",
     "AccountHealthAnalyticsSyncOption1",
