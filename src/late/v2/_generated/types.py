@@ -4616,6 +4616,25 @@ class CampaignStatusChangedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class CampaignBudgetDepletedWebhookDataBudget(TypedDict, total=False):
+    raw: Required[str]
+
+
+class CampaignBudgetDepletedWebhookData(TypedDict, total=False):
+    budget: Required[CampaignBudgetDepletedWebhookDataBudget]
+    object: Required[Campaign | CampaignCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CampaignBudgetDepletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign.budget.depleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignBudgetDepletedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class AdSetCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_set"]]
@@ -4711,6 +4730,81 @@ class AdUpdatedWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[AdUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdReviewApprovedWebhookDataReviewReasonsItem(TypedDict, total=False):
+    message: Required[str]
+
+
+class AdReviewApprovedWebhookDataReview(TypedDict, total=False):
+    status: Required[Literal["approved", "rejected"]]
+    raw: Required[str]
+    reasons: Required[list[AdReviewApprovedWebhookDataReviewReasonsItem]]
+
+
+class AdReviewApprovedWebhookData(TypedDict, total=False):
+    review: Required[AdReviewApprovedWebhookDataReview]
+    object: Required[Ad | AdCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdReviewApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.review.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdReviewApprovedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdReviewRejectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.review.rejected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdReviewApprovedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdDeliveryIssueWebhookDataIssue(TypedDict, total=False):
+    raw: Required[str]
+    reasons: Required[list[AdReviewApprovedWebhookDataReviewReasonsItem]]
+
+
+class AdDeliveryIssueWebhookData(TypedDict, total=False):
+    issue: Required[AdDeliveryIssueWebhookDataIssue]
+    object: Required[Ad | AdCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdDeliveryIssueWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.delivery_issue"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdDeliveryIssueWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdVideoProcessedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_video"]]
+
+
+class AdVideoProcessedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    platformAdAccountId: Required[str]
+    object: Required[AdVideo | AdVideoProcessedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdVideoProcessedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.video.processed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdVideoProcessedWebhookData]
     dataTruncated: Literal[True]
 
 
@@ -5364,6 +5458,15 @@ class AdVideoUploadJob(TypedDict, total=False):
     type: Required[Literal["ad_video_upload"]]
     result: Required[AdVideoUploadJobResultOption1 | None]
     errors: Required[list[AdCreateJobErrorsItem]]
+
+
+class AdVideo(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["processing", "ready", "error"]]
+    platformStatus: Required[str | None]
+    processingProgress: Required[float | None]
+    error: Required[str | None]
+    thumbnailUrl: Required[str | None]
 
 
 class ManagedAdReviewPendingChangeOption1(TypedDict, total=False):
@@ -19425,15 +19528,6 @@ class CreateAdAccountVideoBody(TypedDict, total=False):
     name: str
 
 
-class GetAdAccountVideoResponse(TypedDict, total=False):
-    id: Required[str]
-    status: Required[Literal["processing", "ready", "error"]]
-    platformStatus: Required[str | None]
-    processingProgress: Required[float | None]
-    error: Required[str | None]
-    thumbnailUrl: Required[str | None]
-
-
 class GetAdMediaResponseMediaItem(TypedDict, total=False):
     type: Required[Literal["image", "video"]]
     url: Required[str]
@@ -26765,6 +26859,11 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_set.updated",
                 "ad.created",
                 "ad.updated",
+                "ad.review.approved",
+                "ad.review.rejected",
+                "ad.delivery_issue",
+                "campaign.budget.depleted",
+                "ad.video.processed",
                 "whatsapp.template.status_updated",
                 "whatsapp.account.status_updated",
                 "whatsapp.account.quality_updated",
@@ -26889,6 +26988,11 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_set.updated",
             "ad.created",
             "ad.updated",
+            "ad.review.approved",
+            "ad.review.rejected",
+            "ad.delivery_issue",
+            "campaign.budget.depleted",
+            "ad.video.processed",
             "whatsapp.template.status_updated",
             "whatsapp.account.status_updated",
             "whatsapp.account.quality_updated",
@@ -30210,6 +30314,7 @@ ListAdAccountVideosItem: TypeAlias = JsonValue
 CreateAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountVideoResponse: TypeAlias = AdVideoUploadJob | AdChange
 GetAdAccountVideoQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountVideoResponse: TypeAlias = AdVideo
 DeleteAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountVideoResponse: TypeAlias = AdChange
 GetAdMediaQuery: TypeAlias = ListEmailSignaturesQuery
@@ -31569,6 +31674,9 @@ __all__ = [
     "AdCreatedWebhook",
     "AdCreatedWebhookData",
     "AdCreatedWebhookDataObjectOption2",
+    "AdDeliveryIssueWebhook",
+    "AdDeliveryIssueWebhookData",
+    "AdDeliveryIssueWebhookDataIssue",
     "AdIssuesInfoOption1Item",
     "AdKeyword",
     "AdKeywordMetricsOption1",
@@ -31581,7 +31689,12 @@ __all__ = [
     "AdPostOption1",
     "AdPreset",
     "AdPresetWelcomeMessage",
+    "AdReviewApprovedWebhook",
+    "AdReviewApprovedWebhookData",
+    "AdReviewApprovedWebhookDataReview",
+    "AdReviewApprovedWebhookDataReviewReasonsItem",
     "AdReviewCheck",
+    "AdReviewRejectedWebhook",
     "AdSearchTerm",
     "AdSet",
     "AdSetAssets",
@@ -31612,6 +31725,10 @@ __all__ = [
     "AdUpdatedWebhook",
     "AdUpdatedWebhookData",
     "AdValidation",
+    "AdVideo",
+    "AdVideoProcessedWebhook",
+    "AdVideoProcessedWebhookData",
+    "AdVideoProcessedWebhookDataObjectOption2",
     "AdVideoUploadJob",
     "AdVideoUploadJobResultOption1",
     "AddAudienceUsersBody",
@@ -31898,6 +32015,9 @@ __all__ = [
     "CampaignAssetsStructuredSnippetsItem",
     "CampaignBidding",
     "CampaignBiddingBidSpecOption1",
+    "CampaignBudgetDepletedWebhook",
+    "CampaignBudgetDepletedWebhookData",
+    "CampaignBudgetDepletedWebhookDataBudget",
     "CampaignBudgetOption1",
     "CampaignConversionGoals",
     "CampaignConversionGoalsGoalsItem",
