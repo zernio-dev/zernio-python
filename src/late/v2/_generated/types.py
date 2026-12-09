@@ -4487,6 +4487,44 @@ class ManagedAdAccount(TypedDict, total=False):
     canResume: Required[bool]
 
 
+class LiveCampaign(TypedDict, total=False):
+    platformCampaignId: Required[str]
+    campaignName: Required[str | None]
+    platformCampaignStatus: Required[str | None]
+    configuredStatus: Required[str | None]
+    status: Required[str]
+    budget: Required[AdAccountBoostRequestBudget | None]
+    dailyBudget: Required[float | None]
+    lifetimeBudget: Required[float | None]
+    budgetRemaining: Required[float | None]
+    bidStrategy: Required[str | None]
+    budgetMode: str | None
+    spendCap: Required[float | None]
+    schedule: AdAccountBoostRequestSchedule | None
+
+
+class LiveAdSet(TypedDict, total=False):
+    platformAdSetId: Required[str]
+    adSetName: Required[str | None]
+    platformCampaignId: Required[str | None]
+    platformAdSetStatus: Required[str | None]
+    configuredStatus: Required[str | None]
+    status: Required[str]
+    budget: Required[AdAccountBoostRequestBudget | None]
+    dailyBudget: Required[float | None]
+    lifetimeBudget: Required[float | None]
+    budgetRemaining: Required[float | None]
+    bidStrategy: Required[str | None]
+    budgetMode: str | None
+    bidAmount: Required[float | None]
+    optimizationGoal: Required[str | None]
+    billingEvent: Required[str | None]
+    promotedObject: Required[JsonValue]
+    targeting: Required[JsonValue]
+    schedule: Required[AdAccountBoostRequestSchedule | None]
+    adSchedule: JsonValue
+
+
 class AdPresetWelcomeMessage(TypedDict, total=False):
     text: Required[str]
     prefillText: Required[str]
@@ -16285,6 +16323,31 @@ class CreateAdAccountHighDemandPeriodResponseOption1(TypedDict, total=False):
     objectId: Required[str]
 
 
+class ListAdAccountLiveCampaignsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    status: str
+
+
+class ListAdAccountLiveCampaignsResponseMeta(TypedDict, total=False):
+    platform: Required[str]
+    currency: Required[str]
+    readAt: Required[str]
+
+
+class ListAdAccountLiveCampaignsResponse(TypedDict, total=False):
+    data: Required[list[LiveCampaign]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountLiveCampaignsResponseMeta]
+
+
+class ListAdAccountLiveAdSetsResponse(TypedDict, total=False):
+    data: Required[list[LiveAdSet]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountLiveCampaignsResponseMeta]
+
+
 class ListAdAccountActivityQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -26251,6 +26314,9 @@ CreateAdAccountHighDemandPeriodQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountHighDemandPeriodResponse: TypeAlias = (
     CreateAdAccountHighDemandPeriodResponseOption1 | AdChange
 )
+ListAdAccountLiveCampaignsItem: TypeAlias = LiveCampaign
+ListAdAccountLiveAdSetsQuery: TypeAlias = ListAdAccountLiveCampaignsQuery
+ListAdAccountLiveAdSetsItem: TypeAlias = LiveAdSet
 ListAdAccountActivityResponse: TypeAlias = ListAccountLeadFormsResponse
 ListAdAccountActivityItem: TypeAlias = JsonValue
 ListAdAccountValueRuleSetsItem: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
@@ -29507,6 +29573,13 @@ __all__ = [
     "ListAdAccountLabelsItem",
     "ListAdAccountLabelsQuery",
     "ListAdAccountLabelsResponse",
+    "ListAdAccountLiveAdSetsItem",
+    "ListAdAccountLiveAdSetsQuery",
+    "ListAdAccountLiveAdSetsResponse",
+    "ListAdAccountLiveCampaignsItem",
+    "ListAdAccountLiveCampaignsQuery",
+    "ListAdAccountLiveCampaignsResponse",
+    "ListAdAccountLiveCampaignsResponseMeta",
     "ListAdAccountNegativeKeywordListsItem",
     "ListAdAccountNegativeKeywordListsQuery",
     "ListAdAccountNegativeKeywordListsResponse",
@@ -30065,6 +30138,8 @@ __all__ = [
     "ListedContact",
     "ListedContactChannelOption1",
     "ListedProfile",
+    "LiveAdSet",
+    "LiveCampaign",
     "LogBreakdown",
     "LogBreakdownTopAccountsItem",
     "LogBreakdownTopApiKeysItem",

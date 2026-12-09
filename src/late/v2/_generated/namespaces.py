@@ -13443,6 +13443,142 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_live_campaigns(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveCampaignsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLiveCampaignsResponse:
+        return cast(
+            "t.ListAdAccountLiveCampaignsResponse",
+            self._transport.send(
+                operation_id="listAdAccountLiveCampaigns",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_live_campaigns(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveCampaignsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLiveCampaignsResponse:
+        return cast(
+            "t.ListAdAccountLiveCampaignsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountLiveCampaigns",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_live_campaigns_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveCampaignsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountLiveCampaignsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountLiveCampaignsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountLiveCampaigns",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_live_campaigns_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveCampaignsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountLiveCampaignsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountLiveCampaignsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountLiveCampaigns",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_live_ad_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLiveAdSetsResponse:
+        return cast(
+            "t.ListAdAccountLiveAdSetsResponse",
+            self._transport.send(
+                operation_id="listAdAccountLiveAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_live_ad_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLiveAdSetsResponse:
+        return cast(
+            "t.ListAdAccountLiveAdSetsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountLiveAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_live_ad_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountLiveAdSetsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountLiveAdSetsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountLiveAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_live_ad_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLiveAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountLiveAdSetsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountLiveAdSetsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountLiveAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_activity(
         self,
         *,
