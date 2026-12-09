@@ -25449,6 +25449,7 @@ class ListPostsQuery(TypedDict, total=False):
     fromDate: str
     toDate: str
     externalId: str
+    platform: str
     sort: Literal["scheduled-desc", "scheduled-asc", "created-desc", "created-asc"]
     include: str
 
