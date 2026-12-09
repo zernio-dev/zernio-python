@@ -25,6 +25,10 @@ class YouTubePostEditOptions(TypedDict, total=False):
     defaultAudioLanguage: str
 
 
+class ParkAccountsRequest(TypedDict, total=False):
+    accountIds: Required[list[str]]
+
+
 class CustomEndpointTest(TypedDict, total=False):
     delivered: Required[bool]
     statusCode: Required[float | None]
@@ -199,6 +203,15 @@ class ErrorErrorDetailsOption12MentionsItem(TypedDict, total=False):
     name: str
 
 
+class ErrorErrorDetailsOption12FilesItem(TypedDict, total=False):
+    url: Required[str]
+    reason: Required[
+        Literal[
+            "empty", "too_small", "blank", "truncated", "no_video_track", "not_an_image"
+        ]
+    ]
+
+
 class ErrorErrorDetailsOption12ErrorsItem(TypedDict, total=False):
     code: Required[str]
     message: Required[str]
@@ -222,6 +235,7 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     ownerAppId: str
     authorUrn: str
     mentions: list[ErrorErrorDetailsOption12MentionsItem]
+    files: list[ErrorErrorDetailsOption12FilesItem]
     appId: str
     accountCount: float
     siteId: str
@@ -858,7 +872,8 @@ class Account(TypedDict, total=False):
     displayName: Required[str | None]
     profilePicture: Required[str | None]
     profileUrl: Required[str | None]
-    status: Required[Literal["connected", "disconnected"]]
+    status: Required[Literal["connected", "disconnected", "parked"]]
+    parkedAt: Required[str | None]
     platformStatus: Required[Literal["active", "restricted"]]
     parentAccountId: Required[str | None]
     createdAt: Required[str]
@@ -1249,6 +1264,34 @@ class VideoTranscript(TypedDict, total=False):
     cues: list[VideoTranscriptCuesItem]
     srt: str
     availableTracks: Required[list[VideoTranscriptAvailableTracksItem]]
+
+
+class ParkAccountsResultResultsItem(TypedDict, total=False):
+    accountId: Required[str]
+    result: Required[Literal["parked", "skipped"]]
+    reason: Literal[
+        "not_found",
+        "already_parked",
+        "owner_not_eligible",
+        "connected_under_30d",
+        "reparked_too_soon",
+        "would_leave_under_100",
+        "parking_unavailable",
+    ]
+
+
+class ParkAccountsResult(TypedDict, total=False):
+    results: Required[list[ParkAccountsResultResultsItem]]
+
+
+class UnparkAccountsResultResultsItem(TypedDict, total=False):
+    accountId: Required[str]
+    result: Required[Literal["unparked", "skipped"]]
+    reason: Literal["not_found", "not_parked"]
+
+
+class UnparkAccountsResult(TypedDict, total=False):
+    results: Required[list[UnparkAccountsResultResultsItem]]
 
 
 class AccountProfileMoveJobResultOption1(TypedDict, total=False):
@@ -3978,6 +4021,7 @@ class ManagedAdBudgetEnrollmentOption1(TypedDict, total=False):
     legalName: Required[str]
     feeAcceptedAt: Required[str]
     review: Required[Literal["automatic", "person"] | None]
+    refundedCents: int | None
 
 
 class ManagedAdBudgetAccountsItemPauseOption1(TypedDict, total=False):
@@ -8866,10 +8910,95 @@ class CreatedWebhook(TypedDict, total=False):
     secret: Required[str]
 
 
+class WebhookCredentials(TypedDict, total=False):
+    secret: Required[str | None]
+    customHeaders: Required[dict[str, str]]
+
+
 class WebhookTest(TypedDict, total=False):
     webhookId: Required[str]
     event: Required[str]
     delivered: Required[bool]
+
+
+class TeamWebhookDelivery(TypedDict, total=False):
+    id: Required[str]
+    eventId: Required[str]
+    event: Required[str]
+    status: Required[str]
+    statusCode: Required[float | None]
+    url: Required[str]
+    errorMessage: Required[str | None]
+    attemptNumber: Required[float]
+    responseTimeMs: Required[float | None]
+    createdAt: Required[str]
+    payload: JsonValue
+    responseBody: str | None
+    webhookId: Required[str]
+    webhookName: Required[str | None]
+
+
+class WebhookDeliveryStats(TypedDict, total=False):
+    webhookId: Required[str]
+    deliveries: Required[float]
+    failed: Required[float]
+    lastDeliveredAt: Required[str | None]
+
+
+class WebhookDeliveryBucket(TypedDict, total=False):
+    startsAt: Required[str]
+    deliveries: Required[float]
+    failed: Required[float]
+
+
+class WebhookDeliveryBreakdown(TypedDict, total=False):
+    byStatus: Required[dict[str, float]]
+    byEvent: Required[dict[str, float]]
+    latencyAvgMs: Required[float]
+    latencyP95Ms: Required[float]
+
+
+class LogBucket(TypedDict, total=False):
+    startsAt: Required[str]
+    logs: Required[float]
+    failed: Required[float]
+
+
+class LogBreakdownTopRoutesItem(TypedDict, total=False):
+    route: Required[str]
+    logs: Required[float]
+
+
+class LogBreakdownTopAccountsItem(TypedDict, total=False):
+    accountId: Required[str]
+    label: Required[str | None]
+    logs: Required[float]
+
+
+class LogBreakdownTopErrorsItem(TypedDict, total=False):
+    errorMessage: Required[str]
+    logs: Required[float]
+
+
+class LogBreakdownTopApiKeysItem(TypedDict, total=False):
+    apiKeyId: Required[str]
+    label: Required[str | None]
+    logs: Required[float]
+
+
+class LogBreakdown(TypedDict, total=False):
+    byStatus: Required[dict[str, float]]
+    byType: Required[dict[str, float]]
+    byPlatform: Required[dict[str, float]]
+    byStatusCode: Required[dict[str, float]]
+    topRoutes: Required[list[LogBreakdownTopRoutesItem]]
+    distinctRoutes: Required[float]
+    topAccounts: Required[list[LogBreakdownTopAccountsItem]]
+    distinctAccounts: Required[float]
+    topErrors: Required[list[LogBreakdownTopErrorsItem]]
+    distinctErrors: Required[float]
+    topApiKeys: Required[list[LogBreakdownTopApiKeysItem]]
+    distinctApiKeys: Required[float]
 
 
 class VerifiedKeyKey(TypedDict, total=False):
@@ -8908,6 +9037,7 @@ class VerifiedKey(TypedDict, total=False):
 class TeamMember(TypedDict, total=False):
     id: Required[str]
     name: Required[str | None]
+    email: str
     image: Required[str | None]
     role: Required[
         Literal["owner", "admin", "billing_admin", "member", "viewer", "approver"]
@@ -8980,6 +9110,29 @@ class EmailedInvitationsSummary(TypedDict, total=False):
 class EmailedInvitations(TypedDict, total=False):
     results: Required[list[EmailedInvitationsResultsItem]]
     summary: Required[EmailedInvitationsSummary]
+
+
+class ResentInvitation(TypedDict, total=False):
+    id: Required[str]
+    expiresAt: Required[str]
+    inviteUrl: Required[str]
+    inviteeEmail: str
+    emailResent: Required[bool]
+
+
+class TeamAuditEntryActorOption1(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    image: Required[str | None]
+
+
+class TeamAuditEntry(TypedDict, total=False):
+    id: Required[str]
+    action: Required[str]
+    actor: Required[TeamAuditEntryActorOption1 | None]
+    target: Required[TeamAuditEntryActorOption1 | None]
+    payload: Required[dict[str, JsonValue]]
+    createdAt: Required[str]
 
 
 class ApiKey(TypedDict, total=False):
@@ -9168,6 +9321,41 @@ class XPricing(TypedDict, total=False):
     lastVerified: Required[str]
     tiers: Required[list[XPricingTiersItem]]
     operations: Required[list[XPricingOperationsItem]]
+
+
+class BillingInvoiceCardOption1(TypedDict, total=False):
+    brand: Required[str]
+    last4: Required[str | None]
+
+
+class BillingInvoice(TypedDict, total=False):
+    id: Required[str]
+    number: Required[str | None]
+    kind: Required[
+        Literal["bill", "usage", "topup", "auto_recharge", "payout", "other"]
+    ]
+    label: Required[str]
+    status: Required[Literal["paid", "open", "uncollectible"]]
+    failed: Required[bool]
+    amountCents: Required[float]
+    accountsCents: Required[float | None]
+    createdAt: Required[str]
+    topupId: Required[str | None]
+    bonusCents: Required[float | None]
+    card: Required[BillingInvoiceCardOption1 | None]
+    pdfUrl: Required[str | None]
+    pageUrl: Required[str | None]
+    hasReceipt: Required[bool]
+
+
+class BillingInvoiceReceipt(TypedDict, total=False):
+    url: Required[str]
+    format: Required[Literal["pdf", "page"]]
+    invoiceUrl: Required[str | None]
+    receiptUrl: Required[str | None]
+    amountCents: Required[float]
+    taxCents: Required[float]
+    chargedCents: Required[float]
 
 
 class Feedback(TypedDict, total=False):
@@ -11802,6 +11990,8 @@ class ListedProfile(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     isOverLimit: bool
+    accountUsernames: list[str]
+    accountCount: int
 
 
 class Profile(TypedDict, total=False):
@@ -13620,7 +13810,7 @@ class ListAccountsQuery(TypedDict, total=False):
     cursor: str
     profileId: str
     platform: str
-    status: Literal["connected", "disconnected"]
+    status: Literal["connected", "disconnected", "parked"]
     includeOverLimit: bool
     include: str
 
@@ -22611,6 +22801,23 @@ class CreateWebhookTestBody(TypedDict, total=False):
     ]
 
 
+class ListTeamWebhookDeliveriesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    fromDate: str
+    toDate: str
+    status: Literal["success", "failed"]
+    event: str
+    eventId: str
+    include: str
+    webhookId: str
+
+
+class ListTeamWebhookDeliveriesResponse(TypedDict, total=False):
+    data: Required[list[TeamWebhookDelivery]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class ListWebhookDeliveriesQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -22647,6 +22854,45 @@ class CreateWebhookRedeliveryResponse(TypedDict, total=False):
     eventId: Required[str]
 
 
+class GetWebhookDeliveryStatsResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["webhook-deliveries"]]
+    days: Required[float]
+
+
+class GetWebhookDeliveryStatsResponse(TypedDict, total=False):
+    data: Required[list[WebhookDeliveryStats]]
+    meta: Required[GetWebhookDeliveryStatsResponseMeta]
+
+
+class GetWebhookDeliveryTimeseriesQuery(TypedDict, total=False):
+    days: int
+    bucketSeconds: int
+    webhookId: str
+    status: Literal["success", "failed"]
+    event: str
+
+
+class GetWebhookDeliveryTimeseriesResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["webhook-deliveries"]]
+    days: Required[float]
+    bucketSeconds: Required[float]
+
+
+class GetWebhookDeliveryTimeseriesResponse(TypedDict, total=False):
+    data: Required[list[WebhookDeliveryBucket]]
+    meta: Required[GetWebhookDeliveryTimeseriesResponseMeta]
+
+
+class GetWebhookDeliveryBreakdownQuery(TypedDict, total=False):
+    days: int
+    webhookId: str
+
+
+class GetWebhookDeliveryBreakdownResponse(TypedDict, total=False):
+    data: Required[WebhookDeliveryBreakdown]
+    meta: Required[GetWebhookDeliveryStatsResponseMeta]
+
+
 class ListLogsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -22654,12 +22900,19 @@ class ListLogsQuery(TypedDict, total=False):
     toDate: str
     type: Required[str]
     status: str
+    excludeStatus: str
     platform: str
+    excludePlatform: str
     accountId: str
     profileId: str
+    apiKeyId: str
+    errorMessage: str
+    statusCode: int
+    route: str
+    includeReadReceipts: bool
     postId: str
     requestId: str
-    includeReadReceipts: bool
+    search: str
     include: str
 
 
@@ -22667,7 +22920,12 @@ class ListLogsResponseDataItem(TypedDict, total=False):
     id: Required[str]
     type: Required[
         Literal[
-            "publishing", "connections", "messaging", "workflow_event", "api_request"
+            "publishing",
+            "connections",
+            "messaging",
+            "workflow_event",
+            "api_request",
+            "automation",
         ]
     ]
     createdAt: Required[str]
@@ -22687,6 +22945,16 @@ class ListLogsResponseDataItem(TypedDict, total=False):
     apiKeyId: Required[str | None]
     method: Required[str | None]
     path: Required[str | None]
+    pathPattern: Required[str | None]
+    operationId: Required[str | None]
+    endpoint: Required[str | None]
+    contentPreview: Required[str | None]
+    mediaCount: Required[float | None]
+    userAgent: Required[str | None]
+    ipAddress: Required[str | None]
+    connectionMethod: Required[str | None]
+    connectedUsername: Required[str | None]
+    username: Required[str | None]
     statusCode: Required[float | None]
     durationMs: Required[float | None]
     errorCode: Required[str | None]
@@ -22699,6 +22967,55 @@ class ListLogsResponseDataItem(TypedDict, total=False):
 class ListLogsResponse(TypedDict, total=False):
     data: Required[list[ListLogsResponseDataItem]]
     pagination: Required[PlatformQueryPagePagination]
+
+
+class GetLogTimeseriesQuery(TypedDict, total=False):
+    fromDate: str
+    toDate: str
+    bucketSeconds: int
+    type: Required[str]
+    status: str
+    excludeStatus: str
+    platform: str
+    excludePlatform: str
+    accountId: str
+    profileId: str
+    apiKeyId: str
+    errorMessage: str
+    statusCode: int
+    route: str
+    includeReadReceipts: bool
+
+
+class GetLogTimeseriesResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["logs"]]
+    fromDate: Required[str]
+    toDate: Required[str]
+    bucketSeconds: Required[float]
+
+
+class GetLogTimeseriesResponse(TypedDict, total=False):
+    data: Required[list[LogBucket]]
+    meta: Required[GetLogTimeseriesResponseMeta]
+
+
+class GetLogBreakdownQuery(TypedDict, total=False):
+    fromDate: str
+    toDate: str
+    type: Required[str]
+    search: str
+    includeReadReceipts: bool
+
+
+class GetLogBreakdownResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["logs"]]
+    fromDate: Required[str]
+    toDate: Required[str]
+
+
+class GetLogBreakdownResponse(TypedDict, total=False):
+    data: Required[LogBreakdown]
+    meta: Required[GetLogBreakdownResponseMeta]
 
 
 class ListTeamMembersResponse(TypedDict, total=False):
@@ -22730,6 +23047,11 @@ class CreateTeamInvitationsBody(TypedDict, total=False):
         ]
     ]
     emails: list[str]
+
+
+class ListTeamAuditLogResponse(TypedDict, total=False):
+    data: Required[list[TeamAuditEntry]]
+    pagination: Required[PlatformQueryPagePagination]
 
 
 class ListApiKeysResponse(TypedDict, total=False):
@@ -22779,6 +23101,11 @@ class GetMessageUsageQuery(TypedDict, total=False):
     number: str
     profileId: str
     groupBy: Literal["day", "number", "profile"]
+
+
+class ListBillingInvoicesResponse(TypedDict, total=False):
+    data: Required[list[BillingInvoice]]
+    pagination: Required[PlatformQueryPagePagination]
 
 
 class CreateFeedbackBodyAgent(TypedDict, total=False):
@@ -23095,6 +23422,7 @@ class ListProfilesQuery(TypedDict, total=False):
     name: str
     externalId: str
     includeOverLimit: bool
+    include: str
 
 
 class ListProfilesResponse(TypedDict, total=False):
@@ -25110,6 +25438,10 @@ CreateExternalPostsSyncResponse: TypeAlias = ExternalPostsSyncJob
 CreateYouTubeVideoEditBody: TypeAlias = YouTubeVideoEdit
 CreateYouTubeVideoEditResponse: TypeAlias = YouTubeVideoEditJob
 GetYouTubeVideoCaptionsResponse: TypeAlias = VideoTranscript
+ParkAccountsBody: TypeAlias = ParkAccountsRequest
+ParkAccountsResponse: TypeAlias = ParkAccountsResult
+UnparkAccountsBody: TypeAlias = ParkAccountsRequest
+UnparkAccountsResponse: TypeAlias = UnparkAccountsResult
 CreateAccountProfileMoveResponse: TypeAlias = AccountProfileMoveJob
 GetAccountRelationshipResponse: TypeAlias = AccountRelationship
 GetAccountSettingsResponse: TypeAlias = AccountSettings
@@ -26073,8 +26405,11 @@ CreateWebhookResponse: TypeAlias = CreatedWebhook
 GetWebhookResponse: TypeAlias = Webhook
 UpdateWebhookResponse: TypeAlias = Webhook
 DeleteWebhookResponse: TypeAlias = DeletedResource
+GetWebhookCredentialsResponse: TypeAlias = WebhookCredentials
 CreateWebhookTestResponse: TypeAlias = WebhookTest
+ListTeamWebhookDeliveriesItem: TypeAlias = TeamWebhookDelivery
 ListWebhookDeliveriesItem: TypeAlias = ListWebhookDeliveriesResponseDataItem
+GetWebhookDeliveryStatsQuery: TypeAlias = BacktestAutomationDraftQuery
 ListLogsItem: TypeAlias = ListLogsResponseDataItem
 ListPostLogsQuery: TypeAlias = ListExternalPostsQuery
 ListPostLogsResponse: TypeAlias = ListLogsResponse
@@ -26084,6 +26419,9 @@ ListTeamMembersQuery: TypeAlias = ListOAuthAppsQuery
 ListTeamMembersItem: TypeAlias = TeamMember
 RemoveTeamMemberResponse: TypeAlias = RemovedTeamMember | TeamMemberRemovalJob
 CreateTeamInvitationsResponse: TypeAlias = LinkInvitation | EmailedInvitations
+ResendTeamInvitationResponse: TypeAlias = ResentInvitation
+ListTeamAuditLogQuery: TypeAlias = ListOAuthAppsQuery
+ListTeamAuditLogItem: TypeAlias = TeamAuditEntry
 ListApiKeysQuery: TypeAlias = ListOAuthAppsQuery
 ListApiKeysItem: TypeAlias = ApiKey
 CreateApiKeyResponse: TypeAlias = CreatedApiKey
@@ -26093,6 +26431,9 @@ GetCallUsageResponse: TypeAlias = CallUsage
 GetMessageUsageResponse: TypeAlias = MessageUsage
 GetBillingResponse: TypeAlias = Billing
 GetXPricingResponse: TypeAlias = XPricing
+ListBillingInvoicesQuery: TypeAlias = ListOAuthAppsQuery
+ListBillingInvoicesItem: TypeAlias = BillingInvoice
+GetBillingInvoiceReceiptResponse: TypeAlias = BillingInvoiceReceipt
 CreateFeedbackResponse: TypeAlias = Feedback
 DeleteConnectedAppResponse: TypeAlias = RevokedConnectedApp
 ListSupportRunsItem: TypeAlias = SupportRun
@@ -26642,6 +26983,9 @@ __all__ = [
     "Billing",
     "BillingBalanceOption1",
     "BillingCaps",
+    "BillingInvoice",
+    "BillingInvoiceCardOption1",
+    "BillingInvoiceReceipt",
     "BillingPeriod",
     "BillingPlan",
     "BillingPlanLimitsOption1",
@@ -27740,6 +28084,7 @@ __all__ = [
     "ErrorErrorDetailsOption12",
     "ErrorErrorDetailsOption12ErrorsItem",
     "ErrorErrorDetailsOption12FailedItem",
+    "ErrorErrorDetailsOption12FilesItem",
     "ErrorErrorDetailsOption12MentionsItem",
     "ErrorErrorDetailsOption13",
     "ErrorErrorDetailsOption13Stages",
@@ -27984,6 +28329,7 @@ __all__ = [
     "GetBalanceResponse",
     "GetBalanceTopUpInvoiceResponse",
     "GetBalanceTopUpReceiptResponse",
+    "GetBillingInvoiceReceiptResponse",
     "GetBillingResponse",
     "GetBlogArticleResponse",
     "GetBlogResponse",
@@ -28111,6 +28457,12 @@ __all__ = [
     "GetJobResultResponse",
     "GetLeadFormQuery",
     "GetLeadFormResponse",
+    "GetLogBreakdownQuery",
+    "GetLogBreakdownResponse",
+    "GetLogBreakdownResponseMeta",
+    "GetLogTimeseriesQuery",
+    "GetLogTimeseriesResponse",
+    "GetLogTimeseriesResponseMeta",
     "GetManagedAdAccountMerchantCenterResponse",
     "GetManagedAdAccountPageResponse",
     "GetManagedAdAccountResponse",
@@ -28234,6 +28586,15 @@ __all__ = [
     "GetUsageResponse",
     "GetVerificationResponse",
     "GetWeChatIpAllowlistResponse",
+    "GetWebhookCredentialsResponse",
+    "GetWebhookDeliveryBreakdownQuery",
+    "GetWebhookDeliveryBreakdownResponse",
+    "GetWebhookDeliveryStatsQuery",
+    "GetWebhookDeliveryStatsResponse",
+    "GetWebhookDeliveryStatsResponseMeta",
+    "GetWebhookDeliveryTimeseriesQuery",
+    "GetWebhookDeliveryTimeseriesResponse",
+    "GetWebhookDeliveryTimeseriesResponseMeta",
     "GetWebhookResponse",
     "GetWebhookSubscriptionResponse",
     "GetWhatsAppAccountResponse",
@@ -28564,6 +28925,9 @@ __all__ = [
     "ListBalanceTopUpsItem",
     "ListBalanceTopUpsQuery",
     "ListBalanceTopUpsResponse",
+    "ListBillingInvoicesItem",
+    "ListBillingInvoicesQuery",
+    "ListBillingInvoicesResponse",
     "ListBlogArticlesItem",
     "ListBlogArticlesQuery",
     "ListBlogArticlesResponse",
@@ -28917,9 +29281,15 @@ __all__ = [
     "ListTargetingPresetsItem",
     "ListTargetingPresetsQuery",
     "ListTargetingPresetsResponse",
+    "ListTeamAuditLogItem",
+    "ListTeamAuditLogQuery",
+    "ListTeamAuditLogResponse",
     "ListTeamMembersItem",
     "ListTeamMembersQuery",
     "ListTeamMembersResponse",
+    "ListTeamWebhookDeliveriesItem",
+    "ListTeamWebhookDeliveriesQuery",
+    "ListTeamWebhookDeliveriesResponse",
     "ListTotal",
     "ListTrackingAdAccountsQuery",
     "ListTrackingAdAccountsResponse",
@@ -29026,6 +29396,12 @@ __all__ = [
     "ListedContact",
     "ListedContactChannelOption1",
     "ListedProfile",
+    "LogBreakdown",
+    "LogBreakdownTopAccountsItem",
+    "LogBreakdownTopApiKeysItem",
+    "LogBreakdownTopErrorsItem",
+    "LogBreakdownTopRoutesItem",
+    "LogBucket",
     "LookupManagedAdsRegistryBody",
     "LookupManagedAdsRegistryResponse",
     "LookupSmsNumberQuery",
@@ -29129,6 +29505,11 @@ __all__ = [
     "OrganizationConnectionSetupOption1DnsRecord",
     "OrganizationConnectionSetupOption2",
     "OrganizationUser",
+    "ParkAccountsBody",
+    "ParkAccountsRequest",
+    "ParkAccountsResponse",
+    "ParkAccountsResult",
+    "ParkAccountsResultResultsItem",
     "PauseAutomationResponse",
     "PauseCreatorCampaignResponse",
     "PayoutBatch",
@@ -29375,6 +29756,8 @@ __all__ = [
     "ResendCreatorCampaignInviteResponse",
     "ResendManagedBusinessEmailCodeResponse",
     "ResendSmsRegistrationCodeResponse",
+    "ResendTeamInvitationResponse",
+    "ResentInvitation",
     "ReserveImessageAvailableNumberResponse",
     "RespondToPhoneNumberRemediationBody",
     "RespondToPhoneNumberRemediationBodyAddress",
@@ -29601,9 +29984,12 @@ __all__ = [
     "TakeOverAutomationResponse",
     "TargetingPreset",
     "TargetingSpec",
+    "TeamAuditEntry",
+    "TeamAuditEntryActorOption1",
     "TeamMember",
     "TeamMemberRemovalJob",
     "TeamMemberRemovalJobResultOption1",
+    "TeamWebhookDelivery",
     "TelegramDestination",
     "TelegramPlatformOptions",
     "TelegramPostEdit",
@@ -29714,6 +30100,10 @@ __all__ = [
     "UnlinkTrackingDestinationCampaignsResponse",
     "UnlinkWhatsAppCatalogQuery",
     "UnlinkWhatsAppCatalogResponse",
+    "UnparkAccountsBody",
+    "UnparkAccountsResponse",
+    "UnparkAccountsResult",
+    "UnparkAccountsResultResultsItem",
     "UnpinDiscordMessageResponse",
     "UnshareTrackingTagQuery",
     "UpdateAccountBody",
@@ -30090,6 +30480,10 @@ __all__ = [
     "VideoTranscriptCuesItem",
     "WeChatIpAllowlist",
     "Webhook",
+    "WebhookCredentials",
+    "WebhookDeliveryBreakdown",
+    "WebhookDeliveryBucket",
+    "WebhookDeliveryStats",
     "WebhookSubscription",
     "WebhookSubscriptionOption1",
     "WebhookSubscriptionOption2",

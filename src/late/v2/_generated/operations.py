@@ -236,6 +236,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getYouTubeVideoCaptions": OperationSpec(
         method="GET", path="/accounts/{accountId}/youtube-videos/{videoId}/captions"
     ),
+    "parkAccounts": OperationSpec(
+        method="POST", path="/accounts/park", idempotency_required=True
+    ),
+    "unparkAccounts": OperationSpec(
+        method="POST", path="/accounts/unpark", idempotency_required=True
+    ),
     "createAccountProfileMove": OperationSpec(
         method="POST",
         path="/accounts/{accountId}/profile-moves",
@@ -2753,8 +2759,14 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getWebhook": OperationSpec(method="GET", path="/webhooks/{webhookId}"),
     "updateWebhook": OperationSpec(method="PATCH", path="/webhooks/{webhookId}"),
     "deleteWebhook": OperationSpec(method="DELETE", path="/webhooks/{webhookId}"),
+    "getWebhookCredentials": OperationSpec(
+        method="GET", path="/webhooks/{webhookId}/credentials"
+    ),
     "createWebhookTest": OperationSpec(
         method="POST", path="/webhooks/{webhookId}/tests"
+    ),
+    "listTeamWebhookDeliveries": OperationSpec(
+        method="GET", path="/webhook-deliveries", cursor="query"
     ),
     "listWebhookDeliveries": OperationSpec(
         method="GET", path="/webhooks/{webhookId}/deliveries", cursor="query"
@@ -2764,10 +2776,21 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/webhooks/{webhookId}/deliveries/{deliveryId}/redeliveries",
         idempotency_required=True,
     ),
+    "getWebhookDeliveryStats": OperationSpec(
+        method="GET", path="/metrics/webhook-deliveries/per-webhook"
+    ),
+    "getWebhookDeliveryTimeseries": OperationSpec(
+        method="GET", path="/metrics/webhook-deliveries/timeseries"
+    ),
+    "getWebhookDeliveryBreakdown": OperationSpec(
+        method="GET", path="/metrics/webhook-deliveries/breakdown"
+    ),
     "listLogs": OperationSpec(method="GET", path="/logs", cursor="query"),
     "listPostLogs": OperationSpec(
         method="GET", path="/posts/{postId}/logs", cursor="query"
     ),
+    "getLogTimeseries": OperationSpec(method="GET", path="/metrics/logs/timeseries"),
+    "getLogBreakdown": OperationSpec(method="GET", path="/metrics/logs/breakdown"),
     "verifyAuth": OperationSpec(method="GET", path="/auth/verify"),
     "listTeamMembers": OperationSpec(
         method="GET", path="/team/members", cursor="query"
@@ -2781,6 +2804,14 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createTeamInvitations": OperationSpec(
         method="POST", path="/team/invitations", idempotency_required=True
     ),
+    "resendTeamInvitation": OperationSpec(
+        method="POST",
+        path="/team/invitations/{invitationId}/resend",
+        idempotency_required=True,
+    ),
+    "listTeamAuditLog": OperationSpec(
+        method="GET", path="/team/audit-log", cursor="query"
+    ),
     "listApiKeys": OperationSpec(method="GET", path="/api-keys", cursor="query"),
     "createApiKey": OperationSpec(method="POST", path="/api-keys"),
     "deleteApiKey": OperationSpec(method="DELETE", path="/api-keys/{keyId}"),
@@ -2789,6 +2820,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getMessageUsage": OperationSpec(method="GET", path="/usage/messages"),
     "getBilling": OperationSpec(method="GET", path="/billing"),
     "getXPricing": OperationSpec(method="GET", path="/billing/x-pricing"),
+    "listBillingInvoices": OperationSpec(
+        method="GET", path="/billing/invoices", cursor="query"
+    ),
+    "getBillingInvoiceReceipt": OperationSpec(
+        method="GET", path="/billing/invoices/{invoiceId}/receipt"
+    ),
     "createFeedback": OperationSpec(method="POST", path="/feedback"),
     "listConnectedApps": OperationSpec(method="GET", path="/connected-apps"),
     "deleteConnectedApp": OperationSpec(

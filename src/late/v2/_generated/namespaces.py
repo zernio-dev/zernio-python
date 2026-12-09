@@ -5324,6 +5324,46 @@ class AccountsNamespace:
             ),
         )
 
+    def park_accounts(
+        self, *, body: t.ParkAccountsBody, **options: Unpack[CallOptions]
+    ) -> t.ParkAccountsResponse:
+        return cast(
+            "t.ParkAccountsResponse",
+            self._transport.send(
+                operation_id="parkAccounts", body=body, options=options
+            ),
+        )
+
+    async def apark_accounts(
+        self, *, body: t.ParkAccountsBody, **options: Unpack[CallOptions]
+    ) -> t.ParkAccountsResponse:
+        return cast(
+            "t.ParkAccountsResponse",
+            await self._transport.asend(
+                operation_id="parkAccounts", body=body, options=options
+            ),
+        )
+
+    def unpark_accounts(
+        self, *, body: t.UnparkAccountsBody, **options: Unpack[CallOptions]
+    ) -> t.UnparkAccountsResponse:
+        return cast(
+            "t.UnparkAccountsResponse",
+            self._transport.send(
+                operation_id="unparkAccounts", body=body, options=options
+            ),
+        )
+
+    async def aunpark_accounts(
+        self, *, body: t.UnparkAccountsBody, **options: Unpack[CallOptions]
+    ) -> t.UnparkAccountsResponse:
+        return cast(
+            "t.UnparkAccountsResponse",
+            await self._transport.asend(
+                operation_id="unparkAccounts", body=body, options=options
+            ),
+        )
+
     def create_account_profile_move(
         self,
         *,
@@ -17943,6 +17983,128 @@ class MetricsNamespace:
             "AsyncIterator[t.GetCreatorCampaignMetricsItem]",
             self._transport.apaginate(
                 operation_id="getCreatorCampaignMetrics", query=query, options=options
+            ),
+        )
+
+    def get_webhook_delivery_stats(
+        self,
+        *,
+        query: t.GetWebhookDeliveryStatsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWebhookDeliveryStatsResponse:
+        return cast(
+            "t.GetWebhookDeliveryStatsResponse",
+            self._transport.send(
+                operation_id="getWebhookDeliveryStats", query=query, options=options
+            ),
+        )
+
+    async def aget_webhook_delivery_stats(
+        self,
+        *,
+        query: t.GetWebhookDeliveryStatsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWebhookDeliveryStatsResponse:
+        return cast(
+            "t.GetWebhookDeliveryStatsResponse",
+            await self._transport.asend(
+                operation_id="getWebhookDeliveryStats", query=query, options=options
+            ),
+        )
+
+    def get_webhook_delivery_timeseries(
+        self,
+        *,
+        query: t.GetWebhookDeliveryTimeseriesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWebhookDeliveryTimeseriesResponse:
+        return cast(
+            "t.GetWebhookDeliveryTimeseriesResponse",
+            self._transport.send(
+                operation_id="getWebhookDeliveryTimeseries",
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_webhook_delivery_timeseries(
+        self,
+        *,
+        query: t.GetWebhookDeliveryTimeseriesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWebhookDeliveryTimeseriesResponse:
+        return cast(
+            "t.GetWebhookDeliveryTimeseriesResponse",
+            await self._transport.asend(
+                operation_id="getWebhookDeliveryTimeseries",
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_webhook_delivery_breakdown(
+        self,
+        *,
+        query: t.GetWebhookDeliveryBreakdownQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWebhookDeliveryBreakdownResponse:
+        return cast(
+            "t.GetWebhookDeliveryBreakdownResponse",
+            self._transport.send(
+                operation_id="getWebhookDeliveryBreakdown", query=query, options=options
+            ),
+        )
+
+    async def aget_webhook_delivery_breakdown(
+        self,
+        *,
+        query: t.GetWebhookDeliveryBreakdownQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetWebhookDeliveryBreakdownResponse:
+        return cast(
+            "t.GetWebhookDeliveryBreakdownResponse",
+            await self._transport.asend(
+                operation_id="getWebhookDeliveryBreakdown", query=query, options=options
+            ),
+        )
+
+    def get_log_timeseries(
+        self, *, query: t.GetLogTimeseriesQuery, **options: Unpack[CallOptions]
+    ) -> t.GetLogTimeseriesResponse:
+        return cast(
+            "t.GetLogTimeseriesResponse",
+            self._transport.send(
+                operation_id="getLogTimeseries", query=query, options=options
+            ),
+        )
+
+    async def aget_log_timeseries(
+        self, *, query: t.GetLogTimeseriesQuery, **options: Unpack[CallOptions]
+    ) -> t.GetLogTimeseriesResponse:
+        return cast(
+            "t.GetLogTimeseriesResponse",
+            await self._transport.asend(
+                operation_id="getLogTimeseries", query=query, options=options
+            ),
+        )
+
+    def get_log_breakdown(
+        self, *, query: t.GetLogBreakdownQuery, **options: Unpack[CallOptions]
+    ) -> t.GetLogBreakdownResponse:
+        return cast(
+            "t.GetLogBreakdownResponse",
+            self._transport.send(
+                operation_id="getLogBreakdown", query=query, options=options
+            ),
+        )
+
+    async def aget_log_breakdown(
+        self, *, query: t.GetLogBreakdownQuery, **options: Unpack[CallOptions]
+    ) -> t.GetLogBreakdownResponse:
+        return cast(
+            "t.GetLogBreakdownResponse",
+            await self._transport.asend(
+                operation_id="getLogBreakdown", query=query, options=options
             ),
         )
 
@@ -33873,6 +34035,30 @@ class WebhooksNamespace:
             ),
         )
 
+    def get_webhook_credentials(
+        self, *, webhook_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWebhookCredentialsResponse:
+        return cast(
+            "t.GetWebhookCredentialsResponse",
+            self._transport.send(
+                operation_id="getWebhookCredentials",
+                path={"webhookId": webhook_id},
+                options=options,
+            ),
+        )
+
+    async def aget_webhook_credentials(
+        self, *, webhook_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWebhookCredentialsResponse:
+        return cast(
+            "t.GetWebhookCredentialsResponse",
+            await self._transport.asend(
+                operation_id="getWebhookCredentials",
+                path={"webhookId": webhook_id},
+                options=options,
+            ),
+        )
+
     def create_webhook_test(
         self,
         *,
@@ -33904,6 +34090,58 @@ class WebhooksNamespace:
                 path={"webhookId": webhook_id},
                 body=body,
                 options=options,
+            ),
+        )
+
+    def list_team_webhook_deliveries(
+        self,
+        *,
+        query: t.ListTeamWebhookDeliveriesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamWebhookDeliveriesResponse:
+        return cast(
+            "t.ListTeamWebhookDeliveriesResponse",
+            self._transport.send(
+                operation_id="listTeamWebhookDeliveries", query=query, options=options
+            ),
+        )
+
+    async def alist_team_webhook_deliveries(
+        self,
+        *,
+        query: t.ListTeamWebhookDeliveriesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamWebhookDeliveriesResponse:
+        return cast(
+            "t.ListTeamWebhookDeliveriesResponse",
+            await self._transport.asend(
+                operation_id="listTeamWebhookDeliveries", query=query, options=options
+            ),
+        )
+
+    def list_team_webhook_deliveries_all(
+        self,
+        *,
+        query: t.ListTeamWebhookDeliveriesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTeamWebhookDeliveriesItem]:
+        return cast(
+            "Iterator[t.ListTeamWebhookDeliveriesItem]",
+            self._transport.paginate(
+                operation_id="listTeamWebhookDeliveries", query=query, options=options
+            ),
+        )
+
+    def alist_team_webhook_deliveries_all(
+        self,
+        *,
+        query: t.ListTeamWebhookDeliveriesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTeamWebhookDeliveriesItem]:
+        return cast(
+            "AsyncIterator[t.ListTeamWebhookDeliveriesItem]",
+            self._transport.apaginate(
+                operation_id="listTeamWebhookDeliveries", query=query, options=options
             ),
         )
 
@@ -34230,6 +34468,82 @@ class TeamNamespace:
             ),
         )
 
+    def resend_team_invitation(
+        self, *, invitation_id: str, **options: Unpack[CallOptions]
+    ) -> t.ResendTeamInvitationResponse:
+        return cast(
+            "t.ResendTeamInvitationResponse",
+            self._transport.send(
+                operation_id="resendTeamInvitation",
+                path={"invitationId": invitation_id},
+                options=options,
+            ),
+        )
+
+    async def aresend_team_invitation(
+        self, *, invitation_id: str, **options: Unpack[CallOptions]
+    ) -> t.ResendTeamInvitationResponse:
+        return cast(
+            "t.ResendTeamInvitationResponse",
+            await self._transport.asend(
+                operation_id="resendTeamInvitation",
+                path={"invitationId": invitation_id},
+                options=options,
+            ),
+        )
+
+    def list_team_audit_log(
+        self,
+        *,
+        query: t.ListTeamAuditLogQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamAuditLogResponse:
+        return cast(
+            "t.ListTeamAuditLogResponse",
+            self._transport.send(
+                operation_id="listTeamAuditLog", query=query, options=options
+            ),
+        )
+
+    async def alist_team_audit_log(
+        self,
+        *,
+        query: t.ListTeamAuditLogQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamAuditLogResponse:
+        return cast(
+            "t.ListTeamAuditLogResponse",
+            await self._transport.asend(
+                operation_id="listTeamAuditLog", query=query, options=options
+            ),
+        )
+
+    def list_team_audit_log_all(
+        self,
+        *,
+        query: t.ListTeamAuditLogQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTeamAuditLogItem]:
+        return cast(
+            "Iterator[t.ListTeamAuditLogItem]",
+            self._transport.paginate(
+                operation_id="listTeamAuditLog", query=query, options=options
+            ),
+        )
+
+    def alist_team_audit_log_all(
+        self,
+        *,
+        query: t.ListTeamAuditLogQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTeamAuditLogItem]:
+        return cast(
+            "AsyncIterator[t.ListTeamAuditLogItem]",
+            self._transport.apaginate(
+                operation_id="listTeamAuditLog", query=query, options=options
+            ),
+        )
+
 
 class ApiKeysNamespace:
     def __init__(self, transport: Transport) -> None:
@@ -34398,6 +34712,82 @@ class UsageAndBillingNamespace:
         return cast(
             "t.GetXPricingResponse",
             await self._transport.asend(operation_id="getXPricing", options=options),
+        )
+
+    def list_billing_invoices(
+        self,
+        *,
+        query: t.ListBillingInvoicesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListBillingInvoicesResponse:
+        return cast(
+            "t.ListBillingInvoicesResponse",
+            self._transport.send(
+                operation_id="listBillingInvoices", query=query, options=options
+            ),
+        )
+
+    async def alist_billing_invoices(
+        self,
+        *,
+        query: t.ListBillingInvoicesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListBillingInvoicesResponse:
+        return cast(
+            "t.ListBillingInvoicesResponse",
+            await self._transport.asend(
+                operation_id="listBillingInvoices", query=query, options=options
+            ),
+        )
+
+    def list_billing_invoices_all(
+        self,
+        *,
+        query: t.ListBillingInvoicesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListBillingInvoicesItem]:
+        return cast(
+            "Iterator[t.ListBillingInvoicesItem]",
+            self._transport.paginate(
+                operation_id="listBillingInvoices", query=query, options=options
+            ),
+        )
+
+    def alist_billing_invoices_all(
+        self,
+        *,
+        query: t.ListBillingInvoicesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListBillingInvoicesItem]:
+        return cast(
+            "AsyncIterator[t.ListBillingInvoicesItem]",
+            self._transport.apaginate(
+                operation_id="listBillingInvoices", query=query, options=options
+            ),
+        )
+
+    def get_billing_invoice_receipt(
+        self, *, invoice_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetBillingInvoiceReceiptResponse:
+        return cast(
+            "t.GetBillingInvoiceReceiptResponse",
+            self._transport.send(
+                operation_id="getBillingInvoiceReceipt",
+                path={"invoiceId": invoice_id},
+                options=options,
+            ),
+        )
+
+    async def aget_billing_invoice_receipt(
+        self, *, invoice_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetBillingInvoiceReceiptResponse:
+        return cast(
+            "t.GetBillingInvoiceReceiptResponse",
+            await self._transport.asend(
+                operation_id="getBillingInvoiceReceipt",
+                path={"invoiceId": invoice_id},
+                options=options,
+            ),
         )
 
 
