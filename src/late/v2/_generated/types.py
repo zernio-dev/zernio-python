@@ -13337,6 +13337,13 @@ class TrackingSite(TypedDict, total=False):
     linksOnly: Required[bool]
     checks: Required[list[TrackingSiteChecksItem]]
     setup: Required[TrackingSiteSetup]
+    trackingStatus: Required[
+        Literal[
+            "tag_not_installed", "ready", "choose_ad_account", "no_ad_account_linked"
+        ]
+        | None
+    ]
+    trackingStatusDetail: Required[str | None]
     createdAt: Required[str]
     updatedAt: Required[str]
 
@@ -24452,6 +24459,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "lead.received",
         "conversion.received",
         "tracking_site.ready",
+        "tracking_site.status_changed",
         "managed_ads.application.submitted",
         "managed_ads.application.needs_info",
         "managed_ads.application.approved",
@@ -25757,6 +25765,15 @@ class UpdateForwardingRuleBody(TypedDict, total=False):
     )
     agentPolicy: Literal["send", "rename", "only", "exclude"] | None
     agentEventName: str | None
+
+
+class ListTrackingSitesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    profileId: Required[str]
+    trackingStatus: Literal[
+        "tag_not_installed", "ready", "choose_ad_account", "no_ad_account_linked"
+    ]
 
 
 class ListTrackingSitesResponse(TypedDict, total=False):
@@ -28372,7 +28389,6 @@ ListForwardingRulesItem: TypeAlias = ForwardingRule
 CreateForwardingRuleResponse: TypeAlias = ForwardingRule
 GetForwardingRuleResponse: TypeAlias = ForwardingRule
 UpdateForwardingRuleResponse: TypeAlias = ForwardingRule
-ListTrackingSitesQuery: TypeAlias = ListForwardingRulesQuery
 ListTrackingSitesItem: TypeAlias = TrackingSite
 CreateTrackingSiteBody: TypeAlias = (
     CreateTrackingSiteBodyOption1 | CreateTrackingSiteBodyOption2

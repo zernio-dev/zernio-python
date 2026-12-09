@@ -37929,7 +37929,13 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def conversions_list_tracking_sites(
-        profile_id: str | None = None, limit: int = 50, cursor: str | None = None
+        profile_id: str | None = None,
+        tracking_status: Literal[
+            "tag_not_installed", "ready", "choose_ad_account", "no_ad_account_linked"
+        ]
+        | None = None,
+        limit: int = 50,
+        cursor: str | None = None,
     ) -> str:
         """List tracking sites
 
@@ -37937,12 +37943,16 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             profile_id
+            tracking_status: Only the sites with this `trackingStatus`, for example `no_ad_account_linked` or `choose_ad_account` to find the sites that need action. A site Zernio has not evaluated yet matches none but `tag_not_installed`.
             limit
             cursor: `pagination.nextCursor` from the previous page."""
         client = _get_client()
         try:
             response = client.conversions.list_tracking_sites(
-                profile_id=profile_id, limit=limit, cursor=cursor
+                profile_id=profile_id,
+                tracking_status=tracking_status,
+                limit=limit,
+                cursor=cursor,
             )
             return _format_response(response)
         except Exception as e:
@@ -61484,6 +61494,7 @@ def register_generated_tools(mcp, _get_client):
                 "lead.received",
                 "conversion.received",
                 "tracking_site.ready",
+                "tracking_site.status_changed",
                 "ad.status_changed",
                 "ad.created",
                 "ad.updated",
@@ -61743,6 +61754,7 @@ def register_generated_tools(mcp, _get_client):
                 "lead.received",
                 "conversion.received",
                 "tracking_site.ready",
+                "tracking_site.status_changed",
                 "ad.status_changed",
                 "ad.created",
                 "ad.updated",
@@ -62218,6 +62230,7 @@ def register_generated_tools(mcp, _get_client):
             "lead.received",
             "conversion.received",
             "tracking_site.ready",
+            "tracking_site.status_changed",
             "managed_ads.application.submitted",
             "managed_ads.application.needs_info",
             "managed_ads.application.approved",

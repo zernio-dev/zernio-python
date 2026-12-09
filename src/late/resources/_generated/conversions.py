@@ -700,6 +700,7 @@ class ConversionsResource:
         self,
         *,
         profile_id: str | None = None,
+        tracking_status: str | None = None,
         limit: int | None = 50,
         cursor: str | None = None,
     ) -> dict[str, Any]:
@@ -707,6 +708,7 @@ class ConversionsResource:
         params = self._build_query(
             {
                 "profileId": profile_id,
+                "trackingStatus": tracking_status,
                 "limit": limit,
                 "cursor": cursor,
             }
@@ -1903,6 +1905,7 @@ class ConversionsResource:
         self,
         *,
         profile_id: str | None = None,
+        tracking_status: str | None = None,
         limit: int | None = 50,
         cursor: str | None = None,
     ) -> dict[str, Any]:
@@ -1910,6 +1913,7 @@ class ConversionsResource:
         params = self._build_query(
             {
                 "profileId": profile_id,
+                "trackingStatus": tracking_status,
                 "limit": limit,
                 "cursor": cursor,
             }
