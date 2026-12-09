@@ -914,6 +914,48 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAdAccountDsaRecommendations": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/dsa-recommendations"
     ),
+    "listAdAccountPresets": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/presets"
+    ),
+    "listAdAccountRecommendations": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/recommendations", cursor="query"
+    ),
+    "applyAdAccountRecommendations": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/recommendations/applications",
+        idempotency_required=True,
+    ),
+    "dismissAdAccountRecommendations": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/recommendations/dismissals",
+        idempotency_required=True,
+    ),
+    "listAdAccountBidStrategies": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/bid-strategies", cursor="query"
+    ),
+    "createAdAccountBidStrategy": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/bid-strategies",
+        idempotency_required=True,
+    ),
+    "updateAdAccountBidStrategy": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/bid-strategies/{strategyId}",
+        idempotency_required=True,
+    ),
+    "listAdAccountSharedBudgets": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/shared-budgets", cursor="query"
+    ),
+    "createAdAccountSharedBudget": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/shared-budgets",
+        idempotency_required=True,
+    ),
+    "listAdAccountConversionActions": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/conversion-actions",
+        cursor="query",
+    ),
     "getAdAccount": OperationSpec(method="GET", path="/ad-accounts/{adAccountId}"),
     "updateAdAccount": OperationSpec(method="PATCH", path="/ad-accounts/{adAccountId}"),
     "createAdAccountFinanceRefresh": OperationSpec(
@@ -1150,6 +1192,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listAdAccountSavedAudiences": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/saved-audiences", cursor="query"
+    ),
+    "getAdAccountSavedAudience": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/saved-audiences/{savedAudienceId}",
     ),
     "listTargetingPresets": OperationSpec(
         method="GET", path="/targeting-presets", cursor="query"

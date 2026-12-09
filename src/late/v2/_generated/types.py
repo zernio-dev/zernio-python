@@ -4487,6 +4487,88 @@ class ManagedAdAccount(TypedDict, total=False):
     canResume: Required[bool]
 
 
+class AdPresetWelcomeMessage(TypedDict, total=False):
+    text: Required[str]
+    prefillText: Required[str]
+
+
+class AdPreset(TypedDict, total=False):
+    preset: Required[Literal["click_to_whatsapp"]]
+    destination: Required[Literal["whatsapp"]]
+    optimizationGoal: Required[Literal["CONVERSATIONS"]]
+    whatsappPhoneNumber: Required[str]
+    linkedBy: Required[Literal["page", "business"]]
+    welcomeMessage: Required[AdPresetWelcomeMessage]
+
+
+class GoogleAdsRecommendationImpactOption1Base(TypedDict, total=False):
+    impressions: Required[float]
+    clicks: Required[float]
+    cost: Required[float]
+    conversions: Required[float]
+    conversionsValue: Required[float]
+    videoViews: Required[float]
+
+
+class GoogleAdsRecommendationImpactOption1(TypedDict, total=False):
+    base: Required[GoogleAdsRecommendationImpactOption1Base]
+    potential: Required[GoogleAdsRecommendationImpactOption1Base]
+
+
+class GoogleAdsRecommendation(TypedDict, total=False):
+    resourceName: Required[str]
+    id: Required[str]
+    type: Required[str]
+    dismissed: Required[bool]
+    campaignId: Required[str | None]
+    campaignIds: Required[list[str]]
+    adGroupId: Required[str | None]
+    campaignBudgetId: Required[str | None]
+    impact: Required[GoogleAdsRecommendationImpactOption1 | None]
+    details: Required[dict[str, JsonValue] | None]
+
+
+class GoogleAdsRecommendationResult(TypedDict, total=False):
+    resourceName: Required[str]
+    status: Required[Literal["applied", "dismissed", "failed"]]
+    error: str
+
+
+class GoogleAdsBidStrategyTargetImpressionShareOption1(TypedDict, total=False):
+    location: Required[str]
+    percent: Required[float]
+    maxCpc: float
+
+
+class GoogleAdsBidStrategy(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    type: Required[str]
+    status: Required[str]
+    campaignCount: Required[float]
+    clicks: Required[float]
+    cost: Required[float]
+    costPerConversion: Required[float]
+    impressions: Required[float]
+    averageCpc: Required[float]
+    conversions: Required[float]
+    targetCpa: Required[float | None]
+    targetRoas: Required[float | None]
+    targetImpressionShare: Required[
+        GoogleAdsBidStrategyTargetImpressionShareOption1 | None
+    ]
+
+
+class GoogleAdsSharedBudget(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    amount: Required[float | None]
+    type: Required[Literal["daily", "lifetime"] | None]
+    deliveryMethod: Required[str | None]
+    status: Required[str | None]
+    campaignCount: Required[float]
+
+
 class AdAccountFinanceFundingSourceOption1(TypedDict, total=False):
     displayString: Required[str | None]
     type: Required[float | None]
@@ -16270,6 +16352,124 @@ class ListAdAccountDsaRecommendationsResponse(TypedDict, total=False):
     data: Required[list[str]]
 
 
+class ListAdAccountPresetsQuery(TypedDict, total=False):
+    connectionId: str
+    pageId: str
+
+
+class ListAdAccountPresetsResponse(TypedDict, total=False):
+    data: Required[list[AdPreset]]
+
+
+class ListAdAccountRecommendationsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    campaignId: str
+    types: str
+
+
+class ListAdAccountRecommendationsResponseMeta(TypedDict, total=False):
+    cachedAt: Required[str | None]
+    platformStale: Required[bool]
+
+
+class ListAdAccountRecommendationsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsRecommendation]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class ApplyAdAccountRecommendationsBodyRecommendationsItem(TypedDict, total=False):
+    resourceName: Required[str]
+    parameters: dict[str, dict[str, JsonValue]]
+
+
+class ApplyAdAccountRecommendationsBody(TypedDict, total=False):
+    recommendations: Required[
+        list[ApplyAdAccountRecommendationsBodyRecommendationsItem]
+    ]
+
+
+class ApplyAdAccountRecommendationsResponseOption1(TypedDict, total=False):
+    data: Required[list[GoogleAdsRecommendationResult]]
+
+
+class DismissAdAccountRecommendationsBody(TypedDict, total=False):
+    resourceNames: Required[list[str]]
+
+
+class ListAdAccountBidStrategiesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    fromDate: str
+    toDate: str
+
+
+class ListAdAccountBidStrategiesResponseMeta(TypedDict, total=False):
+    cachedAt: Required[str | None]
+    platformStale: Required[bool]
+    currency: Required[str]
+
+
+class ListAdAccountBidStrategiesResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsBidStrategy]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountBidStrategiesResponseMeta]
+
+
+class CreateAdAccountBidStrategyBody(TypedDict, total=False):
+    name: Required[str]
+    type: Required[
+        Literal[
+            "TARGET_CPA",
+            "TARGET_ROAS",
+            "MAXIMIZE_CONVERSIONS",
+            "MAXIMIZE_CONVERSION_VALUE",
+            "TARGET_IMPRESSION_SHARE",
+        ]
+    ]
+    targetCpa: float
+    targetRoas: float
+    targetImpressionShare: AdAccountAdRequestTargetImpressionShare
+
+
+class CreateAdAccountBidStrategyResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+
+
+class UpdateAdAccountBidStrategyBody(TypedDict, total=False):
+    name: str
+    type: Literal[
+        "TARGET_CPA",
+        "TARGET_ROAS",
+        "MAXIMIZE_CONVERSIONS",
+        "MAXIMIZE_CONVERSION_VALUE",
+        "TARGET_IMPRESSION_SHARE",
+    ]
+    targetCpa: float
+    targetRoas: float
+    targetImpressionShare: AdAccountAdRequestTargetImpressionShare
+
+
+class ListAdAccountSharedBudgetsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsSharedBudget]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class CreateAdAccountSharedBudgetBody(TypedDict, total=False):
+    name: Required[str]
+    amount: Required[float]
+    type: Literal["daily", "lifetime"]
+
+
+class ListAdAccountConversionActionsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsConversionActionName]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class GetAdAccountResponse(TypedDict, total=False):
     id: Required[str]
     platform: Required[str]
@@ -16393,15 +16593,10 @@ class ListAdAccountExtensionAssetsQuery(TypedDict, total=False):
     connectionId: str
 
 
-class ListAdAccountExtensionAssetsResponseMeta(TypedDict, total=False):
-    cachedAt: Required[str | None]
-    platformStale: Required[bool]
-
-
 class ListAdAccountExtensionAssetsResponse(TypedDict, total=False):
     data: Required[list[GoogleAccountExtensionAsset]]
     pagination: Required[PlatformQueryPagePagination]
-    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateAdAccountExtensionAssetsBodyOption1(TypedDict, total=False):
@@ -16468,18 +16663,13 @@ class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
 class ListAdAccountLabelsResponse(TypedDict, total=False):
     data: Required[list[AdLabel]]
     pagination: Required[PlatformQueryPagePagination]
-    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateAdAccountLabelBody(TypedDict, total=False):
     name: Required[str]
     backgroundColor: str
     description: str
-
-
-class CreateAdAccountLabelResponseOption1(TypedDict, total=False):
-    id: Required[str]
-    resourceName: Required[str]
 
 
 class UpdateAdAccountLabelBody(TypedDict, total=False):
@@ -16517,7 +16707,7 @@ class DeleteAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
 class ListAdAccountNegativeKeywordListsResponse(TypedDict, total=False):
     data: Required[list[GoogleNegativeKeywordList]]
     pagination: Required[PlatformQueryPagePagination]
-    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateAdAccountNegativeKeywordListBody(TypedDict, total=False):
@@ -16538,7 +16728,7 @@ class UpdateAdAccountNegativeKeywordListResponseOption1(TypedDict, total=False):
 class ListAdAccountUserInvitationsResponse(TypedDict, total=False):
     data: Required[list[GoogleUserAccessInvitation]]
     pagination: Required[PlatformQueryPagePagination]
-    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateAdAccountUserInvitationBody(TypedDict, total=False):
@@ -16550,7 +16740,7 @@ class CreateAdAccountUserInvitationBody(TypedDict, total=False):
 class ListAdAccountUserInvitationApprovalsResponse(TypedDict, total=False):
     data: Required[list[GoogleUserInvitationApproval]]
     pagination: Required[PlatformQueryPagePagination]
-    meta: Required[ListAdAccountExtensionAssetsResponseMeta]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateAdAccountManagerLinkBody(TypedDict, total=False):
@@ -25503,6 +25693,7 @@ AdAudienceRequest: TypeAlias = (
 OpenedManagedAdAccount: TypeAlias = (
     OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
 )
+GoogleAdsConversionActionName: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
 GoogleAccountExtensionAsset: TypeAlias = (
     GoogleAccountExtensionAssetOption1
     | GoogleAccountExtensionAssetOption2
@@ -26071,6 +26262,30 @@ ListAdAccountStudiesItem: TypeAlias = JsonValue
 ListAdAccountAdvertisableAppsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountDsaDefaultsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountDsaRecommendationsQuery: TypeAlias = ValidateAdAccountCreativeQuery
+ListAdAccountRecommendationsItem: TypeAlias = GoogleAdsRecommendation
+ApplyAdAccountRecommendationsQuery: TypeAlias = CreateAdAccountAdQuery
+ApplyAdAccountRecommendationsResponse: TypeAlias = (
+    ApplyAdAccountRecommendationsResponseOption1 | AdChange
+)
+DismissAdAccountRecommendationsQuery: TypeAlias = CreateAdAccountAdQuery
+DismissAdAccountRecommendationsResponse: TypeAlias = (
+    ApplyAdAccountRecommendationsResponseOption1 | AdChange
+)
+ListAdAccountBidStrategiesItem: TypeAlias = GoogleAdsBidStrategy
+CreateAdAccountBidStrategyQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountBidStrategyResponse: TypeAlias = (
+    CreateAdAccountBidStrategyResponseOption1 | AdChange
+)
+UpdateAdAccountBidStrategyQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountBidStrategyResponse: TypeAlias = AdChangeJobOption1 | AdChange
+ListAdAccountSharedBudgetsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountSharedBudgetsItem: TypeAlias = GoogleAdsSharedBudget
+CreateAdAccountSharedBudgetQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountSharedBudgetResponse: TypeAlias = (
+    CreateAdAccountBidStrategyResponseOption1 | AdChange
+)
+ListAdAccountConversionActionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountConversionActionsItem: TypeAlias = GoogleAdsConversionActionName
 UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
 CreateAdAccountFinanceRefreshQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -26109,7 +26324,9 @@ DeleteAdAccountExtensionAssetResponse: TypeAlias = AdChange
 ListAdAccountLabelsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountLabelsItem: TypeAlias = AdLabel
 CreateAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
-CreateAdAccountLabelResponse: TypeAlias = CreateAdAccountLabelResponseOption1 | AdChange
+CreateAdAccountLabelResponse: TypeAlias = (
+    CreateAdAccountBidStrategyResponseOption1 | AdChange
+)
 UpdateAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountLabelResponse: TypeAlias = AdLabelOption1 | AdChange
 DeleteAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
@@ -26226,6 +26443,8 @@ ReplaceAudienceCompaniesResponse: TypeAlias = (
 )
 ListAdAccountSavedAudiencesQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountSavedAudiencesItem: TypeAlias = MetaSavedAudience
+GetAdAccountSavedAudienceQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountSavedAudienceResponse: TypeAlias = MetaSavedAudience
 ListTargetingPresetsItem: TypeAlias = TargetingPreset
 CreateTargetingPresetResponse: TypeAlias = TargetingPreset
 GetTargetingPresetResponse: TypeAlias = TargetingPreset
@@ -27223,6 +27442,8 @@ __all__ = [
     "AdMessagingJob",
     "AdMetrics",
     "AdPostOption1",
+    "AdPreset",
+    "AdPresetWelcomeMessage",
     "AdReviewCheck",
     "AdSet",
     "AdSetAttributionSpecItem",
@@ -27278,6 +27499,11 @@ __all__ = [
     "ApiKey",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
+    "ApplyAdAccountRecommendationsBody",
+    "ApplyAdAccountRecommendationsBodyRecommendationsItem",
+    "ApplyAdAccountRecommendationsQuery",
+    "ApplyAdAccountRecommendationsResponse",
+    "ApplyAdAccountRecommendationsResponseOption1",
     "ApproveAutomationApprovalBody",
     "ApproveAutomationApprovalResponse",
     "ApproveCreatorCampaignDraftResponse",
@@ -27593,6 +27819,10 @@ __all__ = [
     "CreateAdAccountAudienceBody",
     "CreateAdAccountAudienceQuery",
     "CreateAdAccountAudienceResponse",
+    "CreateAdAccountBidStrategyBody",
+    "CreateAdAccountBidStrategyQuery",
+    "CreateAdAccountBidStrategyResponse",
+    "CreateAdAccountBidStrategyResponseOption1",
     "CreateAdAccountBody",
     "CreateAdAccountBodyOption1",
     "CreateAdAccountBodyOption2",
@@ -27634,7 +27864,6 @@ __all__ = [
     "CreateAdAccountLabelBody",
     "CreateAdAccountLabelQuery",
     "CreateAdAccountLabelResponse",
-    "CreateAdAccountLabelResponseOption1",
     "CreateAdAccountManagerLinkBody",
     "CreateAdAccountManagerLinkQuery",
     "CreateAdAccountManagerLinkResponse",
@@ -27655,6 +27884,9 @@ __all__ = [
     "CreateAdAccountReachEstimateResponseOption1",
     "CreateAdAccountReachEstimateResponseOption2",
     "CreateAdAccountResponse",
+    "CreateAdAccountSharedBudgetBody",
+    "CreateAdAccountSharedBudgetQuery",
+    "CreateAdAccountSharedBudgetResponse",
     "CreateAdAccountUserInvitationBody",
     "CreateAdAccountUserInvitationQuery",
     "CreateAdAccountUserInvitationResponse",
@@ -28430,6 +28662,9 @@ __all__ = [
     "DiscoverImapSettingsResponse",
     "DismissAdAccountAlertQuery",
     "DismissAdAccountAlertResponse",
+    "DismissAdAccountRecommendationsBody",
+    "DismissAdAccountRecommendationsQuery",
+    "DismissAdAccountRecommendationsResponse",
     "DownloadEmailAttachmentQuery",
     "DownloadFileQuery",
     "DuplicateAutomationBody",
@@ -28693,6 +28928,8 @@ __all__ = [
     "GetAdAccountNegativeKeywordListQuery",
     "GetAdAccountNegativeKeywordListResponse",
     "GetAdAccountResponse",
+    "GetAdAccountSavedAudienceQuery",
+    "GetAdAccountSavedAudienceResponse",
     "GetAdAccountValueRuleSetQuery",
     "GetAdAccountValueRuleSetResponse",
     "GetAdAccountVideoQuery",
@@ -29040,6 +29277,14 @@ __all__ = [
     "GoogleAccountExtensionAssetOption2",
     "GoogleAccountExtensionAssetOption3",
     "GoogleAccountExtensionAssetOption4",
+    "GoogleAdsBidStrategy",
+    "GoogleAdsBidStrategyTargetImpressionShareOption1",
+    "GoogleAdsConversionActionName",
+    "GoogleAdsRecommendation",
+    "GoogleAdsRecommendationImpactOption1",
+    "GoogleAdsRecommendationImpactOption1Base",
+    "GoogleAdsRecommendationResult",
+    "GoogleAdsSharedBudget",
     "GoogleAnalyticsMetadata",
     "GoogleBusinessAttribute",
     "GoogleBusinessAttributeMetadata",
@@ -29223,12 +29468,19 @@ __all__ = [
     "ListAdAccountAudiencesItem",
     "ListAdAccountAudiencesQuery",
     "ListAdAccountAudiencesResponse",
+    "ListAdAccountBidStrategiesItem",
+    "ListAdAccountBidStrategiesQuery",
+    "ListAdAccountBidStrategiesResponse",
+    "ListAdAccountBidStrategiesResponseMeta",
     "ListAdAccountCampaignsItem",
     "ListAdAccountCampaignsQuery",
     "ListAdAccountCampaignsResponse",
     "ListAdAccountCampaignsResponseMeta",
     "ListAdAccountCampaignsResponseMetaPreviousRange",
     "ListAdAccountCampaignsResponseMetaResultMetricsItem",
+    "ListAdAccountConversionActionsItem",
+    "ListAdAccountConversionActionsQuery",
+    "ListAdAccountConversionActionsResponse",
     "ListAdAccountCreativesItem",
     "ListAdAccountCreativesQuery",
     "ListAdAccountCreativesResponse",
@@ -29237,7 +29489,6 @@ __all__ = [
     "ListAdAccountExtensionAssetsItem",
     "ListAdAccountExtensionAssetsQuery",
     "ListAdAccountExtensionAssetsResponse",
-    "ListAdAccountExtensionAssetsResponseMeta",
     "ListAdAccountHighDemandPeriodsItem",
     "ListAdAccountHighDemandPeriodsQuery",
     "ListAdAccountHighDemandPeriodsResponse",
@@ -29259,9 +29510,18 @@ __all__ = [
     "ListAdAccountNegativeKeywordListsItem",
     "ListAdAccountNegativeKeywordListsQuery",
     "ListAdAccountNegativeKeywordListsResponse",
+    "ListAdAccountPresetsQuery",
+    "ListAdAccountPresetsResponse",
+    "ListAdAccountRecommendationsItem",
+    "ListAdAccountRecommendationsQuery",
+    "ListAdAccountRecommendationsResponse",
+    "ListAdAccountRecommendationsResponseMeta",
     "ListAdAccountSavedAudiencesItem",
     "ListAdAccountSavedAudiencesQuery",
     "ListAdAccountSavedAudiencesResponse",
+    "ListAdAccountSharedBudgetsItem",
+    "ListAdAccountSharedBudgetsQuery",
+    "ListAdAccountSharedBudgetsResponse",
     "ListAdAccountSmartPlusMaterialsItem",
     "ListAdAccountSmartPlusMaterialsQuery",
     "ListAdAccountSmartPlusMaterialsResponse",
@@ -30541,6 +30801,9 @@ __all__ = [
     "UpdateAccountSettingsResponse",
     "UpdateAdAccountAutomationControlsBody",
     "UpdateAdAccountAutomationControlsResponse",
+    "UpdateAdAccountBidStrategyBody",
+    "UpdateAdAccountBidStrategyQuery",
+    "UpdateAdAccountBidStrategyResponse",
     "UpdateAdAccountBody",
     "UpdateAdAccountExtensionAssetsBody",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItem",
