@@ -76,6 +76,7 @@ from .middleware import (
     FEEDBACK_TOOL,
     ArgumentNamesMiddleware,
     FeedbackSourceMiddleware,
+    PaymentRequiredGuidanceMiddleware,
     PresignedUploadMiddleware,
     RateLimitGuidanceMiddleware,
     ToolGuidanceMiddleware,
@@ -643,6 +644,7 @@ _ARGUMENT_ALIASES: dict[str, dict[str, str]] = {
 
 mcp.add_middleware(WellFormedOutputMiddleware())
 mcp.add_middleware(RateLimitGuidanceMiddleware())
+mcp.add_middleware(PaymentRequiredGuidanceMiddleware())
 # Before ToolGuidance, which reads call_tool's name; outside ToolTelemetry
 # (added last in http_server), which then records the call as it ran.
 mcp.add_middleware(ArgumentNamesMiddleware(aliases=_ARGUMENT_ALIASES))

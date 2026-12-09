@@ -457,3 +457,18 @@ def test_the_granted_scopes_come_from_the_verified_token(monkeypatch, claims, gr
     )
 
     assert _granted_scopes() == granted
+
+
+async def test_a_card_gate_402_hands_the_dashboard_link():
+    dashboard_url = "https://zernio.com/dashboard/billing?add_payment_method=1"
+    refusal = {
+        "error": "Add a payment method to create more profiles.",
+        "code": "PAYMENT_REQUIRED",
+        "dashboard_url": dashboard_url,
+        "details": {"can_add_card": True},
+    }
+
+    result = await _create_profile(httpx.Response(402, json=refusal))
+
+    assert result.is_error
+    assert f"Give the user this link: {dashboard_url}" in result.content[0].text
