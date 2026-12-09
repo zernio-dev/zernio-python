@@ -1,4 +1,4 @@
-"""A 402 from the card gate must tell the agent to hand the user a card link,
+"""A 402 from a billing gate must tell the agent to hand the user the link that fixes it,
 not just "Add a payment method": 831 MCP users hit it in two weeks and retried."""
 
 from __future__ import annotations
@@ -18,26 +18,20 @@ DASHBOARD_URL = "https://zernio.com/dashboard/billing?add_payment_method=1"
 MESSAGE = "Add a payment method to connect more than 2 accounts."
 
 
-def _refusal(next_action: dict[str, object] | None, *, can_add_card: bool = True) -> dict[str, object]:
+def _refusal(*, can_add_card: bool | None = True, dashboard_url: str | None = DASHBOARD_URL) -> dict[str, object]:
+    details: dict[str, object] = {"free_tier_account_limit": 2, "current_account_count": 2, "has_payment_method": False}
+    if can_add_card is not None:
+        details["can_add_card"] = can_add_card
     body: dict[str, object] = {
         "error": MESSAGE,
         "code": "PAYMENT_REQUIRED",
         "reason": "free_tier_exceeded",
         "documentation_url": "https://docs.zernio.com/pricing/payment-method-required",
-        "dashboard_url": DASHBOARD_URL,
-        "details": {"free_tier_account_limit": 2, "current_account_count": 2, "has_payment_method": False, "can_add_card": can_add_card},
+        "details": details,
     }
-    if next_action is not None:
-        body["next_action"] = next_action
+    if dashboard_url is not None:
+        body["dashboard_url"] = dashboard_url
     return body
-
-
-SETUP_LINK = {
-    "type": "create_setup_link",
-    "method": "POST",
-    "path": "/v1/billing/payment-methods/setup-link",
-    "hint": "Card needed for more accounts: POST setup-link, give user its url",
-}
 
 
 @pytest.fixture(autouse=True)
@@ -59,33 +53,36 @@ async def _tool_error_text(response: httpx.Response) -> str:
     return result.content[0].text
 
 
-async def test_a_caller_who_may_add_cards_is_told_to_hand_over_the_setup_link() -> None:
-    text = await _tool_error_text(httpx.Response(402, json=_refusal(SETUP_LINK)))
+async def test_a_caller_who_may_add_cards_is_handed_the_dashboard_link() -> None:
+    text = await _tool_error_text(httpx.Response(402, json=_refusal()))
 
     assert text.startswith(f"Error: [402] {MESSAGE} (code: PAYMENT_REQUIRED). Do not retry yet.")
-    assert "Call treasury_create_payment_method_setup_link and give the user the url it returns" in text
-    assert DASHBOARD_URL in text
+    assert f"Give the user this link: {DASHBOARD_URL} Retry once they have done what it asks" in text
+    assert "never fill in a card form yourself" in text
 
 
 async def test_a_caller_who_cannot_add_cards_is_told_who_can() -> None:
-    action = {"type": "ask_billing_manager", "roles": ["owner", "billing_admin"], "hint": "Ask them."}
-
-    text = await _tool_error_text(httpx.Response(402, json=_refusal(action, can_add_card=False)))
+    text = await _tool_error_text(httpx.Response(402, json=_refusal(can_add_card=False)))
 
     assert "Only the workspace owner or a billing admin can fix this" in text
-    assert "treasury_create_payment_method_setup_link" not in text
+    assert DASHBOARD_URL not in text
 
 
-async def test_a_workspace_admin_gets_the_dashboard_link() -> None:
-    action = {"type": "open_dashboard", "url": DASHBOARD_URL, "hint": "Open dashboard_url."}
+async def test_a_workspace_without_billing_tells_a_member_who_can() -> None:
+    body = {
+        "error": "Set up billing for this workspace first.",
+        "code": "PAYMENT_REQUIRED",
+        "reason": "workspace_billing_required",
+        "details": {"workspace_id": "ws_1", "can_set_up": False},
+    }
 
-    text = await _tool_error_text(httpx.Response(402, json=_refusal(action)))
+    text = await _tool_error_text(httpx.Response(402, json=body))
 
-    assert f"Give the user this link: {DASHBOARD_URL} Retry once they have done what it asks." in text
+    assert "Only the workspace owner or a billing admin can fix this" in text
 
 
-async def test_a_402_from_an_api_without_next_action_still_hands_over_the_dashboard_link() -> None:
-    text = await _tool_error_text(httpx.Response(402, json=_refusal(None)))
+async def test_a_402_without_can_add_card_still_hands_over_the_dashboard_link() -> None:
+    text = await _tool_error_text(httpx.Response(402, json=_refusal(can_add_card=None)))
 
     assert f"Give the user this link: {DASHBOARD_URL}" in text
 
@@ -98,13 +95,3 @@ async def test_other_api_errors_keep_their_message() -> None:
 
 def test_a_402_with_nothing_to_act_on_keeps_the_plain_error() -> None:
     assert payment_required_message(LateAPIError("Payment required", status_code=402, details={"error": "Payment required"})) is None
-
-
-def test_a_server_without_the_setup_link_tool_hands_over_the_dashboard_link() -> None:
-    error = LateAPIError(MESSAGE, status_code=402, details=_refusal(SETUP_LINK))
-
-    text = payment_required_message(error, setup_link_tool=None)
-
-    assert text is not None
-    assert f"Give the user this link: {DASHBOARD_URL} Retry once they have done what it asks." in text
-    assert "treasury_create_payment_method_setup_link" not in text
