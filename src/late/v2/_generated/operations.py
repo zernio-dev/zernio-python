@@ -1998,7 +1998,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="DELETE", path="/accounts/{accountId}/posts/{postId}/like"
     ),
     "listMentions": OperationSpec(method="GET", path="/mentions", cursor="query"),
-    "syncMentions": OperationSpec(method="POST", path="/mentions/syncs"),
+    "syncMentions": OperationSpec(
+        method="POST", path="/mentions/syncs", idempotency_required=True, job=True
+    ),
     "createMentionReply": OperationSpec(
         method="POST", path="/mentions/{mentionId}/replies", idempotency_required=True
     ),
@@ -2890,7 +2892,12 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="DELETE", path="/posts/{postId}/recycling"
     ),
     "getJob": OperationSpec(method="GET", path="/jobs/{jobId}"),
-    "validatePostJob": OperationSpec(method="POST", path="/post-jobs/validations"),
+    "validatePostJob": OperationSpec(
+        method="POST",
+        path="/post-jobs/validations",
+        idempotency_required=True,
+        job=True,
+    ),
     "createPostJob": OperationSpec(
         method="POST", path="/post-jobs", idempotency_required=True, job=True
     ),

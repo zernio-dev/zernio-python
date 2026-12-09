@@ -6547,6 +6547,20 @@ class StoredMention(TypedDict, total=False):
     createdAt: Required[str]
 
 
+class MentionsSyncJobResultOption1(TypedDict, total=False):
+    accountId: Required[str | None]
+    profileId: Required[str | None]
+
+
+class MentionsSyncJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["mentions_sync"]]
+    result: Required[MentionsSyncJobResultOption1 | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
 class ReviewReviewer(TypedDict, total=False):
     name: Required[str | None]
     profileImage: Required[str | None]
@@ -11285,6 +11299,101 @@ class FinishedJobOption37(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedJobOption38ResultOption1(TypedDict, total=False):
+    accountId: Required[str | None]
+    profileId: Required[str | None]
+
+
+class FinishedJobOption38(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["mentions_sync"]]
+    result: Required[FinishedJobOption38ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption39ResultOption1FailuresItem(TypedDict, total=False):
+    eventIndex: Required[int]
+    eventId: Required[str]
+    message: Required[str]
+    code: str | float
+    field: str
+    scope: str
+    transient: bool
+
+
+class FinishedJobOption39ResultOption1QueuedItem(TypedDict, total=False):
+    eventIndex: Required[int]
+    eventId: Required[str]
+    message: Required[str]
+    code: str | float
+
+
+class FinishedJobOption39ResultOption1DropsItem(TypedDict, total=False):
+    eventIndex: Required[int]
+    eventId: Required[str]
+    reason: Required[
+        Literal[
+            "consent_denied", "consent_missing", "click_expired", "braid_one_per_click"
+        ]
+    ]
+
+
+class FinishedJobOption39ResultOption1(TypedDict, total=False):
+    platform: Required[str]
+    eventsReceived: Required[int]
+    eventsFailed: Required[int]
+    failures: Required[list[FinishedJobOption39ResultOption1FailuresItem]]
+    eventsQueued: int
+    queued: list[FinishedJobOption39ResultOption1QueuedItem]
+    eventsDropped: Required[int]
+    drops: Required[list[FinishedJobOption39ResultOption1DropsItem]]
+    traceId: str
+    platformMessages: list[str]
+    retryable: bool
+    warnings: list[AdChangeSummaryErrorOption1]
+    testCode: Required[str | None]
+
+
+class FinishedJobOption39(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["conversions_send"]]
+    result: Required[FinishedJobOption39ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption40(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["post_bulk_validation"]]
+    result: Required[PostJobValidation | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class PostJobValidationResultsItem(TypedDict, total=False):
+    rowIndex: Required[float]
+    ok: Required[bool]
+    errors: list[str]
+
+
+class PostJobValidation(TypedDict, total=False):
+    total: Required[float]
+    valid: Required[float]
+    invalid: Required[float]
+    results: Required[list[PostJobValidationResultsItem]]
+    warnings: Required[list[str]]
+
+
 class JobFailedWebhook(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["job.failed"]]
@@ -11903,18 +12012,65 @@ class ConversionAuditScanJob(TypedDict, total=False):
     errors: Required[list[ConnectionErrorOption1]]
 
 
-class PostJobValidationResultsItem(TypedDict, total=False):
-    rowIndex: Required[float]
-    ok: Required[bool]
-    errors: list[str]
+class ConversionsSendJobResultOption1FailuresItem(TypedDict, total=False):
+    eventIndex: Required[int]
+    eventId: Required[str]
+    message: Required[str]
+    code: str | float
+    field: str
+    scope: str
+    transient: bool
 
 
-class PostJobValidation(TypedDict, total=False):
-    total: Required[float]
-    valid: Required[float]
-    invalid: Required[float]
-    results: Required[list[PostJobValidationResultsItem]]
-    warnings: Required[list[str]]
+class ConversionsSendJobResultOption1QueuedItem(TypedDict, total=False):
+    eventIndex: Required[int]
+    eventId: Required[str]
+    message: Required[str]
+    code: str | float
+
+
+class ConversionsSendJobResultOption1DropsItem(TypedDict, total=False):
+    eventIndex: Required[int]
+    eventId: Required[str]
+    reason: Required[
+        Literal[
+            "consent_denied", "consent_missing", "click_expired", "braid_one_per_click"
+        ]
+    ]
+
+
+class ConversionsSendJobResultOption1(TypedDict, total=False):
+    platform: Required[str]
+    eventsReceived: Required[int]
+    eventsFailed: Required[int]
+    failures: Required[list[ConversionsSendJobResultOption1FailuresItem]]
+    eventsQueued: int
+    queued: list[ConversionsSendJobResultOption1QueuedItem]
+    eventsDropped: Required[int]
+    drops: Required[list[ConversionsSendJobResultOption1DropsItem]]
+    traceId: str
+    platformMessages: list[str]
+    retryable: bool
+    warnings: list[ConnectionErrorOption1]
+    testCode: Required[str | None]
+
+
+class ConversionsSendJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["conversions_send"]]
+    result: Required[ConversionsSendJobResultOption1 | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
+class PostBulkValidationJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["post_bulk_validation"]]
+    result: Required[PostJobValidationOutput | None]
+    errors: Required[list[ConnectionErrorOption1]]
 
 
 class MediaValidationOption1PlatformLimitsOption1Value(TypedDict, total=False):
@@ -12038,6 +12194,20 @@ class NextQueueSlot(TypedDict, total=False):
     queueId: Required[str]
     timezone: Required[str]
     slot: Required[str]
+
+
+class PostJobValidationOutputResultsItem(TypedDict, total=False):
+    rowIndex: Required[float]
+    ok: Required[bool]
+    errors: list[str]
+
+
+class PostJobValidationOutput(TypedDict, total=False):
+    total: Required[float]
+    valid: Required[float]
+    invalid: Required[float]
+    results: Required[list[PostJobValidationOutputResultsItem]]
+    warnings: Required[list[str]]
 
 
 class AgenticOrder(TypedDict, total=False):
@@ -20541,10 +20711,6 @@ class SyncMentionsBody(TypedDict, total=False):
     profileId: str
 
 
-class SyncMentionsResponse(TypedDict, total=False):
-    accepted: Required[Literal[True]]
-
-
 class ListReviewsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -23746,26 +23912,6 @@ class CreateTrackingEventsBody(TypedDict, total=False):
     mode: Literal["sync"]
 
 
-class CreateTrackingEventsResponseDestinationsItemFailuresItem(TypedDict, total=False):
-    eventIndex: Required[int]
-    eventId: Required[str]
-    message: Required[str]
-    code: str | float
-    field: str
-    scope: str
-    transient: bool
-
-
-class CreateTrackingEventsResponseDestinationsItemDropsItem(TypedDict, total=False):
-    eventIndex: Required[int]
-    eventId: Required[str]
-    reason: Required[
-        Literal[
-            "consent_denied", "consent_missing", "click_expired", "braid_one_per_click"
-        ]
-    ]
-
-
 class CreateTrackingEventsResponseDestinationsItemSkippedItem(TypedDict, total=False):
     eventIndex: Required[int]
     eventId: Required[str]
@@ -23786,14 +23932,14 @@ class CreateTrackingEventsResponseDestinationsItem(TypedDict, total=False):
     platform: str
     eventsSent: Required[int]
     eventsFailed: Required[int]
-    failures: Required[list[CreateTrackingEventsResponseDestinationsItemFailuresItem]]
+    failures: Required[list[ConversionsSendJobResultOption1FailuresItem]]
     error: str
     traceId: str
     platformMessages: list[str]
     retrying: bool
     retryingEventIds: list[str]
     eventsDropped: Required[int]
-    drops: Required[list[CreateTrackingEventsResponseDestinationsItemDropsItem]]
+    drops: Required[list[ConversionsSendJobResultOption1DropsItem]]
     eventsSkipped: Required[int]
     skipped: Required[list[CreateTrackingEventsResponseDestinationsItemSkippedItem]]
     processingRequests: list[
@@ -24286,29 +24432,6 @@ class CreateConversionsBody(TypedDict, total=False):
     ]
     testCode: str
     consent: CreateTrackingEventsBodyEventsItemConsent
-
-
-class CreateConversionsResponseQueuedItem(TypedDict, total=False):
-    eventIndex: Required[int]
-    eventId: Required[str]
-    message: Required[str]
-    code: str | float
-
-
-class CreateConversionsResponse(TypedDict, total=False):
-    platform: Required[str]
-    eventsReceived: Required[int]
-    eventsFailed: Required[int]
-    failures: Required[list[CreateTrackingEventsResponseDestinationsItemFailuresItem]]
-    eventsQueued: int
-    queued: list[CreateConversionsResponseQueuedItem]
-    eventsDropped: Required[int]
-    drops: Required[list[CreateTrackingEventsResponseDestinationsItemDropsItem]]
-    traceId: str
-    platformMessages: list[str]
-    retryable: bool
-    warnings: list[ConnectionErrorOption1]
-    testCode: Required[str | None]
 
 
 class CreateConversionAdjustmentsBodyAdjustmentsItemUser(TypedDict, total=False):
@@ -25251,6 +25374,9 @@ FinishedJob: TypeAlias = (
     | FinishedJobOption35
     | FinishedJobOption36
     | FinishedJobOption37
+    | FinishedJobOption38
+    | FinishedJobOption39
+    | FinishedJobOption40
 )
 Job: TypeAlias = (
     PublishJob
@@ -25294,6 +25420,9 @@ Job: TypeAlias = (
     | SupportRunJob
     | ConversionAuditScanJob
     | AutomationApprovalJob
+    | MentionsSyncJob
+    | ConversionsSendJob
+    | PostBulkValidationJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
 TrackingSiteDnsSetup: TypeAlias = (
@@ -26184,6 +26313,7 @@ DeleteCommentQuery: TypeAlias = CreateCommentReplyQuery
 LikePostResponse: TypeAlias = PostLike
 UnlikePostResponse: TypeAlias = PostLike
 ListMentionsItem: TypeAlias = StoredMention
+SyncMentionsResponse: TypeAlias = MentionsSyncJob
 CreateMentionReplyBody: TypeAlias = DiscordPlatformOptionsPollQuestion
 CreateMentionReplyResponse: TypeAlias = AdChangeJobOption1
 ListReviewsItem: TypeAlias = Review
@@ -26497,7 +26627,7 @@ UpdatePostRecyclingBody: TypeAlias = PostRecyclingUpdate
 UpdatePostRecyclingResponse: TypeAlias = Post
 DeletePostRecyclingResponse: TypeAlias = Post
 GetJobResponse: TypeAlias = Job
-ValidatePostJobResponse: TypeAlias = PostJobValidation
+ValidatePostJobResponse: TypeAlias = PostBulkValidationJob
 CreatePostJobBody: TypeAlias = (
     PostImportJobRequest | PostDeleteJobRequest | QueueReshuffleJobRequest
 )
@@ -26565,6 +26695,9 @@ RotateTrackingLinkPostbackTokenResponse: TypeAlias = TrackingLink
 GetTrackingLinkStatsResponse: TypeAlias = TrackingLinkStats
 ListConversionsQuery: TypeAlias = ListEmailDraftsQuery
 ListConversionsItem: TypeAlias = ListConversionsResponseDataItem
+CreateConversionsResponse: TypeAlias = (
+    ConversionsSendJobResultOption1 | ConversionsSendJob
+)
 ListTrackingDestinationsItem: TypeAlias = ListTrackingDestinationsResponseDataItem
 CreateTrackingDestinationQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateTrackingDestinationResponse: TypeAlias = (
@@ -27194,6 +27327,11 @@ __all__ = [
     "ConversionAuditScanJobResultOption1NetworksItem",
     "ConversionAuditScanJobResultOption1PublicReportOption1",
     "ConversionAuditScanJobResultOption1TopFixesItem",
+    "ConversionsSendJob",
+    "ConversionsSendJobResultOption1",
+    "ConversionsSendJobResultOption1DropsItem",
+    "ConversionsSendJobResultOption1FailuresItem",
+    "ConversionsSendJobResultOption1QueuedItem",
     "CreateAccountConversationLabelBody",
     "CreateAccountConversationLabelResponse",
     "CreateAccountDestinationBody",
@@ -27499,7 +27637,6 @@ __all__ = [
     "CreateConversionsBody",
     "CreateConversionsBodyEventsItemOption2",
     "CreateConversionsResponse",
-    "CreateConversionsResponseQueuedItem",
     "CreateCreatorCampaignAdjustmentBody",
     "CreateCreatorCampaignAdjustmentResponse",
     "CreateCreatorCampaignBody",
@@ -27722,8 +27859,6 @@ __all__ = [
     "CreateTrackingEventsBodyEventsItemUserClickIds",
     "CreateTrackingEventsResponse",
     "CreateTrackingEventsResponseDestinationsItem",
-    "CreateTrackingEventsResponseDestinationsItemDropsItem",
-    "CreateTrackingEventsResponseDestinationsItemFailuresItem",
     "CreateTrackingEventsResponseDestinationsItemProcessingRequestsItem",
     "CreateTrackingEventsResponseDestinationsItemSkippedItem",
     "CreateTrackingLinkBody",
@@ -28248,8 +28383,16 @@ __all__ = [
     "FinishedJobOption37",
     "FinishedJobOption37ResultOption1",
     "FinishedJobOption37ResultOption1Changes",
+    "FinishedJobOption38",
+    "FinishedJobOption38ResultOption1",
+    "FinishedJobOption39",
+    "FinishedJobOption39ResultOption1",
+    "FinishedJobOption39ResultOption1DropsItem",
+    "FinishedJobOption39ResultOption1FailuresItem",
+    "FinishedJobOption39ResultOption1QueuedItem",
     "FinishedJobOption3ResultOption1",
     "FinishedJobOption4",
+    "FinishedJobOption40",
     "FinishedJobOption4ResultOption1",
     "FinishedJobOption4ResultOption1FailedItem",
     "FinishedJobOption5",
@@ -29461,6 +29604,8 @@ __all__ = [
     "MediaValidationOption1",
     "MediaValidationOption1PlatformLimitsOption1Value",
     "MediaValidationOption2",
+    "MentionsSyncJob",
+    "MentionsSyncJobResultOption1",
     "MessageAttachment",
     "MessageReaction",
     "MessageSearchHit",
@@ -29551,6 +29696,7 @@ __all__ = [
     "PostBulkUploadJobResultOption1",
     "PostBulkUploadJobResultOption1CreatedItem",
     "PostBulkUploadJobResultOption1FailedItem",
+    "PostBulkValidationJob",
     "PostCancelledWebhook",
     "PostCommentSettings",
     "PostDeleteFilters",
@@ -29560,6 +29706,8 @@ __all__ = [
     "PostFailedWebhook",
     "PostImportJobRequest",
     "PostJobValidation",
+    "PostJobValidationOutput",
+    "PostJobValidationOutputResultsItem",
     "PostJobValidationResultsItem",
     "PostLike",
     "PostMediaItem",
