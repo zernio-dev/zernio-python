@@ -12393,6 +12393,7 @@ class Post(TypedDict, total=False):
     status: Required[str]
     title: Required[str | None]
     content: Required[str | None]
+    contentNotRetained: Required[bool]
     profileId: Required[str | None]
     createdBy: Required[str]
     queueId: Required[str | None]
