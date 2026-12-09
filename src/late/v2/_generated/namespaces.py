@@ -16931,6 +16931,30 @@ class AdsNamespace:
             ),
         )
 
+    def get_ad_set_targeting(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdSetTargetingResponse:
+        return cast(
+            "t.GetAdSetTargetingResponse",
+            self._transport.send(
+                operation_id="getAdSetTargeting",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
+    async def aget_ad_set_targeting(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdSetTargetingResponse:
+        return cast(
+            "t.GetAdSetTargetingResponse",
+            await self._transport.asend(
+                operation_id="getAdSetTargeting",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
     def validate_ad_set_update(
         self,
         *,

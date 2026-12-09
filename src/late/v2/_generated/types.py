@@ -4965,6 +4965,21 @@ class AdSet(TypedDict, total=False):
     syncedAt: Required[str | None]
 
 
+class AdSetTargetingCreativesItem(TypedDict, total=False):
+    platformAdId: Required[str]
+    status: Required[str | None]
+    creative: Required[dict[str, JsonValue] | None]
+
+
+class AdSetTargeting(TypedDict, total=False):
+    adSetId: Required[str]
+    targeting: Required[dict[str, JsonValue]]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    unmappedTargeting: dict[str, JsonValue] | None
+    creatives: list[AdSetTargetingCreativesItem]
+
+
 class AdSetValidationResultsItem(TypedDict, total=False):
     node: Required[Literal["adSet", "ad"]]
     status: Required[Literal["validated"]]
@@ -26033,6 +26048,7 @@ UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetResponse: TypeAlias = AdSet | AdChange
 DeleteAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteAdSetResponse: TypeAlias = AdChange
+GetAdSetTargetingResponse: TypeAlias = AdSetTargeting
 ValidateAdSetUpdateBody: TypeAlias = UpdateAdSetBody
 ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
 GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
@@ -27004,6 +27020,8 @@ __all__ = [
     "AdSetCopyJob",
     "AdSetCopyJobResultOption1",
     "AdSetLearningOption1",
+    "AdSetTargeting",
+    "AdSetTargetingCreativesItem",
     "AdSetValidation",
     "AdSetValidationResultsItem",
     "AdValidation",
@@ -28470,6 +28488,7 @@ __all__ = [
     "GetAdSetMetricsResponse",
     "GetAdSetMetricsResponseDataItem",
     "GetAdSetResponse",
+    "GetAdSetTargetingResponse",
     "GetAdSmartPlusReviewResponse",
     "GetAdUrlTagsResponse",
     "GetAudienceResponse",

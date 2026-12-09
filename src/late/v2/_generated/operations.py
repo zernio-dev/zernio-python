@@ -1177,6 +1177,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdSet": OperationSpec(method="GET", path="/ad-sets/{adSetId}"),
     "updateAdSet": OperationSpec(method="PATCH", path="/ad-sets/{adSetId}"),
     "deleteAdSet": OperationSpec(method="DELETE", path="/ad-sets/{adSetId}"),
+    "getAdSetTargeting": OperationSpec(
+        method="GET", path="/ad-sets/{adSetId}/targeting"
+    ),
     "validateAdSetUpdate": OperationSpec(
         method="POST", path="/ad-sets/{adSetId}/validations"
     ),
