@@ -164,16 +164,27 @@ filter by platform, profile_id or search instead of paging through everything.""
 
 ACCOUNTS_GET = ToolDef(
     name="accounts_get",
-    summary="Get account details for a specific platform.",
-    description="""Get account details for a specific platform.
+    summary="Get one connected account, by account ID or by platform.",
+    description="""Get one connected account, by account ID or by platform.
 
-Returns username and ID for the first account matching the platform.""",
+Pass account_id to look the account up by ID, or platform for the account on
+that platform. When the platform has no account, or more than one, the answer
+lists the matches (ID and name) instead; pick one and call again with
+account_id.""",
     params=[
         ParamDef(
             name="platform",
             type="str",
             description="Platform name: twitter, instagram, linkedin, tiktok, bluesky, facebook, youtube, pinterest, threads",
-            required=True,
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="account_id",
+            type="str",
+            description="Account ID from accounts_list. Takes precedence over platform",
+            required=False,
+            default="",
         ),
     ],
 )
@@ -318,9 +329,10 @@ PROFILES_DELETE = ToolDef(
 POSTS_LIST = ToolDef(
     name="posts_list",
     summary="List posts with optional filtering.",
-    description="""List posts with optional filtering by status.
+    description="""List posts, newest scheduled first, with optional filters.
 
-Status options: draft, scheduled, published, failed""",
+Filter by status, account, profile, platform, date range or text. Status
+options: draft, scheduled, published, failed""",
     params=[
         ParamDef(
             name="status",
@@ -335,6 +347,55 @@ Status options: draft, scheduled, published, failed""",
             description="Maximum number of posts to return",
             required=False,
             default=10,
+        ),
+        ParamDef(
+            name="account_id",
+            type="str",
+            description="Only posts published via this account (ID from accounts_list)",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="profile_id",
+            type="str",
+            description="Only posts in this profile (ID from profiles_list)",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="platform",
+            type="str",
+            description="Only posts with a destination on this platform, e.g. instagram. Comma-separate several",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="date_from",
+            type="str",
+            description="Only posts scheduled on or after this date (YYYY-MM-DD) or ISO 8601 datetime",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="date_to",
+            type="str",
+            description="Only posts scheduled on or before this calendar day, YYYY-MM-DD (a time part is ignored)",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="search",
+            type="str",
+            description="Only posts whose text contains this",
+            required=False,
+            default="",
+        ),
+        ParamDef(
+            name="page",
+            type="int",
+            description="Page number, from 1",
+            required=False,
+            default=1,
         ),
     ],
 )
@@ -754,7 +815,7 @@ AUTH_START_SIGNUP = ToolDef(
 
 Returns browserUrl: show it to the user and ask them to open it, sign up (or log in) and click Authorize. Then call auth_wait_for_signup, which returns the key once the user approves.
 
-The link expires after 15 minutes (expiresAt). Calling this again while a link is waiting returns the same link; pass restart=true for a new one. Zernio allows 10 links per IP address every 10 minutes.
+The link expires 60 minutes after this call (expiresAt). Each time the user opens it, the 60 minutes start again, up to 24 hours (2 hours until they open it signed in), so there is time to sign up and verify an email. The first account to open it signed in is the only one that can approve it. Calling this again while a link is waiting returns the same link; pass restart=true for a new one. Zernio allows 10 links per IP address every 10 minutes.
 
 Only for the local (STDIO) server. With a key already configured, or on the hosted server, it creates nothing and says so.""",
     params=[
@@ -778,7 +839,7 @@ AUTH_WAIT_FOR_SIGNUP = ToolDef(
     summary="Wait for the user to approve the sign-up and receive the API key.",
     description="""Poll Zernio until the user approves the link from auth_start_signup, declines it, or it expires.
 
-Polls at Zernio's interval (5 seconds), backing off while the user has not approved yet and on errors, for up to wait_seconds and never past the link's expiry. status pending means call this again.
+Polls at Zernio's interval (5 seconds), backing off while the user has not approved yet and on errors, for up to wait_seconds, until the link expires. The expiry moves later each time the user opens the link, and this follows it. status pending means call this again.
 
 On approval it returns apiKey exactly once: store it right away as ZERNIO_API_KEY where the user keeps secrets (the project's .env kept out of git, or this server's env config), and never print it in chat. This server uses the key for the rest of the session.""",
     params=[

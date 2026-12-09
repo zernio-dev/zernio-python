@@ -49,6 +49,7 @@ from mcp.types import INVALID_PARAMS, ToolAnnotations
 
 from late import Late, PostStatus
 from late.client.exceptions import LateAPIError, LateError, LateRateLimitError
+from late.models import PostsListResponse
 
 from . import signup
 from .apps import APP_TOOLS, apps_enabled, register_apps
@@ -76,12 +77,14 @@ from .middleware import (
     ArgumentNamesMiddleware,
     FeedbackSourceMiddleware,
     PaymentRequiredGuidanceMiddleware,
+    PresignedUploadMiddleware,
     RateLimitGuidanceMiddleware,
     ToolGuidanceMiddleware,
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
 from .resources import V2_NOTICE, register_resources
+from .token_access import caller_scope, reachable_tools
 from .tool_definitions import TOOL_DEFINITIONS
 from .user_agent import mcp_user_agent
 
@@ -192,9 +195,20 @@ _PINNED_TOOLS = [
     *(APP_TOOLS if apps_enabled() else []),
 ]
 
+def _tool_oauth_scopes() -> dict[str, tuple[str, ...]]:
+    """The spec's x-oauth-scopes by generated tool name; empty before generation."""
+    try:
+        from .generated_tools import TOOL_OAUTH_SCOPES
+    except ImportError:
+        return {}
+    return TOOL_OAUTH_SCOPES
+
+
 _SEARCH_TOOL = "search_tools"
 _CALL_TOOL = "call_tool"
 _MAX_TOOL_SUGGESTIONS = 3
+# difflib ratio from which a guessed name is taken for a misspelling of a real one.
+_TYPO_SIMILARITY = 0.85
 # `?tools=` on the server URL replaces the default listing: `all` lists every
 # tool, a comma-separated list of names lists exactly those. For integrators
 # that run their own tool discovery and need full definitions from tools/list.
@@ -289,6 +303,12 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return self._visible_tools
 
     async def transform_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        # Filtered here, not in a list_tools middleware: the search catalog is
+        # read through list_tools middleware and cached for every caller
+        # (_get_visible_tools), while transforms are bypassed for it.
+        return reachable_tools(await self._listed(tools), _tool_oauth_scopes())
+
+    async def _listed(self, tools: Sequence[Tool]) -> Sequence[Tool]:
         if is_hubspot_client():
             # HubSpot's app: its explicit tools only, whatever the URL asks.
             by_name = {t.name: t for t in tools}
@@ -344,14 +364,16 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
     # The catalog the BM25 index was last built from.
     _indexed_tools: Sequence[Tool] = ()
 
-    async def _search_by_text(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
+    async def _search_by_text(
+        self, tools: Sequence[Tool], query: str, limit: int | None = None
+    ) -> Sequence[Tool]:
         if tools is not self._indexed_tools:
             index = _BM25Index(self._index.k1, self._index.b)
             index.build([_searchable_text(t) for t in tools])
             self._index, self._indexed_names = index, [t.name for t in tools]
             self._indexed_tools = tools
             self._indexed_by_name = {t.name: t for t in tools}
-        indices = self._index.query(query, self._max_results)
+        indices = self._index.query(query, limit or self._max_results)
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
 
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
@@ -359,10 +381,19 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         # length normalisation buried messages_send_inbox_message (then ~15K)
         # even for the query "send inbox message". A tool whose name the query
         # spells out leads.
-        by_text = await self._search_by_text(tools, query)
+        # A connector token finds only the tools it can call (late.mcp.token_access):
+        # the text search then ranks the whole catalog, so hiding the rest leaves
+        # the result as long as before. The index stays the one built for the catalog.
+        restricted = caller_scope() is not None
+        by_text = await self._search_by_text(
+            tools, query, len(tools) if restricted else None
+        )
         named = _tools_named_by(query, tools)
         spanned = self._by_text_rank(_tools_whose_action_spans(query, tools), query)
-        return list({t.name: t for t in [*named, *spanned, *by_text]}.values())[: self._max_results]
+        found = list({t.name: t for t in [*named, *spanned, *by_text]}.values())
+        if restricted:
+            found = reachable_tools(found, _tool_oauth_scopes())
+        return found[: self._max_results]
 
     def _by_text_rank(self, tools: list[Tool], query: str) -> list[Tool]:
         if not tools:
@@ -379,6 +410,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         by_words = [t.name for t in await self._search(hidden, name)]
         by_pinned_words = _names_sharing_words(name, pinned)
         by_spelling = difflib.get_close_matches(name, names, n=_MAX_TOOL_SUGGESTIONS)
+        # A near-certain typo (posts_lst) leads: word matches would bury it.
+        typos = difflib.get_close_matches(
+            name, names, n=_MAX_TOOL_SUGGESTIONS, cutoff=_TYPO_SIMILARITY
+        )
         # Word matches lead: they named the intended tool first for every
         # guessed name seen in production, spelling only for some.
         interleaved = [
@@ -387,7 +422,7 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
             for n in group
             if n
         ]
-        return list(dict.fromkeys(interleaved))[:_MAX_TOOL_SUGGESTIONS]
+        return list(dict.fromkeys([*typos, *interleaved]))[:_MAX_TOOL_SUGGESTIONS]
 
 
 # The overview ends at the first heading ("### Request shapes") or the Args section.
@@ -578,12 +613,43 @@ API V2:
     list_page_size=_TOOLS_PAGE_SIZE,
 )
 
+# Per tool, argument names agents send that do not fold to the parameter
+# (camelCase and snake_case spellings of one name are matched without these).
+# From InvalidArguments in Axiom zernio-mcp, 2026-11-25 to 12-09.
+_DATE_FROM = ("from_date", "fromDate", "start_date", "startDate", "since", "after")
+_DATE_TO = ("to_date", "toDate", "end_date", "endDate", "until", "before")
+_ARGUMENT_ALIASES: dict[str, dict[str, str]] = {
+    _CALL_TOOL: {"tool_name": "name"},
+    "accounts_get": {"id": "account_id"},
+    "posts_list": {
+        **dict.fromkeys(_DATE_FROM, "date_from"),
+        **dict.fromkeys(_DATE_TO, "date_to"),
+        "query": "search",
+    },
+    "media_get_media_presigned_url": {
+        "file_name": "filename",
+        "name": "filename",
+        "mime_type": "content_type",
+        "mimeType": "content_type",
+        "mime": "content_type",
+        "file_type": "content_type",
+        "fileType": "content_type",
+        "type": "content_type",
+        "file_size": "size",
+        "fileSize": "size",
+        "file_size_bytes": "size",
+        "size_bytes": "size",
+    },
+}
+
 mcp.add_middleware(WellFormedOutputMiddleware())
 mcp.add_middleware(RateLimitGuidanceMiddleware())
 mcp.add_middleware(PaymentRequiredGuidanceMiddleware())
 # Before ToolGuidance, which reads call_tool's name; outside ToolTelemetry
 # (added last in http_server), which then records the call as it ran.
-mcp.add_middleware(ArgumentNamesMiddleware(aliases={_CALL_TOOL: {"tool_name": "name"}}))
+mcp.add_middleware(ArgumentNamesMiddleware(aliases=_ARGUMENT_ALIASES))
+# Inside ArgumentNames, so it sees mime_type and file_name renamed.
+mcp.add_middleware(PresignedUploadMiddleware())
 mcp.add_middleware(
     ToolGuidanceMiddleware(
         search_tool=_SEARCH_TOOL,
@@ -925,21 +991,87 @@ def accounts_list(
     return "\n".join(lines)
 
 
-@tool_def("accounts_get")
-def accounts_get(platform: str) -> str:
-    client = _get_client()
-    try:
-        acc = _resolve_account(client, platform)
-    except ValueError as e:
-        # Surface ambiguity / missing-account errors to the LLM so it can
-        # call accounts_list and retry with a specific ID. Previously this
-        # path silently returned matching[0].
-        return f"\u274c {e}"
-    return (
-        f"Platform: {_platform_str(acc.platform)}\n"
-        f"Username: {acc.username or 'N/A'}\n"
-        f"ID: {acc.field_id}"
+# Account ids are Mongo ObjectIds. A platform name is never 24 hex digits.
+_ACCOUNT_ID = re.compile(r"[0-9a-fA-F]{24}")
+
+
+def _account_name(account: Any) -> str:
+    return account.username or account.displayName or "no username"
+
+
+def _account_details(platform: str, username: str, account_id: str) -> str:
+    return f"Platform: {platform}\nUsername: {username or 'N/A'}\nID: {account_id}"
+
+
+def _account_by_id(client: Late, account_id: str, platform: str) -> str:
+    not_found = (
+        f"No account with id {account_id}. "
+        "accounts_list lists the connected accounts and their ids."
     )
+    # The id goes into the URL path: anything but an ObjectId ("abc/../posts")
+    # could reach another endpoint, and no account has such an id.
+    if not _ACCOUNT_ID.fullmatch(account_id):
+        return not_found
+    try:
+        response = client.accounts.get_account(account_id)
+    except LateAPIError as e:
+        if e.status_code not in (400, 404):
+            raise
+        return not_found
+    account = response.get("account") if isinstance(response, dict) else None
+    if not isinstance(account, dict) or not account:
+        return not_found
+    found_platform = _platform_str(account.get("platform"))
+    details = _account_details(
+        found_platform,
+        account.get("username") or account.get("displayName") or "",
+        account.get("_id") or account_id,
+    )
+    if platform and found_platform and platform != found_platform:
+        details += f"\nNote: this account is on {found_platform}, not {platform}."
+    return details
+
+
+@tool_def("accounts_get")
+def accounts_get(platform: str = "", account_id: str = "") -> str:
+    platform_l = platform.strip().lower()
+    account_id = account_id.strip()
+    # Agents pass an id as platform too: platform="65f0c1...".
+    if not account_id and _ACCOUNT_ID.fullmatch(platform_l):
+        account_id, platform_l = platform.strip(), ""
+    if not platform_l and not account_id:
+        return (
+            "Pass platform (e.g. instagram) or account_id. "
+            "accounts_list lists every connected account."
+        )
+
+    client = _get_client()
+    if account_id:
+        return _account_by_id(client, account_id, platform_l)
+
+    response = client.accounts.list(platform=platform_l, limit=_ACCOUNT_CANDIDATES_SHOWN)
+    matching = response.accounts or []
+    if not matching:
+        if platform_l not in _POSTING_PLATFORMS:
+            return (
+                f"No {platform_l} accounts: {platform_l!r} is neither a platform nor an "
+                f"account id. Platforms: {', '.join(_POSTING_PLATFORMS)}."
+            )
+        return f"No {platform_l} account connected. {_connect_hint([platform_l])}"
+    if len(matching) > 1:
+        listing = "; ".join(f"{a.field_id} ({_account_name(a)})" for a in matching)
+        if _next_cursor(response):
+            return (
+                f"More than {len(matching)} {platform_l} accounts; the first {len(matching)}: "
+                f"{listing}. Narrow with accounts_list (platform={platform_l}, search or "
+                f"profile_id), then call accounts_get with account_id."
+            )
+        return (
+            f"{len(matching)} {platform_l} accounts: {listing}. "
+            f"Call accounts_get with account_id set to one of them."
+        )
+    acc = matching[0]
+    return _account_details(_platform_str(acc.platform), acc.username or "", acc.field_id)
 
 
 # ============================================================================
@@ -1092,30 +1224,62 @@ def _platform_errors(post: Any) -> list[str]:
     ]
 
 
-@tool_def("posts_list")
-def posts_list(status: str = "", limit: int = 10) -> str:
-    client = _get_client()
-    params: dict[str, str | int] = {"limit": limit}
-    if status:
-        params["status"] = status
+_POSTS_LIST_QUERY = {"date_from": "from_date", "date_to": "to_date"}
 
-    response = client.posts.list(**params)
+
+@tool_def("posts_list")
+def posts_list(
+    status: str = "",
+    limit: int = 10,
+    account_id: str = "",
+    profile_id: str = "",
+    platform: str = "",
+    date_from: str = "",
+    date_to: str = "",
+    search: str = "",
+    page: int = 1,
+) -> str:
+    client = _get_client()
+    filters = {
+        "status": status.strip(),
+        "account_id": account_id.strip(),
+        "profile_id": profile_id.strip(),
+        "platform": platform.strip().lower(),
+        "date_from": date_from.strip(),
+        "date_to": date_to.strip(),
+        "search": search.strip(),
+    }
+    page = max(1, page)
+    # GET /v1/posts takes fromDate/toDate; dateFrom/dateTo are its legacy aliases.
+    data = client.posts.list_posts(
+        page=page,
+        limit=limit,
+        **{_POSTS_LIST_QUERY.get(name, name): value or None for name, value in filters.items()},
+    )
+    response = PostsListResponse.model_validate(data)
     posts = response.posts or []
 
+    applied = ", ".join(f"{name}={value}" for name, value in filters.items() if value)
     if not posts:
-        return f"No posts found{f' with status {status}' if status else ''}."
+        if page > 1:
+            return f"No posts on page {page}{f' with {applied}' if applied else ''}."
+        return f"No posts found{f' with {applied}' if applied else ''}."
 
-    lines = [f"Found {len(posts)} post(s):\n"]
+    lines = [f"Found {len(posts)} post(s){f' with {applied}' if applied else ''}:\n"]
     for post in posts:
         content = post.content or ""
         content_preview = content[:60] + "..." if len(content) > 60 else content
         platforms = ", ".join(
             t.platform or "?" for t in (post.platforms or [])
         )
-        status = post.status.value if post.status else "unknown"
-        lines.append(f"- [{status}] {content_preview}")
+        post_status = post.status.value if post.status else "unknown"
+        lines.append(f"- [{post_status}] {content_preview}")
         lines.append(f"  Platforms: {platforms} | ID: {post.field_id}")
         lines.extend(f"  {error}" for error in _platform_errors(post))
+
+    pages = response.pagination.pages if response.pagination else None
+    if pages and page < pages:
+        lines.append(f"\nMore posts exist. Call posts_list again with the same filters and page={page + 1}.")
 
     return "\n".join(lines)
 

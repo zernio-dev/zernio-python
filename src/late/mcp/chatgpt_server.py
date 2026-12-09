@@ -42,6 +42,7 @@ from late.mcp.middleware import (
 )
 from late.mcp.middleware.rate_limit import wait_hint
 from late.mcp.server import _get_client
+from late.mcp.token_access import HideUnreachableToolsMiddleware
 from late.mcp.user_agent import mcp_user_agent
 
 API_BASE = (
@@ -574,7 +575,12 @@ chatgpt_mcp = FastMCP(
 chatgpt_mcp.add_middleware(RefuseHubSpotMiddleware())
 chatgpt_mcp.add_middleware(WellFormedOutputMiddleware())
 chatgpt_mcp.add_middleware(RateLimitGuidanceMiddleware())
-chatgpt_mcp.add_middleware(MissingScopeMiddleware(scopes_by_tool=TOOL_OAUTH_SCOPES))
+chatgpt_mcp.add_middleware(
+    MissingScopeMiddleware(scopes_by_tool=TOOL_OAUTH_SCOPES, offered_scopes=CHATGPT_SCOPES)
+)
+# A link made with a few scopes lists only the tools it can call (every tool
+# declares its scope in securitySchemes); reconnecting grants the rest.
+chatgpt_mcp.add_middleware(HideUnreachableToolsMiddleware(scopes_by_tool=TOOL_OAUTH_SCOPES))
 chatgpt_mcp.add_middleware(ArgumentNamesMiddleware())
 chatgpt_mcp.add_transform(WellFormedOutputTransform())
 
