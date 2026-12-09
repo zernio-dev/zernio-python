@@ -5235,6 +5235,197 @@ class CampaignTargeting(TypedDict, total=False):
     stale: Required[bool]
 
 
+class CampaignAdScheduleScheduleItem(TypedDict, total=False):
+    dayOfWeek: Required[str]
+    startHour: Required[float]
+    startMinute: Required[float]
+    endHour: Required[float]
+    endMinute: Required[float]
+    bidModifier: Required[float | None]
+    criterionId: Required[str]
+    resourceName: Required[str]
+
+
+class CampaignAdSchedulePerformanceByDayOfWeekItem(TypedDict, total=False):
+    dayOfWeek: Required[str]
+    impressions: Required[float]
+    clicks: Required[float]
+    cost: Required[float]
+    conversions: Required[float]
+
+
+class CampaignAdSchedulePerformanceByHourItem(TypedDict, total=False):
+    hour: Required[float]
+    impressions: Required[float]
+    clicks: Required[float]
+    cost: Required[float]
+    conversions: Required[float]
+
+
+class CampaignAdSchedulePerformance(TypedDict, total=False):
+    windowDays: Required[float | None]
+    byDayOfWeek: Required[list[CampaignAdSchedulePerformanceByDayOfWeekItem]]
+    byHour: Required[list[CampaignAdSchedulePerformanceByHourItem]]
+
+
+class CampaignAdSchedule(TypedDict, total=False):
+    campaignId: Required[str]
+    schedule: Required[list[CampaignAdScheduleScheduleItem]]
+    servesAroundTheClock: Required[bool]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+    performance: CampaignAdSchedulePerformance
+
+
+class CampaignAdScheduleWritten(TypedDict, total=False):
+    campaignId: Required[str]
+    schedule: Required[list[CampaignAdScheduleScheduleItem]]
+    servesAroundTheClock: Required[bool]
+
+
+class CampaignBiddingBidSpecOption1(TypedDict, total=False):
+    bidStrategy: str
+    bidAmount: float
+    roasAverageFloor: float
+    portfolioBidStrategyId: str
+    targetImpressionShare: dict[str, JsonValue]
+    manualCpc: dict[str, JsonValue]
+
+
+class CampaignBidding(TypedDict, total=False):
+    campaignId: Required[str]
+    channel: Required[str]
+    biddingStrategyType: Required[str]
+    bidSpec: Required[CampaignBiddingBidSpecOption1 | None]
+    portfolio: Required[ErrorErrorDetailsOption11BusinessesItem | None]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
+class CampaignConversionGoalsGoalsItem(TypedDict, total=False):
+    category: Required[str]
+    origin: Required[str]
+    biddable: Required[bool]
+    resourceName: Required[str]
+
+
+class CampaignConversionGoals(TypedDict, total=False):
+    campaignId: Required[str]
+    customerId: Required[str]
+    goalConfigLevel: Required[str]
+    customConversionGoalId: Required[str | None]
+    goals: Required[list[CampaignConversionGoalsGoalsItem]]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
+class CampaignConversionGoalsWritten(TypedDict, total=False):
+    campaignId: Required[str]
+    customerId: Required[str]
+    goalConfigLevel: Required[str]
+    customConversionGoalId: Required[str | None]
+    goals: Required[list[CampaignConversionGoalsGoalsItem]]
+
+
+class CampaignAssetsSitelinksItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    text: Required[str]
+    linkUrl: Required[str]
+    description1: Required[str]
+    description2: Required[str]
+
+
+class CampaignAssetsCalloutsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    calloutText: Required[str]
+
+
+class CampaignAssetsStructuredSnippetsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    header: Required[str]
+    values: Required[list[str]]
+
+
+class CampaignAssetsCallAssetsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    countryCode: Required[str]
+    phoneNumber: Required[str]
+    conversionReportingState: Required[str]
+    conversionAction: Required[str]
+    adSchedule: Required[list[GoogleAccountExtensionAssetOption1AdScheduleItem]]
+
+
+class CampaignAssetsImagesItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    imageUrl: Required[str]
+    width: Required[float]
+    height: Required[float]
+
+
+class CampaignAssetsBusinessNamesItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    text: Required[str]
+    primaryStatus: Required[str | None]
+    primaryStatusReasons: Required[list[str]]
+    approvalStatus: Required[str | None]
+    reviewStatus: Required[str | None]
+
+
+class CampaignAssetsBusinessLogosItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    imageUrl: Required[str]
+    width: Required[float]
+    height: Required[float]
+    primaryStatus: Required[str | None]
+    primaryStatusReasons: Required[list[str]]
+    approvalStatus: Required[str | None]
+    reviewStatus: Required[str | None]
+
+
+class CampaignAssetsOtherAssetsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    campaignAssetResourceName: Required[str]
+    assetId: Required[str]
+    fieldType: Required[str]
+    assetType: Required[str | None]
+    name: Required[str | None]
+    text: Required[str | None]
+    imageUrl: Required[str | None]
+
+
+class CampaignAssets(TypedDict, total=False):
+    campaignId: Required[str]
+    sitelinks: Required[list[CampaignAssetsSitelinksItem]]
+    callouts: Required[list[CampaignAssetsCalloutsItem]]
+    structuredSnippets: Required[list[CampaignAssetsStructuredSnippetsItem]]
+    callAssets: Required[list[CampaignAssetsCallAssetsItem]]
+    images: Required[list[CampaignAssetsImagesItem]]
+    businessNames: Required[list[CampaignAssetsBusinessNamesItem]]
+    businessLogos: Required[list[CampaignAssetsBusinessLogosItem]]
+    otherAssets: Required[list[CampaignAssetsOtherAssetsItem]]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
+class CampaignAssetsAttached(TypedDict, total=False):
+    campaignId: Required[str]
+    sitelinkAssetResourceNames: Required[list[str]]
+    calloutAssetResourceNames: Required[list[str]]
+    structuredSnippetAssetResourceNames: Required[list[str]]
+    callAssetResourceNames: Required[list[str]]
+    imageAssetResourceNames: Required[list[str]]
+    businessNameAssetResourceName: str
+    businessLogoAssetResourceName: str
+    warnings: list[str]
+
+
 class CampaignNegativeKeywordsChange(TypedDict, total=False):
     created: Required[float]
     removed: Required[float]
@@ -17810,6 +18001,72 @@ class UpdateCampaignTargetingBody(TypedDict, total=False):
     audienceMode: Literal["observation", "targeting"]
 
 
+class GetCampaignAdScheduleQuery(TypedDict, total=False):
+    includePerformance: bool
+    fromDate: str
+    toDate: str
+    windowDays: int
+
+
+class UpdateCampaignAdScheduleBodyScheduleItem(TypedDict, total=False):
+    dayOfWeek: Required[
+        Literal[
+            "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
+        ]
+    ]
+    startHour: Required[int]
+    startMinute: Literal[0] | Literal[15] | Literal[30] | Literal[45]
+    endHour: Required[int]
+    endMinute: Literal[0] | Literal[15] | Literal[30] | Literal[45]
+    bidModifier: float | None
+
+
+class UpdateCampaignAdScheduleBody(TypedDict, total=False):
+    schedule: Required[list[UpdateCampaignAdScheduleBodyScheduleItem]]
+
+
+class ListCampaignNegativeKeywordListsResponse(TypedDict, total=False):
+    data: Required[list[GoogleNegativeKeywordList]]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class UpdateCampaignNegativeKeywordListsBody(TypedDict, total=False):
+    listIds: list[str]
+    add: list[str]
+    remove: list[str]
+
+
+class UpdateCampaignConversionGoalsBodyGoalsItem(TypedDict, total=False):
+    category: Required[str]
+    origin: Required[str]
+    biddable: Required[bool]
+
+
+class UpdateCampaignConversionGoalsBody(TypedDict, total=False):
+    goals: list[UpdateCampaignConversionGoalsBodyGoalsItem]
+    goalConfigLevel: Literal["CUSTOMER", "CAMPAIGN"]
+    customConversionGoalId: str | None
+
+
+class CreateCampaignAssetsBody(TypedDict, total=False):
+    sitelinks: list[AdAccountAdRequestSitelinksItem]
+    callouts: list[str]
+    structuredSnippets: list[AdAccountAdRequestStructuredSnippetsItem]
+    callAssets: list[AdAccountAdRequestCallAssetsItem]
+    images: list[str]
+    businessName: str
+    businessLogo: str
+
+
+class UpdateCampaignAssetsBody(TypedDict, total=False):
+    updates: Required[list[UpdateAdAccountExtensionAssetsBodyUpdatesItem]]
+
+
+class DeleteCampaignAssetsBody(TypedDict, total=False):
+    assetResourceNames: Required[list[str]]
+    campaignAssetResourceNames: Required[list[str]]
+
+
 class ListCampaignNegativeKeywordsResponse(TypedDict, total=False):
     data: Required[list[NegativeKeyword]]
     pagination: Required[PlatformQueryPagePagination]
@@ -25428,14 +25685,8 @@ class ListTrackingGoalsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
-class UpdateTrackingGoalsBodyGoalsItem(TypedDict, total=False):
-    category: Required[str]
-    origin: Required[str]
-    biddable: Required[bool]
-
-
 class UpdateTrackingGoalsBody(TypedDict, total=False):
-    goals: Required[list[UpdateTrackingGoalsBodyGoalsItem]]
+    goals: Required[list[UpdateCampaignConversionGoalsBodyGoalsItem]]
 
 
 class UpdateTrackingGoalsResponseOption1(TypedDict, total=False):
@@ -25849,6 +26100,7 @@ GoogleAccountExtensionAssetAdded: TypeAlias = (
     | GoogleAccountExtensionAssetAddedOption4
 )
 AdLabel: TypeAlias = AdLabelOption1 | AdLabelOption2
+CampaignNegativeKeywordListsChanged: TypeAlias = NegativeKeywordsChange
 NegativeKeyword: TypeAlias = GoogleNegativeKeywordListDetailKeywordsItem
 AdValidation: TypeAlias = AdSetValidation
 PostMetricBreakdown: TypeAlias = dict[str, float]
@@ -26626,6 +26878,28 @@ DeleteCampaignResponse: TypeAlias = AdChange
 GetCampaignTargetingResponse: TypeAlias = CampaignTargeting
 UpdateCampaignTargetingQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignTargetingResponse: TypeAlias = CampaignTargeting | AdChange
+GetCampaignAdScheduleResponse: TypeAlias = CampaignAdSchedule
+UpdateCampaignAdScheduleQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignAdScheduleResponse: TypeAlias = CampaignAdScheduleWritten | AdChange
+GetCampaignBiddingResponse: TypeAlias = CampaignBidding
+UpdateCampaignNegativeKeywordListsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignNegativeKeywordListsResponse: TypeAlias = (
+    CampaignNegativeKeywordListsChanged | AdChange
+)
+GetCampaignConversionGoalsResponse: TypeAlias = CampaignConversionGoals
+UpdateCampaignConversionGoalsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignConversionGoalsResponse: TypeAlias = (
+    CampaignConversionGoalsWritten | AdChange
+)
+ListCampaignAssetsResponse: TypeAlias = CampaignAssets
+CreateCampaignAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateCampaignAssetsResponse: TypeAlias = CampaignAssetsAttached | AdChange
+UpdateCampaignAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignAssetsResponse: TypeAlias = (
+    UpdateAdAccountExtensionAssetsResponseOption1 | AdChange
+)
+DeleteCampaignAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteCampaignAssetsResponse: TypeAlias = AdChange
 ListCampaignNegativeKeywordsQuery: TypeAlias = ListOAuthAppsQuery
 ListCampaignNegativeKeywordsItem: TypeAlias = NegativeKeyword
 UpdateCampaignNegativeKeywordsQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -27834,7 +28108,28 @@ __all__ = [
     "CallUsageGroupsItem",
     "CallUsageTotals",
     "Campaign",
+    "CampaignAdSchedule",
+    "CampaignAdSchedulePerformance",
+    "CampaignAdSchedulePerformanceByDayOfWeekItem",
+    "CampaignAdSchedulePerformanceByHourItem",
+    "CampaignAdScheduleScheduleItem",
+    "CampaignAdScheduleWritten",
+    "CampaignAssets",
+    "CampaignAssetsAttached",
+    "CampaignAssetsBusinessLogosItem",
+    "CampaignAssetsBusinessNamesItem",
+    "CampaignAssetsCallAssetsItem",
+    "CampaignAssetsCalloutsItem",
+    "CampaignAssetsImagesItem",
+    "CampaignAssetsOtherAssetsItem",
+    "CampaignAssetsSitelinksItem",
+    "CampaignAssetsStructuredSnippetsItem",
+    "CampaignBidding",
+    "CampaignBiddingBidSpecOption1",
     "CampaignBudgetOption1",
+    "CampaignConversionGoals",
+    "CampaignConversionGoalsGoalsItem",
+    "CampaignConversionGoalsWritten",
     "CampaignCopyJob",
     "CampaignCopyJobResultOption1",
     "CampaignListItem",
@@ -27842,6 +28137,7 @@ __all__ = [
     "CampaignListItemAdSetsItemAdsItem",
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
+    "CampaignNegativeKeywordListsChanged",
     "CampaignNegativeKeywordsChange",
     "CampaignResultMetric",
     "CampaignResultsUploadJob",
@@ -28169,6 +28465,9 @@ __all__ = [
     "CreateCallPermissionRequestBody",
     "CreateCallPermissionRequestResponse",
     "CreateCallResponse",
+    "CreateCampaignAssetsBody",
+    "CreateCampaignAssetsQuery",
+    "CreateCampaignAssetsResponse",
     "CreateCampaignCopyBody",
     "CreateCampaignCopyQuery",
     "CreateCampaignCopyResponse",
@@ -28688,6 +28987,9 @@ __all__ = [
     "DeleteBusinessAgentWebsiteResponse",
     "DeleteCalendarEventQuery",
     "DeleteCalendarEventResponse",
+    "DeleteCampaignAssetsBody",
+    "DeleteCampaignAssetsQuery",
+    "DeleteCampaignAssetsResponse",
     "DeleteCampaignQuery",
     "DeleteCampaignResponse",
     "DeleteCollectionMetafieldsBody",
@@ -29169,6 +29471,10 @@ __all__ = [
     "GetCallResponse",
     "GetCallUsageQuery",
     "GetCallUsageResponse",
+    "GetCampaignAdScheduleQuery",
+    "GetCampaignAdScheduleResponse",
+    "GetCampaignBiddingResponse",
+    "GetCampaignConversionGoalsResponse",
     "GetCampaignMetricsItem",
     "GetCampaignMetricsQuery",
     "GetCampaignMetricsResponse",
@@ -29830,6 +30136,8 @@ __all__ = [
     "ListCallsItem",
     "ListCallsQuery",
     "ListCallsResponse",
+    "ListCampaignAssetsResponse",
+    "ListCampaignNegativeKeywordListsResponse",
     "ListCampaignNegativeKeywordsItem",
     "ListCampaignNegativeKeywordsQuery",
     "ListCampaignNegativeKeywordsResponse",
@@ -31091,7 +31399,21 @@ __all__ = [
     "UpdateBusinessAgentWebsiteResponse",
     "UpdateCalendarEventBody",
     "UpdateCalendarEventResponse",
+    "UpdateCampaignAdScheduleBody",
+    "UpdateCampaignAdScheduleBodyScheduleItem",
+    "UpdateCampaignAdScheduleQuery",
+    "UpdateCampaignAdScheduleResponse",
+    "UpdateCampaignAssetsBody",
+    "UpdateCampaignAssetsQuery",
+    "UpdateCampaignAssetsResponse",
     "UpdateCampaignBody",
+    "UpdateCampaignConversionGoalsBody",
+    "UpdateCampaignConversionGoalsBodyGoalsItem",
+    "UpdateCampaignConversionGoalsQuery",
+    "UpdateCampaignConversionGoalsResponse",
+    "UpdateCampaignNegativeKeywordListsBody",
+    "UpdateCampaignNegativeKeywordListsQuery",
+    "UpdateCampaignNegativeKeywordListsResponse",
     "UpdateCampaignNegativeKeywordsBody",
     "UpdateCampaignNegativeKeywordsQuery",
     "UpdateCampaignNegativeKeywordsResponse",
@@ -31244,7 +31566,6 @@ __all__ = [
     "UpdateTrackingEventResponse",
     "UpdateTrackingEventResponseDestinationsItem",
     "UpdateTrackingGoalsBody",
-    "UpdateTrackingGoalsBodyGoalsItem",
     "UpdateTrackingGoalsQuery",
     "UpdateTrackingGoalsResponse",
     "UpdateTrackingGoalsResponseOption1",

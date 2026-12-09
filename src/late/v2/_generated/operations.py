@@ -1252,6 +1252,39 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateCampaignTargeting": OperationSpec(
         method="PATCH", path="/campaigns/{campaignId}/targeting"
     ),
+    "getCampaignAdSchedule": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/ad-schedule"
+    ),
+    "updateCampaignAdSchedule": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/ad-schedule"
+    ),
+    "getCampaignBidding": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/bidding"
+    ),
+    "listCampaignNegativeKeywordLists": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/negative-keyword-lists"
+    ),
+    "updateCampaignNegativeKeywordLists": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/negative-keyword-lists"
+    ),
+    "getCampaignConversionGoals": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/conversion-goals"
+    ),
+    "updateCampaignConversionGoals": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/conversion-goals"
+    ),
+    "listCampaignAssets": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/assets"
+    ),
+    "createCampaignAssets": OperationSpec(
+        method="POST", path="/campaigns/{campaignId}/assets", idempotency_required=True
+    ),
+    "updateCampaignAssets": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/assets"
+    ),
+    "deleteCampaignAssets": OperationSpec(
+        method="DELETE", path="/campaigns/{campaignId}/assets"
+    ),
     "listCampaignNegativeKeywords": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/negative-keywords", cursor="query"
     ),

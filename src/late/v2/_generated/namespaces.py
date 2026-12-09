@@ -17927,6 +17927,364 @@ class AdsNamespace:
             ),
         )
 
+    def get_campaign_ad_schedule(
+        self,
+        *,
+        campaign_id: str,
+        query: t.GetCampaignAdScheduleQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCampaignAdScheduleResponse:
+        return cast(
+            "t.GetCampaignAdScheduleResponse",
+            self._transport.send(
+                operation_id="getCampaignAdSchedule",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_ad_schedule(
+        self,
+        *,
+        campaign_id: str,
+        query: t.GetCampaignAdScheduleQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetCampaignAdScheduleResponse:
+        return cast(
+            "t.GetCampaignAdScheduleResponse",
+            await self._transport.asend(
+                operation_id="getCampaignAdSchedule",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_campaign_ad_schedule(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignAdScheduleQuery | None = None,
+        body: t.UpdateCampaignAdScheduleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignAdScheduleResponse:
+        return cast(
+            "t.UpdateCampaignAdScheduleResponse",
+            self._transport.send(
+                operation_id="updateCampaignAdSchedule",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_ad_schedule(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignAdScheduleQuery | None = None,
+        body: t.UpdateCampaignAdScheduleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignAdScheduleResponse:
+        return cast(
+            "t.UpdateCampaignAdScheduleResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignAdSchedule",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_campaign_bidding(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignBiddingResponse:
+        return cast(
+            "t.GetCampaignBiddingResponse",
+            self._transport.send(
+                operation_id="getCampaignBidding",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_bidding(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignBiddingResponse:
+        return cast(
+            "t.GetCampaignBiddingResponse",
+            await self._transport.asend(
+                operation_id="getCampaignBidding",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def list_campaign_negative_keyword_lists(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignNegativeKeywordListsResponse:
+        return cast(
+            "t.ListCampaignNegativeKeywordListsResponse",
+            self._transport.send(
+                operation_id="listCampaignNegativeKeywordLists",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def alist_campaign_negative_keyword_lists(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignNegativeKeywordListsResponse:
+        return cast(
+            "t.ListCampaignNegativeKeywordListsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignNegativeKeywordLists",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def update_campaign_negative_keyword_lists(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignNegativeKeywordListsQuery | None = None,
+        body: t.UpdateCampaignNegativeKeywordListsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignNegativeKeywordListsResponse:
+        return cast(
+            "t.UpdateCampaignNegativeKeywordListsResponse",
+            self._transport.send(
+                operation_id="updateCampaignNegativeKeywordLists",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_negative_keyword_lists(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignNegativeKeywordListsQuery | None = None,
+        body: t.UpdateCampaignNegativeKeywordListsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignNegativeKeywordListsResponse:
+        return cast(
+            "t.UpdateCampaignNegativeKeywordListsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignNegativeKeywordLists",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_campaign_conversion_goals(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignConversionGoalsResponse:
+        return cast(
+            "t.GetCampaignConversionGoalsResponse",
+            self._transport.send(
+                operation_id="getCampaignConversionGoals",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_conversion_goals(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignConversionGoalsResponse:
+        return cast(
+            "t.GetCampaignConversionGoalsResponse",
+            await self._transport.asend(
+                operation_id="getCampaignConversionGoals",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def update_campaign_conversion_goals(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignConversionGoalsQuery | None = None,
+        body: t.UpdateCampaignConversionGoalsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignConversionGoalsResponse:
+        return cast(
+            "t.UpdateCampaignConversionGoalsResponse",
+            self._transport.send(
+                operation_id="updateCampaignConversionGoals",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_conversion_goals(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignConversionGoalsQuery | None = None,
+        body: t.UpdateCampaignConversionGoalsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignConversionGoalsResponse:
+        return cast(
+            "t.UpdateCampaignConversionGoalsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignConversionGoals",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_campaign_assets(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignAssetsResponse:
+        return cast(
+            "t.ListCampaignAssetsResponse",
+            self._transport.send(
+                operation_id="listCampaignAssets",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def alist_campaign_assets(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignAssetsResponse:
+        return cast(
+            "t.ListCampaignAssetsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignAssets",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def create_campaign_assets(
+        self,
+        *,
+        campaign_id: str,
+        query: t.CreateCampaignAssetsQuery | None = None,
+        body: t.CreateCampaignAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCampaignAssetsResponse:
+        return cast(
+            "t.CreateCampaignAssetsResponse",
+            self._transport.send(
+                operation_id="createCampaignAssets",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_campaign_assets(
+        self,
+        *,
+        campaign_id: str,
+        query: t.CreateCampaignAssetsQuery | None = None,
+        body: t.CreateCampaignAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCampaignAssetsResponse:
+        return cast(
+            "t.CreateCampaignAssetsResponse",
+            await self._transport.asend(
+                operation_id="createCampaignAssets",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_campaign_assets(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignAssetsQuery | None = None,
+        body: t.UpdateCampaignAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignAssetsResponse:
+        return cast(
+            "t.UpdateCampaignAssetsResponse",
+            self._transport.send(
+                operation_id="updateCampaignAssets",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_assets(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignAssetsQuery | None = None,
+        body: t.UpdateCampaignAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignAssetsResponse:
+        return cast(
+            "t.UpdateCampaignAssetsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignAssets",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_campaign_assets(
+        self,
+        *,
+        campaign_id: str,
+        query: t.DeleteCampaignAssetsQuery | None = None,
+        body: t.DeleteCampaignAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteCampaignAssetsResponse:
+        return cast(
+            "t.DeleteCampaignAssetsResponse",
+            self._transport.send(
+                operation_id="deleteCampaignAssets",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def adelete_campaign_assets(
+        self,
+        *,
+        campaign_id: str,
+        query: t.DeleteCampaignAssetsQuery | None = None,
+        body: t.DeleteCampaignAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteCampaignAssetsResponse:
+        return cast(
+            "t.DeleteCampaignAssetsResponse",
+            await self._transport.asend(
+                operation_id="deleteCampaignAssets",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_campaign_negative_keywords(
         self,
         *,
