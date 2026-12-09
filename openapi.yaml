@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.205426"
+  version: "1.20261209.211321"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -1993,8 +1993,9 @@ components:
         - **Reddit:** rate-limits per connected Reddit user (1000 requests per 10-minute window), shared by every operation on that account. Retry after the window resets; repeated calls while exhausted do not succeed and keep the budget spent.
         - **Google Ads:** writes and reports run on one developer token shared by every Google Ads account on Zernio. It holds Standard access (no daily operations cap), so this only happens when Google throttles the token or your ad account.
         - **Google Ads envelope:** `code: rate_limited`, `platform: google`, `details.quotaScope: DEVELOPER` (`ACCOUNT` when it is your own ad account's quota), `details.resetsAt` (ISO instant when Google accepts requests again) and `Retry-After` counting down to it. Retrying earlier cannot succeed.
-        - **YouTube Analytics:** reads (channel-insights, demographics, daily-views, video-retention) use the "Queries per day" quota of the Google Cloud project the account is connected through, shared with other Zernio customers, so a 429 is not your own volume. Resets at midnight Pacific Time.
-        - **YouTube Analytics envelope:** `code: rate_limited`, `platform: google`, `details.quotaExhausted: true`, `details.quotaScope: DEVELOPER`, `details.resetsAt` and `Retry-After` counting down to it. Retrying earlier cannot succeed.
+        - **YouTube Analytics:** reads (channel-insights, demographics, daily-views, video-retention, metrics/insights) use the "Queries per day" quota of the Google Cloud project the account is connected through, shared with other Zernio customers. Resets at midnight Pacific Time.
+        - **YouTube Analytics answers:** no 429 for that quota. With a saved copy of the report you get 200 with that copy; without one, 503 below.
+        - **YouTube Analytics envelope:** `503` with `code: temporarily_unavailable`, `platform: google`, `details.quotaExhausted: true`, `details.quotaScope: DEVELOPER`, `details.resetsAt` and `Retry-After` counting down to midnight Pacific (60 seconds for Google's per-minute throttle). Retrying earlier cannot succeed.
         - **Meta ads:** every Meta throttle (codes 4, 17, 32, 613 and business-use-case codes 80000-80014) returns 429 `rate_limited`, even when Meta answers HTTP 400. `Retry-After` comes from Meta's `x-business-use-case-usage` estimate when sent, else Meta's 60-second minimum (30 seconds for the one-write-per-30-seconds limit on one object).
         - **Pinterest ads:** limits per user and app, per category (ads_read, ads_write, ads_analytics). `Retry-After` comes from Pinterest's `x-ratelimit-reset` when sent, otherwise 60 seconds.
         - **TikTok ads:** limits per app and per endpoint (per second, minute and day), answering overage with code 40100 or code 40002 `OVER_QPS_LIMIT`. Both return 429 `rate_limited` with `platform: tiktok` and `Retry-After: 10`. Space out bulk reads (e.g. one ad at a time per advertiser) instead of retrying at once.
@@ -43602,6 +43603,7 @@ paths:
                 properties:
                   success: { type: boolean, example: false }
                   error: { type: string }
+        '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
 
   /v1/analytics/youtube/video-retention:
     get:
@@ -43768,6 +43770,7 @@ paths:
                 properties:
                   success: { type: boolean, example: false }
                   error: { type: string }
+        '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
 
   /v1/analytics/facebook/page-insights:
     get:

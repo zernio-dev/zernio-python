@@ -21414,6 +21414,8 @@ class GetInsightsMetricsResponseMeta(TypedDict, total=False):
     lastSyncedAt: str | None
     syncPending: bool
     source: Literal["live", "archived", "cached", "unavailable"]
+    cached: Required[bool]
+    staleSince: Required[str | None]
 
 
 class GetInsightsMetricsResponse(TypedDict, total=False):
