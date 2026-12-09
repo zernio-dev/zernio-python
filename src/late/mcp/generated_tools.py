@@ -1350,6 +1350,7 @@ def register_generated_tools(mcp, _get_client):
             "campaignmanager360",
             "tradedeskads",
             "tradedeskdsp",
+            "appleads",
             "amazonads",
         ]
         | None = None,
@@ -6940,7 +6941,7 @@ def register_generated_tools(mcp, _get_client):
 
             Responds `429` when Google's API quota is ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
             Args:
                 account_id: Account ID (required)
@@ -9047,6 +9048,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchat",
             "taboola",
             "applovin",
+            "apple",
             "metaads",
             "tiktokads",
             "linkedinads",
@@ -9061,6 +9063,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchatads",
             "taboolaads",
             "applovinads",
+            "appleads",
         ]
         | None = None,
         account_id: str | None = None,
@@ -9093,7 +9096,7 @@ def register_generated_tools(mcp, _get_client):
 
             How far back: 730 days on Meta, Google, Microsoft, Pinterest, LinkedIn and Snapchat, 400 on Reddit and X, 365 on TikTok and 360 on OpenAI. ...
 
-            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads
+            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, apple, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads, appleads
 
             Args:
                 page: Page number (1-based)
@@ -9590,7 +9593,7 @@ def register_generated_tools(mcp, _get_client):
 
         Amazon Sponsored Products and Sponsored Brands keywords and ad group negatives are listed too (`platform: amazon`), refreshed about every six hours with their trailing 30-day metrics from the targeting reports. `resourceName` is `{adGroupId}~{keywordId}` there. Campaign-level ...
 
-        Platforms: google, amazon
+        Platforms: google, amazon, apple
 
         Args:
             page: Page number (1-based)
@@ -9653,7 +9656,7 @@ def register_generated_tools(mcp, _get_client):
 
         On an Amazon Ads connection the keywords go to a Sponsored Products or Sponsored Brands ad group (a Sponsored Display ad group returns 422). Positives bid the ad group default. Negatives match exact or phrase: a negative sent without `matchType` is exact, and a broad negative returns 422.
 
-        Platforms: google, amazon
+        Platforms: google, amazon, apple
 
         Args:
             stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
@@ -9705,7 +9708,7 @@ def register_generated_tools(mcp, _get_client):
 
         Amazon keywords take `status` and `cpcBid`. Amazon negative keywords take `status` only (a `cpcBid` on one returns 422), and a Sponsored Brands negative cannot be paused (422).
 
-        Platforms: google, amazon
+        Platforms: google, amazon, apple
 
         Args:
             keyword_id: Zernio keyword ID (`id`), or Google's native `{adSetId}~{platformCriterionId}` (the tail of `resourceName`, e.g. 1234567890~987654321). A bare criterion id is rejected because it is only unique within its ad group. (required)
@@ -9747,7 +9750,7 @@ def register_generated_tools(mcp, _get_client):
 
         On Amazon the keyword is archived, which is Amazon's delete: it stays in reports and can never be enabled again.
 
-        Platforms: google, amazon
+        Platforms: google, amazon, apple
 
         Args:
             stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.
@@ -9791,6 +9794,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchat",
             "taboola",
             "applovin",
+            "apple",
             "metaads",
             "tiktokads",
             "linkedinads",
@@ -9805,6 +9809,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchatads",
             "taboolaads",
             "applovinads",
+            "appleads",
         ]
         | None = None,
         status: Literal[
@@ -9846,7 +9851,7 @@ def register_generated_tools(mcp, _get_client):
 
             Zernio's own status writes re-read the switches they change. A change made in the ...
 
-            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads
+            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, apple, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads, appleads
 
             Args:
                 include_empty: Set true to also list campaigns with ZERO ads, on every ads network, with `adCount: 0` and zeroed metrics. They come from the campaigns each network's sync stores and those created through Zernio.
@@ -9998,7 +10003,7 @@ def register_generated_tools(mcp, _get_client):
             - `bidStrategy`: Meta and Google (400 elsewhere). Google also accepts `portfolioBidStrategyId` instead.
             - Budget: Google, X and OpenAI require one (422 without one). OpenAI accepts daily or lifetime, Google only `budgetType: ...
 
-            Platforms: meta, google, linkedin, tiktok, x, pinterest, openai, reddit, amazon, tradedesk, snapchat
+            Platforms: meta, google, linkedin, tiktok, x, pinterest, openai, reddit, amazon, tradedesk, snapchat, apple
 
             Args:
                 stage: Send true to stage this create instead of sending it. Nothing is created on the ad network; the response is `202` with the staged change. Create it with POST /v1/ads/changes/{changeId}/confirm. Meta and Google only; cannot be combined with `validateOnly`.
@@ -10108,6 +10113,7 @@ def register_generated_tools(mcp, _get_client):
             "amazon",
             "tradedesk",
             "snapchat",
+            "apple",
         ],
         account_id: str | None = None,
         stage: bool | None = None,
@@ -10134,7 +10140,7 @@ def register_generated_tools(mcp, _get_client):
 
         - ...
 
-        Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat
+        Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
         Args:
             campaign_id: Platform campaign ID (required)
@@ -10386,6 +10392,7 @@ def register_generated_tools(mcp, _get_client):
             "amazon",
             "tradedesk",
             "snapchat",
+            "apple",
         ],
         stage: bool | None = None,
         account_id: str | None = None,
@@ -10429,7 +10436,7 @@ def register_generated_tools(mcp, _get_client):
             | `sharedBudgetId` | 400 | Yes | 400 |
             | `budget` (CBO; ABO returns 409) | Yes | Daily only | OpenAI and Reddit: daily or lifetime; Amazon: daily, or the lifetime type a Sponsored Brands campaign was ...
 
-            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat
+            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
             Args:
                 campaign_id: Platform campaign ID (required)
@@ -10509,6 +10516,7 @@ def register_generated_tools(mcp, _get_client):
             "amazon",
             "tradedesk",
             "snapchat",
+            "apple",
         ],
         stage: bool | None = None,
         account_id: str | None = None,
@@ -10534,7 +10542,7 @@ def register_generated_tools(mcp, _get_client):
 
         To delete such a shell, send `accountId` in the body or the query string. We skip the local lookup entirely and forward the delete to the platform of that connection. `accountId` is ...
 
-        Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat
+        Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
         Args:
             campaign_id: Platform campaign ID (required)
@@ -10770,7 +10778,7 @@ def register_generated_tools(mcp, _get_client):
 
         `updated` / `skipped` count campaigns.
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
         Args:
             stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later. Cannot be combined with `validateOnly`.
@@ -11002,6 +11010,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchat",
             "taboola",
             "applovin",
+            "apple",
             "metaads",
             "tiktokads",
             "linkedinads",
@@ -11016,6 +11025,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchatads",
             "taboolaads",
             "applovinads",
+            "appleads",
         ]
         | None = None,
         status: Literal[
@@ -11051,7 +11061,7 @@ def register_generated_tools(mcp, _get_client):
 
             So ...
 
-            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads
+            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, apple, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads, appleads
 
             Args:
                 account_id: Account ID
@@ -11617,7 +11627,7 @@ def register_generated_tools(mcp, _get_client):
         soft-flags the line item. Google removes the ad group. All remain readable
         for reporting.
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, amazon, tradedesk, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, amazon, tradedesk, snapchat, apple
 
         Args:
             stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.
@@ -11660,7 +11670,7 @@ def register_generated_tools(mcp, _get_client):
 
         On Amazon it reads the ad group's live targets and negative targets in Amazon's own expression shape: `targeting` is `{ product, targets, negativeTargets }`, each target with `targetId`, `state`, ...
 
-        Platforms: reddit, amazon, snapchat, linkedin
+        Platforms (the platform parameter takes): reddit, amazon, snapchat, linkedin
 
         Args:
             ad_set_id: Reddit ad group ID, or the LinkedIn campaign ID (required)
@@ -11699,6 +11709,7 @@ def register_generated_tools(mcp, _get_client):
             "amazon",
             "tradedesk",
             "snapchat",
+            "apple",
         ],
         account_id: str | None = None,
         stage: bool | None = None,
@@ -11733,7 +11744,7 @@ def register_generated_tools(mcp, _get_client):
 
         - When that live read ...
 
-        Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat
+        Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
         Args:
             ad_set_id: Platform ad set ID (required)
@@ -11784,6 +11795,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchat",
             "taboola",
             "applovin",
+            "apple",
             "metaads",
             "tiktokads",
             "linkedinads",
@@ -11798,6 +11810,7 @@ def register_generated_tools(mcp, _get_client):
             "snapchatads",
             "taboolaads",
             "applovinads",
+            "appleads",
         ]
         | None = None,
         status: Literal[
@@ -11865,7 +11878,7 @@ def register_generated_tools(mcp, _get_client):
 
             Microsoft, OpenAI and The Trade Desk are re-read ad by ad every 15 minutes. The scheduler checks every 15 minutes, so two hourly reads of an active ad account ...
 
-            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads
+            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, apple, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads, appleads
 
             Args:
                 page: Page number (1-based)
@@ -12121,7 +12134,7 @@ def register_generated_tools(mcp, _get_client):
             - the creative's `effective_object_story_id` (`{pageId}_{postId}` shape, Facebook side)
             - the creative's `effective_instagram_media_id` ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
             Args:
                 ad_id: Zernio `_id` (hex), Meta `platformAdId` (numeric), or one of the creative's effective story/media IDs. See description for details.
@@ -12206,7 +12219,7 @@ def register_generated_tools(mcp, _get_client):
 
             - KEYWORD ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat, apple
 
             Args:
                 ad_id: (required)
@@ -12292,7 +12305,7 @@ def register_generated_tools(mcp, _get_client):
 
         When the ad set and campaign were ...
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
         Args:
             stage: Send true to store this write as a staged change instead of applying it. The response is `202` with the change, and POST /v1/ads/changes/{changeId}/confirm applies it later.
@@ -12347,7 +12360,7 @@ def register_generated_tools(mcp, _get_client):
 
         After the write the switch is read back from ...
 
-        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat
+        Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat, apple
 
         Args:
             ad_id: Zernio `_id` (hex), Meta `platformAdId` (numeric), or one of the creative's effective story/media IDs. (required)
@@ -14246,7 +14259,7 @@ def register_generated_tools(mcp, _get_client):
 
             On an ad account opened with `POST /v1/connect/{platform}/zernio-managed`, the ad is created paused and goes through the Zernio check, then Meta review or Google review, before it ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, openai, reddit, microsoft, amazon, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, x, openai, reddit, microsoft, amazon, snapchat, apple
 
             Safe to retry: an identical call within 24 hours returns the first result instead of creating a second one, and answers 409 while the first is still running. To create another on purpose, or if that 409 does not clear, change an argument such as the name.
 
@@ -16616,7 +16629,7 @@ def register_generated_tools(mcp, _get_client):
 
         The response carries `cachedAt` and `stale`, set when a quota-exhausted call falls back to the last-good copy instead of a live read.
 
-        Platforms: google
+        Platforms: google, apple
 
         Args:
             account_id: Google ads SocialAccount id. (required)
@@ -16787,7 +16800,7 @@ def register_generated_tools(mcp, _get_client):
 
             Breakdowns and Google's impression ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat, apple
 
             Args:
                 campaign_id: Platform campaign id (platformCampaignId). (required)
@@ -17206,7 +17219,7 @@ def register_generated_tools(mcp, _get_client):
 
             How far back: 730 ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat, apple
 
             Args:
                 ad_id: (required)

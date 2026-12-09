@@ -15193,6 +15193,7 @@ class ListAdAccountsQuery(TypedDict, total=False):
         "applovin",
         "snapchat",
         "taboola",
+        "apple",
     ]
     adAccountId: str
     include: str
@@ -15243,6 +15244,7 @@ class ListAdAccountAdsQuery(TypedDict, total=False):
         "applovin",
         "snapchat",
         "taboola",
+        "apple",
     ]
     campaignId: str
     adSetId: str
@@ -16267,6 +16269,7 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
         "applovin",
         "snapchat",
         "taboola",
+        "apple",
     ]
     campaignId: str
     status: str
