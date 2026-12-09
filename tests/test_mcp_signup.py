@@ -258,6 +258,51 @@ async def test_wait_asks_the_server_before_giving_up_on_a_link_opened_since_the_
     assert (await call("auth_wait_for_signup"))["status"] == "authorized"
 
 
+@pytest.mark.parametrize("failure", [
+    httpx.Response(503),
+    httpx.ConnectError("boom"),
+    httpx.Response(401, json={"error": "Invalid or missing Authorization header"}),
+])
+async def test_an_error_at_the_expiry_never_ends_the_session(monkeypatch, clock, failure) -> None:
+    zernio = FakeZernio([failure, authorized()])
+    flow = install(monkeypatch, clock, zernio)
+    await call("auth_start_signup")
+    clock.now += 60 * 60  # at initiate's expiresAt, with no poll in between
+
+    first = await call("auth_wait_for_signup", {"wait_seconds": 0})
+
+    assert first["status"] == "pending"
+    assert first["lastError"]
+    assert flow.pending is not None
+    assert (await call("auth_wait_for_signup"))["status"] == "authorized"
+
+
+async def test_start_keeps_the_link_the_server_renewed(monkeypatch, clock) -> None:
+    zernio = FakeZernio([lambda: httpx.Response(200, json={"status": "pending", "expiresAt": iso_in(40 * 60)})])
+    install(monkeypatch, clock, zernio)
+    await call("auth_start_signup")
+    clock.now += 61 * 60  # the user opened the link since: the server moved the expiry
+
+    again = await call("auth_start_signup")
+
+    assert again["status"] == "pending"
+    assert again["browserUrl"].endswith("ZRN-ABCD")
+    assert sum(r.url.path.endswith("/initiate") for r in zernio.requests) == 1
+    assert zernio.poll_count == 1
+
+
+async def test_start_replaces_a_link_the_server_expired(monkeypatch, clock) -> None:
+    zernio = FakeZernio([httpx.Response(410, json={"error": "Session expired or not found"})])
+    install(monkeypatch, clock, zernio)
+    await call("auth_start_signup")
+    clock.now += 61 * 60
+
+    again = await call("auth_start_signup")
+
+    assert again["status"] == "pending"
+    assert sum(r.url.path.endswith("/initiate") for r in zernio.requests) == 2
+
+
 async def test_an_expiry_further_than_24_hours_is_held_to_24_hours() -> None:
     assert signup._seconds_until(iso_in(48 * 60 * 60)) == pytest.approx(24 * 60 * 60, abs=2)
     assert signup._seconds_until("not a date") == 60 * 60
