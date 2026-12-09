@@ -9,12 +9,16 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import TYPE_CHECKING
 
 import httpx
 import pytest
 from fastmcp import Client
 
 from late.mcp import server, signup
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 API_KEY = "sk_live_minted_secret_value"
 DEVICE_CODE = "zrn_dc_" + "a" * 64
@@ -33,10 +37,14 @@ class FakeClock:
         self.now += seconds
 
 
-class FakeZernio:
-    """Answers initiate once, then each poll from a scripted list."""
+def iso_in(seconds: float) -> str:
+    return (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat().replace("+00:00", "Z")
 
-    def __init__(self, polls: list[httpx.Response | Exception], *, initiate: httpx.Response | None = None) -> None:
+
+class FakeZernio:
+    """Answers initiate once, then each poll from a scripted list (a callable is called for its answer)."""
+
+    def __init__(self, polls: list[httpx.Response | Exception | Callable[[], httpx.Response]], *, initiate: httpx.Response | None = None) -> None:
         self.polls = list(polls)
         self.initiate = initiate
         self.requests: list[httpx.Request] = []
@@ -47,17 +55,18 @@ class FakeZernio:
             assert request.method == "POST"
             if self.initiate is not None:
                 return self.initiate
-            expires = (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat().replace("+00:00", "Z")
             return httpx.Response(200, json={
                 "deviceCode": DEVICE_CODE,
                 "userCode": "ZRN-ABCD",
                 "browserUrl": "https://zernio.com/cli-auth?code=ZRN-ABCD",
-                "expiresAt": expires,
+                "expiresAt": iso_in(60 * 60),
                 "interval": 5,
             })
         assert request.method == "GET" and request.url.path.endswith("/auth/cli/poll")
         assert request.headers["Authorization"] == f"Bearer {DEVICE_CODE}"
         answer = self.polls.pop(0)
+        if callable(answer):
+            answer = answer()
         if isinstance(answer, Exception):
             raise answer
         return answer
@@ -167,7 +176,7 @@ async def test_wait_returns_pending_when_its_own_budget_runs_out(monkeypatch, cl
 
     assert result["status"] == "pending"
     assert result["browserUrl"].endswith("ZRN-ABCD")
-    assert 0 < result["secondsLeft"] <= 15 * 60
+    assert 0 < result["secondsLeft"] <= 60 * 60
     assert "auth_wait_for_signup" in result["next"]
     # Polls at 0 s and 7.5 s; the next one (at 18.75 s) would pass the 10 s budget.
     assert zernio.poll_count == 2
@@ -185,21 +194,73 @@ async def test_a_second_wait_still_respects_the_server_poll_interval(monkeypatch
     assert clock.sleeps == [7.5]
 
 
-async def test_wait_never_polls_past_the_server_expiry(monkeypatch, clock) -> None:
-    zernio = FakeZernio([pending()] * 200)
+async def wait_until_settled(calls: int = 10) -> dict:
+    result: dict = {}
+    for _ in range(calls):
+        result = await call("auth_wait_for_signup", {"wait_seconds": 900})
+        if result["status"] != "pending":
+            break
+    return result
+
+
+async def test_wait_follows_the_60_minute_expiry_and_never_polls_past_it(monkeypatch, clock) -> None:
+    # An older server: pending polls carry no expiresAt, so initiate's is the only one.
+    zernio = FakeZernio([pending()] * 400)
     flow = install(monkeypatch, clock, zernio)
     await call("auth_start_signup")
     started = clock.now
 
-    result = await call("auth_wait_for_signup", {"wait_seconds": 900})
-    if result["status"] == "pending":
-        result = await call("auth_wait_for_signup", {"wait_seconds": 900})
+    result = await wait_until_settled()
 
     assert result["status"] == "expired"
-    assert clock.now - started <= 15 * 60
+    # Polled until the hour was up (not 15 minutes), and at most one confirming poll past it.
+    assert 60 * 60 - 15 <= clock.now - started <= 60 * 60 + signup.MIN_INTERVAL
     assert flow.pending is None
     # About one poll per 15 s once backed off, not one per 5 s.
-    assert zernio.poll_count < 70
+    assert zernio.poll_count < 260
+
+
+async def test_wait_follows_a_later_expiry_once_the_user_opens_the_link(monkeypatch, clock) -> None:
+    started = clock.now
+    opened_at = 45 * 60  # the user opens the link 45 minutes in: the server's expiry moves to 105 minutes
+
+    def poll() -> httpx.Response:
+        elapsed = clock.now - started
+        if elapsed >= 100 * 60:
+            return authorized()
+        expires = 60 * 60 if elapsed < opened_at else opened_at + 60 * 60
+        return httpx.Response(200, json={"status": "pending", "expiresAt": iso_in(expires - elapsed)})
+
+    zernio = FakeZernio([poll] * 600)
+    install(monkeypatch, clock, zernio)
+    await call("auth_start_signup")
+
+    result = await wait_until_settled()
+
+    assert result["status"] == "authorized"
+    assert result["apiKey"] == API_KEY
+    assert clock.now - started >= 100 * 60
+
+
+async def test_wait_asks_the_server_before_giving_up_on_a_link_opened_since_the_last_poll(monkeypatch, clock) -> None:
+    zernio = FakeZernio([
+        lambda: httpx.Response(200, json={"status": "pending", "expiresAt": iso_in(30 * 60)}),
+        authorized(),
+    ])
+    install(monkeypatch, clock, zernio)
+    await call("auth_start_signup")
+    clock.now += 61 * 60  # past initiate's expiresAt, with no poll in between
+
+    first = await call("auth_wait_for_signup", {"wait_seconds": 0})
+    assert first["status"] == "pending"
+    assert first["secondsLeft"] == 30 * 60
+
+    assert (await call("auth_wait_for_signup"))["status"] == "authorized"
+
+
+async def test_an_expiry_further_than_24_hours_is_held_to_24_hours() -> None:
+    assert signup._seconds_until(iso_in(48 * 60 * 60)) == pytest.approx(24 * 60 * 60, abs=2)
+    assert signup._seconds_until("not a date") == 60 * 60
 
 
 async def test_wait_seconds_is_capped_at_the_session_lifetime(monkeypatch, clock) -> None:

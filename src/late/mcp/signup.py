@@ -28,9 +28,15 @@ if TYPE_CHECKING:
 DEFAULT_API_BASE = "https://zernio.com/api"
 DEFAULT_DEVICE_NAME = "Zernio MCP"
 
-# The server keeps a device session 15 minutes (initiate's expiresAt) and
-# refuses polls less than 5 seconds apart (it allows 4.5 for jitter).
-SESSION_SECONDS = 15 * 60
+# The server keeps a device session 60 minutes after initiate and starts the
+# 60 minutes again each time the user opens the link, up to 24 hours after
+# initiate. Initiate's expiresAt is the first expiry; each pending poll carries
+# the current one, so the deadline here follows it. The server is the judge:
+# the local deadline only decides when to ask it one last time (a 410 ends the
+# session). It refuses polls less than 5 seconds apart (it allows 4.5 for jitter).
+SESSION_SECONDS = 60 * 60  # when expiresAt is missing or unreadable
+MAX_SESSION_SECONDS = 24 * 60 * 60
+MAX_WAIT_SECONDS = 15 * 60  # one tool call blocks at most this long
 MIN_INTERVAL = 5.0
 # Backoff while the user has not approved yet, and on errors.
 PENDING_BACKOFF = 1.5
@@ -63,7 +69,7 @@ def _seconds_until(expires_at: str) -> float:
     if expiry.tzinfo is None:
         expiry = expiry.replace(tzinfo=timezone.utc)
     remaining = (expiry - datetime.now(timezone.utc)).total_seconds()
-    return max(0.0, min(remaining, SESSION_SECONDS))
+    return max(0.0, min(remaining, MAX_SESSION_SECONDS))
 
 
 @dataclass
@@ -78,6 +84,12 @@ class PendingSession:
 
     def public(self) -> dict[str, Any]:
         return {"browserUrl": self.browser_url, "userCode": self.user_code, "expiresAt": self.expires_at}
+
+    def follow_expiry(self, expires_at: Any, now: float) -> None:
+        """Take the expiry a pending poll reports: it moves later when the user opens the link."""
+        if isinstance(expires_at, str) and expires_at:
+            self.expires_at = expires_at
+            self.deadline = now + _seconds_until(expires_at)
 
 
 @dataclass
@@ -143,26 +155,28 @@ class SignupFlow:
     async def wait(self, *, wait_seconds: int, user_agent: str) -> dict[str, Any]:
         if self.api_key:
             return {"status": "authorized", "next": "This server already holds the key from an earlier sign-up. Call any Zernio tool."}
-        session = self._live_pending()
+        # Not _live_pending(): past the local deadline the server may still hold the
+        # session (the user opened the link since the last poll), so ask it once.
+        session = self.pending
         if session is None:
             return {"status": "not_started", "next": f"No sign-up is waiting, or it expired. Call {START_TOOL}."}
 
-        call_deadline = self.clock() + max(0, min(wait_seconds, SESSION_SECONDS))
+        call_deadline = self.clock() + max(0, min(wait_seconds, MAX_WAIT_SECONDS))
         delay = session.interval
         last_error = ""
         async with self._client(user_agent) as client:
             while True:
                 now = self.clock()
-                if now >= session.deadline:
+                if session.last_poll is not None and session.last_poll >= session.deadline:
+                    # A poll at or past the expiry still answered pending without a later
+                    # expiresAt (or failed): the session is over.
                     self.pending = None
                     return {"status": "expired", "next": f"The sign-up link expired before the user approved. Call {START_TOOL} for a new one."}
                 due = now if session.last_poll is None else max(now, session.last_poll + delay)
                 if due >= session.deadline - 1 and session.last_poll is not None:
-                    # Backed off past the expiry: one last poll at the server's minimum interval.
+                    # Backed off past the expiry: poll at the server's minimum interval, so a
+                    # moved expiry is seen in time and a passed one is confirmed.
                     due = max(now, session.last_poll + MIN_INTERVAL)
-                    if due >= session.deadline - 1:
-                        self.pending = None
-                        return {"status": "expired", "next": f"The sign-up link expired before the user approved. Call {START_TOOL} for a new one."}
                 if due > call_deadline:
                     return self._still_waiting(session, last_error)
                 if due > now:
@@ -194,6 +208,7 @@ class SignupFlow:
                 body = response.json()
                 status = body.get("status")
                 if status == "pending":
+                    session.follow_expiry(body.get("expiresAt"), self.clock())
                     delay = session.interval = min(delay * PENDING_BACKOFF, MAX_PENDING_INTERVAL)
                     last_error = ""
                     continue
