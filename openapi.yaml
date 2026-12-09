@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.155902"
+  version: "1.20261209.162634"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -25561,7 +25561,7 @@ components:
                       resourceName: { type: string, description: "Google asset resource name, for example customers/1234567890/assets/124." }
             videoId: { type: [string, "null"], description: "Meta video ID for VIDEO-type ads (TikTok: the ad library `video_id`). Null for non-video ads. Callers that need an embeddable MP4 can call GET /{videoId}?fields=source with the page access token." }
             videoUrl: { type: [string, "null"], description: "Public Facebook watch URL for VIDEO-type ads (https://www.facebook.com/watch/?v={videoId}). Null for non-video ads." }
-            creativeId: { type: [string, "null"], description: "Meta ad creative id backing this ad, refreshed from Meta on every sync. Reusable via existingCreativeId on POST /v1/ads/create, and readable raw through GET /v1/ads/creatives/{creativeId}. Ads synced from Meta also carry it as the legacy `id` key." }
+            creativeId: { type: [string, "null"], description: "Meta ad creative id backing this ad. Set on create (POST /v1/ads/create and POST /v1/ads/boost) and refreshed from Meta on every sync.\n\nReusable via existingCreativeId on POST /v1/ads/create, and readable raw through GET /v1/ads/creatives/{creativeId}. Ads synced from Meta also carry it as the legacy `id` key." }
             creativeFeatures:
               $ref: '#/components/schemas/MetaCreativeFeatures'
               description: "Meta only. The creativeFeatures map sent at creation (degrees_of_freedom_spec.creative_features_spec). Absent on ads synced from Meta."
