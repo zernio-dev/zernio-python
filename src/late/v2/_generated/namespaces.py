@@ -6274,6 +6274,202 @@ class AccountsNamespace:
             ),
         )
 
+    def get_page_images(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetPageImagesResponse:
+        return cast(
+            "t.GetPageImagesResponse",
+            self._transport.send(
+                operation_id="getPageImages",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_page_images(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetPageImagesResponse:
+        return cast(
+            "t.GetPageImagesResponse",
+            await self._transport.asend(
+                operation_id="getPageImages",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    def update_page_images(
+        self,
+        *,
+        account_id: str,
+        body: t.UpdatePageImagesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdatePageImagesResponse:
+        return cast(
+            "t.UpdatePageImagesResponse",
+            self._transport.send(
+                operation_id="updatePageImages",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_page_images(
+        self,
+        *,
+        account_id: str,
+        body: t.UpdatePageImagesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdatePageImagesResponse:
+        return cast(
+            "t.UpdatePageImagesResponse",
+            await self._transport.asend(
+                operation_id="updatePageImages",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_collaboration_invites(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborationInvitesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCollaborationInvitesResponse:
+        return cast(
+            "t.ListCollaborationInvitesResponse",
+            self._transport.send(
+                operation_id="listCollaborationInvites",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_collaboration_invites(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborationInvitesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCollaborationInvitesResponse:
+        return cast(
+            "t.ListCollaborationInvitesResponse",
+            await self._transport.asend(
+                operation_id="listCollaborationInvites",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_collaboration_invites_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborationInvitesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListCollaborationInvitesItem]:
+        return cast(
+            "Iterator[t.ListCollaborationInvitesItem]",
+            self._transport.paginate(
+                operation_id="listCollaborationInvites",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_collaboration_invites_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborationInvitesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListCollaborationInvitesItem]:
+        return cast(
+            "AsyncIterator[t.ListCollaborationInvitesItem]",
+            self._transport.apaginate(
+                operation_id="listCollaborationInvites",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_collaboration_invite_response(
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        body: t.CreateCollaborationInviteResponseBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCollaborationInviteResponseResponse:
+        return cast(
+            "t.CreateCollaborationInviteResponseResponse",
+            self._transport.send(
+                operation_id="createCollaborationInviteResponse",
+                path={"accountId": account_id, "mediaId": media_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_collaboration_invite_response(
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        body: t.CreateCollaborationInviteResponseBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCollaborationInviteResponseResponse:
+        return cast(
+            "t.CreateCollaborationInviteResponseResponse",
+            await self._transport.asend(
+                operation_id="createCollaborationInviteResponse",
+                path={"accountId": account_id, "mediaId": media_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_location_search(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateLocationSearchBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateLocationSearchResponse:
+        return cast(
+            "t.CreateLocationSearchResponse",
+            self._transport.send(
+                operation_id="createLocationSearch",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_location_search(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateLocationSearchBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateLocationSearchResponse:
+        return cast(
+            "t.CreateLocationSearchResponse",
+            await self._transport.asend(
+                operation_id="createLocationSearch",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_business_partners(
         self, *, account_id: str, **options: Unpack[CallOptions]
     ) -> t.ListBusinessPartnersResponse:

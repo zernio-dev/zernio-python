@@ -529,6 +529,22 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updatePageInfo": OperationSpec(
         method="PATCH", path="/accounts/{accountId}/page-info"
     ),
+    "getPageImages": OperationSpec(
+        method="GET", path="/accounts/{accountId}/page-images"
+    ),
+    "updatePageImages": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/page-images"
+    ),
+    "listCollaborationInvites": OperationSpec(
+        method="GET", path="/accounts/{accountId}/collaboration-invites", cursor="query"
+    ),
+    "createCollaborationInviteResponse": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/collaboration-invites/{mediaId}/responses",
+    ),
+    "createLocationSearch": OperationSpec(
+        method="POST", path="/accounts/{accountId}/location-searches"
+    ),
     "listBusinessPartners": OperationSpec(
         method="GET", path="/accounts/{accountId}/business-partners"
     ),

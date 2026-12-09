@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.192553"
+  version: "1.20261209.195237"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -158,14 +158,14 @@ x-documentation:
     API request throughput is rate-limited per minute on a sliding window. Limits scale with your team's total connected accounts:
 
     - **0 to 2 accounts** (free tier): 60 req/min
-    - **3 to 2,000 accounts**: 600 req/min
-    - **2,001+ accounts**: 1,200 req/min
+    - **3 to 1,000 accounts**: 600 req/min
+    - **Past 1,000 accounts**: 0.6 req/min more per account (1,200 at 2,000, 3,000 at 5,000), up to 6,000 req/min
 
     Legacy AppSumo lifetime tiers get a flat 600 req/min regardless of tier.
 
     Reads that integrations tend to poll have an extra cap of 1,800 requests per hour per team, on a sliding window, counted separately for each group: inbox comments (`GET /v1/inbox/comments` and `GET /v1/inbox/comments/{postId}`), ad comments (`GET /v1/ads/{adId}/comments`) and Google Business reviews (`GET /v1/accounts/{accountId}/gmb-reviews` and `POST /v1/accounts/{accountId}/gmb-reviews/batch`). Past it the API answers 429 with `details.scope` naming the group. Subscribe to the `comment.received`, `review.new` and `review.updated` webhooks instead of polling these routes.
 
-    Analytics reads made with an API key have a cap of 300 requests per team on a 30-second sliding window, on top of the limits above and counted separately for each group: campaign analytics (`GET /v1/ads/campaigns/{campaignId}/analytics`), ad analytics (`GET /v1/ads/{adId}/analytics`), ads listings (`GET /v1/ads`, `/v1/ads/tree`, `/v1/ads/timeline`, `/v1/ads/campaigns`, `/v1/ads/performance` and `/v1/ads/alerts`), post and inbox analytics (the `/v1/analytics` routes that read stored metrics) and account insights (the live platform routes such as `/v1/analytics/instagram/*`). On account-level endpoints (the account insights routes, `/v1/analytics/daily-metrics`, `/v1/metrics/accounts`, `/v1/analytics/dashboard`, `/v1/analytics/best-time`, `/v1/analytics/content-decay`, `/v1/analytics/posting-frequency` and `/v1/analytics/format-breakdown`), a request about one account also counts against that account on that endpoint: 120 requests per hour, answered with `details.scope` `account_route`. Past a cap the API answers 429 with `Retry-After`, `details.scope` naming the group and `details.window`. Read many ads or campaigns in one request with `GET /v1/ads/tree` instead of one request each. Requests from the Zernio dashboard do not count.
+    Analytics reads made with an API key have a cap per team on a 30-second sliding window of half the plan's requests per minute, at least 300 (600 on a 1,200 req/min plan), on top of the limits above and counted separately for each group: campaign analytics (`GET /v1/ads/campaigns/{campaignId}/analytics`), ad analytics (`GET /v1/ads/{adId}/analytics`), ads listings (`GET /v1/ads`, `/v1/ads/tree`, `/v1/ads/timeline`, `/v1/ads/campaigns`, `/v1/ads/performance` and `/v1/ads/alerts`), post and inbox analytics (the `/v1/analytics` routes that read stored metrics) and account insights (the live platform routes such as `/v1/analytics/instagram/*`). On the account insights routes that read the platform live (all except `/v1/analytics/instagram/follower-history`), a request about one account also counts against that account on that endpoint: 120 requests per hour, answered with `details.scope` `account_route`. Routes that read stored data are not counted per account. Past a cap the API answers 429 with `Retry-After`, `details.scope` naming the group and `details.window`. Read many ads or campaigns in one request with `GET /v1/ads/tree` instead of one request each. Requests from the Zernio dashboard do not count.
 
     Posts themselves are unlimited on every connected account; the rate limit applies only to API request throughput. Zernio also applies per-account daily publish caps as an anti-abuse safeguard (Instagram 100/day, Facebook 250/day plus Meta's own 30 Reels per Page per rolling 24 hours, Google Business 100/day, Threads 250/day, X 50/day plus 200 replies for unverified accounts and 2,400 posts a day for verified X accounts, Pinterest 25/day, 50/day for every other platform), plus a 25-posts-per-hour per-account velocity cap.
 
@@ -1330,8 +1330,8 @@ components:
         A limit on your request rate was reached. `details.scope` says which one:
 
         - absent: your plan's API limit.
-        - `post-analytics`, `account-insights`, `ad-analytics` or `campaign-analytics`: the team's cap of 300 reads per 30 seconds for that group.
-        - `account_route`: 120 reads per hour of one account on one account-level endpoint.
+        - `post-analytics`, `account-insights`, `ad-analytics` or `campaign-analytics`: the team's cap per 30 seconds for that group: half the plan's requests per minute, at least 300.
+        - `account_route`: 120 reads per hour of one account on one endpoint that calls the platform live.
         - `team_budget`: the team spent its analytics compute budget of 24 seconds per 30-second window. `Retry-After` counts to the end of the window.
         - `in_flight`: too many of the team's analytics reads are running at once.
 
@@ -2019,7 +2019,7 @@ components:
       description: |
         Every request authenticated with an API key or OAuth token counts against its per-minute limit (shared by the team, or by the workspace for a workspace key). Over it, the request is refused before anything runs and can be sent again unchanged.
 
-        A few analytics reads count per second instead.
+        Analytics reads count on a 10-second window holding a sixth of the per-minute limit instead.
 
         `Retry-After` gives the seconds to wait. Responses that went through the limiter carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (Unix seconds) when it reported its counters, so a client can slow down before reaching the limit.
 
@@ -2092,7 +2092,7 @@ components:
 
         - absent: your plan's API limit.
         - `campaign-analytics`, `ad-analytics`, `ads-listings`, `post-analytics` or `account-insights`: the team's analytics read cap for that group, on a 30-second sliding window.
-        - `account_route`: 120 reads per hour of one account on one account-level analytics endpoint.
+        - `account_route`: 120 reads per hour of one account on one analytics endpoint that calls the platform live.
       headers:
         Retry-After:
           description: Seconds to wait before retrying.

@@ -2537,6 +2537,35 @@ class FacebookPageInfo(TypedDict, total=False):
     hours: Required[dict[str, str]]
 
 
+class FacebookPageImages(TypedDict, total=False):
+    pictureUrl: Required[str | None]
+    isDefaultPicture: Required[bool]
+    coverPhotoId: Required[str | None]
+    coverUrl: Required[str | None]
+
+
+class InstagramCollaborationInvite(TypedDict, total=False):
+    mediaId: Required[str]
+    mediaOwnerUsername: Required[str | None]
+    caption: Required[str | None]
+    mediaUrl: Required[str | None]
+
+
+class InstagramCollaborationInviteResponse(TypedDict, total=False):
+    mediaId: Required[str]
+    action: Required[Literal["accept", "decline"]]
+
+
+class GoogleLocationSearchGoogleLocationsItem(TypedDict, total=False):
+    name: Required[str]
+    location: Required[dict[str, JsonValue]]
+    requestAdminRightsUri: str
+
+
+class GoogleLocationSearch(TypedDict, total=False):
+    googleLocations: Required[list[GoogleLocationSearchGoogleLocationsItem]]
+
+
 class InstagramCollaborator(TypedDict, total=False):
     id: Required[str]
     username: Required[str | None]
@@ -15993,20 +16022,12 @@ class CreateConnectionBodyOption19(TypedDict, total=False):
 
 
 class CreateConnectionBodyOption20(TypedDict, total=False):
-    platform: Required[Literal["wechat"]]
-    profileId: Required[str]
-    appId: Required[str]
-    appSecret: Required[str]
-    displayName: str
-
-
-class CreateConnectionBodyOption21(TypedDict, total=False):
     platform: Required[Literal["telegram"]]
     profileId: Required[str]
     chatId: Required[str]
 
 
-class CreateConnectionBodyOption22(TypedDict, total=False):
+class CreateConnectionBodyOption21(TypedDict, total=False):
     platform: Required[Literal["applovinads"]]
     profileId: Required[str]
     apiKey: str
@@ -16018,14 +16039,14 @@ class CreateConnectionBodyOption22(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption23(TypedDict, total=False):
+class CreateConnectionBodyOption22(TypedDict, total=False):
     platform: Required[Literal["paddle"]]
     profileId: Required[str]
     apiKey: Required[str]
     name: str
 
 
-class CreateConnectionBodyOption24(TypedDict, total=False):
+class CreateConnectionBodyOption23(TypedDict, total=False):
     platform: Required[Literal["chargebee"]]
     profileId: Required[str]
     site: Required[str]
@@ -16033,7 +16054,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption25(TypedDict, total=False):
+class CreateConnectionBodyOption24(TypedDict, total=False):
     platform: Required[
         Literal[
             "tiktok",
@@ -16071,7 +16092,7 @@ class CreateConnectionBodyOption25(TypedDict, total=False):
     oauthAppId: str
 
 
-class CreateConnectionBodyOption26(TypedDict, total=False):
+class CreateConnectionBodyOption25(TypedDict, total=False):
     platform: Required[Literal["googlebusiness"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16100,7 +16121,7 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
     googleAccountId: str
 
 
-class CreateConnectionBodyOption27(TypedDict, total=False):
+class CreateConnectionBodyOption26(TypedDict, total=False):
     platform: Required[Literal["google", "microsoft"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16129,7 +16150,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption28(TypedDict, total=False):
+class CreateConnectionBodyOption27(TypedDict, total=False):
     platform: Required[Literal["whatsapp"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16144,7 +16165,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
     expectedPhoneNumber: str
 
 
-class CreateConnectionBodyOption29(TypedDict, total=False):
+class CreateConnectionBodyOption28(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16171,7 +16192,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
     loginMethod: Literal["instagram_login", "facebook_login"]
 
 
-class CreateConnectionBodyOption30(TypedDict, total=False):
+class CreateConnectionBodyOption29(TypedDict, total=False):
     platform: Required[Literal["slack"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16198,7 +16219,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     fromAccountId: str
 
 
-class CreateConnectionBodyOption31(TypedDict, total=False):
+class CreateConnectionBodyOption30(TypedDict, total=False):
     platform: Required[
         Literal[
             "googleanalytics",
@@ -16221,7 +16242,7 @@ class CreateConnectionBodyOption31(TypedDict, total=False):
     environment: Literal["production", "sandbox"]
 
 
-class CreateConnectionBodyOption32(TypedDict, total=False):
+class CreateConnectionBodyOption31(TypedDict, total=False):
     platform: Required[Literal["wordpress"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16231,7 +16252,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
     applicationPassword: str
 
 
-class CreateConnectionBodyOption33(TypedDict, total=False):
+class CreateConnectionBodyOption32(TypedDict, total=False):
     platform: Required[Literal["webflow"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -16239,12 +16260,23 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     siteToken: str
 
 
-class CreateConnectionBodyOption34(TypedDict, total=False):
+class CreateConnectionBodyOption33(TypedDict, total=False):
     platform: Required[Literal["shopify"]]
     profileId: Required[str]
     shop: Required[str]
     accessToken: str
     redirectUrl: str
+
+
+class CreateConnectionBodyOption34(TypedDict, total=False):
+    platform: Required[Literal["wechat"]]
+    profileId: Required[str]
+    reconnectAccountId: str
+    loginMethod: Literal["qr_code"]
+    redirectUrl: str
+    appId: str
+    appSecret: str
+    displayName: str
 
 
 class CreateConnectionBodyOption35(TypedDict, total=False):
@@ -16970,6 +17002,26 @@ class UpdatePageInfoBody(TypedDict, total=False):
     phone: str
     emails: list[str]
     hours: dict[str, str]
+
+
+class UpdatePageImagesBody(TypedDict, total=False):
+    pictureUrl: str
+    coverUrl: str
+
+
+class ListCollaborationInvitesResponse(TypedDict, total=False):
+    data: Required[list[InstagramCollaborationInvite]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class CreateCollaborationInviteResponseBody(TypedDict, total=False):
+    action: Required[Literal["accept", "decline"]]
+
+
+class CreateLocationSearchBody(TypedDict, total=False):
+    query: str
+    location: dict[str, JsonValue]
+    pageSize: int
 
 
 class ListBusinessPartnersResponsePage(TypedDict, total=False):
@@ -28998,6 +29050,14 @@ ListBusinessAgentEvaluationsResponse: TypeAlias = BusinessAgentEvaluations
 UpdateAdIdentityBody: TypeAlias = AdAccountAdRequestBrandIdentity
 GetPageInfoResponse: TypeAlias = FacebookPageInfo
 UpdatePageInfoResponse: TypeAlias = FacebookPageInfo
+GetPageImagesResponse: TypeAlias = FacebookPageImages
+UpdatePageImagesResponse: TypeAlias = FacebookPageImages
+ListCollaborationInvitesQuery: TypeAlias = ListOAuthAppsQuery
+ListCollaborationInvitesItem: TypeAlias = InstagramCollaborationInvite
+CreateCollaborationInviteResponseResponse: TypeAlias = (
+    InstagramCollaborationInviteResponse
+)
+CreateLocationSearchResponse: TypeAlias = GoogleLocationSearch
 GetHashtagResponse: TypeAlias = InstagramHashtagResearch
 ListAccountAlbumsQuery: TypeAlias = ListOAuthAppsQuery
 ListAccountAlbumsItem: TypeAlias = FacebookAlbum
@@ -31237,6 +31297,8 @@ __all__ = [
     "CreateCatalogProductOperationsResponse",
     "CreateCatalogProductQuery",
     "CreateCatalogProductResponse",
+    "CreateCollaborationInviteResponseBody",
+    "CreateCollaborationInviteResponseResponse",
     "CreateCollectionBody",
     "CreateCollectionResponse",
     "CreateCommentBody",
@@ -31408,6 +31470,8 @@ __all__ = [
     "CreateLeadFormTestLeadResponse",
     "CreateLeadResponse",
     "CreateLeadResponseOption1",
+    "CreateLocationSearchBody",
+    "CreateLocationSearchResponse",
     "CreateManagedAdAccountConversionLinkResponse",
     "CreateManagedAdAccountMerchantCenterCheckResponse",
     "CreateManagedAdAccountPageCheckResponse",
@@ -32034,6 +32098,7 @@ __all__ = [
     "FacebookAlbum",
     "FacebookBlockedUser",
     "FacebookDestination",
+    "FacebookPageImages",
     "FacebookPageInfo",
     "FacebookPlatformOptions",
     "FacebookPlatformOptionsCarouselCardsItem",
@@ -32421,6 +32486,7 @@ __all__ = [
     "GetMetricsCatalogResponse",
     "GetNextQueueSlotResponse",
     "GetOAuthAppResponse",
+    "GetPageImagesResponse",
     "GetPageInfoResponse",
     "GetPayoutBalancesQuery",
     "GetPayoutBalancesResponse",
@@ -32636,6 +32702,8 @@ __all__ = [
     "GoogleBusinessVerificationOptions",
     "GoogleBusinessVerifications",
     "GoogleBusinessVoiceOfMerchantState",
+    "GoogleLocationSearch",
+    "GoogleLocationSearchGoogleLocationsItem",
     "GoogleManagerLink",
     "GoogleNegativeKeywordList",
     "GoogleNegativeKeywordListDetail",
@@ -32673,6 +32741,8 @@ __all__ = [
     "InboxMetricRowAccountOption1",
     "InboxMetricRowConversationOption1",
     "InsightMetricRow",
+    "InstagramCollaborationInvite",
+    "InstagramCollaborationInviteResponse",
     "InstagramCollaborator",
     "InstagramDestination",
     "InstagramHashtagMedia",
@@ -33019,6 +33089,9 @@ __all__ = [
     "ListCatalogProductsItem",
     "ListCatalogProductsQuery",
     "ListCatalogProductsResponse",
+    "ListCollaborationInvitesItem",
+    "ListCollaborationInvitesQuery",
+    "ListCollaborationInvitesResponse",
     "ListCollectionMetafieldsResponse",
     "ListCollectionsItem",
     "ListCollectionsQuery",
@@ -34478,6 +34551,8 @@ __all__ = [
     "UpdateMessagingProfileResponse",
     "UpdateOAuthAppBody",
     "UpdateOAuthAppResponse",
+    "UpdatePageImagesBody",
+    "UpdatePageImagesResponse",
     "UpdatePageInfoBody",
     "UpdatePageInfoResponse",
     "UpdatePhoneNumberBody",
