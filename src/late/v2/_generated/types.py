@@ -9653,6 +9653,95 @@ class StoreDraftOrder(TypedDict, total=False):
     completedAt: Required[str | None]
 
 
+class CallReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call"]]
+
+
+class CallReceivedWebhookData(TypedDict, total=False):
+    object: Required[Call | CallReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class CallReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CallReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CallEndedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call.ended"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CallReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CallFailedWebhookDataError(TypedDict, total=False):
+    code: Required[int]
+    message: Required[str]
+
+
+class CallFailedWebhookData(TypedDict, total=False):
+    error: Required[CallFailedWebhookDataError]
+    object: Required[Call | CallReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class CallFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CallFailedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CallTranscriptSegmentWebhookDataSegment(TypedDict, total=False):
+    text: Required[str]
+    confidence: Required[float | None]
+    at: Required[str]
+
+
+class CallTranscriptSegmentWebhookData(TypedDict, total=False):
+    segment: Required[CallTranscriptSegmentWebhookDataSegment]
+    object: Required[Call | CallReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class CallTranscriptSegmentWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call.transcript_segment"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CallTranscriptSegmentWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CallRecordingReadyWebhookDataRecording(TypedDict, total=False):
+    url: Required[str]
+    expiresAt: Required[str]
+
+
+class CallRecordingReadyWebhookData(TypedDict, total=False):
+    recording: Required[CallRecordingReadyWebhookDataRecording]
+    object: Required[Call | CallReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class CallRecordingReadyWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call.recording_ready"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CallRecordingReadyWebhookData]
+    dataTruncated: Literal[True]
+
+
 class ContactUpdatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["contact"]]
@@ -26441,6 +26530,11 @@ class CreateWebhookBody(TypedDict, total=False):
                 "contact.field_changed",
                 "sequence.enrolled",
                 "sequence.exited",
+                "call.received",
+                "call.ended",
+                "call.failed",
+                "call.transcript_segment",
+                "call.recording_ready",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -26550,6 +26644,11 @@ class UpdateWebhookBody(TypedDict, total=False):
             "contact.field_changed",
             "sequence.enrolled",
             "sequence.exited",
+            "call.received",
+            "call.ended",
+            "call.failed",
+            "call.transcript_segment",
+            "call.recording_ready",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -31456,6 +31555,7 @@ __all__ = [
     "CalendarFreeBusyCalendarsItem",
     "CalendarFreeBusyPeopleItem",
     "Call",
+    "CallEndedWebhook",
     "CallEstimate",
     "CallEstimateBillingIncrementSeconds",
     "CallEstimateBreakdown",
@@ -31463,11 +31563,23 @@ __all__ = [
     "CallEstimateRatesMobileOption1",
     "CallEstimateRatesMobileOption1NetworksItem",
     "CallEstimateTrunk",
+    "CallFailedWebhook",
+    "CallFailedWebhookData",
+    "CallFailedWebhookDataError",
     "CallPermissionRequest",
     "CallPermissions",
     "CallPermissionsActionsItem",
     "CallPermissionsActionsItemLimitsItem",
     "CallPermissionsPermission",
+    "CallReceivedWebhook",
+    "CallReceivedWebhookData",
+    "CallReceivedWebhookDataObjectOption2",
+    "CallRecordingReadyWebhook",
+    "CallRecordingReadyWebhookData",
+    "CallRecordingReadyWebhookDataRecording",
+    "CallTranscriptSegmentWebhook",
+    "CallTranscriptSegmentWebhookData",
+    "CallTranscriptSegmentWebhookDataSegment",
     "CallUsage",
     "CallUsageGroupsItem",
     "CallUsageTotals",
