@@ -12394,6 +12394,8 @@ class Post(TypedDict, total=False):
     title: Required[str | None]
     content: Required[str | None]
     profileId: Required[str | None]
+    createdBy: Required[str]
+    queueId: Required[str | None]
     externalId: Required[str | None]
     scheduledFor: Required[str]
     timezone: Required[str | None]
