@@ -3389,6 +3389,16 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getEventsDeliveryAccuracy": OperationSpec(
         method="GET", path="/metrics/events/delivery-accuracy"
     ),
+    "getEventsConversionPaths": OperationSpec(
+        method="GET", path="/metrics/events/conversion-paths"
+    ),
+    "getEventsSurveyAnswers": OperationSpec(
+        method="GET", path="/metrics/events/survey-answers"
+    ),
+    "getEventsLtvCohorts": OperationSpec(
+        method="GET", path="/metrics/events/ltv-cohorts"
+    ),
+    "listEventNames": OperationSpec(method="GET", path="/metrics/events/names"),
     "createConversionAudit": OperationSpec(
         method="POST", path="/tracking/audits", idempotency_required=True, job=True
     ),

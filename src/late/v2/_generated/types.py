@@ -14444,6 +14444,41 @@ class EventsDaily(TypedDict, total=False):
     duplicatesRemoved: Required[EventsDailyDuplicatesRemovedOption1 | None]
 
 
+class EventsConversionPath(TypedDict, total=False):
+    steps: Required[list[str]]
+    conversions: Required[float]
+    sales: Required[float]
+    revenue: Required[float]
+    avgDays: Required[float]
+
+
+class EventsSurveyAnswer(TypedDict, total=False):
+    answer: Required[str]
+    orders: Required[float]
+    revenue: Required[float]
+
+
+class EventsLtvCohortRevenue(TypedDict, total=False):
+    m0: Required[float]
+    m1: Required[float]
+    m3: Required[float]
+    m6: Required[float]
+    m12: Required[float]
+
+
+class EventsLtvCohort(TypedDict, total=False):
+    cohort: Required[str]
+    channel: Required[str]
+    currency: Required[str]
+    customers: Required[float]
+    revenue: Required[EventsLtvCohortRevenue]
+
+
+class EventsStoredName(TypedDict, total=False):
+    name: Required[str]
+    events: Required[float]
+
+
 class ConversionAuditMonitorScoreHistoryItem(TypedDict, total=False):
     at: Required[str]
     score: Required[float]
@@ -27003,6 +27038,72 @@ class GetEventsDeliveryAccuracyResponse(TypedDict, total=False):
     meta: Required[GetEventsDailyResponseMeta]
 
 
+class GetEventsConversionPathsQuery(TypedDict, total=False):
+    profileId: str
+    fromDate: Required[str]
+    toDate: Required[str]
+    limit: int
+
+
+class GetEventsConversionPathsResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["events"]]
+    profileId: Required[str | None]
+    fromDate: Required[str]
+    toDate: Required[str]
+
+
+class GetEventsConversionPathsResponse(TypedDict, total=False):
+    data: Required[list[EventsConversionPath]]
+    meta: Required[GetEventsConversionPathsResponseMeta]
+
+
+class GetEventsSurveyAnswersResponseMetaOtherOption1(TypedDict, total=False):
+    answers: Required[float]
+    orders: Required[float]
+    revenue: Required[float]
+
+
+class GetEventsSurveyAnswersResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["events"]]
+    profileId: Required[str | None]
+    fromDate: Required[str]
+    toDate: Required[str]
+    other: Required[GetEventsSurveyAnswersResponseMetaOtherOption1 | None]
+
+
+class GetEventsSurveyAnswersResponse(TypedDict, total=False):
+    data: Required[list[EventsSurveyAnswer]]
+    meta: Required[GetEventsSurveyAnswersResponseMeta]
+
+
+class GetEventsLtvCohortsQuery(TypedDict, total=False):
+    profileId: str
+    fromMonth: Required[str]
+    toMonth: Required[str]
+
+
+class GetEventsLtvCohortsResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["events"]]
+    profileId: Required[str | None]
+    fromMonth: Required[str]
+    toMonth: Required[str]
+
+
+class GetEventsLtvCohortsResponse(TypedDict, total=False):
+    data: Required[list[EventsLtvCohort]]
+    meta: Required[GetEventsLtvCohortsResponseMeta]
+
+
+class ListEventNamesResponseMeta(TypedDict, total=False):
+    entity: Required[Literal["events"]]
+    profileId: Required[str | None]
+
+
+class ListEventNamesResponse(TypedDict, total=False):
+    data: Required[list[EventsStoredName]]
+    meta: Required[ListEventNamesResponseMeta]
+
+
 class ListConversionAuditMonitorsResponse(TypedDict, total=False):
     data: Required[list[ConversionAuditMonitor]]
 
@@ -29161,6 +29262,8 @@ UnlinkTrackingDestinationCampaignsResponse: TypeAlias = (
     LinkTrackingDestinationCampaignsResponseOption1 | AdChange
 )
 GetEventsOverviewQuery: TypeAlias = GetTrackingEventQuery
+GetEventsSurveyAnswersQuery: TypeAlias = GetEventsConversionPathsQuery
+ListEventNamesQuery: TypeAlias = ListContactTagsQuery
 CreateConversionAuditBody: TypeAlias = (
     TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
 )
@@ -30874,6 +30977,7 @@ __all__ = [
     "EstimateCallResponse",
     "EstimateWhatsAppCallQuery",
     "EstimateWhatsAppCallResponse",
+    "EventsConversionPath",
     "EventsDaily",
     "EventsDailyBreakdown",
     "EventsDailyBreakdownAgentsItem",
@@ -30890,6 +30994,8 @@ __all__ = [
     "EventsDailyPlatformsItemDaysItem",
     "EventsDailyPrevious",
     "EventsDailyTotals",
+    "EventsLtvCohort",
+    "EventsLtvCohortRevenue",
     "EventsOverview",
     "EventsOverviewEventNamesItem",
     "EventsOverviewPlatformsItem",
@@ -30901,6 +31007,8 @@ __all__ = [
     "EventsOverviewToday",
     "EventsOverviewWebsiteOption1",
     "EventsOverviewWebsiteOption1StepsItem",
+    "EventsStoredName",
+    "EventsSurveyAnswer",
     "ExternalPost",
     "ExternalPostCreatedWebhook",
     "ExternalPostCreatedWebhookData",
@@ -31219,6 +31327,9 @@ __all__ = [
     "GetEmailSignatureResponse",
     "GetEmailThreadQuery",
     "GetEmailThreadResponse",
+    "GetEventsConversionPathsQuery",
+    "GetEventsConversionPathsResponse",
+    "GetEventsConversionPathsResponseMeta",
     "GetEventsDailyQuery",
     "GetEventsDailyResponse",
     "GetEventsDailyResponseMeta",
@@ -31228,9 +31339,16 @@ __all__ = [
     "GetEventsDeliveryAccuracyResponseDataItemDeliveries",
     "GetEventsDeliveryAccuracyResponseDataItemFailureReasonsItem",
     "GetEventsDeliveryAccuracyResponseDataItemMatch",
+    "GetEventsLtvCohortsQuery",
+    "GetEventsLtvCohortsResponse",
+    "GetEventsLtvCohortsResponseMeta",
     "GetEventsOverviewQuery",
     "GetEventsOverviewResponse",
     "GetEventsOverviewResponseMeta",
+    "GetEventsSurveyAnswersQuery",
+    "GetEventsSurveyAnswersResponse",
+    "GetEventsSurveyAnswersResponseMeta",
+    "GetEventsSurveyAnswersResponseMetaOtherOption1",
     "GetFileQuery",
     "GetFileResponse",
     "GetForwardingRuleResponse",
@@ -31976,6 +32094,9 @@ __all__ = [
     "ListEmailThreadsItem",
     "ListEmailThreadsQuery",
     "ListEmailThreadsResponse",
+    "ListEventNamesQuery",
+    "ListEventNamesResponse",
+    "ListEventNamesResponseMeta",
     "ListExternalPostsItem",
     "ListExternalPostsQuery",
     "ListExternalPostsResponse",

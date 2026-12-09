@@ -21248,6 +21248,92 @@ class MetricsNamespace:
             ),
         )
 
+    def get_events_conversion_paths(
+        self, *, query: t.GetEventsConversionPathsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetEventsConversionPathsResponse:
+        return cast(
+            "t.GetEventsConversionPathsResponse",
+            self._transport.send(
+                operation_id="getEventsConversionPaths", query=query, options=options
+            ),
+        )
+
+    async def aget_events_conversion_paths(
+        self, *, query: t.GetEventsConversionPathsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetEventsConversionPathsResponse:
+        return cast(
+            "t.GetEventsConversionPathsResponse",
+            await self._transport.asend(
+                operation_id="getEventsConversionPaths", query=query, options=options
+            ),
+        )
+
+    def get_events_survey_answers(
+        self, *, query: t.GetEventsSurveyAnswersQuery, **options: Unpack[CallOptions]
+    ) -> t.GetEventsSurveyAnswersResponse:
+        return cast(
+            "t.GetEventsSurveyAnswersResponse",
+            self._transport.send(
+                operation_id="getEventsSurveyAnswers", query=query, options=options
+            ),
+        )
+
+    async def aget_events_survey_answers(
+        self, *, query: t.GetEventsSurveyAnswersQuery, **options: Unpack[CallOptions]
+    ) -> t.GetEventsSurveyAnswersResponse:
+        return cast(
+            "t.GetEventsSurveyAnswersResponse",
+            await self._transport.asend(
+                operation_id="getEventsSurveyAnswers", query=query, options=options
+            ),
+        )
+
+    def get_events_ltv_cohorts(
+        self, *, query: t.GetEventsLtvCohortsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetEventsLtvCohortsResponse:
+        return cast(
+            "t.GetEventsLtvCohortsResponse",
+            self._transport.send(
+                operation_id="getEventsLtvCohorts", query=query, options=options
+            ),
+        )
+
+    async def aget_events_ltv_cohorts(
+        self, *, query: t.GetEventsLtvCohortsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetEventsLtvCohortsResponse:
+        return cast(
+            "t.GetEventsLtvCohortsResponse",
+            await self._transport.asend(
+                operation_id="getEventsLtvCohorts", query=query, options=options
+            ),
+        )
+
+    def list_event_names(
+        self,
+        *,
+        query: t.ListEventNamesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListEventNamesResponse:
+        return cast(
+            "t.ListEventNamesResponse",
+            self._transport.send(
+                operation_id="listEventNames", query=query, options=options
+            ),
+        )
+
+    async def alist_event_names(
+        self,
+        *,
+        query: t.ListEventNamesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListEventNamesResponse:
+        return cast(
+            "t.ListEventNamesResponse",
+            await self._transport.asend(
+                operation_id="listEventNames", query=query, options=options
+            ),
+        )
+
 
 class AutomationsNamespace:
     def __init__(self, transport: Transport) -> None:
