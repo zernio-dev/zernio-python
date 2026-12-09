@@ -744,6 +744,54 @@ If the answer is not ready within wait_seconds, the result carries the runId; fe
 )
 
 # =============================================================================
+# SIGN-UP HANDOFF TOOLS
+# =============================================================================
+
+AUTH_START_SIGNUP = ToolDef(
+    name="auth_start_signup",
+    summary="Start a Zernio sign-up: get a browser link for the user to approve.",
+    description="""Get the user a Zernio account and API key when this local server has no ZERNIO_API_KEY.
+
+Returns browserUrl: show it to the user and ask them to open it, sign up (or log in) and click Authorize. Then call auth_wait_for_signup, which returns the key once the user approves.
+
+The link expires after 15 minutes (expiresAt). Calling this again while a link is waiting returns the same link; pass restart=true for a new one. Zernio allows 10 links per IP address every 10 minutes.
+
+Only for the local (STDIO) server. With a key already configured, or on the hosted server, it creates nothing and says so.""",
+    params=[
+        ParamDef(
+            name="device_name",
+            type="str",
+            description="Names the key in the Zernio dashboard as 'CLI (<device_name>)', up to 100 characters",
+            default="Zernio MCP",
+        ),
+        ParamDef(
+            name="restart",
+            type="bool",
+            description="Discard a link still waiting for the user and create a new one",
+            default=False,
+        ),
+    ],
+)
+
+AUTH_WAIT_FOR_SIGNUP = ToolDef(
+    name="auth_wait_for_signup",
+    summary="Wait for the user to approve the sign-up and receive the API key.",
+    description="""Poll Zernio until the user approves the link from auth_start_signup, declines it, or it expires.
+
+Polls at Zernio's interval (5 seconds), backing off while the user has not approved yet and on errors, for up to wait_seconds and never past the link's expiry. status pending means call this again.
+
+On approval it returns apiKey exactly once: store it right away as ZERNIO_API_KEY where the user keeps secrets (the project's .env kept out of git, or this server's env config), and never print it in chat. This server uses the key for the rest of the session.""",
+    params=[
+        ParamDef(
+            name="wait_seconds",
+            type="int",
+            description="How long to keep polling in this call before returning status pending (0 to 900)",
+            default=60,
+        ),
+    ],
+)
+
+# =============================================================================
 # MEDIA TOOLS
 # =============================================================================
 
@@ -916,6 +964,9 @@ TOOL_DEFINITIONS: dict[str, ToolDef] = {
     "docs_search": DOCS_SEARCH,
     # Support
     "support_ask": SUPPORT_ASK,
+    # Sign-up handoff
+    "auth_start_signup": AUTH_START_SIGNUP,
+    "auth_wait_for_signup": AUTH_WAIT_FOR_SIGNUP,
     # Conversions
     "conversions_get_setup": CONVERSIONS_GET_SETUP,
     "conversions_send_test_event": CONVERSIONS_SEND_TEST_EVENT,
@@ -962,6 +1013,7 @@ def generate_mdx_tools_reference() -> str:
         "Media": ["media_generate_upload_link", "media_check_upload_status"],
         "Docs": ["docs_search"],
         "Support": ["support_ask"],
+        "Sign-up": ["auth_start_signup", "auth_wait_for_signup"],
         "Conversions": [
             "conversions_get_setup",
             "conversions_send_test_event",

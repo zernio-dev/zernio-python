@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **MCP sign-up handoff: `auth_start_signup` and `auth_wait_for_signup`.** A local (STDIO) server started without `ZERNIO_API_KEY` can now get the user a key. The first tool starts Zernio's device authorization and returns the `browserUrl` to show the user. The second polls until they approve: it starts at the server's 5 s interval, backs off up to 15 s (more on errors) and stops at the 15-minute session expiry. It returns the `sk_` key once, and the server uses it for the rest of the session. The device code never leaves the process, and neither value is logged. The hosted server, and any server that already has a key, refuses both tools and creates nothing.
 - **`client.v2`: the Zernio API v2** (`https://api.zernio.com/v2`, available from December 7, 2026) as a second namespace generated from the v2 spec (946 operations in 53 namespaces, sync and `a`-prefixed async methods), with typed `ZernioV2Error`s, automatic `Idempotency-Key`s, retries that honour `Retry-After`, a 60 s per-attempt timeout, `..._all` cursor iterators and `wait_for_job()` / `await_for_job()`. Types live in `zernio.v2.types`. `from zernio import Zernio`, `from late import Zernio` and every v1 resource are unchanged; v1 is supported until March 7, 2027. Ships as 1.5.1: pyproject is 1.5.0 and the regeneration workflow bumps the patch before it publishes.
 
 ### Removed

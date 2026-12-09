@@ -38,6 +38,8 @@ Add this configuration:
 
 > Get your API key at [zernio.com/dashboard/api-keys](https://zernio.com/dashboard/api-keys)
 
+No account or key yet? Start the server without one and ask Claude to sign you up. `auth_start_signup` gives Claude a link to show you. You sign up or log in and click Authorize, and `auth_wait_for_signup` receives the key, which the server uses for the rest of the session. Save the key in the `env` block above so the next session has it. This works on the local server only. The flow is described at [docs.zernio.com/guides/agent-sign-up](https://docs.zernio.com/guides/agent-sign-up).
+
 ### 3. Restart Claude Desktop
 
 Done! Ask Claude things like:

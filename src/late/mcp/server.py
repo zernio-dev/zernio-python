@@ -50,6 +50,7 @@ from mcp.types import INVALID_PARAMS, ToolAnnotations
 from late import Late, PostStatus
 from late.client.exceptions import LateAPIError, LateError, LateRateLimitError
 
+from . import signup
 from .apps import APP_TOOLS, apps_enabled, register_apps
 from .auth import build_auth_provider, forget_rejected_token
 from .conversion_snippets import (
@@ -521,6 +522,8 @@ Available tools are prefixed by resource:
 - files_*    : Google Drive and OneDrive files
 - docs_*     : Search Zernio API documentation
 - support_ask : PAID diagnosis of a Zernio API problem
+- auth_*     : Local server without a key: the user signs up from a browser
+               link and this server receives the key
 
 MULTI-ACCOUNT WORKFLOW (agencies, multi-client setups):
 When a user has more than one account on the same platform, you MUST
@@ -704,12 +707,18 @@ def _get_client() -> Late:
         api_key = _zernio_api_key.get() or ""
     if not api_key:
         api_key = os.getenv("ZERNIO_API_KEY") or os.getenv("LATE_API_KEY", "")
+    # STDIO only: the key this process received from auth_wait_for_signup. The
+    # hosted server never runs the sign-up flow, so this stays None there.
+    if not api_key:
+        api_key = signup.flow.api_key or ""
 
     if not api_key:
         raise ValueError(
             "Zernio API key is required. "
             "For HTTP: provide via Authorization: Bearer header. "
-            "For STDIO: set ZERNIO_API_KEY environment variable."
+            "For STDIO: set ZERNIO_API_KEY environment variable, or call "
+            f"{signup.START_TOOL} (through call_tool) to have the user sign up "
+            "or log in from a browser link and get a key."
         )
 
     base_url = os.getenv("ZERNIO_BASE_URL") or os.getenv("LATE_BASE_URL", None)
@@ -1725,6 +1734,75 @@ async def support_ask(
     if run.get("status") not in _SUPPORT_TERMINAL:
         run["next"] = "Still running. Call support_assistant_get_support_answer with this runId after pollAfterSeconds. Calling support_ask again with the same arguments returns this same run."
     return json.dumps(run)
+
+
+# ============================================================================
+# SIGN-UP HANDOFF (device authorization)
+# ============================================================================
+
+
+def _over_http() -> bool:
+    try:
+        get_http_request()
+    except RuntimeError:
+        return False
+    return True
+
+
+def _configured_api_key() -> bool:
+    try:
+        token = get_access_token()
+    except Exception:
+        token = None
+    return bool(
+        (token is not None and token.token)
+        or _zernio_api_key.get()
+        or os.getenv("ZERNIO_API_KEY")
+        or os.getenv("LATE_API_KEY")
+    )
+
+
+def _signup_refusal() -> str | None:
+    # The hosted server shares one IP address (initiate allows 10 per IP per 10
+    # minutes) and serves many users from one process, so a key minted here
+    # could reach another caller. Its callers already hold a key or an OAuth
+    # token anyway.
+    if _over_http():
+        return json.dumps({
+            "status": "unavailable",
+            "next": "Sign-up runs on the local Zernio MCP server only. This connection is already authenticated: call any Zernio tool.",
+        })
+    if _configured_api_key():
+        return json.dumps({
+            "status": "already_configured",
+            "next": "ZERNIO_API_KEY is already set for this server. Do not create a second key: call any Zernio tool.",
+        })
+    return None
+
+
+@tool_def(signup.START_TOOL)
+async def auth_start_signup(device_name: str = signup.DEFAULT_DEVICE_NAME, restart: bool = False) -> str:
+    refusal = _signup_refusal()
+    if refusal:
+        return refusal
+    try:
+        result = await signup.flow.start(device_name=device_name, restart=restart, user_agent=mcp_user_agent())
+    except Exception as exc:  # never let a traceback (and its locals) leave this tool
+        result = {"status": "error", "error": f"Could not reach Zernio to start the sign-up ({type(exc).__name__}). Try again."}
+    return json.dumps(result)
+
+
+@tool_def(signup.WAIT_TOOL)
+async def auth_wait_for_signup(wait_seconds: int = signup.DEFAULT_WAIT_SECONDS) -> str:
+    # async on purpose, like support_ask: the poll sleeps without holding a tool thread.
+    refusal = _signup_refusal()
+    if refusal:
+        return refusal
+    try:
+        result = await signup.flow.wait(wait_seconds=wait_seconds, user_agent=mcp_user_agent())
+    except Exception as exc:  # never let a traceback (and its locals) leave this tool
+        result = {"status": "error", "error": f"Polling Zernio failed ({type(exc).__name__}). Call {signup.WAIT_TOOL} again."}
+    return json.dumps(result)
 
 
 # ============================================================================
