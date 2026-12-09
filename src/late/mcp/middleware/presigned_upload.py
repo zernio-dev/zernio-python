@@ -21,8 +21,10 @@ from fastmcp.exceptions import ToolError
 from fastmcp.exceptions import ValidationError as InvalidArgumentsError
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from mcp.types import CallToolRequestParams
+from pydantic import ValidationError as PydanticValidationError
 
 PRESIGNED_URL_TOOL = "media_get_media_presigned_url"
+_UPLOAD_FIELDS = ("filename", "content_type")
 
 # Extension -> content type. Only types the tool's enum holds are ever used.
 _BY_EXTENSION = {
@@ -73,7 +75,7 @@ class PresignedUploadMiddleware(Middleware):
         try:
             return await call_next(context)
         except InvalidArgumentsError as exc:
-            message = invalid_upload_message(repaired, accepted)
+            message = invalid_upload_message(repaired, accepted, _other_errors(exc))
             if message is None:
                 raise
             raise ToolError(message) from exc
@@ -123,18 +125,55 @@ def with_content_type(
     filename = arguments.get("filename")
     if guess not in accepted and isinstance(filename, str):
         guess = _BY_EXTENSION.get(_extension(filename.strip()))
+    # A .webm or .mp4 sent as audio ("audio/x-webm") is audio/webm, not video/webm.
+    if isinstance(given, str) and isinstance(guess, str) and "/" in given:
+        kind = given.strip().lower().split("/", 1)[0]
+        same_kind = f"{kind}/{guess.split('/', 1)[1]}"
+        if same_kind in accepted:
+            guess = same_kind
     if guess in accepted:
         return {**arguments, "content_type": guess}
     return arguments
 
 
+def _other_errors(exc: InvalidArgumentsError) -> list[str]:
+    """Validation errors on arguments other than filename and content_type, without input values."""
+    cause = exc.__cause__
+    if not isinstance(cause, PydanticValidationError):
+        return []
+    others = []
+    for error in cause.errors():
+        field = next(
+            (part for part in error.get("loc", ()) if isinstance(part, str)), ""
+        )
+        if field not in _UPLOAD_FIELDS:
+            others.append(f"{field or 'arguments'}: {error.get('msg', 'invalid')}")
+    return others
+
+
 def invalid_upload_message(
+    arguments: dict[str, Any],
+    accepted: Sequence[str],
+    other_errors: Sequence[str] = (),
+) -> str | None:
+    """What is wrong with filename/content_type, or None when neither is the problem.
+
+    Errors on other arguments (a bad size) are appended, never hidden.
+    """
+    message = _upload_fields_message(arguments, accepted)
+    if message is None:
+        return None
+    if other_errors:
+        message += f" Also invalid: {'; '.join(other_errors)}."
+    return message
+
+
+def _upload_fields_message(
     arguments: dict[str, Any], accepted: Sequence[str]
 ) -> str | None:
-    """What is wrong with filename/content_type, or None when neither is the problem."""
     missing = [
         name
-        for name in ("filename", "content_type")
+        for name in _UPLOAD_FIELDS
         if not (isinstance(arguments.get(name), str) and arguments[name].strip())
     ]
     supported = f" Supported content types: {', '.join(accepted)}." if accepted else ""

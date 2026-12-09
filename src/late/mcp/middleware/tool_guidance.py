@@ -1,10 +1,12 @@
-"""Turns the two commonest agent mistakes with search_tools/call_tool into a result or a hint.
+"""Turns the commonest agent mistakes with search_tools/call_tool into a result or a hint.
 
 Wrapping search_tools in call_tool, which FastMCP refuses, and guessing tool
 names, which returned a bare "Unknown tool", cost about 180 failed calls a day.
 Wrapping call_tool in itself is refused too, but with the call to make instead.
+call_tool's arguments sent as a JSON string are decoded.
 """
 
+import json
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
@@ -45,6 +47,7 @@ class ToolGuidanceMiddleware(Middleware):
         explicit = self._explicit_tools()
         if explicit is not None:
             return await self._call_explicit(context, call_next, explicit)
+        context = self._decode_string_arguments(context)
         context = self._run_proxied_search_directly(context)
         try:
             return await call_next(context)
@@ -80,6 +83,22 @@ class ToolGuidanceMiddleware(Middleware):
                 f"Unknown tool {context.message.name!r}. This connection offers only "
                 f"these tools: {', '.join(explicit)}."
             ) from None
+
+    def _decode_string_arguments(
+        self, context: MiddlewareContext[CallToolRequestParams]
+    ) -> MiddlewareContext[CallToolRequestParams]:
+        """call_tool's arguments sent as a JSON string, decoded: about 100 users in 3 days (Axiom, 2026-12)."""
+        params = context.message
+        arguments = params.arguments or {}
+        encoded = arguments.get("arguments")
+        if params.name != self._call_tool or not isinstance(encoded, str):
+            return context
+        decoded = _json_object(encoded)
+        return context.copy(
+            message=params.model_copy(
+                update={"arguments": {**arguments, "arguments": decoded}}
+            )
+        )
 
     def _run_proxied_search_directly(
         self, context: MiddlewareContext[CallToolRequestParams]
@@ -117,6 +136,24 @@ class ToolGuidanceMiddleware(Middleware):
             f"Unknown tool {name!r}.{hint} Never guess tool names: call {self._search_tool} "
             f"with what you want to do, then {self._call_tool} with the exact name it returns."
         )
+
+
+def _json_object(encoded: str) -> dict[str, Any]:
+    """The object a JSON string holds; a blank string is no arguments."""
+    if not encoded.strip():
+        return {}
+    try:
+        decoded = json.loads(encoded)
+    except json.JSONDecodeError as exc:
+        raise ToolError(
+            f"arguments must be a JSON object; got invalid JSON at char {exc.pos}."
+        ) from None
+    if not isinstance(decoded, dict):
+        kind = {list: "an array", str: "a string", bool: "a boolean", type(None): "null"}.get(
+            type(decoded), "a number"
+        )
+        raise ToolError(f"arguments must be a JSON object; got {kind}.")
+    return decoded
 
 
 def _wrapped_tool_name(arguments: dict[str, Any], call_tool: str) -> str | None:

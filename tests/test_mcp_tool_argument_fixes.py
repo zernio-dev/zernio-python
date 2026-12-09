@@ -270,7 +270,7 @@ async def test_posts_list_maps_each_filter_to_the_api_query_param() -> None:
     assert params["limit"] == "5"
     assert "dateFrom" not in params and "dateTo" not in params
     assert text == (
-        "No posts found with status=scheduled, account_id=65f0c1a2b3c4d5e6f7a8b9c0, "
+        "No posts on page 2 with status=scheduled, account_id=65f0c1a2b3c4d5e6f7a8b9c0, "
         "profile_id=prof_1, platform=instagram, date_from=2026-12-01, "
         "date_to=2026-12-31, search=launch."
     )
@@ -576,3 +576,326 @@ async def test_a_guessed_name_puts_the_real_tool_in_did_you_mean() -> None:
     assert text.startswith("Unknown tool 'list_posts'. Did you mean: ")
     suggestions = text.split("Did you mean: ", 1)[1].split("?", 1)[0].split(", ")
     assert "posts_list" in suggestions
+
+
+# ---------------------------------------------------------------------------
+# Review fixes
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "account_id",
+    ["abc/../../posts?x=1", f"{ACCOUNT_ID}/posts", f"{ACCOUNT_ID}?x=1", "acc_1"],
+)
+@respx.mock
+async def test_accounts_get_never_puts_a_non_object_id_in_the_path(
+    account_id: str,
+) -> None:
+    is_error, text = await _call("accounts_get", {"account_id": account_id})
+
+    assert not is_error, text
+    assert text == (
+        f"No account with id {account_id}. "
+        "accounts_list lists the connected accounts and their ids."
+    )
+    assert not respx.calls
+
+
+@pytest.mark.parametrize("body", [{}, {"account": None}, {"account": {}}])
+@respx.mock
+async def test_accounts_get_treats_a_200_without_an_account_as_not_found(
+    body: dict,
+) -> None:
+    respx.get(f"{API}/v1/accounts/{ACCOUNT_ID}").mock(
+        return_value=httpx.Response(200, json=body)
+    )
+
+    _, text = await _call("accounts_get", {"account_id": ACCOUNT_ID})
+
+    assert text.startswith(f"No account with id {ACCOUNT_ID}.")
+
+
+@pytest.mark.parametrize("status", [403, 500])
+@respx.mock
+async def test_accounts_get_by_id_raises_other_api_errors(status: int) -> None:
+    respx.get(f"{API}/v1/accounts/{ACCOUNT_ID}").mock(
+        return_value=httpx.Response(status, json={"error": "nope"})
+    )
+
+    is_error, text = await _call("accounts_get", {"account_id": ACCOUNT_ID})
+
+    assert is_error
+    assert "No account with id" not in text
+
+
+@respx.mock
+async def test_posts_list_sends_its_defaults() -> None:
+    route = _mock_posts()
+
+    await _call("posts_list", {})
+
+    params = dict(route.calls.last.request.url.params)
+    assert params == {
+        "page": "1",
+        "limit": "10",
+        "view": "full",
+        "source": "zernio",
+        "includeHidden": "false",
+        "sortBy": "scheduled-desc",
+    }
+
+
+@respx.mock
+async def test_posts_list_clamps_page_to_one() -> None:
+    route = _mock_posts()
+
+    _, text = await _call("posts_list", {"page": 0})
+
+    assert route.calls.last.request.url.params["page"] == "1"
+    assert text == "No posts found."
+
+
+@respx.mock
+async def test_posts_list_past_the_last_page_says_which_page_is_empty() -> None:
+    _mock_posts([], {"page": 4, "pages": 3})
+
+    _, text = await _call("posts_list", {"page": 4, "platform": "instagram"})
+
+    assert text == "No posts on page 4 with platform=instagram."
+
+
+_ONE_POST = [{"_id": "p1", "content": "hello", "status": "scheduled", "platforms": []}]
+
+
+@pytest.mark.parametrize(
+    "pagination",
+    [None, {"page": 3, "pages": 3}, {"page": 1}],
+    ids=["no-pagination", "last-page", "no-page-count"],
+)
+@respx.mock
+async def test_posts_list_names_no_next_page_when_there_is_none(
+    pagination: dict | None,
+) -> None:
+    respx.get(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(
+            200,
+            json={"posts": _ONE_POST}
+            if pagination is None
+            else {"posts": _ONE_POST, "pagination": pagination},
+        )
+    )
+
+    _, text = await _call("posts_list", {"page": (pagination or {}).get("page", 1)})
+
+    assert "ID: p1" in text
+    assert "More posts exist" not in text
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (
+            {"since": "2026-12-01", "until": "2026-12-02"},
+            {"fromDate": "2026-12-01", "toDate": "2026-12-02"},
+        ),
+        (
+            {"after": "2026-12-01", "before": "2026-12-02"},
+            {"fromDate": "2026-12-01", "toDate": "2026-12-02"},
+        ),
+        (
+            {"startDate": "2026-12-01", "endDate": "2026-12-02"},
+            {"fromDate": "2026-12-01", "toDate": "2026-12-02"},
+        ),
+    ],
+)
+@respx.mock
+async def test_posts_list_takes_the_other_date_aliases(
+    arguments: dict, expected: dict
+) -> None:
+    route = _mock_posts()
+
+    is_error, text = await _call("posts_list", arguments)
+
+    assert not is_error, text
+    params = route.calls.last.request.url.params
+    for name, value in expected.items():
+        assert params[name] == value
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "param", "value"),
+    [
+        (
+            "posts_list",
+            {"date_from": "2026-12-01", "dateFrom": "2026-12-01"},
+            "fromDate",
+            "2026-12-01",
+        ),
+        (
+            "posts_list",
+            {"date_from": "2026-12-01", "since": "2026-12-01"},
+            "fromDate",
+            "2026-12-01",
+        ),
+        (
+            "posts_list",
+            {"since": "2026-12-01", "start_date": "2026-12-01"},
+            "fromDate",
+            "2026-12-01",
+        ),
+        ("posts_get_post", {"post_id": "post_1", "postId": "post_1"}, None, None),
+    ],
+)
+@respx.mock
+async def test_an_alias_with_the_same_value_as_its_parameter_is_dropped(
+    tool: str, arguments: dict, param: str | None, value: str | None
+) -> None:
+    posts = _mock_posts()
+    post = respx.get(f"{API}/v1/posts/post_1").mock(
+        return_value=httpx.Response(200, json={"post": {"_id": "post_1"}})
+    )
+
+    is_error, text = await _call(tool, arguments)
+
+    assert not is_error, text
+    if param:
+        assert posts.calls.last.request.url.params[param] == value
+    else:
+        assert post.call_count == 1
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "message"),
+    [
+        (
+            "posts_list",
+            {"date_from": "2026-12-01", "since": "2026-11-01"},
+            "'date_from' and 'since' both set 'date_from' with different values; send 'date_from' once.",
+        ),
+        (
+            "posts_list",
+            {"since": "2026-12-01", "start_date": "2026-11-01"},
+            "'since' and 'start_date' both set 'date_from' with different values; send 'date_from' once.",
+        ),
+        (
+            "media_get_media_presigned_url",
+            {"filename": "a.jpg", "name": "b.jpg"},
+            "'filename' and 'name' both set 'filename' with different values; send 'filename' once.",
+        ),
+        (
+            "accounts_get",
+            {"account_id": ACCOUNT_ID, "id": OTHER_ID},
+            "'account_id' and 'id' both set 'account_id' with different values; send 'account_id' once.",
+        ),
+    ],
+)
+@respx.mock
+async def test_an_alias_with_a_different_value_is_refused_naming_both(
+    tool: str, arguments: dict, message: str
+) -> None:
+    is_error, text = await _call(tool, arguments)
+
+    assert is_error
+    assert text == message
+    assert not respx.calls
+
+
+@respx.mock
+async def test_presigned_url_never_overrides_a_supported_content_type() -> None:
+    route = _mock_presign()
+
+    await _call(
+        "media_get_media_presigned_url",
+        {"filename": "a.mp4", "content_type": "audio/mp4"},
+    )
+
+    assert _sent(route)["contentType"] == "audio/mp4"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "content_type"),
+    [
+        ({"filename": "voice.webm", "content_type": "audio/x-webm"}, "audio/webm"),
+        ({"filename": "voice.webm", "content_type": "audio/webm"}, "audio/webm"),
+        ({"filename": "clip.webm"}, "video/webm"),
+    ],
+)
+@respx.mock
+async def test_presigned_url_keeps_audio_webm_audio(
+    arguments: dict, content_type: str
+) -> None:
+    route = _mock_presign()
+
+    is_error, text = await _call("media_get_media_presigned_url", arguments)
+
+    assert not is_error, text
+    assert _sent(route)["contentType"] == content_type
+
+
+async def test_presigned_url_missing_filename_and_a_bad_size_reports_both() -> None:
+    is_error, text = await _call(
+        "media_get_media_presigned_url", {"content_type": "image/png", "size": "big"}
+    )
+
+    assert is_error
+    assert "missing: filename." in text
+    assert "Also invalid: size: " in text
+    assert "big" not in text
+
+
+# ---------------------------------------------------------------------------
+# call_tool with arguments as a JSON string
+# ---------------------------------------------------------------------------
+
+
+@respx.mock
+async def test_call_tool_decodes_arguments_sent_as_a_json_string() -> None:
+    route = _mock_posts()
+
+    is_error, text = await _call(
+        "call_tool",
+        {
+            "name": "posts_list",
+            "arguments": json.dumps({"accountId": ACCOUNT_ID, "since": "2026-12-01"}),
+        },
+    )
+
+    assert not is_error, text
+    params = route.calls.last.request.url.params
+    assert params["accountId"] == ACCOUNT_ID
+    assert params["fromDate"] == "2026-12-01"
+
+
+@respx.mock
+async def test_call_tool_takes_a_blank_arguments_string_as_none() -> None:
+    route = _mock_posts()
+
+    is_error, text = await _call("call_tool", {"name": "posts_list", "arguments": " "})
+
+    assert not is_error, text
+    assert route.call_count == 1
+
+
+@pytest.mark.parametrize(
+    ("encoded", "message"),
+    [
+        (
+            '{"limit": 5',
+            "arguments must be a JSON object; got invalid JSON at char 11.",
+        ),
+        ("[1, 2]", "arguments must be a JSON object; got an array."),
+        ('"posts"', "arguments must be a JSON object; got a string."),
+        ("5", "arguments must be a JSON object; got a number."),
+    ],
+)
+@respx.mock
+async def test_call_tool_refuses_arguments_that_are_not_a_json_object(
+    encoded: str, message: str
+) -> None:
+    is_error, text = await _call(
+        "call_tool", {"name": "posts_list", "arguments": encoded}
+    )
+
+    assert is_error
+    assert text == message
+    assert not respx.calls

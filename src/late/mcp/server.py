@@ -975,16 +975,23 @@ def _account_details(platform: str, username: str, account_id: str) -> str:
 
 
 def _account_by_id(client: Late, account_id: str, platform: str) -> str:
+    not_found = (
+        f"No account with id {account_id}. "
+        "accounts_list lists the connected accounts and their ids."
+    )
+    # The id goes into the URL path: anything but an ObjectId ("abc/../posts")
+    # could reach another endpoint, and no account has such an id.
+    if not _ACCOUNT_ID.fullmatch(account_id):
+        return not_found
     try:
         response = client.accounts.get_account(account_id)
     except LateAPIError as e:
         if e.status_code not in (400, 404):
             raise
-        return (
-            f"No account with id {account_id}. "
-            "accounts_list lists the connected accounts and their ids."
-        )
-    account = response.get("account") or {}
+        return not_found
+    account = response.get("account") if isinstance(response, dict) else None
+    if not isinstance(account, dict) or not account:
+        return not_found
     found_platform = _platform_str(account.get("platform"))
     details = _account_details(
         found_platform,
@@ -1225,6 +1232,8 @@ def posts_list(
 
     applied = ", ".join(f"{name}={value}" for name, value in filters.items() if value)
     if not posts:
+        if page > 1:
+            return f"No posts on page {page}{f' with {applied}' if applied else ''}."
         return f"No posts found{f' with {applied}' if applied else ''}."
 
     lines = [f"Found {len(posts)} post(s){f' with {applied}' if applied else ''}:\n"]
