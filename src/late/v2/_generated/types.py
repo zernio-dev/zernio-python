@@ -462,6 +462,85 @@ class CalendarEventDeletedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class EmailSentWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email_message"]]
+
+
+class EmailSentWebhookData(TypedDict, total=False):
+    source: Required[Literal["send", "reply", "forward", "draft", "scheduled"]]
+    scheduleId: Required[str | None]
+    replyToMessageId: Required[str | None]
+    object: Required[EmailMessage | EmailSentWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailSentWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.sent"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailSentWebhookData]
+    dataTruncated: Literal[True]
+
+
+class EmailUpdatedWebhookDataChangesOption1(TypedDict, total=False):
+    unread: bool
+    starred: bool
+    folder: str
+    labelsAdded: list[str]
+    labelsRemoved: list[str]
+
+
+class EmailUpdatedWebhookData(TypedDict, total=False):
+    changes: Required[EmailUpdatedWebhookDataChangesOption1 | None]
+    object: Required[EmailMessage | EmailSentWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class EmailDeletedWebhookData(TypedDict, total=False):
+    threadId: Required[str | None]
+    object: Required[DeletedResource | EmailSentWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailDeletedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class EmailSendFailedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["scheduled_email"]]
+
+
+class EmailSendFailedWebhookData(TypedDict, total=False):
+    object: Required[ScheduledEmail | EmailSendFailedWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailSendFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.send_failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailSendFailedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem(
     TypedDict, total=False
 ):
@@ -2544,6 +2623,15 @@ class PublishingLimitsOption2(TypedDict, total=False):
     privacyLevels: Required[list[PublishingLimitsOption2PrivacyLevelsItem]]
     postingLimits: Required[PublishingLimitsOption2PostingLimits]
     commercialContentTypes: list[JsonValue] | None
+
+
+class AccountDailyPostUsage(TypedDict, total=False):
+    accountId: Required[str]
+    date: Required[str]
+    limit: Required[int]
+    used: Required[int]
+    remaining: Required[int]
+    resetsAt: Required[str]
 
 
 class ProfileLookupOption1Profile(TypedDict, total=False):
@@ -15045,6 +15133,26 @@ class ListedProfile(TypedDict, total=False):
     isOverLimit: bool
     accountUsernames: list[str]
     accountCount: int
+    queues: list[ListedProfileQueue]
+
+
+class ListedProfileQueueSlotsItem(TypedDict, total=False):
+    dayOfWeek: Required[float]
+    time: Required[str]
+
+
+class ListedProfileQueue(TypedDict, total=False):
+    id: Required[str]
+    profileId: Required[str]
+    name: Required[str]
+    description: Required[str | None]
+    timezone: Required[str]
+    slots: Required[list[ListedProfileQueueSlotsItem]]
+    active: Required[bool]
+    isDefault: Required[bool]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    nextSlots: Required[list[str]]
 
 
 class Profile(TypedDict, total=False):
@@ -15063,9 +15171,41 @@ class Profile(TypedDict, total=False):
     updatedAt: Required[str]
 
 
-class QueueSlotsItem(TypedDict, total=False):
-    dayOfWeek: Required[float]
-    time: Required[str]
+class ProfileMoveOptionsMoving(TypedDict, total=False):
+    accounts: Required[int]
+    scheduledPosts: Required[int]
+    phoneNumbers: Required[int]
+    adAccounts: Required[int]
+
+
+class ProfileMoveOptionsDropping(TypedDict, total=False):
+    invites: Required[int]
+    apiKeys: Required[list[str]]
+    webhooks: Required[list[str]]
+
+
+class ProfileMoveOptionsDestinationsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    logo: Required[str | None]
+    personal: Required[bool]
+    refusal: Required[ProfileMoveRefusal | None]
+    membersLosingAccess: Required[int]
+    changesPayer: Required[bool]
+
+
+class ProfileMoveOptions(TypedDict, total=False):
+    profile: Required[ErrorErrorDetailsOption11BusinessesItem]
+    source: Required[ErrorErrorDetailsOption11BusinessesItem]
+    moving: Required[ProfileMoveOptionsMoving]
+    dropping: Required[ProfileMoveOptionsDropping]
+    refusal: Required[ProfileMoveRefusal | None]
+    destinations: Required[list[ProfileMoveOptionsDestinationsItem]]
+
+
+class ProfileMove(TypedDict, total=False):
+    profile: Required[ErrorErrorDetailsOption11BusinessesItem]
+    workspace: Required[ErrorErrorDetailsOption11BusinessesItem]
 
 
 class Queue(TypedDict, total=False):
@@ -15074,7 +15214,7 @@ class Queue(TypedDict, total=False):
     name: Required[str]
     description: Required[str | None]
     timezone: Required[str]
-    slots: Required[list[QueueSlotsItem]]
+    slots: Required[list[ListedProfileQueueSlotsItem]]
     active: Required[bool]
     isDefault: Required[bool]
     createdAt: Required[str]
@@ -17225,6 +17365,10 @@ class ListAccountStoriesResponse(TypedDict, total=False):
 
 class GetPublishingLimitsQuery(TypedDict, total=False):
     mediaType: Literal["video", "photo"]
+
+
+class GetAccountDailyPostUsageQuery(TypedDict, total=False):
+    date: str
 
 
 class GetProfileLookupQuery(TypedDict, total=False):
@@ -26535,6 +26679,10 @@ class CreateWebhookBody(TypedDict, total=False):
                 "call.failed",
                 "call.transcript_segment",
                 "call.recording_ready",
+                "email.sent",
+                "email.updated",
+                "email.deleted",
+                "email.send_failed",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -26649,6 +26797,10 @@ class UpdateWebhookBody(TypedDict, total=False):
             "call.failed",
             "call.transcript_segment",
             "call.recording_ready",
+            "email.sent",
+            "email.updated",
+            "email.deleted",
+            "email.send_failed",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -27586,6 +27738,10 @@ class UpdateProfileBody(TypedDict, total=False):
     maxOutboundCallsPerHour: int | None
     maxDailyCallSpendUsd: float | None
     maxForwardedMinutesPerDay: int | None
+
+
+class CreateProfileWorkspaceMoveBody(TypedDict, total=False):
+    workspaceId: Required[str]
 
 
 class ListQueuesResponse(TypedDict, total=False):
@@ -29484,6 +29640,7 @@ Job: TypeAlias = (
     | ManagedAdReviewRecheckJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
+ProfileMoveRefusal: TypeAlias = ConnectionErrorOption1
 TrackingSiteDnsSetup: TypeAlias = (
     TrackingSiteDnsSetupOption1 | TrackingSiteDnsSetupOption2
 )
@@ -29681,6 +29838,7 @@ GetMessagingProfileResponse: TypeAlias = MessagingProfile
 UpdateMessagingProfileResponse: TypeAlias = MessagingProfile
 GetAccountCapabilitiesResponse: TypeAlias = AccountCapabilities
 GetPublishingLimitsResponse: TypeAlias = PublishingLimits
+GetAccountDailyPostUsageResponse: TypeAlias = AccountDailyPostUsage
 GetProfileLookupResponse: TypeAlias = ProfileLookup
 GetSoundResponse: TypeAlias = Sound
 ListAccountMentionsItem: TypeAlias = AccountMention
@@ -30904,6 +31062,8 @@ CreateProfileResponse: TypeAlias = Profile
 GetProfileResponse: TypeAlias = Profile
 UpdateProfileResponse: TypeAlias = Profile
 DeleteProfileResponse: TypeAlias = ProfileDeleteJob
+GetProfileWorkspaceMoveOptionsResponse: TypeAlias = ProfileMoveOptions
+CreateProfileWorkspaceMoveResponse: TypeAlias = ProfileMove
 ListQueuesQuery: TypeAlias = ListOAuthAppsQuery
 ListQueuesItem: TypeAlias = Queue
 CreateQueueResponse: TypeAlias = Queue
@@ -31092,6 +31252,7 @@ __all__ = [
     "AccountConnectedWebhook",
     "AccountConnectedWebhookData",
     "AccountConnectedWebhookDataObjectOption2",
+    "AccountDailyPostUsage",
     "AccountDestination",
     "AccountDisconnectJob",
     "AccountDisconnectJobProgress",
@@ -32296,6 +32457,8 @@ __all__ = [
     "CreateProductResponse",
     "CreateProfileBody",
     "CreateProfileResponse",
+    "CreateProfileWorkspaceMoveBody",
+    "CreateProfileWorkspaceMoveResponse",
     "CreateQueueBody",
     "CreateQueueBodySlotsItem",
     "CreateQueueResponse",
@@ -32745,6 +32908,8 @@ __all__ = [
     "DuplicateProductResponse",
     "EditStoreOrderBody",
     "EditStoreOrderResponse",
+    "EmailDeletedWebhook",
+    "EmailDeletedWebhookData",
     "EmailDraft",
     "EmailDraftAttachmentsItem",
     "EmailDraftClean",
@@ -32757,10 +32922,19 @@ __all__ = [
     "EmailMessage",
     "EmailSendAsIdentity",
     "EmailSendAsIdentitySignatureOption1",
+    "EmailSendFailedWebhook",
+    "EmailSendFailedWebhookData",
+    "EmailSendFailedWebhookDataObjectOption2",
+    "EmailSentWebhook",
+    "EmailSentWebhookData",
+    "EmailSentWebhookDataObjectOption2",
     "EmailSharedMailbox",
     "EmailSignature",
     "EmailThread",
     "EmailThreadWithMessages",
+    "EmailUpdatedWebhook",
+    "EmailUpdatedWebhookData",
+    "EmailUpdatedWebhookDataChangesOption1",
     "EmailedInvitations",
     "EmailedInvitationsResultsItem",
     "EmailedInvitationsSummary",
@@ -33005,6 +33179,8 @@ __all__ = [
     "GetAccountAdminConsentUrlQuery",
     "GetAccountAdminConsentUrlResponse",
     "GetAccountCapabilitiesResponse",
+    "GetAccountDailyPostUsageQuery",
+    "GetAccountDailyPostUsageResponse",
     "GetAccountGroupResponse",
     "GetAccountHealthResponse",
     "GetAccountMentionQuery",
@@ -33300,6 +33476,7 @@ __all__ = [
     "GetProfileLookupQuery",
     "GetProfileLookupResponse",
     "GetProfileResponse",
+    "GetProfileWorkspaceMoveOptionsResponse",
     "GetPublishingLimitsQuery",
     "GetPublishingLimitsResponse",
     "GetQueueResponse",
@@ -34285,6 +34462,8 @@ __all__ = [
     "ListedContact",
     "ListedContactChannelOption1",
     "ListedProfile",
+    "ListedProfileQueue",
+    "ListedProfileQueueSlotsItem",
     "LiveAdSet",
     "LiveCampaign",
     "LocalServicesLead",
@@ -34551,6 +34730,12 @@ __all__ = [
     "ProfileLookupOption1MediaItem",
     "ProfileLookupOption1Profile",
     "ProfileLookupOption2",
+    "ProfileMove",
+    "ProfileMoveOptions",
+    "ProfileMoveOptionsDestinationsItem",
+    "ProfileMoveOptionsDropping",
+    "ProfileMoveOptionsMoving",
+    "ProfileMoveRefusal",
     "PublishJob",
     "PublishJobErrorsItem",
     "PublishJobHeldUntilItem",
@@ -34593,7 +34778,6 @@ __all__ = [
     "QueueReshuffleJobRequest",
     "QueueReshuffleJobResultOption1",
     "QueueSlotPreview",
-    "QueueSlotsItem",
     "RaiseCreatorCampaignBudgetBody",
     "RaiseCreatorCampaignBudgetResponse",
     "RcsAgent",

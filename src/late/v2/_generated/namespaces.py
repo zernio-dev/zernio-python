@@ -5748,6 +5748,40 @@ class AccountsNamespace:
             ),
         )
 
+    def get_account_daily_post_usage(
+        self,
+        *,
+        account_id: str,
+        query: t.GetAccountDailyPostUsageQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAccountDailyPostUsageResponse:
+        return cast(
+            "t.GetAccountDailyPostUsageResponse",
+            self._transport.send(
+                operation_id="getAccountDailyPostUsage",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_account_daily_post_usage(
+        self,
+        *,
+        account_id: str,
+        query: t.GetAccountDailyPostUsageQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAccountDailyPostUsageResponse:
+        return cast(
+            "t.GetAccountDailyPostUsageResponse",
+            await self._transport.asend(
+                operation_id="getAccountDailyPostUsage",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def get_profile_lookup(
         self,
         *,
@@ -39694,6 +39728,64 @@ class ProfilesNamespace:
             await self._transport.asend(
                 operation_id="deleteProfile",
                 path={"profileId": profile_id},
+                options=options,
+            ),
+        )
+
+    def get_profile_workspace_move_options(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetProfileWorkspaceMoveOptionsResponse:
+        return cast(
+            "t.GetProfileWorkspaceMoveOptionsResponse",
+            self._transport.send(
+                operation_id="getProfileWorkspaceMoveOptions",
+                path={"profileId": profile_id},
+                options=options,
+            ),
+        )
+
+    async def aget_profile_workspace_move_options(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetProfileWorkspaceMoveOptionsResponse:
+        return cast(
+            "t.GetProfileWorkspaceMoveOptionsResponse",
+            await self._transport.asend(
+                operation_id="getProfileWorkspaceMoveOptions",
+                path={"profileId": profile_id},
+                options=options,
+            ),
+        )
+
+    def create_profile_workspace_move(
+        self,
+        *,
+        profile_id: str,
+        body: t.CreateProfileWorkspaceMoveBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateProfileWorkspaceMoveResponse:
+        return cast(
+            "t.CreateProfileWorkspaceMoveResponse",
+            self._transport.send(
+                operation_id="createProfileWorkspaceMove",
+                path={"profileId": profile_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_profile_workspace_move(
+        self,
+        *,
+        profile_id: str,
+        body: t.CreateProfileWorkspaceMoveBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateProfileWorkspaceMoveResponse:
+        return cast(
+            "t.CreateProfileWorkspaceMoveResponse",
+            await self._transport.asend(
+                operation_id="createProfileWorkspaceMove",
+                path={"profileId": profile_id},
+                body=body,
                 options=options,
             ),
         )

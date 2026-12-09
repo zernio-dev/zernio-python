@@ -314,6 +314,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getPublishingLimits": OperationSpec(
         method="GET", path="/accounts/{accountId}/publishing-limits"
     ),
+    "getAccountDailyPostUsage": OperationSpec(
+        method="GET", path="/accounts/{accountId}/daily-post-usage"
+    ),
     "getProfileLookup": OperationSpec(
         method="GET", path="/accounts/{accountId}/profile-lookups"
     ),
@@ -3298,6 +3301,14 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/profiles/{profileId}",
         idempotency_required=True,
         job=True,
+    ),
+    "getProfileWorkspaceMoveOptions": OperationSpec(
+        method="GET", path="/profiles/{profileId}/workspace-move-options"
+    ),
+    "createProfileWorkspaceMove": OperationSpec(
+        method="POST",
+        path="/profiles/{profileId}/workspace-moves",
+        idempotency_required=True,
     ),
     "listQueues": OperationSpec(
         method="GET", path="/profiles/{profileId}/queues", cursor="query"
