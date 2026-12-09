@@ -38432,6 +38432,118 @@ class UsageAndBillingNamespace:
             await self._transport.asend(operation_id="getBilling", options=options),
         )
 
+    def get_billing_credits(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingCreditsResponse:
+        return cast(
+            "t.GetBillingCreditsResponse",
+            self._transport.send(operation_id="getBillingCredits", options=options),
+        )
+
+    async def aget_billing_credits(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingCreditsResponse:
+        return cast(
+            "t.GetBillingCreditsResponse",
+            await self._transport.asend(
+                operation_id="getBillingCredits", options=options
+            ),
+        )
+
+    def get_billing_email(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingEmailResponse:
+        return cast(
+            "t.GetBillingEmailResponse",
+            self._transport.send(operation_id="getBillingEmail", options=options),
+        )
+
+    async def aget_billing_email(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingEmailResponse:
+        return cast(
+            "t.GetBillingEmailResponse",
+            await self._transport.asend(
+                operation_id="getBillingEmail", options=options
+            ),
+        )
+
+    def update_billing_email(
+        self, *, body: t.UpdateBillingEmailBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBillingEmailResponse:
+        return cast(
+            "t.UpdateBillingEmailResponse",
+            self._transport.send(
+                operation_id="updateBillingEmail", body=body, options=options
+            ),
+        )
+
+    async def aupdate_billing_email(
+        self, *, body: t.UpdateBillingEmailBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBillingEmailResponse:
+        return cast(
+            "t.UpdateBillingEmailResponse",
+            await self._transport.asend(
+                operation_id="updateBillingEmail", body=body, options=options
+            ),
+        )
+
+    def preview_billing_usage_switch(
+        self, **options: Unpack[CallOptions]
+    ) -> t.PreviewBillingUsageSwitchResponse:
+        return cast(
+            "t.PreviewBillingUsageSwitchResponse",
+            self._transport.send(
+                operation_id="previewBillingUsageSwitch", options=options
+            ),
+        )
+
+    async def apreview_billing_usage_switch(
+        self, **options: Unpack[CallOptions]
+    ) -> t.PreviewBillingUsageSwitchResponse:
+        return cast(
+            "t.PreviewBillingUsageSwitchResponse",
+            await self._transport.asend(
+                operation_id="previewBillingUsageSwitch", options=options
+            ),
+        )
+
+    def switch_billing_to_usage(
+        self, **options: Unpack[CallOptions]
+    ) -> t.SwitchBillingToUsageResponse:
+        return cast(
+            "t.SwitchBillingToUsageResponse",
+            self._transport.send(operation_id="switchBillingToUsage", options=options),
+        )
+
+    async def aswitch_billing_to_usage(
+        self, **options: Unpack[CallOptions]
+    ) -> t.SwitchBillingToUsageResponse:
+        return cast(
+            "t.SwitchBillingToUsageResponse",
+            await self._transport.asend(
+                operation_id="switchBillingToUsage", options=options
+            ),
+        )
+
+    def reactivate_billing(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ReactivateBillingResponse:
+        return cast(
+            "t.ReactivateBillingResponse",
+            self._transport.send(operation_id="reactivateBilling", options=options),
+        )
+
+    async def areactivate_billing(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ReactivateBillingResponse:
+        return cast(
+            "t.ReactivateBillingResponse",
+            await self._transport.asend(
+                operation_id="reactivateBilling", options=options
+            ),
+        )
+
     def get_x_pricing(self, **options: Unpack[CallOptions]) -> t.GetXPricingResponse:
         return cast(
             "t.GetXPricingResponse",

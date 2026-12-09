@@ -3150,6 +3150,18 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getCallUsage": OperationSpec(method="GET", path="/usage/calls"),
     "getMessageUsage": OperationSpec(method="GET", path="/usage/messages"),
     "getBilling": OperationSpec(method="GET", path="/billing"),
+    "getBillingCredits": OperationSpec(method="GET", path="/billing/credits"),
+    "getBillingEmail": OperationSpec(method="GET", path="/billing/email"),
+    "updateBillingEmail": OperationSpec(method="PATCH", path="/billing/email"),
+    "previewBillingUsageSwitch": OperationSpec(
+        method="GET", path="/billing/usage-switch/preview"
+    ),
+    "switchBillingToUsage": OperationSpec(
+        method="POST", path="/billing/usage-switch", idempotency_required=True
+    ),
+    "reactivateBilling": OperationSpec(
+        method="POST", path="/billing/reactivation", idempotency_required=True
+    ),
     "getXPricing": OperationSpec(method="GET", path="/billing/x-pricing"),
     "listBillingInvoices": OperationSpec(
         method="GET", path="/billing/invoices", cursor="query"

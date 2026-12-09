@@ -376,6 +376,92 @@ class ExternalPostDeletedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class FileCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file"]]
+
+
+class FileCreatedWebhookData(TypedDict, total=False):
+    object: Required[File | FileCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class FileCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[FileCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class FileUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[FileCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class FileDeletedWebhookData(TypedDict, total=False):
+    object: Required[DeletedResource | FileCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class FileDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[FileDeletedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CalendarEventCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["calendar_event"]]
+
+
+class CalendarEventCreatedWebhookData(TypedDict, total=False):
+    object: Required[CalendarEvent | CalendarEventCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CalendarEventCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["calendar.event.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CalendarEventCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CalendarEventUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["calendar.event.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CalendarEventCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CalendarEventDeletedWebhookData(TypedDict, total=False):
+    calendarId: Required[str | None]
+    masterEventId: Required[str | None]
+    object: Required[DeletedResource | CalendarEventCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CalendarEventDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["calendar.event.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CalendarEventDeletedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem(
     TypedDict, total=False
 ):
@@ -804,6 +890,7 @@ class ErrorErrorDetailsOption14NextActionOption3(TypedDict, total=False):
 
 class ErrorErrorDetailsOption14(TypedDict, total=False):
     switchUrl: str
+    nextStep: str
     switch: dict[str, JsonValue]
     pricing: dict[str, JsonValue] | None
     totalCents: float
@@ -11741,6 +11828,43 @@ class Billing(TypedDict, total=False):
     caps: Required[BillingCaps]
     status: Required[BillingStatus]
     planLimits: Required[BillingPlanLimitsOption1 | None]
+
+
+class BillingCredits(TypedDict, total=False):
+    recurringCreditRemaining: Required[Money]
+    oneTimeCreditRemaining: Required[Money]
+
+
+class BillingEmail(TypedDict, total=False):
+    billingEmail: Required[str | None]
+    accountEmail: Required[str]
+
+
+class UsageBillingSwitchPreviewSubscriptionsItem(TypedDict, total=False):
+    id: Required[str]
+    description: Required[str]
+    paid: Required[Money]
+    credit: Required[Money]
+    periodStart: Required[str]
+    periodEnd: Required[str]
+
+
+class UsageBillingSwitchPreview(TypedDict, total=False):
+    totalCredit: Required[Money]
+    subscriptions: Required[list[UsageBillingSwitchPreviewSubscriptionsItem]]
+
+
+class UsageBillingSwitch(TypedDict, total=False):
+    mode: Required[Literal["instant", "scheduled"]]
+    nextStep: Required[Literal["add_payment_method"] | None]
+    migratesAt: Required[str | None]
+    alreadyScheduled: Required[bool]
+    rescued: Required[bool]
+    openInvoicesVoided: Required[int | None]
+
+
+class BillingReactivation(TypedDict, total=False):
+    mode: Required[Literal["grace_period", "post_churn"]]
 
 
 class XPricingTiersItem(TypedDict, total=False):
@@ -26089,6 +26213,12 @@ class CreateWebhookBody(TypedDict, total=False):
                 "whatsapp.account.quality_updated",
                 "whatsapp.account.alert_received",
                 "whatsapp.account.name_status_updated",
+                "file.created",
+                "file.updated",
+                "file.deleted",
+                "calendar.event.created",
+                "calendar.event.updated",
+                "calendar.event.deleted",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -26185,6 +26315,12 @@ class UpdateWebhookBody(TypedDict, total=False):
             "whatsapp.account.quality_updated",
             "whatsapp.account.alert_received",
             "whatsapp.account.name_status_updated",
+            "file.created",
+            "file.updated",
+            "file.deleted",
+            "calendar.event.created",
+            "calendar.event.updated",
+            "calendar.event.deleted",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -26718,6 +26854,10 @@ class GetMessageUsageQuery(TypedDict, total=False):
     number: str
     profileId: str
     groupBy: Literal["day", "number", "profile"]
+
+
+class UpdateBillingEmailBody(TypedDict, total=False):
+    billingEmail: Required[str | None]
 
 
 class ListBillingInvoicesResponse(TypedDict, total=False):
@@ -30300,6 +30440,12 @@ GetUsageResponse: TypeAlias = Usage
 GetCallUsageResponse: TypeAlias = CallUsage
 GetMessageUsageResponse: TypeAlias = MessageUsage
 GetBillingResponse: TypeAlias = Billing
+GetBillingCreditsResponse: TypeAlias = BillingCredits
+GetBillingEmailResponse: TypeAlias = BillingEmail
+UpdateBillingEmailResponse: TypeAlias = BillingEmail
+PreviewBillingUsageSwitchResponse: TypeAlias = UsageBillingSwitchPreview
+SwitchBillingToUsageResponse: TypeAlias = UsageBillingSwitch
+ReactivateBillingResponse: TypeAlias = BillingReactivation
 GetXPricingResponse: TypeAlias = XPricing
 ListBillingInvoicesQuery: TypeAlias = ListOAuthAppsQuery
 ListBillingInvoicesItem: TypeAlias = BillingInvoice
@@ -30936,12 +31082,15 @@ __all__ = [
     "Billing",
     "BillingBalanceOption1",
     "BillingCaps",
+    "BillingCredits",
+    "BillingEmail",
     "BillingInvoice",
     "BillingInvoiceCardOption1",
     "BillingInvoiceReceipt",
     "BillingPeriod",
     "BillingPlan",
     "BillingPlanLimitsOption1",
+    "BillingReactivation",
     "BillingStatus",
     "BlockAccountUserBody",
     "BlockAccountUserResponse",
@@ -31006,9 +31155,15 @@ __all__ = [
     "CalendarAvailabilityTimeSlotsItem",
     "CalendarEvent",
     "CalendarEventConferencingOption1",
+    "CalendarEventCreatedWebhook",
+    "CalendarEventCreatedWebhookData",
+    "CalendarEventCreatedWebhookDataObjectOption2",
+    "CalendarEventDeletedWebhook",
+    "CalendarEventDeletedWebhookData",
     "CalendarEventParticipantsItem",
     "CalendarEventReminders",
     "CalendarEventRemindersOverridesItem",
+    "CalendarEventUpdatedWebhook",
     "CalendarFreeBusy",
     "CalendarFreeBusyBusyOption1Item",
     "CalendarFreeBusyCalendarsItem",
@@ -32299,7 +32454,13 @@ __all__ = [
     "FetchGoogleBusinessVerificationOptionsBody",
     "FetchGoogleBusinessVerificationOptionsResponse",
     "File",
+    "FileCreatedWebhook",
+    "FileCreatedWebhookData",
+    "FileCreatedWebhookDataObjectOption2",
+    "FileDeletedWebhook",
+    "FileDeletedWebhookData",
     "FileShareLink",
+    "FileUpdatedWebhook",
     "FinishedJob",
     "FinishedJobOption1",
     "FinishedJobOption10",
@@ -32506,6 +32667,8 @@ __all__ = [
     "GetBalanceResponse",
     "GetBalanceTopUpInvoiceResponse",
     "GetBalanceTopUpReceiptResponse",
+    "GetBillingCreditsResponse",
+    "GetBillingEmailResponse",
     "GetBillingInvoiceReceiptResponse",
     "GetBillingResponse",
     "GetBlogArticleResponse",
@@ -33929,6 +34092,7 @@ __all__ = [
     "PreviewAutomationResponse",
     "PreviewBalanceTopUpBody",
     "PreviewBalanceTopUpResponse",
+    "PreviewBillingUsageSwitchResponse",
     "PreviewPayoutBatchBody",
     "PreviewPayoutBatchResponse",
     "Product",
@@ -34022,6 +34186,7 @@ __all__ = [
     "ReactionReceivedWebhook",
     "ReactionReceivedWebhookData",
     "ReactionReceivedWebhookDataObjectOption2",
+    "ReactivateBillingResponse",
     "ReadKeywordHistoricalMetricsBody",
     "ReadKeywordHistoricalMetricsQuery",
     "ReadKeywordHistoricalMetricsResponse",
@@ -34355,6 +34520,7 @@ __all__ = [
     "SupportRunSupportTicketOption1",
     "SupportRunUsage",
     "SuspendCreatorCampaignParticipantResponse",
+    "SwitchBillingToUsageResponse",
     "SyncMentionsBody",
     "SyncMentionsResponse",
     "TagManagerContainer",
@@ -34587,6 +34753,8 @@ __all__ = [
     "UpdateAutomationTemplateResponse",
     "UpdateBalanceAutoRechargeBody",
     "UpdateBalanceAutoRechargeResponse",
+    "UpdateBillingEmailBody",
+    "UpdateBillingEmailResponse",
     "UpdateBlogArticleBody",
     "UpdateBlogArticleResponse",
     "UpdateBlogBody",
@@ -34849,6 +35017,9 @@ __all__ = [
     "UpsertStoreMarketingActivityBodyUtm",
     "UpsertStoreMarketingActivityResponse",
     "Usage",
+    "UsageBillingSwitch",
+    "UsageBillingSwitchPreview",
+    "UsageBillingSwitchPreviewSubscriptionsItem",
     "UsageCurrentPeriod",
     "UsageLimits",
     "ValidateAdAccountAdBody",
