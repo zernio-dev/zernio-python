@@ -13,6 +13,12 @@ from pydantic import Field, PrivateAttr
 from late.mcp.auth import build_auth_provider
 from late.mcp.middleware import WellFormedOutputMiddleware
 from late.mcp.response_format import format_payload
+from late.mcp.token_access import (
+    HideUnreachableToolsMiddleware,
+    caller_scope,
+    granted_scopes,
+    reaches,
+)
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
 from late.mcp.v2.input_schema import (
     InputSchemas,
@@ -31,7 +37,7 @@ from late.mcp.v2.spec import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Container
+    from collections.abc import Callable, Container
 
 PINNED_OPERATIONS = (
     "listPosts",
@@ -190,11 +196,20 @@ class OperationTool(Tool):
         return ToolResult(content=[TextContent(type="text", text=text)])
 
 
-def search_rows(body: object, *, known: Container[str]) -> JsonObject:
+def search_rows(
+    body: object,
+    *,
+    known: Container[str],
+    reachable: Callable[[object], bool] = lambda _operation_id: True,
+) -> JsonObject:
     rows = body.get("data") if isinstance(body, dict) else None
     if not isinstance(rows, list):
         return {"data": []}
-    compact = [_search_row(row, known=known) for row in rows if isinstance(row, dict)]
+    compact = [
+        _search_row(row, known=known)
+        for row in rows
+        if isinstance(row, dict) and reachable(row.get("operationId"))
+    ]
     answer: JsonObject = {"data": compact[:MAX_SEARCH_ROWS]}
     if len(compact) > MAX_SEARCH_ROWS:
         answer["more"] = len(compact) - MAX_SEARCH_ROWS
@@ -209,6 +224,25 @@ def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
     return compact
 
 
+def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
+    """Whether the calling token can call an operation, by operationId: always for an API key.
+
+    An operation this server's spec copy lacks is kept: its row already says callable: false.
+    """
+    scope = caller_scope()
+    if scope is None:
+        return lambda _operation_id: True
+    granted = granted_scopes(scope)
+
+    def reachable(operation_id: object) -> bool:
+        operation = spec.operations.get(operation_id) if isinstance(operation_id, str) else None
+        if operation is None:
+            return True
+        return reaches(granted, operation.oauth_scopes, write=not is_read_only(operation))
+
+    return reachable
+
+
 def build_v2_server(spec: LoadedSpec) -> FastMCP:
     executor = Executor(spec)
     server = FastMCP(
@@ -219,6 +253,8 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         auth=build_auth_provider(),
     )
     server.add_middleware(WellFormedOutputMiddleware())
+    # Every operation tool declares its x-oauth-scopes in securitySchemes.
+    server.add_middleware(HideUnreachableToolsMiddleware())
     for operation_id in PINNED_OPERATIONS:
         operation = spec.operations.get(operation_id)
         if operation is None:
@@ -258,7 +294,13 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         request = prepare_request(catalog, {"q": query})
         response = await send(request, bearer=caller_bearer())
         answer_text(response, request)
-        return format_payload(search_rows(body_of(response), known=spec.operations))
+        return format_payload(
+            search_rows(
+                body_of(response),
+                known=spec.operations,
+                reachable=caller_reaches_operation(spec),
+            )
+        )
 
     @server.tool(
         name=CALL_OPERATION_TOOL,

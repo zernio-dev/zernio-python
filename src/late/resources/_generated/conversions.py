@@ -811,11 +811,14 @@ class ConversionsResource:
         """Retry a tracking site's tag install"""
         return self._client._post(f"/v1/tracking-sites/{site_id}/retry-install")
 
-    def send_tracking_site_install_email(self, site_id: str, to: str) -> dict[str, Any]:
+    def send_tracking_site_install_email(
+        self, site_id: str, to: str, *, platform: str | None = None
+    ) -> dict[str, Any]:
         """Email a tracking site's install line"""
         payload = self._build_body(
             {
                 "to": to,
+                "platform": platform,
             }
         )
         return self._client._post(
@@ -2014,12 +2017,13 @@ class ConversionsResource:
         return await self._client._apost(f"/v1/tracking-sites/{site_id}/retry-install")
 
     async def asend_tracking_site_install_email(
-        self, site_id: str, to: str
+        self, site_id: str, to: str, *, platform: str | None = None
     ) -> dict[str, Any]:
         """Email a tracking site's install line (async)"""
         payload = self._build_body(
             {
                 "to": to,
+                "platform": platform,
             }
         )
         return await self._client._apost(

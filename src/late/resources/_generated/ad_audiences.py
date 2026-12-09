@@ -170,6 +170,7 @@ class AdAudiencesResource:
         url_contains: Any | None = None,
         retention_days: Any | None = None,
         combined_list_rules: list[dict[str, Any]] | None = None,
+        membership_status: str | None = None,
     ) -> dict[str, Any]:
         """Update an audience"""
         payload = self._build_body(
@@ -181,6 +182,7 @@ class AdAudiencesResource:
                 "urlContains": url_contains,
                 "retentionDays": retention_days,
                 "combinedListRules": combined_list_rules,
+                "membershipStatus": membership_status,
             }
         )
         return self._client._put(f"/v1/ads/audiences/{audience_id}", data=payload)
@@ -311,6 +313,7 @@ class AdAudiencesResource:
         url_contains: Any | None = None,
         retention_days: Any | None = None,
         combined_list_rules: list[dict[str, Any]] | None = None,
+        membership_status: str | None = None,
     ) -> dict[str, Any]:
         """Update an audience (async)"""
         payload = self._build_body(
@@ -322,6 +325,7 @@ class AdAudiencesResource:
                 "urlContains": url_contains,
                 "retentionDays": retention_days,
                 "combinedListRules": combined_list_rules,
+                "membershipStatus": membership_status,
             }
         )
         return await self._client._aput(
