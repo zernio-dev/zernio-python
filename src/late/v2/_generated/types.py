@@ -20622,6 +20622,7 @@ class ListPhoneNumbersResponseDataItem(TypedDict, total=False):
     hostedByZernio: Required[bool]
     paymentHold: Required[ListPhoneNumbersResponseDataItemPaymentHoldOption1 | None]
     createdAt: Required[str]
+    updatedAt: Required[str]
     provisionedAt: Required[str | None]
     activatedAt: Required[str | None]
 
