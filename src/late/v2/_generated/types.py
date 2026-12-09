@@ -21332,11 +21332,12 @@ class ListBroadcastsQuery(TypedDict, total=False):
         "imessage",
         "line",
     ]
+    include: str
 
 
 class ListBroadcastsResponse(TypedDict, total=False):
     data: Required[list[Broadcast]]
-    pagination: Required[PlatformQueryPagePagination]
+    pagination: Required[ListExternalPostsResponsePagination]
 
 
 class CreateBroadcastBodyMessageAttachmentsItem(TypedDict, total=False):
