@@ -4777,6 +4777,20 @@ class GoogleNegativeKeywordListDetail(TypedDict, total=False):
     keywords: Required[list[GoogleNegativeKeywordListDetailKeywordsItem]]
 
 
+class NegativeKeywordsChange(TypedDict, total=False):
+    created: Required[float]
+    removed: Required[float]
+
+
+class NegativeKeywordsWriteJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["negative_keywords_write"]]
+    result: Required[NegativeKeywordsChange | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
 class GoogleUserAccessInvitation(TypedDict, total=False):
     invitationId: Required[str]
     emailAddress: Required[str]
@@ -5203,6 +5217,12 @@ class CampaignTargeting(TypedDict, total=False):
     audienceModeEditable: Required[bool]
     cachedAt: Required[str | None]
     stale: Required[bool]
+
+
+class CampaignNegativeKeywordsChange(TypedDict, total=False):
+    created: Required[float]
+    removed: Required[float]
+    keywords: Required[list[GoogleNegativeKeywordListDetailKeywordsItem]]
 
 
 class AdSetLearningOption1(TypedDict, total=False):
@@ -11672,7 +11692,23 @@ class FinishedJobOption39(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedJobOption40ResultOption1(TypedDict, total=False):
+    created: Required[float]
+    removed: Required[float]
+
+
 class FinishedJobOption40(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["negative_keywords_write"]]
+    result: Required[FinishedJobOption40ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption41(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedJobOption1Progress]
@@ -16788,6 +16824,12 @@ class UpdateAdAccountNegativeKeywordListResponseOption1(TypedDict, total=False):
     updated: Required[bool]
 
 
+class UpdateAdAccountNegativeKeywordListKeywordsBody(TypedDict, total=False):
+    keywords: list[str | AdAccountAdRequestKeywordsItemOption2]
+    add: list[str | AdAccountAdRequestKeywordsItemOption2]
+    remove: list[str | AdAccountAdRequestKeywordsItemOption2]
+
+
 class ListAdAccountUserInvitationsResponse(TypedDict, total=False):
     data: Required[list[GoogleUserAccessInvitation]]
     pagination: Required[PlatformQueryPagePagination]
@@ -17735,6 +17777,12 @@ class UpdateCampaignTargetingBody(TypedDict, total=False):
     audienceInclude: list[str] | None
     audienceExclude: list[str] | None
     audienceMode: Literal["observation", "targeting"]
+
+
+class ListCampaignNegativeKeywordsResponse(TypedDict, total=False):
+    data: Required[list[NegativeKeyword]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class UpdateAdSetBodyTargetingRegionsItem(TypedDict, total=False):
@@ -25770,6 +25818,7 @@ GoogleAccountExtensionAssetAdded: TypeAlias = (
     | GoogleAccountExtensionAssetAddedOption4
 )
 AdLabel: TypeAlias = AdLabelOption1 | AdLabelOption2
+NegativeKeyword: TypeAlias = GoogleNegativeKeywordListDetailKeywordsItem
 AdValidation: TypeAlias = AdSetValidation
 PostMetricBreakdown: TypeAlias = dict[str, float]
 AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
@@ -25842,6 +25891,7 @@ FinishedJob: TypeAlias = (
     | FinishedJobOption38
     | FinishedJobOption39
     | FinishedJobOption40
+    | FinishedJobOption41
 )
 Job: TypeAlias = (
     PublishJob
@@ -25887,6 +25937,7 @@ Job: TypeAlias = (
     | AutomationApprovalJob
     | MentionsSyncJob
     | ConversionsSendJob
+    | NegativeKeywordsWriteJob
     | PostBulkValidationJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
@@ -26420,6 +26471,10 @@ UpdateAdAccountNegativeKeywordListResponse: TypeAlias = (
 )
 DeleteAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountNegativeKeywordListResponse: TypeAlias = AdChange
+UpdateAdAccountNegativeKeywordListKeywordsQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountNegativeKeywordListKeywordsResponse: TypeAlias = (
+    NegativeKeywordsChange | NegativeKeywordsWriteJob | AdChange
+)
 ListAdAccountUserInvitationsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountUserInvitationsItem: TypeAlias = GoogleUserAccessInvitation
 CreateAdAccountUserInvitationQuery: TypeAlias = CreateAdAccountAdQuery
@@ -26539,6 +26594,15 @@ DeleteCampaignResponse: TypeAlias = AdChange
 GetCampaignTargetingResponse: TypeAlias = CampaignTargeting
 UpdateCampaignTargetingQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignTargetingResponse: TypeAlias = CampaignTargeting | AdChange
+ListCampaignNegativeKeywordsQuery: TypeAlias = ListOAuthAppsQuery
+ListCampaignNegativeKeywordsItem: TypeAlias = NegativeKeyword
+UpdateCampaignNegativeKeywordsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignNegativeKeywordsBody: TypeAlias = (
+    UpdateAdAccountNegativeKeywordListKeywordsBody
+)
+UpdateCampaignNegativeKeywordsResponse: TypeAlias = (
+    CampaignNegativeKeywordsChange | NegativeKeywordsWriteJob | AdChange
+)
 GetAdSetResponse: TypeAlias = AdSet
 UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetResponse: TypeAlias = AdSet | AdChange
@@ -27745,6 +27809,7 @@ __all__ = [
     "CampaignListItemAdSetsItemAdsItem",
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
+    "CampaignNegativeKeywordsChange",
     "CampaignResultMetric",
     "CampaignResultsUploadJob",
     "CampaignResultsUploadJobResult",
@@ -28941,6 +29006,8 @@ __all__ = [
     "FinishedJobOption3ResultOption1",
     "FinishedJobOption4",
     "FinishedJobOption40",
+    "FinishedJobOption40ResultOption1",
+    "FinishedJobOption41",
     "FinishedJobOption4ResultOption1",
     "FinishedJobOption4ResultOption1FailedItem",
     "FinishedJobOption5",
@@ -29727,6 +29794,9 @@ __all__ = [
     "ListCallsItem",
     "ListCallsQuery",
     "ListCallsResponse",
+    "ListCampaignNegativeKeywordsItem",
+    "ListCampaignNegativeKeywordsQuery",
+    "ListCampaignNegativeKeywordsResponse",
     "ListCatalogFeedsQuery",
     "ListCatalogFeedsResponse",
     "ListCatalogProductSetsQuery",
@@ -30217,6 +30287,9 @@ __all__ = [
     "Money",
     "MoveCreatorCampaignParticipantBody",
     "MoveCreatorCampaignParticipantResponse",
+    "NegativeKeyword",
+    "NegativeKeywordsChange",
+    "NegativeKeywordsWriteJob",
     "NextQueueSlot",
     "OAuthApp",
     "OAuthAppSlackEventsOption1",
@@ -30894,6 +30967,9 @@ __all__ = [
     "UpdateAdAccountManagerLinkQuery",
     "UpdateAdAccountManagerLinkResponse",
     "UpdateAdAccountNegativeKeywordListBody",
+    "UpdateAdAccountNegativeKeywordListKeywordsBody",
+    "UpdateAdAccountNegativeKeywordListKeywordsQuery",
+    "UpdateAdAccountNegativeKeywordListKeywordsResponse",
     "UpdateAdAccountNegativeKeywordListQuery",
     "UpdateAdAccountNegativeKeywordListResponse",
     "UpdateAdAccountNegativeKeywordListResponseOption1",
@@ -30980,6 +31056,9 @@ __all__ = [
     "UpdateCalendarEventBody",
     "UpdateCalendarEventResponse",
     "UpdateCampaignBody",
+    "UpdateCampaignNegativeKeywordsBody",
+    "UpdateCampaignNegativeKeywordsQuery",
+    "UpdateCampaignNegativeKeywordsResponse",
     "UpdateCampaignQuery",
     "UpdateCampaignResponse",
     "UpdateCampaignTargetingBody",

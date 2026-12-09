@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261209.103440"
+  version: "1.20261209.121321"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -230,8 +230,8 @@ x-documentation:
     - `mention.received` - Your account was mentioned in a post, caption or comment (Instagram, Facebook, LinkedIn)
     - `review.new` - New review posted on a connected account (Google Business Profile, Facebook Pages)
     - `review.updated` - A Google Business Profile reviewer edited their review text or rating, or a reply was added, edited or removed. A reply posted through `POST /v1/inbox/reviews/{reviewId}/reply` fires immediately, and the periodic check reports it again with the full review payload, so expect a second delivery. A reply removed through the API, or written or removed in Google's own interface, is reported by the periodic check: for replies written in Google, usually within 6 hours for reviews updated in the last 30 days and usually within about 7 days for older ones. Only teams with a webhook subscribed to `review.updated` are checked. A removed reply fires with `hasReply: false`. On Facebook Pages it fires when the reviewer edits their review and when anyone adds, edits or removes a comment on it, with the review read live from the Page and the whole thread in `replies`; a reply sent through the API may be followed by a second delivery.
-    - `review.deleted` - Google Business Profile stopped returning this review, for example after Google's spam filter removed it. Detected by polling: fires usually 6 to 12 hours after the review disappears, only for locations covered by a webhook subscribed to `review.deleted` or `review.restored`. If the review comes back, `review.restored` fires. May arrive for a review id you never received `review.new` for. A review hidden and restored by Google may produce `review.deleted` followed by `review.restored`, and a `review.updated` can arrive for a review previously reported by `review.deleted` (it is restored on the next check). On Facebook Pages it fires when Meta reports a removed recommendation with its review id. Best effort: Meta does not document the id on removals, so some removals produce no event.
-    - `review.restored` - A review reported by `review.deleted` is returned by Google again. Same payload as `review.new`.
+    - `review.deleted` - Google Business Profile stopped returning this review, for example after Google's spam filter removed it. Detected by polling: fires usually 6 to 12 hours after the review disappears, only for locations covered by a webhook subscribed to `review.deleted` or `review.restored`. If the review comes back, `review.restored` fires. May arrive for a review id you never received `review.new` for. A review hidden and restored by Google may produce `review.deleted` followed by `review.restored`, and a `review.updated` can arrive for a review previously reported by `review.deleted` (it is restored on the next check). On Facebook Pages it fires when Meta reports a removed recommendation with its review id, and otherwise from the same 6-hourly check when a review is missing from two listings of the Page in a row, for Pages covered by a webhook subscribed to `review.deleted` or `review.restored`.
+    - `review.restored` - A review reported by `review.deleted` is returned by Google or Facebook again. Same payload as `review.new`.
     - `conversion.received` - Zernio stored an event sent to `POST /v1/events`, by the relay or by a connected source (lead forms, stores, HubSpot), new or a newer version. `conversion.campaign` is the campaign it counts for.
     - `tracking_site.ready` - A tracked website's tag is confirmed on it: by its store or Tag Manager install, or by its first real visit for a pasted line. `trackingSite` is the site as `GET /v1/tracking-sites/{siteId}` returns it.
     - `managed_ads.application.submitted` - A business applied for ad accounts by Zernio.
@@ -12631,7 +12631,10 @@ components:
         - If the review comes back, review.restored fires. A review Google hides and later restores produces review.deleted and then review.restored.
         - A review.updated can arrive for a review reported by review.deleted. The next check restores it.
         - It may arrive for a review id you never received review.new for. Ignore ids you do not know.
-        - On Facebook Pages it fires when Meta reports a removed recommendation with its review id. Best effort: Meta does not document the id on removals, so some removals produce no event.
+        - On Facebook Pages it fires when Meta reports a removed recommendation with its review id.
+        - When Meta does not, a 6-hourly check of the Page catches it: a review missing from two complete listings in a row. It covers Pages under a webhook subscribed to review.deleted or review.restored.
+        - Pages with more than 1,000 reviews are not listed completely and rely on Meta's notice only.
+        - A removal Meta reported can be delivered again by the check, with another event id. Treat a second review.deleted for the same review id as a no-op.
       required: [id, event, review, account, timestamp]
       properties:
         id:
@@ -12692,7 +12695,7 @@ components:
       description: |
         Webhook payload for the review.restored event. Same shape as review.new.
 
-        A review reported by review.deleted is returned by Google again.
+        A review reported by review.deleted is returned by Google or Facebook again.
       required: [id, event, review, account, timestamp]
       properties:
         id:

@@ -1043,6 +1043,11 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="DELETE",
         path="/ad-accounts/{adAccountId}/negative-keyword-lists/{listId}",
     ),
+    "updateAdAccountNegativeKeywordListKeywords": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/negative-keyword-lists/{listId}/keywords",
+        idempotency_required=True,
+    ),
     "listAdAccountUserInvitations": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/user-invitations", cursor="query"
     ),
@@ -1243,6 +1248,14 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateCampaignTargeting": OperationSpec(
         method="PATCH", path="/campaigns/{campaignId}/targeting"
+    ),
+    "listCampaignNegativeKeywords": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/negative-keywords", cursor="query"
+    ),
+    "updateCampaignNegativeKeywords": OperationSpec(
+        method="PATCH",
+        path="/campaigns/{campaignId}/negative-keywords",
+        idempotency_required=True,
     ),
     "getAdSet": OperationSpec(method="GET", path="/ad-sets/{adSetId}"),
     "updateAdSet": OperationSpec(method="PATCH", path="/ad-sets/{adSetId}"),

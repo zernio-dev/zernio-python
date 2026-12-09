@@ -15503,6 +15503,46 @@ class AdsNamespace:
             ),
         )
 
+    def update_ad_account_negative_keyword_list_keywords(
+        self,
+        *,
+        ad_account_id: str,
+        list_id: str,
+        query: t.UpdateAdAccountNegativeKeywordListKeywordsQuery | None = None,
+        body: t.UpdateAdAccountNegativeKeywordListKeywordsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountNegativeKeywordListKeywordsResponse:
+        return cast(
+            "t.UpdateAdAccountNegativeKeywordListKeywordsResponse",
+            self._transport.send(
+                operation_id="updateAdAccountNegativeKeywordListKeywords",
+                path={"adAccountId": ad_account_id, "listId": list_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_negative_keyword_list_keywords(
+        self,
+        *,
+        ad_account_id: str,
+        list_id: str,
+        query: t.UpdateAdAccountNegativeKeywordListKeywordsQuery | None = None,
+        body: t.UpdateAdAccountNegativeKeywordListKeywordsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountNegativeKeywordListKeywordsResponse:
+        return cast(
+            "t.UpdateAdAccountNegativeKeywordListKeywordsResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountNegativeKeywordListKeywords",
+                path={"adAccountId": ad_account_id, "listId": list_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_ad_account_user_invitations(
         self,
         *,
@@ -17812,6 +17852,112 @@ class AdsNamespace:
             "t.UpdateCampaignTargetingResponse",
             await self._transport.asend(
                 operation_id="updateCampaignTargeting",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_campaign_negative_keywords(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignNegativeKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCampaignNegativeKeywordsResponse:
+        return cast(
+            "t.ListCampaignNegativeKeywordsResponse",
+            self._transport.send(
+                operation_id="listCampaignNegativeKeywords",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_campaign_negative_keywords(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignNegativeKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCampaignNegativeKeywordsResponse:
+        return cast(
+            "t.ListCampaignNegativeKeywordsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignNegativeKeywords",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_campaign_negative_keywords_all(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignNegativeKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListCampaignNegativeKeywordsItem]:
+        return cast(
+            "Iterator[t.ListCampaignNegativeKeywordsItem]",
+            self._transport.paginate(
+                operation_id="listCampaignNegativeKeywords",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_campaign_negative_keywords_all(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignNegativeKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListCampaignNegativeKeywordsItem]:
+        return cast(
+            "AsyncIterator[t.ListCampaignNegativeKeywordsItem]",
+            self._transport.apaginate(
+                operation_id="listCampaignNegativeKeywords",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_campaign_negative_keywords(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignNegativeKeywordsQuery | None = None,
+        body: t.UpdateCampaignNegativeKeywordsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignNegativeKeywordsResponse:
+        return cast(
+            "t.UpdateCampaignNegativeKeywordsResponse",
+            self._transport.send(
+                operation_id="updateCampaignNegativeKeywords",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_negative_keywords(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignNegativeKeywordsQuery | None = None,
+        body: t.UpdateCampaignNegativeKeywordsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignNegativeKeywordsResponse:
+        return cast(
+            "t.UpdateCampaignNegativeKeywordsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignNegativeKeywords",
                 path={"campaignId": campaign_id},
                 query=query,
                 body=body,
