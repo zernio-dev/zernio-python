@@ -754,7 +754,7 @@ AUTH_START_SIGNUP = ToolDef(
 
 Returns browserUrl: show it to the user and ask them to open it, sign up (or log in) and click Authorize. Then call auth_wait_for_signup, which returns the key once the user approves.
 
-The link expires 60 minutes after this call (expiresAt). Each time the user opens it, the 60 minutes start again, up to 24 hours, so there is time to sign up and verify an email. The first account to open it signed in is the only one that can approve it. Calling this again while a link is waiting returns the same link; pass restart=true for a new one. Zernio allows 10 links per IP address every 10 minutes.
+The link expires 60 minutes after this call (expiresAt). Each time the user opens it, the 60 minutes start again, up to 24 hours (2 hours until they open it signed in), so there is time to sign up and verify an email. The first account to open it signed in is the only one that can approve it. Calling this again while a link is waiting returns the same link; pass restart=true for a new one. Zernio allows 10 links per IP address every 10 minutes.
 
 Only for the local (STDIO) server. With a key already configured, or on the hosted server, it creates nothing and says so.""",
     params=[

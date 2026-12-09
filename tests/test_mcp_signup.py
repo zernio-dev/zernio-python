@@ -291,6 +291,22 @@ async def test_start_keeps_the_link_the_server_renewed(monkeypatch, clock) -> No
     assert zernio.poll_count == 1
 
 
+async def test_start_within_the_poll_interval_past_the_expiry_keeps_the_link_without_polling(monkeypatch, clock) -> None:
+    zernio = FakeZernio([httpx.Response(503)])
+    install(monkeypatch, clock, zernio)
+    await call("auth_start_signup")
+    clock.now += 60 * 60 - 2
+    await call("auth_wait_for_signup", {"wait_seconds": 0})  # polls at the expiry minus 2 s: 503, session kept
+    clock.now += 4  # past the expiry, 4 s after that poll: the server would answer 429
+
+    again = await call("auth_start_signup")
+
+    assert again["status"] == "pending"
+    assert again["browserUrl"].endswith("ZRN-ABCD")
+    assert zernio.poll_count == 1
+    assert sum(r.url.path.endswith("/initiate") for r in zernio.requests) == 1
+
+
 async def test_start_replaces_a_link_the_server_expired(monkeypatch, clock) -> None:
     zernio = FakeZernio([httpx.Response(410, json={"error": "Session expired or not found"})])
     install(monkeypatch, clock, zernio)
