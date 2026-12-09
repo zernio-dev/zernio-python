@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://pypi.org/project/zernio-sdk/"><img src="https://img.shields.io/pypi/v/zernio-sdk.svg" alt="PyPI version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
+  <a href="https://glama.ai/mcp/servers/zernio-dev/zernio-python"><img src="https://glama.ai/mcp/servers/zernio-dev/zernio-python/badges/score.svg" alt="zernio-dev/zernio-python MCP server"></a>
 </p>
 
 <p align="center">
@@ -2207,7 +2208,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 
 ## MCP Server (Claude Desktop)
 
-The SDK includes a Model Context Protocol (MCP) server for integration with Claude Desktop. See [MCP documentation](https://docs.zernio.com/resources/mcp) for setup instructions.
+The SDK includes a Model Context Protocol (MCP) server for integration with Claude Desktop. See [MCP documentation](https://docs.zernio.com/mcp/setup) for setup instructions.
 
 ```bash
 pip install zernio-sdk[mcp]
@@ -2219,6 +2220,12 @@ Hosted endpoints:
 |-----|--------|
 | `https://mcp.zernio.com/mcp` | The v1 API tools |
 | `https://mcp.zernio.com/v2/mcp` | The v2 API: pinned tools plus `search_operations` / `call_operation` (available from December 7, 2026) |
+
+### Try it on Glama
+
+[![zernio-dev/zernio-python MCP server](https://glama.ai/mcp/servers/zernio-dev/zernio-python/badges/card.svg)](https://glama.ai/mcp/servers/zernio-dev/zernio-python)
+
+Browse its tools, see its score and test it in the browser.
 
 ## Requirements
 
