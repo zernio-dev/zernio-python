@@ -46,7 +46,7 @@ from .enums import (
     Visibility,
 )
 
-__version__ = "1.5.52"
+__version__ = "1.5.53"
 
 __all__ = [
     # Client

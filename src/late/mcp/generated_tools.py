@@ -8337,6 +8337,7 @@ def register_generated_tools(mcp, _get_client):
         url_contains: list[str] | str | None = None,
         retention_days: int | None = None,
         combined_list_rules: list[dict[str, Any]] | None = None,
+        membership_status: Literal["open", "closed"] | None = None,
     ) -> str:
         """Update an audience
 
@@ -8350,15 +8351,14 @@ def register_generated_tools(mcp, _get_client):
 
             ### Platform audiences (uploaded/website/lookalike)
 
-            - They accept `name` and `description`, updated on the platform first and then mirrored locally.
+            - They accept `name` and `description` (and `membershipStatus` on Google Ads user lists, below), updated on the platform first and then mirrored locally.
             - `spec` returns 400 for them. Google Ads website and combined lists take their own rule fields (below).
             - Meta and Google Ads update them; other platforms return 501.
 
             ### Google Ads user lists
 
             - A list made in Google Ads is updated the same way: list its ad account (GET /v1/ads/audiences) and send its `id` or its Google list id.
-            - A name another list of the account already uses returns 400 on `name`.
-            - A list Google keeps ...
+            - A name another list of the account already ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, x
 
@@ -8372,7 +8372,8 @@ def register_generated_tools(mcp, _get_client):
                 retention_days: Google Ads website (rule-based) lists only, 1 to 540. How many days a visitor stays in the list. Omit it or send null to keep the window.
 
         An audience read with GET can be sent back as the body: its stored value, sent with name or description, is ignored as before unless it is a new window of a Google website list.
-                combined_list_rules: Google Ads combined (logical) lists only. The full new set of rules; a person who matches every rule is a member. To take a list out, send the rules without it. Each item is an object with keys: operator (one of: any, all, none; required) - any: a member of at least one list. all: a member of every list. none: a member of none of them.; userListIds (list of string, required) - Google Ads user list ids."""
+                combined_list_rules: Google Ads combined (logical) lists only. The full new set of rules; a person who matches every rule is a member. To take a list out, send the rules without it. Each item is an object with keys: operator (one of: any, all, none; required) - any: a member of at least one list. all: a member of every list. none: a member of none of them.; userListIds (list of string, required) - Google Ads user list ids.
+                membership_status: Google Ads user lists only. `closed` stops the list from gaining members and from being used for targeting; `open` reopens it. The reversible alternative to a delete."""
         client = _get_client()
         try:
             response = client.ad_audiences.update_ad_audience(
@@ -8384,6 +8385,7 @@ def register_generated_tools(mcp, _get_client):
                 url_contains=url_contains,
                 retention_days=retention_days,
                 combined_list_rules=combined_list_rules,
+                membership_status=membership_status,
             )
             return _format_response(response)
         except Exception as e:
@@ -10315,10 +10317,9 @@ def register_generated_tools(mcp, _get_client):
         - `LOWEST_COST_WITHOUT_CAP`: Maximize Conversions, no target
         - `COST_CAP` + `bidAmount`: Target CPA
         - `LOWEST_COST_WITH_MIN_ROAS` + `roasAverageFloor`: Target ROAS
+        - `LOWEST_COST_WITH_MIN_ROAS` without `roasAverageFloor`: Maximize Conversion Value with no target ROAS
         - `LOWEST_COST_WITH_BID_CAP` + `bidAmount`: Maximize Clicks with a CPC ceiling
-        - `LOWEST_COST_WITH_BID_CAP` without `bidAmount`: Maximize Clicks with no CPC ceiling
-
-        A campaign on a portfolio strategy returns `portfolio` (id + ...
+        - `LOWEST_COST_WITH_BID_CAP` without ...
 
         Platforms: google
 
@@ -10458,13 +10459,13 @@ def register_generated_tools(mcp, _get_client):
                 bid_strategy: **Meta, Google and AppLovin.**
 
         - Meta: the campaign default that ad sets inherit unless they override it.
-        - Google: the campaign's own bidding strategy. LOWEST_COST_WITHOUT_CAP = Maximize Conversions, COST_CAP + bidAmount = Target CPA, LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor = Target ROAS, LOWEST_COST_WITH_BID_CAP + bidAmount = Maximize Clicks with a CPC ceiling, and without bidAmount Maximize Clicks with no ceiling.
+        - Google: the campaign's own bidding strategy. LOWEST_COST_WITHOUT_CAP = Maximize Conversions, COST_CAP + bidAmount = Target CPA, LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor = Target ROAS, and without roasAverageFloor Maximize Conversion Value with no target ROAS (400 on Demand Gen), LOWEST_COST_WITH_BID_CAP + bidAmount = Maximize Clicks with a CPC ceiling, and without bidAmount Maximize Clicks with no ceiling.
         - Google: portfolioBidStrategyId attaches a portfolio strategy instead.
         - AppLovin: sets the campaign goal value; the goal type itself cannot change. COST_CAP + bidAmount for a CPI, CPE or CPP goal, LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor for a ROAS goal.
         - AppLovin app limits, checked before AppLovin is called: CPI below 200, CPE and CPP below 500, AD_ROAS at least 0.1, CHK_ROAS at least 0.01, BLD_ROAS at least 0.05.
         - AppLovin: a goal set per country, or the other goal family, is a 422.
                 bid_amount: **Google and AppLovin.** Whole currency units (USD: 12 = $12.00). Google: CPA target for COST_CAP (required), optional max CPC ceiling for LOWEST_COST_WITH_BID_CAP (omit it for Maximize Clicks with no ceiling). AppLovin: the CPI, CPE or CPP goal value, with COST_CAP.
-                roas_average_floor: **Google and AppLovin.** Decimal ROAS multiplier (2.0 = 2.0x), required for LOWEST_COST_WITH_MIN_ROAS. AppLovin: the ROAS goal value.
+                roas_average_floor: **Google and AppLovin.** Decimal ROAS multiplier (2.0 = 2.0x). Google: the target ROAS for LOWEST_COST_WITH_MIN_ROAS (omit it for Maximize Conversion Value with no target ROAS). AppLovin: the ROAS goal value, required for LOWEST_COST_WITH_MIN_ROAS.
                 portfolio_bid_strategy_id: **Google only.** Attach an existing portfolio bid strategy (numeric id from GET /v1/ads/bid-strategies) instead of setting bidStrategy. Exclusive with bidStrategy.
                 allow_shared_budget_update: Google only. Explicitly allow changing a shared campaign budget (flagged as shared by Google, or used by more than one campaign), affecting every campaign that uses it. Does not bypass an unknown sharing state. Also required to move a campaign onto a shared budget with sharedBudgetId.
                 target_impression_share: Google Search only. Target impression share bidding. Exclusive with bidStrategy, portfolioBidStrategyId and manualCpc; bidAmount is refused alongside it (the ceiling is maxCpc). Object with keys: location (one of: ANYWHERE_ON_PAGE, TOP_OF_PAGE, ABSOLUTE_TOP_OF_PAGE; required); percent (number, required) - Target share of impressions, in percent (65 = 65%). Sent to Google as location_fraction_micros (1% = 10,000).; maxCpc (number, required) - Max CPC bid limit, in the account's currency units. Google requires it.
@@ -14796,7 +14797,7 @@ def register_generated_tools(mcp, _get_client):
         - **OpenAI Ads:** only this flat field works (`platformSpecificData` is Meta/LinkedIn-only and returns 400 for OpenAI). `LOWEST_COST_WITH_BID_CAP` or `COST_CAP` with `bidAmount` sets a fixed bid (`fixed_bid`, the CPA bid on `conversions`).
         - **OpenAI Ads, automatic:** omitted or `LOWEST_COST_WITHOUT_CAP` uses OpenAI's Maximize Results (`maximize_clicks` for `traffic`, `maximize_conversions` for `conversions`). It needs `budgetType: daily`; a lifetime budget or the `awareness` goal returns 400.
         - **Reddit Ads:** flat field, applied to the new ad group. LOWEST_COST_WITHOUT_CAP or omitted = automatic bidding (BIDLESS). LOWEST_COST_WITH_BID_CAP + `bidAmount` = MANUAL_BIDDING with that bid. COST_CAP + `bidAmount` = MAXIMIZE_VOLUME with that cap. Any other strategy returns 422 before anything is created.
-        - **Google:** not deprecated (this flat field is Google's only shape), applied to the campaign this call creates. LOWEST_COST_WITHOUT_CAP = Maximize Conversions. COST_CAP + bidAmount = Target CPA. LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor = Target ROAS.
+        - **Google:** not deprecated (this flat field is Google's only shape), applied to the campaign this call creates. LOWEST_COST_WITHOUT_CAP = Maximize Conversions. COST_CAP + bidAmount = Target CPA. LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor = Target ROAS; without roasAverageFloor, Maximize Conversion Value with no target ROAS (400 on Demand Gen).
         - **Google, continued:** LOWEST_COST_WITH_BID_CAP + bidAmount = Maximize Clicks with a CPC ceiling; without bidAmount, Maximize Clicks with no ceiling. portfolioBidStrategyId attaches a portfolio strategy instead. Omitted, the campaign falls back to a goal-based default.
         - **TikTok:** flat field, applied to the new ad group. LOWEST_COST_WITHOUT_CAP or omitted = automatic bidding (`BID_TYPE_NO_BID`). LOWEST_COST_WITH_BID_CAP or COST_CAP + `bidAmount` = `BID_TYPE_CUSTOM` with `bid_price` set to that amount. On goal `video_views` with a custom bid, `bid_display_mode` is sent as `CPV` automatically.
         - **TikTok, Smart+:** `smartPlus` accepts only LOWEST_COST_WITHOUT_CAP or no `bidStrategy`; any other strategy returns 400.
@@ -14809,7 +14810,7 @@ def register_generated_tools(mcp, _get_client):
         Rejected with 400 in `adSetId` attach mode, which inherits its cap from the platform. Use `PUT /v1/ads/ad-sets/{adSetId}` there instead.
                 roas_average_floor: Deprecated: send it inside `platformSpecificData` instead (Meta today; TikTok's nested shape is planned). The flat field keeps working during the deprecation window. Sending both shapes returns a 400.
 
-        Minimum ROAS as a decimal multiplier (e.g. 2.0 = 2.0x ROAS). Required when `bidStrategy` is `LOWEST_COST_WITH_MIN_ROAS`; sending it without `bidStrategy` is a 400. Sent to Meta as `bid_constraints.roas_average_floor` × 10000.
+        Minimum ROAS as a decimal multiplier (e.g. 2.0 = 2.0x ROAS). Required when `bidStrategy` is `LOWEST_COST_WITH_MIN_ROAS`, except on Google, where `LOWEST_COST_WITH_MIN_ROAS` without it is Maximize Conversion Value with no target ROAS; sending it without `bidStrategy` is a 400. Sent to Meta as `bid_constraints.roas_average_floor` × 10000.
 
         Known gap: a CBO campaign's ROAS floor lives on the campaign only (set via `POST /v1/ads/campaigns`). There is no supported way to set it while joining a CBO campaign here.
                 portfolio_bid_strategy_id: Google Search and Display only. Performance Max rejects portfolio bidding. Attach an existing portfolio bid strategy (numeric id from GET /v1/ads/bid-strategies) to the new campaign instead of a standard one. Exclusive with bidStrategy.

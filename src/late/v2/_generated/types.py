@@ -166,6 +166,14 @@ class ErrorErrorDetailsOption11CandidatesItem(TypedDict, total=False):
     accountId: Required[str]
 
 
+class ErrorErrorDetailsOption11UsesItem(TypedDict, total=False):
+    kind: Required[Literal["campaign", "ad_group", "audience", "combined_list"]]
+    id: Required[str]
+    name: Required[str]
+    mode: Required[Literal["include", "exclude"]]
+    campaign: ErrorErrorDetailsOption11BusinessesItem
+
+
 class ErrorErrorDetailsOption11(TypedDict, total=False):
     creationStatus: Literal["unknown"]
     expectedIdentityKeys: list[str]
@@ -188,6 +196,8 @@ class ErrorErrorDetailsOption11(TypedDict, total=False):
     current: dict[str, JsonValue]
     businesses: list[ErrorErrorDetailsOption11BusinessesItem]
     candidates: list[ErrorErrorDetailsOption11CandidatesItem]
+    uses: list[ErrorErrorDetailsOption11UsesItem]
+    useCount: float
 
 
 class ErrorErrorDetailsOption12EnrollmentsItem(TypedDict, total=False):
@@ -17833,6 +17843,7 @@ class UpdateAudienceBody(TypedDict, total=False):
     urlContains: str | list[str] | None
     retentionDays: int
     combinedListRules: list[UpdateAudienceBodyCombinedListRulesItem]
+    membershipStatus: Literal["open", "closed"]
 
 
 class ReplaceAudienceCompaniesBody(TypedDict, total=False):
@@ -29175,6 +29186,7 @@ __all__ = [
     "ErrorErrorDetailsOption11BusinessesItem",
     "ErrorErrorDetailsOption11CandidatesItem",
     "ErrorErrorDetailsOption11LeftBehindItem",
+    "ErrorErrorDetailsOption11UsesItem",
     "ErrorErrorDetailsOption12",
     "ErrorErrorDetailsOption12EnrollmentsItem",
     "ErrorErrorDetailsOption12ErrorsItem",
