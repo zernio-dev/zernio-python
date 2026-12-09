@@ -4786,6 +4786,45 @@ class AdSearchTerm(TypedDict, total=False):
     conversionsValue: Required[float]
 
 
+class LocalServicesLeadContactOption1(TypedDict, total=False):
+    consumerName: Required[str | None]
+    email: Required[str | None]
+    phoneNumber: Required[str | None]
+
+
+class LocalServicesLead(TypedDict, total=False):
+    id: Required[str | None]
+    leadType: Required[str | None]
+    categoryId: Required[str | None]
+    serviceId: Required[str | None]
+    contact: Required[LocalServicesLeadContactOption1 | None]
+    status: Required[str | None]
+    createdTime: Required[str | None]
+    locale: Required[str | None]
+    charged: Required[bool]
+    creditState: Required[str | None]
+    creditStateLastUpdate: Required[str | None]
+
+
+class LocalServicesLeadConversationPhoneCallOption1(TypedDict, total=False):
+    callDurationMillis: Required[float | None]
+    callRecordingUrl: Required[str | None]
+
+
+class LocalServicesLeadConversationMessageOption1(TypedDict, total=False):
+    text: Required[str | None]
+    attachmentUrls: Required[list[str]]
+
+
+class LocalServicesLeadConversation(TypedDict, total=False):
+    id: Required[str | None]
+    channel: Required[str | None]
+    participantType: Required[str | None]
+    eventDateTime: Required[str | None]
+    phoneCall: Required[LocalServicesLeadConversationPhoneCallOption1 | None]
+    message: Required[LocalServicesLeadConversationMessageOption1 | None]
+
+
 class GoogleAccountExtensionAssetOption1AdScheduleItem(TypedDict, total=False):
     dayOfWeek: Required[str]
     startHour: Required[float]
@@ -17238,6 +17277,26 @@ class ListAdAccountSearchTermsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class ListAdAccountLocalServicesLeadsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    fromDate: str
+    toDate: str
+    leadType: Literal["PHONE_CALL", "MESSAGE", "BOOKING"]
+    leadStatus: str
+    chargedOnly: bool
+
+
+class ListAdAccountLocalServicesLeadsResponse(TypedDict, total=False):
+    data: Required[list[LocalServicesLead]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class ListAdAccountLocalServicesLeadConversationsResponse(TypedDict, total=False):
+    data: Required[list[LocalServicesLeadConversation]]
+
+
 class UpdateKeywordBody(TypedDict, total=False):
     status: Literal["active", "paused"]
     cpcBid: float
@@ -27121,6 +27180,10 @@ CreateAdAccountKeywordsResponse: TypeAlias = (
 GenerateKeywordIdeasQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ReadKeywordHistoricalMetricsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountSearchTermsItem: TypeAlias = AdSearchTerm
+ListAdAccountLocalServicesLeadsItem: TypeAlias = LocalServicesLead
+ListAdAccountLocalServicesLeadConversationsQuery: TypeAlias = (
+    ValidateAdAccountCreativeQuery
+)
 UpdateKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateKeywordResponse: TypeAlias = AdKeyword | AdChange
 DeleteKeywordQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -30481,6 +30544,11 @@ __all__ = [
     "ListAdAccountLiveCampaignsQuery",
     "ListAdAccountLiveCampaignsResponse",
     "ListAdAccountLiveCampaignsResponseMeta",
+    "ListAdAccountLocalServicesLeadConversationsQuery",
+    "ListAdAccountLocalServicesLeadConversationsResponse",
+    "ListAdAccountLocalServicesLeadsItem",
+    "ListAdAccountLocalServicesLeadsQuery",
+    "ListAdAccountLocalServicesLeadsResponse",
     "ListAdAccountNegativeKeywordListsItem",
     "ListAdAccountNegativeKeywordListsQuery",
     "ListAdAccountNegativeKeywordListsResponse",
@@ -31052,6 +31120,11 @@ __all__ = [
     "ListedProfile",
     "LiveAdSet",
     "LiveCampaign",
+    "LocalServicesLead",
+    "LocalServicesLeadContactOption1",
+    "LocalServicesLeadConversation",
+    "LocalServicesLeadConversationMessageOption1",
+    "LocalServicesLeadConversationPhoneCallOption1",
     "LogBreakdown",
     "LogBreakdownTopAccountsItem",
     "LogBreakdownTopApiKeysItem",

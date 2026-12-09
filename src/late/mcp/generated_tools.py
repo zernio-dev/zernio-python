@@ -36569,7 +36569,9 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Send conversion events to one destination (legacy)
 
-            Legacy: use [`POST /v1/events`](/conversions/send-events) instead. It sends each event once to every saved destination, retries failures, stores the event and reports what each platform answered. This endpoint keeps working and is not being removed.
+            Deprecated: use [`POST /v1/events`](https://docs.zernio.com/conversions/send-events) instead. It sends each event once to every saved destination or to the `destinations` you name, retries failures, stores the event and reports what each platform answered. [Move from the old Conversions API](https://docs.zernio.com/products/conversions-api/migrate-to-events) maps every field.
+
+            This endpoint keeps working for existing integrations. Every response carries `Deprecation: true` and a `Link` header (`rel=\"deprecation\"`) to that guide.
 
             Sends conversion events, such as purchases or leads, from your server to one ad platform destination so it can attribute and optimize ads.
 
@@ -36580,11 +36582,7 @@ def register_generated_tools(mcp, _get_client):
             ### Supported platforms
 
             - Meta (`metaads`) via Graph API
-            - Google Ads (`googleads`) via Data Manager API `ingestEvents`
-            - LinkedIn (`linkedinads`) via `/rest/conversionEvents`
-            - TikTok (`tiktokads`) via the Offline Events API `/offline/batch/` (OFFLINE conversions only)
-            - OpenAI Ads (`openaiads`) via its Conversions API (a separate host, `bzr.openai.com`)
-            - Pinterest (`pinterestads`) via ...
+            - Google Ads (`googleads`) via Data Manager API ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, reddit
 

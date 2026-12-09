@@ -995,6 +995,15 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAdAccountSearchTerms": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/search-terms", cursor="query"
     ),
+    "listAdAccountLocalServicesLeads": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/local-services-leads",
+        cursor="query",
+    ),
+    "listAdAccountLocalServicesLeadConversations": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/local-services-leads/{leadId}/conversations",
+    ),
     "updateKeyword": OperationSpec(method="PATCH", path="/keywords/{keywordId}"),
     "deleteKeyword": OperationSpec(method="DELETE", path="/keywords/{keywordId}"),
     "listAdAccountExtensionAssets": OperationSpec(

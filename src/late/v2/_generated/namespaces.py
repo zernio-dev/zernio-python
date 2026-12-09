@@ -14907,6 +14907,110 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_local_services_leads(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLocalServicesLeadsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLocalServicesLeadsResponse:
+        return cast(
+            "t.ListAdAccountLocalServicesLeadsResponse",
+            self._transport.send(
+                operation_id="listAdAccountLocalServicesLeads",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_local_services_leads(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLocalServicesLeadsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLocalServicesLeadsResponse:
+        return cast(
+            "t.ListAdAccountLocalServicesLeadsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountLocalServicesLeads",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_local_services_leads_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLocalServicesLeadsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountLocalServicesLeadsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountLocalServicesLeadsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountLocalServicesLeads",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_local_services_leads_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountLocalServicesLeadsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountLocalServicesLeadsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountLocalServicesLeadsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountLocalServicesLeads",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_local_services_lead_conversations(
+        self,
+        *,
+        ad_account_id: str,
+        lead_id: str,
+        query: t.ListAdAccountLocalServicesLeadConversationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLocalServicesLeadConversationsResponse:
+        return cast(
+            "t.ListAdAccountLocalServicesLeadConversationsResponse",
+            self._transport.send(
+                operation_id="listAdAccountLocalServicesLeadConversations",
+                path={"adAccountId": ad_account_id, "leadId": lead_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_local_services_lead_conversations(
+        self,
+        *,
+        ad_account_id: str,
+        lead_id: str,
+        query: t.ListAdAccountLocalServicesLeadConversationsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountLocalServicesLeadConversationsResponse:
+        return cast(
+            "t.ListAdAccountLocalServicesLeadConversationsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountLocalServicesLeadConversations",
+                path={"adAccountId": ad_account_id, "leadId": lead_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def update_keyword(
         self,
         *,
