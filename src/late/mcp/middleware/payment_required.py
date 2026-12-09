@@ -27,10 +27,10 @@ def _next_step(action: dict[str, Any], dashboard_url: str | None) -> str | None:
         )
     if kind == "open_dashboard":
         url = action.get("url") or dashboard_url
-        return f"Do not retry yet. Give the user this link to add a card: {url} Retry once they have." if url else None
+        return f"Do not retry yet. Give the user this link: {url} Retry once they have done what it asks." if url else None
     if kind == "ask_billing_manager":
         return (
-            "Do not retry. Only the workspace owner or a billing admin can add the card: "
+            "Do not retry. Only the workspace owner or a billing admin can fix this: "
             "tell the user to ask them, then try again."
         )
     return None

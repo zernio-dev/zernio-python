@@ -72,7 +72,7 @@ async def test_a_caller_who_cannot_add_cards_is_told_who_can() -> None:
 
     text = await _tool_error_text(httpx.Response(402, json=_refusal(action, can_add_card=False)))
 
-    assert "Only the workspace owner or a billing admin can add the card" in text
+    assert "Only the workspace owner or a billing admin can fix this" in text
     assert "treasury_create_payment_method_setup_link" not in text
 
 
@@ -81,7 +81,7 @@ async def test_a_workspace_admin_gets_the_dashboard_link() -> None:
 
     text = await _tool_error_text(httpx.Response(402, json=_refusal(action)))
 
-    assert f"Give the user this link to add a card: {DASHBOARD_URL}" in text
+    assert f"Give the user this link: {DASHBOARD_URL} Retry once they have done what it asks." in text
 
 
 async def test_a_402_from_an_api_without_next_action_still_hands_over_the_dashboard_link() -> None:
