@@ -22323,6 +22323,26 @@ class AutomationsNamespace:
             ),
         )
 
+    def export_collected_contacts(
+        self,
+        *,
+        query: t.ExportCollectedContactsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="exportCollectedContacts", query=query, options=options
+        )
+
+    async def aexport_collected_contacts(
+        self,
+        *,
+        query: t.ExportCollectedContactsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="exportCollectedContacts", query=query, options=options
+        )
+
     def preview_automation_draft(
         self,
         *,

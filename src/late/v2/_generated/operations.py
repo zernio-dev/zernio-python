@@ -1602,6 +1602,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/automations/alerts", cursor="query"
     ),
     "getAutomationCatalog": OperationSpec(method="GET", path="/automations/catalog"),
+    "exportCollectedContacts": OperationSpec(
+        method="GET", path="/automations/collected-contacts/export"
+    ),
     "previewAutomationDraft": OperationSpec(
         method="POST", path="/automations/previews"
     ),

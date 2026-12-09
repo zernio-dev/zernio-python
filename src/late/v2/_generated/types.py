@@ -22553,6 +22553,17 @@ class ListAutomationAlertsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+ExportCollectedContactsQuery = TypedDict(
+    "ExportCollectedContactsQuery",
+    {
+        "automationId": "str",
+        "from": "str",
+        "to": "str",
+    },
+    total=False,
+)
+
+
 class PreviewAutomationDraftBody(TypedDict, total=False):
     name: JsonValue
     description: JsonValue
@@ -33719,6 +33730,7 @@ __all__ = [
     "EventsOverviewWebsiteOption1StepsItem",
     "EventsStoredName",
     "EventsSurveyAnswer",
+    "ExportCollectedContactsQuery",
     "ExternalPost",
     "ExternalPostCreatedWebhook",
     "ExternalPostCreatedWebhookData",
