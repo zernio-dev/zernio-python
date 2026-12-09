@@ -4661,6 +4661,10 @@ class ManagedAdAccountPage(TypedDict, total=False):
     suggestedPageId: Required[str | None]
 
 
+class ManagedAdAccountPageConnection(TypedDict, total=False):
+    pageConnection: Required[OpenedManagedAdAccountOption1AccountPageConnection]
+
+
 class ManagedMerchantCenterMerchantCenterOption1Verification(TypedDict, total=False):
     metaTag: Required[str | None]
     dnsTxt: Required[str | None]
@@ -4685,6 +4689,55 @@ class ManagedAppAuthorization(TypedDict, total=False):
     adAccountId: Required[str]
     settingsUrl: Required[str]
     steps: Required[list[str]]
+
+
+class ManagedAdReviewRecheckJobResultOption1(TypedDict, total=False):
+    adId: Required[str]
+    passed: Required[bool]
+
+
+class ManagedAdReviewRecheckJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["managed_ad_review_recheck"]]
+    result: Required[ManagedAdReviewRecheckJobResultOption1 | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
+class DisputedManagedAdReview(TypedDict, total=False):
+    adId: Required[str]
+    name: Required[str | None]
+    platform: Required[str]
+    managedAdAccountId: Required[str]
+    status: Required[Literal["pending", "approved", "rejected", "paused"]]
+    reason: Required[str | None]
+    stage: Required[
+        Literal["checking", "staff_review", "passed", "not_passed", "paused"]
+    ]
+    message: Required[str]
+    expectedBy: Required[str | None]
+    requestedStatus: Required[Literal["active", "paused"] | None]
+    createdAt: Required[str]
+    decidedAt: Required[str | None]
+    pendingChange: Required[ManagedAdReviewPendingChangeOption1 | None]
+    disputedAt: Required[str | None]
+
+
+class ManagedAdAccountStopDeliveryStartedJobResultOption1(TypedDict, total=False):
+    managedAdAccountId: Required[str]
+    stopped: Required[bool]
+    pausedCampaigns: Required[int]
+
+
+class ManagedAdAccountStopDeliveryStartedJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["managed_ad_account_stop_delivery"]]
+    result: Required[ManagedAdAccountStopDeliveryStartedJobResultOption1 | None]
+    errors: Required[list[ConnectionErrorOption1]]
+    account: Required[ManagedAdAccount]
 
 
 class ManagedAdAccount(TypedDict, total=False):
@@ -6527,6 +6580,54 @@ class SearchConsoleUrlInspectionData(TypedDict, total=False):
 class SearchConsoleUrlInspection(TypedDict, total=False):
     data: Required[SearchConsoleUrlInspectionData]
     meta: Required[SearchConsoleSitemapsMeta]
+
+
+class CampaignManagerStandardReportOption1DataItem(TypedDict, total=False):
+    date: Required[str]
+    campaignId: Required[str]
+    campaignName: Required[str]
+    impressions: Required[float]
+    clicks: Required[float]
+    mediaCost: Required[float]
+    totalConversions: Required[float]
+
+
+class CampaignManagerStandardReportOption1Meta(TypedDict, total=False):
+    accountId: Required[str]
+    cmProfileId: Required[str]
+    kind: Required[Literal["standard", "floodlight"]]
+    advertiserId: str
+    floodlightConfigurationId: str
+    fromDate: Required[str]
+    toDate: Required[str]
+
+
+class CampaignManagerStandardReportOption1(TypedDict, total=False):
+    status: Required[Literal["ready"]]
+    data: Required[list[CampaignManagerStandardReportOption1DataItem]]
+    meta: Required[CampaignManagerStandardReportOption1Meta]
+
+
+class CampaignManagerStandardReportOption2(TypedDict, total=False):
+    status: Required[Literal["processing"]]
+    retryAfterSeconds: Required[int]
+    meta: Required[CampaignManagerStandardReportOption1Meta]
+
+
+class CampaignManagerFloodlightReportOption1DataItem(TypedDict, total=False):
+    date: Required[str]
+    activityId: Required[str]
+    activityName: Required[str]
+    totalConversions: Required[float]
+    clickThroughConversions: Required[float]
+    viewThroughConversions: Required[float]
+    revenue: Required[float]
+
+
+class CampaignManagerFloodlightReportOption1(TypedDict, total=False):
+    status: Required[Literal["ready"]]
+    data: Required[list[CampaignManagerFloodlightReportOption1DataItem]]
+    meta: Required[CampaignManagerStandardReportOption1Meta]
 
 
 class MetricReportJobResultOption1(TypedDict, total=False):
@@ -12890,6 +12991,39 @@ class FinishedJobOption41(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedJobOption42ResultOption1(TypedDict, total=False):
+    managedAdAccountId: Required[str]
+    stopped: Required[bool]
+    pausedCampaigns: Required[int]
+
+
+class FinishedJobOption42(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["managed_ad_account_stop_delivery"]]
+    result: Required[FinishedJobOption42ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption43ResultOption1(TypedDict, total=False):
+    adId: Required[str]
+    passed: Required[bool]
+
+
+class FinishedJobOption43(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["managed_ad_review_recheck"]]
+    result: Required[FinishedJobOption43ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
 class PostJobValidationResultsItem(TypedDict, total=False):
     rowIndex: Required[float]
     ok: Required[bool]
@@ -13583,6 +13717,15 @@ class PostBulkValidationJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["post_bulk_validation"]]
     result: Required[PostJobValidationOutput | None]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
+class ManagedAdAccountStopDeliveryJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["managed_ad_account_stop_delivery"]]
+    result: Required[ManagedAdAccountStopDeliveryStartedJobResultOption1 | None]
     errors: Required[list[ConnectionErrorOption1]]
 
 
@@ -17626,6 +17769,35 @@ class ListManagedAdReviewsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class StartManagedAdAccountPageShareBody(TypedDict, total=False):
+    pageId: str
+
+
+class StartManagedAdAccountMerchantCenterBody(TypedDict, total=False):
+    websiteUrl: Required[str]
+    storeAccountId: str
+    feedUrl: str
+    contentLanguage: str
+    targetCountries: Required[list[str]]
+
+
+class CreateManagedAdReviewDisputeBody(TypedDict, total=False):
+    note: str
+
+
+class CreateManagedAdAccountPagePortfolioBody(TypedDict, total=False):
+    consent: Required[Literal[True]]
+    name: str
+
+
+class CreateManagedAdAccountConversionLinkResponse(TypedDict, total=False):
+    conversions: Required[ManagedAdAccountConversions]
+
+
+class ResumeManagedAdAccountResponse(TypedDict, total=False):
+    account: Required[ManagedAdAccount]
+
+
 class SetAdAccountMonthlyCapBody(TypedDict, total=False):
     monthlyCapCents: Required[int | None]
 
@@ -19995,6 +20167,20 @@ class CreateSearchConsoleUrlInspectionBody(TypedDict, total=False):
     accountId: Required[str]
     inspectionUrl: Required[str]
     languageCode: str
+
+
+class GetCampaignManagerStandardReportQuery(TypedDict, total=False):
+    accountId: Required[str]
+    fromDate: str
+    toDate: str
+    advertiserId: Required[str]
+
+
+class GetCampaignManagerFloodlightReportQuery(TypedDict, total=False):
+    accountId: Required[str]
+    fromDate: str
+    toDate: str
+    floodlightConfigurationId: Required[str]
 
 
 class CreateMetricReportBody(TypedDict, total=False):
@@ -27354,6 +27540,11 @@ AdAudienceRequest: TypeAlias = (
 OpenedManagedAdAccount: TypeAlias = (
     OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
 )
+ManagedAdAccountConversions: TypeAlias = (
+    ManagedAdBudgetAccountsItemConversionsOption1Option1
+    | OpenedManagedAdAccountOption1ConversionsOption2
+    | OpenedManagedAdAccountOption1ConversionsOption3
+)
 GoogleAdsConversionActionName: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
 GoogleAccountExtensionAsset: TypeAlias = (
     GoogleAccountExtensionAssetOption1
@@ -27373,6 +27564,12 @@ CampaignNegativeKeywordListsChanged: TypeAlias = NegativeKeywordsChange
 NegativeKeyword: TypeAlias = GoogleNegativeKeywordListDetailKeywordsItem
 AdValidation: TypeAlias = AdSetValidation
 PostMetricBreakdown: TypeAlias = dict[str, float]
+CampaignManagerStandardReport: TypeAlias = (
+    CampaignManagerStandardReportOption1 | CampaignManagerStandardReportOption2
+)
+CampaignManagerFloodlightReport: TypeAlias = (
+    CampaignManagerFloodlightReportOption1 | CampaignManagerStandardReportOption2
+)
 AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
 AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
 AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
@@ -27444,6 +27641,8 @@ FinishedJob: TypeAlias = (
     | FinishedJobOption39
     | FinishedJobOption40
     | FinishedJobOption41
+    | FinishedJobOption42
+    | FinishedJobOption43
 )
 Job: TypeAlias = (
     PublishJob
@@ -27491,6 +27690,8 @@ Job: TypeAlias = (
     | ConversionsSendJob
     | NegativeKeywordsWriteJob
     | PostBulkValidationJob
+    | ManagedAdAccountStopDeliveryJob
+    | ManagedAdReviewRecheckJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
 TrackingSiteDnsSetup: TypeAlias = (
@@ -27925,9 +28126,25 @@ ListManagedAdReviewsQuery: TypeAlias = ListOAuthAppsQuery
 ListManagedAdReviewsItem: TypeAlias = ManagedAdReview
 GetManagedAdsCapabilitiesResponse: TypeAlias = ManagedAdsCapabilities
 GetManagedAdAccountPageResponse: TypeAlias = ManagedAdAccountPage
+StartManagedAdAccountPageShareResponse: TypeAlias = ManagedAdAccountPageConnection
 GetManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
+StartManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
 GetAdAccountAppAuthorizationQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountAppAuthorizationResponse: TypeAlias = ManagedAppAuthorization
+CreateManagedAdReviewRecheckResponse: TypeAlias = ManagedAdReviewRecheckJob
+CreateManagedAdReviewDisputeResponse: TypeAlias = DisputedManagedAdReview
+CreateManagedAdAccountPageCheckResponse: TypeAlias = ManagedAdAccountPageConnection
+CreateManagedAdAccountPagePortfolioResponse: TypeAlias = ManagedAdAccountPageConnection
+CreateManagedAdAccountMerchantCenterCheckResponse: TypeAlias = ManagedMerchantCenter
+PauseManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
+PauseManagedAdAccountResponse: TypeAlias = ManagedAdAccountStopDeliveryStartedJob
+ResumeManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
+StopManagedAdAccountSpendQuery: TypeAlias = ValidateAdAccountCreativeQuery
+StopManagedAdAccountSpendResponse: TypeAlias = ManagedAdAccountStopDeliveryStartedJob
+KeepManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
+KeepManagedAdAccountResponse: TypeAlias = ResumeManagedAdAccountResponse
+CloseManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CloseManagedAdAccountResponse: TypeAlias = ManagedAdAccountStopDeliveryStartedJob
 SetAdAccountMonthlyCapQuery: TypeAlias = ValidateAdAccountCreativeQuery
 SetAdAccountMonthlyCapResponse: TypeAlias = ManagedAdAccount
 ListAdAccountHighDemandPeriodsResponse: TypeAlias = ListAccountLeadFormsResponse
@@ -28276,6 +28493,8 @@ GetGoogleAnalyticsMetadataResponse: TypeAlias = GoogleAnalyticsMetadata
 ListSearchConsoleSitemapsQuery: TypeAlias = ListEmailSendAsQuery
 ListSearchConsoleSitemapsResponse: TypeAlias = SearchConsoleSitemaps
 CreateSearchConsoleUrlInspectionResponse: TypeAlias = SearchConsoleUrlInspection
+GetCampaignManagerStandardReportResponse: TypeAlias = CampaignManagerStandardReport
+GetCampaignManagerFloodlightReportResponse: TypeAlias = CampaignManagerFloodlightReport
 CreateMetricReportResponse: TypeAlias = MetricReportJob
 GetJobResultQuery: TypeAlias = ListOAuthAppsQuery
 GetJobResultResponse: TypeAlias = PlatformQueryPage
@@ -29498,6 +29717,14 @@ __all__ = [
     "CampaignListItemAdSetsItemAdsItem",
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
+    "CampaignManagerFloodlightReport",
+    "CampaignManagerFloodlightReportOption1",
+    "CampaignManagerFloodlightReportOption1DataItem",
+    "CampaignManagerStandardReport",
+    "CampaignManagerStandardReportOption1",
+    "CampaignManagerStandardReportOption1DataItem",
+    "CampaignManagerStandardReportOption1Meta",
+    "CampaignManagerStandardReportOption2",
     "CampaignNegativeKeywordListsChanged",
     "CampaignNegativeKeywordsChange",
     "CampaignResultMetric",
@@ -29556,6 +29783,8 @@ __all__ = [
     "CheckSmsRegistrationResponse",
     "ClearWhatsAppConversationalAutomationResponse",
     "CloseCreatorCampaignResponse",
+    "CloseManagedAdAccountQuery",
+    "CloseManagedAdAccountResponse",
     "CoexistenceHistorySync",
     "Collection",
     "CollectionMetafield",
@@ -30058,6 +30287,14 @@ __all__ = [
     "CreateLeadFormTestLeadResponse",
     "CreateLeadResponse",
     "CreateLeadResponseOption1",
+    "CreateManagedAdAccountConversionLinkResponse",
+    "CreateManagedAdAccountMerchantCenterCheckResponse",
+    "CreateManagedAdAccountPageCheckResponse",
+    "CreateManagedAdAccountPagePortfolioBody",
+    "CreateManagedAdAccountPagePortfolioResponse",
+    "CreateManagedAdReviewDisputeBody",
+    "CreateManagedAdReviewDisputeResponse",
+    "CreateManagedAdReviewRecheckResponse",
     "CreateManagedAdsDocumentUploadBody",
     "CreateManagedAdsDocumentUploadResponse",
     "CreateManagedBusinessBody",
@@ -30550,6 +30787,7 @@ __all__ = [
     "DismissAdAccountRecommendationsBody",
     "DismissAdAccountRecommendationsQuery",
     "DismissAdAccountRecommendationsResponse",
+    "DisputedManagedAdReview",
     "DownloadEmailAttachmentQuery",
     "DownloadFileQuery",
     "DuplicateAutomationBody",
@@ -30769,6 +31007,10 @@ __all__ = [
     "FinishedJobOption40",
     "FinishedJobOption40ResultOption1",
     "FinishedJobOption41",
+    "FinishedJobOption42",
+    "FinishedJobOption42ResultOption1",
+    "FinishedJobOption43",
+    "FinishedJobOption43ResultOption1",
     "FinishedJobOption4ResultOption1",
     "FinishedJobOption4ResultOption1FailedItem",
     "FinishedJobOption5",
@@ -30910,6 +31152,10 @@ __all__ = [
     "GetCampaignAdScheduleResponse",
     "GetCampaignBiddingResponse",
     "GetCampaignConversionGoalsResponse",
+    "GetCampaignManagerFloodlightReportQuery",
+    "GetCampaignManagerFloodlightReportResponse",
+    "GetCampaignManagerStandardReportQuery",
+    "GetCampaignManagerStandardReportResponse",
     "GetCampaignMetricsItem",
     "GetCampaignMetricsQuery",
     "GetCampaignMetricsResponse",
@@ -31300,6 +31546,8 @@ __all__ = [
     "JoinCreatorCampaignBody",
     "JoinCreatorCampaignResponse",
     "JsonValue",
+    "KeepManagedAdAccountQuery",
+    "KeepManagedAdAccountResponse",
     "LaunchCreatorCampaignAdsBody",
     "LaunchCreatorCampaignAdsResponse",
     "LeadFormRequest",
@@ -32031,9 +32279,14 @@ __all__ = [
     "LookupSmsNumberResponse",
     "MailDiscovery",
     "ManagedAdAccount",
+    "ManagedAdAccountConversions",
     "ManagedAdAccountPage",
     "ManagedAdAccountPageCandidatesItem",
+    "ManagedAdAccountPageConnection",
     "ManagedAdAccountResource",
+    "ManagedAdAccountStopDeliveryJob",
+    "ManagedAdAccountStopDeliveryStartedJob",
+    "ManagedAdAccountStopDeliveryStartedJobResultOption1",
     "ManagedAdBudget",
     "ManagedAdBudgetAccountsItem",
     "ManagedAdBudgetAccountsItemConversionsOption1Option1",
@@ -32043,6 +32296,8 @@ __all__ = [
     "ManagedAdBudgetNegativeBreakdown",
     "ManagedAdReview",
     "ManagedAdReviewPendingChangeOption1",
+    "ManagedAdReviewRecheckJob",
+    "ManagedAdReviewRecheckJobResultOption1",
     "ManagedAdSpendStatement",
     "ManagedAdSpendStatementAccountsItem",
     "ManagedAdSpendStatementAccountsItemDaysItem",
@@ -32162,6 +32417,8 @@ __all__ = [
     "ParkAccountsResultResultsItem",
     "PauseAutomationResponse",
     "PauseCreatorCampaignResponse",
+    "PauseManagedAdAccountQuery",
+    "PauseManagedAdAccountResponse",
     "PayoutBatch",
     "PayoutBatchItemsItem",
     "PayoutBatchItemsItemCreator",
@@ -32430,6 +32687,8 @@ __all__ = [
     "RestageAdChangeBody",
     "RestageAdChangeResponse",
     "RestoreAutomationVersionResponse",
+    "ResumeManagedAdAccountQuery",
+    "ResumeManagedAdAccountResponse",
     "RetweetXTweetBody",
     "RetweetXTweetResponse",
     "ReusePhoneNumberSmsRegistrationBody",
@@ -32587,6 +32846,10 @@ __all__ = [
     "StartGoogleBusinessVerificationBodyContext",
     "StartGoogleBusinessVerificationBodyToken",
     "StartGoogleBusinessVerificationResponse",
+    "StartManagedAdAccountMerchantCenterBody",
+    "StartManagedAdAccountMerchantCenterResponse",
+    "StartManagedAdAccountPageShareBody",
+    "StartManagedAdAccountPageShareResponse",
     "StartWhatsAppCallerIdVerificationBody",
     "StartWhatsAppCallerIdVerificationResponse",
     "StartWhatsAppSandboxSessionBody",
@@ -32594,6 +32857,8 @@ __all__ = [
     "StartedSupportRunJob",
     "StartedSupportRunJobResultOption1",
     "StartedSupportRunJobRun",
+    "StopManagedAdAccountSpendQuery",
+    "StopManagedAdAccountSpendResponse",
     "Store",
     "StoreAddress",
     "StoreCustomer",

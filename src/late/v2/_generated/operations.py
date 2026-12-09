@@ -904,11 +904,72 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getManagedAdAccountPage": OperationSpec(
         method="GET", path="/ads/managed-accounts/{managedAdAccountId}/page"
     ),
+    "startManagedAdAccountPageShare": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/page",
+        idempotency_required=True,
+    ),
     "getManagedAdAccountMerchantCenter": OperationSpec(
         method="GET", path="/ads/managed-accounts/{managedAdAccountId}/merchant-center"
     ),
+    "startManagedAdAccountMerchantCenter": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/merchant-center",
+        idempotency_required=True,
+    ),
     "getAdAccountAppAuthorization": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/app-authorizations/{appId}"
+    ),
+    "createManagedAdReviewRecheck": OperationSpec(
+        method="POST",
+        path="/ads/managed-reviews/{adId}/rechecks",
+        idempotency_required=True,
+        job=True,
+    ),
+    "createManagedAdReviewDispute": OperationSpec(
+        method="POST", path="/ads/managed-reviews/{adId}/disputes"
+    ),
+    "createManagedAdAccountPageCheck": OperationSpec(
+        method="POST", path="/ads/managed-accounts/{managedAdAccountId}/page/checks"
+    ),
+    "createManagedAdAccountPagePortfolio": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/page/portfolios",
+        idempotency_required=True,
+    ),
+    "createManagedAdAccountMerchantCenterCheck": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/merchant-center/checks",
+    ),
+    "createManagedAdAccountConversionLink": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/conversion-links",
+    ),
+    "pauseManagedAdAccount": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/pause",
+        idempotency_required=True,
+        job=True,
+    ),
+    "resumeManagedAdAccount": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/resume",
+        idempotency_required=True,
+    ),
+    "stopManagedAdAccountSpend": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/spend-stops",
+        idempotency_required=True,
+        job=True,
+    ),
+    "keepManagedAdAccount": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/keep", idempotency_required=True
+    ),
+    "closeManagedAdAccount": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/close",
+        idempotency_required=True,
+        job=True,
     ),
     "setAdAccountMonthlyCap": OperationSpec(
         method="PATCH",
@@ -1436,6 +1497,14 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createSearchConsoleUrlInspection": OperationSpec(
         method="POST",
         path="/metrics/platform-queries/google-search-console/url-inspections",
+    ),
+    "getCampaignManagerStandardReport": OperationSpec(
+        method="GET",
+        path="/metrics/platform-queries/campaign-manager-360/standard-report",
+    ),
+    "getCampaignManagerFloodlightReport": OperationSpec(
+        method="GET",
+        path="/metrics/platform-queries/campaign-manager-360/floodlight-report",
     ),
     "createMetricReport": OperationSpec(
         method="POST", path="/metrics/jobs", idempotency_required=True, job=True

@@ -19965,7 +19965,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Zernio account ID of the Campaign Manager 360 connection. (required)
             advertiser_id: CM360 advertiser ID, as listed in `adAccountId` by GET /v1/ads/conversions/destinations. (required)
-            from_date: First day, inclusive (YYYY-MM-DD). Defaults to 28 days before toDate.
+            from_date: First day, inclusive (YYYY-MM-DD). Defaults to 27 days before toDate.
             to_date: Last day, inclusive (YYYY-MM-DD). Defaults to yesterday, Pacific time. At most 366 days after fromDate."""
         client = _get_client()
         try:
@@ -20006,7 +20006,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Zernio account ID of the Campaign Manager 360 connection. (required)
             floodlight_configuration_id: Floodlight configuration ID: the part before the colon of a destination `id` from GET /v1/ads/conversions/destinations. (required)
-            from_date: First day, inclusive (YYYY-MM-DD). Defaults to 28 days before toDate.
+            from_date: First day, inclusive (YYYY-MM-DD). Defaults to 27 days before toDate.
             to_date: Last day, inclusive (YYYY-MM-DD). Defaults to yesterday, Pacific time. At most 366 days after fromDate."""
         client = _get_client()
         try:
@@ -30569,7 +30569,7 @@ def register_generated_tools(mcp, _get_client):
 
         `ads_read` (facebook, linkedin, pinterest) connects ads read-only:
 
-        - It asks for the ads read scopes and the platform's always-requested scopes (table above): facebook `ads_read`, `pages_show_list` and `pages_read_engagement`; linkedin `r_ads` and `r_ads_reporting`; pinterest `ads:read` and `pins:read`. Nothing that can change ads or audiences, or read leads, is requested.
+        - It asks for the ads read scopes and the platform's always-requested scopes (table above): facebook `ads_read`, `pages_show_list` and `pages_read_engagement`; linkedin `r_ads` and `r_ads_reporting`; pinterest `ads:read` and `pins:read`. Nothing that can change ads or audiences, or read leads, is requested. LinkedIn also leaves out `rw_organization_admin`, so no Company Page picker opens.
         - Ad reads and insights work. Every ad write through a connection made with `ads_read` and without `ads` answers 403 `ads_connection_read_only`.
         - Reconnect with `ads` to give it write access.
         - To connect a Meta ad account read-only, use `GET /v1/connect/facebook/ads?scopes=ads_read`.
