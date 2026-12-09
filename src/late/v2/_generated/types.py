@@ -4230,6 +4230,179 @@ class AdChangeFailedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class CampaignCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign"]]
+
+
+class CampaignCreatedWebhookData(TypedDict, total=False):
+    source: Required[Literal["zernio", "platform"]]
+    object: Required[Campaign | CampaignCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CampaignCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignUpdatedWebhookData(TypedDict, total=False):
+    source: Required[Literal["zernio", "platform"]]
+    changes: Required[
+        list[
+            Literal[
+                "name",
+                "status",
+                "budget",
+                "bid",
+                "schedule",
+                "targeting",
+                "creative",
+                "settings",
+            ]
+        ]
+    ]
+    object: Required[Campaign | CampaignCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CampaignUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignStatusChangedWebhookDataStatus(TypedDict, total=False):
+    previous: Required[str]
+    current: Required[str]
+
+
+class CampaignStatusChangedWebhookDataReasons(TypedDict, total=False):
+    previous: Required[list[str]]
+    current: Required[list[str]]
+
+
+class CampaignStatusChangedWebhookData(TypedDict, total=False):
+    status: Required[CampaignStatusChangedWebhookDataStatus]
+    reasons: Required[CampaignStatusChangedWebhookDataReasons]
+    object: Required[Campaign | CampaignCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CampaignStatusChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign.status_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignStatusChangedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdSetCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_set"]]
+
+
+class AdSetCreatedWebhookData(TypedDict, total=False):
+    source: Required[Literal["zernio", "platform"]]
+    object: Required[AdSet | AdSetCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdSetCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_set.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdSetCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdSetUpdatedWebhookData(TypedDict, total=False):
+    source: Required[Literal["zernio", "platform"]]
+    changes: Required[
+        list[
+            Literal[
+                "name",
+                "status",
+                "budget",
+                "bid",
+                "schedule",
+                "targeting",
+                "creative",
+                "settings",
+            ]
+        ]
+    ]
+    object: Required[AdSet | AdSetCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdSetUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_set.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdSetUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad"]]
+
+
+class AdCreatedWebhookData(TypedDict, total=False):
+    source: Required[Literal["zernio", "platform"]]
+    object: Required[Ad | AdCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdUpdatedWebhookData(TypedDict, total=False):
+    source: Required[Literal["zernio", "platform"]]
+    changes: Required[
+        list[
+            Literal[
+                "name",
+                "status",
+                "budget",
+                "bid",
+                "schedule",
+                "targeting",
+                "creative",
+                "settings",
+            ]
+        ]
+    ]
+    object: Required[Ad | AdCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class LeadReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["lead"]]
@@ -25675,6 +25848,13 @@ class CreateWebhookBody(TypedDict, total=False):
                 "lead.received",
                 "blog.article.published",
                 "blog.article.failed",
+                "campaign.created",
+                "campaign.updated",
+                "campaign.status_changed",
+                "ad_set.created",
+                "ad_set.updated",
+                "ad.created",
+                "ad.updated",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -25759,6 +25939,13 @@ class UpdateWebhookBody(TypedDict, total=False):
             "lead.received",
             "blog.article.published",
             "blog.article.failed",
+            "campaign.created",
+            "campaign.updated",
+            "campaign.status_changed",
+            "ad_set.created",
+            "ad_set.updated",
+            "ad.created",
+            "ad.updated",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -30311,6 +30498,9 @@ __all__ = [
     "AdCreateJobResultOption1",
     "AdCreateJobResultOption1AdsItem",
     "AdCreateJobResultOption1ManagedReview",
+    "AdCreatedWebhook",
+    "AdCreatedWebhookData",
+    "AdCreatedWebhookDataObjectOption2",
     "AdIssuesInfoOption1Item",
     "AdKeyword",
     "AdKeywordMetricsOption1",
@@ -30341,11 +30531,18 @@ __all__ = [
     "AdSetCopyJobResultOption1",
     "AdSetCreateRequest",
     "AdSetCreateRequestPromotedObject",
+    "AdSetCreatedWebhook",
+    "AdSetCreatedWebhookData",
+    "AdSetCreatedWebhookDataObjectOption2",
     "AdSetLearningOption1",
     "AdSetTargeting",
     "AdSetTargetingCreativesItem",
+    "AdSetUpdatedWebhook",
+    "AdSetUpdatedWebhookData",
     "AdSetValidation",
     "AdSetValidationResultsItem",
+    "AdUpdatedWebhook",
+    "AdUpdatedWebhookData",
     "AdValidation",
     "AdVideoUploadJob",
     "AdVideoUploadJobResultOption1",
@@ -30609,6 +30806,9 @@ __all__ = [
     "CampaignConversionGoalsWritten",
     "CampaignCopyJob",
     "CampaignCopyJobResultOption1",
+    "CampaignCreatedWebhook",
+    "CampaignCreatedWebhookData",
+    "CampaignCreatedWebhookDataObjectOption2",
     "CampaignListItem",
     "CampaignListItemAdSetsItem",
     "CampaignListItemAdSetsItemAdsItem",
@@ -30631,10 +30831,16 @@ __all__ = [
     "CampaignStatusChangeJobResultOption1",
     "CampaignStatusChangeJobResultOption1ResultsItem",
     "CampaignStatusChangeJobResultOption1Totals",
+    "CampaignStatusChangedWebhook",
+    "CampaignStatusChangedWebhookData",
+    "CampaignStatusChangedWebhookDataReasons",
+    "CampaignStatusChangedWebhookDataStatus",
     "CampaignTargeting",
     "CampaignTargetingDevicesItem",
     "CampaignTargetingLanguagesItem",
     "CampaignTargetingLocationsItem",
+    "CampaignUpdatedWebhook",
+    "CampaignUpdatedWebhookData",
     "CancelBalanceTopUpResponse",
     "CancelBroadcastResponse",
     "CancelImessageSenderResponse",
