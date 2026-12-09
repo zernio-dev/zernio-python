@@ -20543,9 +20543,44 @@ class ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1(TypedDict, total
     count: Required[int]
 
 
+class ListPhoneNumbersResponseDataItemSmsRegistration(TypedDict, total=False):
+    pending: Required[bool]
+    sendingAllowed: Required[bool]
+    brandName: Required[str | None]
+
+
 class ListPhoneNumbersResponseDataItemVoice(TypedDict, total=False):
     pstnEnabled: Required[bool]
     whatsAppCallingEnabled: Required[bool]
+    forwardTo: Required[str | None]
+    ringInBrowser: Required[bool]
+    recordingEnabled: Required[bool]
+    transcriptionEnabled: Required[bool]
+    transcriptionLanguage: Required[Literal["auto", "en", "es"] | None]
+
+
+class ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1(
+    TypedDict, total=False
+):
+    message: Required[str]
+    step: Required[str | None]
+    at: Required[str | None]
+
+
+class ListPhoneNumbersResponseDataItemWhatsApp(TypedDict, total=False):
+    requested: Required[bool]
+    verificationStatus: Required[
+        Literal["pending", "code_requested", "verified", "expired"] | None
+    ]
+    poolAddRejectedAt: Required[str | None]
+    signupError: Required[
+        ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1 | None
+    ]
+
+
+class ListPhoneNumbersResponseDataItemRegulatory(TypedDict, total=False):
+    reviewComment: Required[str | None]
+    declineReason: Required[str | None]
 
 
 class ListPhoneNumbersResponseDataItemPaymentHoldOption1(TypedDict, total=False):
@@ -20579,7 +20614,12 @@ class ListPhoneNumbersResponseDataItem(TypedDict, total=False):
     smsInboundWhileOff: Required[
         ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1 | None
     ]
+    smsRegistration: Required[ListPhoneNumbersResponseDataItemSmsRegistration]
     voice: Required[ListPhoneNumbersResponseDataItemVoice]
+    whatsApp: Required[ListPhoneNumbersResponseDataItemWhatsApp]
+    regulatory: Required[ListPhoneNumbersResponseDataItemRegulatory]
+    phoneAccountId: Required[str | None]
+    hostedByZernio: Required[bool]
     paymentHold: Required[ListPhoneNumbersResponseDataItemPaymentHoldOption1 | None]
     createdAt: Required[str]
     provisionedAt: Required[str | None]
@@ -31227,9 +31267,13 @@ __all__ = [
     "ListPhoneNumbersResponse",
     "ListPhoneNumbersResponseDataItem",
     "ListPhoneNumbersResponseDataItemPaymentHoldOption1",
+    "ListPhoneNumbersResponseDataItemRegulatory",
     "ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1",
     "ListPhoneNumbersResponseDataItemSmsOption1",
+    "ListPhoneNumbersResponseDataItemSmsRegistration",
     "ListPhoneNumbersResponseDataItemVoice",
+    "ListPhoneNumbersResponseDataItemWhatsApp",
+    "ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1",
     "ListPostCollaboratorsResponse",
     "ListPostCommentsItem",
     "ListPostCommentsQuery",
