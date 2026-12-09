@@ -36,6 +36,7 @@ from late.mcp.media_items import media_item
 from late.mcp.middleware import (
     ArgumentNamesMiddleware,
     MissingScopeMiddleware,
+    PaymentRequiredGuidanceMiddleware,
     RateLimitGuidanceMiddleware,
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
@@ -575,6 +576,8 @@ chatgpt_mcp = FastMCP(
 chatgpt_mcp.add_middleware(RefuseHubSpotMiddleware())
 chatgpt_mcp.add_middleware(WellFormedOutputMiddleware())
 chatgpt_mcp.add_middleware(RateLimitGuidanceMiddleware())
+# ChatGPT has no setup-link tool: a 402 hands the user the dashboard link.
+chatgpt_mcp.add_middleware(PaymentRequiredGuidanceMiddleware(setup_link_tool=None))
 chatgpt_mcp.add_middleware(
     MissingScopeMiddleware(scopes_by_tool=TOOL_OAUTH_SCOPES, offered_scopes=CHATGPT_SCOPES)
 )

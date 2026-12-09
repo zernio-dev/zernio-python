@@ -36,7 +36,7 @@ SETUP_LINK = {
     "type": "create_setup_link",
     "method": "POST",
     "path": "/v1/billing/payment-methods/setup-link",
-    "hint": "Add a card to connect more accounts: POST the setup-link and send the user the URL.",
+    "hint": "Card needed for more accounts: POST setup-link, give user its url",
 }
 
 
@@ -98,3 +98,13 @@ async def test_other_api_errors_keep_their_message() -> None:
 
 def test_a_402_with_nothing_to_act_on_keeps_the_plain_error() -> None:
     assert payment_required_message(LateAPIError("Payment required", status_code=402, details={"error": "Payment required"})) is None
+
+
+def test_a_server_without_the_setup_link_tool_hands_over_the_dashboard_link() -> None:
+    error = LateAPIError(MESSAGE, status_code=402, details=_refusal(SETUP_LINK))
+
+    text = payment_required_message(error, setup_link_tool=None)
+
+    assert text is not None
+    assert f"Give the user this link: {DASHBOARD_URL} Retry once they have done what it asks." in text
+    assert "treasury_create_payment_method_setup_link" not in text
