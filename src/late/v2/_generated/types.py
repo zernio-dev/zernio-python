@@ -25483,16 +25483,25 @@ class ListTrackingSitesResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class CreateTrackingSiteBodyOption1AdAccountsItem(TypedDict, total=False):
+    accountId: Required[str]
+    adAccountId: Required[str | None]
+    destinationId: str
+    eventNames: list[str] | None
+
+
 class CreateTrackingSiteBodyOption1(TypedDict, total=False):
     profileId: Required[str]
     storeAccountId: Required[str]
     url: str
     tagManagerContainer: str
+    adAccounts: list[CreateTrackingSiteBodyOption1AdAccountsItem]
 
 
 class CreateTrackingSiteBodyOption2(TypedDict, total=False):
     profileId: Required[str]
     url: Required[str]
+    adAccounts: list[CreateTrackingSiteBodyOption1AdAccountsItem]
 
 
 class UpdateTrackingSiteBody(TypedDict, total=False):
@@ -29348,6 +29357,7 @@ __all__ = [
     "CreateTrackingLinkResponse",
     "CreateTrackingSiteBody",
     "CreateTrackingSiteBodyOption1",
+    "CreateTrackingSiteBodyOption1AdAccountsItem",
     "CreateTrackingSiteBodyOption2",
     "CreateTrackingSiteCheckBody",
     "CreateTrackingSiteCheckResponse",

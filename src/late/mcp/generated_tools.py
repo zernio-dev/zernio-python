@@ -37963,7 +37963,14 @@ def register_generated_tools(mcp, _get_client):
 
         Creates a tracking site. With `storeAccountId`, Zernio installs its tag on the connected Shopify, WordPress (WooCommerce), Wix or Webflow store. With only `url`, paste the returned `install.snippet` into the site. Adding a `url` the profile already tracks returns that site and its snippet instead of creating a second one.
 
-        The ad accounts you picked for each connection get a forwarding rule, so website conversions reach them at once. `checks` shows each step; `setup.status` turns `ready` when all have passed.
+        Without `adAccounts`, the ad accounts you picked for each connection get a forwarding rule, so website conversions reach them at once. With `adAccounts`, the site sends its conversions to those ad accounts only:
+
+        - Each one is checked before the site is created, so a refused one creates nothing.
+        - The site's `destinationsMode` is `manual`, so no other ad account is linked to it.
+        - A destination the profile already sends to keeps its rule and filters, and the new site joins it.
+        - Adding a `url` the profile already tracks links the ad accounts to that site.
+
+        `checks` shows each step; `setup.status` turns `ready` when all have passed.
 
         Args:
             body: Full request body as documented in the API reference. (required)
@@ -38278,7 +38285,23 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def conversions_send_tracking_site_install_email(site_id: str, to: str) -> str:
+    def conversions_send_tracking_site_install_email(
+        site_id: str,
+        to: str,
+        platform: Literal[
+            "shopify",
+            "wix",
+            "webflow",
+            "squarespace",
+            "framer",
+            "highlevel",
+            "nextjs",
+            "wordpress",
+            "lovable",
+            "vite",
+        ]
+        | None = None,
+    ) -> str:
         """Email a tracking site's install line
 
         Emails the site's snippet, the domain it goes on and a link to the install guide to whoever edits the website, such as a developer or agency.
@@ -38287,11 +38310,12 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             site_id: (required)
-            to: The address to send the install line to. (required)"""
+            to: The address to send the install line to. (required)
+            platform: The site builder, so the email adds its install steps."""
         client = _get_client()
         try:
             response = client.conversions.send_tracking_site_install_email(
-                site_id=site_id, to=to
+                site_id=site_id, to=to, platform=platform
             )
             return _format_response(response)
         except Exception as e:
