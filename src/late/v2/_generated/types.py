@@ -4050,6 +4050,14 @@ class Schema0(TypedDict, total=False):
     children: list[Schema0]
 
 
+class ManagedBusinessInfoRequestOption1(TypedDict, total=False):
+    id: Required[str | None]
+    request: Required[str]
+    requestedAt: Required[str | None]
+    answer: Required[str | None]
+    answeredAt: Required[str | None]
+
+
 class ManagedBusiness(TypedDict, total=False):
     id: Required[str]
     status: Required[
@@ -4074,6 +4082,10 @@ class ManagedBusiness(TypedDict, total=False):
     registeredAddress: Required[str | None]
     registrationDocumentUploaded: Required[bool]
     representativeIdUploaded: Required[bool]
+    brandName: Required[str | None]
+    applyingFor: Required[Literal["own", "client"] | None]
+    clientNote: Required[str | None]
+    infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
     feeBps: Required[int]
     feeAcceptedAt: Required[str]
     decisionReason: Required[str | None]
@@ -32307,6 +32319,7 @@ __all__ = [
     "ManagedAdsCapabilitiesUnavailableCountriesItem",
     "ManagedAppAuthorization",
     "ManagedBusiness",
+    "ManagedBusinessInfoRequestOption1",
     "ManagedDocumentUpload",
     "ManagedMerchantCenter",
     "ManagedMerchantCenterMerchantCenterOption1",
