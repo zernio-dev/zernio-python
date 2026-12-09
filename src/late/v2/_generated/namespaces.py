@@ -20706,6 +20706,46 @@ class MetricsNamespace:
             ),
         )
 
+    def list_conversion_goal_days(
+        self, *, query: t.ListConversionGoalDaysQuery, **options: Unpack[CallOptions]
+    ) -> t.ListConversionGoalDaysResponse:
+        return cast(
+            "t.ListConversionGoalDaysResponse",
+            self._transport.send(
+                operation_id="listConversionGoalDays", query=query, options=options
+            ),
+        )
+
+    async def alist_conversion_goal_days(
+        self, *, query: t.ListConversionGoalDaysQuery, **options: Unpack[CallOptions]
+    ) -> t.ListConversionGoalDaysResponse:
+        return cast(
+            "t.ListConversionGoalDaysResponse",
+            await self._transport.asend(
+                operation_id="listConversionGoalDays", query=query, options=options
+            ),
+        )
+
+    def list_conversion_goal_days_all(
+        self, *, query: t.ListConversionGoalDaysQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListConversionGoalDaysItem]:
+        return cast(
+            "Iterator[t.ListConversionGoalDaysItem]",
+            self._transport.paginate(
+                operation_id="listConversionGoalDays", query=query, options=options
+            ),
+        )
+
+    def alist_conversion_goal_days_all(
+        self, *, query: t.ListConversionGoalDaysQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListConversionGoalDaysItem]:
+        return cast(
+            "AsyncIterator[t.ListConversionGoalDaysItem]",
+            self._transport.apaginate(
+                operation_id="listConversionGoalDays", query=query, options=options
+            ),
+        )
+
     def query_meta_ads(
         self, *, body: t.QueryMetaAdsBody, **options: Unpack[CallOptions]
     ) -> t.QueryMetaAdsResponse:

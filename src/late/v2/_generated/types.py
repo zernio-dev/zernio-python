@@ -376,6 +376,113 @@ class ExternalPostDeletedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem(
+    TypedDict, total=False
+):
+    type: Required[str]
+    expiresAt: Required[str | None]
+
+
+class WhatsAppAccountStatusUpdatedWebhookDataStatus(TypedDict, total=False):
+    status: Required[Literal["restricted", "active"]]
+    metaEvent: Required[str]
+    reason: Required[str | None]
+    violationType: Required[str | None]
+    restrictions: Required[
+        list[WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem]
+    ]
+    banState: Required[str | None]
+    banDate: Required[str | None]
+
+
+class WhatsAppAccountStatusUpdatedWebhookData(TypedDict, total=False):
+    status: Required[WhatsAppAccountStatusUpdatedWebhookDataStatus]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class WhatsAppAccountStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.account.status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppAccountStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsAppAccountQualityUpdatedWebhookDataQuality(TypedDict, total=False):
+    source: Required[
+        Literal["phone_number_quality_update", "business_capability_update"]
+    ]
+    metaEvent: Required[str | None]
+    qualityRating: Required[str | None]
+    previousQualityRating: Required[str | None]
+    messagingLimitTier: Required[str | None]
+    previousMessagingLimitTier: Required[str | None]
+    displayPhoneNumber: Required[str | None]
+
+
+class WhatsAppAccountQualityUpdatedWebhookData(TypedDict, total=False):
+    quality: Required[WhatsAppAccountQualityUpdatedWebhookDataQuality]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class WhatsAppAccountQualityUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.account.quality_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppAccountQualityUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsAppAccountAlertReceivedWebhookDataAlert(TypedDict, total=False):
+    entityType: Required[str | None]
+    entityId: Required[str | None]
+    severity: Required[str | None]
+    status: Required[str | None]
+    type: Required[str | None]
+    description: Required[str | None]
+
+
+class WhatsAppAccountAlertReceivedWebhookData(TypedDict, total=False):
+    alert: Required[WhatsAppAccountAlertReceivedWebhookDataAlert]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class WhatsAppAccountAlertReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.account.alert_received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppAccountAlertReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsAppAccountNameStatusUpdatedWebhookDataName(TypedDict, total=False):
+    status: Required[Literal["APPROVED", "DECLINED", "PENDING_REVIEW"]]
+    requestedName: Required[str | None]
+    rejectionReason: Required[str | None]
+    displayPhoneNumber: Required[str | None]
+
+
+class WhatsAppAccountNameStatusUpdatedWebhookData(TypedDict, total=False):
+    name: Required[WhatsAppAccountNameStatusUpdatedWebhookDataName]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class WhatsAppAccountNameStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.account.name_status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppAccountNameStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CustomEndpointTest(TypedDict, total=False):
     delivered: Required[bool]
     statusCode: Required[float | None]
@@ -5958,6 +6065,18 @@ class Lead(TypedDict, total=False):
     attribution: Required[LeadAttributionOption1 | None]
 
 
+class ConversionGoalDay(TypedDict, total=False):
+    date: Required[str]
+    campaignId: Required[str]
+    goalId: Required[str]
+    goalName: Required[str]
+    goalType: Required[str]
+    conversions: Required[float]
+    revenue: Required[float]
+    allConversions: Required[float]
+    allRevenue: Required[float]
+
+
 class PlatformQueryPageMeta(TypedDict, total=False):
     source: Required[str]
     platform: Required[str]
@@ -7108,6 +7227,7 @@ class CampaignManagerStandardReportOption1DataItem(TypedDict, total=False):
     clicks: Required[float]
     mediaCost: Required[float]
     totalConversions: Required[float]
+    revenue: Required[float]
 
 
 class CampaignManagerStandardReportOption1Meta(TypedDict, total=False):
@@ -7118,6 +7238,7 @@ class CampaignManagerStandardReportOption1Meta(TypedDict, total=False):
     floodlightConfigurationId: str
     fromDate: Required[str]
     toDate: Required[str]
+    currency: Required[str | None]
 
 
 class CampaignManagerStandardReportOption1(TypedDict, total=False):
@@ -7126,10 +7247,20 @@ class CampaignManagerStandardReportOption1(TypedDict, total=False):
     meta: Required[CampaignManagerStandardReportOption1Meta]
 
 
+class CampaignManagerStandardReportOption2Meta(TypedDict, total=False):
+    accountId: Required[str]
+    cmProfileId: Required[str]
+    kind: Required[Literal["standard", "floodlight"]]
+    advertiserId: str
+    floodlightConfigurationId: str
+    fromDate: Required[str]
+    toDate: Required[str]
+
+
 class CampaignManagerStandardReportOption2(TypedDict, total=False):
     status: Required[Literal["processing"]]
     retryAfterSeconds: Required[int]
-    meta: Required[CampaignManagerStandardReportOption1Meta]
+    meta: Required[CampaignManagerStandardReportOption2Meta]
 
 
 class CampaignManagerFloodlightReportOption1DataItem(TypedDict, total=False):
@@ -7147,7 +7278,7 @@ class CampaignManagerFloodlightReportOption1DataItem(TypedDict, total=False):
 class CampaignManagerFloodlightReportOption1(TypedDict, total=False):
     status: Required[Literal["ready"]]
     data: Required[list[CampaignManagerFloodlightReportOption1DataItem]]
-    meta: Required[CampaignManagerStandardReportOption1Meta]
+    meta: Required[CampaignManagerStandardReportOption2Meta]
 
 
 class MetricReportJobResultOption1(TypedDict, total=False):
@@ -7687,6 +7818,29 @@ class OperationSummary(TypedDict, total=False):
     costClass: Required[str]
     pagination: Required[str]
     idempotency: Required[str]
+
+
+class WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp_template"]]
+
+
+class WhatsAppTemplateStatusUpdatedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    reason: Required[str]
+    object: Required[
+        WhatsAppTemplate | WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsAppTemplateStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.template.status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppTemplateStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
 
 
 class DiscordMemberUser(TypedDict, total=False):
@@ -19877,6 +20031,29 @@ class GetAdAccountMetricsResponse(TypedDict, total=False):
     meta: Required[GetAdAccountMetricsResponseMeta]
 
 
+class ListConversionGoalDaysQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    adAccountId: Required[str]
+    fromDate: Required[str]
+    toDate: Required[str]
+    campaignId: str
+
+
+class ListConversionGoalDaysResponseMeta(TypedDict, total=False):
+    fromDate: Required[str]
+    toDate: Required[str]
+    currency: Required[str | None]
+    stale: Required[bool]
+    staleSince: Required[str | None]
+
+
+class ListConversionGoalDaysResponse(TypedDict, total=False):
+    data: Required[list[ConversionGoalDay]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListConversionGoalDaysResponseMeta]
+
+
 class QueryMetaAdsBodyFilteringItem(TypedDict, total=False):
     field: Required[str]
     operator: Required[str]
@@ -25907,6 +26084,11 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_set.updated",
                 "ad.created",
                 "ad.updated",
+                "whatsapp.template.status_updated",
+                "whatsapp.account.status_updated",
+                "whatsapp.account.quality_updated",
+                "whatsapp.account.alert_received",
+                "whatsapp.account.name_status_updated",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -25998,6 +26180,11 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_set.updated",
             "ad.created",
             "ad.updated",
+            "whatsapp.template.status_updated",
+            "whatsapp.account.status_updated",
+            "whatsapp.account.quality_updated",
+            "whatsapp.account.alert_received",
+            "whatsapp.account.name_status_updated",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -29441,6 +29628,7 @@ ListFormLeadsResponse: TypeAlias = ListLeadsResponse
 ListFormLeadsItem: TypeAlias = Lead
 GetCampaignMetricsItem: TypeAlias = GetCampaignMetricsResponseDataItem
 GetAdSetMetricsItem: TypeAlias = GetAdSetMetricsResponseDataItem
+ListConversionGoalDaysItem: TypeAlias = ConversionGoalDay
 QueryMetaAdsResponse: TypeAlias = PlatformQueryPage
 QueryMetaAdsItem: TypeAlias = JsonValue
 QueryGoogleAdsResponse: TypeAlias = PlatformQueryPage
@@ -30882,6 +31070,7 @@ __all__ = [
     "CampaignManagerStandardReportOption1DataItem",
     "CampaignManagerStandardReportOption1Meta",
     "CampaignManagerStandardReportOption2",
+    "CampaignManagerStandardReportOption2Meta",
     "CampaignNegativeKeywordListsChanged",
     "CampaignNegativeKeywordsChange",
     "CampaignResultMetric",
@@ -31014,6 +31203,7 @@ __all__ = [
     "ConversionAuditScanJobResultOption1NetworksItem",
     "ConversionAuditScanJobResultOption1PublicReportOption1",
     "ConversionAuditScanJobResultOption1TopFixesItem",
+    "ConversionGoalDay",
     "ConversionsSendJob",
     "ConversionsSendJobResultOption1",
     "ConversionsSendJobResultOption1DropsItem",
@@ -33136,6 +33326,10 @@ __all__ = [
     "ListConversationsQuery",
     "ListConversationsResponse",
     "ListConversionAuditMonitorsResponse",
+    "ListConversionGoalDaysItem",
+    "ListConversionGoalDaysQuery",
+    "ListConversionGoalDaysResponse",
+    "ListConversionGoalDaysResponseMeta",
     "ListConversionsItem",
     "ListConversionsQuery",
     "ListConversionsResponse",
@@ -34727,6 +34921,19 @@ __all__ = [
     "WebhookSubscriptionRepairOption1",
     "WebhookSubscriptionRepairOption2",
     "WebhookTest",
+    "WhatsAppAccountAlertReceivedWebhook",
+    "WhatsAppAccountAlertReceivedWebhookData",
+    "WhatsAppAccountAlertReceivedWebhookDataAlert",
+    "WhatsAppAccountNameStatusUpdatedWebhook",
+    "WhatsAppAccountNameStatusUpdatedWebhookData",
+    "WhatsAppAccountNameStatusUpdatedWebhookDataName",
+    "WhatsAppAccountQualityUpdatedWebhook",
+    "WhatsAppAccountQualityUpdatedWebhookData",
+    "WhatsAppAccountQualityUpdatedWebhookDataQuality",
+    "WhatsAppAccountStatusUpdatedWebhook",
+    "WhatsAppAccountStatusUpdatedWebhookData",
+    "WhatsAppAccountStatusUpdatedWebhookDataStatus",
+    "WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem",
     "WhatsAppBusinessProfile",
     "WhatsAppBusinessProfileDisplayName",
     "WhatsAppBusinessProfileUsername",
@@ -34745,6 +34952,9 @@ __all__ = [
     "WhatsAppPricingDataPoint",
     "WhatsAppSdkConfig",
     "WhatsAppTemplate",
+    "WhatsAppTemplateStatusUpdatedWebhook",
+    "WhatsAppTemplateStatusUpdatedWebhookData",
+    "WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2",
     "WhatsappDestination",
     "WhatsappPostLeg",
     "Workspace",
