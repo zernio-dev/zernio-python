@@ -16455,9 +16455,18 @@ class ListLeadsQuery(TypedDict, total=False):
     include: str
 
 
+class ListLeadsResponseDataItemAttributionOption1(TypedDict, total=False):
+    clickIds: dict[str, str]
+    utm: dict[str, str]
+    visitorId: str
+    sourceUrl: str
+    siteId: str
+
+
 class ListLeadsResponseDataItem(TypedDict, total=False):
     id: Required[str | None]
     platform: Required[str | None]
+    publisherPlatform: Required[Literal["facebook", "instagram"] | None]
     leadgenId: Required[str]
     formId: Required[str | None]
     formName: Required[str | None]
@@ -16479,6 +16488,7 @@ class ListLeadsResponseDataItem(TypedDict, total=False):
     firstContactedAt: Required[str | None]
     conversationId: Required[str | None]
     webhookDeliveredAt: Required[str | None]
+    attribution: Required[ListLeadsResponseDataItemAttributionOption1 | None]
 
 
 class ListLeadsResponseMeta(TypedDict, total=False):
@@ -29149,6 +29159,7 @@ __all__ = [
     "ListLeadsQuery",
     "ListLeadsResponse",
     "ListLeadsResponseDataItem",
+    "ListLeadsResponseDataItemAttributionOption1",
     "ListLeadsResponseMeta",
     "ListLogsItem",
     "ListLogsQuery",
