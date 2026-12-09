@@ -75,6 +75,7 @@ from .middleware import (
     FEEDBACK_TOOL,
     ArgumentNamesMiddleware,
     FeedbackSourceMiddleware,
+    PaymentRequiredGuidanceMiddleware,
     RateLimitGuidanceMiddleware,
     ToolGuidanceMiddleware,
     WellFormedOutputMiddleware,
@@ -579,6 +580,7 @@ API V2:
 
 mcp.add_middleware(WellFormedOutputMiddleware())
 mcp.add_middleware(RateLimitGuidanceMiddleware())
+mcp.add_middleware(PaymentRequiredGuidanceMiddleware())
 # Before ToolGuidance, which reads call_tool's name; outside ToolTelemetry
 # (added last in http_server), which then records the call as it ran.
 mcp.add_middleware(ArgumentNamesMiddleware(aliases={_CALL_TOOL: {"tool_name": "name"}}))
