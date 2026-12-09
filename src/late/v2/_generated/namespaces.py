@@ -17995,6 +17995,392 @@ class AdsNamespace:
             ),
         )
 
+    def list_asset_groups(
+        self, *, query: t.ListAssetGroupsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListAssetGroupsResponse:
+        return cast(
+            "t.ListAssetGroupsResponse",
+            self._transport.send(
+                operation_id="listAssetGroups", query=query, options=options
+            ),
+        )
+
+    async def alist_asset_groups(
+        self, *, query: t.ListAssetGroupsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListAssetGroupsResponse:
+        return cast(
+            "t.ListAssetGroupsResponse",
+            await self._transport.asend(
+                operation_id="listAssetGroups", query=query, options=options
+            ),
+        )
+
+    def create_asset_group(
+        self,
+        *,
+        query: t.CreateAssetGroupQuery | None = None,
+        body: t.CreateAssetGroupBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAssetGroupResponse:
+        return cast(
+            "t.CreateAssetGroupResponse",
+            self._transport.send(
+                operation_id="createAssetGroup", query=query, body=body, options=options
+            ),
+        )
+
+    async def acreate_asset_group(
+        self,
+        *,
+        query: t.CreateAssetGroupQuery | None = None,
+        body: t.CreateAssetGroupBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAssetGroupResponse:
+        return cast(
+            "t.CreateAssetGroupResponse",
+            await self._transport.asend(
+                operation_id="createAssetGroup", query=query, body=body, options=options
+            ),
+        )
+
+    def get_asset_group(
+        self, *, asset_group_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAssetGroupResponse:
+        return cast(
+            "t.GetAssetGroupResponse",
+            self._transport.send(
+                operation_id="getAssetGroup",
+                path={"assetGroupId": asset_group_id},
+                options=options,
+            ),
+        )
+
+    async def aget_asset_group(
+        self, *, asset_group_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAssetGroupResponse:
+        return cast(
+            "t.GetAssetGroupResponse",
+            await self._transport.asend(
+                operation_id="getAssetGroup",
+                path={"assetGroupId": asset_group_id},
+                options=options,
+            ),
+        )
+
+    def update_asset_group(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.UpdateAssetGroupQuery | None = None,
+        body: t.UpdateAssetGroupBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAssetGroupResponse:
+        return cast(
+            "t.UpdateAssetGroupResponse",
+            self._transport.send(
+                operation_id="updateAssetGroup",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_asset_group(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.UpdateAssetGroupQuery | None = None,
+        body: t.UpdateAssetGroupBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAssetGroupResponse:
+        return cast(
+            "t.UpdateAssetGroupResponse",
+            await self._transport.asend(
+                operation_id="updateAssetGroup",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_asset_group(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.DeleteAssetGroupQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAssetGroupResponse:
+        return cast(
+            "t.DeleteAssetGroupResponse",
+            self._transport.send(
+                operation_id="deleteAssetGroup",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_asset_group(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.DeleteAssetGroupQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAssetGroupResponse:
+        return cast(
+            "t.DeleteAssetGroupResponse",
+            await self._transport.asend(
+                operation_id="deleteAssetGroup",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_asset_group_assets(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.CreateAssetGroupAssetsQuery | None = None,
+        body: t.CreateAssetGroupAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAssetGroupAssetsResponse:
+        return cast(
+            "t.CreateAssetGroupAssetsResponse",
+            self._transport.send(
+                operation_id="createAssetGroupAssets",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_asset_group_assets(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.CreateAssetGroupAssetsQuery | None = None,
+        body: t.CreateAssetGroupAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAssetGroupAssetsResponse:
+        return cast(
+            "t.CreateAssetGroupAssetsResponse",
+            await self._transport.asend(
+                operation_id="createAssetGroupAssets",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_asset_group_listing_group_filters(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.UpdateAssetGroupListingGroupFiltersQuery | None = None,
+        body: t.UpdateAssetGroupListingGroupFiltersBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAssetGroupListingGroupFiltersResponse:
+        return cast(
+            "t.UpdateAssetGroupListingGroupFiltersResponse",
+            self._transport.send(
+                operation_id="updateAssetGroupListingGroupFilters",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_asset_group_listing_group_filters(
+        self,
+        *,
+        asset_group_id: str,
+        query: t.UpdateAssetGroupListingGroupFiltersQuery | None = None,
+        body: t.UpdateAssetGroupListingGroupFiltersBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAssetGroupListingGroupFiltersResponse:
+        return cast(
+            "t.UpdateAssetGroupListingGroupFiltersResponse",
+            await self._transport.asend(
+                operation_id="updateAssetGroupListingGroupFilters",
+                path={"assetGroupId": asset_group_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_ad_set(
+        self,
+        *,
+        query: t.CreateAdSetQuery | None = None,
+        body: t.CreateAdSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdSetResponse:
+        return cast(
+            "t.CreateAdSetResponse",
+            self._transport.send(
+                operation_id="createAdSet", query=query, body=body, options=options
+            ),
+        )
+
+    async def acreate_ad_set(
+        self,
+        *,
+        query: t.CreateAdSetQuery | None = None,
+        body: t.CreateAdSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdSetResponse:
+        return cast(
+            "t.CreateAdSetResponse",
+            await self._transport.asend(
+                operation_id="createAdSet", query=query, body=body, options=options
+            ),
+        )
+
+    def list_ad_set_assets(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAdSetAssetsResponse:
+        return cast(
+            "t.ListAdSetAssetsResponse",
+            self._transport.send(
+                operation_id="listAdSetAssets",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
+    async def alist_ad_set_assets(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAdSetAssetsResponse:
+        return cast(
+            "t.ListAdSetAssetsResponse",
+            await self._transport.asend(
+                operation_id="listAdSetAssets",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
+    def create_ad_set_assets(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.CreateAdSetAssetsQuery | None = None,
+        body: t.CreateAdSetAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdSetAssetsResponse:
+        return cast(
+            "t.CreateAdSetAssetsResponse",
+            self._transport.send(
+                operation_id="createAdSetAssets",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_set_assets(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.CreateAdSetAssetsQuery | None = None,
+        body: t.CreateAdSetAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdSetAssetsResponse:
+        return cast(
+            "t.CreateAdSetAssetsResponse",
+            await self._transport.asend(
+                operation_id="createAdSetAssets",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_ad_set_assets(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.UpdateAdSetAssetsQuery | None = None,
+        body: t.UpdateAdSetAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdSetAssetsResponse:
+        return cast(
+            "t.UpdateAdSetAssetsResponse",
+            self._transport.send(
+                operation_id="updateAdSetAssets",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_set_assets(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.UpdateAdSetAssetsQuery | None = None,
+        body: t.UpdateAdSetAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdSetAssetsResponse:
+        return cast(
+            "t.UpdateAdSetAssetsResponse",
+            await self._transport.asend(
+                operation_id="updateAdSetAssets",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_set_assets(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.DeleteAdSetAssetsQuery | None = None,
+        body: t.DeleteAdSetAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdSetAssetsResponse:
+        return cast(
+            "t.DeleteAdSetAssetsResponse",
+            self._transport.send(
+                operation_id="deleteAdSetAssets",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_set_assets(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.DeleteAdSetAssetsQuery | None = None,
+        body: t.DeleteAdSetAssetsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdSetAssetsResponse:
+        return cast(
+            "t.DeleteAdSetAssetsResponse",
+            await self._transport.asend(
+                operation_id="deleteAdSetAssets",
+                path={"adSetId": ad_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_campaign_ad_schedule(
         self,
         *,

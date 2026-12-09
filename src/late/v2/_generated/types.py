@@ -3733,6 +3733,33 @@ class AdAudienceRequestOption9(TypedDict, total=False):
     pinIds: list[str]
 
 
+class AdSetCreateRequestPromotedObject(TypedDict, total=False):
+    pixelId: str
+    customEventType: str
+
+
+class AdSetCreateRequest(TypedDict, total=False):
+    name: Required[str]
+    status: Literal["ACTIVE", "PAUSED"]
+    maxCpc: float
+    budgetAmount: float
+    budgetType: Literal["daily", "lifetime"]
+    startDate: str
+    endDate: str
+    targeting: AdAccountAdRequestTargeting
+    promotedObject: AdSetCreateRequestPromotedObject
+    optimizationGoal: str
+    bidStrategy: Literal[
+        "LOWEST_COST_WITHOUT_CAP",
+        "LOWEST_COST_WITH_BID_CAP",
+        "COST_CAP",
+        "LOWEST_COST_WITH_MIN_ROAS",
+    ]
+    bidAmount: float
+    roasAverageFloor: float
+    campaignId: Required[str]
+
+
 class AdChangeStagedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_change"]]
@@ -3821,6 +3848,75 @@ class AdChangeFailedWebhook(TypedDict, total=False):
     createdAt: Required[str]
     data: Required[AdChangeStagedWebhookData]
     dataTruncated: Literal[True]
+
+
+class Schema0DimensionOption1ProductBrand(TypedDict, total=False):
+    value: str
+
+
+class Schema0DimensionOption1(TypedDict, total=False):
+    productBrand: Required[Schema0DimensionOption1ProductBrand]
+
+
+class Schema0DimensionOption2ProductCategory(TypedDict, total=False):
+    categoryId: str
+    level: Required[Literal["LEVEL1", "LEVEL2", "LEVEL3", "LEVEL4", "LEVEL5"]]
+
+
+class Schema0DimensionOption2(TypedDict, total=False):
+    productCategory: Required[Schema0DimensionOption2ProductCategory]
+
+
+class Schema0DimensionOption3ProductType(TypedDict, total=False):
+    value: str
+    level: Required[Literal["LEVEL1", "LEVEL2", "LEVEL3", "LEVEL4", "LEVEL5"]]
+
+
+class Schema0DimensionOption3(TypedDict, total=False):
+    productType: Required[Schema0DimensionOption3ProductType]
+
+
+class Schema0DimensionOption4(TypedDict, total=False):
+    productItemId: Required[Schema0DimensionOption1ProductBrand]
+
+
+class Schema0DimensionOption5ProductCondition(TypedDict, total=False):
+    condition: Literal["NEW", "REFURBISHED", "USED"]
+
+
+class Schema0DimensionOption5(TypedDict, total=False):
+    productCondition: Required[Schema0DimensionOption5ProductCondition]
+
+
+class Schema0DimensionOption6ProductChannel(TypedDict, total=False):
+    channel: Literal["ONLINE", "LOCAL"]
+
+
+class Schema0DimensionOption6(TypedDict, total=False):
+    productChannel: Required[Schema0DimensionOption6ProductChannel]
+
+
+class Schema0DimensionOption7ProductCustomAttribute(TypedDict, total=False):
+    value: str
+    index: Required[Literal["INDEX0", "INDEX1", "INDEX2", "INDEX3", "INDEX4"]]
+
+
+class Schema0DimensionOption7(TypedDict, total=False):
+    productCustomAttribute: Required[Schema0DimensionOption7ProductCustomAttribute]
+
+
+class Schema0(TypedDict, total=False):
+    dimension: Required[
+        Schema0DimensionOption1
+        | Schema0DimensionOption2
+        | Schema0DimensionOption3
+        | Schema0DimensionOption4
+        | Schema0DimensionOption5
+        | Schema0DimensionOption6
+        | Schema0DimensionOption7
+    ]
+    excluded: bool
+    children: list[Schema0]
 
 
 class ManagedBusiness(TypedDict, total=False):
@@ -5243,6 +5339,185 @@ class CampaignTargeting(TypedDict, total=False):
     audienceModeEditable: Required[bool]
     cachedAt: Required[str | None]
     stale: Required[bool]
+
+
+class AssetGroupAssetsItemPolicySummaryPolicyTopicsItem(TypedDict, total=False):
+    topic: Required[str | None]
+    type: Required[str | None]
+    evidences: Required[list[dict[str, JsonValue]]]
+    constraints: Required[list[dict[str, JsonValue]]]
+
+
+class AssetGroupAssetsItemPolicySummary(TypedDict, total=False):
+    approvalStatus: Required[str | None]
+    reviewStatus: Required[str | None]
+    policyTopics: Required[list[AssetGroupAssetsItemPolicySummaryPolicyTopicsItem]]
+
+
+class AssetGroupAssetsItem(TypedDict, total=False):
+    resourceName: Required[str]
+    fieldType: Required[str]
+    status: Required[str]
+    source: Required[str]
+    policySummary: Required[AssetGroupAssetsItemPolicySummary]
+    text: str
+    imageUrl: str
+    youtubeVideoId: str
+
+
+class AssetGroup(TypedDict, total=False):
+    id: Required[str | None]
+    campaignId: Required[str]
+    platformAssetGroupId: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    status: Required[str]
+    finalUrls: Required[list[str]]
+    finalMobileUrls: Required[list[str]]
+    path1: Required[str | None]
+    path2: Required[str | None]
+    adStrength: Required[str | None]
+    primaryStatus: Required[str | None]
+    primaryStatusReasons: Required[list[str]]
+    assets: Required[list[AssetGroupAssetsItem]]
+
+
+class AssetGroupCreatedOption1(TypedDict, total=False):
+    platformAssetGroupId: Required[str]
+    resourceName: Required[str]
+    campaignId: Required[str]
+
+
+class AssetGroupCreatedOption2(TypedDict, total=False):
+    validateOnly: Required[Literal[True]]
+    message: Required[str]
+
+
+class AssetGroupDetailListingGroupFiltersItem(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    parentResourceName: Required[str | None]
+    type: Required[str]
+    listingSource: Required[str]
+    dimension: Required[dict[str, JsonValue] | None]
+
+
+class AssetGroupDetail(TypedDict, total=False):
+    id: Required[str]
+    campaignId: Required[str | None]
+    platformAssetGroupId: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    status: Required[str]
+    finalUrls: Required[list[str]]
+    finalMobileUrls: Required[list[str]]
+    path1: Required[str | None]
+    path2: Required[str | None]
+    adStrength: Required[str | None]
+    primaryStatus: Required[str | None]
+    primaryStatusReasons: Required[list[str]]
+    assets: Required[list[AssetGroupAssetsItem]]
+    listingGroupFilters: Required[list[AssetGroupDetailListingGroupFiltersItem]]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
+class AssetGroupUpdated(TypedDict, total=False):
+    assetGroupId: Required[str]
+    updated: Required[list[str]]
+    validateOnly: Required[bool]
+
+
+class AssetGroupAssetsEdited(TypedDict, total=False):
+    assetGroupId: Required[str]
+    linked: Required[float]
+    unlinked: Required[float]
+    validateOnly: Required[bool]
+
+
+class AssetGroupListingGroupFiltersReplaced(TypedDict, total=False):
+    assetGroupId: Required[str]
+    removed: Required[float]
+    created: Required[float]
+    validateOnly: Required[bool]
+
+
+class CreatedAdSet(TypedDict, total=False):
+    adSetId: Required[str | None]
+    platformAdSetId: Required[str]
+    campaignId: Required[str]
+
+
+class AdSetAssetsSitelinksItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    adGroupAssetResourceName: Required[str]
+    text: Required[str]
+    linkUrl: Required[str]
+    description1: Required[str]
+    description2: Required[str]
+
+
+class AdSetAssetsCalloutsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    adGroupAssetResourceName: Required[str]
+    calloutText: Required[str]
+
+
+class AdSetAssetsStructuredSnippetsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    adGroupAssetResourceName: Required[str]
+    header: Required[str]
+    values: Required[list[str]]
+
+
+class AdSetAssetsCallAssetsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    adGroupAssetResourceName: Required[str]
+    countryCode: Required[str]
+    phoneNumber: Required[str]
+    conversionReportingState: Required[str]
+    conversionAction: Required[str]
+    adSchedule: Required[list[GoogleAccountExtensionAssetOption1AdScheduleItem]]
+
+
+class AdSetAssetsImagesItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    adGroupAssetResourceName: Required[str]
+    imageUrl: Required[str]
+    width: Required[float]
+    height: Required[float]
+
+
+class AdSetAssetsOtherAssetsItem(TypedDict, total=False):
+    assetResourceName: Required[str]
+    adGroupAssetResourceName: Required[str]
+    assetId: Required[str]
+    fieldType: Required[str]
+    assetType: Required[str | None]
+    name: Required[str | None]
+    text: Required[str | None]
+    imageUrl: Required[str | None]
+
+
+class AdSetAssets(TypedDict, total=False):
+    adSetId: Required[str]
+    sitelinks: Required[list[AdSetAssetsSitelinksItem]]
+    callouts: Required[list[AdSetAssetsCalloutsItem]]
+    structuredSnippets: Required[list[AdSetAssetsStructuredSnippetsItem]]
+    callAssets: Required[list[AdSetAssetsCallAssetsItem]]
+    images: Required[list[AdSetAssetsImagesItem]]
+    otherAssets: Required[list[AdSetAssetsOtherAssetsItem]]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
+class AdSetAssetsAttached(TypedDict, total=False):
+    adSetId: Required[str]
+    sitelinkAssetResourceNames: Required[list[str]]
+    calloutAssetResourceNames: Required[list[str]]
+    structuredSnippetAssetResourceNames: Required[list[str]]
+    callAssetResourceNames: Required[list[str]]
+    imageAssetResourceNames: Required[list[str]]
 
 
 class CampaignAdScheduleScheduleItem(TypedDict, total=False):
@@ -18063,6 +18338,88 @@ class UpdateCampaignTargetingBody(TypedDict, total=False):
     audienceMode: Literal["observation", "targeting"]
 
 
+class ListAssetGroupsQuery(TypedDict, total=False):
+    campaignId: Required[str]
+
+
+class ListAssetGroupsResponse(TypedDict, total=False):
+    data: Required[list[AssetGroup]]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class CreateAssetGroupBodyAssetsItem(TypedDict, total=False):
+    fieldType: Required[str]
+    asset: str
+    text: str
+    imageUrl: str
+    youtubeVideoId: str
+
+
+class CreateAssetGroupBodyListingGroupFilter(TypedDict, total=False):
+    children: list[Schema0]
+
+
+class CreateAssetGroupBody(TypedDict, total=False):
+    campaignId: Required[str]
+    name: Required[str]
+    finalUrls: Required[list[str]]
+    finalMobileUrls: list[str]
+    path1: str
+    path2: str
+    status: Literal["ENABLED", "PAUSED"]
+    assets: list[CreateAssetGroupBodyAssetsItem]
+    listingGroupFilter: CreateAssetGroupBodyListingGroupFilter
+    validateOnly: bool
+
+
+class UpdateAssetGroupBody(TypedDict, total=False):
+    name: str
+    status: Literal["ENABLED", "PAUSED"]
+    finalUrls: list[str]
+    finalMobileUrls: list[str]
+    path1: str | None
+    path2: str | None
+    validateOnly: bool
+
+
+class DeleteAssetGroupQuery(TypedDict, total=False):
+    validateOnly: bool
+    stage: Literal["true", "false"]
+
+
+class CreateAssetGroupAssetsBodyUnlinkItem(TypedDict, total=False):
+    fieldType: Required[str]
+    asset: Required[str]
+
+
+class CreateAssetGroupAssetsBody(TypedDict, total=False):
+    link: list[CreateAssetGroupBodyAssetsItem]
+    unlink: list[CreateAssetGroupAssetsBodyUnlinkItem]
+    validateOnly: bool
+
+
+class UpdateAssetGroupListingGroupFiltersBody(TypedDict, total=False):
+    tree: Required[CreateAssetGroupBodyListingGroupFilter]
+    validateOnly: bool
+
+
+class CreateAdSetAssetsBody(TypedDict, total=False):
+    sitelinks: list[AdAccountAdRequestSitelinksItem]
+    callouts: list[str]
+    structuredSnippets: list[AdAccountAdRequestStructuredSnippetsItem]
+    callAssets: list[AdAccountAdRequestCallAssetsItem]
+    images: list[str]
+
+
+class UpdateAdSetAssetsBody(TypedDict, total=False):
+    updates: Required[list[UpdateAdAccountExtensionAssetsBodyUpdatesItem]]
+
+
+class DeleteAdSetAssetsBody(TypedDict, total=False):
+    assetResourceNames: Required[list[str]]
+    adGroupAssetResourceNames: Required[list[str]]
+
+
 class GetCampaignAdScheduleQuery(TypedDict, total=False):
     includePerformance: bool
     fromDate: str
@@ -18118,10 +18475,6 @@ class CreateCampaignAssetsBody(TypedDict, total=False):
     images: list[str]
     businessName: str
     businessLogo: str
-
-
-class UpdateCampaignAssetsBody(TypedDict, total=False):
-    updates: Required[list[UpdateAdAccountExtensionAssetsBodyUpdatesItem]]
 
 
 class DeleteCampaignAssetsBody(TypedDict, total=False):
@@ -26162,6 +26515,7 @@ GoogleAccountExtensionAssetAdded: TypeAlias = (
     | GoogleAccountExtensionAssetAddedOption4
 )
 AdLabel: TypeAlias = AdLabelOption1 | AdLabelOption2
+AssetGroupCreated: TypeAlias = AssetGroupCreatedOption1 | AssetGroupCreatedOption2
 CampaignNegativeKeywordListsChanged: TypeAlias = NegativeKeywordsChange
 NegativeKeyword: TypeAlias = GoogleNegativeKeywordListDetailKeywordsItem
 AdValidation: TypeAlias = AdSetValidation
@@ -26943,6 +27297,30 @@ DeleteCampaignResponse: TypeAlias = AdChange
 GetCampaignTargetingResponse: TypeAlias = CampaignTargeting
 UpdateCampaignTargetingQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignTargetingResponse: TypeAlias = CampaignTargeting | AdChange
+CreateAssetGroupQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateAssetGroupResponse: TypeAlias = AssetGroupCreated | AdChange
+GetAssetGroupResponse: TypeAlias = AssetGroupDetail
+UpdateAssetGroupQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAssetGroupResponse: TypeAlias = AssetGroupUpdated | AdChange
+DeleteAssetGroupResponse: TypeAlias = AdChange
+CreateAssetGroupAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateAssetGroupAssetsResponse: TypeAlias = AssetGroupAssetsEdited | AdChange
+UpdateAssetGroupListingGroupFiltersQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAssetGroupListingGroupFiltersResponse: TypeAlias = (
+    AssetGroupListingGroupFiltersReplaced | AdChange
+)
+CreateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateAdSetBody: TypeAlias = AdSetCreateRequest
+CreateAdSetResponse: TypeAlias = CreatedAdSet | AdChange
+ListAdSetAssetsResponse: TypeAlias = AdSetAssets
+CreateAdSetAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateAdSetAssetsResponse: TypeAlias = AdSetAssetsAttached | AdChange
+UpdateAdSetAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateAdSetAssetsResponse: TypeAlias = (
+    UpdateAdAccountExtensionAssetsResponseOption1 | AdChange
+)
+DeleteAdSetAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeleteAdSetAssetsResponse: TypeAlias = AdChange
 GetCampaignAdScheduleResponse: TypeAlias = CampaignAdSchedule
 UpdateCampaignAdScheduleQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignAdScheduleResponse: TypeAlias = CampaignAdScheduleWritten | AdChange
@@ -26960,6 +27338,7 @@ ListCampaignAssetsResponse: TypeAlias = CampaignAssets
 CreateCampaignAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateCampaignAssetsResponse: TypeAlias = CampaignAssetsAttached | AdChange
 UpdateCampaignAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignAssetsBody: TypeAlias = UpdateAdSetAssetsBody
 UpdateCampaignAssetsResponse: TypeAlias = (
     UpdateAdAccountExtensionAssetsResponseOption1 | AdChange
 )
@@ -27948,11 +28327,21 @@ __all__ = [
     "AdReviewCheck",
     "AdSearchTerm",
     "AdSet",
+    "AdSetAssets",
+    "AdSetAssetsAttached",
+    "AdSetAssetsCallAssetsItem",
+    "AdSetAssetsCalloutsItem",
+    "AdSetAssetsImagesItem",
+    "AdSetAssetsOtherAssetsItem",
+    "AdSetAssetsSitelinksItem",
+    "AdSetAssetsStructuredSnippetsItem",
     "AdSetAttributionSpecItem",
     "AdSetAudiences",
     "AdSetAudiencesAudienceOption1",
     "AdSetCopyJob",
     "AdSetCopyJobResultOption1",
+    "AdSetCreateRequest",
+    "AdSetCreateRequestPromotedObject",
     "AdSetLearningOption1",
     "AdSetTargeting",
     "AdSetTargetingCreativesItem",
@@ -28015,6 +28404,18 @@ __all__ = [
     "ApproveWhatsAppGroupJoinRequestsBody",
     "ApproveWhatsAppGroupJoinRequestsResponse",
     "AskManagedAdsOwnersResponse",
+    "AssetGroup",
+    "AssetGroupAssetsEdited",
+    "AssetGroupAssetsItem",
+    "AssetGroupAssetsItemPolicySummary",
+    "AssetGroupAssetsItemPolicySummaryPolicyTopicsItem",
+    "AssetGroupCreated",
+    "AssetGroupCreatedOption1",
+    "AssetGroupCreatedOption2",
+    "AssetGroupDetail",
+    "AssetGroupDetailListingGroupFiltersItem",
+    "AssetGroupListingGroupFiltersReplaced",
+    "AssetGroupUpdated",
     "AssignAdAccountUserBody",
     "AssignAdAccountUserQuery",
     "AssignAdAccountUserResponse",
@@ -28427,13 +28828,28 @@ __all__ = [
     "CreateAdCopyQuery",
     "CreateAdCopyResponse",
     "CreateAdReviewCheckResponse",
+    "CreateAdSetAssetsBody",
+    "CreateAdSetAssetsQuery",
+    "CreateAdSetAssetsResponse",
+    "CreateAdSetBody",
     "CreateAdSetCopyBody",
     "CreateAdSetCopyQuery",
     "CreateAdSetCopyResponse",
+    "CreateAdSetQuery",
+    "CreateAdSetResponse",
     "CreateAdsSyncBody",
     "CreateAdsSyncResponse",
     "CreateApiKeyBody",
     "CreateApiKeyResponse",
+    "CreateAssetGroupAssetsBody",
+    "CreateAssetGroupAssetsBodyUnlinkItem",
+    "CreateAssetGroupAssetsQuery",
+    "CreateAssetGroupAssetsResponse",
+    "CreateAssetGroupBody",
+    "CreateAssetGroupBodyAssetsItem",
+    "CreateAssetGroupBodyListingGroupFilter",
+    "CreateAssetGroupQuery",
+    "CreateAssetGroupResponse",
     "CreateAutomationBody",
     "CreateAutomationDryRunBody",
     "CreateAutomationDryRunResponse",
@@ -28930,6 +29346,7 @@ __all__ = [
     "CreateYouTubeVideoEditBody",
     "CreateYouTubeVideoEditResponse",
     "CreatedAdAccountCampaign",
+    "CreatedAdSet",
     "CreatedApiKey",
     "CreatedBroadcast",
     "CreatedBroadcastRecipientsOption1",
@@ -29030,9 +29447,14 @@ __all__ = [
     "DeleteAdAccountVideoResponse",
     "DeleteAdQuery",
     "DeleteAdResponse",
+    "DeleteAdSetAssetsBody",
+    "DeleteAdSetAssetsQuery",
+    "DeleteAdSetAssetsResponse",
     "DeleteAdSetQuery",
     "DeleteAdSetResponse",
     "DeleteApiKeyResponse",
+    "DeleteAssetGroupQuery",
+    "DeleteAssetGroupResponse",
     "DeleteAudienceQuery",
     "DeleteAudienceResponse",
     "DeleteAutomationEnrollmentResponse",
@@ -29498,6 +29920,7 @@ __all__ = [
     "GetAdSmartPlusReviewResponse",
     "GetAdUrlTagsResponse",
     "GetApiKeyResponse",
+    "GetAssetGroupResponse",
     "GetAudienceResponse",
     "GetAutomationApprovalResponse",
     "GetAutomationCatalogResponse",
@@ -30117,11 +30540,14 @@ __all__ = [
     "ListAdChangesItem",
     "ListAdChangesQuery",
     "ListAdChangesResponse",
+    "ListAdSetAssetsResponse",
     "ListAddressBookGroupsQuery",
     "ListAddressBookGroupsResponse",
     "ListApiKeysItem",
     "ListApiKeysQuery",
     "ListApiKeysResponse",
+    "ListAssetGroupsQuery",
+    "ListAssetGroupsResponse",
     "ListAutomationActionsItem",
     "ListAutomationActionsQuery",
     "ListAutomationActionsResponse",
@@ -31034,6 +31460,20 @@ __all__ = [
     "ScheduleEmailMessageBody",
     "ScheduleEmailMessageResponse",
     "ScheduledEmail",
+    "Schema0",
+    "Schema0DimensionOption1",
+    "Schema0DimensionOption1ProductBrand",
+    "Schema0DimensionOption2",
+    "Schema0DimensionOption2ProductCategory",
+    "Schema0DimensionOption3",
+    "Schema0DimensionOption3ProductType",
+    "Schema0DimensionOption4",
+    "Schema0DimensionOption5",
+    "Schema0DimensionOption5ProductCondition",
+    "Schema0DimensionOption6",
+    "Schema0DimensionOption6ProductChannel",
+    "Schema0DimensionOption7",
+    "Schema0DimensionOption7ProductCustomAttribute",
     "SearchAdAccountTargetingQuery",
     "SearchAdAccountTargetingResponse",
     "SearchAdLibraryItem",
@@ -31407,6 +31847,9 @@ __all__ = [
     "UpdateAdIdentityResponse",
     "UpdateAdQuery",
     "UpdateAdResponse",
+    "UpdateAdSetAssetsBody",
+    "UpdateAdSetAssetsQuery",
+    "UpdateAdSetAssetsResponse",
     "UpdateAdSetAudiencesBody",
     "UpdateAdSetAudiencesQuery",
     "UpdateAdSetAudiencesResponse",
@@ -31424,6 +31867,12 @@ __all__ = [
     "UpdateAdUrlTagsBodyCreative",
     "UpdateAdUrlTagsQuery",
     "UpdateAdUrlTagsResponse",
+    "UpdateAssetGroupBody",
+    "UpdateAssetGroupListingGroupFiltersBody",
+    "UpdateAssetGroupListingGroupFiltersQuery",
+    "UpdateAssetGroupListingGroupFiltersResponse",
+    "UpdateAssetGroupQuery",
+    "UpdateAssetGroupResponse",
     "UpdateAudienceBody",
     "UpdateAudienceBodyCombinedListRulesItem",
     "UpdateAudienceQuery",

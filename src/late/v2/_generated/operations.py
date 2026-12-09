@@ -1258,6 +1258,38 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateCampaignTargeting": OperationSpec(
         method="PATCH", path="/campaigns/{campaignId}/targeting"
     ),
+    "listAssetGroups": OperationSpec(method="GET", path="/asset-groups"),
+    "createAssetGroup": OperationSpec(
+        method="POST", path="/asset-groups", idempotency_required=True
+    ),
+    "getAssetGroup": OperationSpec(method="GET", path="/asset-groups/{assetGroupId}"),
+    "updateAssetGroup": OperationSpec(
+        method="PATCH", path="/asset-groups/{assetGroupId}"
+    ),
+    "deleteAssetGroup": OperationSpec(
+        method="DELETE", path="/asset-groups/{assetGroupId}"
+    ),
+    "createAssetGroupAssets": OperationSpec(
+        method="POST",
+        path="/asset-groups/{assetGroupId}/assets",
+        idempotency_required=True,
+    ),
+    "updateAssetGroupListingGroupFilters": OperationSpec(
+        method="PATCH", path="/asset-groups/{assetGroupId}/listing-group-filters"
+    ),
+    "createAdSet": OperationSpec(
+        method="POST", path="/ad-sets", idempotency_required=True
+    ),
+    "listAdSetAssets": OperationSpec(method="GET", path="/ad-sets/{adSetId}/assets"),
+    "createAdSetAssets": OperationSpec(
+        method="POST", path="/ad-sets/{adSetId}/assets", idempotency_required=True
+    ),
+    "updateAdSetAssets": OperationSpec(
+        method="PATCH", path="/ad-sets/{adSetId}/assets"
+    ),
+    "deleteAdSetAssets": OperationSpec(
+        method="DELETE", path="/ad-sets/{adSetId}/assets"
+    ),
     "getCampaignAdSchedule": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/ad-schedule"
     ),
