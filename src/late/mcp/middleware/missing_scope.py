@@ -7,10 +7,10 @@ a live account on 2026-11-24). A 403 the token's scope already covers (a team
 member with the group turned off, or a write scope that includes the read)
 stays the API's own error: re-linking cannot fix it.
 
-The steps key on the tool's first declared scope, not on all its x-oauth-scopes:
-the spec lists the :read scope on writes too, and the API now refuses a write
-to a token holding only the read, so a link with accounts:read but not
-accounts:write would otherwise get a bare error.
+Whether the refused tool reads or writes comes from its readOnlyHint, not from
+the order of its scopes: the spec lists the :read scope on writes too, and the
+API refuses a write to a token holding only the read, so a link with
+accounts:read but not accounts:write must still get the steps.
 """
 
 import json
@@ -26,7 +26,7 @@ from mcp.types import CallToolRequestParams, TextContent
 
 from late.client.exceptions import LateAPIError
 from late.mcp.telemetry import tool_call_logger
-from late.mcp.token_access import granted_scopes, reaches
+from late.mcp.token_access import granted_scopes, is_write, reaches
 
 _INSUFFICIENT_PERMISSIONS = "insufficient_permissions"
 
@@ -65,7 +65,9 @@ def _joined(areas: list[str]) -> str:
 
 
 def relink_instructions(
-    needed: str, granted: set[str] | frozenset[str] | None = None, offered: Sequence[str] = ()
+    needed: str,
+    granted: set[str] | frozenset[str] | None = None,
+    offered: Sequence[str] = (),
 ) -> str:
     """One line: what this ChatGPT connection cannot do, and the fix.
 
@@ -114,6 +116,31 @@ def _refused_for_a_group(cause: BaseException | None) -> bool:
     )
 
 
+async def _writes(
+    name: str,
+    reaching: Sequence[str],
+    context: MiddlewareContext[CallToolRequestParams],
+) -> bool:
+    """Whether the tool writes, from its readOnlyHint (a tool without the hint
+    writes). Falls back to its first declared scope only when the tool cannot
+    be looked up."""
+    ctx = context.fastmcp_context
+    if ctx is not None:
+        try:
+            tool = await ctx.fastmcp.get_tool(name)
+        except Exception:
+            tool = None
+        if tool is not None:
+            return is_write(tool)
+    return reaching[0].endswith(":write")
+
+
+def _needed_scope(reaching: Sequence[str], *, write: bool) -> str:
+    """The scope the refusal names: the tool's write scope for a write, its read scope for a read."""
+    suffix = ":write" if write else ":read"
+    return next((scope for scope in reaching if scope.endswith(suffix)), reaching[0])
+
+
 class MissingScopeMiddleware(Middleware):
     def __init__(
         self,
@@ -136,13 +163,15 @@ class MissingScopeMiddleware(Middleware):
             if not reaching or not _refused_for_a_group(exc.__cause__):
                 raise
             granted = _granted_scopes()
+            write = await _writes(context.message.name, reaching, context)
+            needed = _needed_scope(reaching, write=write)
             # Any scope that reaches the tool will do; a write needs a write one.
             relink_helps = granted is not None and not reaches(
-                granted, reaching, write=reaching[0].endswith(":write")
+                granted, reaching, write=write
             )
             _log_group_refusal(
                 tool=context.message.name,
-                needed=reaching[0],
+                needed=needed,
                 granted=granted,
                 challenged=relink_helps,
             )
@@ -152,9 +181,7 @@ class MissingScopeMiddleware(Middleware):
                 content=[
                     TextContent(
                         type="text",
-                        text=relink_instructions(
-                            reaching[0], granted, self._offered_scopes
-                        ),
+                        text=relink_instructions(needed, granted, self._offered_scopes),
                     )
                 ],
                 is_error=True,

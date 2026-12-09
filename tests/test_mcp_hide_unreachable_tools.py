@@ -335,3 +335,67 @@ def test_the_refusal_reads_an_earlier_full_list_as_every_scope(monkeypatch):
     token = AccessToken(token="t", client_id="zernio", scopes=[], claims={"scope": ORIGINAL_8})
     monkeypatch.setattr(missing_scope, "get_access_token", lambda: token)
     assert missing_scope._granted_scopes() == frozenset(OAUTH_SCOPES)
+
+
+# ---------------------------------------------------------------------------
+# Read or write comes from the refused tool's readOnlyHint
+# ---------------------------------------------------------------------------
+
+
+def _refusing_server(*, read_only: bool, scopes: list[str]):
+    from fastmcp import FastMCP
+    from fastmcp.exceptions import ToolError
+    from mcp.types import ToolAnnotations
+
+    from late.client.exceptions import LateAPIError
+    from late.mcp.middleware.missing_scope import MissingScopeMiddleware
+
+    server = FastMCP("refusing")
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=read_only))
+    def contacts_tool() -> str:
+        refusal = LateAPIError(
+            "refused",
+            status_code=403,
+            details={"code": "insufficient_permissions", "required_group": "contacts"},
+        )
+        raise ToolError("refused") from refusal
+
+    server.add_middleware(MissingScopeMiddleware(scopes_by_tool={"contacts_tool": scopes}))
+    return server
+
+
+async def _refusal_text(server, granted, monkeypatch) -> str:
+    monkeypatch.setattr(
+        "late.mcp.middleware.missing_scope._granted_scopes", lambda: frozenset(granted)
+    )
+    async with Client(server) as client:
+        result = await client.call_tool("contacts_tool", {}, raise_on_error=False)
+    assert result.is_error
+    return result.content[0].text
+
+
+async def test_a_write_listing_its_read_scope_first_still_asks_a_reader_for_full_access(monkeypatch):
+    # The read scope comes first, but the tool writes: holding the read does not reach it.
+    server = _refusing_server(read_only=False, scopes=["contacts:read", "automations:write"])
+
+    assert await _refusal_text(server, {"contacts:read"}, monkeypatch) == (
+        "This connection can only read contacts and webhooks. Reconnect Zernio in ChatGPT "
+        "and choose Full access to enable contacts and webhooks changes."
+    )
+
+
+async def test_a_read_listing_its_write_scope_first_is_reached_by_the_read(monkeypatch):
+    # The write scope comes first, but the tool only reads: the read reaches it, so
+    # re-linking cannot help and the API's own error stays.
+    server = _refusing_server(read_only=True, scopes=["automations:write", "contacts:read"])
+
+    assert "Reconnect Zernio" not in await _refusal_text(server, {"contacts:read"}, monkeypatch)
+
+
+async def test_a_read_the_link_lacks_names_the_read(monkeypatch):
+    server = _refusing_server(read_only=True, scopes=["automations:write", "contacts:read"])
+
+    assert (await _refusal_text(server, {"posts:read"}, monkeypatch)).startswith(
+        "This connection can't use contacts and webhooks."
+    )
