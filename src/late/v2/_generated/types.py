@@ -14071,9 +14071,11 @@ class Workspace(TypedDict, total=False):
     billing: WorkspaceBilling
 
 
-class MediaItem(TypedDict, total=False):
+class PostMediaItem(TypedDict, total=False):
     type: Literal["image", "video", "gif", "document"]
-    url: Required[str]
+    url: str
+    fileId: str
+    accountId: str
     filename: str
     size: float
     mimeType: str
@@ -14092,6 +14094,20 @@ class TiktokDestination(TypedDict, total=False):
     customMedia: list[MediaItem]
     scheduledFor: DestinationScheduledFor
     platformOptions: TikTokPlatformOptions
+
+
+class MediaItem(TypedDict, total=False):
+    type: Literal["image", "video", "gif", "document"]
+    url: Required[str]
+    filename: str
+    size: float
+    mimeType: str
+    width: float
+    height: float
+    title: str
+    altText: str
+    duration: float
+    thumbnail: str
 
 
 class TikTokPlatformOptionsMusicSoundInfo(TypedDict, total=False):
@@ -16015,7 +16031,7 @@ class Post(TypedDict, total=False):
     tags: Required[list[str]]
     hashtags: Required[list[str]]
     mentions: Required[list[str]]
-    mediaItems: Required[list[PostMediaItem]]
+    mediaItems: Required[list[PostMediaItemOutput]]
     platforms: Required[
         list[
             TiktokPostLeg
@@ -16040,20 +16056,6 @@ class Post(TypedDict, total=False):
     updatedAt: Required[str]
     metadata: dict[str, JsonValue]
     warnings: list[str]
-
-
-class PostMediaItem(TypedDict, total=False):
-    id: Required[str | None]
-    type: Required[str | None]
-    url: Required[str | None]
-    filename: Required[str | None]
-    mimeType: Required[str | None]
-    size: Required[float | None]
-    width: Required[float | None]
-    height: Required[float | None]
-    duration: Required[float | None]
-    altText: Required[str | None]
-    thumbnail: Required[str | None]
 
 
 class TiktokPostLegErrorOption1(TypedDict, total=False):
@@ -16919,6 +16921,20 @@ class NextQueueSlot(TypedDict, total=False):
     queueId: Required[str]
     timezone: Required[str]
     slot: Required[str]
+
+
+class PostMediaItemOutput(TypedDict, total=False):
+    id: Required[str | None]
+    type: Required[str | None]
+    url: Required[str | None]
+    filename: Required[str | None]
+    mimeType: Required[str | None]
+    size: Required[float | None]
+    width: Required[float | None]
+    height: Required[float | None]
+    duration: Required[float | None]
+    altText: Required[str | None]
+    thumbnail: Required[str | None]
 
 
 class PostJobValidationOutputResultsItem(TypedDict, total=False):
@@ -29437,7 +29453,7 @@ class ListPostsResponse(TypedDict, total=False):
 class CreatePostBody(TypedDict, total=False):
     content: str
     title: str
-    mediaItems: list[MediaItem]
+    mediaItems: list[PostMediaItem]
     platforms: list[
         TiktokDestination
         | InstagramDestination
@@ -36687,6 +36703,7 @@ __all__ = [
     "PostJobValidationResultsItem",
     "PostLike",
     "PostMediaItem",
+    "PostMediaItemOutput",
     "PostMetricAge",
     "PostMetricAuthenticity",
     "PostMetricAuthenticityReasonsItem",
