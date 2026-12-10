@@ -12183,6 +12183,48 @@ class BalanceChargedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class BalanceLowWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["balance_alert"]]
+
+
+class BalanceLowWebhookData(TypedDict, total=False):
+    fundingUrl: Required[str]
+    object: Required[BalanceAlert | BalanceLowWebhookDataObjectOption2]
+    legId: str
+
+
+class BalanceLowWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["balance.low"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BalanceLowWebhookData]
+    dataTruncated: Literal[True]
+
+
+class BalanceAlert(TypedDict, total=False):
+    id: Required[str]
+    spendableCents: Required[int]
+    alertBelowCents: int
+
+
+class BalanceEmptyWebhookData(TypedDict, total=False):
+    code: Required[Literal["insufficient_balance", "usage_limit_reached"]]
+    fundingUrl: Required[str]
+    object: Required[BalanceAlert | BalanceLowWebhookDataObjectOption2]
+    legId: str
+
+
+class BalanceEmptyWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["balance.empty"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BalanceEmptyWebhookData]
+    dataTruncated: Literal[True]
+
+
 class CreatorCampaignPayTerms(TypedDict, total=False):
     state: Required[Literal["open", "increase_only", "locked"]]
     reason: Required[Literal["closed", "started", "earned", "joined"] | None]
@@ -12920,6 +12962,55 @@ class SupportRunFailedWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[SupportRunCompletedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class BillingPublishingBlockedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["publishing_suspension"]]
+
+
+class BillingPublishingBlockedWebhookData(TypedDict, total=False):
+    billingUrl: Required[str]
+    object: Required[
+        PublishingSuspension | BillingPublishingBlockedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class BillingPublishingBlockedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["billing.publishing_blocked"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BillingPublishingBlockedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class PublishingSuspension(TypedDict, total=False):
+    id: Required[str]
+    suspended: Required[bool]
+    suspendedAt: Required[str | None]
+    reason: Required[
+        Literal["payment_failed", "no_payment_method", "invalid_billing_address"] | None
+    ]
+
+
+class BillingPublishingUnblockedWebhookData(TypedDict, total=False):
+    blockedAt: Required[str | None]
+    unblockedAt: Required[str]
+    object: Required[
+        PublishingSuspension | BillingPublishingBlockedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class BillingPublishingUnblockedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["billing.publishing_unblocked"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BillingPublishingUnblockedWebhookData]
     dataTruncated: Literal[True]
 
 
@@ -28087,6 +28178,10 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_draft.revision_requested",
                 "campaign_draft.rejected",
                 "balance.charged",
+                "balance.low",
+                "balance.empty",
+                "billing.publishing_blocked",
+                "billing.publishing_unblocked",
                 "managed_ads.application.submitted",
                 "managed_ads.application.needs_info",
                 "managed_ads.application.approved",
@@ -28272,6 +28367,10 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_draft.revision_requested",
             "campaign_draft.rejected",
             "balance.charged",
+            "balance.low",
+            "balance.empty",
+            "billing.publishing_blocked",
+            "billing.publishing_unblocked",
             "managed_ads.application.submitted",
             "managed_ads.application.needs_info",
             "managed_ads.application.approved",
@@ -33145,13 +33244,19 @@ __all__ = [
     "BacktestAutomationQuery",
     "BacktestAutomationResponse",
     "Balance",
+    "BalanceAlert",
     "BalanceAutoRecharge",
     "BalanceChargedWebhook",
     "BalanceChargedWebhookData",
     "BalanceChargedWebhookDataBalance",
     "BalanceChargedWebhookDataCardOption1",
     "BalanceChargedWebhookDataObjectOption2",
+    "BalanceEmptyWebhook",
+    "BalanceEmptyWebhookData",
     "BalanceHostedTopUp",
+    "BalanceLowWebhook",
+    "BalanceLowWebhookData",
+    "BalanceLowWebhookDataObjectOption2",
     "BalancePendingReleasesItem",
     "BalanceRecentCreditRechargesItem",
     "BalanceTopUp",
@@ -33171,6 +33276,11 @@ __all__ = [
     "BillingPeriod",
     "BillingPlan",
     "BillingPlanLimitsOption1",
+    "BillingPublishingBlockedWebhook",
+    "BillingPublishingBlockedWebhookData",
+    "BillingPublishingBlockedWebhookDataObjectOption2",
+    "BillingPublishingUnblockedWebhook",
+    "BillingPublishingUnblockedWebhookData",
     "BillingReactivation",
     "BillingStatus",
     "BlockAccountUserBody",
@@ -36383,6 +36493,7 @@ __all__ = [
     "PublishingLimitsOption2Creator",
     "PublishingLimitsOption2PostingLimits",
     "PublishingLimitsOption2PrivacyLevelsItem",
+    "PublishingSuspension",
     "PurchasePhoneNumberBody",
     "PurchasePhoneNumberResponse",
     "PurchasePhoneNumberResponseDocumentsOption1",
