@@ -1822,6 +1822,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteBlogArticle": OperationSpec(
         method="DELETE", path="/blogs/{blogId}/articles/{articleId}"
     ),
+    "listBlogDeliveries": OperationSpec(
+        method="GET", path="/blogs/{blogId}/deliveries", cursor="query"
+    ),
+    "createBlogTestDelivery": OperationSpec(method="POST", path="/blogs/{blogId}/test"),
     "listOperations": OperationSpec(method="GET", path="/operations"),
     "listDiscordMembers": OperationSpec(
         method="GET", path="/channels/discord/{accountId}/members", cursor="query"

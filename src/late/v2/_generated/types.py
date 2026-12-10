@@ -8876,6 +8876,24 @@ class DeletedBlogArticle(TypedDict, total=False):
     articleId: Required[str]
 
 
+class BlogDelivery(TypedDict, total=False):
+    id: Required[str]
+    articleId: Required[str | None]
+    test: Required[bool]
+    status: Required[Literal["delivered", "failed"]]
+    statusCode: Required[int | None]
+    error: Required[str | None]
+    durationMs: Required[int]
+    attemptedAt: Required[str]
+
+
+class BlogTestDelivery(TypedDict, total=False):
+    deliveryId: Required[str]
+    delivered: Required[bool]
+    statusCode: Required[int | None]
+    error: Required[str | None]
+
+
 class OperationSummary(TypedDict, total=False):
     operationId: Required[str]
     method: Required[str]
@@ -24995,6 +25013,17 @@ class UpdateBlogArticleBody(TypedDict, total=False):
     fieldData: dict[str, JsonValue]
 
 
+class ListBlogDeliveriesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    articleId: str
+
+
+class ListBlogDeliveriesResponse(TypedDict, total=False):
+    data: Required[list[BlogDelivery]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
 class ListOperationsQuery(TypedDict, total=False):
     q: str
 
@@ -33433,6 +33462,8 @@ UnscheduleBlogArticlesResponse: TypeAlias = UnscheduledBlogArticles
 GetBlogArticleResponse: TypeAlias = BlogArticle
 UpdateBlogArticleResponse: TypeAlias = BlogArticle
 DeleteBlogArticleResponse: TypeAlias = DeletedBlogArticle
+ListBlogDeliveriesItem: TypeAlias = BlogDelivery
+CreateBlogTestDeliveryResponse: TypeAlias = BlogTestDelivery
 ListDiscordMembersQuery: TypeAlias = ListOAuthAppsQuery
 ListDiscordMembersItem: TypeAlias = DiscordMember
 GetDiscordMemberResponse: TypeAlias = DiscordMember
@@ -34623,6 +34654,8 @@ __all__ = [
     "BlogArticlePublishedWebhookDataObjectOption2",
     "BlogArticleResult",
     "BlogArticleResultErrorOption1",
+    "BlogDelivery",
+    "BlogTestDelivery",
     "BlueskyDestination",
     "BlueskyPlatformOptions",
     "BlueskyPostLeg",
@@ -35163,6 +35196,7 @@ __all__ = [
     "CreateBlogArticleResponse",
     "CreateBlogBody",
     "CreateBlogResponse",
+    "CreateBlogTestDeliveryResponse",
     "CreateBrandedCallingBusinessBody",
     "CreateBrandedCallingBusinessBodyBillingContact",
     "CreateBrandedCallingBusinessBodyOrganizationContact",
@@ -37083,6 +37117,9 @@ __all__ = [
     "ListBlogArticlesItem",
     "ListBlogArticlesQuery",
     "ListBlogArticlesResponse",
+    "ListBlogDeliveriesItem",
+    "ListBlogDeliveriesQuery",
+    "ListBlogDeliveriesResponse",
     "ListBlogDraftsItem",
     "ListBlogDraftsQuery",
     "ListBlogDraftsResponse",
