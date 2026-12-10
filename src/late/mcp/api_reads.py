@@ -38,9 +38,10 @@ def _segments(path: str) -> list[str]:
 
 
 def _matches(pattern: str, segments: list[str]) -> bool:
+    """Only a pattern's `*` matches a spec path's `{param}`, as the API matches real paths."""
     wanted = _segments(pattern)
     return len(wanted) == len(segments) and all(
-        w == "*" or s.startswith("{") or w == s for w, s in zip(wanted, segments, strict=True)
+        w == "*" or w == s for w, s in zip(wanted, segments, strict=True)
     )
 
 

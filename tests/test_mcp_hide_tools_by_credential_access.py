@@ -1,6 +1,6 @@
 """tools/list shows only the tools the credential's resource groups allow, API keys included.
 
-The verify answer names the groups refused to the credential (a restricted API
+The v2 verify answer's `access` (asked alongside the v1 verify, cached with it) names the groups refused to the credential (a restricted API
 key's own, a connector's, and those turned off for the member who owns it,
 merged by the API), the groups it may only read, whether it writes nothing,
 and whether it is itself restricted (then admin-plane operations always 403).
@@ -43,16 +43,20 @@ def anyio_backend():
 
 
 def _verify_answer(**access) -> dict:
-    return {"valid": True, "userId": "u1", "authType": "api_key", "scope": None, **access}
+    """A v1 verify answer, with `access` as the v2 verify answer gives it (in tests only)."""
+    answer = {"valid": True, "userId": "u1", "authType": "api_key", "scope": None}
+    if access:
+        answer["access"] = access
+    return answer
 
 
 @pytest.fixture
 def caller(monkeypatch):
-    """Sign the in-memory client in with the claims a verify answer gives."""
+    """Sign the in-memory client in with the claims the v1 and v2 verify answers give."""
 
     def sign_in(answer: dict) -> None:
-        response = httpx.Response(200, json=answer)
-        claims = mcp_auth._identity_in(response)
+        response = httpx.Response(200, json={k: v for k, v in answer.items() if k != "access"})
+        claims = {**mcp_auth._identity_in(response), **mcp_auth.access_claims(answer.get("access"))}
         token = AccessToken(token="t", client_id="zernio", scopes=[], claims=claims)
         monkeypatch.setattr(token_access, "get_access_token", lambda: token)
 
@@ -75,30 +79,27 @@ async def _search_names(query: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def test_the_verify_answer_becomes_claims_and_access():
-    claims = mcp_auth._identity_in(
-        httpx.Response(
-            200,
-            json=_verify_answer(
-                disabledResourceGroups=["messages", "ads"],
-                readOnlyResourceGroups=["accounts"],
-                readOnly=False,
-                restricted=True,
-            ),
-        )
+def test_the_v2_access_becomes_claims():
+    claims = mcp_auth.access_claims(
+        {
+            "disabledResourceGroups": ["messages", "ads"],
+            "readOnlyResourceGroups": ["accounts"],
+            "readOnly": False,
+            "restricted": True,
+        }
     )
     assert claims == {
-        "user_id": "u1",
         "disabled_groups": "messages ads",
         "read_only_groups": "accounts",
         "read_only": "0",
         "restricted": "1",
     }
+    assert mcp_auth.access_claims(None) == {}
+    assert mcp_auth.access_claims({"disabledResourceGroups": "ads"}) == {}
 
 
-def test_a_verify_answer_without_access_fields_grants_everything():
-    claims = mcp_auth._identity_in(httpx.Response(200, json=_verify_answer()))
-    assert claims == {"user_id": "u1"}
+def test_a_verify_answer_without_access_grants_everything():
+    assert mcp_auth._identity_in(httpx.Response(200, json=_verify_answer())) == {"user_id": "u1"}
     access = token_access.access_of(None, "", "", False, False)
     assert access.sees_everything
 
@@ -222,26 +223,35 @@ async def test_mcp_restricted_key_hides_inbox_and_admin_plane(caller):
     assert (await _search_names("create api key"))[0] == "api_keys_create_api_key"
 
 
-async def test_mcp_member_restriction_through_a_full_key_comes_from_the_verify_answer(monkeypatch):
-    # The API merges the member's disabled groups into the key's answer; the
-    # verifier keeps them on the grant, so the cached grant still hides them.
+def _clear_auth_caches():
     mcp_auth._VERIFIED_AT.clear()
     mcp_auth._IDENTITY_BY_TOKEN.clear()
+    mcp_auth._ACCESS_BY_TOKEN.clear()
+
+
+async def test_mcp_member_restriction_through_a_full_key_comes_from_the_v2_verify(monkeypatch):
+    # The API merges the member's disabled groups into the key's v2 `access`; the
+    # verifier keeps them on the grant, so the cached grant still hides them.
+    _clear_auth_caches()
     with respx.mock:
-        respx.get(mcp_auth._VERIFY_URL).mock(
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
+        v2 = respx.get(mcp_auth._ACCESS_URL).mock(
             return_value=httpx.Response(
                 200,
-                json=_verify_answer(
-                    disabledResourceGroups=["analytics", "webhooks"],
-                    readOnlyResourceGroups=[],
-                    readOnly=False,
-                    restricted=False,
-                ),
+                json={
+                    "access": {
+                        "disabledResourceGroups": ["analytics", "webhooks"],
+                        "readOnlyResourceGroups": [],
+                        "readOnly": False,
+                        "restricted": False,
+                    }
+                },
             )
         )
         verifier = ZernioTokenVerifier()
         granted = await verifier.verify_token("sk_member_key")
         cached = await verifier.verify_token("sk_member_key")
+    assert v2.call_count == 1
     assert cached.claims["resolved_by"] == "cache"
     assert cached.claims["disabled_groups"] == "analytics webhooks"
 
@@ -252,6 +262,58 @@ async def test_mcp_member_restriction_through_a_full_key_comes_from_the_verify_a
     # The key itself is not restricted: its admin-plane tools stay.
     found = await _search_names("create api key")
     assert found[0] == "api_keys_create_api_key"
+
+
+@pytest.mark.parametrize(
+    "v2_answer",
+    [
+        httpx.Response(500),
+        httpx.Response(404),
+        httpx.Response(200, json={"apiKeyId": "k"}),
+        httpx.ConnectError("down"),
+    ],
+    ids=["5xx", "404", "no-access", "unreachable"],
+)
+async def test_a_failing_v2_verify_never_fails_auth_and_hides_nothing(v2_answer):
+    _clear_auth_caches()
+    with respx.mock:
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
+        route = respx.get(mcp_auth._ACCESS_URL)
+        if isinstance(v2_answer, Exception):
+            route.mock(side_effect=v2_answer)
+        else:
+            route.mock(return_value=v2_answer)
+        granted = await ZernioTokenVerifier().verify_token("sk_key")
+    assert granted is not None
+    assert not {"disabled_groups", "read_only_groups", "read_only", "restricted"} & set(granted.claims)
+
+
+async def test_a_slow_v2_verify_does_not_hold_auth(monkeypatch):
+    _clear_auth_caches()
+    monkeypatch.setattr(mcp_auth, "_ACCESS_WAIT_SECONDS", 0.05)
+
+    async def slow(_request):
+        import asyncio
+
+        await asyncio.sleep(0.5)
+        return httpx.Response(200, json={"access": {"disabledResourceGroups": ["ads"]}})
+
+    with respx.mock:
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
+        respx.get(mcp_auth._ACCESS_URL).mock(side_effect=slow)
+        granted = await ZernioTokenVerifier().verify_token("sk_slow")
+    assert "disabled_groups" not in granted.claims
+
+
+async def test_a_rejected_token_keeps_no_access():
+    _clear_auth_caches()
+    with respx.mock:
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(401))
+        respx.get(mcp_auth._ACCESS_URL).mock(
+            return_value=httpx.Response(200, json={"access": {"disabledResourceGroups": ["ads"]}})
+        )
+        assert await ZernioTokenVerifier().verify_token("sk_bad") is None
+    assert not mcp_auth._ACCESS_BY_TOKEN
 
 
 # ---------------------------------------------------------------------------

@@ -80,6 +80,16 @@ _VERIFY_URL = os.getenv("MCP_VERIFY_URL", "https://zernio.com/api/v1/auth/verify
 # Generous because a slow answer is still an answer: only an exception here
 # costs the caller its verdict.
 _VERIFY_TIMEOUT = 10.0
+# What the credential may reach (its resource groups, late.mcp.token_access)
+# comes from the v2 verify answer's `access`, asked alongside the v1 verify and
+# on the same cadence. It only narrows tools/list: any error, a slow answer or a
+# missing field lists every tool, and it never decides or delays auth beyond
+# _ACCESS_WAIT_SECONDS.
+_ACCESS_URL = os.getenv("MCP_ACCESS_URL", "https://api.zernio.com/v2/auth/verify")
+_ACCESS_TIMEOUT = 5.0
+# How long a fresh verification waits for the access answer once the v1 verify
+# has answered; a later answer is still cached for the next request.
+_ACCESS_WAIT_SECONDS = 1.0
 
 # Positive-only verification cache: sha256(token) -> monotonic timestamp of the
 # last upstream confirmation. Positives only, so an attacker cannot grow it by
@@ -94,6 +104,8 @@ _VERIFIED_CACHE_MAX = 10_000
 # user id and, for an OAuth token, its granted scope and OAuth client. Kept so a grant served
 # from cache still says whose token it is and what it may reach.
 _IDENTITY_BY_TOKEN: OrderedDict[str, dict[str, str]] = OrderedDict()
+# sha256(token) -> the access claims of its last v2 verify answer (see _ACCESS_URL).
+_ACCESS_BY_TOKEN: OrderedDict[str, dict[str, str]] = OrderedDict()
 # How long a confirmed answer stands before the next request asks upstream
 # again. An API key is revoked by hand in the dashboard and an MCP session
 # re-presents it for hours, so 10 minutes of reuse is the right trade. An
@@ -173,12 +185,15 @@ def _touch(token_key: str) -> None:
             _VERIFIED_AT.move_to_end(token_key)
         if token_key in _IDENTITY_BY_TOKEN:
             _IDENTITY_BY_TOKEN.move_to_end(token_key)
+        if token_key in _ACCESS_BY_TOKEN:
+            _ACCESS_BY_TOKEN.move_to_end(token_key)
 
 
 def _forget(token_key: str) -> None:
     with _VERIFIED_CACHE_LOCK:
         _VERIFIED_AT.pop(token_key, None)
         _IDENTITY_BY_TOKEN.pop(token_key, None)
+        _ACCESS_BY_TOKEN.pop(token_key, None)
 
 
 def _remember_identity(token_key: str, identity: dict[str, str]) -> None:
@@ -189,9 +204,20 @@ def _remember_identity(token_key: str, identity: dict[str, str]) -> None:
             _IDENTITY_BY_TOKEN.popitem(last=False)
 
 
+def _remember_access(token_key: str, access: dict[str, str]) -> None:
+    with _VERIFIED_CACHE_LOCK:
+        if not access:
+            _ACCESS_BY_TOKEN.pop(token_key, None)
+            return
+        _ACCESS_BY_TOKEN[token_key] = access
+        _ACCESS_BY_TOKEN.move_to_end(token_key)
+        while len(_ACCESS_BY_TOKEN) > _VERIFIED_CACHE_MAX:
+            _ACCESS_BY_TOKEN.popitem(last=False)
+
+
 # Grant claims for what the credential may reach (late.mcp.token_access), from
-# the verify answer: group lists space-joined, flags "1" or "0". Absent when the
-# answer does not carry them, which lists every tool as before.
+# the v2 verify answer's `access`: group lists space-joined, flags "1" or "0".
+# Absent when the answer does not carry them, which lists every tool as before.
 DISABLED_GROUPS_CLAIM = "disabled_groups"
 READ_ONLY_GROUPS_CLAIM = "read_only_groups"
 READ_ONLY_CLAIM = "read_only"
@@ -208,7 +234,11 @@ def _flag(value: object) -> str | None:
     return ("1" if value else "0") if isinstance(value, bool) else None
 
 
-def _access_in(body: Mapping[str, object]) -> dict[str, str]:
+def access_claims(access: object) -> dict[str, str]:
+    """The grant claims of a v2 verify answer's `access` object; none when it is not one."""
+    if not isinstance(access, Mapping):
+        return {}
+    body = access
     named = {
         DISABLED_GROUPS_CLAIM: _group_list(body.get("disabledResourceGroups")),
         READ_ONLY_GROUPS_CLAIM: _group_list(body.get("readOnlyResourceGroups")),
@@ -219,7 +249,7 @@ def _access_in(body: Mapping[str, object]) -> dict[str, str]:
 
 
 def _identity_in(response: httpx.Response) -> dict[str, str]:
-    """The user id, OAuth scope, OAuth client and access a verify answer names, as grant claims."""
+    """The user id, OAuth scope and OAuth client a verify answer names, as grant claims."""
     try:
         body = response.json()
     except ValueError:
@@ -238,8 +268,6 @@ def _identity_in(response: httpx.Response) -> dict[str, str]:
         for claim, value in named.items()
         if isinstance(value, str) and value
     }
-    if identity:
-        identity.update(_access_in(body))
     return identity
 
 
@@ -280,8 +308,47 @@ def _new_verify_client() -> httpx.AsyncClient:
     )
 
 
+async def fetch_access(token: str, *, client: httpx.AsyncClient | None = None) -> dict[str, str]:
+    """The access claims the v2 verify answer gives this bearer; none on any failure."""
+    owns_client = client is None
+    client = client or httpx.AsyncClient()
+    try:
+        response = await client.get(
+            _ACCESS_URL,
+            headers={"Authorization": f"Bearer {token}", "User-Agent": mcp_user_agent()},
+            timeout=_ACCESS_TIMEOUT,
+        )
+        if response.status_code != 200:
+            return {}
+        body = response.json()
+        return access_claims(body.get("access")) if isinstance(body, dict) else {}
+    except Exception as exc:
+        logger.info("Zernio access lookup failed: %s", type(exc).__name__)
+        return {}
+    finally:
+        if owns_client:
+            await client.aclose()
+
+
+def _start_access_lookup(
+    token: str, client: httpx.AsyncClient | None
+) -> asyncio.Task[None] | None:
+    """Ask the v2 verify for the token's access, on its own client; None when not asked."""
+    if client is None:
+        return None
+    token_key = token_cache_key(token)
+
+    async def look_up() -> None:
+        _remember_access(token_key, await fetch_access(token, client=client))
+
+    return asyncio.ensure_future(look_up())
+
+
 async def verify_late_api_key(
-    api_key: str, *, client: httpx.AsyncClient | None = None
+    api_key: str,
+    *,
+    client: httpx.AsyncClient | None = None,
+    access_client: httpx.AsyncClient | None = None,
 ) -> Verification:
     """Ask the Zernio API whether this bearer is a real credential.
 
@@ -292,6 +359,8 @@ async def verify_late_api_key(
     Without a client this opens and closes one per call; ZernioTokenVerifier
     passes its long-lived client so verifications reuse warm connections.
     """
+    # Asked at the same time so a fresh verification rarely waits for it.
+    access_lookup = _start_access_lookup(api_key, access_client)
     owns_client = client is None
     client = client or httpx.AsyncClient()
     try:
@@ -308,6 +377,8 @@ async def verify_late_api_key(
         # because the previous silent `return False` is why a 26h auth
         # outage ran with a green /health and no alert.
         logger.warning("Zernio token verification unreachable: %s", type(exc).__name__)
+        if access_lookup:
+            access_lookup.cancel()
         return Verification.UNKNOWN
     finally:
         if owns_client:
@@ -325,6 +396,11 @@ async def verify_late_api_key(
         logger.warning("Zernio token verification named no OAuth client")
     if identity:
         _remember_identity(token_cache_key(api_key), identity)
+    if access_lookup and verdict is Verification.VALID:
+        # Bounded and never raises: a late answer still lands in the cache.
+        await asyncio.wait({access_lookup}, timeout=_ACCESS_WAIT_SECONDS)
+    elif access_lookup:
+        access_lookup.cancel()
     if verdict is Verification.UNKNOWN:
         logger.warning(
             "Zernio token verification inconclusive: HTTP %s",
@@ -344,9 +420,17 @@ class ZernioTokenVerifier(TokenVerifier):
     static API key works here just as well as an issued OAuth token.
     """
 
-    def __init__(self, *, client: httpx.AsyncClient | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        client: httpx.AsyncClient | None = None,
+        access_client: httpx.AsyncClient | None = None,
+    ) -> None:
         super().__init__()
         self._client = client or _new_verify_client()
+        # The access lookup (_ACCESS_URL) runs on its own client: by default when
+        # the verifier makes its clients, only when given one otherwise.
+        self._access_client = access_client or (None if client else _new_verify_client())
 
     async def verify_token(self, token: str) -> AccessToken | None:
         token_key = token_cache_key(token)
@@ -409,7 +493,9 @@ class ZernioTokenVerifier(TokenVerifier):
         task = _IN_FLIGHT.get(token_key)
         if task is None:
             task = asyncio.ensure_future(
-                verify_late_api_key(token, client=self._client)
+                verify_late_api_key(
+                    token, client=self._client, access_client=self._access_client
+                )
             )
             _IN_FLIGHT[token_key] = task
             task.add_done_callback(lambda done: _release_in_flight(token_key, done))
@@ -423,6 +509,7 @@ class ZernioTokenVerifier(TokenVerifier):
             "waited_ms": waited_ms,
         }
         claims.update(_IDENTITY_BY_TOKEN.get(token_cache_key(token), {}))
+        claims.update(_ACCESS_BY_TOKEN.get(token_cache_key(token), {}))
         return AccessToken(
             token=token,
             client_id="zernio",
