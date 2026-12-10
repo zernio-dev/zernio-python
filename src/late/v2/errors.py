@@ -100,6 +100,13 @@ def _job_message(*, job_id: str, reason: JobFailureReason, job: Job | None) -> s
     )
 
 
+_NOT_IMPLEMENTED = 501
+
+
+def _is_retryable_status(status: int) -> bool:
+    return status == 429 or (status >= 500 and status != _NOT_IMPLEMENTED)
+
+
 def error_from_response(response: httpx.Response) -> ZernioV2Error:
     envelope = _envelope_of(response)
     header_request_id = response.headers.get("x-request-id")
@@ -112,7 +119,7 @@ def error_from_response(response: httpx.Response) -> ZernioV2Error:
             message=envelope
             if isinstance(envelope, str)
             else f"HTTP {response.status_code} {response.reason_phrase}".strip(),
-            retryable=False,
+            retryable=_is_retryable_status(response.status_code),
             request_id=header_request_id,
         )
     return ZernioV2Error(
