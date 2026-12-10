@@ -12222,6 +12222,87 @@ class CampaignDraftRejectedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class CampaignPayoutPayableWebhookDataPayout(TypedDict, total=False):
+    payableCents: Required[int]
+
+
+class CampaignPayoutPayableWebhookData(TypedDict, total=False):
+    payout: Required[CampaignPayoutPayableWebhookDataPayout]
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignPayoutPayableWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout.payable"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutPayableWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignPayoutSettledWebhookDataPayoutSettlement(TypedDict, total=False):
+    entryId: Required[str]
+    amountCents: Required[int]
+    externalReference: Required[str | None]
+    recorded: Required[bool]
+    transferId: str
+    feeCents: int
+    totalCents: int
+
+
+class CampaignPayoutSettledWebhookDataPayout(TypedDict, total=False):
+    payableCents: Required[int]
+    settlement: Required[CampaignPayoutSettledWebhookDataPayoutSettlement]
+
+
+class CampaignPayoutSettledWebhookData(TypedDict, total=False):
+    payout: Required[CampaignPayoutSettledWebhookDataPayout]
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignPayoutSettledWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout.settled"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutSettledWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignPayoutFailedWebhookDataPayoutFailure(TypedDict, total=False):
+    transferId: Required[str]
+    amountCents: Required[int]
+    reason: Required[Literal["returned", "stale", "reversed"]]
+
+
+class CampaignPayoutFailedWebhookDataPayout(TypedDict, total=False):
+    payableCents: Required[int]
+    failure: Required[CampaignPayoutFailedWebhookDataPayoutFailure]
+
+
+class CampaignPayoutFailedWebhookData(TypedDict, total=False):
+    payout: Required[CampaignPayoutFailedWebhookDataPayout]
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignPayoutFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutFailedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class BalanceChargedWebhookDataCardOption1(TypedDict, total=False):
     brand: Required[str]
     last4: Required[str | None]
@@ -28324,6 +28405,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_draft.approved",
                 "campaign_draft.revision_requested",
                 "campaign_draft.rejected",
+                "campaign_payout.payable",
+                "campaign_payout.settled",
+                "campaign_payout.failed",
                 "balance.charged",
                 "balance.low",
                 "balance.empty",
@@ -28516,6 +28600,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_draft.approved",
             "campaign_draft.revision_requested",
             "campaign_draft.rejected",
+            "campaign_payout.payable",
+            "campaign_payout.settled",
+            "campaign_payout.failed",
             "balance.charged",
             "balance.low",
             "balance.empty",
@@ -33566,6 +33653,17 @@ __all__ = [
     "CampaignParticipantRemovedWebhook",
     "CampaignParticipantRemovedWebhookData",
     "CampaignParticipantSuspendedWebhook",
+    "CampaignPayoutFailedWebhook",
+    "CampaignPayoutFailedWebhookData",
+    "CampaignPayoutFailedWebhookDataPayout",
+    "CampaignPayoutFailedWebhookDataPayoutFailure",
+    "CampaignPayoutPayableWebhook",
+    "CampaignPayoutPayableWebhookData",
+    "CampaignPayoutPayableWebhookDataPayout",
+    "CampaignPayoutSettledWebhook",
+    "CampaignPayoutSettledWebhookData",
+    "CampaignPayoutSettledWebhookDataPayout",
+    "CampaignPayoutSettledWebhookDataPayoutSettlement",
     "CampaignResultMetric",
     "CampaignResultsUploadJob",
     "CampaignResultsUploadJobResult",
