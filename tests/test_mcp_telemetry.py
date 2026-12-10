@@ -801,3 +801,77 @@ async def test_sentry_names_the_user_on_the_transaction_and_its_errors_only(
     assert transaction["user"]["id"] == "u" * 24
     assert error["user"]["id"] == "u" * 24
     assert sentry_sdk.get_isolation_scope()._user is None
+
+
+def _profile_server() -> FastMCP:
+    server = FastMCP("t")
+
+    @server.tool
+    def list_accounts(profile_id: str | None = None) -> str:  # noqa: ARG001
+        return "ok"
+
+    @server.tool
+    def list_posts(profileId: str | None = None) -> str:  # noqa: ARG001, N803
+        return "ok"
+
+    @server.tool
+    def call_operation(operation_id: str, arguments: dict | None = None) -> str:  # noqa: ARG001
+        return "ok"
+
+    server.add_middleware(ToolTelemetryMiddleware("v2"))
+    return server
+
+
+PROFILE = "6630f0c2a1b2c3d4e5f60718"
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        ("list_accounts", {"profile_id": PROFILE}),
+        ("list_posts", {"profileId": PROFILE}),
+        ("call_operation", {"operation_id": "listPosts", "arguments": {"profileId": PROFILE, "limit": 5}}),
+        (
+            "call_operation",
+            {"operation_id": "createPost", "arguments": {"body": {"profileId": PROFILE, "content": "hello"}}},
+        ),
+    ],
+)
+async def test_the_profile_a_call_acts_on_is_logged_and_no_other_argument(
+    caplog, tool, arguments
+) -> None:
+    caplog.set_level(logging.INFO, logger="late.mcp.tools")
+
+    async with Client(_profile_server()) as client:
+        await client.call_tool(tool, arguments, raise_on_error=False)
+
+    [line] = _logged(caplog)
+    assert line["profile_id"] == PROFILE
+    assert "hello" not in json.dumps(line)
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {},
+        {"profile_id": "not an id; it has spaces"},
+        {"profile_id": "hello"},
+        {"profile_id": PROFILE + "0"},
+    ],
+)
+async def test_a_call_without_an_id_shaped_profile_logs_none(caplog, arguments) -> None:
+    caplog.set_level(logging.INFO, logger="late.mcp.tools")
+
+    async with Client(_profile_server()) as client:
+        await client.call_tool("list_accounts", arguments, raise_on_error=False)
+
+    [line] = _logged(caplog)
+    assert "profile_id" not in line
+
+
+async def test_the_profile_is_not_a_sentry_tag(sentry_events) -> None:
+    async with Client(_profile_server()) as client:
+        await client.call_tool("list_accounts", {"profile_id": PROFILE})
+
+    [transaction] = sentry_events.payloads("transaction")
+    assert PROFILE not in json.dumps(transaction["tags"])
