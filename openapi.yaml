@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.130125"
+  version: "1.20261210.131652"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -129355,6 +129355,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
 
   /v1/ads/conversions/quality:
     get:

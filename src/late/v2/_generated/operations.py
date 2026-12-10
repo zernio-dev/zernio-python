@@ -2968,6 +2968,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listCreatorCampaignSamples": OperationSpec(
         method="GET", path="/creator-campaigns/{campaignId}/samples", cursor="query"
     ),
+    "getCreatorCampaignSample": OperationSpec(
+        method="GET", path="/creator-campaigns/{campaignId}/samples/{sampleId}"
+    ),
     "approveCreatorCampaignSample": OperationSpec(
         method="POST", path="/creator-campaigns/{campaignId}/samples/{sampleId}/approve"
     ),

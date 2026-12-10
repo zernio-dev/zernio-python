@@ -36473,6 +36473,30 @@ class CreatorsNamespace:
             ),
         )
 
+    def get_creator_campaign_sample(
+        self, *, campaign_id: str, sample_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCreatorCampaignSampleResponse:
+        return cast(
+            "t.GetCreatorCampaignSampleResponse",
+            self._transport.send(
+                operation_id="getCreatorCampaignSample",
+                path={"campaignId": campaign_id, "sampleId": sample_id},
+                options=options,
+            ),
+        )
+
+    async def aget_creator_campaign_sample(
+        self, *, campaign_id: str, sample_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCreatorCampaignSampleResponse:
+        return cast(
+            "t.GetCreatorCampaignSampleResponse",
+            await self._transport.asend(
+                operation_id="getCreatorCampaignSample",
+                path={"campaignId": campaign_id, "sampleId": sample_id},
+                options=options,
+            ),
+        )
+
     def approve_creator_campaign_sample(
         self, *, campaign_id: str, sample_id: str, **options: Unpack[CallOptions]
     ) -> t.ApproveCreatorCampaignSampleResponse:

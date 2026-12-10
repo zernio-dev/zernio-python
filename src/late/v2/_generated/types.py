@@ -8886,6 +8886,134 @@ class PhoneNumberStockAvailableWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class WhatsappNumberKycSubmittedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["phone_number"]]
+
+
+class WhatsappNumberKycSubmittedWebhookData(TypedDict, total=False):
+    purchaseIntentId: str
+    object: Required[
+        PhoneNumber
+        | PhoneNumberIdOnly
+        | WhatsappNumberKycSubmittedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsappNumberKycSubmittedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.kyc_submitted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberKycSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberActivatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.activated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberKycSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberDeclinedWebhookData(TypedDict, total=False):
+    purchaseIntentId: str
+    reason: str
+    object: Required[
+        PhoneNumber
+        | PhoneNumberIdOnly
+        | WhatsappNumberKycSubmittedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsappNumberDeclinedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.declined"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberDeclinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberActionRequiredWebhookDataRequirementsItem(TypedDict, total=False):
+    requirementId: Required[str]
+    label: Required[str]
+    status: Required[Literal["approved", "pending", "declined"]]
+
+
+class WhatsappNumberActionRequiredWebhookData(TypedDict, total=False):
+    purchaseIntentId: str
+    reason: str
+    requirements: list[WhatsappNumberActionRequiredWebhookDataRequirementsItem]
+    reviewedAt: str
+    object: Required[
+        PhoneNumber
+        | PhoneNumberIdOnly
+        | WhatsappNumberKycSubmittedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsappNumberActionRequiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.action_required"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberActionRequiredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberVerificationRequiredWebhookData(TypedDict, total=False):
+    purchaseIntentId: str
+    verificationUrl: Required[str]
+    object: Required[
+        PhoneNumber
+        | PhoneNumberIdOnly
+        | WhatsappNumberKycSubmittedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsappNumberVerificationRequiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.verification_required"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberVerificationRequiredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberSuspendedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.suspended"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberDeclinedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberReactivatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.reactivated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberKycSubmittedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsappNumberReleasedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.number.released"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsappNumberDeclinedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class DiscordMemberUser(TypedDict, total=False):
     id: Required[str]
     username: str
@@ -9120,6 +9248,97 @@ WhatsAppFlowResponse = TypedDict(
     },
     total=False,
 )
+
+
+class PhoneNumberSmsOption1(TypedDict, total=False):
+    capable: Required[bool]
+    mmsCapable: Required[bool]
+    domesticOnly: Required[bool]
+    checkedAt: Required[str]
+
+
+class PhoneNumberSmsInboundWhileOffOption1(TypedDict, total=False):
+    lastAt: Required[str]
+    count: Required[int]
+
+
+class PhoneNumberSmsRegistration(TypedDict, total=False):
+    pending: Required[bool]
+    sendingAllowed: Required[bool]
+    brandName: Required[str | None]
+
+
+class PhoneNumberVoice(TypedDict, total=False):
+    pstnEnabled: Required[bool]
+    whatsAppCallingEnabled: Required[bool]
+    forwardTo: Required[str | None]
+    ringInBrowser: Required[bool]
+    recordingEnabled: Required[bool]
+    transcriptionEnabled: Required[bool]
+    transcriptionLanguage: Required[Literal["auto", "en", "es"] | None]
+
+
+class PhoneNumberWhatsAppSignupErrorOption1(TypedDict, total=False):
+    message: Required[str]
+    step: Required[str | None]
+    at: Required[str | None]
+
+
+class PhoneNumberWhatsApp(TypedDict, total=False):
+    requested: Required[bool]
+    verificationStatus: Required[
+        Literal["pending", "code_requested", "verified", "expired"] | None
+    ]
+    preverifiedId: Required[str | None]
+    poolAddRejectedAt: Required[str | None]
+    signupError: Required[PhoneNumberWhatsAppSignupErrorOption1 | None]
+
+
+class PhoneNumberRegulatory(TypedDict, total=False):
+    reviewComment: Required[str | None]
+    declineReason: Required[str | None]
+
+
+class PhoneNumberPaymentHoldOption1(TypedDict, total=False):
+    since: Required[str]
+    releaseOn: Required[str]
+
+
+class PhoneNumber(TypedDict, total=False):
+    id: Required[str]
+    phoneNumber: Required[str]
+    status: Required[
+        Literal[
+            "pending_payment",
+            "provisioning",
+            "verifying",
+            "pending_regulatory",
+            "regulatory_declined",
+            "active",
+            "suspended",
+            "releasing",
+            "released",
+        ]
+    ]
+    country: Required[str | None]
+    numberType: Required[str | None]
+    profileId: Required[str]
+    whatsAppAccountId: Required[str | None]
+    sipTrunkId: Required[str | None]
+    monthlyCents: Required[int]
+    sms: Required[PhoneNumberSmsOption1 | None]
+    smsInboundWhileOff: Required[PhoneNumberSmsInboundWhileOffOption1 | None]
+    smsRegistration: Required[PhoneNumberSmsRegistration]
+    voice: Required[PhoneNumberVoice]
+    whatsApp: Required[PhoneNumberWhatsApp]
+    regulatory: Required[PhoneNumberRegulatory]
+    phoneAccountId: Required[str | None]
+    hostedByZernio: Required[bool]
+    paymentHold: Required[PhoneNumberPaymentHoldOption1 | None]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    provisionedAt: Required[str | None]
+    activatedAt: Required[str | None]
 
 
 class SharedWhatsAppSandboxOption1Template(TypedDict, total=False):
@@ -12376,6 +12595,54 @@ class CampaignPayoutFailedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class CampaignSampleRequestedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_sample"]]
+
+
+class CampaignSampleRequestedWebhookData(TypedDict, total=False):
+    object: Required[
+        CreatorCampaignSample | CampaignSampleRequestedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignSampleRequestedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_sample.requested"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSampleRequestedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSampleApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_sample.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSampleRequestedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSampleShippedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_sample.shipped"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSampleRequestedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CampaignSampleDeclinedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_sample.declined"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSampleRequestedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class BalanceChargedWebhookDataCardOption1(TypedDict, total=False):
     brand: Required[str]
     last4: Required[str | None]
@@ -14144,7 +14411,7 @@ class Workspace(TypedDict, total=False):
     billing: WorkspaceBilling
 
 
-class PostMediaItem(TypedDict, total=False):
+class PostMediaItemInput(TypedDict, total=False):
     type: Literal["image", "video", "gif", "document"]
     url: str
     fileId: str
@@ -16104,7 +16371,7 @@ class Post(TypedDict, total=False):
     tags: Required[list[str]]
     hashtags: Required[list[str]]
     mentions: Required[list[str]]
-    mediaItems: Required[list[PostMediaItemOutput]]
+    mediaItems: Required[list[PostMediaItem]]
     platforms: Required[
         list[
             TiktokPostLeg
@@ -16131,6 +16398,20 @@ class Post(TypedDict, total=False):
     warnings: list[str]
 
 
+class PostMediaItem(TypedDict, total=False):
+    id: Required[str | None]
+    type: Required[str | None]
+    url: Required[str | None]
+    filename: Required[str | None]
+    mimeType: Required[str | None]
+    size: Required[float | None]
+    width: Required[float | None]
+    height: Required[float | None]
+    duration: Required[float | None]
+    altText: Required[str | None]
+    thumbnail: Required[str | None]
+
+
 class TiktokPostLegErrorOption1(TypedDict, total=False):
     message: Required[str]
     category: Required[str | None]
@@ -16153,7 +16434,7 @@ class TiktokPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["tiktok"]]
@@ -16170,7 +16451,7 @@ class InstagramPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["instagram"]]
@@ -16187,7 +16468,7 @@ class FacebookPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["facebook"]]
@@ -16204,7 +16485,7 @@ class YoutubePostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["youtube"]]
@@ -16221,7 +16502,7 @@ class LinkedinPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["linkedin"]]
@@ -16238,7 +16519,7 @@ class TwitterPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["twitter"]]
@@ -16255,7 +16536,7 @@ class ThreadsPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["threads"]]
@@ -16272,7 +16553,7 @@ class PinterestPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["pinterest"]]
@@ -16289,7 +16570,7 @@ class RedditPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["reddit"]]
@@ -16321,7 +16602,7 @@ class BlueskyPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["bluesky"]]
@@ -16338,7 +16619,7 @@ class GooglebusinessPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["googlebusiness"]]
@@ -16355,7 +16636,7 @@ class TelegramPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["telegram"]]
@@ -16372,7 +16653,7 @@ class SnapchatPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["snapchat"]]
@@ -16389,7 +16670,7 @@ class WhatsappPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["whatsapp"]]
@@ -16406,7 +16687,7 @@ class DiscordPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["discord"]]
@@ -16423,7 +16704,7 @@ class SlackPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItemOutput]]
+    customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["slack"]]
@@ -16996,20 +17277,6 @@ class NextQueueSlot(TypedDict, total=False):
     slot: Required[str]
 
 
-class PostMediaItemOutput(TypedDict, total=False):
-    id: Required[str | None]
-    type: Required[str | None]
-    url: Required[str | None]
-    filename: Required[str | None]
-    mimeType: Required[str | None]
-    size: Required[float | None]
-    width: Required[float | None]
-    height: Required[float | None]
-    duration: Required[float | None]
-    altText: Required[str | None]
-    thumbnail: Required[str | None]
-
-
 class PostJobValidationOutputResultsItem(TypedDict, total=False):
     rowIndex: Required[float]
     ok: Required[bool]
@@ -17412,6 +17679,8 @@ class TrackingAdAccountRulesItem(TypedDict, total=False):
         ]
         | None
     ]
+    agentPolicy: Required[Literal["send", "rename", "only", "exclude"]]
+    agentEventName: Required[str | None]
     eventNameMap: Required[dict[str, str] | None]
     valueCondition: Required[ForwardingRuleValueConditionOption1 | None]
     valueOverride: Required[ForwardingRuleValueOverride]
@@ -24904,105 +25173,8 @@ class ListPhoneNumbersQuery(TypedDict, total=False):
     profileId: str
 
 
-class ListPhoneNumbersResponseDataItemSmsOption1(TypedDict, total=False):
-    capable: Required[bool]
-    mmsCapable: Required[bool]
-    domesticOnly: Required[bool]
-    checkedAt: Required[str]
-
-
-class ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1(TypedDict, total=False):
-    lastAt: Required[str]
-    count: Required[int]
-
-
-class ListPhoneNumbersResponseDataItemSmsRegistration(TypedDict, total=False):
-    pending: Required[bool]
-    sendingAllowed: Required[bool]
-    brandName: Required[str | None]
-
-
-class ListPhoneNumbersResponseDataItemVoice(TypedDict, total=False):
-    pstnEnabled: Required[bool]
-    whatsAppCallingEnabled: Required[bool]
-    forwardTo: Required[str | None]
-    ringInBrowser: Required[bool]
-    recordingEnabled: Required[bool]
-    transcriptionEnabled: Required[bool]
-    transcriptionLanguage: Required[Literal["auto", "en", "es"] | None]
-
-
-class ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1(
-    TypedDict, total=False
-):
-    message: Required[str]
-    step: Required[str | None]
-    at: Required[str | None]
-
-
-class ListPhoneNumbersResponseDataItemWhatsApp(TypedDict, total=False):
-    requested: Required[bool]
-    verificationStatus: Required[
-        Literal["pending", "code_requested", "verified", "expired"] | None
-    ]
-    preverifiedId: Required[str | None]
-    poolAddRejectedAt: Required[str | None]
-    signupError: Required[
-        ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1 | None
-    ]
-
-
-class ListPhoneNumbersResponseDataItemRegulatory(TypedDict, total=False):
-    reviewComment: Required[str | None]
-    declineReason: Required[str | None]
-
-
-class ListPhoneNumbersResponseDataItemPaymentHoldOption1(TypedDict, total=False):
-    since: Required[str]
-    releaseOn: Required[str]
-
-
-class ListPhoneNumbersResponseDataItem(TypedDict, total=False):
-    id: Required[str]
-    phoneNumber: Required[str]
-    status: Required[
-        Literal[
-            "pending_payment",
-            "provisioning",
-            "verifying",
-            "pending_regulatory",
-            "regulatory_declined",
-            "active",
-            "suspended",
-            "releasing",
-            "released",
-        ]
-    ]
-    country: Required[str | None]
-    numberType: Required[str | None]
-    profileId: Required[str]
-    whatsAppAccountId: Required[str | None]
-    sipTrunkId: Required[str | None]
-    monthlyCents: Required[int]
-    sms: Required[ListPhoneNumbersResponseDataItemSmsOption1 | None]
-    smsInboundWhileOff: Required[
-        ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1 | None
-    ]
-    smsRegistration: Required[ListPhoneNumbersResponseDataItemSmsRegistration]
-    voice: Required[ListPhoneNumbersResponseDataItemVoice]
-    whatsApp: Required[ListPhoneNumbersResponseDataItemWhatsApp]
-    regulatory: Required[ListPhoneNumbersResponseDataItemRegulatory]
-    phoneAccountId: Required[str | None]
-    hostedByZernio: Required[bool]
-    paymentHold: Required[ListPhoneNumbersResponseDataItemPaymentHoldOption1 | None]
-    createdAt: Required[str]
-    updatedAt: Required[str]
-    provisionedAt: Required[str | None]
-    activatedAt: Required[str | None]
-
-
 class ListPhoneNumbersResponse(TypedDict, total=False):
-    data: Required[list[ListPhoneNumbersResponseDataItem]]
+    data: Required[list[PhoneNumber]]
     pagination: Required[PlatformQueryPagePagination]
     sandbox: Required[SharedWhatsAppSandbox]
 
@@ -28551,6 +28723,14 @@ class CreateWebhookBody(TypedDict, total=False):
                 "whatsapp.account.quality_updated",
                 "whatsapp.account.alert_received",
                 "whatsapp.account.name_status_updated",
+                "whatsapp.number.kyc_submitted",
+                "whatsapp.number.activated",
+                "whatsapp.number.declined",
+                "whatsapp.number.action_required",
+                "whatsapp.number.verification_required",
+                "whatsapp.number.suspended",
+                "whatsapp.number.reactivated",
+                "whatsapp.number.released",
                 "file.created",
                 "file.updated",
                 "file.deleted",
@@ -28600,6 +28780,10 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_payout.payable",
                 "campaign_payout.settled",
                 "campaign_payout.failed",
+                "campaign_sample.requested",
+                "campaign_sample.approved",
+                "campaign_sample.shipped",
+                "campaign_sample.declined",
                 "balance.charged",
                 "balance.low",
                 "balance.empty",
@@ -28749,6 +28933,14 @@ class UpdateWebhookBody(TypedDict, total=False):
             "whatsapp.account.quality_updated",
             "whatsapp.account.alert_received",
             "whatsapp.account.name_status_updated",
+            "whatsapp.number.kyc_submitted",
+            "whatsapp.number.activated",
+            "whatsapp.number.declined",
+            "whatsapp.number.action_required",
+            "whatsapp.number.verification_required",
+            "whatsapp.number.suspended",
+            "whatsapp.number.reactivated",
+            "whatsapp.number.released",
             "file.created",
             "file.updated",
             "file.deleted",
@@ -28798,6 +28990,10 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_payout.payable",
             "campaign_payout.settled",
             "campaign_payout.failed",
+            "campaign_sample.requested",
+            "campaign_sample.approved",
+            "campaign_sample.shipped",
+            "campaign_sample.declined",
             "balance.charged",
             "balance.low",
             "balance.empty",
@@ -29555,7 +29751,7 @@ class ListPostsResponse(TypedDict, total=False):
 class CreatePostBody(TypedDict, total=False):
     content: str
     title: str
-    mediaItems: list[PostMediaItem]
+    mediaItems: list[PostMediaItemInput]
     platforms: list[
         TiktokDestination
         | InstagramDestination
@@ -31500,6 +31696,7 @@ AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
 AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
 AutomationBacktest: TypeAlias = dict[str, JsonValue]
 AutomationPreview: TypeAlias = dict[str, JsonValue]
+PhoneNumberIdOnly: TypeAlias = PostTrackingCompletedWebhookDataObjectOption1Option2
 SharedWhatsAppSandbox: TypeAlias = SharedWhatsAppSandboxOption1 | None
 ImessageGroup: TypeAlias = dict[str, JsonValue] | None
 SalesChannel: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
@@ -32608,7 +32805,7 @@ RemoveWhatsAppGroupParticipantsBody: TypeAlias = ApproveWhatsAppGroupJoinRequest
 RemoveWhatsAppGroupParticipantsResponse: TypeAlias = (
     ApproveWhatsAppGroupJoinRequestsBody
 )
-ListPhoneNumbersItem: TypeAlias = ListPhoneNumbersResponseDataItem
+ListPhoneNumbersItem: TypeAlias = PhoneNumber
 GetPhoneNumberClaimResponse: TypeAlias = dict[str, JsonValue]
 DeleteStockWatchResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 CreateBrandedCallingBusinessResponse: TypeAlias = (
@@ -32637,8 +32834,8 @@ UploadPhoneNumberKycDocumentBody: TypeAlias = (
 UploadPhoneNumberKycDocumentResponse: TypeAlias = (
     UploadPhoneNumberPortInDocumentResponse
 )
-GetPhoneNumberResponse: TypeAlias = ListPhoneNumbersResponseDataItem
-UpdatePhoneNumberResponse: TypeAlias = ListPhoneNumbersResponseDataItem
+GetPhoneNumberResponse: TypeAlias = PhoneNumber
+UpdatePhoneNumberResponse: TypeAlias = PhoneNumber
 DisablePhoneNumberSmsResponse: TypeAlias = InboundBrowserSessionOption1
 EnablePhoneNumberVoiceResponse: TypeAlias = GetPhoneNumberVoiceResponse
 DisablePhoneNumberVoiceResponse: TypeAlias = InboundBrowserSessionOption1
@@ -32874,6 +33071,7 @@ RejectCreatorCampaignDraftBody: TypeAlias = RejectCreatorCampaignSubmissionBody
 RejectCreatorCampaignDraftResponse: TypeAlias = CreatorCampaignDraft
 RequestCreatorCampaignDraftRevisionResponse: TypeAlias = CreatorCampaignDraft
 ListCreatorCampaignSamplesItem: TypeAlias = CreatorCampaignSample
+GetCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
 ApproveCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
 DeclineCreatorCampaignSampleBody: TypeAlias = RejectCreatorCampaignSubmissionBody
 DeclineCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
@@ -33874,6 +34072,12 @@ __all__ = [
     "CampaignResultMetric",
     "CampaignResultsUploadJob",
     "CampaignResultsUploadJobResult",
+    "CampaignSampleApprovedWebhook",
+    "CampaignSampleDeclinedWebhook",
+    "CampaignSampleRequestedWebhook",
+    "CampaignSampleRequestedWebhookData",
+    "CampaignSampleRequestedWebhookDataObjectOption2",
+    "CampaignSampleShippedWebhook",
     "CampaignStatusChangeJob",
     "CampaignStatusChangeJobResultOption1",
     "CampaignStatusChangeJobResultOption1ResultsItem",
@@ -35458,6 +35662,7 @@ __all__ = [
     "GetCreatorCampaignParticipantResponse",
     "GetCreatorCampaignQuery",
     "GetCreatorCampaignResponse",
+    "GetCreatorCampaignSampleResponse",
     "GetCreatorCampaignSubmissionResponse",
     "GetCreatorPortalResponse",
     "GetCrmContactQuery",
@@ -36361,15 +36566,6 @@ __all__ = [
     "ListPhoneNumbersItem",
     "ListPhoneNumbersQuery",
     "ListPhoneNumbersResponse",
-    "ListPhoneNumbersResponseDataItem",
-    "ListPhoneNumbersResponseDataItemPaymentHoldOption1",
-    "ListPhoneNumbersResponseDataItemRegulatory",
-    "ListPhoneNumbersResponseDataItemSmsInboundWhileOffOption1",
-    "ListPhoneNumbersResponseDataItemSmsOption1",
-    "ListPhoneNumbersResponseDataItemSmsRegistration",
-    "ListPhoneNumbersResponseDataItemVoice",
-    "ListPhoneNumbersResponseDataItemWhatsApp",
-    "ListPhoneNumbersResponseDataItemWhatsAppSignupErrorOption1",
     "ListPostCollaboratorsResponse",
     "ListPostCommentsItem",
     "ListPostCommentsQuery",
@@ -36771,10 +36967,20 @@ __all__ = [
     "PayoutBatchItemsItemTransferOption1",
     "PayoutBatchPreview",
     "PendingInvitation",
+    "PhoneNumber",
+    "PhoneNumberIdOnly",
+    "PhoneNumberPaymentHoldOption1",
+    "PhoneNumberRegulatory",
+    "PhoneNumberSmsInboundWhileOffOption1",
+    "PhoneNumberSmsOption1",
+    "PhoneNumberSmsRegistration",
     "PhoneNumberStockAvailableWebhook",
     "PhoneNumberStockAvailableWebhookData",
     "PhoneNumberStockAvailableWebhookDataObjectOption2",
     "PhoneNumberStockAvailableWebhookDataTypesItem",
+    "PhoneNumberVoice",
+    "PhoneNumberWhatsApp",
+    "PhoneNumberWhatsAppSignupErrorOption1",
     "PickerSession",
     "PinDiscordMessageBody",
     "PinDiscordMessageResponse",
@@ -36813,7 +37019,7 @@ __all__ = [
     "PostJobValidationResultsItem",
     "PostLike",
     "PostMediaItem",
-    "PostMediaItemOutput",
+    "PostMediaItemInput",
     "PostMetricAge",
     "PostMetricAuthenticity",
     "PostMetricAuthenticityReasonsItem",
@@ -37946,6 +38152,20 @@ __all__ = [
     "WhatsAppTemplateStatusUpdatedWebhookData",
     "WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2",
     "WhatsappDestination",
+    "WhatsappNumberActionRequiredWebhook",
+    "WhatsappNumberActionRequiredWebhookData",
+    "WhatsappNumberActionRequiredWebhookDataRequirementsItem",
+    "WhatsappNumberActivatedWebhook",
+    "WhatsappNumberDeclinedWebhook",
+    "WhatsappNumberDeclinedWebhookData",
+    "WhatsappNumberKycSubmittedWebhook",
+    "WhatsappNumberKycSubmittedWebhookData",
+    "WhatsappNumberKycSubmittedWebhookDataObjectOption2",
+    "WhatsappNumberReactivatedWebhook",
+    "WhatsappNumberReleasedWebhook",
+    "WhatsappNumberSuspendedWebhook",
+    "WhatsappNumberVerificationRequiredWebhook",
+    "WhatsappNumberVerificationRequiredWebhookData",
     "WhatsappPostLeg",
     "WorkflowRunCompletedWebhook",
     "WorkflowRunFailedWebhook",
