@@ -30614,6 +30614,8 @@ class CreateTrackingEventsBodyEventsItemUser(TypedDict, total=False):
     zip: str
     dob: str
     gender: str
+    companyName: str
+    title: str
     leadId: str
     clickIds: CreateTrackingEventsBodyEventsItemUserClickIds
     gaClientId: str
