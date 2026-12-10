@@ -5632,6 +5632,174 @@ class AccountsNamespace:
             ),
         )
 
+    def list_audience_syncs(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAudienceSyncsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAudienceSyncsResponse:
+        return cast(
+            "t.ListAudienceSyncsResponse",
+            self._transport.send(
+                operation_id="listAudienceSyncs",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_audience_syncs(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAudienceSyncsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAudienceSyncsResponse:
+        return cast(
+            "t.ListAudienceSyncsResponse",
+            await self._transport.asend(
+                operation_id="listAudienceSyncs",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_audience_syncs_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAudienceSyncsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAudienceSyncsItem]:
+        return cast(
+            "Iterator[t.ListAudienceSyncsItem]",
+            self._transport.paginate(
+                operation_id="listAudienceSyncs",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_audience_syncs_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListAudienceSyncsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAudienceSyncsItem]:
+        return cast(
+            "AsyncIterator[t.ListAudienceSyncsItem]",
+            self._transport.apaginate(
+                operation_id="listAudienceSyncs",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_audience_sync(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateAudienceSyncBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAudienceSyncResponse:
+        return cast(
+            "t.CreateAudienceSyncResponse",
+            self._transport.send(
+                operation_id="createAudienceSync",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_audience_sync(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateAudienceSyncBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAudienceSyncResponse:
+        return cast(
+            "t.CreateAudienceSyncResponse",
+            await self._transport.asend(
+                operation_id="createAudienceSync",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_audience_sync(
+        self, *, account_id: str, sync_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAudienceSyncResponse:
+        return cast(
+            "t.GetAudienceSyncResponse",
+            self._transport.send(
+                operation_id="getAudienceSync",
+                path={"accountId": account_id, "syncId": sync_id},
+                options=options,
+            ),
+        )
+
+    async def aget_audience_sync(
+        self, *, account_id: str, sync_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAudienceSyncResponse:
+        return cast(
+            "t.GetAudienceSyncResponse",
+            await self._transport.asend(
+                operation_id="getAudienceSync",
+                path={"accountId": account_id, "syncId": sync_id},
+                options=options,
+            ),
+        )
+
+    def delete_audience_sync(
+        self, *, account_id: str, sync_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteAudienceSync",
+            path={"accountId": account_id, "syncId": sync_id},
+            options=options,
+        )
+
+    async def adelete_audience_sync(
+        self, *, account_id: str, sync_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteAudienceSync",
+            path={"accountId": account_id, "syncId": sync_id},
+            options=options,
+        )
+
+    def list_account_contact_tags(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAccountContactTagsResponse:
+        return cast(
+            "t.ListAccountContactTagsResponse",
+            self._transport.send(
+                operation_id="listAccountContactTags",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def alist_account_contact_tags(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAccountContactTagsResponse:
+        return cast(
+            "t.ListAccountContactTagsResponse",
+            await self._transport.asend(
+                operation_id="listAccountContactTags",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
     def get_messaging_profile(
         self, *, account_id: str, **options: Unpack[CallOptions]
     ) -> t.GetMessagingProfileResponse:

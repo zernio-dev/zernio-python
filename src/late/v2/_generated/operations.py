@@ -302,6 +302,23 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getHubSpotContactProperties": OperationSpec(
         method="GET", path="/accounts/{accountId}/contact-properties"
     ),
+    "listAudienceSyncs": OperationSpec(
+        method="GET", path="/accounts/{accountId}/audience-syncs", cursor="query"
+    ),
+    "createAudienceSync": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/audience-syncs",
+        idempotency_required=True,
+    ),
+    "getAudienceSync": OperationSpec(
+        method="GET", path="/accounts/{accountId}/audience-syncs/{syncId}"
+    ),
+    "deleteAudienceSync": OperationSpec(
+        method="DELETE", path="/accounts/{accountId}/audience-syncs/{syncId}"
+    ),
+    "listAccountContactTags": OperationSpec(
+        method="GET", path="/accounts/{accountId}/contact-tags"
+    ),
     "getMessagingProfile": OperationSpec(
         method="GET", path="/accounts/{accountId}/messaging-profile"
     ),

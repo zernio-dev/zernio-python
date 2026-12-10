@@ -2491,6 +2491,36 @@ class HubSpotContactProperty(TypedDict, total=False):
     options: Required[list[HubSpotContactPropertyOptionsItem]]
 
 
+class AudienceSyncAudiencesItem(TypedDict, total=False):
+    name: Required[str]
+    platform: Required[str]
+    adAccountId: Required[str | None]
+    error: Required[str | None]
+
+
+class AudienceSync(TypedDict, total=False):
+    id: Required[str]
+    tag: Required[str]
+    status: Required[Literal["syncing", "ready", "error"]]
+    memberCount: Required[int]
+    lastError: Required[str | None]
+    audiences: Required[list[AudienceSyncAudiencesItem]]
+
+
+class CreatedAudienceSync(TypedDict, total=False):
+    id: Required[str]
+    tag: Required[str]
+    status: Required[Literal["syncing", "ready", "error"]]
+    memberCount: Required[int]
+    lastError: Required[str | None]
+    audiences: Required[list[AudienceSyncAudiencesItem]]
+    failedTargets: Required[list[str]]
+
+
+class AccountContactTag(TypedDict, total=False):
+    name: Required[str]
+
+
 class MessagingProfileMenuOption1Item(TypedDict, total=False):
     locale: Required[str]
     composerInputDisabled: bool
@@ -19609,6 +19639,26 @@ class DeleteBusinessAgentBusinessInformationResponse(TypedDict, total=False):
     reset: Required[Literal[True]]
 
 
+class ListAudienceSyncsResponse(TypedDict, total=False):
+    data: Required[list[AudienceSync]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class CreateAudienceSyncBodyTargetsItem(TypedDict, total=False):
+    accountId: Required[str]
+    adAccountId: Required[str]
+
+
+class CreateAudienceSyncBody(TypedDict, total=False):
+    tag: Required[str]
+    targets: Required[list[CreateAudienceSyncBodyTargetsItem]]
+    audienceName: str
+
+
+class ListAccountContactTagsResponse(TypedDict, total=False):
+    data: Required[list[AccountContactTag]]
+
+
 class UpdateMessagingProfileBodyMenuOption1ItemButtonsItem(TypedDict, total=False):
     type: Required[Literal["postback", "web_url"]]
     title: Required[str]
@@ -21113,10 +21163,6 @@ class GetCreativeQuery(TypedDict, total=False):
 class UpdateCreativeQuery(TypedDict, total=False):
     accountId: Required[str]
     stage: Literal["true", "false"]
-
-
-class UpdateCreativeBody(TypedDict, total=False):
-    name: Required[str]
 
 
 class ValidateAdAccountCreativeQuery(TypedDict, total=False):
@@ -32119,6 +32165,10 @@ UpdateBusinessAgentBusinessInformationResponse: TypeAlias = (
     BusinessAgentBusinessInformation
 )
 GetHubSpotContactPropertiesResponse: TypeAlias = HubSpotContactProperties
+ListAudienceSyncsQuery: TypeAlias = ListOAuthAppsQuery
+ListAudienceSyncsItem: TypeAlias = AudienceSync
+CreateAudienceSyncResponse: TypeAlias = CreatedAudienceSync
+GetAudienceSyncResponse: TypeAlias = AudienceSync
 GetMessagingProfileResponse: TypeAlias = MessagingProfile
 UpdateMessagingProfileResponse: TypeAlias = MessagingProfile
 GetAccountCapabilitiesResponse: TypeAlias = AccountCapabilities
@@ -32307,6 +32357,7 @@ CreateAdAccountCreativeQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountCreativeBody: TypeAlias = CreativeRequest
 CreateAdAccountCreativeResponse: TypeAlias = AdChangeJobOption1 | AdChange
 GetCreativeResponse: TypeAlias = dict[str, JsonValue]
+UpdateCreativeBody: TypeAlias = AccountContactTag
 UpdateCreativeResponse: TypeAlias = ErrorErrorDetailsOption11BusinessesItem | AdChange
 DeleteCreativeQuery: TypeAlias = UpdateCreativeQuery
 DeleteCreativeResponse: TypeAlias = AdChange
@@ -32515,7 +32566,7 @@ CreateAdAccountNegativeKeywordListResponse: TypeAlias = (
 GetAdAccountNegativeKeywordListQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountNegativeKeywordListResponse: TypeAlias = GoogleNegativeKeywordListDetail
 UpdateAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
-UpdateAdAccountNegativeKeywordListBody: TypeAlias = UpdateCreativeBody
+UpdateAdAccountNegativeKeywordListBody: TypeAlias = AccountContactTag
 UpdateAdAccountNegativeKeywordListResponse: TypeAlias = (
     UpdateAdAccountNegativeKeywordListResponseOption1 | AdChange
 )
@@ -33138,7 +33189,7 @@ GetMessageAttachmentResponse: TypeAlias = MessageAttachment
 CreateConversationLabelResponse: TypeAlias = ConversationLabelChange
 DeleteConversationLabelResponse: TypeAlias = ConversationLabelChange
 ListAccountConversationLabelsResponse: TypeAlias = ListConversationLabelsResponse
-CreateAccountConversationLabelBody: TypeAlias = UpdateCreativeBody
+CreateAccountConversationLabelBody: TypeAlias = AccountContactTag
 CreateAccountConversationLabelResponse: TypeAlias = ConversationLabel
 DeleteAccountConversationLabelResponse: TypeAlias = DeletedResource
 SearchMessagesItem: TypeAlias = MessageSearchHit
@@ -33289,10 +33340,10 @@ CreateVerificationCheckBody: TypeAlias = ConfirmManagedBusinessEmailBody
 CreateVerificationCheckResponse: TypeAlias = VerificationCheck
 ListWorkspacesQuery: TypeAlias = ListOAuthAppsQuery
 ListWorkspacesItem: TypeAlias = Workspace
-CreateWorkspaceBody: TypeAlias = UpdateCreativeBody
+CreateWorkspaceBody: TypeAlias = AccountContactTag
 CreateWorkspaceResponse: TypeAlias = Workspace
 GetWorkspaceResponse: TypeAlias = Workspace
-UpdateWorkspaceBody: TypeAlias = UpdateCreativeBody
+UpdateWorkspaceBody: TypeAlias = AccountContactTag
 UpdateWorkspaceResponse: TypeAlias = Workspace
 DeleteWorkspaceResponse: TypeAlias = Workspace
 CreateWorkspaceApiKeyResponse: TypeAlias = CreatedApiKey
@@ -33535,6 +33586,7 @@ __all__ = [
     "AccountConnectedWebhook",
     "AccountConnectedWebhookData",
     "AccountConnectedWebhookDataObjectOption2",
+    "AccountContactTag",
     "AccountDailyPostUsage",
     "AccountDestination",
     "AccountDisconnectJob",
@@ -33881,6 +33933,8 @@ __all__ = [
     "AssignTrackingTagUserBody",
     "AssignTrackingTagUserQuery",
     "AssignTrackingTagUserResponse",
+    "AudienceSync",
+    "AudienceSyncAudiencesItem",
     "Automation",
     "AutomationAction",
     "AutomationActionUndo",
@@ -34506,6 +34560,9 @@ __all__ = [
     "CreateAssetGroupBodyListingGroupFilter",
     "CreateAssetGroupQuery",
     "CreateAssetGroupResponse",
+    "CreateAudienceSyncBody",
+    "CreateAudienceSyncBodyTargetsItem",
+    "CreateAudienceSyncResponse",
     "CreateAutomationBody",
     "CreateAutomationDryRunBody",
     "CreateAutomationDryRunResponse",
@@ -35040,6 +35097,7 @@ __all__ = [
     "CreatedAdAccountCampaign",
     "CreatedAdSet",
     "CreatedApiKey",
+    "CreatedAudienceSync",
     "CreatedBroadcast",
     "CreatedBroadcastRecipientsOption1",
     "CreatedComment",
@@ -35690,6 +35748,7 @@ __all__ = [
     "GetApiKeyResponse",
     "GetAssetGroupResponse",
     "GetAudienceResponse",
+    "GetAudienceSyncResponse",
     "GetAutomationApprovalResponse",
     "GetAutomationCatalogResponse",
     "GetAutomationControlsResponse",
@@ -36216,6 +36275,7 @@ __all__ = [
     "ListAccountBlockedUsersResponse",
     "ListAccountCatalogsQuery",
     "ListAccountCatalogsResponse",
+    "ListAccountContactTagsResponse",
     "ListAccountConversationLabelsResponse",
     "ListAccountDestinationsItem",
     "ListAccountDestinationsQuery",
@@ -36379,6 +36439,9 @@ __all__ = [
     "ListApiKeysResponse",
     "ListAssetGroupsQuery",
     "ListAssetGroupsResponse",
+    "ListAudienceSyncsItem",
+    "ListAudienceSyncsQuery",
+    "ListAudienceSyncsResponse",
     "ListAutomationActionsItem",
     "ListAutomationActionsQuery",
     "ListAutomationActionsResponse",
