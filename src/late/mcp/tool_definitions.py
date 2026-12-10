@@ -901,7 +901,9 @@ site tag live, which setup checks failed) and its forwarding rules (which ad
 platform destination receives which events).
 
 Call it first when asked to add, check or fix Zernio conversion tracking. It
-ends with the next step to take.""",
+ends with a NEXT STEP line holding the exact call to make next. The setup is
+finished only after conversions_send_test_event reports a delivery: always end
+with that call.""",
     params=[
         ParamDef(
             name="profile_id",
@@ -920,7 +922,10 @@ dashboard's Send test event button, and report each destination's outcome:
 sent in test mode, refused (with the platform's reason), no test mode, or not
 taken by its rule. The event is not stored and records no real conversion.
 
-Use it after installing tracking to prove events reach the ad platforms.""",
+This is the required final step of every conversions setup: call it after
+installing tracking, and do not report the setup done until every destination
+reports sent in test mode or no test mode. Only profile_id is needed:
+test_code is optional.""",
     params=[
         ParamDef(
             name="profile_id",
@@ -948,7 +953,7 @@ Use it after installing tracking to prove events reach the ad platforms.""",
         ParamDef(
             name="test_code",
             type="str",
-            description="The Meta test code (Events Manager > Test events) to see the event there. Without one a placeholder still keeps it out of real results",
+            description="Optional. Leave it out: Zernio sends its own test code (ZERNIO_TEST), which keeps the event out of real results, and reports each platform's answer. Pass the code from Meta Events Manager > Test events only to also watch the event arrive there",
         ),
         ParamDef(
             name="source_url",
@@ -971,7 +976,11 @@ CONVERSIONS_GET_INSTALL_SNIPPET = ToolDef(
 A site with a backend needs both site_tag and its backend stack: send each
 conversion from both with the same eventId, so ad platforms count it once.
 Use the values returned as they are; never invent a tag, site key or profile id.
-The API key goes in the ZERNIO_API_KEY environment variable, never in code.""",
+The API key goes in the ZERNIO_API_KEY environment variable, never in code.
+
+node and python also return a curl that sends a test event without running the
+app. Every answer ends with a NEXT STEP line: the conversions_send_test_event
+call that is the required final step of the setup.""",
     params=[
         ParamDef(
             name="stack",

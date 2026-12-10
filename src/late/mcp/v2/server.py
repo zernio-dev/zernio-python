@@ -86,6 +86,14 @@ Lists answer { data, pagination: { nextCursor, hasMore } }: pass nextCursor as `
 the same filters, for the next page. Long work answers a job at once; follow it with get_job.
 Writes that take idempotencyKey generate one when you send none; send the same key to retry
 a write safely.
+
+Conversion tracking: through call_operation, read the setup with listTrackingSites and
+listForwardingRules (by profileId), and take the tag from getTrackingSite (install.snippet).
+The required final step is a test event: createTrackingEvents with body { profileId,
+testCode: "ZERNIO_TEST", mode: "sync", events: [{ eventName: "Purchase", eventTime,
+eventId, actionSource: "web", user: { email, userAgent } }] }. No Meta test code is needed;
+the setup is verified once each destination reports eventsSent 1, or TEST_MODE_UNSUPPORTED
+under skipped for a platform without a test mode.
 """
 
 logger = logging.getLogger(__name__)
