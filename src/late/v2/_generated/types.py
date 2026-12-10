@@ -21190,6 +21190,86 @@ class ListAdAccountAdsQuery(TypedDict, total=False):
     include: str
 
 
+class ListAdAccountAdsResponseDataItemMetrics(TypedDict, total=False):
+    spend: Required[float]
+    impressions: Required[float]
+    reach: Required[float]
+    clicks: Required[float]
+    engagement: Required[float]
+    ctr: Required[float]
+    cpc: Required[float]
+    cpm: Required[float]
+    conversions: Required[float]
+    allConversions: Required[float]
+    costPerConversion: Required[float]
+    actions: Required[dict[str, float]]
+    actionValues: Required[dict[str, float]]
+    purchaseValue: Required[float]
+    roas: Required[float]
+    costPerAction: Required[dict[str, float]]
+    outboundClicks: Required[float]
+    outboundClicksCtr: Required[float]
+    inlineLinkClicks: Required[float]
+    inlineLinkClickCtr: Required[float]
+    uniqueClicks: Required[float]
+    uniqueCtr: Required[float]
+    funnel: Required[dict[str, float]]
+    engagementBreakdown: Required[dict[str, float]]
+    videoPlayActions: Required[float]
+    video30SecWatchedActions: Required[float]
+    videoThruplayWatchedActions: Required[float]
+    videoP25WatchedActions: Required[float]
+    videoP50WatchedActions: Required[float]
+    videoP75WatchedActions: Required[float]
+    videoP95WatchedActions: Required[float]
+    videoP100WatchedActions: Required[float]
+    videoAvgTimeWatchedActions: Required[float]
+    video2SecWatchedActions: Required[float]
+    video6SecWatchedActions: Required[float]
+    video6SecFocusedViews: Required[float]
+    costPerThruplay: Required[float]
+    lastSyncedAt: Required[str | None]
+    follows: Required[float | None]
+    costPerFollow: Required[float | None]
+
+
+class ListAdAccountAdsResponseDataItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    platform: Required[str]
+    status: Required[str]
+    platformStatus: Required[str | None]
+    servingStatuses: Required[list[str]]
+    configuredStatus: Required[str | None]
+    reviewStatus: Required[str | None]
+    issuesInfo: Required[list[AdIssuesInfoOption1Item] | None]
+    rejectionReason: Required[str | None]
+    goal: Required[str | None]
+    adType: Required[str | None]
+    platformAdId: Required[str | None]
+    platformAdSetId: Required[str | None]
+    adSetName: Required[str | None]
+    platformCampaignId: Required[str | None]
+    campaignName: Required[str | None]
+    platformAdAccountId: Required[str]
+    platformAdAccountName: Required[str | None]
+    accountId: Required[str]
+    profileId: Required[str | None]
+    postId: Required[str | None]
+    isExternal: Required[bool]
+    currency: Required[str | None]
+    creativeType: Required[str | None]
+    platformCreativeType: Required[str | None]
+    thumbnailUrl: Required[str | None]
+    platformCreatedAt: Required[str | None]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    syncedAt: Required[str | None]
+    post: AdPostOption1 | None
+    metrics: ListAdAccountAdsResponseDataItemMetrics
+    details: dict[str, JsonValue]
+
+
 class ListAdAccountAdsResponseMeta(TypedDict, total=False):
     backfillPending: Required[bool]
     fromDate: Required[str | None]
@@ -21199,7 +21279,7 @@ class ListAdAccountAdsResponseMeta(TypedDict, total=False):
 
 
 class ListAdAccountAdsResponse(TypedDict, total=False):
-    data: Required[list[Ad]]
+    data: Required[list[ListAdAccountAdsResponseDataItem]]
     pagination: Required[ListExternalPostsResponsePagination]
     meta: Required[ListAdAccountAdsResponseMeta]
 
@@ -32802,7 +32882,7 @@ GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
 UpdateAdUrlTagsResponse: TypeAlias = GetAdUrlTagsResponse | AdChange
 ListAdAccountsItem: TypeAlias = ListAdAccountsResponseDataItem
 CreateAdAccountBody: TypeAlias = CreateAdAccountBodyOption1 | CreateAdAccountBodyOption2
-ListAdAccountAdsItem: TypeAlias = Ad
+ListAdAccountAdsItem: TypeAlias = ListAdAccountAdsResponseDataItem
 CreateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountAdResponse: TypeAlias = AdCreateJob | AdChange
 CreateCampaignResultsUploadResponse: TypeAlias = CampaignResultsUploadJob
@@ -36838,6 +36918,8 @@ __all__ = [
     "ListAdAccountAdsItem",
     "ListAdAccountAdsQuery",
     "ListAdAccountAdsResponse",
+    "ListAdAccountAdsResponseDataItem",
+    "ListAdAccountAdsResponseDataItemMetrics",
     "ListAdAccountAdsResponseMeta",
     "ListAdAccountAdvertisableAppsQuery",
     "ListAdAccountAdvertisableAppsResponse",
