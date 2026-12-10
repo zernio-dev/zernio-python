@@ -366,6 +366,60 @@ def test_retries_are_bounded_by_max_retries() -> None:
     assert route.call_count == 1
 
 
+@pytest.mark.parametrize("status", [502, 504])
+@pytest.mark.usefixtures("waits")
+@respx.mock
+def test_get_is_retried_on_a_gateway_error_without_the_v2_body(
+    v2: V2Client, status: int
+) -> None:
+    route = respx.get(f"{BASE}/accounts").mock(
+        side_effect=[
+            httpx.Response(status, text="<html>gateway</html>"),
+            page([], None),
+        ]
+    )
+    assert v2.accounts.list_accounts()["data"] == []
+    assert route.call_count == 2
+
+
+@pytest.mark.parametrize(
+    ("status", "retryable"),
+    [
+        (500, True),
+        (502, True),
+        (503, True),
+        (504, True),
+        (400, False),
+        (404, False),
+        (501, False),
+    ],
+)
+@respx.mock
+def test_an_answer_without_the_v2_body_is_retryable_only_for_5xx_except_501(
+    status: int, retryable: bool
+) -> None:
+    respx.get(f"{BASE}/accounts").mock(
+        return_value=httpx.Response(status, text="plain")
+    )
+    with pytest.raises(ZernioV2Error) as caught:
+        Zernio(api_key="k", v2={"max_retries": 0}).v2.accounts.list_accounts()
+    assert caught.value.code == f"http_{status}"
+    assert caught.value.retryable is retryable
+
+
+@pytest.mark.usefixtures("waits")
+@respx.mock
+def test_non_replay_safe_write_is_sent_once_on_a_gateway_error_without_the_v2_body(
+    v2: V2Client,
+) -> None:
+    route = respx.post(f"{BASE}/posts/validations").mock(
+        return_value=httpx.Response(502, text="<html>gateway</html>")
+    )
+    with pytest.raises(ZernioV2Error):
+        v2.posts.validate_post(body={})
+    assert route.call_count == 1
+
+
 @respx.mock
 def test_retry_after_beyond_a_minute_is_not_waited(
     v2: V2Client, waits: list[float]
