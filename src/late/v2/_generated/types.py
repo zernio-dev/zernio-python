@@ -16492,6 +16492,7 @@ class Post(TypedDict, total=False):
     profileId: Required[str | None]
     createdBy: Required[str]
     queueId: Required[str | None]
+    fromQueue: Required[bool]
     externalId: Required[str | None]
     scheduledFor: Required[str]
     timezone: Required[str | None]
@@ -16526,6 +16527,11 @@ class Post(TypedDict, total=False):
     warnings: list[str]
 
 
+class PostMediaItemSubtitlesOption1Item(TypedDict, total=False):
+    url: Required[str]
+    language: Required[str]
+
+
 class PostMediaItem(TypedDict, total=False):
     id: Required[str | None]
     type: Required[str | None]
@@ -16538,6 +16544,9 @@ class PostMediaItem(TypedDict, total=False):
     duration: Required[float | None]
     altText: Required[str | None]
     thumbnail: Required[str | None]
+    title: Required[str | None]
+    instagramThumbnail: Required[str | None]
+    subtitles: Required[list[PostMediaItemSubtitlesOption1Item] | None]
 
 
 class TiktokPostLegErrorOption1(TypedDict, total=False):
@@ -37277,6 +37286,7 @@ __all__ = [
     "PostLike",
     "PostMediaItem",
     "PostMediaItemInput",
+    "PostMediaItemSubtitlesOption1Item",
     "PostMetricAge",
     "PostMetricAuthenticity",
     "PostMetricAuthenticityReasonsItem",
