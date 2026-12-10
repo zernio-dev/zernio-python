@@ -165,9 +165,11 @@ async def test_chatgpt_full_api_key_sees_every_tool(caller):
     assert set(await _tools(chatgpt_mcp)) == set(every_tool)
 
 
-async def test_chatgpt_restricted_key_hides_exactly_its_disabled_and_read_only_groups(caller):
+async def test_chatgpt_restricted_and_read_only_keys_still_see_every_tool(caller):
+    # ChatGPT keeps one tool list for the whole app, so /chatgpt never hides per
+    # credential; the API refuses the call and the refusal says what to change.
     caller(_verify_answer())
-    every_tool = await _tools(chatgpt_mcp)
+    every_tool = set(await _tools(chatgpt_mcp))
     caller(
         _verify_answer(
             disabledResourceGroups=["messages", "ads"],
@@ -176,27 +178,9 @@ async def test_chatgpt_restricted_key_hides_exactly_its_disabled_and_read_only_g
             restricted=True,
         )
     )
-    listed = set(await _tools(chatgpt_mcp))
-
-    for name in every_tool:
-        group = TOOL_RESOURCE_GROUPS.get(name)
-        hidden = group in {"messages", "ads", "admin-plane", "session"} or (
-            group == "publishing" and name not in TOOL_GROUP_READS
-        )
-        assert (name not in listed) is hidden, name
-    assert any(TOOL_RESOURCE_GROUPS.get(n) == "publishing" for n in listed)
-
-
-async def test_chatgpt_read_only_key_lists_only_reads_of_known_groups(caller):
-    caller(_verify_answer())
-    every_tool = await _tools(chatgpt_mcp)
+    assert set(await _tools(chatgpt_mcp)) == every_tool
     caller(_verify_answer(readOnly=True, restricted=False))
-    listed = set(await _tools(chatgpt_mcp))
-
-    for name in every_tool:
-        group = TOOL_RESOURCE_GROUPS.get(name)
-        hidden = bool(group) and group != "public" and name not in TOOL_GROUP_READS
-        assert (name not in listed) is hidden, name
+    assert set(await _tools(chatgpt_mcp)) == every_tool
 
 
 # ---------------------------------------------------------------------------
@@ -262,9 +246,6 @@ async def test_mcp_member_restriction_through_a_full_key_comes_from_the_v2_verif
     assert cached.claims["disabled_groups"] == "analytics webhooks"
 
     monkeypatch.setattr(token_access, "get_access_token", lambda: granted)
-    listed = set(await _tools(chatgpt_mcp))
-    assert not any(TOOL_RESOURCE_GROUPS.get(n) in {"analytics", "webhooks"} for n in listed)
-    assert any(TOOL_RESOURCE_GROUPS.get(n) == "publishing" for n in listed)
     # The key itself is not restricted: its admin-plane tools stay.
     found = await _search_names("create api key")
     assert found[0] == "api_keys_create_api_key"
