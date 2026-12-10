@@ -153,6 +153,7 @@ class AccountRateLimitedWebhookData(TypedDict, total=False):
     ]
     cooldownMinutes: Required[int]
     resetsAt: Required[str]
+    queuedPosts: int
     object: Required[Account | AccountConnectedWebhookDataObjectOption2]
     legId: str
 
@@ -1634,6 +1635,7 @@ class AccountHealth(TypedDict, total=False):
     analyticsOff: Required[ConnectionErrorOption1 | None]
     inboundActivity: Required[AccountInboundActivity | None]
     coexistenceHistorySync: Required[CoexistenceHistorySync | None]
+    postingDelay: Required[PostingDelay]
     disconnectReason: Required[str | None]
     disconnectionType: Required[Literal["intentional", "unintentional"] | None]
     unhealthySince: Required[str | None]
@@ -1645,6 +1647,13 @@ class CoexistenceHistorySync(TypedDict, total=False):
     ]
     requestId: Required[str | None]
     refusedAt: Required[str | None]
+
+
+class PostingDelayOption1(TypedDict, total=False):
+    reason: Required[Literal["tiktok_daily_cap"]]
+    queuedPosts: Required[int]
+    lastEstimatedPublishAt: Required[str]
+    since: Required[str]
 
 
 class AccountHealthSummary(TypedDict, total=False):
@@ -30597,6 +30606,7 @@ class InstallTrackingTagResponse(TypedDict, total=False):
     details: Required[dict[str, JsonValue]]
 
 
+PostingDelay: TypeAlias = PostingDelayOption1 | None
 AccountSettings: TypeAlias = (
     AccountSettingsOption1
     | AccountSettingsOption2
@@ -35980,6 +35990,8 @@ __all__ = [
     "PostValidationDestinationsItem",
     "PostValidationDestinationsItemCharactersOption1",
     "PostValidationIssuesItem",
+    "PostingDelay",
+    "PostingDelayOption1",
     "PreviewAutomationDraftBody",
     "PreviewAutomationDraftQuery",
     "PreviewAutomationDraftResponse",
