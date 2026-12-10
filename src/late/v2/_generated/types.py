@@ -2400,6 +2400,68 @@ class AccountSettingsOption13(TypedDict, total=False):
     settings: Required[AccountSettingsOption11Settings]
 
 
+class FunnelTracking(TypedDict, total=False):
+    site: Required[FunnelTrackingSite | None]
+    funnels: Required[list[FunnelTagStatus]]
+
+
+class FunnelTrackingSite(TypedDict, total=False):
+    id: Required[str]
+    snippet: Required[str]
+    live: Required[bool]
+    domains: Required[list[str]]
+
+
+class FunnelTagStatus(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    kind: Required[Literal["funnel", "website"]]
+    installed: Required[bool]
+    previewUrl: Required[str | None]
+
+
+class FunnelTrackingSetup(TypedDict, total=False):
+    site: Required[FunnelTrackingSite]
+    funnels: Required[list[FunnelTagStatus]]
+
+
+class FunnelTrackingCheckVerified(TypedDict, total=False):
+    result: Required[
+        Literal["tag", "tag-manager", "store-pixel", "missing", "unreachable"]
+    ]
+    url: Required[str]
+
+
+class FunnelTrackingCheck(TypedDict, total=False):
+    site: Required[FunnelTrackingSite]
+    funnels: Required[list[FunnelTagStatus]]
+    verified: Required[FunnelTrackingCheckVerified]
+
+
+class WonDealsBackfillJobResultOption1Option1(TypedDict, total=False):
+    outcome: Required[Literal["relay_off"]]
+
+
+class WonDealsBackfillJobResultOption1Option2(TypedDict, total=False):
+    outcome: Required[Literal["sent"]]
+    sent: Required[float]
+    failed: Required[float]
+    remaining: Required[float]
+
+
+class WonDealsBackfillJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["gohighlevel_won_deals_backfill"]]
+    result: Required[
+        WonDealsBackfillJobResultOption1Option1
+        | WonDealsBackfillJobResultOption1Option2
+        | None
+    ]
+    errors: Required[list[ConnectionErrorOption1]]
+
+
 class WebhookSubscriptionOption1(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
     pageId: Required[str]
@@ -8087,6 +8149,32 @@ class MetricReportJob(TypedDict, total=False):
     type: Required[Literal["metric_report"]]
     result: Required[MetricReportJobResultOption1 | None]
     errors: Required[list[ConnectionErrorOption1]]
+
+
+class PostWindowLatestOption1(TypedDict, total=False):
+    views: Required[float]
+    likes: Required[float]
+    comments: Required[float]
+    shares: Required[float]
+    saves: Required[float]
+    syncedAt: Required[str | None]
+
+
+class PostWindow(TypedDict, total=False):
+    id: Required[str]
+    postId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    platformPostId: Required[str]
+    startsAt: Required[str]
+    endsAt: Required[str]
+    status: Required[Literal["open", "completing", "completed", "cancelled"]]
+    finalReadAt: Required[str | None]
+    completionReason: Required[
+        Literal["final_read", "unreachable", "post_deleted", "cancelled"] | None
+    ]
+    requestedBy: Required[str]
+    latest: Required[PostWindowLatestOption1 | None]
 
 
 class AutomationRewind(TypedDict, total=False):
@@ -16445,7 +16533,33 @@ class FinishedJobOption40(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedJobOption41ResultOption1Option1(TypedDict, total=False):
+    outcome: Required[Literal["relay_off"]]
+
+
+class FinishedJobOption41ResultOption1Option2(TypedDict, total=False):
+    outcome: Required[Literal["sent"]]
+    sent: Required[float]
+    failed: Required[float]
+    remaining: Required[float]
+
+
 class FinishedJobOption41(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["gohighlevel_won_deals_backfill"]]
+    result: Required[
+        FinishedJobOption41ResultOption1Option1
+        | FinishedJobOption41ResultOption1Option2
+        | None
+    ]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption42(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedJobOption1Progress]
@@ -16456,33 +16570,17 @@ class FinishedJobOption41(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
-class FinishedJobOption42ResultOption1(TypedDict, total=False):
+class FinishedJobOption43ResultOption1(TypedDict, total=False):
     managedAdAccountId: Required[str]
     stopped: Required[bool]
     pausedCampaigns: Required[int]
-
-
-class FinishedJobOption42(TypedDict, total=False):
-    id: Required[str]
-    status: Required[Literal["succeeded", "failed"]]
-    progress: Required[FinishedJobOption1Progress]
-    type: Required[Literal["managed_ad_account_stop_delivery"]]
-    result: Required[FinishedJobOption42ResultOption1 | None]
-    errors: Required[list[AdChangeSummaryErrorOption1]]
-    resultTruncated: Required[bool]
-    resultSummary: Required[dict[str, float | bool] | None]
-
-
-class FinishedJobOption43ResultOption1(TypedDict, total=False):
-    adId: Required[str]
-    passed: Required[bool]
 
 
 class FinishedJobOption43(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedJobOption1Progress]
-    type: Required[Literal["managed_ad_review_recheck"]]
+    type: Required[Literal["managed_ad_account_stop_delivery"]]
     result: Required[FinishedJobOption43ResultOption1 | None]
     errors: Required[list[AdChangeSummaryErrorOption1]]
     resultTruncated: Required[bool]
@@ -16490,6 +16588,22 @@ class FinishedJobOption43(TypedDict, total=False):
 
 
 class FinishedJobOption44ResultOption1(TypedDict, total=False):
+    adId: Required[str]
+    passed: Required[bool]
+
+
+class FinishedJobOption44(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedJobOption1Progress]
+    type: Required[Literal["managed_ad_review_recheck"]]
+    result: Required[FinishedJobOption44ResultOption1 | None]
+    errors: Required[list[AdChangeSummaryErrorOption1]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedJobOption45ResultOption1(TypedDict, total=False):
     automationId: Required[str]
     activatedAt: Required[str | None]
     skipped: Required[str | None]
@@ -16506,12 +16620,12 @@ class FinishedJobOption44ResultOption1(TypedDict, total=False):
     alreadyRewound: Literal[True]
 
 
-class FinishedJobOption44(TypedDict, total=False):
+class FinishedJobOption45(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedJobOption1Progress]
     type: Required[Literal["comment_automation_rewind"]]
-    result: Required[FinishedJobOption44ResultOption1 | None]
+    result: Required[FinishedJobOption45ResultOption1 | None]
     errors: Required[list[AdChangeSummaryErrorOption1]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
@@ -19130,7 +19244,6 @@ class CreateConnectionBodyOption25(TypedDict, total=False):
             "twitter",
             "threads",
             "linkedin",
-            "facebook",
             "snapchat",
             "pinterest",
             "discord",
@@ -19190,6 +19303,34 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
 
 
 class CreateConnectionBodyOption27(TypedDict, total=False):
+    platform: Required[Literal["facebook"]]
+    profileId: Required[str]
+    reconnectAccountId: str
+    redirectUrl: str
+    scopes: list[
+        Literal[
+            "posting",
+            "analytics",
+            "comments",
+            "messaging",
+            "comments_read",
+            "messaging_read",
+            "ads",
+            "ads_read",
+            "email",
+            "shared_mailboxes",
+            "calendar",
+            "files",
+            "contacts",
+            "directory",
+        ]
+    ]
+    oauthAppId: str
+    fromAccountId: str
+    pageId: str
+
+
+class CreateConnectionBodyOption28(TypedDict, total=False):
     platform: Required[Literal["google", "microsoft"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19218,7 +19359,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption28(TypedDict, total=False):
+class CreateConnectionBodyOption29(TypedDict, total=False):
     platform: Required[Literal["whatsapp"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19233,7 +19374,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
     expectedPhoneNumber: str
 
 
-class CreateConnectionBodyOption29(TypedDict, total=False):
+class CreateConnectionBodyOption30(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19260,7 +19401,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
     loginMethod: Literal["instagram_login", "facebook_login"]
 
 
-class CreateConnectionBodyOption30(TypedDict, total=False):
+class CreateConnectionBodyOption31(TypedDict, total=False):
     platform: Required[Literal["slack"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19287,7 +19428,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     fromAccountId: str
 
 
-class CreateConnectionBodyOption31(TypedDict, total=False):
+class CreateConnectionBodyOption32(TypedDict, total=False):
     platform: Required[
         Literal[
             "googleanalytics",
@@ -19310,7 +19451,7 @@ class CreateConnectionBodyOption31(TypedDict, total=False):
     environment: Literal["production", "sandbox"]
 
 
-class CreateConnectionBodyOption32(TypedDict, total=False):
+class CreateConnectionBodyOption33(TypedDict, total=False):
     platform: Required[Literal["wordpress"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19320,7 +19461,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
     applicationPassword: str
 
 
-class CreateConnectionBodyOption33(TypedDict, total=False):
+class CreateConnectionBodyOption34(TypedDict, total=False):
     platform: Required[Literal["webflow"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19328,7 +19469,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     siteToken: str
 
 
-class CreateConnectionBodyOption34(TypedDict, total=False):
+class CreateConnectionBodyOption35(TypedDict, total=False):
     platform: Required[Literal["shopify"]]
     profileId: Required[str]
     shop: Required[str]
@@ -19336,7 +19477,7 @@ class CreateConnectionBodyOption34(TypedDict, total=False):
     redirectUrl: str
 
 
-class CreateConnectionBodyOption35(TypedDict, total=False):
+class CreateConnectionBodyOption36(TypedDict, total=False):
     platform: Required[Literal["wechat"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19347,7 +19488,7 @@ class CreateConnectionBodyOption35(TypedDict, total=False):
     displayName: str
 
 
-class CreateConnectionBodyOption36(TypedDict, total=False):
+class CreateConnectionBodyOption37(TypedDict, total=False):
     platform: Required[Literal["email"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -19356,7 +19497,7 @@ class CreateConnectionBodyOption36(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption37(TypedDict, total=False):
+class CreateConnectionBodyOption38(TypedDict, total=False):
     platform: Required[Literal["linkedinads", "pinterestads"]]
     profileId: Required[str]
     accountId: str
@@ -19364,7 +19505,7 @@ class CreateConnectionBodyOption37(TypedDict, total=False):
     reconnectAccountId: str
 
 
-class CreateConnectionBodyOption38(TypedDict, total=False):
+class CreateConnectionBodyOption39(TypedDict, total=False):
     platform: Required[Literal["metaads"]]
     profileId: Required[str]
     accountId: str
@@ -19376,7 +19517,7 @@ class CreateConnectionBodyOption38(TypedDict, total=False):
     permissionLevel: Literal["full", "advertise"]
 
 
-class CreateConnectionBodyOption39(TypedDict, total=False):
+class CreateConnectionBodyOption40(TypedDict, total=False):
     platform: Required[Literal["tiktokads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
@@ -19385,7 +19526,7 @@ class CreateConnectionBodyOption39(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption40(TypedDict, total=False):
+class CreateConnectionBodyOption41(TypedDict, total=False):
     platform: Required[Literal["xads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
@@ -19393,7 +19534,7 @@ class CreateConnectionBodyOption40(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption41(TypedDict, total=False):
+class CreateConnectionBodyOption42(TypedDict, total=False):
     platform: Required[Literal["googleads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
@@ -19401,14 +19542,14 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption42(TypedDict, total=False):
+class CreateConnectionBodyOption43(TypedDict, total=False):
     platform: Required[Literal["redditads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
     adAccountIds: list[str]
 
 
-class CreateConnectionBodyOption43(TypedDict, total=False):
+class CreateConnectionBodyOption44(TypedDict, total=False):
     platform: Required[Literal["microsoftads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
@@ -19417,7 +19558,7 @@ class CreateConnectionBodyOption43(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption44(TypedDict, total=False):
+class CreateConnectionBodyOption45(TypedDict, total=False):
     platform: Required[Literal["snapchatads"]]
     profileId: Required[str]
     redirectUrl: str
@@ -24239,6 +24380,26 @@ class CreateMetricReportBody(TypedDict, total=False):
     toDate: Required[str]
     timeIncrement: Literal["monthly", "all_days"] | int
     source: Required[Literal["meta-ads"]]
+
+
+class ListPostWindowsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    accountId: str
+    status: Literal["open", "completing", "completed", "cancelled"]
+
+
+class ListPostWindowsResponse(TypedDict, total=False):
+    data: Required[list[PostWindow]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class CreatePostWindowBody(TypedDict, total=False):
+    postId: str
+    accountId: str
+    url: str
+    trackingDays: int
+    requestedBy: str
 
 
 class GetShareCardQuery(TypedDict, total=False):
@@ -32106,6 +32267,7 @@ FinishedJob: TypeAlias = (
     | FinishedJobOption42
     | FinishedJobOption43
     | FinishedJobOption44
+    | FinishedJobOption45
 )
 Job: TypeAlias = (
     PublishJob
@@ -32152,6 +32314,7 @@ Job: TypeAlias = (
     | MentionsSyncJob
     | ConversionsSendJob
     | NegativeKeywordsWriteJob
+    | WonDealsBackfillJob
     | PostBulkValidationJob
     | ManagedAdAccountStopDeliveryJob
     | ManagedAdReviewRecheckJob
@@ -32289,6 +32452,7 @@ CreateConnectionBody: TypeAlias = (
     | CreateConnectionBodyOption42
     | CreateConnectionBodyOption43
     | CreateConnectionBodyOption44
+    | CreateConnectionBodyOption45
 )
 CreateConnectionResponse: TypeAlias = Connection
 GetWhatsAppSdkConfigResponse: TypeAlias = WhatsAppSdkConfig
@@ -32340,6 +32504,13 @@ UpdateAccountSettingsBody: TypeAlias = (
     | UpdateAccountSettingsBodyOption12
 )
 UpdateAccountSettingsResponse: TypeAlias = AccountSettings
+GetFunnelTrackingResponse: TypeAlias = FunnelTracking
+SetUpFunnelTrackingResponse: TypeAlias = FunnelTrackingSetup
+CreateFunnelTrackingCheckBody: TypeAlias = (
+    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+)
+CreateFunnelTrackingCheckResponse: TypeAlias = FunnelTrackingCheck
+CreateWonDealBackfillResponse: TypeAlias = WonDealsBackfillJob
 GetWebhookSubscriptionResponse: TypeAlias = WebhookSubscription
 CreateWebhookSubscriptionRepairResponse: TypeAlias = WebhookSubscriptionRepair
 GetBusinessAgentResponse: TypeAlias = BusinessAgentStatus
@@ -33004,6 +33175,10 @@ CreateMetricReportResponse: TypeAlias = MetricReportJob
 GetJobResultQuery: TypeAlias = ListOAuthAppsQuery
 GetJobResultResponse: TypeAlias = PlatformQueryPage
 GetJobResultItem: TypeAlias = JsonValue
+ListPostWindowsItem: TypeAlias = PostWindow
+CreatePostWindowResponse: TypeAlias = PostWindow | ExternalPostsSyncJob
+GetPostWindowResponse: TypeAlias = PostWindow
+DeletePostWindowResponse: TypeAlias = PostWindow
 ListAutomationTemplatesItem: TypeAlias = AutomationTemplateSummary
 CreateAutomationTemplateResponse: TypeAlias = AutomationTemplate
 GetAutomationTemplateResponse: TypeAlias = AutomationTemplate
@@ -34957,6 +35132,7 @@ __all__ = [
     "CreateConnectionBodyOption42",
     "CreateConnectionBodyOption43",
     "CreateConnectionBodyOption44",
+    "CreateConnectionBodyOption45",
     "CreateConnectionBodyOption5",
     "CreateConnectionBodyOption6",
     "CreateConnectionBodyOption7",
@@ -35065,6 +35241,8 @@ __all__ = [
     "CreateForwardingRuleBody",
     "CreateForwardingRuleBodyValueOverrideOption2",
     "CreateForwardingRuleResponse",
+    "CreateFunnelTrackingCheckBody",
+    "CreateFunnelTrackingCheckResponse",
     "CreateGoogleBusinessMediaBody",
     "CreateGoogleBusinessMediaResponse",
     "CreateGoogleBusinessPlaceActionBody",
@@ -35142,6 +35320,8 @@ __all__ = [
     "CreatePostRetryResponse",
     "CreatePostReviewBody",
     "CreatePostReviewResponse",
+    "CreatePostWindowBody",
+    "CreatePostWindowResponse",
     "CreateProductBody",
     "CreateProductBodyVariantsItem",
     "CreateProductOperationBody",
@@ -35307,6 +35487,7 @@ __all__ = [
     "CreateWhatsAppTemplateBodyComponentsItemOption6",
     "CreateWhatsAppTemplateBodyComponentsItemOption6CardsItem",
     "CreateWhatsAppTemplateResponse",
+    "CreateWonDealBackfillResponse",
     "CreateWorkspaceApiKeyBody",
     "CreateWorkspaceApiKeyResponse",
     "CreateWorkspaceBody",
@@ -35510,6 +35691,7 @@ __all__ = [
     "DeletePostPinResponse",
     "DeletePostRecyclingResponse",
     "DeletePostResponse",
+    "DeletePostWindowResponse",
     "DeleteProductMetafieldsBody",
     "DeleteProductMetafieldsResponse",
     "DeleteProductOptionsBody",
@@ -35862,12 +36044,15 @@ __all__ = [
     "FinishedJobOption40",
     "FinishedJobOption40ResultOption1",
     "FinishedJobOption41",
+    "FinishedJobOption41ResultOption1Option1",
+    "FinishedJobOption41ResultOption1Option2",
     "FinishedJobOption42",
-    "FinishedJobOption42ResultOption1",
     "FinishedJobOption43",
     "FinishedJobOption43ResultOption1",
     "FinishedJobOption44",
     "FinishedJobOption44ResultOption1",
+    "FinishedJobOption45",
+    "FinishedJobOption45ResultOption1",
     "FinishedJobOption4ResultOption1",
     "FinishedJobOption4ResultOption1FailedItem",
     "FinishedJobOption5",
@@ -35890,6 +36075,12 @@ __all__ = [
     "ForwardingRuleEventValuesOption1Value",
     "ForwardingRuleValueConditionOption1",
     "ForwardingRuleValueOverride",
+    "FunnelTagStatus",
+    "FunnelTracking",
+    "FunnelTrackingCheck",
+    "FunnelTrackingCheckVerified",
+    "FunnelTrackingSetup",
+    "FunnelTrackingSite",
     "GenerateKeywordIdeasBody",
     "GenerateKeywordIdeasQuery",
     "GenerateKeywordIdeasResponse",
@@ -36102,6 +36293,7 @@ __all__ = [
     "GetFileQuery",
     "GetFileResponse",
     "GetForwardingRuleResponse",
+    "GetFunnelTrackingResponse",
     "GetGoogleAnalyticsMetadataQuery",
     "GetGoogleAnalyticsMetadataResponse",
     "GetGoogleBusinessAttributesResponse",
@@ -36195,6 +36387,7 @@ __all__ = [
     "GetPostMetricsResponseMetaMetricsSample",
     "GetPostQuery",
     "GetPostResponse",
+    "GetPostWindowResponse",
     "GetProductInventoryResponse",
     "GetProductResponse",
     "GetProfileCallLimitsResponse",
@@ -36990,6 +37183,9 @@ __all__ = [
     "ListPostReactionsItem",
     "ListPostReactionsQuery",
     "ListPostReactionsResponse",
+    "ListPostWindowsItem",
+    "ListPostWindowsQuery",
+    "ListPostWindowsResponse",
     "ListPostsItem",
     "ListPostsQuery",
     "ListPostsResponse",
@@ -37478,6 +37674,8 @@ __all__ = [
     "PostValidationDestinationsItem",
     "PostValidationDestinationsItemCharactersOption1",
     "PostValidationIssuesItem",
+    "PostWindow",
+    "PostWindowLatestOption1",
     "PostingDelay",
     "PostingDelayOption1",
     "PreviewAutomationDraftBody",
@@ -37809,6 +38007,7 @@ __all__ = [
     "SetStorePriceListPricesBody",
     "SetStorePriceListPricesBodyPricesItem",
     "SetStorePriceListPricesResponse",
+    "SetUpFunnelTrackingResponse",
     "SettleCreatorCampaignParticipantBody",
     "SettleCreatorCampaignParticipantResponse",
     "ShareTrackingTagBody",
@@ -38590,6 +38789,9 @@ __all__ = [
     "WhatsappNumberVerificationRequiredWebhook",
     "WhatsappNumberVerificationRequiredWebhookData",
     "WhatsappPostLeg",
+    "WonDealsBackfillJob",
+    "WonDealsBackfillJobResultOption1Option1",
+    "WonDealsBackfillJobResultOption1Option2",
     "WorkflowRunCompletedWebhook",
     "WorkflowRunFailedWebhook",
     "WorkflowRunStartedWebhook",

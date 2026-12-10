@@ -5560,6 +5560,112 @@ class AccountsNamespace:
             ),
         )
 
+    def get_funnel_tracking(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetFunnelTrackingResponse:
+        return cast(
+            "t.GetFunnelTrackingResponse",
+            self._transport.send(
+                operation_id="getFunnelTracking",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_funnel_tracking(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetFunnelTrackingResponse:
+        return cast(
+            "t.GetFunnelTrackingResponse",
+            await self._transport.asend(
+                operation_id="getFunnelTracking",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    def set_up_funnel_tracking(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.SetUpFunnelTrackingResponse:
+        return cast(
+            "t.SetUpFunnelTrackingResponse",
+            self._transport.send(
+                operation_id="setUpFunnelTracking",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def aset_up_funnel_tracking(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.SetUpFunnelTrackingResponse:
+        return cast(
+            "t.SetUpFunnelTrackingResponse",
+            await self._transport.asend(
+                operation_id="setUpFunnelTracking",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    def create_funnel_tracking_check(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateFunnelTrackingCheckBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateFunnelTrackingCheckResponse:
+        return cast(
+            "t.CreateFunnelTrackingCheckResponse",
+            self._transport.send(
+                operation_id="createFunnelTrackingCheck",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_funnel_tracking_check(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateFunnelTrackingCheckBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateFunnelTrackingCheckResponse:
+        return cast(
+            "t.CreateFunnelTrackingCheckResponse",
+            await self._transport.asend(
+                operation_id="createFunnelTrackingCheck",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_won_deal_backfill(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateWonDealBackfillResponse:
+        return cast(
+            "t.CreateWonDealBackfillResponse",
+            self._transport.send(
+                operation_id="createWonDealBackfill",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_won_deal_backfill(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateWonDealBackfillResponse:
+        return cast(
+            "t.CreateWonDealBackfillResponse",
+            await self._transport.asend(
+                operation_id="createWonDealBackfill",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
     def get_webhook_subscription(
         self, *, account_id: str, **options: Unpack[CallOptions]
     ) -> t.GetWebhookSubscriptionResponse:
@@ -22048,6 +22154,126 @@ class MetricsNamespace:
                 operation_id="getJobResult",
                 path={"jobId": job_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def list_post_windows(
+        self,
+        *,
+        query: t.ListPostWindowsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPostWindowsResponse:
+        return cast(
+            "t.ListPostWindowsResponse",
+            self._transport.send(
+                operation_id="listPostWindows", query=query, options=options
+            ),
+        )
+
+    async def alist_post_windows(
+        self,
+        *,
+        query: t.ListPostWindowsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPostWindowsResponse:
+        return cast(
+            "t.ListPostWindowsResponse",
+            await self._transport.asend(
+                operation_id="listPostWindows", query=query, options=options
+            ),
+        )
+
+    def list_post_windows_all(
+        self,
+        *,
+        query: t.ListPostWindowsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListPostWindowsItem]:
+        return cast(
+            "Iterator[t.ListPostWindowsItem]",
+            self._transport.paginate(
+                operation_id="listPostWindows", query=query, options=options
+            ),
+        )
+
+    def alist_post_windows_all(
+        self,
+        *,
+        query: t.ListPostWindowsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListPostWindowsItem]:
+        return cast(
+            "AsyncIterator[t.ListPostWindowsItem]",
+            self._transport.apaginate(
+                operation_id="listPostWindows", query=query, options=options
+            ),
+        )
+
+    def create_post_window(
+        self, *, body: t.CreatePostWindowBody, **options: Unpack[CallOptions]
+    ) -> t.CreatePostWindowResponse:
+        return cast(
+            "t.CreatePostWindowResponse",
+            self._transport.send(
+                operation_id="createPostWindow", body=body, options=options
+            ),
+        )
+
+    async def acreate_post_window(
+        self, *, body: t.CreatePostWindowBody, **options: Unpack[CallOptions]
+    ) -> t.CreatePostWindowResponse:
+        return cast(
+            "t.CreatePostWindowResponse",
+            await self._transport.asend(
+                operation_id="createPostWindow", body=body, options=options
+            ),
+        )
+
+    def get_post_window(
+        self, *, window_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetPostWindowResponse:
+        return cast(
+            "t.GetPostWindowResponse",
+            self._transport.send(
+                operation_id="getPostWindow",
+                path={"windowId": window_id},
+                options=options,
+            ),
+        )
+
+    async def aget_post_window(
+        self, *, window_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetPostWindowResponse:
+        return cast(
+            "t.GetPostWindowResponse",
+            await self._transport.asend(
+                operation_id="getPostWindow",
+                path={"windowId": window_id},
+                options=options,
+            ),
+        )
+
+    def delete_post_window(
+        self, *, window_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeletePostWindowResponse:
+        return cast(
+            "t.DeletePostWindowResponse",
+            self._transport.send(
+                operation_id="deletePostWindow",
+                path={"windowId": window_id},
+                options=options,
+            ),
+        )
+
+    async def adelete_post_window(
+        self, *, window_id: str, **options: Unpack[CallOptions]
+    ) -> t.DeletePostWindowResponse:
+        return cast(
+            "t.DeletePostWindowResponse",
+            await self._transport.asend(
+                operation_id="deletePostWindow",
+                path={"windowId": window_id},
                 options=options,
             ),
         )

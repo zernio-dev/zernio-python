@@ -263,6 +263,21 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateAccountSettings": OperationSpec(
         method="PATCH", path="/accounts/{accountId}/settings"
     ),
+    "getFunnelTracking": OperationSpec(
+        method="GET", path="/accounts/{accountId}/funnel-tracking"
+    ),
+    "setUpFunnelTracking": OperationSpec(
+        method="POST", path="/accounts/{accountId}/funnel-tracking"
+    ),
+    "createFunnelTrackingCheck": OperationSpec(
+        method="POST", path="/accounts/{accountId}/funnel-tracking/checks"
+    ),
+    "createWonDealBackfill": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/won-deal-backfills",
+        idempotency_required=True,
+        job=True,
+    ),
     "getWebhookSubscription": OperationSpec(
         method="GET", path="/accounts/{accountId}/webhook-subscription"
     ),
@@ -1615,6 +1630,18 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "getJobResult": OperationSpec(
         method="GET", path="/jobs/{jobId}/result", cursor="query"
+    ),
+    "listPostWindows": OperationSpec(
+        method="GET", path="/metrics/post-windows", cursor="query"
+    ),
+    "createPostWindow": OperationSpec(
+        method="POST", path="/metrics/post-windows", idempotency_required=True, job=True
+    ),
+    "getPostWindow": OperationSpec(
+        method="GET", path="/metrics/post-windows/{windowId}"
+    ),
+    "deletePostWindow": OperationSpec(
+        method="DELETE", path="/metrics/post-windows/{windowId}"
     ),
     "getShareCard": OperationSpec(method="GET", path="/metrics/share-card"),
     "getShareCardImage": OperationSpec(
