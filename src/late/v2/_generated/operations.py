@@ -855,6 +855,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAccountCatalogs": OperationSpec(
         method="GET", path="/accounts/{accountId}/catalogs"
     ),
+    "createCatalog": OperationSpec(
+        method="POST", path="/accounts/{accountId}/catalogs", idempotency_required=True
+    ),
     "getCatalog": OperationSpec(method="GET", path="/catalogs/{catalogId}"),
     "deleteCatalog": OperationSpec(method="DELETE", path="/catalogs/{catalogId}"),
     "listCatalogProducts": OperationSpec(

@@ -12923,6 +12923,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_catalog(
+        self,
+        *,
+        account_id: str,
+        query: t.CreateCatalogQuery | None = None,
+        body: t.CreateCatalogBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogResponse:
+        return cast(
+            "t.CreateCatalogResponse",
+            self._transport.send(
+                operation_id="createCatalog",
+                path={"accountId": account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_catalog(
+        self,
+        *,
+        account_id: str,
+        query: t.CreateCatalogQuery | None = None,
+        body: t.CreateCatalogBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogResponse:
+        return cast(
+            "t.CreateCatalogResponse",
+            await self._transport.asend(
+                operation_id="createCatalog",
+                path={"accountId": account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_catalog(
         self,
         *,

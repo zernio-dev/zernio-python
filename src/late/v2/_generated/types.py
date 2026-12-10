@@ -4350,6 +4350,7 @@ class AdAccountMessagingAdRequest(TypedDict, total=False):
     dsaPayor: str
     regionalRegulatedCategories: list[str]
     regionalRegulationIdentities: dict[str, str | float]
+    instagramAccountId: str
 
 
 class AdAccountCampaignRequest(TypedDict, total=False):
@@ -21074,6 +21075,35 @@ class ListAccountCatalogsResponse(TypedDict, total=False):
     data: Required[list[JsonValue]]
 
 
+class CreateCatalogQuery(TypedDict, total=False):
+    catalogAccountId: str
+
+
+class CreateCatalogBody(TypedDict, total=False):
+    name: Required[str]
+    vertical: Literal[
+        "commerce",
+        "adoptable_pets",
+        "apps_and_software",
+        "articles_and_publications",
+        "destinations",
+        "flights",
+        "generic",
+        "home_listings",
+        "hotels",
+        "local_service_businesses",
+        "media_titles",
+        "offer_items",
+        "offline_commerce",
+        "services",
+        "transactable_items",
+        "vehicles",
+        "local_service_business",
+    ]
+    adAccountId: str
+    businessId: str
+
+
 class GetCatalogQuery(TypedDict, total=False):
     accountId: Required[str]
     catalogAccountId: str
@@ -24633,10 +24663,6 @@ class GetWhatsAppBlockedUserResponse(TypedDict, total=False):
     waId: Required[str]
     blocked: Required[bool]
     syncedAt: Required[str | None]
-
-
-class GetWhatsAppCommerceSettingsQuery(TypedDict, total=False):
-    catalogAccountId: str
 
 
 class GetWhatsAppCommerceSettingsResponse(TypedDict, total=False):
@@ -32002,6 +32028,7 @@ CreateAdAccountSupplyForecastResponse: TypeAlias = (
 CreateAdAccountPreviewQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAccountInstagramPostsItem: TypeAlias = ListAccountInstagramPostsResponseDataItem
 ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateCatalogResponse: TypeAlias = JsonValue
 GetCatalogResponse: TypeAlias = JsonValue
 DeleteCatalogQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductsResponse: TypeAlias = ListAccountLeadFormsResponse
@@ -32544,10 +32571,11 @@ ListWhatsAppFlowResponsesItem: TypeAlias = WhatsAppFlowResponse
 ListWhatsAppBlockedUsersQuery: TypeAlias = ListOAuthAppsQuery
 ListWhatsAppBlockedUsersItem: TypeAlias = ListWhatsAppBlockedUsersResponseDataItem
 UnblockWhatsAppUsersBody: TypeAlias = BlockWhatsAppUsersBody
+GetWhatsAppCommerceSettingsQuery: TypeAlias = CreateCatalogQuery
 UpdateWhatsAppCommerceSettingsResponse: TypeAlias = GetWhatsAppCommerceSettingsResponse
-ListWhatsAppCatalogsQuery: TypeAlias = GetWhatsAppCommerceSettingsQuery
+ListWhatsAppCatalogsQuery: TypeAlias = CreateCatalogQuery
 LinkWhatsAppCatalogResponse: TypeAlias = ListWhatsAppCatalogsResponse
-UnlinkWhatsAppCatalogQuery: TypeAlias = GetWhatsAppCommerceSettingsQuery
+UnlinkWhatsAppCatalogQuery: TypeAlias = CreateCatalogQuery
 UnlinkWhatsAppCatalogResponse: TypeAlias = DeletedResource
 ListWhatsAppAccountEventsQuery: TypeAlias = ListOAuthAppsQuery
 ListWhatsAppAccountEventsItem: TypeAlias = ListWhatsAppAccountEventsResponseDataItem
@@ -34282,6 +34310,7 @@ __all__ = [
     "CreateCampaignStatusChangeQuery",
     "CreateCampaignStatusChangeResponse",
     "CreateCardVerificationResponse",
+    "CreateCatalogBody",
     "CreateCatalogFeedBody",
     "CreateCatalogFeedBodySchedule",
     "CreateCatalogFeedQuery",
@@ -34296,6 +34325,8 @@ __all__ = [
     "CreateCatalogProductOperationsResponse",
     "CreateCatalogProductQuery",
     "CreateCatalogProductResponse",
+    "CreateCatalogQuery",
+    "CreateCatalogResponse",
     "CreateCollaborationInviteResponseBody",
     "CreateCollaborationInviteResponseResponse",
     "CreateCollectionBody",
