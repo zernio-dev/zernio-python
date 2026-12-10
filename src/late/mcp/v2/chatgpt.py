@@ -21,19 +21,21 @@ from late.mcp.middleware import (
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
+from late.mcp.token_access import HideUnreachableToolsMiddleware
 from late.mcp.v2.chatgpt_limits import GUARD_READS, LimitedOperationTool
 from late.mcp.v2.chatgpt_shaped import SHAPED_OPERATIONS, register_shaped_tools
 from late.mcp.v2.server import (
     Executor,
     annotations_of,
     describe,
+    group_reads,
     is_read_only,
     v2_spec,
 )
 from late.mcp.v2.spec import SNAPSHOT_SOURCE, index_spec, read_snapshot
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable, Mapping, Sequence
 
     from mcp.types import ToolAnnotations
 
@@ -330,6 +332,32 @@ def chatgpt_scopes(spec: LoadedSpec) -> list[str]:
     )
 
 
+def hide_unreachable_tools(
+    *,
+    operations_by_tool: Mapping[str, Sequence[Operation]],
+    scopes_by_tool: Mapping[str, Sequence[str]],
+) -> HideUnreachableToolsMiddleware:
+    groups_by_tool = {}
+    for name, operations in operations_by_tool.items():
+        groups = {op.resource_group for op in operations if op.resource_group}
+        if len(groups) == 1:
+            groups_by_tool[name] = groups.pop()
+    return HideUnreachableToolsMiddleware(
+        scopes_by_tool=scopes_by_tool,
+        groups_by_tool=groups_by_tool,
+        key_only_tools=frozenset(
+            name
+            for name, operations in operations_by_tool.items()
+            if any(op.api_key_only for op in operations)
+        ),
+        group_reads=frozenset(
+            name
+            for name, operations in operations_by_tool.items()
+            if all(group_reads(op) for op in operations)
+        ),
+    )
+
+
 def build_v2_chatgpt_server(spec: LoadedSpec) -> FastMCP:
     executor = Executor(spec)
     server = FastMCP(
@@ -340,18 +368,26 @@ def build_v2_chatgpt_server(spec: LoadedSpec) -> FastMCP:
         auth=build_auth_provider(scopes=chatgpt_scopes(spec)),
     )
     scopes_by_tool: dict[str, tuple[str, ...]] = {}
+    operations_by_tool: dict[str, list[Operation]] = {}
     shaped = register_shaped_tools(server, executor=executor, meta_of=security_meta)
     for name in shaped:
         operations = [spec.operations[op] for op in SHAPED_OPERATIONS[name]]
         scopes_by_tool[name] = scopes_of(operations)
+        operations_by_tool[name] = operations
     for operation in listed_operations(spec):
         tool = chatgpt_operation_tool(operation, executor)
         server.add_tool(tool)
         scopes_by_tool[tool.name] = chatgpt_scope(operation)
+        operations_by_tool[tool.name] = [operation]
     server.add_middleware(RefuseHubSpotMiddleware())
     server.add_middleware(WellFormedOutputMiddleware())
     server.add_middleware(RateLimitGuidanceMiddleware())
     server.add_middleware(MissingScopeMiddleware(scopes_by_tool=scopes_by_tool))
+    server.add_middleware(
+        hide_unreachable_tools(
+            operations_by_tool=operations_by_tool, scopes_by_tool=scopes_by_tool
+        )
+    )
     server.add_middleware(ArgumentNamesMiddleware(camel_case_parameters=True))
     server.add_transform(WellFormedOutputTransform())
     return server
