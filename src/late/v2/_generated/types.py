@@ -13165,6 +13165,66 @@ class BillingPublishingUnblockedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class ApiChangelogPublishedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["api_changelog_entry"]]
+
+
+class ApiChangelogPublishedWebhookData(TypedDict, total=False):
+    object: Required[ApiChangelogEntry | ApiChangelogPublishedWebhookDataObjectOption2]
+    legId: str
+
+
+class ApiChangelogPublishedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["api.changelog.published"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ApiChangelogPublishedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ApiChangelogEntryChangesEndpointsAddedItem(TypedDict, total=False):
+    method: Required[str]
+    path: Required[str]
+    operationId: str
+    tags: list[str]
+    xPlatforms: list[str]
+
+
+class ApiChangelogEntryChangesEndpoints(TypedDict, total=False):
+    added: Required[list[ApiChangelogEntryChangesEndpointsAddedItem]]
+    removed: Required[list[ApiChangelogEntryChangesEndpointsAddedItem]]
+    modified: Required[list[ApiChangelogEntryChangesEndpointsAddedItem]]
+
+
+class ApiChangelogEntryChangesSchemas(TypedDict, total=False):
+    added: Required[list[str]]
+    removed: Required[list[str]]
+    modified: Required[list[str]]
+
+
+class ApiChangelogEntryChanges(TypedDict, total=False):
+    endpoints: Required[ApiChangelogEntryChangesEndpoints]
+    schemas: Required[ApiChangelogEntryChangesSchemas]
+
+
+class ApiChangelogEntry(TypedDict, total=False):
+    id: Required[str]
+    type: Required[
+        Literal["new_feature", "breaking_change", "improvement", "deprecation", "minor"]
+    ]
+    impact: Required[Literal["none", "additive", "action_required"] | None]
+    platforms: Required[list[str]]
+    title: Required[str | None]
+    summary: Required[str | None]
+    message: Required[str]
+    publishedAt: Required[str]
+    specVersion: Required[str | None]
+    url: Required[str]
+    changes: Required[ApiChangelogEntryChanges]
+
+
 class Webhook(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
@@ -28460,6 +28520,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "commerce.order.created",
                 "commerce.order.updated",
                 "commerce.order.refunded",
+                "api.changelog.published",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -28655,6 +28716,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "commerce.order.created",
             "commerce.order.updated",
             "commerce.order.refunded",
+            "api.changelog.published",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -33347,6 +33409,14 @@ __all__ = [
     "AnnouncedBlogArticle",
     "AnswerManagedBusinessInfoRequestBody",
     "AnswerManagedBusinessInfoRequestResponse",
+    "ApiChangelogEntry",
+    "ApiChangelogEntryChanges",
+    "ApiChangelogEntryChangesEndpoints",
+    "ApiChangelogEntryChangesEndpointsAddedItem",
+    "ApiChangelogEntryChangesSchemas",
+    "ApiChangelogPublishedWebhook",
+    "ApiChangelogPublishedWebhookData",
+    "ApiChangelogPublishedWebhookDataObjectOption2",
     "ApiKey",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
