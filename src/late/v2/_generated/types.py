@@ -12854,6 +12854,53 @@ class VerifiedKeyTeam(TypedDict, total=False):
     plan: Required[str | None]
 
 
+class VerifiedKeyAccess(TypedDict, total=False):
+    disabledResourceGroups: Required[
+        list[
+            Literal[
+                "publishing",
+                "engagement",
+                "messages",
+                "contacts",
+                "analytics",
+                "ads",
+                "telephony",
+                "accounts",
+                "billing",
+                "webhooks",
+                "commerce",
+                "calendar",
+                "files",
+                "creator_campaigns",
+                "money",
+            ]
+        ]
+    ]
+    readOnlyResourceGroups: Required[
+        list[
+            Literal[
+                "publishing",
+                "engagement",
+                "messages",
+                "contacts",
+                "analytics",
+                "ads",
+                "telephony",
+                "accounts",
+                "billing",
+                "webhooks",
+                "commerce",
+                "calendar",
+                "files",
+                "creator_campaigns",
+                "money",
+            ]
+        ]
+    ]
+    readOnly: Required[bool]
+    restricted: Required[bool]
+
+
 class VerifiedKeyLimits(TypedDict, total=False):
     requestsPerMinute: Required[int]
     remaining: Required[int | None]
@@ -12867,6 +12914,7 @@ class VerifiedKey(TypedDict, total=False):
     user: Required[VerifiedKeyUser]
     team: Required[VerifiedKeyTeam]
     workspace: Required[ErrorErrorDetailsOption11BusinessesItem | None]
+    access: Required[VerifiedKeyAccess]
     limits: Required[VerifiedKeyLimits]
 
 
@@ -37039,6 +37087,7 @@ __all__ = [
     "VerificationCheck",
     "VerificationFailedWebhook",
     "VerifiedKey",
+    "VerifiedKeyAccess",
     "VerifiedKeyKeyOption1",
     "VerifiedKeyLimits",
     "VerifiedKeyOauthTokenOption1",
