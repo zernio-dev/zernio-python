@@ -90,6 +90,11 @@ _VERIFY_TIMEOUT = 10.0
 _ACCESS_URL: str | None = os.getenv("MCP_ACCESS_URL") or (
     None if os.getenv("MCP_VERIFY_URL") else "https://api.zernio.com/v2/auth/verify"
 )
+if _ACCESS_URL is None:
+    logger.warning(
+        "MCP_VERIFY_URL is set without MCP_ACCESS_URL: tools are not narrowed to a "
+        "credential's resource groups"
+    )
 _ACCESS_TIMEOUT = 5.0
 # How long a fresh verification waits for the access answer once the v1 verify
 # has answered; a later answer is still cached for the next request.
