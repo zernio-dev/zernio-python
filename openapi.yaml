@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.15810"
+  version: "1.20261210.21025"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -159,7 +159,8 @@ x-documentation:
 
     - **0 to 2 accounts** (free tier): 60 req/min
     - **3 to 1,000 accounts**: 600 req/min
-    - **Past 1,000 accounts**: 0.6 req/min more per account (1,200 at 2,000, 3,000 at 5,000), up to 6,000 req/min
+    - **1,001 to 10,000 accounts**: 0.6 req/min per account (1,200 at 2,000, 6,000 at 10,000)
+    - **Past 10,000 accounts**: 0.3 req/min more per account, with no ceiling (10,500 at 25,000)
 
     Legacy AppSumo lifetime tiers get a flat 600 req/min regardless of tier.
 
