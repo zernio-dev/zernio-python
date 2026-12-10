@@ -3853,6 +3853,7 @@ class AdAccountAdRequestDemandGen(TypedDict, total=False):
     ]
     audience: AdAccountAdRequestDemandGenAudience
     audienceId: str
+    excludedUserLists: list[str]
 
 
 class AdAccountAdRequestKeywordsItemOption2(TypedDict, total=False):
