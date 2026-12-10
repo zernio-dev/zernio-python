@@ -101,7 +101,7 @@ CATALOG_OPERATION = "listOperations"
 MAX_SEARCH_ROWS = 25
 _SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
 _READ_METHODS = frozenset({"GET"})
-_READ_COST_CLASSES = frozenset({"list", "readById", "search"})
+_REPEATING_COST_CLASSES = frozenset({"send", "job"})
 _IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
 _VALIDATION_PATH_SUFFIX = "/validations"
 
@@ -176,17 +176,22 @@ def is_read_only(operation: Operation) -> bool:
     )
 
 
-def answers_without_changes(operation: Operation) -> bool:
-    return is_read_only(operation) or operation.cost_class in _READ_COST_CLASSES
+def is_idempotent(operation: Operation) -> bool:
+    if is_read_only(operation):
+        return True
+    return (
+        operation.method in _IDEMPOTENT_METHODS
+        and operation.cost_class not in _REPEATING_COST_CLASSES
+    )
 
 
 def annotations_of(operation: Operation) -> ToolAnnotations:
-    reads = answers_without_changes(operation)
+    reads = is_read_only(operation)
     return ToolAnnotations(
         title=operation.summary[:80],
         readOnlyHint=reads,
         destructiveHint=not reads,
-        idempotentHint=reads or operation.method in _IDEMPOTENT_METHODS,
+        idempotentHint=is_idempotent(operation),
         openWorldHint=True,
     )
 

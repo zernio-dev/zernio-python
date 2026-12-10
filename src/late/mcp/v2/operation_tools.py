@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 
 
 MAX_NAMED_TOOLS = 50
+MAX_SUGGESTED_UNKNOWN = 10
 
 
 @dataclass(frozen=True)
@@ -124,7 +125,11 @@ class OperationToolsTransform(Transform):
             and not reachable(operation.operation_id)
         ]
         skipped = [
-            *(self._unknown_line(name) for name in named.unknown),
+            *(
+                self._unknown_line(name)
+                for name in named.unknown[:MAX_SUGGESTED_UNKNOWN]
+            ),
+            *(f"{name} (unknown)" for name in named.unknown[MAX_SUGGESTED_UNKNOWN:]),
             *(f"{name} (this sign-in cannot call it)" for name in unreachable),
             *(
                 f"{name} (over the limit of {MAX_NAMED_TOOLS})"

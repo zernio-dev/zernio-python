@@ -3,10 +3,11 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import ToolError, ValidationError
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools import ToolResult
 from mcp.types import CallToolRequestParams, TextContent
+from pydantic import ValidationError as PydanticValidationError
 
 from late.mcp.response_format import format_payload
 
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
     from late.mcp.v2.spec import JsonObject
 
 TOOL_FAILED = "tool_failed"
+INVALID_ARGUMENTS = "invalid_arguments"
 WRAPPED_VALUE_KEY = "result"
 
 
@@ -63,6 +65,28 @@ def failed_answer(exc: ToolError) -> ToolResult:
     )
 
 
+def refused_arguments(exc: ValidationError, tool: str) -> EnvelopeError:
+    cause = exc.__cause__
+    issues = (
+        [
+            {
+                "path": ".".join(str(part) for part in error["loc"]),
+                "message": error["msg"],
+            }
+            for error in cause.errors(include_input=False, include_url=False)
+        ]
+        if isinstance(cause, PydanticValidationError)
+        else []
+    )
+    envelope: JsonObject = {
+        "code": INVALID_ARGUMENTS,
+        "message": f"The arguments do not match {tool}; nothing was sent.",
+    }
+    if issues:
+        envelope["issues"] = issues
+    return EnvelopeError(envelope)
+
+
 class StructuredErrorsMiddleware(Middleware):
     async def on_call_tool(
         self,
@@ -73,3 +97,5 @@ class StructuredErrorsMiddleware(Middleware):
             return await call_next(context)
         except ToolError as exc:
             return failed_answer(exc)
+        except ValidationError as exc:
+            return failed_answer(refused_arguments(exc, context.message.name))

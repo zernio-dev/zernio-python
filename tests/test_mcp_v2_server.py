@@ -797,15 +797,47 @@ async def test_no_v2_tool_wraps_its_answer_in_a_result_string():
     assert [tool.name for tool in tools if tool.outputSchema] == []
 
 
-def test_operations_that_change_nothing_are_annotated_read_only():
-    search = server.annotations_of(SPEC.operations["listPosts"])
-    create = server.annotations_of(SPEC.operations["createPost"])
-    assert (search.readOnlyHint, search.destructiveHint, search.idempotentHint) == (
-        True,
-        False,
-        True,
-    )
-    assert (create.readOnlyHint, create.destructiveHint) == (False, True)
+@pytest.mark.parametrize(
+    ("operation_id", "hints"),
+    [
+        ("listPosts", (True, False, True)),
+        ("validatePostJob", (True, False, True)),
+        ("completeMediaUpload", (False, True, False)),
+        ("createPost", (False, True, False)),
+        ("deletePost", (False, True, True)),
+    ],
+)
+def test_annotations_follow_the_method_and_cost_class(operation_id, hints):
+    annotations = server.annotations_of(SPEC.operations[operation_id])
+    assert (
+        annotations.readOnlyHint,
+        annotations.destructiveHint,
+        annotations.idempotentHint,
+    ) == hints
+
+
+def test_a_delete_that_sends_or_starts_a_job_is_not_idempotent():
+    repeating = [
+        op
+        for op in SPEC.operations.values()
+        if op.method == "DELETE" and op.cost_class in {"send", "job"}
+    ]
+    assert repeating
+    assert not any(server.annotations_of(op).idempotentHint for op in repeating)
+
+
+async def test_function_tools_refuse_bad_arguments_with_an_envelope():
+    for name, arguments in (
+        ("call_operation", {}),
+        ("call_operation", {"operation_id": "getPost", "arguments": [1]}),
+        ("docs_search", {"query": ""}),
+    ):
+        result = await _call(name, arguments)
+        assert result.is_error
+        assert result.structured_content["code"] == "invalid_arguments"
+        assert result.structured_content["issues"]
+        assert name in result.structured_content["message"]
+        assert json.loads(_text(result)) == result.structured_content
 
 
 def test_the_skipped_tools_notice_names_tools_this_sign_in_cannot_call(monkeypatch):

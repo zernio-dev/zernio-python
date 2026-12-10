@@ -127,13 +127,17 @@ class CallerInstructionsMiddleware(Middleware):
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
     ) -> Any:
         result = await call_next(context)
-        if isinstance(result, dict):
-            current = result.get("instructions") or ""
-            return {**result, "instructions": self._instructions_of(current)}
-        current = result.instructions or ""
-        return result.model_copy(
-            update={"instructions": self._instructions_of(current)}
+        current = (
+            result.get("instructions")
+            if isinstance(result, dict)
+            else result.instructions
         )
+        answer = self._instructions_of(current or "")
+        if answer == (current or ""):
+            return result
+        if isinstance(result, dict):
+            return {**result, "instructions": answer}
+        return result.model_copy(update={"instructions": answer})
 
 
 def answer_instructions_per_caller(
