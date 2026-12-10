@@ -13369,6 +13369,22 @@ class BalanceTopUpPayment(TypedDict, total=False):
     totalCents: Required[float]
 
 
+class Payee(TypedDict, total=False):
+    id: Required[str]
+    payeeType: Required[Literal["creator", "vendor"]]
+    payeeRef: Required[str]
+    country: Required[str]
+    onboardingStatus: Required[Literal["pending", "complete", "restricted"]]
+    detailsSubmitted: Required[bool]
+    payoutsEnabled: Required[bool]
+    createdAt: Required[str]
+
+
+class PayeeOnboardingLink(TypedDict, total=False):
+    url: Required[str]
+    expiresAt: Required[str]
+
+
 class BalanceHostedTopUp(TypedDict, total=False):
     topupId: Required[str]
     status: Required[Literal["credited", "paid", "processing", "requires_action"]]
@@ -14329,6 +14345,47 @@ class BillingInvoice(TypedDict, total=False):
     pdfUrl: Required[str | None]
     pageUrl: Required[str | None]
     hasReceipt: Required[bool]
+
+
+class PaymentMethodSetupLink(TypedDict, total=False):
+    url: Required[str]
+    sessionId: Required[str]
+    expiresAt: Required[str]
+    makeDefault: Required[bool]
+
+
+class PaymentMethodSetupLinkStateVerification(TypedDict, total=False):
+    required: Required[bool]
+    amountCents: Required[float]
+
+
+class PaymentMethodSetupLinkState(TypedDict, total=False):
+    sessionId: Required[str]
+    status: Required[Literal["open", "complete", "expired"] | None]
+    expiresAt: Required[str]
+    paymentMethodId: Required[str | None]
+    verification: Required[PaymentMethodSetupLinkStateVerification]
+
+
+class BillingDetailsAddressOption1(TypedDict, total=False):
+    line1: Required[str | None]
+    line2: Required[str | None]
+    city: Required[str | None]
+    state: Required[str | None]
+    postal_code: Required[str | None]
+    country: Required[str | None]
+
+
+class BillingDetailsTaxIdsItem(TypedDict, total=False):
+    type: Required[str]
+    value: Required[str]
+    verification: Required[str | None]
+
+
+class BillingDetails(TypedDict, total=False):
+    name: Required[str | None]
+    address: Required[BillingDetailsAddressOption1 | None]
+    taxIds: Required[list[BillingDetailsTaxIdsItem]]
 
 
 class BillingInvoiceReceipt(TypedDict, total=False):
@@ -28750,6 +28807,11 @@ class CreateBalanceTopUpBody(TypedDict, total=False):
     paymentMethodId: str
 
 
+class ListPayeesResponse(TypedDict, total=False):
+    data: Required[list[Payee]]
+    pagination: Required[ListExternalPostsResponsePagination]
+
+
 class CreateBalanceHostedTopUpBody(TypedDict, total=False):
     fundingKey: Required[str]
     amountCents: Required[int]
@@ -29835,6 +29897,73 @@ class UpdateBillingEmailBody(TypedDict, total=False):
 class ListBillingInvoicesResponse(TypedDict, total=False):
     data: Required[list[BillingInvoice]]
     pagination: Required[PlatformQueryPagePagination]
+
+
+class CreatePaymentMethodSetupLinkBody(TypedDict, total=False):
+    makeDefault: bool
+
+
+class UpdateBillingDetailsBodyAddress(TypedDict, total=False):
+    line1: str
+    line2: str | None
+    city: str | None
+    state: str | None
+    postal_code: str | None
+    country: Required[str]
+
+
+class UpdateBillingDetailsBodyTaxIdOption1(TypedDict, total=False):
+    type: Required[
+        Literal[
+            "eu_vat",
+            "us_ein",
+            "br_cnpj",
+            "jp_cn",
+            "il_vat",
+            "my_sst",
+            "ar_cuit",
+            "co_nit",
+            "hk_br",
+            "ad_nrt",
+            "gb_vat",
+            "ca_bn",
+            "au_abn",
+            "nz_gst",
+            "in_gst",
+            "ch_vat",
+            "no_vat",
+            "mx_rfc",
+            "sg_gst",
+            "za_vat",
+            "ae_trn",
+            "sa_vat",
+            "kr_brn",
+            "tr_tin",
+            "id_npwp",
+            "th_vat",
+            "ph_tin",
+            "cl_tin",
+            "pe_ruc",
+            "ua_vat",
+            "is_vat",
+            "li_vat",
+            "tw_vat",
+            "vn_tin",
+            "eg_tin",
+            "ke_pin",
+            "ng_tin",
+            "ge_vat",
+            "rs_pib",
+            "ru_inn",
+        ]
+    ]
+    value: Required[str]
+
+
+class UpdateBillingDetailsBody(TypedDict, total=False):
+    name: str
+    address: UpdateBillingDetailsBodyAddress
+    taxId: UpdateBillingDetailsBodyTaxIdOption1 | None
 
 
 class CreateFeedbackBodyAgent(TypedDict, total=False):
@@ -33322,6 +33451,9 @@ GetBalanceResponse: TypeAlias = Balance
 ListBalanceTopUpsQuery: TypeAlias = ListExternalPostsQuery
 ListBalanceTopUpsItem: TypeAlias = BalanceTopUp
 CreateBalanceTopUpResponse: TypeAlias = BalanceTopUpPayment
+ListPayeesQuery: TypeAlias = ListExternalPostsQuery
+ListPayeesItem: TypeAlias = Payee
+CreatePayeeOnboardingLinkResponse: TypeAlias = PayeeOnboardingLink
 CreateBalanceHostedTopUpResponse: TypeAlias = BalanceHostedTopUp
 PreviewBalanceTopUpResponse: TypeAlias = BalanceTopUpPreview
 ConfirmBalanceTopUpResponse: TypeAlias = BalanceTopUp
@@ -33396,6 +33528,10 @@ ReactivateBillingResponse: TypeAlias = BillingReactivation
 GetXPricingResponse: TypeAlias = XPricing
 ListBillingInvoicesQuery: TypeAlias = ListOAuthAppsQuery
 ListBillingInvoicesItem: TypeAlias = BillingInvoice
+CreatePaymentMethodSetupLinkResponse: TypeAlias = PaymentMethodSetupLink
+GetPaymentMethodSetupLinkResponse: TypeAlias = PaymentMethodSetupLinkState
+GetBillingDetailsResponse: TypeAlias = BillingDetails
+UpdateBillingDetailsResponse: TypeAlias = BillingDetails
 GetBillingInvoiceReceiptResponse: TypeAlias = BillingInvoiceReceipt
 CreateFeedbackResponse: TypeAlias = Feedback
 DeleteConnectedAppResponse: TypeAlias = RevokedConnectedApp
@@ -34087,6 +34223,9 @@ __all__ = [
     "BillingBalanceOption1",
     "BillingCaps",
     "BillingCredits",
+    "BillingDetails",
+    "BillingDetailsAddressOption1",
+    "BillingDetailsTaxIdsItem",
     "BillingEmail",
     "BillingInvoice",
     "BillingInvoiceCardOption1",
@@ -34973,6 +35112,9 @@ __all__ = [
     "CreatePartnershipPermissionBody",
     "CreatePartnershipPermissionQuery",
     "CreatePartnershipPermissionResponse",
+    "CreatePayeeOnboardingLinkResponse",
+    "CreatePaymentMethodSetupLinkBody",
+    "CreatePaymentMethodSetupLinkResponse",
     "CreatePayoutBatchBody",
     "CreatePayoutBatchResponse",
     "CreatePhoneNumberKycLinkBody",
@@ -35840,6 +35982,7 @@ __all__ = [
     "GetBalanceTopUpInvoiceResponse",
     "GetBalanceTopUpReceiptResponse",
     "GetBillingCreditsResponse",
+    "GetBillingDetailsResponse",
     "GetBillingEmailResponse",
     "GetBillingInvoiceReceiptResponse",
     "GetBillingResponse",
@@ -36016,6 +36159,7 @@ __all__ = [
     "GetOAuthAppResponse",
     "GetPageImagesResponse",
     "GetPageInfoResponse",
+    "GetPaymentMethodSetupLinkResponse",
     "GetPayoutBalancesQuery",
     "GetPayoutBalancesResponse",
     "GetPayoutBatchResponse",
@@ -36812,6 +36956,9 @@ __all__ = [
     "ListPartnershipPermissionsQuery",
     "ListPartnershipPermissionsResponse",
     "ListPartnershipPermissionsResponseDataItem",
+    "ListPayeesItem",
+    "ListPayeesQuery",
+    "ListPayeesResponse",
     "ListPaymentMethodsResponse",
     "ListPayoutBatchesItem",
     "ListPayoutBatchesQuery",
@@ -37225,8 +37372,13 @@ __all__ = [
     "PauseCreatorCampaignResponse",
     "PauseManagedAdAccountQuery",
     "PauseManagedAdAccountResponse",
+    "Payee",
+    "PayeeOnboardingLink",
     "PaymentMethod",
     "PaymentMethodList",
+    "PaymentMethodSetupLink",
+    "PaymentMethodSetupLinkState",
+    "PaymentMethodSetupLinkStateVerification",
     "PayoutBatch",
     "PayoutBatchItemsItem",
     "PayoutBatchItemsItemCreator",
@@ -38030,6 +38182,10 @@ __all__ = [
     "UpdateAutomationTemplateResponse",
     "UpdateBalanceAutoRechargeBody",
     "UpdateBalanceAutoRechargeResponse",
+    "UpdateBillingDetailsBody",
+    "UpdateBillingDetailsBodyAddress",
+    "UpdateBillingDetailsBodyTaxIdOption1",
+    "UpdateBillingDetailsResponse",
     "UpdateBillingEmailBody",
     "UpdateBillingEmailResponse",
     "UpdateBlogArticleBody",

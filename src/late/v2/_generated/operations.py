@@ -3089,6 +3089,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createBalanceTopUp": OperationSpec(
         method="POST", path="/balance/top-ups", idempotency_required=True
     ),
+    "listPayees": OperationSpec(method="GET", path="/payouts/payees", cursor="query"),
+    "createPayeeOnboardingLink": OperationSpec(
+        method="POST", path="/payouts/payees/{payeeId}/onboarding-links"
+    ),
     "createBalanceHostedTopUp": OperationSpec(
         method="POST", path="/balance/hosted-top-ups"
     ),
@@ -3278,6 +3282,18 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getXPricing": OperationSpec(method="GET", path="/billing/x-pricing"),
     "listBillingInvoices": OperationSpec(
         method="GET", path="/billing/invoices", cursor="query"
+    ),
+    "createPaymentMethodSetupLink": OperationSpec(
+        method="POST",
+        path="/billing/payment-method-setup-links",
+        idempotency_required=True,
+    ),
+    "getPaymentMethodSetupLink": OperationSpec(
+        method="GET", path="/billing/payment-method-setup-links/{sessionId}"
+    ),
+    "getBillingDetails": OperationSpec(method="GET", path="/billing/details"),
+    "updateBillingDetails": OperationSpec(
+        method="PATCH", path="/billing/details", idempotency_required=True
     ),
     "getBillingInvoiceReceipt": OperationSpec(
         method="GET", path="/billing/invoices/{invoiceId}/receipt"

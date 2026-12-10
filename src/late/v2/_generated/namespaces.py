@@ -37572,6 +37572,70 @@ class PayoutsNamespace:
             ),
         )
 
+    def list_payees(
+        self, *, query: t.ListPayeesQuery | None = None, **options: Unpack[CallOptions]
+    ) -> t.ListPayeesResponse:
+        return cast(
+            "t.ListPayeesResponse",
+            self._transport.send(
+                operation_id="listPayees", query=query, options=options
+            ),
+        )
+
+    async def alist_payees(
+        self, *, query: t.ListPayeesQuery | None = None, **options: Unpack[CallOptions]
+    ) -> t.ListPayeesResponse:
+        return cast(
+            "t.ListPayeesResponse",
+            await self._transport.asend(
+                operation_id="listPayees", query=query, options=options
+            ),
+        )
+
+    def list_payees_all(
+        self, *, query: t.ListPayeesQuery | None = None, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListPayeesItem]:
+        return cast(
+            "Iterator[t.ListPayeesItem]",
+            self._transport.paginate(
+                operation_id="listPayees", query=query, options=options
+            ),
+        )
+
+    def alist_payees_all(
+        self, *, query: t.ListPayeesQuery | None = None, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListPayeesItem]:
+        return cast(
+            "AsyncIterator[t.ListPayeesItem]",
+            self._transport.apaginate(
+                operation_id="listPayees", query=query, options=options
+            ),
+        )
+
+    def create_payee_onboarding_link(
+        self, *, payee_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreatePayeeOnboardingLinkResponse:
+        return cast(
+            "t.CreatePayeeOnboardingLinkResponse",
+            self._transport.send(
+                operation_id="createPayeeOnboardingLink",
+                path={"payeeId": payee_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_payee_onboarding_link(
+        self, *, payee_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreatePayeeOnboardingLinkResponse:
+        return cast(
+            "t.CreatePayeeOnboardingLinkResponse",
+            await self._transport.asend(
+                operation_id="createPayeeOnboardingLink",
+                path={"payeeId": payee_id},
+                options=options,
+            ),
+        )
+
 
 class BalanceNamespace:
     def __init__(self, transport: Transport) -> None:
@@ -39663,6 +39727,94 @@ class UsageAndBillingNamespace:
             "AsyncIterator[t.ListBillingInvoicesItem]",
             self._transport.apaginate(
                 operation_id="listBillingInvoices", query=query, options=options
+            ),
+        )
+
+    def create_payment_method_setup_link(
+        self,
+        *,
+        body: t.CreatePaymentMethodSetupLinkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreatePaymentMethodSetupLinkResponse:
+        return cast(
+            "t.CreatePaymentMethodSetupLinkResponse",
+            self._transport.send(
+                operation_id="createPaymentMethodSetupLink", body=body, options=options
+            ),
+        )
+
+    async def acreate_payment_method_setup_link(
+        self,
+        *,
+        body: t.CreatePaymentMethodSetupLinkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreatePaymentMethodSetupLinkResponse:
+        return cast(
+            "t.CreatePaymentMethodSetupLinkResponse",
+            await self._transport.asend(
+                operation_id="createPaymentMethodSetupLink", body=body, options=options
+            ),
+        )
+
+    def get_payment_method_setup_link(
+        self, *, session_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetPaymentMethodSetupLinkResponse:
+        return cast(
+            "t.GetPaymentMethodSetupLinkResponse",
+            self._transport.send(
+                operation_id="getPaymentMethodSetupLink",
+                path={"sessionId": session_id},
+                options=options,
+            ),
+        )
+
+    async def aget_payment_method_setup_link(
+        self, *, session_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetPaymentMethodSetupLinkResponse:
+        return cast(
+            "t.GetPaymentMethodSetupLinkResponse",
+            await self._transport.asend(
+                operation_id="getPaymentMethodSetupLink",
+                path={"sessionId": session_id},
+                options=options,
+            ),
+        )
+
+    def get_billing_details(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingDetailsResponse:
+        return cast(
+            "t.GetBillingDetailsResponse",
+            self._transport.send(operation_id="getBillingDetails", options=options),
+        )
+
+    async def aget_billing_details(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingDetailsResponse:
+        return cast(
+            "t.GetBillingDetailsResponse",
+            await self._transport.asend(
+                operation_id="getBillingDetails", options=options
+            ),
+        )
+
+    def update_billing_details(
+        self, *, body: t.UpdateBillingDetailsBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBillingDetailsResponse:
+        return cast(
+            "t.UpdateBillingDetailsResponse",
+            self._transport.send(
+                operation_id="updateBillingDetails", body=body, options=options
+            ),
+        )
+
+    async def aupdate_billing_details(
+        self, *, body: t.UpdateBillingDetailsBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBillingDetailsResponse:
+        return cast(
+            "t.UpdateBillingDetailsResponse",
+            await self._transport.asend(
+                operation_id="updateBillingDetails", body=body, options=options
             ),
         )
 
