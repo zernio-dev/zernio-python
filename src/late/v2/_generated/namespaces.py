@@ -21452,6 +21452,46 @@ class MetricsNamespace:
             ),
         )
 
+    def list_conversion_action_days(
+        self, *, query: t.ListConversionActionDaysQuery, **options: Unpack[CallOptions]
+    ) -> t.ListConversionActionDaysResponse:
+        return cast(
+            "t.ListConversionActionDaysResponse",
+            self._transport.send(
+                operation_id="listConversionActionDays", query=query, options=options
+            ),
+        )
+
+    async def alist_conversion_action_days(
+        self, *, query: t.ListConversionActionDaysQuery, **options: Unpack[CallOptions]
+    ) -> t.ListConversionActionDaysResponse:
+        return cast(
+            "t.ListConversionActionDaysResponse",
+            await self._transport.asend(
+                operation_id="listConversionActionDays", query=query, options=options
+            ),
+        )
+
+    def list_conversion_action_days_all(
+        self, *, query: t.ListConversionActionDaysQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListConversionActionDaysItem]:
+        return cast(
+            "Iterator[t.ListConversionActionDaysItem]",
+            self._transport.paginate(
+                operation_id="listConversionActionDays", query=query, options=options
+            ),
+        )
+
+    def alist_conversion_action_days_all(
+        self, *, query: t.ListConversionActionDaysQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListConversionActionDaysItem]:
+        return cast(
+            "AsyncIterator[t.ListConversionActionDaysItem]",
+            self._transport.apaginate(
+                operation_id="listConversionActionDays", query=query, options=options
+            ),
+        )
+
     def query_meta_ads(
         self, *, body: t.QueryMetaAdsBody, **options: Unpack[CallOptions]
     ) -> t.QueryMetaAdsResponse:

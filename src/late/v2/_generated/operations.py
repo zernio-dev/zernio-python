@@ -1385,6 +1385,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listConversionGoalDays": OperationSpec(
         method="GET", path="/metrics/ad-accounts/conversion-goals", cursor="query"
     ),
+    "listConversionActionDays": OperationSpec(
+        method="GET", path="/metrics/ad-accounts/conversion-actions", cursor="query"
+    ),
     "queryMetaAds": OperationSpec(
         method="POST", path="/metrics/platform-queries/meta-ads", cursor="body"
     ),

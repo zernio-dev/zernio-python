@@ -6900,6 +6900,17 @@ class ConversionGoalDay(TypedDict, total=False):
     allRevenue: Required[float]
 
 
+class ConversionActionDay(TypedDict, total=False):
+    date: Required[str]
+    campaignId: Required[str]
+    actionId: Required[str]
+    actionName: Required[str]
+    conversions: Required[float]
+    conversionsValue: Required[float]
+    allConversions: Required[float]
+    allConversionsValue: Required[float]
+
+
 class PlatformQueryPageMeta(TypedDict, total=False):
     source: Required[str]
     platform: Required[str]
@@ -23012,6 +23023,8 @@ class GetCampaignMetricsResponseDataItemMetrics(TypedDict, total=False):
     video6SecWatchedActions: float
     video6SecFocusedViews: float
     costPerThruplay: float
+    externalWebsiteConversions: float | None
+    oneClickLeads: float | None
 
 
 class GetCampaignMetricsResponseDataItemDailyItem(TypedDict, total=False):
@@ -23052,6 +23065,8 @@ class GetCampaignMetricsResponseDataItemDailyItem(TypedDict, total=False):
     video6SecWatchedActions: float
     video6SecFocusedViews: float
     costPerThruplay: float
+    externalWebsiteConversions: float | None
+    oneClickLeads: float | None
     date: Required[str]
 
 
@@ -23205,6 +23220,21 @@ class ListConversionGoalDaysResponse(TypedDict, total=False):
     data: Required[list[ConversionGoalDay]]
     pagination: Required[PlatformQueryPagePagination]
     meta: Required[ListConversionGoalDaysResponseMeta]
+
+
+class ListConversionActionDaysResponseMeta(TypedDict, total=False):
+    fromDate: Required[str]
+    toDate: Required[str]
+    currency: Required[str | None]
+    backfillPending: Required[bool]
+    stale: Required[bool]
+    staleSince: Required[str | None]
+
+
+class ListConversionActionDaysResponse(TypedDict, total=False):
+    data: Required[list[ConversionActionDay]]
+    pagination: Required[PlatformQueryPagePagination]
+    meta: Required[ListConversionActionDaysResponseMeta]
 
 
 class QueryMetaAdsBodyFilteringItem(TypedDict, total=False):
@@ -33034,6 +33064,8 @@ ListFormLeadsItem: TypeAlias = Lead
 GetCampaignMetricsItem: TypeAlias = GetCampaignMetricsResponseDataItem
 GetAdSetMetricsItem: TypeAlias = GetAdSetMetricsResponseDataItem
 ListConversionGoalDaysItem: TypeAlias = ConversionGoalDay
+ListConversionActionDaysQuery: TypeAlias = ListConversionGoalDaysQuery
+ListConversionActionDaysItem: TypeAlias = ConversionActionDay
 QueryMetaAdsResponse: TypeAlias = PlatformQueryPage
 QueryMetaAdsItem: TypeAlias = JsonValue
 QueryGoogleAdsResponse: TypeAlias = PlatformQueryPage
@@ -34803,6 +34835,7 @@ __all__ = [
     "ConversationStartedWebhook",
     "ConversationStartedWebhookData",
     "ConversationStartedWebhookDataObjectOption2",
+    "ConversionActionDay",
     "ConversionAudit",
     "ConversionAuditMonitor",
     "ConversionAuditMonitorScoreHistoryItem",
@@ -37034,6 +37067,10 @@ __all__ = [
     "ListConversationsItem",
     "ListConversationsQuery",
     "ListConversationsResponse",
+    "ListConversionActionDaysItem",
+    "ListConversionActionDaysQuery",
+    "ListConversionActionDaysResponse",
+    "ListConversionActionDaysResponseMeta",
     "ListConversionAuditMonitorsResponse",
     "ListConversionGoalDaysItem",
     "ListConversionGoalDaysQuery",
