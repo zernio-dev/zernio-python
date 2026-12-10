@@ -5,7 +5,9 @@ from typing import TYPE_CHECKING, Protocol
 from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
+
+    from .events import AttemptEvent, ResponseInfo
 
 
 class CancelToken(Protocol):
@@ -19,9 +21,15 @@ class CallOptions(TypedDict, total=False):
     idempotency_key: str
     timeout: float | None
     cancel: CancelToken
+    max_retries: int
+    deadline: float | None
+    on_attempt: Callable[[AttemptEvent], None]
+    on_response: Callable[[ResponseInfo], None]
 
 
 class V2Options(TypedDict, total=False):
     base_url: str
     timeout: float | None
     max_retries: int
+    deadline: float | None
+    on_attempt: Callable[[AttemptEvent], None]

@@ -72,14 +72,12 @@ class Transport:
         )
 
     def _send(self, operation_id: str, request: RequestInput) -> object:
-        operation = OPERATIONS[operation_id]
         return send_request(
-            connection=self.connection, operation=operation, request=request
+            connection=self.connection, operation_id=operation_id, request=request
         ).data
 
     async def _asend(self, operation_id: str, request: RequestInput) -> object:
-        operation = OPERATIONS[operation_id]
         sent = await asend_request(
-            connection=self.connection, operation=operation, request=request
+            connection=self.connection, operation_id=operation_id, request=request
         )
         return sent.data

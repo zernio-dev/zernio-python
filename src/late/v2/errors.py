@@ -146,14 +146,34 @@ def connection_error(
     return error
 
 
-def cancelled_error() -> ZernioV2Error:
-    return ZernioV2Error(
+def cancelled_error(
+    *, cause: ZernioV2Error | None = None, request_id: str | None = None
+) -> ZernioV2Error:
+    error = ZernioV2Error(
         status=0,
         code="cancelled",
         type="cancelled",
         message="The call was cancelled by the caller",
         retryable=False,
+        request_id=request_id,
     )
+    error.__cause__ = cause
+    return error
+
+
+def deadline_exceeded_error(
+    *, budget: float, cause: ZernioV2Error | None, request_id: str | None
+) -> ZernioV2Error:
+    error = ZernioV2Error(
+        status=0,
+        code="deadline_exceeded",
+        type="deadline_exceeded",
+        message=f"The call did not finish within its {budget:g} s deadline",
+        retryable=False,
+        request_id=request_id,
+    )
+    error.__cause__ = cause
+    return error
 
 
 def _envelope_of(response: httpx.Response) -> object:

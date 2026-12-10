@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 from ..client.base import BaseClient
 from ._generated.namespaces import V2Namespaces
-from ._generated.operations import OPERATIONS
 from .send_request import (
     Connection,
     RequestInput,
@@ -54,7 +53,7 @@ class V2Client(V2Namespaces):
         def fetch_job(job_id: str, deadline: Deadline | None) -> SentResponse:
             return send_request(
                 connection=self._connection,
-                operation=OPERATIONS["getJob"],
+                operation_id="getJob",
                 request=_job_request(job_id, cancel),
                 deadline=deadline,
             )
@@ -74,7 +73,7 @@ class V2Client(V2Namespaces):
         async def fetch_job(job_id: str, deadline: Deadline | None) -> SentResponse:
             return await asend_request(
                 connection=self._connection,
-                operation=OPERATIONS["getJob"],
+                operation_id="getJob",
                 request=_job_request(job_id, cancel),
                 deadline=deadline,
             )
@@ -104,6 +103,8 @@ def create_v2_client(
             timeout=normalize_timeout(settings.get("timeout", DEFAULT_TIMEOUT_SECONDS)),
             max_retries=_max_retries(settings.get("max_retries")),
             transport=transport,
+            deadline=normalize_timeout(settings.get("deadline")),
+            on_attempt=settings.get("on_attempt"),
         )
     )
 
