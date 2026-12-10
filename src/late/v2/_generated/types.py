@@ -8501,6 +8501,71 @@ class WhatsAppTemplateStatusUpdatedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class WhatsAppTemplateCategoryUpdatedWebhookDataCategoryChange(TypedDict, total=False):
+    type: Required[Literal["scheduled", "applied"]]
+    category: Required[Literal["AUTHENTICATION", "MARKETING", "UTILITY"]]
+    previousCategory: Required[Literal["AUTHENTICATION", "MARKETING", "UTILITY"] | None]
+    scheduledCategory: Required[
+        Literal["AUTHENTICATION", "MARKETING", "UTILITY"] | None
+    ]
+    effectiveAt: Required[str | None]
+
+
+class WhatsAppTemplateCategoryUpdatedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    categoryChange: Required[WhatsAppTemplateCategoryUpdatedWebhookDataCategoryChange]
+    object: Required[
+        WhatsAppTemplate | WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsAppTemplateCategoryUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.template.category_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppTemplateCategoryUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsAppAutomaticEventWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp_automatic_event"]]
+
+
+class WhatsAppAutomaticEventWebhookData(TypedDict, total=False):
+    object: Required[
+        WhatsAppAutomaticEvent | WhatsAppAutomaticEventWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class WhatsAppAutomaticEventWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.automatic_event"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppAutomaticEventWebhookData]
+    dataTruncated: Literal[True]
+
+
+class WhatsAppAutomaticEventCustomDataOption1(TypedDict, total=False):
+    currency: str
+    value: float
+
+
+class WhatsAppAutomaticEvent(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    conversationId: Required[str | None]
+    messageId: Required[str]
+    eventName: Required[str]
+    ctwaClid: Required[str | None]
+    customData: Required[WhatsAppAutomaticEventCustomDataOption1 | None]
+    detectedAt: Required[str]
+
+
 class SmsRegistrationActionRequiredWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["sms_registration"]]
@@ -10504,6 +10569,41 @@ class CallRecordingReadyWebhook(TypedDict, total=False):
     createdAt: Required[str]
     data: Required[CallRecordingReadyWebhookData]
     dataTruncated: Literal[True]
+
+
+class CallPermissionRequestWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call_permission_reply"]]
+
+
+class CallPermissionRequestWebhookData(TypedDict, total=False):
+    object: Required[
+        CallPermissionReply | CallPermissionRequestWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CallPermissionRequestWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["call.permission_request"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CallPermissionRequestWebhookData]
+    dataTruncated: Literal[True]
+
+
+CallPermissionReply = TypedDict(
+    "CallPermissionReply",
+    {
+        "id": "Required[str]",
+        "accountId": "Required[str]",
+        "from": "Required[str]",
+        "response": 'Required[Literal["accept", "reject"]]',
+        "isPermanent": "Required[bool]",
+        "expiresAt": "Required[str | None]",
+    },
+    total=False,
+)
 
 
 class ContactUpdatedWebhookDataObjectOption2(TypedDict, total=False):
@@ -27818,6 +27918,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign.budget.depleted",
                 "ad.video.processed",
                 "whatsapp.template.status_updated",
+                "whatsapp.template.category_updated",
+                "whatsapp.automatic_event",
                 "whatsapp.account.status_updated",
                 "whatsapp.account.quality_updated",
                 "whatsapp.account.alert_received",
@@ -27840,6 +27942,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "call.failed",
                 "call.transcript_segment",
                 "call.recording_ready",
+                "call.permission_request",
                 "email.sent",
                 "email.updated",
                 "email.deleted",
@@ -27994,6 +28097,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign.budget.depleted",
             "ad.video.processed",
             "whatsapp.template.status_updated",
+            "whatsapp.template.category_updated",
+            "whatsapp.automatic_event",
             "whatsapp.account.status_updated",
             "whatsapp.account.quality_updated",
             "whatsapp.account.alert_received",
@@ -28016,6 +28121,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "call.failed",
             "call.transcript_segment",
             "call.recording_ready",
+            "call.permission_request",
             "email.sent",
             "email.updated",
             "email.deleted",
@@ -33039,7 +33145,11 @@ __all__ = [
     "CallFailedWebhook",
     "CallFailedWebhookData",
     "CallFailedWebhookDataError",
+    "CallPermissionReply",
     "CallPermissionRequest",
+    "CallPermissionRequestWebhook",
+    "CallPermissionRequestWebhookData",
+    "CallPermissionRequestWebhookDataObjectOption2",
     "CallPermissions",
     "CallPermissionsActionsItem",
     "CallPermissionsActionsItemLimitsItem",
@@ -37137,6 +37247,11 @@ __all__ = [
     "WhatsAppAccountStatusUpdatedWebhookData",
     "WhatsAppAccountStatusUpdatedWebhookDataStatus",
     "WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem",
+    "WhatsAppAutomaticEvent",
+    "WhatsAppAutomaticEventCustomDataOption1",
+    "WhatsAppAutomaticEventWebhook",
+    "WhatsAppAutomaticEventWebhookData",
+    "WhatsAppAutomaticEventWebhookDataObjectOption2",
     "WhatsAppBusinessProfile",
     "WhatsAppBusinessProfileDisplayName",
     "WhatsAppBusinessProfileUsername",
@@ -37155,6 +37270,9 @@ __all__ = [
     "WhatsAppPricingDataPoint",
     "WhatsAppSdkConfig",
     "WhatsAppTemplate",
+    "WhatsAppTemplateCategoryUpdatedWebhook",
+    "WhatsAppTemplateCategoryUpdatedWebhookData",
+    "WhatsAppTemplateCategoryUpdatedWebhookDataCategoryChange",
     "WhatsAppTemplateStatusUpdatedWebhook",
     "WhatsAppTemplateStatusUpdatedWebhookData",
     "WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2",
