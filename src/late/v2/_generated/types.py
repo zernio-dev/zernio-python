@@ -9700,6 +9700,122 @@ class StoreMenuItemInput(TypedDict, total=False):
     items: list[StoreMenuItemInput]
 
 
+class CommerceProductCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["product"]]
+
+
+class CommerceProductCreatedWebhookData(TypedDict, total=False):
+    object: Required[
+        CommerceProductEvent | CommerceProductCreatedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CommerceProductCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.product.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceProductCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CommerceProductEvent(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    platform: Required[Literal["shopify", "woocommerce"]]
+    status: Required[
+        Literal[
+            "active",
+            "draft",
+            "pending_review",
+            "rejected",
+            "inactive",
+            "archived",
+            "deleted",
+        ]
+        | None
+    ]
+    platformStatus: Required[str | None]
+    deleted: Literal[True]
+
+
+class CommerceProductUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.product.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceProductCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CommerceProductDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.product.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceProductCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CommerceOrderCreatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["order"]]
+
+
+class CommerceOrderCreatedWebhookData(TypedDict, total=False):
+    object: Required[CommerceOrderEvent | CommerceOrderCreatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CommerceOrderCreatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.order.created"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceOrderCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CommerceOrderEvent(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    platform: Required[Literal["shopify", "woocommerce"]]
+    status: Required[
+        Literal[
+            "pending_payment",
+            "on_hold",
+            "awaiting_fulfillment",
+            "partially_fulfilled",
+            "in_transit",
+            "delivered",
+            "completed",
+            "cancelled",
+        ]
+        | None
+    ]
+    platformStatus: Required[str | None]
+
+
+class CommerceOrderUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.order.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceOrderCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class CommerceOrderRefundedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.order.refunded"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceOrderCreatedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class Store(TypedDict, total=False):
     accountId: Required[str]
     platform: Required[Literal["shopify", "woocommerce"]]
@@ -27995,6 +28111,12 @@ class CreateWebhookBody(TypedDict, total=False):
                 "verification.failed",
                 "support.run.completed",
                 "support.run.failed",
+                "commerce.product.created",
+                "commerce.product.updated",
+                "commerce.product.deleted",
+                "commerce.order.created",
+                "commerce.order.updated",
+                "commerce.order.refunded",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -28174,6 +28296,12 @@ class UpdateWebhookBody(TypedDict, total=False):
             "verification.failed",
             "support.run.completed",
             "support.run.failed",
+            "commerce.product.created",
+            "commerce.product.updated",
+            "commerce.product.deleted",
+            "commerce.order.created",
+            "commerce.order.updated",
+            "commerce.order.refunded",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -33322,6 +33450,18 @@ __all__ = [
     "CommentReceivedWebhookDataObjectOption2",
     "CommentReceivedWebhookDataPost",
     "CommentedPost",
+    "CommerceOrderCreatedWebhook",
+    "CommerceOrderCreatedWebhookData",
+    "CommerceOrderCreatedWebhookDataObjectOption2",
+    "CommerceOrderEvent",
+    "CommerceOrderRefundedWebhook",
+    "CommerceOrderUpdatedWebhook",
+    "CommerceProductCreatedWebhook",
+    "CommerceProductCreatedWebhookData",
+    "CommerceProductCreatedWebhookDataObjectOption2",
+    "CommerceProductDeletedWebhook",
+    "CommerceProductEvent",
+    "CommerceProductUpdatedWebhook",
     "CompleteConnectionBody",
     "CompleteConnectionResponse",
     "CompleteGoogleBusinessVerificationBody",
