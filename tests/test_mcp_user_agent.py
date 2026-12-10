@@ -8,7 +8,7 @@ from fastmcp.server.auth import AccessToken
 from starlette.requests import Request
 
 from late.client.base import BaseClient
-from late.mcp import auth, chatgpt_server, server, user_agent
+from late.mcp import auth, chatgpt_server, docs_search, server, user_agent
 from late.mcp.user_agent import mcp_user_agent
 
 if TYPE_CHECKING:
@@ -122,12 +122,12 @@ async def test_token_verification_sends_the_mcp_user_agent(monkeypatch):
 @respx.mock
 def test_docs_fetch_sends_the_mcp_user_agent(monkeypatch):
     _incoming(monkeypatch, "/mcp", "Cursor/1.0.0")
-    monkeypatch.setattr(server, "_docs_cache", {})
-    route = respx.get(server._DOCS_URL).mock(
+    monkeypatch.setattr(docs_search, "docs_cache", {})
+    route = respx.get(docs_search.DOCS_URL).mock(
         return_value=httpx.Response(200, text="docs")
     )
 
-    server._get_docs_content()
+    docs_search.get_docs_content()
 
     assert route.calls.last.request.headers["User-Agent"] == "zernio-mcp (mcp; Cursor)"
 

@@ -30,9 +30,16 @@ def _may_need_renaming(key: str) -> bool:
     return key != key.lower() or "-" in key
 
 
+def _may_need_renaming_to_camel_case(key: str) -> bool:
+    return _may_need_renaming(key) or "_" in key
+
+
 class ArgumentNamesMiddleware(Middleware):
     def __init__(
-        self, *, aliases: Mapping[str, Mapping[str, str]] | None = None
+        self,
+        *,
+        aliases: Mapping[str, Mapping[str, str]] | None = None,
+        camel_case_parameters: bool = False,
     ) -> None:
         # Per tool, names that do not fold to the parameter: call_tool's
         # tool_name for name, say.
@@ -40,6 +47,11 @@ class ArgumentNamesMiddleware(Middleware):
         # Tool name -> its parameters by folded name; a folded name two
         # parameters share maps to None. Tools never change at runtime.
         self._parameters: dict[str, tuple[frozenset[str], dict[str, str | None]]] = {}
+        self._may_need_renaming = (
+            _may_need_renaming_to_camel_case
+            if camel_case_parameters
+            else _may_need_renaming
+        )
 
     async def on_call_tool(
         self,
@@ -52,7 +64,7 @@ class ArgumentNamesMiddleware(Middleware):
             return await call_next(context)
         aliases = self._aliases.get(params.name, {})
         # Nearly every call already uses snake_case: skip the tool lookup.
-        if not any(_may_need_renaming(key) or key in aliases for key in arguments):
+        if not any(self._may_need_renaming(key) or key in aliases for key in arguments):
             return await call_next(context)
         parameters = await self._tool_parameters(params.name, context)
         if parameters is None:

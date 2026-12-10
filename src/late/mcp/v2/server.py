@@ -12,7 +12,15 @@ from pydantic import Field, PrivateAttr
 
 from late.mcp.api_reads import replaced_v1_reads
 from late.mcp.auth import build_auth_provider
-from late.mcp.middleware import WellFormedOutputMiddleware
+from late.mcp.hubspot import RefuseHubSpotMiddleware
+from late.mcp.middleware import (
+    ArgumentNamesMiddleware,
+    FeedbackSourceMiddleware,
+    ToolGuidanceMiddleware,
+    WellFormedOutputMiddleware,
+    WellFormedOutputTransform,
+)
+from late.mcp.middleware.feedback_source import with_feedback_source_in_body
 from late.mcp.response_format import format_payload
 from late.mcp.token_access import (
     HideUnreachableToolsMiddleware,
@@ -20,12 +28,15 @@ from late.mcp.token_access import (
     caller_access,
 )
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
+from late.mcp.v2.help_tools import HELP_TOOLS, register_help_tools
 from late.mcp.v2.input_schema import (
     InputSchemas,
     tool_name,
     top_level_arguments,
     with_body_fields_folded,
 )
+from late.mcp.v2.operation_tools import OperationToolsTransform
+from late.mcp.v2.resources import register_resources
 from late.mcp.v2.spec import (
     SNAPSHOT_SOURCE,
     JsonObject,
@@ -63,9 +74,13 @@ PINNED_OPERATIONS = (
     "validateMedia",
     "createMediaUpload",
     "completeMediaUpload",
+    "createFeedback",
 )
 SEARCH_OPERATIONS_TOOL = "search_operations"
 CALL_OPERATION_TOOL = "call_operation"
+FEEDBACK_OPERATION = "createFeedback"
+FEEDBACK_TOOL = tool_name(FEEDBACK_OPERATION)
+TOOLS_PAGE_SIZE = 100
 CATALOG_OPERATION = "listOperations"
 MAX_SEARCH_ROWS = 25
 _SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
@@ -94,6 +109,11 @@ testCode: "ZERNIO_TEST", mode: "sync", events: [{ eventName: "Purchase", eventTi
 eventId, actionSource: "web", user: { email, userAgent } }] }. No Meta test code is needed;
 the setup is verified once each destination reports eventsSent 1, or TEST_MODE_UNSUPPORTED
 under skipped for a platform without a test mode.
+
+docs_search answers from the Zernio docs; support_ask is a paid diagnosis that needs an API
+key. When a call fails in a way that looks like a Zernio bug, or Zernio lacks something you
+need, call create_feedback once with a type, a one-line summary, and the endpoint and
+requestId when you have them. Never include credentials or customer data.
 """
 
 logger = logging.getLogger(__name__)
@@ -269,16 +289,61 @@ def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
     return reachable
 
 
+def feedback_labeller(spec: LoadedSpec) -> Callable[[JsonObject], JsonObject]:
+    operation = spec.operations.get(FEEDBACK_OPERATION)
+    if operation is None:
+        return with_feedback_source_in_body
+
+    def labelled(arguments: JsonObject) -> JsonObject:
+        return with_feedback_source_in_body(
+            with_body_fields_folded(operation, arguments)
+        )
+
+    return labelled
+
+
+def install_middleware(
+    server: FastMCP,
+    *,
+    operation_tools: OperationToolsTransform,
+    labelled_feedback: Callable[[JsonObject], JsonObject],
+) -> None:
+    server.add_middleware(WellFormedOutputMiddleware())
+    server.add_middleware(RefuseHubSpotMiddleware())
+    server.add_middleware(ArgumentNamesMiddleware(camel_case_parameters=True))
+    server.add_middleware(
+        ToolGuidanceMiddleware(
+            search_tool=SEARCH_OPERATIONS_TOOL,
+            call_tool=CALL_OPERATION_TOOL,
+            closest_tools=operation_tools.closest_tools,
+        )
+    )
+    server.add_middleware(
+        FeedbackSourceMiddleware(tool=FEEDBACK_TOOL, labelled=labelled_feedback)
+    )
+
+
 def build_v2_server(spec: LoadedSpec) -> FastMCP:
     executor = Executor(spec)
+    operation_tools = OperationToolsTransform(
+        operations=spec.operations,
+        tool_of=lambda operation: OperationTool.of(operation, executor),
+        other_tools=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL, *HELP_TOOLS),
+    )
     server = FastMCP(
         "Zernio API v2",
         instructions=INSTRUCTIONS,
         version="2.0.0",
         website_url="https://zernio.com",
         auth=build_auth_provider(),
+        transforms=[operation_tools, WellFormedOutputTransform()],
+        list_page_size=TOOLS_PAGE_SIZE,
     )
-    server.add_middleware(WellFormedOutputMiddleware())
+    install_middleware(
+        server,
+        operation_tools=operation_tools,
+        labelled_feedback=feedback_labeller(spec),
+    )
     # Every operation tool declares its x-oauth-scopes in securitySchemes; its
     # group and whether it is key-only come from the spec.
     server.add_middleware(
@@ -384,6 +449,8 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             arguments_hint = format_payload(top_level_arguments(schema))
             raise ToolError(f"{exc}\nArguments: {arguments_hint}") from exc
 
+    register_help_tools(server, spec=spec, bearer=lambda: caller_bearer())
+    register_resources(server)
     return server
 
 
