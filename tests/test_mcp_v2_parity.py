@@ -265,7 +265,7 @@ async def test_call_operation_takes_operation_id_in_camel_case():
 async def test_an_unknown_tool_answers_the_closest_names_and_how_to_find_one():
     result = await _call("list_postz", {})
     assert result.is_error
-    assert "Closest tools: list_posts" in _text(result)
+    assert "Did you mean: list_posts" in _text(result)
     assert "search_operations" in _text(result)
 
 
