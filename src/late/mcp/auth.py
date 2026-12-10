@@ -189,8 +189,37 @@ def _remember_identity(token_key: str, identity: dict[str, str]) -> None:
             _IDENTITY_BY_TOKEN.popitem(last=False)
 
 
+# Grant claims for what the credential may reach (late.mcp.token_access), from
+# the verify answer: group lists space-joined, flags "1" or "0". Absent when the
+# answer does not carry them, which lists every tool as before.
+DISABLED_GROUPS_CLAIM = "disabled_groups"
+READ_ONLY_GROUPS_CLAIM = "read_only_groups"
+READ_ONLY_CLAIM = "read_only"
+RESTRICTED_CLAIM = "restricted"
+
+
+def _group_list(value: object) -> str | None:
+    if not isinstance(value, list):
+        return None
+    return " ".join(g for g in value if isinstance(g, str) and g and " " not in g)
+
+
+def _flag(value: object) -> str | None:
+    return ("1" if value else "0") if isinstance(value, bool) else None
+
+
+def _access_in(body: Mapping[str, object]) -> dict[str, str]:
+    named = {
+        DISABLED_GROUPS_CLAIM: _group_list(body.get("disabledResourceGroups")),
+        READ_ONLY_GROUPS_CLAIM: _group_list(body.get("readOnlyResourceGroups")),
+        READ_ONLY_CLAIM: _flag(body.get("readOnly")),
+        RESTRICTED_CLAIM: _flag(body.get("restricted")),
+    }
+    return {claim: value for claim, value in named.items() if value}
+
+
 def _identity_in(response: httpx.Response) -> dict[str, str]:
-    """The user id, OAuth scope and OAuth client a verify answer names, as grant claims."""
+    """The user id, OAuth scope, OAuth client and access a verify answer names, as grant claims."""
     try:
         body = response.json()
     except ValueError:
@@ -204,11 +233,14 @@ def _identity_in(response: httpx.Response) -> dict[str, str]:
         # (late.mcp.hubspot).
         "oauth_client_id": body.get("clientId"),
     }
-    return {
+    identity = {
         claim: value
         for claim, value in named.items()
         if isinstance(value, str) and value
     }
+    if identity:
+        identity.update(_access_in(body))
+    return identity
 
 
 # A client that registered before a scope existed holds the full list of its

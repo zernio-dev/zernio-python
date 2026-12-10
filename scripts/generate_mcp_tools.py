@@ -1077,6 +1077,23 @@ def oauth_scope_table(operations: list[dict[str, Any]]) -> list[str]:
     ]
 
 
+def resource_group_table(operations: list[dict[str, Any]]) -> list[str]:
+    grouped = sorted(
+        (op["tool_name"], op["resource_group"])
+        for op in operations
+        if isinstance(op.get("resource_group"), str) and op["resource_group"]
+    )
+    return [
+        "",
+        "",
+        "# The resource group each tool's operation sits in, from the spec's x-resource-group:",
+        "# a credential with the group disabled (or read-only, for a write) is refused it.",
+        "TOOL_RESOURCE_GROUPS: dict[str, str] = {",
+        *(f'    "{name}": "{group}",' for name, group in grouped),
+        "}",
+    ]
+
+
 def main() -> int:
     """Main entry point."""
     project_root = Path(__file__).parent.parent
@@ -1138,6 +1155,7 @@ def main() -> int:
                 "read_only": read_only,
                 "open_world": not read_only or operation_id in OPEN_WORLD_READ_OPERATIONS,
                 "oauth_scopes": declared_oauth_scopes(operation.get("x-oauth-scopes") or [], read_only),
+                "resource_group": operation.get("x-resource-group"),
                 # Human-readable title for the annotation. First line of the
                 # OpenAPI summary, capped so it stays a short label.
                 "title": summary.split("\n")[0].strip()[:80],
@@ -1294,6 +1312,7 @@ def main() -> int:
                     lines.append("")
 
     lines.extend(oauth_scope_table(operations))
+    lines.extend(resource_group_table(operations))
 
     # Output
     output_file = project_root / "src" / "late" / "mcp" / "generated_tools.py"

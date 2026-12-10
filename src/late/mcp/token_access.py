@@ -7,38 +7,49 @@ picking inbox and ads tools that could never work. A tool is reachable when the
 token holds one of the scopes that reach it (the spec's x-oauth-scopes, or the
 scopes the tool declares in its securitySchemes); a write needs a write scope.
 
-API keys carry no scope and see every tool. The scope comes from the verify
-answer the auth layer already caches per token (late.mcp.auth), so deciding
-costs no request; the scope sets are memoized per scope string.
+The same goes for what the credential's resource groups allow, for API keys
+too: the verify answer names the groups refused to the credential (the key's
+own, a connector's, and those turned off for the member who owns it), the
+groups it may only read, whether it writes nothing at all, and whether it is
+itself restricted (then admin-plane and session operations always 403). A tool
+whose group is refused is hidden, as is a write to a group it may only read.
+An operation the API refuses to every OAuth token (x-api-key-only: the billing
+plan and card operations) is hidden from OAuth callers.
+
+Everything fails open: a verify answer without these fields, or a tool with no
+known group, lists as before. The access is read from the claims the auth
+layer already caches per token (late.mcp.auth), so deciding costs no request;
+it is memoized per claim tuple.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 
-from late.mcp.auth import expand_legacy_full_scope
+from late.mcp.auth import (
+    DISABLED_GROUPS_CLAIM,
+    READ_ONLY_CLAIM,
+    READ_ONLY_GROUPS_CLAIM,
+    RESTRICTED_CLAIM,
+    expand_legacy_full_scope,
+)
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
+    from collections.abc import Container, Iterable, Mapping, Sequence
 
     from fastmcp.tools import Tool
 
 _READ = ":read"
 _WRITE = ":write"
-
-
-def caller_scope() -> str | None:
-    """The calling OAuth token's scope string, or None for an API key or no caller."""
-    try:
-        token = get_access_token()
-    except Exception:
-        return None
-    scope = token.claims.get("scope") if token else None
-    return scope if isinstance(scope, str) else None
+# Classes no restricted credential (a limited API key or connector) ever reaches.
+_RESTRICTED_REFUSED_CLASSES = frozenset({"admin-plane", "session"})
+# Not a grantable group: never on a denylist, and its writes are not gated by group.
+_PUBLIC = "public"
 
 
 @lru_cache(maxsize=4096)
@@ -86,39 +97,169 @@ def is_write(tool: Tool) -> bool:
     return not (tool.annotations is not None and tool.annotations.readOnlyHint is True)
 
 
-def tool_reachable(
-    tool: Tool, granted: frozenset[str] | None, scopes_by_tool: Mapping[str, Sequence[str]]
+@dataclass(frozen=True)
+class CallerAccess:
+    """What the calling credential may reach, as its verify answer said."""
+
+    granted: frozenset[str] | None = None
+    """An OAuth token's granted scopes; None for an API key (or no caller)."""
+    disabled_groups: frozenset[str] = frozenset()
+    read_only_groups: frozenset[str] = frozenset()
+    read_only: bool = False
+    restricted: bool = False
+
+    @property
+    def is_oauth(self) -> bool:
+        return self.granted is not None
+
+    @property
+    def sees_everything(self) -> bool:
+        return self == _EVERYTHING
+
+
+_EVERYTHING = CallerAccess()
+
+
+def _claims() -> Mapping[str, Any]:
+    try:
+        token = get_access_token()
+    except Exception:
+        return {}
+    claims = token.claims if token else None
+    return claims if isinstance(claims, dict) else {}
+
+
+def caller_scope() -> str | None:
+    """The calling OAuth token's scope string, or None for an API key or no caller."""
+    scope = _claims().get("scope")
+    return scope if isinstance(scope, str) else None
+
+
+def _text(value: object) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def caller_access() -> CallerAccess:
+    """The calling credential's access; everything for no caller or a bare verify answer."""
+    claims = _claims()
+    scope = claims.get("scope")
+    return access_of(
+        scope if isinstance(scope, str) else None,
+        _text(claims.get(DISABLED_GROUPS_CLAIM)),
+        _text(claims.get(READ_ONLY_GROUPS_CLAIM)),
+        claims.get(READ_ONLY_CLAIM) == "1",
+        claims.get(RESTRICTED_CLAIM) == "1",
+    )
+
+
+@lru_cache(maxsize=4096)
+def access_of(
+    scope: str | None, disabled: str, read_only_groups: str, read_only: bool, restricted: bool
+) -> CallerAccess:
+    return CallerAccess(
+        granted=granted_scopes(scope) if scope is not None else None,
+        disabled_groups=frozenset(disabled.split()),
+        read_only_groups=frozenset(read_only_groups.split()),
+        read_only=read_only,
+        restricted=restricted,
+    )
+
+
+def allows(
+    access: CallerAccess,
+    *,
+    scopes: Sequence[str],
+    write: bool,
+    group: str | None,
+    api_key_only: bool = False,
 ) -> bool:
-    if granted is None:
+    """Whether `access` can call an operation: its OAuth scopes, its resource group, key-only.
+
+    An operation with no known group passes the group checks: the API decides.
+    """
+    if access.granted is not None and (
+        api_key_only or not reaches(access.granted, scopes, write=write)
+    ):
+        return False
+    if not group:
         return True
-    return reaches(granted, declared_scopes(tool, scopes_by_tool), write=is_write(tool))
+    if group in access.disabled_groups:
+        return False
+    if access.restricted and group in _RESTRICTED_REFUSED_CLASSES:
+        return False
+    return not (
+        write
+        and group != _PUBLIC
+        and (access.read_only or group in access.read_only_groups)
+    )
 
 
-def caller_reaches_tool(tool: Tool, scopes_by_tool: Mapping[str, Sequence[str]]) -> bool:
-    scope = caller_scope()
-    return tool_reachable(tool, granted_scopes(scope) if scope is not None else None, scopes_by_tool)
+def tool_reachable(
+    tool: Tool,
+    access: CallerAccess,
+    scopes_by_tool: Mapping[str, Sequence[str]],
+    groups_by_tool: Mapping[str, str] | None = None,
+    key_only_tools: Container[str] = (),
+) -> bool:
+    if access.sees_everything:
+        return True
+    return allows(
+        access,
+        scopes=declared_scopes(tool, scopes_by_tool),
+        write=is_write(tool),
+        group=(groups_by_tool or {}).get(tool.name),
+        api_key_only=tool.name in key_only_tools,
+    )
+
+
+def caller_reaches_tool(
+    tool: Tool,
+    scopes_by_tool: Mapping[str, Sequence[str]],
+    groups_by_tool: Mapping[str, str] | None = None,
+    key_only_tools: Container[str] = (),
+) -> bool:
+    return tool_reachable(tool, caller_access(), scopes_by_tool, groups_by_tool, key_only_tools)
 
 
 def reachable_tools(
-    tools: Iterable[Tool], scopes_by_tool: Mapping[str, Sequence[str]]
+    tools: Iterable[Tool],
+    scopes_by_tool: Mapping[str, Sequence[str]],
+    groups_by_tool: Mapping[str, str] | None = None,
+    key_only_tools: Container[str] = (),
 ) -> list[Tool]:
-    """The tools the caller can use, in order; every tool for an API key."""
-    scope = caller_scope()
+    """The tools the caller can use, in order; every tool for an unrestricted API key."""
+    access = caller_access()
     tools = list(tools)
-    if scope is None:
+    if access.sees_everything:
         return tools
-    granted = granted_scopes(scope)
-    return [t for t in tools if tool_reachable(t, granted, scopes_by_tool)]
+    return [
+        t
+        for t in tools
+        if tool_reachable(t, access, scopes_by_tool, groups_by_tool, key_only_tools)
+    ]
 
 
 class HideUnreachableToolsMiddleware(Middleware):
-    """tools/list without the tools the calling token cannot use. Calling one
-    anyway still reaches the API, whose 403 says how to reconnect."""
+    """tools/list without the tools the calling credential cannot use. Calling one
+    anyway still reaches the API, whose 403 says why."""
 
-    def __init__(self, *, scopes_by_tool: Mapping[str, Sequence[str]] | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        scopes_by_tool: Mapping[str, Sequence[str]] | None = None,
+        groups_by_tool: Mapping[str, str] | None = None,
+        key_only_tools: Container[str] = (),
+    ) -> None:
         self._scopes_by_tool = scopes_by_tool or {}
+        self._groups_by_tool = groups_by_tool or {}
+        self._key_only_tools = key_only_tools
 
     async def on_list_tools(
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
     ) -> Any:
-        return reachable_tools(await call_next(context), self._scopes_by_tool)
+        return reachable_tools(
+            await call_next(context),
+            self._scopes_by_tool,
+            self._groups_by_tool,
+            self._key_only_tools,
+        )
