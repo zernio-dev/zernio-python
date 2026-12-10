@@ -227,6 +227,12 @@ def _clear_auth_caches():
     mcp_auth._VERIFIED_AT.clear()
     mcp_auth._IDENTITY_BY_TOKEN.clear()
     mcp_auth._ACCESS_BY_TOKEN.clear()
+    for lookup in mcp_auth._ACCESS_LOOKUPS.values():
+        lookup.cancel()
+    mcp_auth._ACCESS_LOOKUPS.clear()
+
+
+ADS_OFF = {"access": {"disabledResourceGroups": ["ads"]}}
 
 
 async def test_mcp_member_restriction_through_a_full_key_comes_from_the_v2_verify(monkeypatch):
@@ -288,20 +294,76 @@ async def test_a_failing_v2_verify_never_fails_auth_and_hides_nothing(v2_answer)
     assert not {"disabled_groups", "read_only_groups", "read_only", "restricted"} & set(granted.claims)
 
 
-async def test_a_slow_v2_verify_does_not_hold_auth(monkeypatch):
+async def test_a_slow_v2_verify_does_not_hold_auth_and_lands_for_the_next_request(monkeypatch):
+    import asyncio
+
     _clear_auth_caches()
     monkeypatch.setattr(mcp_auth, "_ACCESS_WAIT_SECONDS", 0.05)
+    release = asyncio.Event()
 
     async def slow(_request):
-        import asyncio
-
-        await asyncio.sleep(0.5)
-        return httpx.Response(200, json={"access": {"disabledResourceGroups": ["ads"]}})
+        await release.wait()
+        return httpx.Response(200, json=ADS_OFF)
 
     with respx.mock:
         respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
         respx.get(mcp_auth._ACCESS_URL).mock(side_effect=slow)
-        granted = await ZernioTokenVerifier().verify_token("sk_slow")
+        verifier = ZernioTokenVerifier()
+        granted = await verifier.verify_token("sk_slow")
+        assert "disabled_groups" not in granted.claims
+        release.set()
+        await asyncio.gather(*mcp_auth._ACCESS_LOOKUPS.values())
+        assert (await verifier.verify_token("sk_slow")).claims["disabled_groups"] == "ads"
+    assert not mcp_auth._ACCESS_LOOKUPS
+
+
+async def test_a_failing_v2_verify_keeps_what_was_known():
+    _clear_auth_caches()
+    with respx.mock:
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
+        access = respx.get(mcp_auth._ACCESS_URL)
+        access.mock(return_value=httpx.Response(200, json=ADS_OFF))
+        verifier = ZernioTokenVerifier()
+        await verifier.verify_token("sk_known")
+        # Re-verify after the TTL: the access lookup is rate limited this time.
+        mcp_auth._VERIFIED_AT[mcp_auth.token_cache_key("sk_known")] -= mcp_auth._FRESH_TTL_SECONDS + 1
+        access.mock(return_value=httpx.Response(429))
+        assert (await verifier.verify_token("sk_known")).claims["disabled_groups"] == "ads"
+        # A 200 without `access` clears it.
+        mcp_auth._VERIFIED_AT[mcp_auth.token_cache_key("sk_known")] -= mcp_auth._FRESH_TTL_SECONDS + 1
+        access.mock(return_value=httpx.Response(200, json={"apiKeyId": "k"}))
+        assert "disabled_groups" not in (await verifier.verify_token("sk_known")).claims
+
+
+async def test_forgetting_a_token_cancels_its_pending_lookup(monkeypatch):
+    import asyncio
+
+    _clear_auth_caches()
+    monkeypatch.setattr(mcp_auth, "_ACCESS_WAIT_SECONDS", 0.01)
+    release = asyncio.Event()
+
+    async def slow(_request):
+        await release.wait()
+        return httpx.Response(200, json=ADS_OFF)
+
+    with respx.mock:
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
+        respx.get(mcp_auth._ACCESS_URL).mock(side_effect=slow)
+        await ZernioTokenVerifier().verify_token("sk_revoked")
+        mcp_auth.forget_rejected_token("sk_revoked")
+        release.set()
+        await asyncio.sleep(0.05)
+    assert not mcp_auth._ACCESS_BY_TOKEN
+    assert not mcp_auth._ACCESS_LOOKUPS
+
+
+async def test_no_access_lookup_without_an_access_url(monkeypatch):
+    _clear_auth_caches()
+    monkeypatch.setattr(mcp_auth, "_ACCESS_URL", None)
+    with respx.mock:
+        respx.get(mcp_auth._VERIFY_URL).mock(return_value=httpx.Response(200, json=_verify_answer()))
+        granted = await ZernioTokenVerifier().verify_token("sk_staging")
+        assert len(respx.calls) == 1
     assert "disabled_groups" not in granted.claims
 
 

@@ -85,7 +85,11 @@ _VERIFY_TIMEOUT = 10.0
 # on the same cadence. It only narrows tools/list: any error, a slow answer or a
 # missing field lists every tool, and it never decides or delays auth beyond
 # _ACCESS_WAIT_SECONDS.
-_ACCESS_URL = os.getenv("MCP_ACCESS_URL", "https://api.zernio.com/v2/auth/verify")
+# A verify URL pointed elsewhere (staging, local) without an access URL turns
+# the lookup off rather than send the bearer to production.
+_ACCESS_URL: str | None = os.getenv("MCP_ACCESS_URL") or (
+    None if os.getenv("MCP_VERIFY_URL") else "https://api.zernio.com/v2/auth/verify"
+)
 _ACCESS_TIMEOUT = 5.0
 # How long a fresh verification waits for the access answer once the v1 verify
 # has answered; a later answer is still cached for the next request.
@@ -106,6 +110,9 @@ _VERIFIED_CACHE_MAX = 10_000
 _IDENTITY_BY_TOKEN: OrderedDict[str, dict[str, str]] = OrderedDict()
 # sha256(token) -> the access claims of its last v2 verify answer (see _ACCESS_URL).
 _ACCESS_BY_TOKEN: OrderedDict[str, dict[str, str]] = OrderedDict()
+# sha256(token) -> its access lookup still running: held so it is not collected
+# mid-run, and cancelled when the token is forgotten.
+_ACCESS_LOOKUPS: dict[str, "asyncio.Task[None]"] = {}
 # How long a confirmed answer stands before the next request asks upstream
 # again. An API key is revoked by hand in the dashboard and an MCP session
 # re-presents it for hours, so 10 minutes of reuse is the right trade. An
@@ -194,6 +201,9 @@ def _forget(token_key: str) -> None:
         _VERIFIED_AT.pop(token_key, None)
         _IDENTITY_BY_TOKEN.pop(token_key, None)
         _ACCESS_BY_TOKEN.pop(token_key, None)
+        lookup = _ACCESS_LOOKUPS.pop(token_key, None)
+    if lookup is not None:
+        lookup.cancel()
 
 
 def _remember_identity(token_key: str, identity: dict[str, str]) -> None:
@@ -308,23 +318,34 @@ def _new_verify_client() -> httpx.AsyncClient:
     )
 
 
-async def fetch_access(token: str, *, client: httpx.AsyncClient | None = None) -> dict[str, str]:
-    """The access claims the v2 verify answer gives this bearer; none on any failure."""
+async def fetch_access(
+    token: str, *, client: httpx.AsyncClient | None = None
+) -> dict[str, str] | None:
+    """The access claims the v2 verify answer gives this bearer.
+
+    None when it could not answer (an error, a non-200, a timeout): what was
+    known stays. {} when it answered without `access`: nothing is hidden.
+    """
+    if _ACCESS_URL is None:
+        return {}
     owns_client = client is None
     client = client or httpx.AsyncClient()
     try:
-        response = await client.get(
-            _ACCESS_URL,
-            headers={"Authorization": f"Bearer {token}", "User-Agent": mcp_user_agent()},
+        response = await asyncio.wait_for(
+            client.get(
+                _ACCESS_URL,
+                headers={"Authorization": f"Bearer {token}", "User-Agent": mcp_user_agent()},
+                timeout=_ACCESS_TIMEOUT,
+            ),
             timeout=_ACCESS_TIMEOUT,
         )
         if response.status_code != 200:
-            return {}
+            return None
         body = response.json()
         return access_claims(body.get("access")) if isinstance(body, dict) else {}
     except Exception as exc:
         logger.info("Zernio access lookup failed: %s", type(exc).__name__)
-        return {}
+        return None
     finally:
         if owns_client:
             await client.aclose()
@@ -334,14 +355,29 @@ def _start_access_lookup(
     token: str, client: httpx.AsyncClient | None
 ) -> asyncio.Task[None] | None:
     """Ask the v2 verify for the token's access, on its own client; None when not asked."""
-    if client is None:
+    if client is None or _ACCESS_URL is None:
         return None
     token_key = token_cache_key(token)
 
     async def look_up() -> None:
-        _remember_access(token_key, await fetch_access(token, client=client))
+        access = await fetch_access(token, client=client)
+        if access is not None:
+            _remember_access(token_key, access)
 
-    return asyncio.ensure_future(look_up())
+    task = asyncio.ensure_future(look_up())
+    with _VERIFIED_CACHE_LOCK:
+        previous = _ACCESS_LOOKUPS.get(token_key)
+        _ACCESS_LOOKUPS[token_key] = task
+    if previous is not None and previous is not task:
+        previous.cancel()
+
+    def release(done: asyncio.Task[None]) -> None:
+        with _VERIFIED_CACHE_LOCK:
+            if _ACCESS_LOOKUPS.get(token_key) is done:
+                del _ACCESS_LOOKUPS[token_key]
+
+    task.add_done_callback(release)
+    return task
 
 
 async def verify_late_api_key(
