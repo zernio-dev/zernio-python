@@ -869,6 +869,46 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAccountInstagramPosts": OperationSpec(
         method="GET", path="/accounts/{accountId}/instagram-posts", cursor="query"
     ),
+    "createPartnershipAdCode": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/instagram-posts/{mediaId}/partnership-ad-code",
+        idempotency_required=True,
+    ),
+    "deletePartnershipAdCode": OperationSpec(
+        method="DELETE",
+        path="/accounts/{accountId}/instagram-posts/{mediaId}/partnership-ad-code",
+    ),
+    "listPostBoostAccess": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/instagram-posts/{mediaId}/boost-access",
+    ),
+    "allowPostBoost": OperationSpec(
+        method="PATCH",
+        path="/accounts/{accountId}/instagram-posts/{mediaId}/boost-access/{brandUsername}",
+    ),
+    "removePostBoostAccess": OperationSpec(
+        method="DELETE",
+        path="/accounts/{accountId}/instagram-posts/{mediaId}/boost-access/{brandUsername}",
+    ),
+    "checkApprovedCreators": OperationSpec(
+        method="GET", path="/accounts/{accountId}/approved-creators"
+    ),
+    "approveCreator": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/approved-creators/{username}"
+    ),
+    "removeApprovedCreator": OperationSpec(
+        method="DELETE", path="/accounts/{accountId}/approved-creators/{username}"
+    ),
+    "listPartnershipPermissions": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/partnership-permissions",
+        cursor="query",
+    ),
+    "createPartnershipPermission": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/partnership-permissions",
+        idempotency_required=True,
+    ),
     "listAdAccountInstagramIdentities": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/instagram-identities"
     ),

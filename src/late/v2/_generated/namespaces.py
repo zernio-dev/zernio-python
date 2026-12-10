@@ -13057,6 +13057,332 @@ class AdsNamespace:
             ),
         )
 
+    def create_partnership_ad_code(
+        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreatePartnershipAdCodeResponse:
+        return cast(
+            "t.CreatePartnershipAdCodeResponse",
+            self._transport.send(
+                operation_id="createPartnershipAdCode",
+                path={"accountId": account_id, "mediaId": media_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_partnership_ad_code(
+        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreatePartnershipAdCodeResponse:
+        return cast(
+            "t.CreatePartnershipAdCodeResponse",
+            await self._transport.asend(
+                operation_id="createPartnershipAdCode",
+                path={"accountId": account_id, "mediaId": media_id},
+                options=options,
+            ),
+        )
+
+    def delete_partnership_ad_code(
+        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deletePartnershipAdCode",
+            path={"accountId": account_id, "mediaId": media_id},
+            options=options,
+        )
+
+    async def adelete_partnership_ad_code(
+        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deletePartnershipAdCode",
+            path={"accountId": account_id, "mediaId": media_id},
+            options=options,
+        )
+
+    def list_post_boost_access(
+        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListPostBoostAccessResponse:
+        return cast(
+            "t.ListPostBoostAccessResponse",
+            self._transport.send(
+                operation_id="listPostBoostAccess",
+                path={"accountId": account_id, "mediaId": media_id},
+                options=options,
+            ),
+        )
+
+    async def alist_post_boost_access(
+        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListPostBoostAccessResponse:
+        return cast(
+            "t.ListPostBoostAccessResponse",
+            await self._transport.asend(
+                operation_id="listPostBoostAccess",
+                path={"accountId": account_id, "mediaId": media_id},
+                options=options,
+            ),
+        )
+
+    def allow_post_boost(
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        brand_username: str,
+        **options: Unpack[CallOptions],
+    ) -> t.AllowPostBoostResponse:
+        return cast(
+            "t.AllowPostBoostResponse",
+            self._transport.send(
+                operation_id="allowPostBoost",
+                path={
+                    "accountId": account_id,
+                    "mediaId": media_id,
+                    "brandUsername": brand_username,
+                },
+                options=options,
+            ),
+        )
+
+    async def aallow_post_boost(
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        brand_username: str,
+        **options: Unpack[CallOptions],
+    ) -> t.AllowPostBoostResponse:
+        return cast(
+            "t.AllowPostBoostResponse",
+            await self._transport.asend(
+                operation_id="allowPostBoost",
+                path={
+                    "accountId": account_id,
+                    "mediaId": media_id,
+                    "brandUsername": brand_username,
+                },
+                options=options,
+            ),
+        )
+
+    def remove_post_boost_access(
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        brand_username: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="removePostBoostAccess",
+            path={
+                "accountId": account_id,
+                "mediaId": media_id,
+                "brandUsername": brand_username,
+            },
+            options=options,
+        )
+
+    async def aremove_post_boost_access(
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        brand_username: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="removePostBoostAccess",
+            path={
+                "accountId": account_id,
+                "mediaId": media_id,
+                "brandUsername": brand_username,
+            },
+            options=options,
+        )
+
+    def check_approved_creators(
+        self,
+        *,
+        account_id: str,
+        query: t.CheckApprovedCreatorsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.CheckApprovedCreatorsResponse:
+        return cast(
+            "t.CheckApprovedCreatorsResponse",
+            self._transport.send(
+                operation_id="checkApprovedCreators",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def acheck_approved_creators(
+        self,
+        *,
+        account_id: str,
+        query: t.CheckApprovedCreatorsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.CheckApprovedCreatorsResponse:
+        return cast(
+            "t.CheckApprovedCreatorsResponse",
+            await self._transport.asend(
+                operation_id="checkApprovedCreators",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def approve_creator(
+        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
+    ) -> t.ApproveCreatorResponse:
+        return cast(
+            "t.ApproveCreatorResponse",
+            self._transport.send(
+                operation_id="approveCreator",
+                path={"accountId": account_id, "username": username},
+                options=options,
+            ),
+        )
+
+    async def aapprove_creator(
+        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
+    ) -> t.ApproveCreatorResponse:
+        return cast(
+            "t.ApproveCreatorResponse",
+            await self._transport.asend(
+                operation_id="approveCreator",
+                path={"accountId": account_id, "username": username},
+                options=options,
+            ),
+        )
+
+    def remove_approved_creator(
+        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="removeApprovedCreator",
+            path={"accountId": account_id, "username": username},
+            options=options,
+        )
+
+    async def aremove_approved_creator(
+        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="removeApprovedCreator",
+            path={"accountId": account_id, "username": username},
+            options=options,
+        )
+
+    def list_partnership_permissions(
+        self,
+        *,
+        account_id: str,
+        query: t.ListPartnershipPermissionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPartnershipPermissionsResponse:
+        return cast(
+            "t.ListPartnershipPermissionsResponse",
+            self._transport.send(
+                operation_id="listPartnershipPermissions",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_partnership_permissions(
+        self,
+        *,
+        account_id: str,
+        query: t.ListPartnershipPermissionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPartnershipPermissionsResponse:
+        return cast(
+            "t.ListPartnershipPermissionsResponse",
+            await self._transport.asend(
+                operation_id="listPartnershipPermissions",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_partnership_permissions_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListPartnershipPermissionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListPartnershipPermissionsItem]:
+        return cast(
+            "Iterator[t.ListPartnershipPermissionsItem]",
+            self._transport.paginate(
+                operation_id="listPartnershipPermissions",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_partnership_permissions_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListPartnershipPermissionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListPartnershipPermissionsItem]:
+        return cast(
+            "AsyncIterator[t.ListPartnershipPermissionsItem]",
+            self._transport.apaginate(
+                operation_id="listPartnershipPermissions",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_partnership_permission(
+        self,
+        *,
+        account_id: str,
+        query: t.CreatePartnershipPermissionQuery | None = None,
+        body: t.CreatePartnershipPermissionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreatePartnershipPermissionResponse:
+        return cast(
+            "t.CreatePartnershipPermissionResponse",
+            self._transport.send(
+                operation_id="createPartnershipPermission",
+                path={"accountId": account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_partnership_permission(
+        self,
+        *,
+        account_id: str,
+        query: t.CreatePartnershipPermissionQuery | None = None,
+        body: t.CreatePartnershipPermissionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreatePartnershipPermissionResponse:
+        return cast(
+            "t.CreatePartnershipPermissionResponse",
+            await self._transport.asend(
+                operation_id="createPartnershipPermission",
+                path={"accountId": account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_ad_account_instagram_identities(
         self,
         *,

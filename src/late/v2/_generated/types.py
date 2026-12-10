@@ -21429,6 +21429,55 @@ class ListAccountInstagramPostsResponse(TypedDict, total=False):
     username: Required[str]
 
 
+class CreatePartnershipAdCodeResponse(TypedDict, total=False):
+    mediaId: Required[str]
+    adCode: Required[str]
+
+
+class ListPostBoostAccessResponseDataItem(TypedDict, total=False):
+    sponsorId: Required[str]
+
+
+class ListPostBoostAccessResponse(TypedDict, total=False):
+    data: Required[list[ListPostBoostAccessResponseDataItem]]
+
+
+class CheckApprovedCreatorsQuery(TypedDict, total=False):
+    usernames: Required[str]
+
+
+class CheckApprovedCreatorsResponseDataItem(TypedDict, total=False):
+    username: Required[str]
+    id: Required[str | None]
+    approved: Required[bool]
+
+
+class CheckApprovedCreatorsResponse(TypedDict, total=False):
+    data: Required[list[CheckApprovedCreatorsResponseDataItem]]
+
+
+class ListPartnershipPermissionsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    creatorUsername: str
+
+
+class ListPartnershipPermissionsResponseDataItem(TypedDict, total=False):
+    id: Required[str]
+    permissionType: Required[str | None]
+    status: Required[str | None]
+
+
+class ListPartnershipPermissionsResponse(TypedDict, total=False):
+    data: Required[list[ListPartnershipPermissionsResponseDataItem]]
+    pagination: Required[PlatformQueryPagePagination]
+
+
+class CreatePartnershipPermissionBody(TypedDict, total=False):
+    creatorUsername: Required[str]
+    revoke: bool
+
+
 class ListAdAccountInstagramIdentitiesResponseAccountsItem(TypedDict, total=False):
     igUserId: Required[str]
     username: Required[str]
@@ -29514,6 +29563,7 @@ class ListLogsQuery(TypedDict, total=False):
     includeReadReceipts: bool
     postId: str
     requestId: str
+    eventType: str
     search: str
     include: str
 
@@ -29555,12 +29605,14 @@ class ListLogsResponseDataItem(TypedDict, total=False):
     userAgent: Required[str | None]
     ipAddress: Required[str | None]
     connectionMethod: Required[str | None]
+    isReconnection: Required[bool | None]
     connectedUsername: Required[str | None]
     username: Required[str | None]
     statusCode: Required[float | None]
     durationMs: Required[float | None]
     errorCode: Required[str | None]
     errorMessage: Required[str | None]
+    errorReason: Required[str | None]
     requestBody: str | None
     responseBody: str | None
     metadata: str | None
@@ -32381,6 +32433,13 @@ CreateAdAccountSupplyForecastResponse: TypeAlias = (
 )
 CreateAdAccountPreviewQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAccountInstagramPostsItem: TypeAlias = ListAccountInstagramPostsResponseDataItem
+AllowPostBoostResponse: TypeAlias = ListPostBoostAccessResponseDataItem
+ApproveCreatorResponse: TypeAlias = CheckApprovedCreatorsResponseDataItem
+ListPartnershipPermissionsItem: TypeAlias = ListPartnershipPermissionsResponseDataItem
+CreatePartnershipPermissionQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreatePartnershipPermissionResponse: TypeAlias = (
+    ListPartnershipPermissionsResponseDataItem | AdChange
+)
 ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuery
 CreateCatalogResponse: TypeAlias = JsonValue
 GetCatalogResponse: TypeAlias = JsonValue
@@ -33877,6 +33936,7 @@ __all__ = [
     "AdsSyncJob",
     "AdsSyncJobResultOption1",
     "AgenticOrder",
+    "AllowPostBoostResponse",
     "AnalyticsOffAccount",
     "AnalyticsSyncedWebhook",
     "AnalyticsSyncedWebhookData",
@@ -33906,6 +33966,7 @@ __all__ = [
     "ApproveCreatorCampaignParticipantResponse",
     "ApproveCreatorCampaignSampleResponse",
     "ApproveCreatorCampaignSubmissionResponse",
+    "ApproveCreatorResponse",
     "ApproveTeamJoinRequestBody",
     "ApproveTeamJoinRequestResponse",
     "ApproveWhatsAppGroupJoinRequestsBody",
@@ -34291,6 +34352,9 @@ __all__ = [
     "ChangeTeamMemberRoleResponse",
     "ChangedComment",
     "ChangedTeamMemberRole",
+    "CheckApprovedCreatorsQuery",
+    "CheckApprovedCreatorsResponse",
+    "CheckApprovedCreatorsResponseDataItem",
     "CheckBrandedCallingIdentityBody",
     "CheckBrandedCallingIdentityBodyAuthorizer",
     "CheckBrandedCallingIdentityBodyReferences",
@@ -34896,6 +34960,10 @@ __all__ = [
     "CreateOAuthAppBody",
     "CreateOAuthAppCheckResponse",
     "CreateOAuthAppResponse",
+    "CreatePartnershipAdCodeResponse",
+    "CreatePartnershipPermissionBody",
+    "CreatePartnershipPermissionQuery",
+    "CreatePartnershipPermissionResponse",
     "CreatePayoutBatchBody",
     "CreatePayoutBatchResponse",
     "CreatePhoneNumberKycLinkBody",
@@ -36731,6 +36799,10 @@ __all__ = [
     "ListPageUsersQuery",
     "ListPageUsersResponse",
     "ListPageUsersResponseDataItem",
+    "ListPartnershipPermissionsItem",
+    "ListPartnershipPermissionsQuery",
+    "ListPartnershipPermissionsResponse",
+    "ListPartnershipPermissionsResponseDataItem",
     "ListPaymentMethodsResponse",
     "ListPayoutBatchesItem",
     "ListPayoutBatchesQuery",
@@ -36749,6 +36821,8 @@ __all__ = [
     "ListPhoneNumbersItem",
     "ListPhoneNumbersQuery",
     "ListPhoneNumbersResponse",
+    "ListPostBoostAccessResponse",
+    "ListPostBoostAccessResponseDataItem",
     "ListPostCollaboratorsResponse",
     "ListPostCommentsItem",
     "ListPostCommentsQuery",
