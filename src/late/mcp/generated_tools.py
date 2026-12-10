@@ -36295,7 +36295,9 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=False,
         )
     )
-    def conversion_audit_audit_conversion_tracking(url: str) -> str:
+    def conversion_audit_audit_conversion_tracking(
+        url: str, public: bool | None = None
+    ) -> str:
         """Audit a site's ad conversion tracking
 
         Scan any public URL for ad-platform conversion tracking, score its conversion tracking setup, and get a fix prompt to hand to a coding agent.
@@ -36308,17 +36310,18 @@ def register_generated_tools(mcp, _get_client):
 
         Visitors who decline consent are never treated as a gap.
 
-        The scan reads the page only and changes nothing on the site. Like the free page, it publishes the result as the host's public report.
+        The scan reads the page only and changes nothing on the site.
 
-        Reading the result:
-
-        - `report.visibility: \"limited\"` means some pixels load through a tag ...
+        A scan with an API key is private by default: nothing is stored and no public page is made for the host. Send `public=true` to publish it as the host's public ...
 
         Args:
-            url: The website address to audit. A bare domain is accepted and normalized to https. (required)"""
+            url: The website address to audit. A bare domain is accepted and normalized to https. (required)
+            public: `true` publishes the scan as the host's public report on is-bleeding.com. Defaults to `false` with an API key (the scan is private: nothing stored, no public page) and to `true` without one."""
         client = _get_client()
         try:
-            response = client.conversion_audit.audit_conversion_tracking(url=url)
+            response = client.conversion_audit.audit_conversion_tracking(
+                url=url, public=public
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e

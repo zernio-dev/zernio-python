@@ -99,11 +99,14 @@ class ConversionAuditResource:
 
         return self._build_body({to_camel(k): v for k, v in kwargs.items()})
 
-    def audit_conversion_tracking(self, url: str) -> dict[str, Any]:
+    def audit_conversion_tracking(
+        self, url: str, *, public: bool | None = None
+    ) -> dict[str, Any]:
         """Audit a site's ad conversion tracking"""
         params = self._build_query(
             {
                 "url": url,
+                "public": public,
             }
         )
         return self._client._get("/v1/conversion-audit", params=params)
@@ -151,11 +154,14 @@ class ConversionAuditResource:
         """Stop watching a domain"""
         return self._client._delete(f"/v1/conversion-audit/monitors/{monitor_id}")
 
-    async def aaudit_conversion_tracking(self, url: str) -> dict[str, Any]:
+    async def aaudit_conversion_tracking(
+        self, url: str, *, public: bool | None = None
+    ) -> dict[str, Any]:
         """Audit a site's ad conversion tracking (async)"""
         params = self._build_query(
             {
                 "url": url,
+                "public": public,
             }
         )
         return await self._client._aget("/v1/conversion-audit", params=params)

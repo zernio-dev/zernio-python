@@ -4813,6 +4813,62 @@ class AdDeliveryIssueWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class AdStatusChangedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_status_change"]]
+
+
+class AdStatusChangedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    object: Required[AdStatusChange | AdStatusChangedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdStatusChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad.status_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdStatusChangedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class AdStatusChangeErrorOption1(TypedDict, total=False):
+    code: Required[str]
+    summary: str
+    message: str
+
+
+class AdStatusChange(TypedDict, total=False):
+    id: Required[str]
+    level: Required[Literal["CAMPAIGN", "AD_SET", "AD"]]
+    platformId: Required[str]
+    platformAdAccountId: Required[str]
+    status: Required[str]
+    error: Required[AdStatusChangeErrorOption1 | None]
+    adId: Required[str | None]
+
+
+class AdAccountStatusChangedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_account"]]
+
+
+class AdAccountStatusChangedWebhookData(TypedDict, total=False):
+    previousStatus: Required[str]
+    object: Required[AdAccount | AdAccountStatusChangedWebhookDataObjectOption2]
+    legId: str
+
+
+class AdAccountStatusChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_account.status_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdAccountStatusChangedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class AdVideoProcessedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_video"]]
@@ -5971,6 +6027,20 @@ class GoogleAdsSharedBudget(TypedDict, total=False):
     deliveryMethod: Required[str | None]
     status: Required[str | None]
     campaignCount: Required[float]
+
+
+class AdAccount(TypedDict, total=False):
+    id: Required[str]
+    platform: Required[str]
+    platformAdAccountId: Required[str]
+    name: Required[str | None]
+    currency: Required[str | None]
+    timezone: Required[str | None]
+    businessName: Required[str | None]
+    status: Required[str | None]
+    lastDiscoveredAt: Required[str | None]
+    hourlyMetrics: Required[bool]
+    finance: Required[AdAccountFinance | None]
 
 
 class AdAccountFinanceFundingSourceOption1(TypedDict, total=False):
@@ -16759,6 +16829,95 @@ class TrackingSiteStatusChangedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class ConversionReceivedWebhookDataMatchedCampaignOption1(TypedDict, total=False):
+    platform: Required[str]
+    adAccountId: Required[str]
+    campaignId: Required[str]
+
+
+class ConversionReceivedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["tracking_event"]]
+
+
+class ConversionReceivedWebhookData(TypedDict, total=False):
+    campaignMatch: Required[str]
+    matchedCampaign: Required[
+        ConversionReceivedWebhookDataMatchedCampaignOption1 | None
+    ]
+    object: Required[TrackingEvent | ConversionReceivedWebhookDataObjectOption2]
+    legId: str
+
+
+class ConversionReceivedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversion.received"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ConversionReceivedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class TrackingEventUtm(TypedDict, total=False):
+    source: Required[str | None]
+    medium: Required[str | None]
+    campaign: Required[str | None]
+    content: Required[str | None]
+
+
+class TrackingEventClickIds(TypedDict, total=False):
+    gclid: Required[str | None]
+    fbc: Required[str | None]
+
+
+class TrackingEventAdOption1Option1(TypedDict, total=False):
+    platform: Required[Literal["googleads"]]
+    customerId: Required[str]
+    campaignId: Required[str | None]
+    adGroupId: Required[str | None]
+    adId: Required[str | None]
+
+
+class TrackingEventAdOption1Option2(TypedDict, total=False):
+    platform: Required[Literal["metaads"]]
+    adId: Required[str]
+    campaignId: Required[str | None]
+    adSetId: Required[str | None]
+
+
+class TrackingEventCampaignOption1(TypedDict, total=False):
+    via: Required[Literal["google_click", "zernio_tag", "matched", "utm"]]
+    id: Required[str | None]
+    name: Required[str | None]
+    adGroupName: Required[str | None]
+    adName: Required[str | None]
+
+
+class TrackingEvent(TypedDict, total=False):
+    eventId: Required[str]
+    profileId: Required[str]
+    source: Required[str]
+    eventName: Required[str]
+    eventTime: Required[str]
+    receivedAt: Required[str]
+    actionSource: Required[str | None]
+    value: Required[float | None]
+    currency: Required[str | None]
+    sourceUrl: Required[str | None]
+    utm: Required[TrackingEventUtm]
+    zrn: Required[str | None]
+    clickIds: Required[TrackingEventClickIds]
+    destinationsSent: Required[int]
+    hasEmail: Required[bool]
+    hasPhone: Required[bool]
+    hasExternalId: Required[bool]
+    ad: Required[TrackingEventAdOption1Option1 | TrackingEventAdOption1Option2 | None]
+    campaign: Required[TrackingEventCampaignOption1 | None]
+    counted: Required[bool]
+    pairedEventId: Required[str | None]
+    id: Required[str]
+
+
 class ForwardingRuleValueOverride(TypedDict, total=False):
     mode: Required[Literal["original", "fixed", "percent"]]
     amount: Required[float | None]
@@ -21111,20 +21270,6 @@ class CreateAdAccountSharedBudgetBody(TypedDict, total=False):
 class ListAdAccountConversionActionsResponse(TypedDict, total=False):
     data: Required[list[GoogleAdsConversionActionName]]
     pagination: Required[PlatformQueryPagePagination]
-
-
-class GetAdAccountResponse(TypedDict, total=False):
-    id: Required[str]
-    platform: Required[str]
-    platformAdAccountId: Required[str]
-    name: Required[str | None]
-    currency: Required[str | None]
-    timezone: Required[str | None]
-    businessName: Required[str | None]
-    status: Required[str | None]
-    lastDiscoveredAt: Required[str | None]
-    hourlyMetrics: Required[bool]
-    finance: Required[AdAccountFinance | None]
 
 
 class UpdateAdAccountBody(TypedDict, total=False):
@@ -28124,6 +28269,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad.delivery_issue",
                 "campaign.budget.depleted",
                 "ad.video.processed",
+                "ad.status_changed",
+                "ad_account.status_changed",
                 "whatsapp.template.status_updated",
                 "whatsapp.template.category_updated",
                 "whatsapp.automatic_event",
@@ -28202,6 +28349,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "phone_number.stock_available",
                 "tracking_site.ready",
                 "tracking_site.status_changed",
+                "conversion.received",
                 "verification.approved",
                 "verification.failed",
                 "support.run.completed",
@@ -28313,6 +28461,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad.delivery_issue",
             "campaign.budget.depleted",
             "ad.video.processed",
+            "ad.status_changed",
+            "ad_account.status_changed",
             "whatsapp.template.status_updated",
             "whatsapp.template.category_updated",
             "whatsapp.automatic_event",
@@ -28391,6 +28541,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "phone_number.stock_available",
             "tracking_site.ready",
             "tracking_site.status_changed",
+            "conversion.received",
             "verification.approved",
             "verification.failed",
             "support.run.completed",
@@ -29398,41 +29549,6 @@ ListTrackingEventsQuery = TypedDict(
 )
 
 
-class ListTrackingEventsResponseDataItemUtm(TypedDict, total=False):
-    source: Required[str | None]
-    medium: Required[str | None]
-    campaign: Required[str | None]
-    content: Required[str | None]
-
-
-class ListTrackingEventsResponseDataItemClickIds(TypedDict, total=False):
-    gclid: Required[str | None]
-    fbc: Required[str | None]
-
-
-class ListTrackingEventsResponseDataItemAdOption1Option1(TypedDict, total=False):
-    platform: Required[Literal["googleads"]]
-    customerId: Required[str]
-    campaignId: Required[str | None]
-    adGroupId: Required[str | None]
-    adId: Required[str | None]
-
-
-class ListTrackingEventsResponseDataItemAdOption1Option2(TypedDict, total=False):
-    platform: Required[Literal["metaads"]]
-    adId: Required[str]
-    campaignId: Required[str | None]
-    adSetId: Required[str | None]
-
-
-class ListTrackingEventsResponseDataItemCampaignOption1(TypedDict, total=False):
-    via: Required[Literal["google_click", "zernio_tag", "matched", "utm"]]
-    id: Required[str | None]
-    name: Required[str | None]
-    adGroupName: Required[str | None]
-    adName: Required[str | None]
-
-
 class ListTrackingEventsResponseDataItemDeliveriesItem(TypedDict, total=False):
     platform: Required[str]
     status: Required[str]
@@ -29450,19 +29566,15 @@ class ListTrackingEventsResponseDataItem(TypedDict, total=False):
     value: Required[float | None]
     currency: Required[str | None]
     sourceUrl: Required[str | None]
-    utm: Required[ListTrackingEventsResponseDataItemUtm]
+    utm: Required[TrackingEventUtm]
     zrn: Required[str | None]
-    clickIds: Required[ListTrackingEventsResponseDataItemClickIds]
+    clickIds: Required[TrackingEventClickIds]
     destinationsSent: Required[int]
     hasEmail: Required[bool]
     hasPhone: Required[bool]
     hasExternalId: Required[bool]
-    ad: Required[
-        ListTrackingEventsResponseDataItemAdOption1Option1
-        | ListTrackingEventsResponseDataItemAdOption1Option2
-        | None
-    ]
-    campaign: Required[ListTrackingEventsResponseDataItemCampaignOption1 | None]
+    ad: Required[TrackingEventAdOption1Option1 | TrackingEventAdOption1Option2 | None]
+    campaign: Required[TrackingEventCampaignOption1 | None]
     counted: Required[bool]
     pairedEventId: Required[str | None]
     deliveries: Required[list[ListTrackingEventsResponseDataItemDeliveriesItem]]
@@ -29673,34 +29785,6 @@ class GetTrackingEventQuery(TypedDict, total=False):
     profileId: Required[str]
 
 
-class GetTrackingEventResponseEvent(TypedDict, total=False):
-    eventId: Required[str]
-    profileId: Required[str]
-    source: Required[str]
-    eventName: Required[str]
-    eventTime: Required[str]
-    receivedAt: Required[str]
-    actionSource: Required[str | None]
-    value: Required[float | None]
-    currency: Required[str | None]
-    sourceUrl: Required[str | None]
-    utm: Required[ListTrackingEventsResponseDataItemUtm]
-    zrn: Required[str | None]
-    clickIds: Required[ListTrackingEventsResponseDataItemClickIds]
-    destinationsSent: Required[int]
-    hasEmail: Required[bool]
-    hasPhone: Required[bool]
-    hasExternalId: Required[bool]
-    ad: Required[
-        ListTrackingEventsResponseDataItemAdOption1Option1
-        | ListTrackingEventsResponseDataItemAdOption1Option2
-        | None
-    ]
-    campaign: Required[ListTrackingEventsResponseDataItemCampaignOption1 | None]
-    counted: Required[bool]
-    pairedEventId: Required[str | None]
-
-
 class GetTrackingEventResponseDeliveriesItem(TypedDict, total=False):
     accountId: Required[str]
     destinationId: Required[str]
@@ -29738,7 +29822,7 @@ class GetTrackingEventResponseAfterItem(TypedDict, total=False):
 
 
 class GetTrackingEventResponse(TypedDict, total=False):
-    event: Required[GetTrackingEventResponseEvent]
+    event: Required[TrackingEvent]
     deliveries: Required[list[GetTrackingEventResponseDeliveriesItem]]
     touches: Required[list[GetTrackingEventResponseTouchesItem]]
     after: Required[list[GetTrackingEventResponseAfterItem]]
@@ -30539,6 +30623,11 @@ class ListEventNamesResponseMeta(TypedDict, total=False):
 class ListEventNamesResponse(TypedDict, total=False):
     data: Required[list[EventsStoredName]]
     meta: Required[ListEventNamesResponseMeta]
+
+
+class CreateConversionAuditBody(TypedDict, total=False):
+    url: Required[str]
+    public: bool
 
 
 class ListConversionAuditMonitorsResponse(TypedDict, total=False):
@@ -31766,6 +31855,7 @@ CreateAdAccountSharedBudgetResponse: TypeAlias = (
 )
 ListAdAccountConversionActionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountConversionActionsItem: TypeAlias = GoogleAdsConversionActionName
+GetAdAccountResponse: TypeAlias = AdAccount
 UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
 CreateAdAccountFinanceRefreshQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -32742,9 +32832,6 @@ UnlinkTrackingDestinationCampaignsResponse: TypeAlias = (
 GetEventsOverviewQuery: TypeAlias = GetTrackingEventQuery
 GetEventsSurveyAnswersQuery: TypeAlias = GetEventsConversionPathsQuery
 ListEventNamesQuery: TypeAlias = ListContactTagsQuery
-CreateConversionAuditBody: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-)
 CreateConversionAuditResponse: TypeAlias = ConversionAuditScanJob
 GetConversionAuditResponse: TypeAlias = ConversionAudit
 CreateConversionAuditMonitorBody: TypeAlias = (
@@ -32941,6 +33028,7 @@ __all__ = [
     "ActivatedAutomation",
     "ActivatedAutomationRewind",
     "Ad",
+    "AdAccount",
     "AdAccountAdRequest",
     "AdAccountAdRequestAdditionalDescriptionsItemOption2",
     "AdAccountAdRequestAdditionalHeadlinesItemOption2",
@@ -33004,6 +33092,9 @@ __all__ = [
     "AdAccountMessagingAdRequestCreativesItem",
     "AdAccountMessagingAdRequestWelcomeMessage",
     "AdAccountMessagingAdRequestWelcomeMessageQuickRepliesItem",
+    "AdAccountStatusChangedWebhook",
+    "AdAccountStatusChangedWebhookData",
+    "AdAccountStatusChangedWebhookDataObjectOption2",
     "AdAlert",
     "AdAlertEntity",
     "AdAudience",
@@ -33096,6 +33187,11 @@ __all__ = [
     "AdSetUpdatedWebhookData",
     "AdSetValidation",
     "AdSetValidationResultsItem",
+    "AdStatusChange",
+    "AdStatusChangeErrorOption1",
+    "AdStatusChangedWebhook",
+    "AdStatusChangedWebhookData",
+    "AdStatusChangedWebhookDataObjectOption2",
     "AdUpdatedWebhook",
     "AdUpdatedWebhookData",
     "AdValidation",
@@ -33635,6 +33731,10 @@ __all__ = [
     "ConversionAuditScanJobResultOption1PublicReportOption1",
     "ConversionAuditScanJobResultOption1TopFixesItem",
     "ConversionGoalDay",
+    "ConversionReceivedWebhook",
+    "ConversionReceivedWebhookData",
+    "ConversionReceivedWebhookDataMatchedCampaignOption1",
+    "ConversionReceivedWebhookDataObjectOption2",
     "ConversionsSendJob",
     "ConversionsSendJobResultOption1",
     "ConversionsSendJobResultOption1DropsItem",
@@ -35232,7 +35332,6 @@ __all__ = [
     "GetTrackingEventResponse",
     "GetTrackingEventResponseAfterItem",
     "GetTrackingEventResponseDeliveriesItem",
-    "GetTrackingEventResponseEvent",
     "GetTrackingEventResponseTouchesItem",
     "GetTrackingLinkResponse",
     "GetTrackingLinkStatsQuery",
@@ -36091,12 +36190,7 @@ __all__ = [
     "ListTrackingEventsQuery",
     "ListTrackingEventsResponse",
     "ListTrackingEventsResponseDataItem",
-    "ListTrackingEventsResponseDataItemAdOption1Option1",
-    "ListTrackingEventsResponseDataItemAdOption1Option2",
-    "ListTrackingEventsResponseDataItemCampaignOption1",
-    "ListTrackingEventsResponseDataItemClickIds",
     "ListTrackingEventsResponseDataItemDeliveriesItem",
-    "ListTrackingEventsResponseDataItemUtm",
     "ListTrackingGoalsItem",
     "ListTrackingGoalsQuery",
     "ListTrackingGoalsResponse",
@@ -36935,6 +37029,12 @@ __all__ = [
     "TrackingAdAccountRulesItemEventValuesOption1ValueOption1",
     "TrackingAdAccountRulesItemEventValuesOption1ValueOption2",
     "TrackingAdAccountRulesItemEventValuesOption1ValueOption3",
+    "TrackingEvent",
+    "TrackingEventAdOption1Option1",
+    "TrackingEventAdOption1Option2",
+    "TrackingEventCampaignOption1",
+    "TrackingEventClickIds",
+    "TrackingEventUtm",
     "TrackingLink",
     "TrackingLinkCampaignOption1",
     "TrackingLinkDestinationsItem",
