@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.32132"
+  version: "1.20261210.95851"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -52847,7 +52847,10 @@ paths:
                         additionalProperties: true
                         description: 'A <platform>Settings namespace (e.g. facebookSettings, tiktokSettings) omitted from the request is preserved from the stored post. Sending the key replaces the whole namespace; it is not deep-merged.'
                 scheduledFor: { type: string, format: date-time }
-                publishNow: { type: boolean, default: false }
+                publishNow:
+                  type: boolean
+                  default: false
+                  description: 'Publishes the post now. Without `platforms`, the post''s platforms are kept as they are: when every platform left to publish has failed, this returns 409 `invalid_resource_state` and changes nothing. Republish failed platforms with `POST /v1/posts/{postId}/retry`.'
                 isDraft:
                   type: boolean
                   description: When omitted, the post keeps its current draft status. Send `false` to promote a draft to scheduled (combined with `scheduledFor`, `publishNow`, or a queue).
@@ -52958,6 +52961,8 @@ paths:
 
             - `queue_slot_conflict`: the requested scheduledFor collides with another post already in that slot of the same queue. Choose a different time, omit scheduledFor to let the queue assign the next open slot, or send queueId: null to schedule outside the queue.
             - `invalid_resource_state`: requiresApproval was sent on a post that is not a draft.
+
+            - `invalid_resource_state`: `publishNow: true` without `platforms` on a post whose only platforms left to publish have failed. Use `POST /v1/posts/{postId}/retry`.
 
             `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
           content:
