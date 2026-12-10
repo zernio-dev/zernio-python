@@ -78,6 +78,8 @@ PINNED_OPERATIONS = (
     "validateMedia",
     "createMediaUpload",
     "completeMediaUpload",
+    "createMediaUploadLink",
+    "getMediaUploadLink",
     "createFeedback",
 )
 SEARCH_OPERATIONS_TOOL = "search_operations"
@@ -113,6 +115,10 @@ testCode: "ZERNIO_TEST", mode: "sync", events: [{ eventName: "Purchase", eventTi
 eventId, actionSource: "web", user: { email, userAgent } }] }. No Meta test code is needed;
 the setup is verified once each destination reports eventsSent 1, or TEST_MODE_UNSUPPORTED
 under skipped for a platform without a test mode.
+
+To attach a file you cannot upload yourself, call create_media_upload_link and give the person
+its uploadUrl; read get_media_upload_link until its status is completed, then use the files' url
+as media (a read right after the create can answer 404 once: retry). Read the files before expiresAt: the link is deleted soon after.
 
 docs_search answers from the Zernio docs; support_ask is a paid diagnosis that needs an API
 key. When a call fails in a way that looks like a Zernio bug, or Zernio lacks something you

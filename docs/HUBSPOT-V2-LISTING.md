@@ -5,7 +5,7 @@ Text for the "Zernio Social Media" app (HubSpot developer portal 149921101, repo
 ## What changes and what stays
 
 - `mcpUrl` stays `https://mcp.zernio.com/mcp` and `mcpClientId` stays the same. The connection keeps its OAuth grant, so installed portals do not reconnect.
-- The tool list changes: 21 v1 tools become 19 v2 tools today, 21 once the API ships the agent upload link operations (`createMediaUploadLink`, `getMediaUploadLink`, API PR #14547). The server lists the pair as soon as the live spec has them.
+- The tool list changes: 21 v1 tools become 21 v2 tools, including the agent upload link pair (`createMediaUploadLink`, `getMediaUploadLink`).
 - Still no generic dispatcher: a HubSpot token lists and calls only these tools, on `/v2/mcp` today and on `/mcp` after the v2 switch (`late/mcp/v2/hubspot.py`).
 - Tool arguments follow the API v2 reference: camelCase names, request bodies in `body`, cursors (`cursor` from `pagination.nextCursor`) instead of pages, and writes that run in the background answer a job to follow with `get_job`.
 - Submit when `/mcp` serves v2 to HubSpot's client, or earlier if HubSpot accepts a listing that names the tools before they go live.
@@ -29,8 +29,8 @@ Text for the "Zernio Social Media" app (HubSpot developer portal 149921101, repo
 | update_post | Edits a post that is not published yet | write |
 | delete_post | Deletes a post that is not published yet | write |
 | get_job | Follows a write that runs in the background until it finishes | readOnly |
-| create_media_upload_link | Gives the user a link to upload an image or video (listed once the API ships it) | write |
-| get_media_upload_link | Checks whether the user's upload finished and returns its URL (listed once the API ships it) | readOnly |
+| create_media_upload_link | Gives the user a link to upload an image or video | write |
+| get_media_upload_link | Checks whether the user's upload finished and returns its URL | readOnly |
 | create_media_upload | Gets an upload URL for a file the agent holds | write |
 | complete_media_upload | Confirms an upload and returns the file's public URL | write |
 | get_post_metrics | Returns impressions, engagement and views for your posts, and the best times to post | readOnly |
