@@ -9303,6 +9303,8 @@ class ImessageAudienceContact(TypedDict, total=False):
 class CommentReceivedWebhookDataPost(TypedDict, total=False):
     id: Required[str | None]
     platformPostId: Required[str]
+    content: Required[str | None]
+    imageUrl: Required[str | None]
     permalink: Required[str | None]
 
 
@@ -9312,6 +9314,8 @@ class CommentReceivedWebhookDataAd(TypedDict, total=False):
     originalMediaId: str
     promotionStatus: str
     isDarkPost: bool
+    adSetId: str
+    campaignId: str
 
 
 class CommentReceivedWebhookDataObjectOption2(TypedDict, total=False):
