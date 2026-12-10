@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.202317"
+  version: "1.20261210.231133"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -12187,7 +12187,7 @@ components:
       properties:
         id: { type: string, description: The platform's article id. }
         blogId: { type: string, description: 'The blog id of `GET /v2/blogs`: `{accountId}.{platformBlogId}`.' }
-        platform: { type: string, enum: [shopify, wordpress, wix, webflow] }
+        platform: { type: string, enum: [shopify, wordpress, wix, webflow, webhook] }
         title: { type: string }
         handle: { type: string }
         url: { type: [string, 'null'], description: 'The live address, when the platform gives one (WordPress, Wix, Webflow).' }
@@ -12217,7 +12217,7 @@ components:
           required: [id, platform, username]
           properties:
             id: { type: string, description: The connected blog account. }
-            platform: { type: string, enum: [shopify, wordpress, wix, webflow] }
+            platform: { type: string, enum: [shopify, wordpress, wix, webflow, webhook] }
             username: { type: [string, 'null'] }
         profileId:
           type: [string, 'null']
@@ -12250,7 +12250,7 @@ components:
           required: [id, platform, username]
           properties:
             id: { type: string, description: The connected blog account. }
-            platform: { type: string, enum: [shopify, wordpress, wix, webflow] }
+            platform: { type: string, enum: [shopify, wordpress, wix, webflow, webhook] }
             username: { type: [string, 'null'] }
         profileId:
           type: [string, 'null']
@@ -35058,11 +35058,13 @@ webhooks:
 
         ### When it fires
 
-        From its publish time, Zernio reads the article on the platform every few minutes until it is live, then fires this event once.
+        On Shopify, WordPress, Wix and Webflow, Zernio reads the article on the platform every few minutes from its publish time until it is live, then fires this event once.
 
         - Only articles written through Zernio are followed.
         - An article published at once (`isPublished: true`, or a past `publishDate`) fires nothing: the create or update answer already confirms it.
         - An article rescheduled on the platform is followed to its new time; one taken back to draft fires nothing.
+
+        On a webhook blog (`platform: webhook`) Zernio sends the article to your URL itself, and this event fires once the URL answered with a 2xx, for every article sent, one with no `publishDate` included. `article.url` is the `url` your endpoint answered, if any.
 
         ### Deduplication
 
@@ -35099,11 +35101,15 @@ webhooks:
       operationId: onBlogArticleFailed
       summary: Blog article failed event
       description: |
-        A blog article scheduled through the API did not go live. `failure.reason` says why: still not published an hour after its publish time (`not_published`), gone from the platform (`not_found`), the platform answering errors for that hour (`platform_error`), or the account disconnected (`account_unavailable`).
+        A blog article scheduled through the API did not go live. `failure.reason` says why: still not published an hour after its publish time (`not_published`), gone from the platform (`not_found`), the platform answering errors (`platform_error`), or the account disconnected (`account_unavailable`).
 
         ### When it fires
 
-        `not_found` fires as soon as Zernio finds the article missing; the other reasons an hour after the publish time, the margin a WordPress site needs when its WP-Cron runs only on visits. Fires once per publish time: if the platform publishes the article later, no `blog.article.published` follows.
+        On Shopify, WordPress, Wix and Webflow, `not_found` fires as soon as Zernio finds the article missing; the other reasons an hour after the publish time, the margin a WordPress site needs when its WP-Cron runs only on visits.
+
+        On a webhook blog (`platform: webhook`), `platform_error` fires when your URL failed every POST for 24 hours, refused the article with a 4xx other than 408 or 429, or now resolves to a private address; the reason is in `failure.message`. `account_unavailable` fires 24 hours after the publish time.
+
+        Fires once per publish time: if the article goes live later, no `blog.article.published` follows.
 
         ### Deduplication
 
