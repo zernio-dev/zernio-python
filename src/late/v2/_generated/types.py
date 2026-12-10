@@ -10158,6 +10158,9 @@ Comment = TypedDict(
         "canHide": "Required[bool]",
         "canLike": "Required[bool]",
         "isLiked": "Required[bool]",
+        "canPin": "bool",
+        "isPinned": "bool",
+        "repliesHasMore": "bool",
         "parentId": "str | None",
     },
     total=False,
@@ -27164,6 +27167,7 @@ class ListPostCommentsResponseMeta(TypedDict, total=False):
     platform: Required[str]
     postId: str
     adId: str
+    lastUpdated: str
 
 
 class ListPostCommentsResponse(TypedDict, total=False):
