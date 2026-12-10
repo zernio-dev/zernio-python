@@ -30753,6 +30753,7 @@ class ListTrackingConversionActionsResponseDataItem(TypedDict, total=False):
     alwaysUseDefaultValue: Required[bool | None]
     clickThroughLookbackWindowDays: Required[float | None]
     viewThroughLookbackWindowDays: Required[float | None]
+    phoneCallDurationSeconds: Required[float | None]
     tagSnippets: Required[
         list[ListTrackingConversionActionsResponseDataItemTagSnippetsItem]
     ]
@@ -30803,6 +30804,7 @@ class CreateTrackingConversionActionBody(TypedDict, total=False):
 class UpdateTrackingConversionActionBody(TypedDict, total=False):
     name: str
     status: Literal["ENABLED"]
+    phoneCallDurationSeconds: int
     category: Literal[
         "DEFAULT",
         "PAGE_VIEW",
