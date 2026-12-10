@@ -16,11 +16,14 @@ from __future__ import annotations
 
 import functools
 import os
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
+
+if TYPE_CHECKING:
+    from fastmcp import FastMCP
 
 # The mcpClientId of the "Zernio Social Media" app's mcp-server component
 # (HubSpot developer portal 149921101, project zernio-agents-mcp). Extend at
@@ -117,6 +120,9 @@ def is_hubspot_client() -> bool:
 class ExplicitToolsInstructionsMiddleware(Middleware):
     """`server/discover` (newer protocol versions) carries the instructions too."""
 
+    def __init__(self, instructions: str) -> None:
+        self._instructions = instructions
+
     async def on_discover(
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
     ) -> Any:
@@ -124,8 +130,21 @@ class ExplicitToolsInstructionsMiddleware(Middleware):
         if not is_hubspot_client():
             return result
         if isinstance(result, dict):
-            return {**result, "instructions": HUBSPOT_INSTRUCTIONS}
-        return result.model_copy(update={"instructions": HUBSPOT_INSTRUCTIONS})
+            return {**result, "instructions": self._instructions}
+        return result.model_copy(update={"instructions": self._instructions})
+
+
+def answer_hubspot_instructions(server: FastMCP, instructions: str) -> None:
+    default_options = server._mcp_server.create_initialization_options
+
+    def options_for_caller(*args: Any, **kwargs: Any) -> Any:
+        options = default_options(*args, **kwargs)
+        if is_hubspot_client():
+            return options.model_copy(update={"instructions": instructions})
+        return options
+
+    server._mcp_server.create_initialization_options = options_for_caller  # type: ignore[method-assign]
+    server.add_middleware(ExplicitToolsInstructionsMiddleware(instructions))
 
 
 class RefuseHubSpotMiddleware(Middleware):

@@ -12,7 +12,7 @@ from pydantic import Field, PrivateAttr
 
 from late.mcp.api_reads import replaced_v1_reads
 from late.mcp.auth import build_auth_provider
-from late.mcp.hubspot import RefuseHubSpotMiddleware
+from late.mcp.hubspot import answer_hubspot_instructions
 from late.mcp.middleware import (
     ArgumentNamesMiddleware,
     FeedbackSourceMiddleware,
@@ -29,6 +29,7 @@ from late.mcp.token_access import (
 )
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
 from late.mcp.v2.help_tools import HELP_TOOLS, register_help_tools
+from late.mcp.v2.hubspot import HUBSPOT_INSTRUCTIONS, hubspot_surface, hubspot_tools
 from late.mcp.v2.input_schema import (
     InputSchemas,
     tool_name,
@@ -49,7 +50,9 @@ from late.mcp.v2.spec import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Container
+    from collections.abc import Callable, Container, Sequence
+
+    from late.mcp.middleware.tool_guidance import ExplicitTools
 
 PINNED_OPERATIONS = (
     "listPosts",
@@ -318,28 +321,36 @@ def install_middleware(
     *,
     operation_tools: OperationToolsTransform,
     labelled_feedback: Callable[[JsonObject], JsonObject],
+    explicit_tools: ExplicitTools,
 ) -> None:
     server.add_middleware(WellFormedOutputMiddleware())
-    server.add_middleware(RefuseHubSpotMiddleware())
     server.add_middleware(ArgumentNamesMiddleware(camel_case_parameters=True))
     server.add_middleware(
         ToolGuidanceMiddleware(
             search_tool=SEARCH_OPERATIONS_TOOL,
             call_tool=CALL_OPERATION_TOOL,
             closest_tools=operation_tools.closest_tools,
+            explicit_tools=explicit_tools,
         )
     )
     server.add_middleware(
         FeedbackSourceMiddleware(tool=FEEDBACK_TOOL, labelled=labelled_feedback)
     )
+    answer_hubspot_instructions(server, HUBSPOT_INSTRUCTIONS)
 
 
 def build_v2_server(spec: LoadedSpec) -> FastMCP:
     executor = Executor(spec)
+    hubspot_names = hubspot_tools(spec)
+
+    def explicit_tools() -> Sequence[str] | None:
+        return hubspot_surface(hubspot_names)
+
     operation_tools = OperationToolsTransform(
         operations=spec.operations,
         tool_of=lambda operation: OperationTool.of(operation, executor),
         other_tools=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL, *HELP_TOOLS),
+        explicit_tools=explicit_tools,
     )
     server = FastMCP(
         "Zernio API v2",
@@ -354,6 +365,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         server,
         operation_tools=operation_tools,
         labelled_feedback=feedback_labeller(spec),
+        explicit_tools=explicit_tools,
     )
     # Every operation tool declares its x-oauth-scopes in securitySchemes; its
     # group and whether it is key-only come from the spec.

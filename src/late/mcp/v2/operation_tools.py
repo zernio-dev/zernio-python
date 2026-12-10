@@ -17,10 +17,16 @@ from late.mcp.v2.input_schema import tool_name
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
+    from fastmcp.resources import Resource, ResourceTemplate
     from fastmcp.server.context import Context
+    from fastmcp.server.transforms import (
+        GetResourceNext,
+        GetResourceTemplateNext,
+    )
     from fastmcp.tools import Tool
     from fastmcp.utilities.versions import VersionSpec
 
+    from late.mcp.middleware.tool_guidance import ExplicitTools
     from late.mcp.v2.spec import Operation
 
 
@@ -31,8 +37,10 @@ class OperationToolsTransform(Transform):
         operations: Mapping[str, Operation],
         tool_of: Callable[[Operation], Tool],
         other_tools: Sequence[str],
+        explicit_tools: ExplicitTools = lambda: None,
     ) -> None:
         super().__init__()
+        self._explicit_tools = explicit_tools
         self._operation_by_tool = {
             tool_name(operation_id): operation
             for operation_id, operation in operations.items()
@@ -50,6 +58,9 @@ class OperationToolsTransform(Transform):
         return self._served[name]
 
     async def list_tools(self, tools: Sequence[Tool]) -> Sequence[Tool]:
+        explicit = self._explicit_tools()
+        if explicit is not None:
+            return self._named_tools(tools, explicit)
         requested = requested_tools()
         if requested is None:
             return tools
@@ -67,6 +78,11 @@ class OperationToolsTransform(Transform):
             raise McpError(code=INVALID_PARAMS, message=message)
         return [tool for tool in selected.values() if tool is not None]
 
+    def _named_tools(self, tools: Sequence[Tool], names: Sequence[str]) -> list[Tool]:
+        by_name = {tool.name: tool for tool in tools}
+        named = [by_name.get(name) or self.operation_tool(name) for name in names]
+        return [tool for tool in named if tool is not None]
+
     def _unlisted_operation_tools(self, listed: Mapping[str, Tool]) -> list[Tool]:
         names = [name for name in self._operation_by_tool if name not in listed]
         return [
@@ -76,8 +92,41 @@ class OperationToolsTransform(Transform):
     async def get_tool(
         self, name: str, call_next: GetToolNext, *, version: VersionSpec | None = None
     ) -> Tool | None:
+        explicit = self._explicit_tools()
+        if explicit is not None and name not in explicit:
+            return None
         tool = await call_next(name, version=version)
         return tool if tool is not None else self.operation_tool(name)
+
+    async def list_resources(self, resources: Sequence[Resource]) -> Sequence[Resource]:
+        return [] if self._explicit_tools() is not None else resources
+
+    async def get_resource(
+        self,
+        uri: str,
+        call_next: GetResourceNext,
+        *,
+        version: VersionSpec | None = None,
+    ) -> Resource | None:
+        if self._explicit_tools() is not None:
+            return None
+        return await call_next(uri, version=version)
+
+    async def list_resource_templates(
+        self, templates: Sequence[ResourceTemplate]
+    ) -> Sequence[ResourceTemplate]:
+        return [] if self._explicit_tools() is not None else templates
+
+    async def get_resource_template(
+        self,
+        uri: str,
+        call_next: GetResourceTemplateNext,
+        *,
+        version: VersionSpec | None = None,
+    ) -> ResourceTemplate | None:
+        if self._explicit_tools() is not None:
+            return None
+        return await call_next(uri, version=version)
 
     async def closest_tools(self, name: str, _ctx: Context | None) -> list[str]:
         return closest_names(name, self._known_names)

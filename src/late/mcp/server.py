@@ -74,7 +74,7 @@ from .docs_search import docs_search_answer
 from .hubspot import (
     HUBSPOT_INSTRUCTIONS,
     HUBSPOT_TOOLS,
-    ExplicitToolsInstructionsMiddleware,
+    answer_hubspot_instructions,
     is_hubspot_client,
 )
 from .idempotency import same_arguments_key
@@ -659,24 +659,7 @@ mcp.add_middleware(
     )
 )
 mcp.add_middleware(FeedbackSourceMiddleware())
-mcp.add_middleware(ExplicitToolsInstructionsMiddleware())
-
-_default_initialization_options = mcp._mcp_server.create_initialization_options
-
-
-def _initialization_options_for_caller(*args: Any, **kwargs: Any) -> Any:
-    """The initialize answer, with instructions that name only HubSpot's tools for HubSpot's app.
-
-    Stateless HTTP builds it per initialize request, inside the request's
-    context, so the caller's token is readable here.
-    """
-    options = _default_initialization_options(*args, **kwargs)
-    if is_hubspot_client():
-        return options.model_copy(update={"instructions": HUBSPOT_INSTRUCTIONS})
-    return options
-
-
-mcp._mcp_server.create_initialization_options = _initialization_options_for_caller  # type: ignore[method-assign]
+answer_hubspot_instructions(mcp, HUBSPOT_INSTRUCTIONS)
 
 register_resources(mcp)
 
