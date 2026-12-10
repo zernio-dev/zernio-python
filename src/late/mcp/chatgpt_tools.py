@@ -152,10 +152,10 @@ WAVE_2 = (
 # reaches people outside the account (a DM, a public reply, an automation that
 # answers commenters). The generator marks every write destructive and
 # open-world; these are the per-tool truths.
-_ADDS = {"destructive_hint": False, "open_world_hint": False}
-_REACHES_OUT = {"destructive_hint": False, "open_world_hint": True}
-_OVERWRITES = {"destructive_hint": True, "open_world_hint": False}
-_OVERWRITES_IN_PUBLIC = {"destructive_hint": True, "open_world_hint": True}
+ADDS = {"destructive_hint": False, "open_world_hint": False}
+REACHES_OUT = {"destructive_hint": False, "open_world_hint": True}
+OVERWRITES = {"destructive_hint": True, "open_world_hint": False}
+OVERWRITES_IN_PUBLIC = {"destructive_hint": True, "open_world_hint": True}
 
 # The most used sends and writes by the same ranking, each declaring its
 # group's write scope. Sends can be billed per message (SMS, RCS and X
@@ -164,24 +164,24 @@ _OVERWRITES_IN_PUBLIC = {"destructive_hint": True, "open_world_hint": True}
 # so an OAuth link without messaging:write could install them) and updating a
 # contact (its only scope, automations:write, also opens webhooks).
 WAVE_3_EFFECTS = {
-    "messages_send_inbox_message": _REACHES_OUT,
-    "comments_send_private_reply_to_comment": _REACHES_OUT,
-    "comments_reply_to_inbox_post": _REACHES_OUT,
-    "posts_edit_post": _OVERWRITES_IN_PUBLIC,
-    "broadcasts_send_broadcast": _REACHES_OUT,
-    "messages_create_inbox_conversation": _REACHES_OUT,
-    "broadcasts_create_broadcast": _ADDS,
-    "broadcasts_add_broadcast_recipients": _ADDS,
-    "comment_automations_update_comment_automation": _OVERWRITES_IN_PUBLIC,
-    "comment_automations_create_comment_automation": _REACHES_OUT,
-    "comments_pin_inbox_comment": _OVERWRITES_IN_PUBLIC,
-    "comments_like_inbox_comment": _REACHES_OUT,
-    "messages_add_message_reaction": _REACHES_OUT,
-    "profiles_create_profile": _ADDS,
-    "posts_update_post_metadata": _OVERWRITES_IN_PUBLIC,
-    "whatsapp_create_whats_app_template": _ADDS,
-    "workflows_trigger_api_call_workflow": _OVERWRITES_IN_PUBLIC,
-    "accounts_reply_to_google_business_review": _OVERWRITES_IN_PUBLIC,
+    "messages_send_inbox_message": REACHES_OUT,
+    "comments_send_private_reply_to_comment": REACHES_OUT,
+    "comments_reply_to_inbox_post": REACHES_OUT,
+    "posts_edit_post": OVERWRITES_IN_PUBLIC,
+    "broadcasts_send_broadcast": REACHES_OUT,
+    "messages_create_inbox_conversation": REACHES_OUT,
+    "broadcasts_create_broadcast": ADDS,
+    "broadcasts_add_broadcast_recipients": ADDS,
+    "comment_automations_update_comment_automation": OVERWRITES_IN_PUBLIC,
+    "comment_automations_create_comment_automation": REACHES_OUT,
+    "comments_pin_inbox_comment": OVERWRITES_IN_PUBLIC,
+    "comments_like_inbox_comment": REACHES_OUT,
+    "messages_add_message_reaction": REACHES_OUT,
+    "profiles_create_profile": ADDS,
+    "posts_update_post_metadata": OVERWRITES_IN_PUBLIC,
+    "whatsapp_create_whats_app_template": ADDS,
+    "workflows_trigger_api_call_workflow": OVERWRITES_IN_PUBLIC,
+    "accounts_reply_to_google_business_review": OVERWRITES_IN_PUBLIC,
 }
 WAVE_3 = tuple(WAVE_3_EFFECTS)
 
@@ -190,12 +190,12 @@ WAVE_3 = tuple(WAVE_3_EFFECTS)
 # a comment remove what is there, and the insights report is marked destructive
 # on the product owner's call. Its reader rides along so a report can be read.
 WAVE_4_EFFECTS = {
-    "ad_campaigns_create_standalone_ad": _OVERWRITES_IN_PUBLIC,
-    "ad_campaigns_update_ad_campaign_status": _OVERWRITES_IN_PUBLIC,
-    "accounts_delete_account": _OVERWRITES,
-    "ad_insights_create_ad_insights_report": _OVERWRITES,
-    "comments_hide_inbox_comment": _OVERWRITES_IN_PUBLIC,
-    "comments_delete_inbox_comment": _OVERWRITES_IN_PUBLIC,
+    "ad_campaigns_create_standalone_ad": OVERWRITES_IN_PUBLIC,
+    "ad_campaigns_update_ad_campaign_status": OVERWRITES_IN_PUBLIC,
+    "accounts_delete_account": OVERWRITES,
+    "ad_insights_create_ad_insights_report": OVERWRITES,
+    "comments_hide_inbox_comment": OVERWRITES_IN_PUBLIC,
+    "comments_delete_inbox_comment": OVERWRITES_IN_PUBLIC,
 }
 WAVE_4 = (*WAVE_4_EFFECTS, "ad_insights_get_ad_insights_report")
 

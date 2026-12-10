@@ -60,6 +60,7 @@ from late.mcp.constants import (
     ENDPOINT_OPENAI_APPS_CHALLENGE,
     ENDPOINT_ROOT,
     ENDPOINT_SSE,
+    ENDPOINT_V2_CHATGPT,
     ENDPOINT_V2_MCP,
     GOOGLE_CONNECTED_APPS_CHALLENGE,
     MCP_PUBLIC_URL,
@@ -86,12 +87,14 @@ from late.mcp.telemetry import (
     quiet_routine_logs,
     ship_tool_calls_to_axiom,
 )
+from late.mcp.v2.chatgpt import v2_chatgpt_mcp
 from late.mcp.v2.server import log_spec_source, v2_mcp, v2_spec_source
 from late.mcp.workers import all_workers_ready, mark_worker_ready, worker_count
 
 mcp.add_middleware(ToolTelemetryMiddleware("mcp"))
 chatgpt_mcp.add_middleware(ToolTelemetryMiddleware("chatgpt"))
 v2_mcp.add_middleware(ToolTelemetryMiddleware("v2"))
+v2_chatgpt_mcp.add_middleware(ToolTelemetryMiddleware("v2-chatgpt"))
 
 _DISCONNECT_EXC_TYPES = (ClientDisconnect, anyio.ClosedResourceError, anyio.BrokenResourceError)
 _EMPTY_STREAM_EXCEPTION_MESSAGE = "Received exception from stream: "
@@ -421,6 +424,7 @@ _ORIGIN_GUARDED_PATHS = (
     ENDPOINT_SSE.rstrip("/"),
     ENDPOINT_CHATGPT.rstrip("/"),
     ENDPOINT_V2_MCP.rstrip("/"),
+    ENDPOINT_V2_CHATGPT.rstrip("/"),
 )
 
 
@@ -552,6 +556,7 @@ def build_app() -> Starlette:
     _graft_streamable_endpoint(app, mcp, ENDPOINT_SSE)
     _graft_streamable_endpoint(app, chatgpt_mcp, ENDPOINT_CHATGPT)
     _graft_streamable_endpoint(app, v2_mcp, ENDPOINT_V2_MCP)
+    _graft_streamable_endpoint(app, v2_chatgpt_mcp, ENDPOINT_V2_CHATGPT)
 
     # add_middleware order: last added runs first. RootAlias must rewrite the
     # path before OriginGuard matches on it. FastMCP authenticates all MCP

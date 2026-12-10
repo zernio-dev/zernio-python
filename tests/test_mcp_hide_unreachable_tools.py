@@ -24,6 +24,7 @@ from late.mcp.auth import OAUTH_SCOPES
 from late.mcp.chatgpt_server import chatgpt_mcp
 from late.mcp.generated_tools import TOOL_OAUTH_SCOPES
 from late.mcp.server import mcp
+from late.mcp.v2 import chatgpt as v2_chatgpt
 from late.mcp.v2 import execute
 from late.mcp.v2 import server as v2_server
 from late.mcp.v2.spec import index_spec, read_snapshot
@@ -202,13 +203,17 @@ V2_SCOPES = {
 }
 
 
-def _v2_with_scopes():
+def _v2_spec_with_scopes():
     raw = copy.deepcopy(read_snapshot())
     for item in raw["paths"].values():
         for operation in item.values():
             if isinstance(operation, dict) and operation.get("operationId") in V2_SCOPES:
                 operation["x-oauth-scopes"] = V2_SCOPES[operation["operationId"]]
-    spec = index_spec(raw, source="snapshot+scopes")
+    return index_spec(raw, source="snapshot+scopes")
+
+
+def _v2_with_scopes():
+    spec = _v2_spec_with_scopes()
     return spec, v2_server.build_v2_server(spec)
 
 
@@ -399,3 +404,23 @@ async def test_a_read_the_link_lacks_names_the_read(monkeypatch):
     assert (await _refusal_text(server, {"posts:read"}, monkeypatch)).startswith(
         "This connection can't use contacts and webhooks."
     )
+
+
+async def test_v2_chatgpt_hides_the_inbox_tools_from_a_publishing_only_link(caller):
+    server = v2_chatgpt.build_v2_chatgpt_server(_v2_spec_with_scopes())
+    caller(PUBLISHING_ONLY)
+    listed = await _names(server)
+
+    assert not listed & {"list_conversations", "send_message", "list_post_comments"}
+    assert "list_posts" in listed
+
+
+@pytest.mark.parametrize("scope", [None, FULL], ids=["api-key", "full"])
+async def test_v2_chatgpt_lists_every_tool_to_a_full_link_and_an_api_key(caller, scope):
+    server = v2_chatgpt.build_v2_chatgpt_server(_v2_spec_with_scopes())
+    caller(None)
+    every_tool = await _names(server)
+    caller(scope)
+
+    assert await _names(server) == every_tool
+    assert "send_message" in every_tool
