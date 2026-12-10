@@ -4312,10 +4312,12 @@ class AdAccountBoostRequestSchedule(TypedDict, total=False):
 class AdAccountBoostRequestTargetingLocations(TypedDict, total=False):
     countries: list[str]
     regions: list[AdAccountAdRequestZipsItem]
+    cities: list[AdAccountAdRequestCitiesItem]
 
 
 class AdAccountBoostRequestTargetingExcludedLocations(TypedDict, total=False):
     countries: list[str]
+    cities: list[AdAccountAdRequestCitiesItem]
 
 
 class AdAccountBoostRequestTargeting(TypedDict, total=False):
@@ -4329,6 +4331,7 @@ class AdAccountBoostRequestTargeting(TypedDict, total=False):
     excludedLocations: AdAccountBoostRequestTargetingExcludedLocations
     skills: list[str]
     placements: AdAccountAdRequestTargetingPlacements
+    cities: list[AdAccountAdRequestCitiesItem]
 
 
 class AdAccountBoostRequestTracking(TypedDict, total=False):
@@ -23987,6 +23990,10 @@ class UpdateAdBodyDemandGen(TypedDict, total=False):
     audienceId: str
 
 
+class UpdateAdBodyTargetingLocationsOption2(TypedDict, total=False):
+    countries: list[str]
+
+
 class UpdateAdBodyTargetingInterestsOption1Item(TypedDict, total=False):
     id: Required[str | float]
     name: str
@@ -24018,7 +24025,7 @@ class UpdateAdBodyTargeting(TypedDict, total=False):
             "android_paid_store",
         ]
     ]
-    locations: list[str] | AdAccountBoostRequestTargetingExcludedLocations
+    locations: list[str] | UpdateAdBodyTargetingLocationsOption2
     keywords: list[JsonValue]
     negativeKeywords: list[JsonValue]
     devices: list[
@@ -38444,6 +38451,7 @@ __all__ = [
     "UpdateAdBodyDemandGenImages",
     "UpdateAdBodyTargeting",
     "UpdateAdBodyTargetingInterestsOption1Item",
+    "UpdateAdBodyTargetingLocationsOption2",
     "UpdateAdChangeBody",
     "UpdateAdChangeResponse",
     "UpdateAdIdentityBody",
