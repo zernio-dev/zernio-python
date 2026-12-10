@@ -90,7 +90,7 @@ from .middleware import (
     WellFormedOutputTransform,
 )
 from .resources import V2_NOTICE, register_resources
-from .token_access import caller_scope, reachable_tools
+from .token_access import caller_access, reachable_tools
 from .tool_definitions import TOOL_DEFINITIONS
 from .user_agent import mcp_user_agent
 
@@ -210,6 +210,24 @@ def _tool_oauth_scopes() -> dict[str, tuple[str, ...]]:
     return TOOL_OAUTH_SCOPES
 
 
+def _tool_group_reads() -> frozenset[str] | None:
+    """The grouped tools the API's group gate counts as reads; None before generation."""
+    try:
+        from .generated_tools import TOOL_GROUP_READS
+    except ImportError:
+        return None
+    return TOOL_GROUP_READS
+
+
+def _tool_resource_groups() -> dict[str, str]:
+    """The spec's x-resource-group by generated tool name; empty before generation."""
+    try:
+        from .generated_tools import TOOL_RESOURCE_GROUPS
+    except ImportError:
+        return {}
+    return TOOL_RESOURCE_GROUPS
+
+
 _SEARCH_TOOL = "search_tools"
 _CALL_TOOL = "call_tool"
 _MAX_TOOL_SUGGESTIONS = 3
@@ -312,7 +330,12 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         # Filtered here, not in a list_tools middleware: the search catalog is
         # read through list_tools middleware and cached for every caller
         # (_get_visible_tools), while transforms are bypassed for it.
-        return reachable_tools(await self._listed(tools), _tool_oauth_scopes())
+        return reachable_tools(
+            await self._listed(tools),
+            _tool_oauth_scopes(),
+            _tool_resource_groups(),
+            group_reads=_tool_group_reads(),
+        )
 
     async def _listed(self, tools: Sequence[Tool]) -> Sequence[Tool]:
         if is_hubspot_client():
@@ -387,10 +410,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         # length normalisation buried messages_send_inbox_message (then ~15K)
         # even for the query "send inbox message". A tool whose name the query
         # spells out leads.
-        # A connector token finds only the tools it can call (late.mcp.token_access):
+        # A connector token or restricted key finds only the tools it can call (late.mcp.token_access):
         # the text search then ranks the whole catalog, so hiding the rest leaves
         # the result as long as before. The index stays the one built for the catalog.
-        restricted = caller_scope() is not None
+        restricted = not caller_access().sees_everything
         by_text = await self._search_by_text(
             tools, query, len(tools) if restricted else None
         )
@@ -398,7 +421,12 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         spanned = self._by_text_rank(_tools_whose_action_spans(query, tools), query)
         found = list({t.name: t for t in [*named, *spanned, *by_text]}.values())
         if restricted:
-            found = reachable_tools(found, _tool_oauth_scopes())
+            found = reachable_tools(
+                found,
+                _tool_oauth_scopes(),
+                _tool_resource_groups(),
+                group_reads=_tool_group_reads(),
+            )
         return found[: self._max_results]
 
     def _by_text_rank(self, tools: list[Tool], query: str) -> list[Tool]:

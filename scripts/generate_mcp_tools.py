@@ -24,6 +24,10 @@ from typing import Any
 import yaml
 from openapi_body import flatten_request_body_schema, merge_parameters
 
+# Imported by file, not as late.mcp.api_reads: the late.mcp package pulls in the server.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src" / "late" / "mcp"))
+from api_reads import api_reads  # noqa: E402
+
 # Map OpenAPI tags to SDK resource names
 TAG_TO_RESOURCE: dict[str, str] = {
     "Posts": "posts",
@@ -1077,6 +1081,32 @@ def oauth_scope_table(operations: list[dict[str, Any]]) -> list[str]:
     ]
 
 
+def resource_group_table(operations: list[dict[str, Any]]) -> list[str]:
+    grouped = sorted(
+        (op["tool_name"], op["resource_group"])
+        for op in operations
+        if isinstance(op.get("resource_group"), str) and op["resource_group"]
+    )
+    reads = {op["tool_name"] for op in operations if op["group_reads"]}
+    group_reads = sorted(name for name, _ in grouped if name in reads)
+    return [
+        "",
+        "",
+        "# The resource group each tool's operation sits in, from the spec's x-resource-group:",
+        "# a credential with the group disabled (or read-only, for a write) is refused it.",
+        "TOOL_RESOURCE_GROUPS: dict[str, str] = {",
+        *(f'    "{name}": "{group}",' for name, group in grouped),
+        "}",
+        "",
+        "",
+        "# The grouped tools the API's group gate counts as reads (late.mcp.api_reads): a GET,",
+        "# or a POST it lists as side-effect free. A credential that cannot write keeps these.",
+        "TOOL_GROUP_READS: frozenset[str] = frozenset({",
+        *(f'    "{name}",' for name in group_reads),
+        "})",
+    ]
+
+
 def main() -> int:
     """Main entry point."""
     project_root = Path(__file__).parent.parent
@@ -1138,6 +1168,8 @@ def main() -> int:
                 "read_only": read_only,
                 "open_world": not read_only or operation_id in OPEN_WORLD_READ_OPERATIONS,
                 "oauth_scopes": declared_oauth_scopes(operation.get("x-oauth-scopes") or [], read_only),
+                "resource_group": operation.get("x-resource-group"),
+                "group_reads": api_reads(method, path),
                 # Human-readable title for the annotation. First line of the
                 # OpenAPI summary, capped so it stays a short label.
                 "title": summary.split("\n")[0].strip()[:80],
@@ -1294,6 +1326,7 @@ def main() -> int:
                     lines.append("")
 
     lines.extend(oauth_scope_table(operations))
+    lines.extend(resource_group_table(operations))
 
     # Output
     output_file = project_root / "src" / "late" / "mcp" / "generated_tools.py"

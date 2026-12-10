@@ -10,14 +10,14 @@ from fastmcp.tools import Tool, ToolResult
 from mcp.types import TextContent, ToolAnnotations
 from pydantic import Field, PrivateAttr
 
+from late.mcp.api_reads import replaced_v1_reads
 from late.mcp.auth import build_auth_provider
 from late.mcp.middleware import WellFormedOutputMiddleware
 from late.mcp.response_format import format_payload
 from late.mcp.token_access import (
     HideUnreachableToolsMiddleware,
-    caller_scope,
-    granted_scopes,
-    reaches,
+    allows,
+    caller_access,
 )
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
 from late.mcp.v2.input_schema import (
@@ -232,21 +232,39 @@ def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
     return compact
 
 
-def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
-    """Whether the calling token can call an operation, by operationId: always for an API key.
+def group_reads(operation: Operation) -> bool:
+    """Whether the API's group gate counts the operation as a read: a GET, a
+    validation, or a POST whose v1 routes it lists as side-effect free."""
+    return (
+        operation.method in _READ_METHODS
+        or operation.path.endswith(_VALIDATION_PATH_SUFFIX)
+        or replaced_v1_reads(operation.replaces_v1)
+    )
 
-    An operation this server's spec copy lacks is kept: its row already says callable: false.
+
+def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
+    """Whether the calling credential can call an operation, by operationId.
+
+    Its OAuth scopes, its resource groups and key-only operations decide
+    (late.mcp.token_access); an operation this server's spec copy lacks is kept:
+    its row already says callable: false.
     """
-    scope = caller_scope()
-    if scope is None:
+    access = caller_access()
+    if access.sees_everything:
         return lambda _operation_id: True
-    granted = granted_scopes(scope)
 
     def reachable(operation_id: object) -> bool:
         operation = spec.operations.get(operation_id) if isinstance(operation_id, str) else None
         if operation is None:
             return True
-        return reaches(granted, operation.oauth_scopes, write=not is_read_only(operation))
+        return allows(
+            access,
+            scopes=operation.oauth_scopes,
+            write=not is_read_only(operation),
+            group=operation.resource_group,
+            api_key_only=operation.api_key_only,
+            group_write=not group_reads(operation),
+        )
 
     return reachable
 
@@ -261,8 +279,23 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         auth=build_auth_provider(),
     )
     server.add_middleware(WellFormedOutputMiddleware())
-    # Every operation tool declares its x-oauth-scopes in securitySchemes.
-    server.add_middleware(HideUnreachableToolsMiddleware())
+    # Every operation tool declares its x-oauth-scopes in securitySchemes; its
+    # group and whether it is key-only come from the spec.
+    server.add_middleware(
+        HideUnreachableToolsMiddleware(
+            groups_by_tool={
+                tool_name(op.operation_id): op.resource_group
+                for op in spec.operations.values()
+                if op.resource_group
+            },
+            key_only_tools=frozenset(
+                tool_name(op.operation_id) for op in spec.operations.values() if op.api_key_only
+            ),
+            group_reads=frozenset(
+                tool_name(op.operation_id) for op in spec.operations.values() if group_reads(op)
+            ),
+        )
+    )
     for operation_id in PINNED_OPERATIONS:
         operation = spec.operations.get(operation_id)
         if operation is None:
