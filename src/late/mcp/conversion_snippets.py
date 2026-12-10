@@ -8,6 +8,14 @@ Stack = Literal["site_tag", "node", "python", "lovable"]
 SITE_STACKS: frozenset[str] = frozenset({"site_tag", "lovable"})
 
 SETUP_DOCS_URL = "https://docs.zernio.com/products/conversions-api/ai-assistant"
+EVENTS_URL = "https://zernio.com/api/v1/events"
+
+# Meta, TikTok and Reddit mark an event as a test only when it carries a code, so
+# one is always sent, as the dashboard's Send test event does.
+PLACEHOLDER_TEST_CODE = "ZERNIO_TEST"
+TEST_EVENT_EMAIL = "test@zernio.com"
+# Meta refuses a website event without client_user_agent; the dashboard sends the browser's.
+TEST_EVENT_USER_AGENT = "Mozilla/5.0 (compatible; ZernioMCP/1.0; +https://zernio.com)"
 
 # Lets a page call zernio() before the async tag has loaded; the tag drains the queue.
 QUEUE_LINE = (
@@ -60,6 +68,48 @@ def site_tag_snippet(site: dict[str, Any]) -> str:
             "Then, in the browser right after the conversion, send it with your own id for it:",
             "",
             *_BROWSER_TRACK,
+        ]
+    )
+
+
+def test_event_call(profile_id: str, event_name: str = "Purchase") -> str:
+    """The exact conversions_send_test_event call an agent makes to finish the setup."""
+    return f'conversions_send_test_event(profile_id="{profile_id}", event_name="{event_name}")'
+
+
+def test_event_next_step(profile_id: str, event_name: str = "Purchase") -> str:
+    """The line that ends an install answer: the test event is the setup's required last step."""
+    return (
+        f"NEXT STEP (required, the last step of the setup): {test_event_call(profile_id, event_name)}. "
+        "The setup is verified once every destination reports sent in test mode or no test mode. No test code is needed."
+    )
+
+
+def test_curl(profile_id: str, source_url: str = "") -> str:
+    """A curl that sends one test conversion with the test flag, so the install is checked without running the app."""
+    source = f'"sourceUrl":"{source_url}",' if source_url else ""
+    stamp = "'\"$(date +%s)\"'"
+    unique = "'\"$(date +%s)$$\"'"
+    body = (
+        f'{{"profileId":"{profile_id}","testCode":"{PLACEHOLDER_TEST_CODE}","mode":"sync",'
+        f'"events":[{{"eventName":"Purchase","eventTime":{stamp},"eventId":"zernio_test_{unique}",'
+        f'"actionSource":"web",{source}"user":{{"email":"{TEST_EVENT_EMAIL}","userAgent":"{TEST_EVENT_USER_AGENT}"}}}}]}}'
+    )
+    return "\n".join(
+        [
+            "Check the API key, forwarding rules and destinations without running the app: this sends one "
+            "Purchase in test mode (testCode), which is not stored and records no real conversion. "
+            "Set ZERNIO_API_KEY in the shell first (POSIX shell; on Windows use Git Bash or WSL):",
+            "",
+            "```bash",
+            f"curl -sS {EVENTS_URL} \\",
+            '  -H "Authorization: Bearer $ZERNIO_API_KEY" \\',
+            '  -H "Content-Type: application/json" \\',
+            f"  -d '{body}'",
+            "```",
+            "",
+            'A destination that took the event shows "eventsSent": 1 under "destinations"; one with no test mode '
+            "lists it under skipped, and a failure names the platform's reason.",
         ]
     )
 
