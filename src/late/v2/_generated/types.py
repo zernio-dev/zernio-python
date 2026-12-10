@@ -4473,6 +4473,7 @@ class AdSetCreateRequest(TypedDict, total=False):
     ]
     bidAmount: float
     roasAverageFloor: float
+    contextHints: list[str]
     campaignId: Required[str]
 
 
@@ -22440,6 +22441,7 @@ class UpdateAdSetBody(TypedDict, total=False):
     startDate: JsonValue
     endDate: JsonValue
     rawTargeting: dict[str, JsonValue]
+    contextHints: list[str]
 
 
 class UpdateAdSetAudiencesBody(TypedDict, total=False):
