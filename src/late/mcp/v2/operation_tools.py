@@ -1,16 +1,15 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from fastmcp.exceptions import McpError
 from fastmcp.server.transforms import GetToolNext, Transform
-from mcp.types import INVALID_PARAMS
 
 from late.mcp.requested_tools import (
     ALL_TOOLS,
+    TOOLS_QUERY_PARAM,
     closest_names,
     requested_tools,
-    unknown_tools_message,
 )
 from late.mcp.v2.input_schema import tool_name
 
@@ -30,6 +29,17 @@ if TYPE_CHECKING:
     from late.mcp.v2.spec import Operation
 
 
+MAX_NAMED_TOOLS = 50
+MAX_SUGGESTED_UNKNOWN = 10
+
+
+@dataclass(frozen=True)
+class NamedTools:
+    names: list[str]
+    unknown: list[str]
+    over_cap: list[str]
+
+
 class OperationToolsTransform(Transform):
     def __init__(
         self,
@@ -37,16 +47,22 @@ class OperationToolsTransform(Transform):
         operations: Mapping[str, Operation],
         tool_of: Callable[[Operation], Tool],
         other_tools: Sequence[str],
+        always_listed: Sequence[str] = (),
         explicit_tools: ExplicitTools = lambda: None,
     ) -> None:
         super().__init__()
         self._explicit_tools = explicit_tools
+        self._always_listed = always_listed
         self._operation_by_tool = {
             tool_name(operation_id): operation
             for operation_id, operation in operations.items()
         }
+        self._tool_by_operation_id = {
+            operation_id: tool_name(operation_id) for operation_id in operations
+        }
         self._tool_of = tool_of
         self._known_names = [*other_tools, *self._operation_by_tool]
+        self._known = frozenset(self._known_names)
         self._served: dict[str, Tool] = {}
 
     def operation_tool(self, name: str) -> Tool | None:
@@ -67,16 +83,70 @@ class OperationToolsTransform(Transform):
         by_name = {tool.name: tool for tool in tools}
         if requested == [ALL_TOOLS]:
             return [*tools, *self._unlisted_operation_tools(by_name)]
-        selected = {
-            name: by_name.get(name) or self.operation_tool(name) for name in requested
-        }
-        unknown = [name for name, tool in selected.items() if tool is None]
-        if unknown:
-            message = unknown_tools_message(
-                unknown, [*by_name, *self._operation_by_tool]
-            )
-            raise McpError(code=INVALID_PARAMS, message=message)
-        return [tool for tool in selected.values() if tool is not None]
+        named = self.named_tools(requested).names
+        listed = [*named, *(name for name in self._always_listed if name not in named)]
+        return [
+            tool
+            for name in listed
+            if (tool := by_name.get(name) or self.operation_tool(name)) is not None
+        ]
+
+    def named_tools(self, requested: Sequence[str]) -> NamedTools:
+        names: list[str] = []
+        unknown: list[str] = []
+        for name in requested:
+            resolved = self._resolved_name(name)
+            if resolved is None:
+                unknown.append(name)
+            elif resolved not in names:
+                names.append(resolved)
+        return NamedTools(
+            names=names[:MAX_NAMED_TOOLS],
+            unknown=unknown,
+            over_cap=names[MAX_NAMED_TOOLS:],
+        )
+
+    def _resolved_name(self, name: str) -> str | None:
+        if name in self._known:
+            return name
+        return self._tool_by_operation_id.get(name)
+
+    def skipped_tools_notice(self, reachable: Callable[[object], bool]) -> str | None:
+        requested = requested_tools()
+        if requested is None or requested == [ALL_TOOLS]:
+            return None
+        if self._explicit_tools() is not None:
+            return None
+        named = self.named_tools(requested)
+        unreachable = [
+            name
+            for name in named.names
+            if (operation := self._operation_by_tool.get(name)) is not None
+            and not reachable(operation.operation_id)
+        ]
+        skipped = [
+            *(
+                self._unknown_line(name)
+                for name in named.unknown[:MAX_SUGGESTED_UNKNOWN]
+            ),
+            *(f"{name} (unknown)" for name in named.unknown[MAX_SUGGESTED_UNKNOWN:]),
+            *(f"{name} (this sign-in cannot call it)" for name in unreachable),
+            *(
+                f"{name} (over the limit of {MAX_NAMED_TOOLS})"
+                for name in named.over_cap
+            ),
+        ]
+        if not skipped:
+            return None
+        return (
+            f"?{TOOLS_QUERY_PARAM}= on this connection skipped: {'; '.join(skipped)}. "
+            "The other named tools, search_operations and call_operation are listed."
+        )
+
+    def _unknown_line(self, name: str) -> str:
+        closest = closest_names(name, self._known_names)
+        hint = f", closest: {', '.join(closest)}" if closest else ""
+        return f"{name} (unknown{hint})"
 
     def _named_tools(self, tools: Sequence[Tool], names: Sequence[str]) -> list[Tool]:
         by_name = {tool.name: tool for tool in tools}

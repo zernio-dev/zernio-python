@@ -7,12 +7,15 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_access_token
 from fastmcp.tools import Tool, ToolResult
-from mcp.types import TextContent, ToolAnnotations
+from mcp.types import ToolAnnotations
 from pydantic import Field, PrivateAttr
 
 from late.mcp.api_reads import replaced_v1_reads
 from late.mcp.auth import build_auth_provider
-from late.mcp.hubspot import answer_hubspot_instructions
+from late.mcp.hubspot import (
+    answer_hubspot_instructions,
+    answer_instructions_per_caller,
+)
 from late.mcp.middleware import (
     ArgumentNamesMiddleware,
     FeedbackSourceMiddleware,
@@ -21,13 +24,12 @@ from late.mcp.middleware import (
     WellFormedOutputTransform,
 )
 from late.mcp.middleware.feedback_source import with_feedback_source_in_body
-from late.mcp.response_format import format_payload
 from late.mcp.token_access import (
     HideUnreachableToolsMiddleware,
     allows,
     caller_access,
 )
-from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
+from late.mcp.v2.execute import answer_of, body_of, prepare_request, send
 from late.mcp.v2.help_tools import HELP_TOOLS, register_help_tools
 from late.mcp.v2.hubspot import HUBSPOT_INSTRUCTIONS, hubspot_surface, hubspot_tools
 from late.mcp.v2.input_schema import (
@@ -47,6 +49,11 @@ from late.mcp.v2.spec import (
     index_spec,
     load_spec,
     read_snapshot,
+)
+from late.mcp.v2.structured import (
+    EnvelopeError,
+    StructuredErrorsMiddleware,
+    structured_answer,
 )
 
 if TYPE_CHECKING:
@@ -94,6 +101,7 @@ CATALOG_OPERATION = "listOperations"
 MAX_SEARCH_ROWS = 25
 _SEARCH_ROW_FIELDS = ("operationId", "method", "path", "summary", "costClass")
 _READ_METHODS = frozenset({"GET"})
+_REPEATING_COST_CLASSES = frozenset({"send", "job"})
 _IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
 _VALIDATION_PATH_SUFFIX = "/validations"
 
@@ -138,7 +146,13 @@ def caller_bearer() -> str:
     except Exception:
         token = None
     if token is None or not token.token:
-        raise ToolError("Sign in to Zernio to use this tool.")
+        raise EnvelopeError(
+            {
+                "status": 401,
+                "code": "unauthenticated",
+                "message": "Sign in to Zernio to use this tool.",
+            }
+        )
     return token.token
 
 
@@ -162,13 +176,22 @@ def is_read_only(operation: Operation) -> bool:
     )
 
 
+def is_idempotent(operation: Operation) -> bool:
+    if is_read_only(operation):
+        return True
+    return (
+        operation.method in _IDEMPOTENT_METHODS
+        and operation.cost_class not in _REPEATING_COST_CLASSES
+    )
+
+
 def annotations_of(operation: Operation) -> ToolAnnotations:
     reads = is_read_only(operation)
     return ToolAnnotations(
         title=operation.summary[:80],
         readOnlyHint=reads,
         destructiveHint=not reads,
-        idempotentHint=reads or operation.method in _IDEMPOTENT_METHODS,
+        idempotentHint=is_idempotent(operation),
         openWorldHint=True,
     )
 
@@ -181,7 +204,7 @@ def oauth_meta(operation: Operation) -> JsonObject | None:
     }
 
 
-class InvalidArgumentsError(ToolError):
+class InvalidArgumentsError(EnvelopeError):
     pass
 
 
@@ -201,31 +224,27 @@ class Executor:
         arguments: JsonObject,
         *,
         shape: Shape | None = None,
-    ) -> str:
+    ) -> object:
         arguments = with_body_fields_folded(operation, arguments)
         self.check(operation, arguments)
         request, response = await self._send(operation, arguments)
-        return answer_text(response, request, shape=shape)
+        return answer_of(response, request, shape=shape)
 
     def check(self, operation: Operation, arguments: JsonObject) -> None:
         problems = self.schemas.problems(operation.operation_id, arguments)
         if problems:
             raise InvalidArgumentsError(
-                format_payload(
-                    {
-                        "error": {
-                            "code": "invalid_arguments",
-                            "message": f"The arguments do not match {operation.operation_id}; nothing was sent.",
-                            "issues": problems,
-                        }
-                    }
-                )
+                {
+                    "code": "invalid_arguments",
+                    "message": f"The arguments do not match {operation.operation_id}; nothing was sent.",
+                    "issues": problems,
+                }
             )
 
     async def read(self, operation: Operation, arguments: JsonObject) -> object:
         self.check(operation, arguments)
         request, response = await self._send(operation, arguments)
-        answer_text(response, request)
+        answer_of(response, request)
         return body_of(response)
 
     async def _send(
@@ -257,8 +276,9 @@ class OperationTool(Tool):
 
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
         sent, shape = agent_request(self._operation.operation_id, arguments)
-        text = await self._executor.run(self._operation, sent, shape=shape)
-        return ToolResult(content=[TextContent(type="text", text=text)])
+        return structured_answer(
+            await self._executor.run(self._operation, sent, shape=shape)
+        )
 
 
 def search_rows(
@@ -339,6 +359,16 @@ def feedback_labeller(spec: LoadedSpec) -> Callable[[JsonObject], JsonObject]:
     return labelled
 
 
+def instructions_with_skipped_tools(
+    spec: LoadedSpec, operation_tools: OperationToolsTransform
+) -> Callable[[str], str]:
+    def instructions_of(default: str) -> str:
+        notice = operation_tools.skipped_tools_notice(caller_reaches_operation(spec))
+        return default if notice is None else f"{default}\n{notice}\n"
+
+    return instructions_of
+
+
 def install_middleware(
     server: FastMCP,
     *,
@@ -347,6 +377,7 @@ def install_middleware(
     explicit_tools: ExplicitTools,
 ) -> None:
     server.add_middleware(WellFormedOutputMiddleware())
+    server.add_middleware(StructuredErrorsMiddleware())
     server.add_middleware(ArgumentNamesMiddleware(camel_case_parameters=True))
     server.add_middleware(
         ToolGuidanceMiddleware(
@@ -373,6 +404,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         operations=spec.operations,
         tool_of=lambda operation: OperationTool.of(operation, executor),
         other_tools=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL, *HELP_TOOLS),
+        always_listed=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL),
         explicit_tools=explicit_tools,
     )
     server = FastMCP(
@@ -389,6 +421,9 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         operation_tools=operation_tools,
         labelled_feedback=feedback_labeller(spec),
         explicit_tools=explicit_tools,
+    )
+    answer_instructions_per_caller(
+        server, instructions_with_skipped_tools(spec, operation_tools)
     )
     # Every operation tool declares its x-oauth-scopes in securitySchemes; its
     # group and whether it is key-only come from the spec.
@@ -439,14 +474,14 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
                 description="Words to look for, e.g. 'instagram story' or 'campaign status'.",
             ),
         ],
-    ) -> str:
+    ) -> ToolResult:
         catalog = spec.operations.get(CATALOG_OPERATION)
         if catalog is None:
             raise ToolError("The operation catalog is not in the loaded v2 spec.")
         request = prepare_request(catalog, {"q": query})
         response = await send(request, bearer=caller_bearer())
-        answer_text(response, request)
-        return format_payload(
+        answer_of(response, request)
+        return structured_answer(
             search_rows(
                 body_of(response),
                 known=spec.operations,
@@ -480,20 +515,26 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             dict[str, Any] | None,
             Field(description="Path and query parameters by name, plus body."),
         ] = None,
-    ) -> str:
+    ) -> ToolResult:
         operation = executor.resolve(operation_id)
         if operation is None:
-            raise ToolError(
-                f"Unknown operation {operation_id!r}: this server's copy of the v2 "
-                "spec does not have it. Find operations with search_operations; "
-                "rows marked callable: false are newer than this copy."
+            raise EnvelopeError(
+                {
+                    "code": "unknown_operation",
+                    "message": f"Unknown operation {operation_id!r}: this server's copy "
+                    "of the v2 spec does not have it.",
+                    "param": "operationId",
+                    "next": "Find operations with search_operations; rows marked "
+                    "callable: false are newer than this copy.",
+                }
             )
         try:
-            return await executor.run(operation, arguments or {})
+            return structured_answer(await executor.run(operation, arguments or {}))
         except InvalidArgumentsError as exc:
             schema = executor.schemas.schema(operation.operation_id)
-            arguments_hint = format_payload(top_level_arguments(schema))
-            raise ToolError(f"{exc}\nArguments: {arguments_hint}") from exc
+            raise InvalidArgumentsError(
+                {**exc.envelope, "arguments": top_level_arguments(schema)}
+            ) from exc
 
     register_help_tools(server, spec=spec, bearer=lambda: caller_bearer())
     register_resources(server)

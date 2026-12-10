@@ -15,6 +15,8 @@ from late.mcp import auth, docs_search
 from late.mcp.http_server import build_app
 from late.mcp.support_hints import SUPPORT_NEEDS_API_KEY
 from late.mcp.v2 import execute, server
+from late.mcp.v2.input_schema import tool_name
+from late.mcp.v2.operation_tools import MAX_NAMED_TOOLS
 from late.mcp.v2.server import TOOLS_PAGE_SIZE, v2_mcp
 from late.mcp.v2.spec import index_spec, read_snapshot
 
@@ -290,37 +292,92 @@ async def _http():
         yield http
 
 
-async def _list(http, query: str, cursor: str | None = None) -> dict:
+async def _rpc(http, query: str, method: str, params: dict) -> dict:
     response = await http.post(
         f"/v2/mcp{query}",
-        json={
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "tools/list",
-            "params": {"cursor": cursor} if cursor else {},
-        },
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
         headers=HEADERS,
     )
     data = [line for line in response.text.splitlines() if line.startswith("data: ")]
     return json.loads(data[-1].removeprefix("data: "))
 
 
+async def _list(http, query: str, cursor: str | None = None) -> dict:
+    return await _rpc(http, query, "tools/list", {"cursor": cursor} if cursor else {})
+
+
+async def _instructions(http, query: str) -> str:
+    body = await _rpc(
+        http,
+        query,
+        "initialize",
+        {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "holo-test", "version": "1"},
+        },
+    )
+    return body["result"]["instructions"]
+
+
 @pytest.mark.usefixtures("_valid_key")
-async def test_tools_query_lists_exactly_the_named_operations():
+async def test_tools_query_lists_the_named_operations_with_search_and_call():
     async with _http() as http:
         body = await _list(http, "?tools=update_post,list_posts")
     assert [tool["name"] for tool in body["result"]["tools"]] == [
         "update_post",
         "list_posts",
+        "search_operations",
+        "call_operation",
     ]
 
 
 @pytest.mark.usefixtures("_valid_key")
-async def test_tools_query_with_an_unknown_name_suggests_the_closest():
+async def test_tools_query_takes_operation_ids_as_well_as_tool_names():
     async with _http() as http:
-        body = await _list(http, "?tools=list_postz")
-    assert body["error"]["code"] == -32602
-    assert "list_postz (closest: list_posts" in body["error"]["message"]
+        body = await _list(http, "?tools=listAdAccounts,listAdAccountCampaigns,list_ad_accounts")
+    tools = {tool["name"]: tool for tool in body["result"]["tools"]}
+    assert list(tools) == [
+        "list_ad_accounts",
+        "list_ad_account_campaigns",
+        "search_operations",
+        "call_operation",
+    ]
+    assert tools["list_ad_accounts"]["inputSchema"]["type"] == "object"
+    assert tools["list_ad_accounts"]["annotations"]["readOnlyHint"] is True
+    assert tools["list_ad_accounts"]["annotations"]["destructiveHint"] is False
+
+
+@pytest.mark.usefixtures("_valid_key")
+async def test_tools_query_skips_an_unknown_name_and_says_so_in_the_instructions():
+    async with _http() as http:
+        body = await _list(http, "?tools=list_postz,listPosts")
+        instructions = await _instructions(http, "?tools=list_postz,listPosts")
+    assert [tool["name"] for tool in body["result"]["tools"]] == [
+        "list_posts",
+        "search_operations",
+        "call_operation",
+    ]
+    assert "skipped: list_postz (unknown, closest: list_posts" in instructions
+
+
+@pytest.mark.usefixtures("_valid_key")
+async def test_tools_query_without_problems_keeps_the_instructions():
+    async with _http() as http:
+        instructions = await _instructions(http, "?tools=listPosts")
+    assert instructions == server.INSTRUCTIONS
+
+
+@pytest.mark.usefixtures("_valid_key")
+async def test_tools_query_lists_at_most_the_cap_and_names_the_rest():
+    names = list(SPEC.operations)[: MAX_NAMED_TOOLS + 2]
+    query = "?tools=" + ",".join(names)
+    async with _http() as http:
+        body = await _list(http, query)
+        instructions = await _instructions(http, query)
+    assert len(body["result"]["tools"]) == MAX_NAMED_TOOLS + 2
+    assert f"over the limit of {MAX_NAMED_TOOLS}" in instructions
+    assert tool_name(names[-1]) in instructions
 
 
 @pytest.mark.usefixtures("_valid_key")

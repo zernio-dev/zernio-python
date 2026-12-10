@@ -803,3 +803,13 @@ async def test_a_live_spec_that_cannot_build_falls_back_to_the_snapshot(
 
     assert names == await _names(v2_chatgpt_mcp)
     assert "cannot build the ChatGPT tools (broken), using the snapshot" in caplog.text
+
+
+@respx.mock
+async def test_chatgpt_operation_tools_answer_text_only():
+    respx.get(url__startswith=execute.DEFAULT_API_URL).mock(
+        return_value=httpx.Response(200, json={"data": []})
+    )
+    result = await _call("list_conversations", {})
+    assert not result.is_error
+    assert result.structured_content is None
