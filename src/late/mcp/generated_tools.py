@@ -38019,6 +38019,10 @@ def register_generated_tools(mcp, _get_client):
 
         One site, with its snippet, its custom subdomain and the latest result of each setup check.
 
+        To wait for the tag, subscribe to the `tracking_site.ready` webhook. If you poll, read the site at most every 10 seconds and stop once `setup.status` is `ready` or `failed`: a pasted tag stays `pending` until the first visit.
+
+        A 429 carries `Retry-After` and `details.retryAfterSeconds`: wait that long before the next read.
+
         Args:
             site_id: (required)"""
         client = _get_client()

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.11541"
+  version: "1.20261210.13831"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -132109,7 +132109,12 @@ paths:
       operationId: getTrackingSite
       tags: [Conversions]
       summary: Get a tracking site
-      description: One site, with its snippet, its custom subdomain and the latest result of each setup check.
+      description: |
+        One site, with its snippet, its custom subdomain and the latest result of each setup check.
+
+        To wait for the tag, subscribe to the `tracking_site.ready` webhook. If you poll, read the site at most every 10 seconds and stop once `setup.status` is `ready` or `failed`: a pasted tag stays `pending` until the first visit.
+
+        A 429 carries `Retry-After` and `details.retryAfterSeconds`: wait that long before the next read.
       security:
         - bearerAuth: []
       responses:
