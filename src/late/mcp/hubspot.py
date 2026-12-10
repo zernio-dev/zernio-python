@@ -23,6 +23,8 @@ from fastmcp.server.dependencies import get_access_token
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from fastmcp import FastMCP
 
 # The mcpClientId of the "Zernio Social Media" app's mcp-server component
@@ -117,34 +119,42 @@ def is_hubspot_client() -> bool:
     return _claims().get("oauth_client_id") in hubspot_client_ids()
 
 
-class ExplicitToolsInstructionsMiddleware(Middleware):
-    """`server/discover` (newer protocol versions) carries the instructions too."""
-
-    def __init__(self, instructions: str) -> None:
-        self._instructions = instructions
+class CallerInstructionsMiddleware(Middleware):
+    def __init__(self, instructions_of: Callable[[str], str]) -> None:
+        self._instructions_of = instructions_of
 
     async def on_discover(
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
     ) -> Any:
         result = await call_next(context)
-        if not is_hubspot_client():
-            return result
         if isinstance(result, dict):
-            return {**result, "instructions": self._instructions}
-        return result.model_copy(update={"instructions": self._instructions})
+            current = result.get("instructions") or ""
+            return {**result, "instructions": self._instructions_of(current)}
+        current = result.instructions or ""
+        return result.model_copy(
+            update={"instructions": self._instructions_of(current)}
+        )
 
 
-def answer_hubspot_instructions(server: FastMCP, instructions: str) -> None:
+def answer_instructions_per_caller(
+    server: FastMCP, instructions_of: Callable[[str], str]
+) -> None:
     default_options = server._mcp_server.create_initialization_options
 
     def options_for_caller(*args: Any, **kwargs: Any) -> Any:
         options = default_options(*args, **kwargs)
-        if is_hubspot_client():
-            return options.model_copy(update={"instructions": instructions})
-        return options
+        current = options.instructions or ""
+        return options.model_copy(update={"instructions": instructions_of(current)})
 
     server._mcp_server.create_initialization_options = options_for_caller  # type: ignore[method-assign]
-    server.add_middleware(ExplicitToolsInstructionsMiddleware(instructions))
+    server.add_middleware(CallerInstructionsMiddleware(instructions_of))
+
+
+def answer_hubspot_instructions(server: FastMCP, instructions: str) -> None:
+    answer_instructions_per_caller(
+        server,
+        lambda default: instructions if is_hubspot_client() else default,
+    )
 
 
 class RefuseHubSpotMiddleware(Middleware):

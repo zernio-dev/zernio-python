@@ -5,6 +5,7 @@ import logging
 from typing import TYPE_CHECKING, Annotated
 
 from fastmcp.exceptions import ToolError
+from fastmcp.tools import ToolResult
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -20,6 +21,7 @@ from late.mcp.support_hints import (
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
 from late.mcp.v2.input_schema import BODY_ARGUMENT, IDEMPOTENCY_ARGUMENT
 from late.mcp.v2.resources import OVERVIEW
+from late.mcp.v2.structured import structured_answer, text_answer, with_next_step
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -65,7 +67,7 @@ class SupportAssistant:
         self._spec = spec
         self._bearer = bearer
 
-    async def ask(self, body: JsonObject, *, wait_seconds: int) -> str:
+    async def ask(self, body: JsonObject, *, wait_seconds: int) -> ToolResult:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + max(0, min(wait_seconds, MAX_SUPPORT_WAIT_SECONDS))
         run = _started_run(await self._start(body))
@@ -78,7 +80,7 @@ class SupportAssistant:
             run = await self._call(GET_SUPPORT_RUN, {"runId": run_id})
         if run.get("status") not in SUPPORT_TERMINAL_STATUSES:
             run["next"] = _SUPPORT_STILL_RUNNING.format(run_id=run_id)
-        return format_payload(run)
+        return structured_answer(run)
 
     async def _start(self, body: JsonObject) -> JsonObject:
         key = same_arguments_key("support-v2", body)
@@ -93,7 +95,7 @@ class SupportAssistant:
             try:
                 answer_text(response, request)
             except ToolError as exc:
-                raise ToolError(_with_hint(str(exc), exc.__cause__)) from exc.__cause__
+                raise _with_hint(exc) from exc.__cause__
         body = body_of(response)
         return body if isinstance(body, dict) else {}
 
@@ -114,10 +116,11 @@ def _poll_seconds(run: JsonObject) -> float:
     )
 
 
-def _with_hint(message: str, cause: BaseException | None) -> str:
+def _with_hint(exc: ToolError) -> ToolError:
+    cause = exc.__cause__
     code = cause.details.get("code") if isinstance(cause, LateAPIError) else None
     hint = _SUPPORT_HINTS.get(code) if isinstance(code, str) else None
-    return f"{message}\n{hint}" if hint else message
+    return with_next_step(exc, hint) if hint else exc
 
 
 def support_body(
@@ -167,8 +170,8 @@ def _register_docs_search(server: FastMCP) -> None:
                 description="What to look for, e.g. 'webhooks', 'create post', 'authentication'.",
             ),
         ],
-    ) -> str:
-        return docs_search_answer(query)
+    ) -> ToolResult:
+        return text_answer(docs_search_answer(query))
 
 
 def _register_overview(server: FastMCP) -> None:
@@ -182,8 +185,8 @@ def _register_overview(server: FastMCP) -> None:
             openWorldHint=False,
         ),
     )
-    def zernio_overview() -> str:
-        return OVERVIEW
+    def zernio_overview() -> ToolResult:
+        return text_answer(OVERVIEW)
 
 
 def _register_support_ask(server: FastMCP, assistant: SupportAssistant) -> None:
@@ -230,7 +233,7 @@ def _register_support_ask(server: FastMCP, assistant: SupportAssistant) -> None:
                 description="How long to wait for the answer before returning the run id.",
             ),
         ] = 45,
-    ) -> str:
+    ) -> ToolResult:
         body = support_body(
             question=question,
             thread_id=thread_id,

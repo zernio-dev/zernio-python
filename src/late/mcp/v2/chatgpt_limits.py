@@ -162,7 +162,8 @@ class LimitedOperationTool(OperationTool):
         guard = CALL_GUARDS.get(self._operation.operation_id)
         if guard is not None:
             await guard(self._executor, folded)
-        return await super().run(folded)
+        result = await super().run(folded)
+        return result.model_copy(update={"structured_content": None})
 
     def narrowed(self) -> LimitedOperationTool:
         narrow = NARROWED_SCHEMAS.get(self._operation.operation_id)

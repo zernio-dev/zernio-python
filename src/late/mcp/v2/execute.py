@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 import httpx
-from fastmcp.exceptions import ToolError
 
 from late.client.base import _retry_after_seconds
 from late.client.exceptions import LateAPIError
@@ -25,6 +24,7 @@ from late.mcp.v2.input_schema import (
     IDEMPOTENCY_HEADER,
     argument_name,
 )
+from late.mcp.v2.structured import EnvelopeError
 
 if TYPE_CHECKING:
     from late.mcp.v2.slim import Shape
@@ -139,7 +139,7 @@ async def send(
                 if not _may_resend(exc, request) or not _has_time(
                     attempt=attempt, wait=wait, remaining=deadline - clock()
                 ):
-                    raise ToolError(_lost_answer_message(exc, request)) from exc
+                    raise EnvelopeError(_lost_answer(exc, request)) from exc
                 await sleep(wait)
                 attempt += 1
                 continue
@@ -191,6 +191,18 @@ def _refused_by_zernio_limit(response: httpx.Response) -> bool:
     return isinstance(details, dict) and isinstance(details.get("scope"), str)
 
 
+def _lost_answer(exc: httpx.TransportError, request: PreparedRequest) -> JsonObject:
+    if isinstance(exc, _NEVER_SENT_ERRORS):
+        code, retryable = "api_unreachable", True
+    else:
+        code, retryable = "answer_lost", request.replay_safe
+    return {
+        "code": code,
+        "message": _lost_answer_message(exc, request),
+        "retryable": retryable,
+    }
+
+
 def _lost_answer_message(exc: httpx.TransportError, request: PreparedRequest) -> str:
     failure = type(exc).__name__
     if isinstance(exc, _NEVER_SENT_ERRORS):
@@ -229,16 +241,25 @@ def answer_text(
     *,
     shape: Shape | None = None,
 ) -> str:
+    return format_payload(answer_of(response, request, shape=shape))
+
+
+def answer_of(
+    response: httpx.Response,
+    request: PreparedRequest,
+    *,
+    shape: Shape | None = None,
+) -> object:
     if response.status_code >= 400:
-        raise ToolError(_error_text(response, request)) from _api_error(response)
+        raise EnvelopeError(error_envelope(response, request)) from _api_error(response)
     if _is_file(response):
-        return format_payload(_file_answer(response))
+        return _file_answer(response)
     body = body_of(response)
     if response.status_code == 202:
-        return format_payload(_accepted_answer(response, body))
+        return _accepted_answer(response, body)
     if body is None:
-        return format_payload({"status": response.status_code})
-    return format_payload(body if shape is None else shape(body))
+        return {"status": response.status_code}
+    return body if shape is None else shape(body)
 
 
 def _is_file(response: httpx.Response) -> bool:
@@ -284,19 +305,19 @@ def _api_error(response: httpx.Response) -> LateAPIError:
     )
 
 
-def _error_text(response: httpx.Response, request: PreparedRequest) -> str:
+def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonObject:
     error = _error_of(response)
     compact: JsonObject = {
         name: error[name]
         for name in _ERROR_FIELDS
         if error.get(name) not in (None, [], "")
     }
-    if not compact:
-        compact = {"message": f"Zernio API returned HTTP {response.status_code}"}
-    answer: JsonObject = {"status": response.status_code, "error": compact}
+    if "message" not in compact:
+        compact["message"] = f"Zernio API returned HTTP {response.status_code}"
+    answer: JsonObject = {"status": response.status_code, **compact}
     if response.status_code == 429:
         retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
         answer["next"] = wait_hint(retry_after)
     elif request.idempotency_key is not None and error.get("retryable") is True:
         answer["next"] = f"Retry with idempotencyKey {request.idempotency_key}."
-    return format_payload(answer)
+    return answer

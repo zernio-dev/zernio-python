@@ -12,7 +12,7 @@ from starlette.testclient import TestClient
 from late.mcp import auth
 from late.mcp.constants import MCP_PUBLIC_URL, OAUTH_AUTHORIZATION_SERVER
 from late.mcp.http_server import build_app
-from late.mcp.v2 import execute, server
+from late.mcp.v2 import execute, operation_tools, server
 from late.mcp.v2.input_schema import build_input_schema, build_listed_schema
 from late.mcp.v2.server import PINNED_OPERATIONS, v2_mcp
 from late.mcp.v2.spec import index_spec, read_snapshot
@@ -405,8 +405,10 @@ async def test_call_operation_refuses_arguments_that_do_not_match_and_sends_noth
     )
     for result in (missing, unknown, wrong_type):
         assert result.is_error
-        assert "invalid_arguments" in _text(result)
-        assert "Arguments: [" in _text(result)
+        assert json.loads(_text(result)) == result.structured_content
+        assert result.structured_content["code"] == "invalid_arguments"
+        assert result.structured_content["issues"]
+        assert isinstance(result.structured_content["arguments"], list)
         assert "$defs" not in _text(result)
     assert route.call_count == 0
 
@@ -526,10 +528,17 @@ async def test_api_errors_answer_the_compact_error_envelope():
     )
     result = await _call("get_post", {"postId": "p1"})
     assert result.is_error
-    answer = json.loads(_text(result))
-    assert answer["status"] == 404
-    assert answer["error"]["code"] == "not_found"
-    assert "param" not in answer["error"] and "issues" not in answer["error"]
+    answer = result.structured_content
+    assert json.loads(_text(result)) == answer
+    assert answer == {
+        "status": 404,
+        "code": "not_found",
+        "type": "invalid_request",
+        "message": "No post p1",
+        "requestId": "req_1",
+        "retryable": False,
+        "docUrl": "https://docs.zernio.com/errors/not_found",
+    }
 
 
 V2_METADATA_URL = f"{MCP_PUBLIC_URL}/.well-known/oauth-protected-resource/v2/mcp"
@@ -739,3 +748,74 @@ def test_the_spec_source_is_logged(caplog):
     with caplog.at_level("INFO", logger=server.logger.name):
         server.log_spec_source()
     assert "snapshot" in caplog.text
+
+
+@respx.mock
+async def test_pinned_tools_and_call_operation_answer_the_object_as_structured_content():
+    respx.get(f"{API}/posts/p1").mock(
+        return_value=httpx.Response(200, json={"id": "p1", "note": None})
+    )
+    pinned = await _call("get_post", {"postId": "p1"})
+    called = await _call(
+        "call_operation", {"operation_id": "getPost", "arguments": {"postId": "p1"}}
+    )
+    for result in (pinned, called):
+        assert not result.is_error
+        assert result.structured_content == {"id": "p1"}
+        assert json.loads(_text(result)) == {"id": "p1"}
+
+
+@respx.mock
+async def test_search_operations_answers_its_rows_as_structured_content():
+    respx.get(f"{API}/operations").mock(
+        return_value=httpx.Response(
+            200, json={"data": [{"operationId": "listPosts", "method": "GET"}]}
+        )
+    )
+    result = await _call("search_operations", {"query": "posts"})
+    assert result.structured_content == json.loads(_text(result))
+    assert result.structured_content["data"][0]["operationId"] == "listPosts"
+
+
+async def test_an_unknown_operation_answers_an_error_envelope_with_a_code():
+    result = await _call("call_operation", {"operation_id": "listPostz"})
+    assert result.is_error
+    assert result.structured_content["code"] == "unknown_operation"
+    assert result.structured_content["param"] == "operationId"
+    assert json.loads(_text(result)) == result.structured_content
+
+
+async def test_a_failure_that_is_not_an_api_error_still_answers_an_envelope():
+    result = await _call("list_postz", {})
+    assert result.is_error
+    assert result.structured_content == {"code": "tool_failed", "message": _text(result)}
+
+
+async def test_no_v2_tool_wraps_its_answer_in_a_result_string():
+    async with Client(v2_mcp) as client:
+        tools = await client.list_tools()
+    assert [tool.name for tool in tools if tool.outputSchema] == []
+
+
+def test_operations_that_change_nothing_are_annotated_read_only():
+    search = server.annotations_of(SPEC.operations["listPosts"])
+    create = server.annotations_of(SPEC.operations["createPost"])
+    assert (search.readOnlyHint, search.destructiveHint, search.idempotentHint) == (
+        True,
+        False,
+        True,
+    )
+    assert (create.readOnlyHint, create.destructiveHint) == (False, True)
+
+
+def test_the_skipped_tools_notice_names_tools_this_sign_in_cannot_call(monkeypatch):
+    monkeypatch.setattr(
+        operation_tools, "requested_tools", lambda: ["listPosts", "sendMessage"]
+    )
+    transform = operation_tools.OperationToolsTransform(
+        operations=SPEC.operations, tool_of=lambda _operation: None, other_tools=()
+    )
+    notice = transform.skipped_tools_notice(lambda operation_id: operation_id != "sendMessage")
+    assert notice is not None
+    assert "send_message (this sign-in cannot call it)" in notice
+    assert "list_posts" not in notice
