@@ -757,6 +757,35 @@ class WhatsAppAccountQualityUpdatedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class WhatsAppAccountHealthUpdatedWebhookDataHealth(TypedDict, total=False):
+    source: Required[Literal["status_check", "number_info"]]
+    changed: Required[list[Literal["send_block", "phone_status", "inbound"]]]
+    sendBlocked: Required[bool]
+    previousSendBlocked: Required[bool]
+    sendBlockReasons: Required[list[str]]
+    sendBlockSolution: Required[str | None]
+    phoneStatus: Required[str | None]
+    previousPhoneStatus: Required[str | None]
+    inboundReachesZernio: Required[bool]
+    previousInboundReachesZernio: Required[bool]
+    displayPhoneNumber: Required[str | None]
+
+
+class WhatsAppAccountHealthUpdatedWebhookData(TypedDict, total=False):
+    health: Required[WhatsAppAccountHealthUpdatedWebhookDataHealth]
+    object: Required[Account | AccountConnectedWebhookDataObjectOption2]
+    legId: str
+
+
+class WhatsAppAccountHealthUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["whatsapp.account.health_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[WhatsAppAccountHealthUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class WhatsAppAccountAlertReceivedWebhookDataAlert(TypedDict, total=False):
     entityType: Required[str | None]
     entityId: Required[str | None]
@@ -22761,6 +22790,7 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
         "apple",
     ]
     campaignId: str
+    adSetId: str
     status: str
     search: str
     origin: Literal["all", "zernio"]
@@ -29198,6 +29228,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "whatsapp.automatic_event",
                 "whatsapp.account.status_updated",
                 "whatsapp.account.quality_updated",
+                "whatsapp.account.health_updated",
                 "whatsapp.account.alert_received",
                 "whatsapp.account.name_status_updated",
                 "whatsapp.number.kyc_submitted",
@@ -29411,6 +29442,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "whatsapp.automatic_event",
             "whatsapp.account.status_updated",
             "whatsapp.account.quality_updated",
+            "whatsapp.account.health_updated",
             "whatsapp.account.alert_received",
             "whatsapp.account.name_status_updated",
             "whatsapp.number.kyc_submitted",
@@ -29675,6 +29707,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "whatsapp.template.category_updated",
         "whatsapp.account.name_status_updated",
         "whatsapp.account.quality_updated",
+        "whatsapp.account.health_updated",
         "whatsapp.account.status_updated",
         "whatsapp.account.alert_received",
         "whatsapp.contact.identity_changed",
@@ -38798,6 +38831,9 @@ __all__ = [
     "WhatsAppAccountAlertReceivedWebhook",
     "WhatsAppAccountAlertReceivedWebhookData",
     "WhatsAppAccountAlertReceivedWebhookDataAlert",
+    "WhatsAppAccountHealthUpdatedWebhook",
+    "WhatsAppAccountHealthUpdatedWebhookData",
+    "WhatsAppAccountHealthUpdatedWebhookDataHealth",
     "WhatsAppAccountNameStatusUpdatedWebhook",
     "WhatsAppAccountNameStatusUpdatedWebhookData",
     "WhatsAppAccountNameStatusUpdatedWebhookDataName",
