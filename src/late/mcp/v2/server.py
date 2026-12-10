@@ -10,6 +10,7 @@ from fastmcp.tools import Tool, ToolResult
 from mcp.types import TextContent, ToolAnnotations
 from pydantic import Field, PrivateAttr
 
+from late.mcp.api_reads import replaced_v1_reads
 from late.mcp.auth import build_auth_provider
 from late.mcp.middleware import WellFormedOutputMiddleware
 from late.mcp.response_format import format_payload
@@ -223,6 +224,16 @@ def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
     return compact
 
 
+def group_reads(operation: Operation) -> bool:
+    """Whether the API's group gate counts the operation as a read: a GET, a
+    validation, or a POST whose v1 routes it lists as side-effect free."""
+    return (
+        operation.method in _READ_METHODS
+        or operation.path.endswith(_VALIDATION_PATH_SUFFIX)
+        or replaced_v1_reads(operation.replaces_v1)
+    )
+
+
 def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
     """Whether the calling credential can call an operation, by operationId.
 
@@ -244,6 +255,7 @@ def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
             write=not is_read_only(operation),
             group=operation.resource_group,
             api_key_only=operation.api_key_only,
+            group_write=not group_reads(operation),
         )
 
     return reachable
@@ -270,6 +282,9 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             },
             key_only_tools=frozenset(
                 tool_name(op.operation_id) for op in spec.operations.values() if op.api_key_only
+            ),
+            group_reads=frozenset(
+                tool_name(op.operation_id) for op in spec.operations.values() if group_reads(op)
             ),
         )
     )

@@ -204,6 +204,15 @@ def _tool_oauth_scopes() -> dict[str, tuple[str, ...]]:
     return TOOL_OAUTH_SCOPES
 
 
+def _tool_group_reads() -> frozenset[str] | None:
+    """The grouped tools the API's group gate counts as reads; None before generation."""
+    try:
+        from .generated_tools import TOOL_GROUP_READS
+    except ImportError:
+        return None
+    return TOOL_GROUP_READS
+
+
 def _tool_resource_groups() -> dict[str, str]:
     """The spec's x-resource-group by generated tool name; empty before generation."""
     try:
@@ -316,7 +325,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         # read through list_tools middleware and cached for every caller
         # (_get_visible_tools), while transforms are bypassed for it.
         return reachable_tools(
-            await self._listed(tools), _tool_oauth_scopes(), _tool_resource_groups()
+            await self._listed(tools),
+            _tool_oauth_scopes(),
+            _tool_resource_groups(),
+            group_reads=_tool_group_reads(),
         )
 
     async def _listed(self, tools: Sequence[Tool]) -> Sequence[Tool]:
@@ -403,7 +415,12 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         spanned = self._by_text_rank(_tools_whose_action_spans(query, tools), query)
         found = list({t.name: t for t in [*named, *spanned, *by_text]}.values())
         if restricted:
-            found = reachable_tools(found, _tool_oauth_scopes(), _tool_resource_groups())
+            found = reachable_tools(
+                found,
+                _tool_oauth_scopes(),
+                _tool_resource_groups(),
+                group_reads=_tool_group_reads(),
+            )
         return found[: self._max_results]
 
     def _by_text_rank(self, tools: list[Tool], query: str) -> list[Tool]:

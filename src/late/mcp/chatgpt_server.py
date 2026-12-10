@@ -30,7 +30,11 @@ from late.mcp.chatgpt_tools import (
     oauth_scopes_of,
     register_chatgpt_generated_tools,
 )
-from late.mcp.generated_tools import TOOL_OAUTH_SCOPES, TOOL_RESOURCE_GROUPS
+from late.mcp.generated_tools import (
+    TOOL_GROUP_READS,
+    TOOL_OAUTH_SCOPES,
+    TOOL_RESOURCE_GROUPS,
+)
 from late.mcp.hubspot import RefuseHubSpotMiddleware
 from late.mcp.media_items import media_item
 from late.mcp.middleware import (
@@ -584,7 +588,9 @@ chatgpt_mcp.add_middleware(
 # declares its scope in securitySchemes); reconnecting grants the rest.
 chatgpt_mcp.add_middleware(
     HideUnreachableToolsMiddleware(
-        scopes_by_tool=TOOL_OAUTH_SCOPES, groups_by_tool=TOOL_RESOURCE_GROUPS
+        scopes_by_tool=TOOL_OAUTH_SCOPES,
+        groups_by_tool=TOOL_RESOURCE_GROUPS,
+        group_reads=TOOL_GROUP_READS,
     )
 )
 chatgpt_mcp.add_middleware(ArgumentNamesMiddleware())

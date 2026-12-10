@@ -172,9 +172,13 @@ def allows(
     write: bool,
     group: str | None,
     api_key_only: bool = False,
+    group_write: bool | None = None,
 ) -> bool:
     """Whether `access` can call an operation: its OAuth scopes, its resource group, key-only.
 
+    `write` is the tool's own reading (readOnlyHint), used for the scope check;
+    `group_write`, when known, is whether the API's group gate counts the call
+    as a write (late.mcp.api_reads), which differs for side-effect-free POSTs.
     An operation with no known group passes the group checks: the API decides.
     """
     if access.granted is not None and (
@@ -183,15 +187,15 @@ def allows(
         return False
     if not group:
         return True
-    if group in access.disabled_groups:
-        return False
     if access.restricted and group in _RESTRICTED_REFUSED_CLASSES:
         return False
-    return not (
-        write
-        and group != _PUBLIC
-        and (access.read_only or group in access.read_only_groups)
-    )
+    writes = write if group_write is None else group_write
+    # Read-only first, as the API checks it: a connector's read-only group is on its stored denylist too.
+    if group in access.read_only_groups:
+        return not writes
+    if group in access.disabled_groups:
+        return False
+    return not (writes and group != _PUBLIC and access.read_only)
 
 
 def tool_reachable(
@@ -200,6 +204,7 @@ def tool_reachable(
     scopes_by_tool: Mapping[str, Sequence[str]],
     groups_by_tool: Mapping[str, str] | None = None,
     key_only_tools: Container[str] = (),
+    group_reads: Container[str] | None = None,
 ) -> bool:
     if access.sees_everything:
         return True
@@ -209,6 +214,7 @@ def tool_reachable(
         write=is_write(tool),
         group=(groups_by_tool or {}).get(tool.name),
         api_key_only=tool.name in key_only_tools,
+        group_write=None if group_reads is None else tool.name not in group_reads,
     )
 
 
@@ -217,8 +223,11 @@ def caller_reaches_tool(
     scopes_by_tool: Mapping[str, Sequence[str]],
     groups_by_tool: Mapping[str, str] | None = None,
     key_only_tools: Container[str] = (),
+    group_reads: Container[str] | None = None,
 ) -> bool:
-    return tool_reachable(tool, caller_access(), scopes_by_tool, groups_by_tool, key_only_tools)
+    return tool_reachable(
+        tool, caller_access(), scopes_by_tool, groups_by_tool, key_only_tools, group_reads
+    )
 
 
 def reachable_tools(
@@ -226,6 +235,7 @@ def reachable_tools(
     scopes_by_tool: Mapping[str, Sequence[str]],
     groups_by_tool: Mapping[str, str] | None = None,
     key_only_tools: Container[str] = (),
+    group_reads: Container[str] | None = None,
 ) -> list[Tool]:
     """The tools the caller can use, in order; every tool for an unrestricted API key."""
     access = caller_access()
@@ -235,7 +245,7 @@ def reachable_tools(
     return [
         t
         for t in tools
-        if tool_reachable(t, access, scopes_by_tool, groups_by_tool, key_only_tools)
+        if tool_reachable(t, access, scopes_by_tool, groups_by_tool, key_only_tools, group_reads)
     ]
 
 
@@ -249,10 +259,12 @@ class HideUnreachableToolsMiddleware(Middleware):
         scopes_by_tool: Mapping[str, Sequence[str]] | None = None,
         groups_by_tool: Mapping[str, str] | None = None,
         key_only_tools: Container[str] = (),
+        group_reads: Container[str] | None = None,
     ) -> None:
         self._scopes_by_tool = scopes_by_tool or {}
         self._groups_by_tool = groups_by_tool or {}
         self._key_only_tools = key_only_tools
+        self._group_reads = group_reads
 
     async def on_list_tools(
         self, context: MiddlewareContext[Any], call_next: CallNext[Any, Any]
@@ -262,4 +274,5 @@ class HideUnreachableToolsMiddleware(Middleware):
             self._scopes_by_tool,
             self._groups_by_tool,
             self._key_only_tools,
+            self._group_reads,
         )

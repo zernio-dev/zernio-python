@@ -23,9 +23,10 @@ from fastmcp.server.auth import AccessToken
 
 from late.mcp import auth as mcp_auth
 from late.mcp import token_access
+from late.mcp.api_reads import api_reads, replaced_v1_reads
 from late.mcp.auth import OAUTH_SCOPES, ZernioTokenVerifier
 from late.mcp.chatgpt_server import chatgpt_mcp
-from late.mcp.generated_tools import TOOL_RESOURCE_GROUPS
+from late.mcp.generated_tools import TOOL_GROUP_READS, TOOL_RESOURCE_GROUPS
 from late.mcp.server import mcp
 from late.mcp.v2 import execute
 from late.mcp.v2 import server as v2_server
@@ -61,10 +62,6 @@ def caller(monkeypatch):
 async def _tools(server) -> dict:
     async with Client(server) as client:
         return {tool.name: tool for tool in await client.list_tools()}
-
-
-def _writes(tool) -> bool:
-    return not (tool.annotations and tool.annotations.readOnlyHint)
 
 
 async def _search_names(query: str) -> list[str]:
@@ -124,6 +121,26 @@ def test_allows_by_group():
     assert token_access.allows(viewer, scopes=(), write=False, group="admin-plane")
 
 
+def test_a_group_both_read_only_and_disabled_is_read_only_as_the_api_checks_it():
+    # The API keeps a connector's read-only group on its stored denylist too.
+    access = token_access.access_of(None, "messages", "messages", False, False)
+    assert token_access.allows(access, scopes=(), write=False, group="messages")
+    assert not token_access.allows(access, scopes=(), write=True, group="messages")
+
+
+def test_side_effect_free_posts_count_as_reads_for_the_group_gate():
+    assert api_reads("POST", "/v1/calendar/free-busy")
+    assert api_reads("POST", "/v1/automations/{automationId}/backtest")
+    assert api_reads("POST", "/v1/posts/validations")
+    assert not api_reads("POST", "/v1/calendar/events")
+    assert replaced_v1_reads(("POST /v1/calendar/availability",))
+    assert not replaced_v1_reads(())
+    assert {"calendar_free_busy", "automations_backtest_automation"} <= TOOL_GROUP_READS
+    viewer = token_access.access_of(None, "", "", True, False)
+    # A POST read keeps its readOnlyHint=False (client approval) but passes the gate.
+    assert token_access.allows(viewer, scopes=(), write=True, group="calendar", group_write=False)
+
+
 def test_api_key_only_operations_are_refused_to_oauth_only():
     oauth = token_access.access_of(FULL, "", "", False, False)
     key = token_access.access_of(None, "", "", False, False)
@@ -160,11 +177,10 @@ async def test_chatgpt_restricted_key_hides_exactly_its_disabled_and_read_only_g
     )
     listed = set(await _tools(chatgpt_mcp))
 
-    for name, tool in every_tool.items():
+    for name in every_tool:
         group = TOOL_RESOURCE_GROUPS.get(name)
-        hidden = (
-            group in {"messages", "ads", "admin-plane", "session"}
-            or (group == "publishing" and _writes(tool))
+        hidden = group in {"messages", "ads", "admin-plane", "session"} or (
+            group == "publishing" and name not in TOOL_GROUP_READS
         )
         assert (name not in listed) is hidden, name
     assert any(TOOL_RESOURCE_GROUPS.get(n) == "publishing" for n in listed)
@@ -176,9 +192,9 @@ async def test_chatgpt_read_only_key_lists_only_reads_of_known_groups(caller):
     caller(_verify_answer(readOnly=True, restricted=False))
     listed = set(await _tools(chatgpt_mcp))
 
-    for name, tool in every_tool.items():
+    for name in every_tool:
         group = TOOL_RESOURCE_GROUPS.get(name)
-        hidden = bool(group) and group != "public" and _writes(tool)
+        hidden = bool(group) and group != "public" and name not in TOOL_GROUP_READS
         assert (name not in listed) is hidden, name
 
 
@@ -337,3 +353,20 @@ async def test_v2_search_hides_key_only_plan_ops_from_oauth_and_groups_from_rest
     assert await found() == ["listPosts", "listConversations"]
     caller(_verify_answer(disabledResourceGroups=["messages", "money"], restricted=True))
     assert await found() == ["listPosts"]
+
+
+def test_v2_side_effect_free_posts_stay_for_a_read_only_key(caller):
+    spec, _ = _v2()
+    free_busy = next(
+        op for op in spec.operations.values() if op.replaces_v1 == ("POST /v1/calendar/free-busy",)
+    )
+    create_event = next(
+        op for op in spec.operations.values() if op.replaces_v1 == ("POST /v1/calendar/events",)
+    )
+    assert v2_server.group_reads(free_busy) and not v2_server.group_reads(create_event)
+    for op in (free_busy, create_event):
+        object.__setattr__(op, "resource_group", "calendar")
+    caller(_verify_answer(readOnly=True))
+    reaches = v2_server.caller_reaches_operation(spec)
+    assert reaches(free_busy.operation_id)
+    assert not reaches(create_event.operation_id)
