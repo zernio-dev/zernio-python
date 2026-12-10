@@ -378,6 +378,82 @@ class ExternalPostDeletedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class PostTrackingCompletedWebhookDataWindow(TypedDict, total=False):
+    id: Required[str]
+    startsAt: Required[str]
+    endsAt: Required[str]
+    finalReadAt: Required[str]
+    completionReason: Required[Literal["final_read", "unreachable", "post_deleted"]]
+
+
+class PostTrackingCompletedWebhookDataFinalOption1(TypedDict, total=False):
+    views: Required[float]
+    likes: Required[float]
+    comments: Required[float]
+    shares: Required[float]
+    saves: Required[float]
+    syncedAt: Required[str]
+
+
+class PostTrackingCompletedWebhookDataObjectOption1Option2(TypedDict, total=False):
+    id: Required[str]
+
+
+class PostTrackingCompletedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    window: Required[PostTrackingCompletedWebhookDataWindow]
+    final: Required[PostTrackingCompletedWebhookDataFinalOption1 | None]
+    object: Required[
+        ExternalPost
+        | PostTrackingCompletedWebhookDataObjectOption1Option2
+        | ExternalPostCreatedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class PostTrackingCompletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.tracking_completed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[PostTrackingCompletedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class PostAuthenticityChangedWebhookDataAuthenticityReasonsItem(TypedDict, total=False):
+    code: Required[str]
+    weight: Required[float]
+
+
+class PostAuthenticityChangedWebhookDataAuthenticity(TypedDict, total=False):
+    score: Required[float]
+    previousScore: Required[float]
+    confidence: Required[float]
+    reasons: Required[list[PostAuthenticityChangedWebhookDataAuthenticityReasonsItem]]
+    version: Required[str]
+    computedAt: Required[str]
+
+
+class PostAuthenticityChangedWebhookData(TypedDict, total=False):
+    accountId: Required[str]
+    authenticity: Required[PostAuthenticityChangedWebhookDataAuthenticity]
+    object: Required[
+        ExternalPost
+        | PostTrackingCompletedWebhookDataObjectOption1Option2
+        | ExternalPostCreatedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class PostAuthenticityChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["post.authenticity_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[PostAuthenticityChangedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class FileCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["file"]]
@@ -4518,10 +4594,6 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
     name: Required[str | None]
 
 
-class AdChangeSummaryJobOption1(TypedDict, total=False):
-    id: Required[str]
-
-
 class AdChangeSummaryErrorOption1(TypedDict, total=False):
     code: Required[str]
     message: Required[str]
@@ -4538,7 +4610,7 @@ class AdChangeSummary(TypedDict, total=False):
     platform: Required[str]
     target: Required[AdChangeSummaryTargetOption1 | None]
     creates: Required[bool]
-    job: Required[AdChangeSummaryJobOption1 | None]
+    job: Required[PostTrackingCompletedWebhookDataObjectOption1Option2 | None]
     result: Required[JsonValue]
     error: Required[AdChangeSummaryErrorOption1 | None]
     createdBy: Required[str]
@@ -16080,7 +16152,7 @@ class TiktokPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["tiktok"]]
@@ -16097,7 +16169,7 @@ class InstagramPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["instagram"]]
@@ -16114,7 +16186,7 @@ class FacebookPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["facebook"]]
@@ -16131,7 +16203,7 @@ class YoutubePostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["youtube"]]
@@ -16148,7 +16220,7 @@ class LinkedinPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["linkedin"]]
@@ -16165,7 +16237,7 @@ class TwitterPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["twitter"]]
@@ -16182,7 +16254,7 @@ class ThreadsPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["threads"]]
@@ -16199,7 +16271,7 @@ class PinterestPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["pinterest"]]
@@ -16216,7 +16288,7 @@ class RedditPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["reddit"]]
@@ -16248,7 +16320,7 @@ class BlueskyPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["bluesky"]]
@@ -16265,7 +16337,7 @@ class GooglebusinessPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["googlebusiness"]]
@@ -16282,7 +16354,7 @@ class TelegramPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["telegram"]]
@@ -16299,7 +16371,7 @@ class SnapchatPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["snapchat"]]
@@ -16316,7 +16388,7 @@ class WhatsappPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["whatsapp"]]
@@ -16333,7 +16405,7 @@ class DiscordPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["discord"]]
@@ -16350,7 +16422,7 @@ class SlackPostLeg(TypedDict, total=False):
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
     customContent: Required[str | None]
-    customMedia: Required[list[PostMediaItem]]
+    customMedia: Required[list[PostMediaItemOutput]]
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["slack"]]
@@ -28423,6 +28495,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "post.external.created",
                 "post.external.updated",
                 "post.external.deleted",
+                "post.tracking_completed",
+                "post.authenticity_changed",
                 "review.new",
                 "review.updated",
                 "review.deleted",
@@ -28619,6 +28693,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "post.external.created",
             "post.external.updated",
             "post.external.deleted",
+            "post.tracking_completed",
+            "post.authenticity_changed",
             "review.new",
             "review.updated",
             "review.deleted",
@@ -33307,7 +33383,6 @@ __all__ = [
     "AdChangeStagedWebhookDataObjectOption2",
     "AdChangeSummary",
     "AdChangeSummaryErrorOption1",
-    "AdChangeSummaryJobOption1",
     "AdChangeSummaryOutput",
     "AdChangeSummaryTargetOption1",
     "AdChangeTargetOption1",
@@ -36682,6 +36757,10 @@ __all__ = [
     "PlatformQueryPageMeta",
     "PlatformQueryPagePagination",
     "Post",
+    "PostAuthenticityChangedWebhook",
+    "PostAuthenticityChangedWebhookData",
+    "PostAuthenticityChangedWebhookDataAuthenticity",
+    "PostAuthenticityChangedWebhookDataAuthenticityReasonsItem",
     "PostBulkDeleteJob",
     "PostBulkDeleteJobResultOption1",
     "PostBulkUploadJob",
@@ -36732,6 +36811,11 @@ __all__ = [
     "PostScheduledWebhookData",
     "PostScheduledWebhookDataObjectOption2",
     "PostTiktokUrlResolvedWebhook",
+    "PostTrackingCompletedWebhook",
+    "PostTrackingCompletedWebhookData",
+    "PostTrackingCompletedWebhookDataFinalOption1",
+    "PostTrackingCompletedWebhookDataObjectOption1Option2",
+    "PostTrackingCompletedWebhookDataWindow",
     "PostUnpublishJob",
     "PostUnpublishJobResultOption1",
     "PostValidation",
