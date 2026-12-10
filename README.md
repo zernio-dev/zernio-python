@@ -505,7 +505,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 ### Usage
 | Method | Description |
 |--------|-------------|
-| `usage.get_ads_addon_access()` | Check Ads add-on access |
+| `usage.get_ads_addon_access()` | Check ads access |
 | `usage.get_analytics_addon_access()` | Check Analytics add-on access |
 | `usage.get_billing()` | Account billing snapshot (plan, cycle, balance, caps, status) |
 | `usage.get_billing_details()` | Get billing details |

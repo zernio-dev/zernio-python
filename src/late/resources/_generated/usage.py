@@ -233,7 +233,7 @@ class UsageResource:
         return self._client._get("/v1/user/inbox-access")
 
     def get_ads_addon_access(self) -> dict[str, Any]:
-        """Check Ads add-on access"""
+        """Check ads access"""
         return self._client._get("/v1/user/ads-access")
 
     def update_auto_upgrade(self, auto_upgrade_enabled: bool) -> dict[str, Any]:
@@ -377,7 +377,7 @@ class UsageResource:
         return await self._client._aget("/v1/user/inbox-access")
 
     async def aget_ads_addon_access(self) -> dict[str, Any]:
-        """Check Ads add-on access (async)"""
+        """Check ads access (async)"""
         return await self._client._aget("/v1/user/ads-access")
 
     async def aupdate_auto_upgrade(self, auto_upgrade_enabled: bool) -> dict[str, Any]:

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.13831"
+  version: "1.20261210.15810"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -688,12 +688,12 @@ tags:
       Rules that check campaigns, ad sets, ads, Google keywords or Google search terms on a schedule and pause, reactivate, rebudget or notify
       when their metrics cross a threshold.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Changes
     description: |
       Staged ad changes. Send a supported ad write with `stage: true` and it is validated and stored instead of applied. Read the change to see its before/after diff, confirm it to apply it, or discard it. A staged change does not expire.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
       Edits of campaigns, ad sets and ads can be staged on Meta, Google, TikTok, X, Snapchat and Reddit. Creates can be staged on Meta and Google only.
 
@@ -709,14 +709,14 @@ tags:
     description: |
       Your own results per campaign and day (qualified leads, sales, revenue), uploaded by API or file, so rules and reports use them next to spend.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Campaigns
     description: |
       The advertising structure: campaigns, ad sets and ads. Create standalone campaigns/ads, boost an organic post, duplicate at any level, pause/resume, and read the full tree and timeline. Campaigns are virtual aggregations of ads grouped by their platform campaign ID.
 
       Per-operation platform support is shown by the platform badges.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
       **Status model.** Every level keeps its own on/off switch, as in each platform's own UI: Meta `configured_status`, TikTok `operation_status`, Google `status`, LinkedIn `status`, Pinterest `status`, X `entity_status`, ChatGPT (OpenAI) `status`, Reddit `configured_status`.
 
@@ -732,32 +732,32 @@ tags:
       Creative assets: the standalone creative library (create/reuse/rename), the ad-account image library
       (list + base64 upload), rendered ad previews, and product catalogs for Advantage+/dynamic ads. Meta only.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Audiences
     description: |
       Custom audiences for targeting: customer lists (hashed upload), website + engagement + lookalike
       audiences, and reusable saved-targeting presets. Creation support varies by platform (badges show which);
       LinkedIn adds company-list and engagement segments.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Targeting
     description: |
       Targeting discovery: search interests/behaviors/geo/demographics, estimate reach, and (LinkedIn)
       bid pricing and supply forecasts. Feeds the targeting fields on create.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Library
     description: |
       Competitor and market research over the public ad archives (Meta Ad Library, LinkedIn Ad Library),
       searched with the customer's own connected token.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Insights
     description: |
       Measurement: cached aggregate analytics per ad/campaign, plus live Meta Graph insight queries
       (arbitrary fields, breakdowns, filtering, attribution windows) and async report runs.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Conversions
     description: |
       Server-side Conversions API: send + adjust conversion events (with hashed matching and consent/LDU
@@ -765,43 +765,43 @@ tags:
       ad-account associations. Supported on Meta, Google, TikTok, LinkedIn, Pinterest, OpenAI Ads and Reddit
       (badges show per operation).
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Tracking links
     description: |
       Short links on a tracking site that send each click to one of up to 10 landing pages, split by weight, and
       carry a postback URL that affiliate and ad networks call server to server when a click converts.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Messaging Ads
     description: |
       Click-to-message and click-to-call destination ads: WhatsApp (CTWA), Messenger, Instagram Direct,
       and Call ads. Meta only.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Reach and Frequency
     description: |
       Fixed-price reserved (Reach & Frequency) buying: quote a prediction, reserve price + inventory, and
       buy via a RESERVED campaign. Meta only.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Lead Gen
     description: |
       Instant lead forms on Facebook Pages: create/list/archive forms and retrieve (or test) their leads.
       Meta only.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Accounts
     description: |
       Ad accounts and operational/diagnostic reads: list accounts, account finances, change/audit log,
       A/B studies, high-demand periods, ad labels, DSA defaults + recommendations, and Business Managers
       (Meta) / Business Centers (TikTok).
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Tracking Tags
     description: |
       Manage the platform measurement tag: the thing you create, install on a website, send events to, and target ads against. Currently Meta-only, where it is a Pixel.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
       The surface is platform-neutral, so other platforms (Pinterest Tag, LinkedIn Insight Tag, etc.) can be added without changing the contract.
 
@@ -817,7 +817,7 @@ tags:
       Manage the Meta Commerce catalogs behind catalog (dynamic product) ads: catalogs, products, batch
       product writes, feeds and feed uploads, and product sets.
 
-      Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+      Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Business Agent
     description: |
       Provision and operate Meta Business Agent, Meta's own AI agent, on a connected WhatsApp number without the merchant opening Business Manager. You can:
@@ -1311,7 +1311,7 @@ components:
                 type: invalid_request_error
                 code: invalid_field_value
     MetricsAdsForbidden:
-      x-summary: 'The caller has no ads access or no profile it can read: use a usage-based plan or the Ads add-on, or a key with access to the profile.'
+      x-summary: 'The caller has no ads access or no profile it can read: use usage-based billing, or a key with access to the profile.'
       description: |-
         `ads_addon_required`: the account has no ads access (included on usage-based plans). `insufficient_permissions`: the API key can read no profile. Also returned for a restricted key without the `ads` resource group.
 
@@ -1321,7 +1321,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: Ads add-on required
+            error: "Ads isn't included in this account's legacy plan. Switch to usage-based billing in Billing to use it."
             type: permission_error
             code: ads_addon_required
     MetricsRateLimited:
@@ -1509,7 +1509,7 @@ components:
 
         Fix: add the ad account to the selection (adAccountIds replaces the whole selection, so pass the ids already selected plus this one) or use a connection that has it selected. Connections without a selection keep reaching every ad account their token can manage.
 
-        Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+        Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
         Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
       content:
@@ -1697,9 +1697,9 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
     AdsAccessRequired:
-      x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+      x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
       description: |-
-        Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+        Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
       content:
@@ -27167,7 +27167,7 @@ components:
       description: |
         Promotes each matched Facebook or Instagram post once, as a Meta ad with a lifetime budget. Posts on other platforms are not boosted.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         One boost step per automation, and `limits.maxChangesPerDay` (up to 20) is required: the most posts boosted in a day. At most 5 posts are boosted per check.
       properties:
@@ -54285,9 +54285,9 @@ paths:
       x-oauth-scopes: ["accounts:read", "accounts:write"]
       operationId: getAdsAddonAccess
       tags: [Usage]
-      summary: Check Ads add-on access
+      summary: Check ads access
       description: |
-        Whether the caller can use the Ads endpoints (boosts, campaigns and ad accounts), and what the ads add-on would cost on their plan.
+        Whether the caller can use the Ads endpoints (boosts, campaigns and ad accounts), and, on a legacy plan without ads, what ads would cost on that plan.
 
         A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`).
       responses:
@@ -58535,7 +58535,7 @@ paths:
         Errors:
 
         - 400 RECONNECT_REQUIRED: a parent exists but carries no token usable for ad accounts
-        - 403 ADS_ADDON_REQUIRED: no ads add-on (independently of the branch)
+        - 403 ADS_ADDON_REQUIRED: no ads access (independently of the branch)
         - 402 PAYMENT_REQUIRED: the billing gate is closed (independently of the branch)
 
         #### Meta Ads needs a Facebook Page
@@ -58884,7 +58884,7 @@ paths:
           $ref: '#/components/responses/PaymentRequired'
         '403':
           description: |-
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans), or no access to profile.
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or no access to profile.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '404':
@@ -65798,7 +65798,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -65825,7 +65825,7 @@ paths:
 
         Connecting again without a key keeps the one already saved.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -65896,7 +65896,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            AppLovin is not available yet (code platform_not_available_yet), or ads access is required (legacy plans need the Ads add-on).
+            AppLovin is not available yet (code platform_not_available_yet), or ads access is required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -65915,7 +65915,7 @@ paths:
 
         Zernio checks the token against the pixel on Snap's validate endpoint before saving it. The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules). Connecting the same pixel again replaces its token.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -65969,7 +65969,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -65988,7 +65988,7 @@ paths:
         
         Zernio reads the key's account once to check it, then sends the events you forward to it (`POST /v1/events`, forwarding rules) to Klaviyo's Events API. Connecting the same account again replaces its key.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66035,7 +66035,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66056,7 +66056,7 @@ paths:
 
         Each event you forward to one of its audiences (`POST /v1/events`, forwarding rules) adds the email as a transactional contact when it is new (an existing member keeps its status), tags it with the event name and records the event on it.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66102,7 +66102,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66298,7 +66298,7 @@ paths:
 
         One connection per URL in a profile: connecting the same URL again replaces its headers and keeps its signing secret, which the response returns again.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66357,7 +66357,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66395,7 +66395,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '404':
@@ -66415,7 +66415,7 @@ paths:
         
         Zernio reads the key's company from Attentive once to check it, then sends the events you forward to it to Attentive. Connecting the same company again replaces its key.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66461,7 +66461,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66480,7 +66480,7 @@ paths:
         
         Zernio lists the account's programs once to check the token, then sends the conversions you forward to it to `<programId>:<eventTypeId>`. Another event type of the same account is another forwarding rule with that `destinationId`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66538,7 +66538,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66557,7 +66557,7 @@ paths:
         
         Zernio checks the key with one test order (`isTest`, not tracked by Awin) before saving it. Events sent with `testCode` reach Awin the same way.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66607,7 +66607,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66627,7 +66627,7 @@ paths:
 
         The Trade Desk does not check either id when it receives events, so a wrong id loses conversions silently: check the tag's conversions in The Trade Desk after the first sends. Connecting the same tag again replaces its advertiser.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66682,7 +66682,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -66711,7 +66711,7 @@ paths:
         stored encrypted and never returned.
 
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66785,7 +66785,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -66814,7 +66814,7 @@ paths:
 
         Taboola counts an event only when its name equals the Event Name of a conversion rule in Realize. Rename events in the forwarding rule when they differ.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66881,7 +66881,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -66904,7 +66904,7 @@ paths:
 
         Outbrain counts an event only when its name equals the name of an Event-Based Conversion in Amplify, case included. Rename events in the forwarding rule when they differ.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -66953,7 +66953,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -66974,7 +66974,7 @@ paths:
 
         Criteo does not dedupe a server event against the same event from the browser OneTag, so send each event one way only. Your Criteo representative may need to turn on server-to-server events for the partner.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -67023,7 +67023,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -67048,7 +67048,7 @@ paths:
         - `eventId` is sent as Spotify's `event_id`, so the same event from the Spotify Pixel and from Zernio counts once.
         - `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`, `Lead` and `CompleteRegistration` map to Spotify's events; `CUSTOM_EVENT_1` to `CUSTOM_EVENT_5` pass through.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -67102,7 +67102,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -67126,7 +67126,7 @@ paths:
         - `eventId` is sent as Quora's `event_id`, so the same event from the Quora pixel and from Zernio counts once.
         - `Lead` maps to `GenerateLead`; `Purchase`, `CompleteRegistration`, `ViewContent`, `Search`, `AddToCart`, `AddToWishlist`, `InitiateCheckout` and `AddPaymentInfo` keep their names; `Generic` and `AppInstall` pass through.
 
-        Requires the Ads add-on.
+        Needs ads access: included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -67180,7 +67180,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads add-on required.
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -67206,7 +67206,7 @@ paths:
         - `eventId` is sent as Nextdoor's `event_id` and the pixel ID as its `data_source_id`, so the same event from the Nextdoor pixel and from Zernio counts once.
         - `Purchase`, `Lead`, `CompleteRegistration` (`sign_up`), `AddToCart`, `InitiateCheckout`, `PageView`, `Search`, `ViewContent`, `AddToWishlist` and `Subscribe` map to Nextdoor's names; `custom_conversion_1` to `custom_conversion_10` pass through.
 
-        Requires the Ads add-on.
+        Needs ads access: included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -67260,7 +67260,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads add-on required.
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -67286,7 +67286,7 @@ paths:
         - `PageView`, `Search`, `AddToCart` and `Purchase` map to AdRoll's events; AdRoll's own event names pass through.
         - AdRoll has no dedup: send each event once, from the server or the AdRoll Pixel.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       requestBody:
         required: true
         content:
@@ -67345,7 +67345,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -67423,7 +67423,7 @@ paths:
         '402': { $ref: '#/components/responses/PaymentRequired' }
         '403':
           description: |-
-            Ads access required (included on usage-based plans; legacy plans need the Ads add-on).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409':
@@ -84681,7 +84681,7 @@ paths:
 
         ### Meta ads
 
-        For users with ads access (included on usage-based plans; legacy plans need the Ads add-on), the user's Meta ads (boosted/dark posts) are included too.
+        For users with ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing), the user's Meta ads (boosted/dark posts) are included too.
 
         There's one row per (ad, placement-with-comments). An ad that runs on both Facebook feed and Instagram feed produces up to two rows, since the Page dark post and the IG media have separate comment threads.
 
@@ -93380,7 +93380,7 @@ paths:
         `accountId`, this `datasetId` as `destinationId`, `actionSource` `business_messaging` and `messaging.channel`
         `messenger`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         The Page must be connected, or reconnected, so it grants the `page_events` permission. Without it the endpoint
         returns 422 asking the user to reconnect the Page.
@@ -101953,11 +101953,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -102703,11 +102703,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -102910,7 +102910,7 @@ paths:
 
         - **Sequences and comment to DM** need inbox access and a key with the `messages` group, as `/v1/sequences` and `/v1/comment-automations` do.
         - **Flows** need inbox access and a full-access key, as `/v1/workflows` does.
-        - **Ad rules, event and scheduled automations** need only access to their profile, as reading, pausing and deleting them does. Creating, editing, activating or previewing an ad rule needs the ads add-on.
+        - **Ad rules, event and scheduled automations** need only access to their profile, as reading, pausing and deleting them does. Creating, editing, activating or previewing an ad rule needs ads access.
       security:
         - bearerAuth: []
       parameters:
@@ -104881,9 +104881,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -104979,7 +104979,7 @@ paths:
         '403':
           x-summary: "Ads access is blocked: enable ads access, select the ad account in the connection, or add a card for budget-raising rules."
           description: >-
-            Code `ads_addon_required` when the team has no ads access (legacy plans need the Ads add-on),
+            Code `ads_addon_required` when the team has no ads access (a legacy plan),
             `ad_account_not_selected` when `adAccountId` is not in the connection's selected ad accounts, or
             `ads_allowance_exceeded` when a rule that reactivates or raises budgets is created for a team past its
             free live-ads allowance with no payment method.
@@ -105141,9 +105141,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105298,9 +105298,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: 'Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default.'
+          x-summary: 'Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing.'
           description: >-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on
+            Ads access required (code `ads_addon_required`). On a legacy plan, switch to usage-based billing; included by default on
             usage-based plans.
 
 
@@ -105350,9 +105350,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105413,9 +105413,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105467,9 +105467,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105545,9 +105545,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105706,9 +105706,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105811,9 +105811,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -105853,9 +105853,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -106047,9 +106047,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required (code `ads_addon_required`). Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required (code `ads_addon_required`). Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -106701,9 +106701,9 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -107119,9 +107119,9 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -107222,7 +107222,7 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; it is included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
@@ -107309,7 +107309,7 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
@@ -108002,7 +108002,7 @@ paths:
           description: |-
             Returned with code `ads_allowance_exceeded` when the team has no payment method on file and has reached the 500 free live ads: add a card to resume.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -108297,7 +108297,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -108698,9 +108698,9 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -109080,7 +109080,7 @@ paths:
 
             To fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -109993,11 +109993,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -110057,11 +110057,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -110134,11 +110134,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -110965,7 +110965,7 @@ paths:
 
             To fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -112223,7 +112223,7 @@ paths:
           description: |
             Forbidden. One of:
 
-            - Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            - Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
             - Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             To fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
@@ -112914,7 +112914,7 @@ paths:
         '400': { x-summary: "The input is invalid or the platform rejected the query, such as an unknown field or malformed GAQL: correct the query.", description: "Invalid input, or the platform rejected the query (unknown field, invalid breakdown combo, malformed GAQL); the message carries the platform's error", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "The TikTok connection cannot read that advertiser, or the ad account is not selected: use a connection with access or select it.", description: "TikTok: the connection cannot read that advertiser.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "The TikTok connection cannot read that advertiser, or the ad account is not selected: use a connection with access or select it.", description: "TikTok: the connection cannot read that advertiser.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429':
           x-summary: 'A platform rate limit was reached, including every Meta throttle: wait for `Retry-After` before retrying.'
           description: |-
@@ -113135,11 +113135,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113295,7 +113295,7 @@ paths:
 
             To fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113318,7 +113318,7 @@ paths:
 
         Useful for moderating or analyzing engagement on dark posts (ad creatives that never went live organically). The regular GET /v1/inbox/comments/{postId} endpoint cannot serve these because dark posts are not in Zernio's post database.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on. Response shape matches GET /v1/inbox/comments/{postId}.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing. Response shape matches GET /v1/inbox/comments/{postId}.
 
         ### Ad identifiers
 
@@ -113500,11 +113500,11 @@ paths:
         '403':
           x-summary: "Ads access is required, the ad platform is not supported, or no connected LinkedIn account can read the ad's post: use a supported ad or connect the post's author."
           description: |
-            Ads access required (legacy plans need the Ads add-on; included by default on usage-based plans),
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing),
             or ad platform is not Meta, TikTok or LinkedIn (code feature_not_available), or no connected
             LinkedIn account can read the post a LinkedIn ad promotes (code ad_not_commentable).
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113596,7 +113596,7 @@ paths:
           description: |-
             Ads access or supported identity is unavailable (feature_not_available), or TikTok denies ad-detail access or comment-management permission (insufficient_permissions). Grant permission and reconnect the TikTok Ads account before retrying.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113691,7 +113691,7 @@ paths:
           description: |-
             Ads access or the required TikTok comment capability is unavailable.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113780,7 +113780,7 @@ paths:
           description: |-
             Ads access, own-comment deletion or supported identity is unavailable (feature_not_available), or TikTok denies ad-detail access (insufficient_permissions).
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113901,11 +113901,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -113943,11 +113943,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -114417,7 +114417,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "accountId is not a TikTok or TikTok Ads connection (code feature_not_available).\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "accountId is not a TikTok or TikTok Ads connection (code feature_not_available).\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }
         '422': { description: "The TikTok connection has no TikTok Ads token: connect TikTok Ads first (code ads_connection_required).", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -114615,7 +114615,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "accountId is not a TikTok or TikTok Ads connection (code feature_not_available).\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "accountId is not a TikTok or TikTok Ads connection (code feature_not_available).\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '409': { $ref: '#/components/responses/AccountConnectionRequired' }
         '422': { description: "The TikTok connection has no TikTok Ads token: connect TikTok Ads first (code ads_connection_required).", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -114687,7 +114687,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "The account or Meta asset is not accessible.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "The account or Meta asset is not accessible.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -114766,7 +114766,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "The connection predates Instagram access (code reconnect_required) and must be reconnected, or the Meta asset is not accessible.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "The connection predates Instagram access (code reconnect_required) and must be reconnected, or the Meta asset is not accessible.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '422': { x-summary: "The Facebook Page has no linked Instagram professional account, or no Page is selected: link one or pass `adAccountId`.", description: "The Facebook Page has no linked Instagram professional account (code instagram_business_account_unresolved), or the connection has no Page selected and no adAccountId was passed (code linked_account_required).", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -114824,7 +114824,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "The account or Meta asset is not accessible, or the ad account is not selected: add the account to the selection.", description: "The account or Meta asset is not accessible.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "The account or Meta asset is not accessible, or the ad account is not selected: add the account to the selection.", description: "The account or Meta asset is not accessible.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -114962,7 +114962,7 @@ paths:
         '400': { description: "Invalid input, or Meta rejected the query", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Meta refused: the token lacks business_management or business admin access.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Meta refused: the token lacks business_management or business admin access.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/RateLimited' }
         '501': { description: Only supported on Meta (facebook/instagram), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
@@ -115003,7 +115003,7 @@ paths:
         '400': { description: "Invalid input, or Meta rejected the query", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Meta refused: the token lacks business_management or business admin access.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Meta refused: the token lacks business_management or business admin access.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/RateLimited' }
         '501': { description: Only supported on Meta (facebook/instagram), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     post:
@@ -120008,7 +120008,7 @@ paths:
         '400': { description: "Invalid input, or Meta rejected the query", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "The token lacks business admin access, or the ad account is not selected: grant that access or select the account.", description: "Meta refused: the token lacks business_management or business admin access.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "The token lacks business admin access, or the ad account is not selected: grant that access or select the account.", description: "Meta refused: the token lacks business_management or business admin access.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/RateLimited' }
         '501': { description: Only supported on Meta (facebook/instagram), content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     post:
@@ -120449,7 +120449,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -121706,7 +121706,7 @@ paths:
         - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio. Your own ad accounts are authorized in your app as usual.
         - 503 `temporarily_unavailable`: Meta did not answer. Try again in a minute.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - name: accountId
           in: query
@@ -121743,9 +121743,9 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            No ads access (legacy plans without the Ads add-on), or a restricted key without the `ads` resource group.
+            No ads access (legacy plans without ads access), or a restricted key without the `ads` resource group.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -122251,7 +122251,7 @@ paths:
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - name: accountId
           in: path
@@ -122275,7 +122275,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            No ads access (legacy plans without the Ads add-on), or a restricted key without the `ads` resource group.
+            No ads access (legacy plans without ads access), or a restricted key without the `ads` resource group.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -122310,7 +122310,7 @@ paths:
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - name: accountId
           in: path
@@ -122334,7 +122334,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            No ads access (legacy plans without the Ads add-on), or a restricted key without the `ads` resource group.
+            No ads access (legacy plans without ads access), or a restricted key without the `ads` resource group.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -122369,7 +122369,7 @@ paths:
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - name: accountId
           in: path
@@ -122393,7 +122393,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            No ads access (legacy plans without the Ads add-on), or a restricted key without the `ads` resource group.
+            No ads access (legacy plans without ads access), or a restricted key without the `ads` resource group.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -122428,7 +122428,7 @@ paths:
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - name: accountId
           in: path
@@ -122452,7 +122452,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
           description: |-
-            No ads access (legacy plans without the Ads add-on), or a restricted key without the `ads` resource group.
+            No ads access (legacy plans without ads access), or a restricted key without the `ads` resource group.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -123304,7 +123304,7 @@ paths:
         '403':
           x-summary: "Ads access is blocked: enable ads access, add a card, select the ad account, or grant the user Advertise permission."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; it is included by default on usage-based plans. Also returned with these codes:
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing. Also returned with these codes:
 
             - `ads_allowance_exceeded`: the team has no payment method on file and has reached the 500 free live ads. Add a card to resume.
             - `ad_account_not_selected`: the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
@@ -123312,7 +123312,7 @@ paths:
             - `insufficient_permissions`: the Facebook user behind the token lacks the Advertise permission on the Meta ad account, or the token lacks `ads_management` (Meta subcode 2490585, 2490591 or 4841020; see `ErrorResponse.details`).
             - `ads_connection_required`: the profile has no ads connection for the post's platform. `details.connect` is the call that adds it (GET /v1/connect/{platform}/ads?profileId=...).
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -125526,14 +125526,14 @@ paths:
         '403':
           x-summary: "Ads access is blocked: enable ads access, add a card, select the ad account, or grant the user Advertise permission."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; it is included by default on usage-based plans. Also returned with these codes:
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing. Also returned with these codes:
 
             - `ads_allowance_exceeded`: the team has no payment method on file and has reached the 500 free live ads. Add a card to resume.
             - `ad_account_not_selected`: the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
             - `ad_account_not_selected`, fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
             - `insufficient_permissions`: the Facebook user behind the connection's token lacks the Advertise permission on the Meta ad account, or the token lacks `ads_management` (Meta subcode 2490585, 2490591 or 4841020; see `ErrorResponse.details`).
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -125617,7 +125617,7 @@ paths:
 
         Returns submitted Lead Gen leads for your team, newest-first, with keyset pagination on `cursor`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         ### Meta (default)
 
@@ -125677,7 +125677,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
         '502': { $ref: '#/components/responses/UpstreamFailure' }
@@ -125695,7 +125695,7 @@ paths:
 
         Every status is present, with 0 when no lead has it.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - { name: accountId, in: query, schema: { type: string }, description: Count one connected account only. }
         - { name: campaignId, in: query, schema: { type: string }, description: The platform campaign id the leads came from. }
@@ -125721,7 +125721,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
 
   /v1/ads/leads/{id}:
@@ -125743,7 +125743,7 @@ paths:
 
         `{id}` is the Zernio lead id (`id` on `GET /v1/ads/leads`, `leadId` on `GET /v1/ads/lead-forms/{formId}/leads`) or the Meta `leadgenId` together with `accountId` in the body.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string }, description: 'Zernio lead id, or the Meta leadgenId (then accountId is required).' }
       requestBody:
@@ -125771,7 +125771,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: Lead not found or not accessible., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '409': { $ref: '#/components/responses/AccountParked' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -125796,7 +125796,7 @@ paths:
 
         `{id}` is the Zernio lead id or the Meta `leadgenId` together with the `accountId` query parameter. Only Meta leads (`platform: facebook`) can be deleted; any other lead is a 400.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string }, description: 'Zernio lead id, or the Meta leadgenId (then accountId is required).' }
         - { name: accountId, in: query, required: false, schema: { type: string }, description: 'Required when `{id}` is a Meta leadgenId: the facebook or metaads account that received the lead.' }
@@ -125821,7 +125821,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: Lead not found or not accessible., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
 
@@ -125842,7 +125842,7 @@ paths:
 
         A tracked website can capture form leads without any code: turn on lead capture for the site.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       requestBody:
@@ -125895,7 +125895,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { description: 'The profile is not reachable with this key (`profile_not_found`).' }
         '409': { $ref: '#/components/responses/AccountParked' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -125913,7 +125913,7 @@ paths:
 
         Meta: forms on the connected Facebook Page. Pass either the `metaads` ads connection (the Page is taken from the Facebook account linked to it) or the Facebook account itself. LinkedIn: forms owned by the ad account's Company Page. Pass `adAccountId` (LinkedIn forms are org-owned).
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       parameters:
         - { name: accountId, in: query, required: true, schema: { type: string }, description: "Connected Meta ads, Facebook, Instagram or LinkedIn ads account ID.\n\n- Meta ads connection: resolves its Page through the Facebook account linked to the same profile.\n- Instagram account: uses the Page its ads run under (its own linked Page, else the Facebook or business-login Meta ads account on the same profile)." }
         - { name: adAccountId, in: query, schema: { type: string }, description: "LinkedIn only: the LinkedIn ad account id (used to resolve the owning organization). Required for LinkedIn." }
@@ -125936,7 +125936,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '409': { $ref: '#/components/responses/AccountDisconnected' }
-        '403': { description: "Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
     post:
@@ -125951,7 +125951,7 @@ paths:
 
         The form content goes inside `platformSpecificData` for both platforms (the shape is selected by the accountId's platform).
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         NOT idempotent: a retry creates a second form.
 
@@ -126158,7 +126158,7 @@ paths:
                   disconnectionType: unintentional
                   unhealthySince: '2026-10-18T08:59:31.000Z'
                   action: reconnect
-        '403': { x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection.", description: "Forbidden. One of:\n\n- Ads access required (included on usage-based plans; legacy plans need the Ads add-on).\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection.", description: "Forbidden. One of:\n\n- Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '422': { x-summary: "Meta rejected the lead form: remove the field the response names, such as the phone verification option, and retry.", description: "Meta rejected the lead form. Code 3 is Meta's generic app-capability error and does not name a field; when the request set isPhoneSmsVerifyEnabled, the response names that field as the one to drop first.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
 
@@ -126922,9 +126922,9 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -127144,11 +127144,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -127245,13 +127245,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             To fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -127410,7 +127410,7 @@ paths:
         '403':
           x-summary: "Ads access is missing or no payment method is on file: enable Ads access or add a card."
           description: |-
-            Ads access required (legacy plans need the Ads add-on; included on usage-based plans), or `payment_required`: the billing owner has no payment method on file and no legacy paid plan. Searches are free; the card keeps the shared archive quota for real accounts.
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or `payment_required`: the billing owner has no payment method on file and no legacy paid plan. Searches are free; the card keeps the shared archive quota for real accounts.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -127503,11 +127503,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -128512,11 +128512,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403':
-          x-summary: "Ads access is required: legacy plans need the Ads add-on, and usage-based plans include it by default."
+          x-summary: "Ads access is required: usage-based plans include it; on a legacy plan, switch to usage-based billing."
           description: |-
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -128785,13 +128785,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; it is included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -128836,12 +128836,12 @@ paths:
           description: |
             Forbidden. One of:
 
-            - Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            - Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
             - Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             To fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -128958,13 +128958,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             To fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129041,13 +129041,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129158,13 +129158,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; it is included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129234,13 +129234,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: add it to the connection's selection or use another connection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             To fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129327,13 +129327,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection."
           description: |
-            Ads access required. Legacy plans need the Ads add-on; it is included by default on usage-based plans.
+            Ads access required. Included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129363,7 +129363,7 @@ paths:
         pixel/dataset, live from Meta's Dataset Quality API. Web events only (a
         Meta limitation). Other platforms return 405, except Pinterest.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Pinterest (`pinterestads`): `destinationId` is the numeric ad account id. Rows come from
         Pinterest's Event Quality Score for Conversions API web events over the last 14 days,
@@ -129424,7 +129424,7 @@ paths:
 
         Relays one or more events to the target ad platform's native Conversions API. The platform is inferred from the provided `accountId`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         ### Supported platforms
 
@@ -129728,14 +129728,14 @@ paths:
           description: |
             Forbidden. One of:
 
-            - Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            - Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
             - LinkedIn: the connected account lacks the `rw_conversions` scope and must be reconnected.
             - Reddit: the connection lacks the `adsconversions` permission (code `reconnect_required`, reconnect Reddit Ads), or the Reddit user has no role on the ad account that owns the pixel (code `insufficient_permissions`).
             - Google Ads: code `ad_account_not_selected`. The connection has selected ad accounts and the Google Ads customer named in `destinationId` is not among them (param `destinationId`; `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`).
 
             For `ad_account_not_selected`, add the customer to the selection (GET /v1/connect/googleads/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129781,7 +129781,7 @@ paths:
 
         It adjusts conversions previously uploaded via `POST /v1/ads/conversions`: retract them, restate their value, or enhance them with first-party data.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         ### Google Ads, Impact and Microsoft Ads only
 
@@ -129918,13 +129918,13 @@ paths:
         '403':
           x-summary: "Google Ads access is missing or the customer is not selected: enable Ads access or add the customer to the connection's selection."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Or, for Google Ads, code `ad_account_not_selected`: the connection has selected ad accounts and the Google Ads customer named in `destinationId` is not among them (param `destinationId`; `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`).
 
             Fix: add the customer to the selection (GET /v1/connect/googleads/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -129965,7 +129965,7 @@ paths:
         included when Google has them for that action's type, e.g. `WEBPAGE`.
         Google-only; other platforms return `501`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         `adAccountId` (alias `customerId`) is optional: when omitted, it is resolved from the connection's
         accessible Google Ads customers, and the call fails with `400` when more than
@@ -130003,13 +130003,13 @@ paths:
         '403':
           x-summary: "Google Ads access is missing or the customer is not selected: enable Ads access or add the customer to the connection's selection."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted Google Ads customer is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             Fix: add it to the selection (GET /v1/connect/googleads/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -130051,7 +130051,7 @@ paths:
         Clears the cached list that `GET` on this resource would otherwise keep serving.
         Google-only; other platforms return `501`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       requestBody:
@@ -130111,13 +130111,13 @@ paths:
         '403':
           x-summary: "Ads access is missing or the ad account is not selected: enable Ads access or add the account to the connection's selection."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
             Fix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -130629,7 +130629,7 @@ paths:
       description: |
         The recommended way to send conversions. Sends conversion events once and forwards them to every destination saved for the profile, ad platforms, CRMs and email, affiliate or custom endpoints alike (see `POST /v1/events/forwarding-rules`), or to the `destinations` given in the request.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         ### Forwarding
 
@@ -130829,7 +130829,7 @@ paths:
 
         Only conversions with more than one touch have a path. Without `profileId` it covers every profile you can access.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -130878,7 +130878,7 @@ paths:
 
         Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -130948,7 +130948,7 @@ paths:
 
         A buyer is a hashed email, else external id, else phone. The first channel is the first touch's platform, else the first purchase's own campaign, else `none`. Values stay in each purchase's currency, one row per currency.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -131004,7 +131004,7 @@ paths:
 
         Without `profileId` it covers every profile you can access.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -131092,7 +131092,7 @@ paths:
 
         Without `profileId` it covers every profile you can access, summed across them.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -131244,7 +131244,7 @@ paths:
 
         An event sent to a destination counts once, on the day of its first send, by its latest outcome. Without `profileId` it covers every profile you can access. `eventName`, `sources` and `platform` narrow every figure.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -131422,7 +131422,7 @@ paths:
 
         Without `profileId` it covers every profile you can access. Retracted events are left out.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -131462,7 +131462,7 @@ paths:
       description: |
         Returns one stored event of a profile (the latest copy of it) and, for each destination it was forwarded to, the newest send: `sent`, `retrying` (failed for now and queued again), `failed` (final) or `dropped` (left out on purpose, `errorCode` says why).
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
       security:
         - bearerAuth: []
       parameters:
@@ -133532,7 +133532,7 @@ paths:
         '403':
           x-summary: "Ads access is missing or the LinkedIn account lacks the conversions scope: enable Ads access or reconnect the account."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans),
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing),
             OR (for LinkedIn) the connected account lacks the `rw_conversions` scope and must be reconnected.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
@@ -133699,7 +133699,7 @@ paths:
         '403':
           x-summary: "Ads access or the LinkedIn conversions scope is missing, or the ad account is not selected: fix access or reconnect the account."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the connected LinkedIn account lacks the `rw_conversions` scope (reconnect required).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the connected LinkedIn account lacks the `rw_conversions` scope (reconnect required).
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
@@ -133789,7 +133789,7 @@ paths:
         '400': { description: Validation error., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support fetching a single destination., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -133871,7 +133871,7 @@ paths:
         '400': { description: Invalid body or LinkedIn validation failure., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support updating destinations., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -133910,7 +133910,7 @@ paths:
         '400': { description: 'adAccountId missing, or accountId is not a valid id.', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support deleting destinations., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -133961,7 +133961,7 @@ paths:
         '400': { description: Validation error., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support associations., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -134030,7 +134030,7 @@ paths:
         '400': { description: Invalid body., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support associations., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -134091,7 +134091,7 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Forbidden. One of:\n\n- Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Forbidden. One of:\n\n- Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support associations., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -134163,7 +134163,7 @@ paths:
         '400': { description: Validation error or invalid date range., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access (legacy plans need the Ads add-on) or reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support metrics readback., content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -134357,7 +134357,7 @@ paths:
         '403':
           x-summary: "Ads access is missing or the LinkedIn account lacks the conversions scope: enable Ads access or reconnect the account."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans),
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing),
             OR (for LinkedIn) the connected account lacks the `rw_conversions` scope and must be reconnected.
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
@@ -134492,7 +134492,7 @@ paths:
         '403':
           x-summary: "Ads access or the LinkedIn conversions scope is missing, or the ad account is not selected: fix access or reconnect the account."
           description: |
-            Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the connected LinkedIn account lacks the `rw_conversions` scope (reconnect required).
+            Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the connected LinkedIn account lacks the `rw_conversions` scope (reconnect required).
 
             Also returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.
 
@@ -134566,7 +134566,7 @@ paths:
         '400': { description: Validation error. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support fetching a single destination. }
@@ -134644,7 +134644,7 @@ paths:
         '400': { description: Invalid body or LinkedIn validation failure. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support updating destinations. }
@@ -134676,7 +134676,7 @@ paths:
         '400': { description: 'adAccountId missing, or accountId is not a valid id.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support deleting destinations. }
@@ -134724,7 +134724,7 @@ paths:
         '400': { description: Validation error. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support associations. }
@@ -134791,7 +134791,7 @@ paths:
         '400': { description: Invalid body. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support associations. }
@@ -134847,7 +134847,7 @@ paths:
             a valid id.
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Forbidden. One of:\n\n- Ads access (legacy plans need the Ads add-on) or LinkedIn reconnect required.\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, LinkedIn reconnection or ad account selection is missing: enable ads access, reconnect LinkedIn, or select the ad account.", description: "Forbidden. One of:\n\n- Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or LinkedIn reconnect required.\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support associations. }
@@ -134903,7 +134903,7 @@ paths:
         '400': { description: Validation error or invalid date range. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access (legacy plans need the Ads add-on) or reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "Ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing) or reconnect required.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '405': { description: Platform does not support metrics readback. }
@@ -137601,7 +137601,7 @@ paths:
         '400': { description: 'Account platform not supported, or invalid `adAccountId`.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
@@ -137723,7 +137723,7 @@ paths:
         '400': { description: 'Invalid body, invalid `adAccountId`, over the per-business pixel cap, or ad account not in a Business Manager.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
@@ -137800,7 +137800,7 @@ paths:
                   tag: { $ref: '#/components/schemas/TrackingTag' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
@@ -137915,7 +137915,7 @@ paths:
         '400': { x-summary: "The body is invalid, for example no fields were sent, or Meta rejected it: fix the request and resend.", description: Invalid body (e.g. no fields supplied) or Meta validation failure. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -137962,7 +137962,7 @@ paths:
                     items: { $ref: '#/components/schemas/SharedAdAccount' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -138023,7 +138023,7 @@ paths:
         '400': { x-summary: "The body or ad account ID is invalid, or Meta rejected the share: fix the request and resend.", description: 'Invalid body / `adAccountId`, or Meta rejected the share (e.g. personal ad account).' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access is blocked: enable ads access, reconnect Meta for ads permissions, or select the ad account.", description: "Forbidden. One of:\n\n- Ads access required (Ads add-on on legacy plans, included on usage-based plans).\n- The Meta token lacks ads permissions (reconnect required).\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access is blocked: enable ads access, reconnect Meta for ads permissions, or select the ad account.", description: "Forbidden. One of:\n\n- Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n- The Meta token lacks ads permissions (reconnect required).\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -138061,7 +138061,7 @@ paths:
         '400': { description: '`adAccountId` missing (neither query nor body), or Meta rejected the unshare.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Forbidden.\n\n- Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Forbidden.\n\n- Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n- Code `ad_account_not_selected`: the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix `ad_account_not_selected`, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
 
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -138244,7 +138244,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '501': { description: 'The platform does not offer this operation (code `platform_not_supported`); the message names the reason and the alternative.' }
@@ -138344,7 +138344,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '501': { description: 'The platform does not offer this operation (code `platform_not_supported`); the message names the reason and the alternative.' }
@@ -138412,7 +138412,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '501': { description: 'The platform does not offer this operation (code `platform_not_supported`); the message names the reason and the alternative.' }
@@ -139098,7 +139098,7 @@ paths:
         '400': { x-summary: "A query parameter is invalid or the Meta time window is too large: fix the parameter or narrow the window.", description: 'Invalid query parameter, or (Meta) the startTime/endTime window is too large for Meta to answer: narrow it, e.g. into 7-day ranges.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (Ads add-on on legacy plans, included on usage-based plans), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Ads access is missing or the Meta token lacks ads permissions: enable Ads access or reconnect the account.", description: "Ads access required (included on usage-based plans; on a legacy plan, switch to usage-based billing), or the Meta token lacks ads permissions (reconnect required).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '429': { $ref: '#/components/responses/RateLimited' }
 
@@ -143965,7 +143965,7 @@ paths:
           description: |-
             Ads access required.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:
@@ -144918,7 +144918,7 @@ paths:
           description: |-
             The ad account is not selected on the connection, or the key cannot use ads.
 
-            Also 403 `ads_addon_required` when the account has no ads access (legacy plans need the Ads add-on; usage-based plans include it).
+            Also 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
           content:

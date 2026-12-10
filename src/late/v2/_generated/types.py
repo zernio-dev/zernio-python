@@ -52,6 +52,7 @@ class AccountConnectedWebhook(TypedDict, total=False):
 
 class AccountDisconnectedWebhookDataReasonProviderError(TypedDict, total=False):
     code: Required[str]
+    subcode: str
     error: Required[str]
     message: Required[str | None]
     errorCodes: list[float]
@@ -820,6 +821,14 @@ class ErrorErrorDetailsOption11(TypedDict, total=False):
     useCount: float
 
 
+class ErrorErrorDetailsOption12ProviderErrorOption1(TypedDict, total=False):
+    code: Required[str]
+    subcode: str
+    error: Required[str]
+    message: Required[str | None]
+    errorCodes: list[float]
+
+
 class ErrorErrorDetailsOption12EnrollmentsItem(TypedDict, total=False):
     id: Required[str]
     legalName: Required[str]
@@ -874,6 +883,7 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     disconnectReason: str | None
     disconnectionType: Literal["intentional", "unintentional"] | None
     unhealthySince: str | None
+    providerError: ErrorErrorDetailsOption12ProviderErrorOption1 | None
     reason: str | None
     requiredGroup: str
     selectedAdAccountIds: list[str]
@@ -1639,6 +1649,7 @@ class AccountHealth(TypedDict, total=False):
     disconnectReason: Required[str | None]
     disconnectionType: Required[Literal["intentional", "unintentional"] | None]
     unhealthySince: Required[str | None]
+    providerError: Required[ErrorErrorDetailsOption12ProviderErrorOption1 | None]
 
 
 class CoexistenceHistorySync(TypedDict, total=False):
@@ -1828,6 +1839,7 @@ class AccountHealthCheck(TypedDict, total=False):
     disconnectReason: Required[str | None]
     disconnectionType: Required[Literal["intentional", "unintentional"] | None]
     unhealthySince: Required[str | None]
+    providerError: Required[ErrorErrorDetailsOption12ProviderErrorOption1 | None]
 
 
 class AccountPost(TypedDict, total=False):
@@ -34222,6 +34234,7 @@ __all__ = [
     "ErrorErrorDetailsOption12InstallationsItem",
     "ErrorErrorDetailsOption12InstallationsItemError",
     "ErrorErrorDetailsOption12MentionsItem",
+    "ErrorErrorDetailsOption12ProviderErrorOption1",
     "ErrorErrorDetailsOption13",
     "ErrorErrorDetailsOption13Stages",
     "ErrorErrorDetailsOption13Suggestion",

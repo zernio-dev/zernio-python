@@ -3713,7 +3713,7 @@ def register_generated_tools(mcp, _get_client):
 
         Useful for moderating or analyzing engagement on dark posts (ad creatives that never went live organically). The regular GET /v1/inbox/comments/{postId} endpoint cannot serve these because dark posts are not in Zernio's post database.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on. Response shape matches GET /v1/inbox/comments/{postId}.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing. Response shape matches GET /v1/inbox/comments/{postId}.
 
         ### Ad identifiers
 
@@ -3725,7 +3725,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Meta (Facebook and Instagram)
 
-        An ad that runs on both Facebook feed and Instagram feed has two separate underlying posts with ...
+        An ad that runs on both Facebook feed and Instagram feed has two separate underlying ...
 
         Platforms: meta, tiktok, linkedin
 
@@ -7530,7 +7530,7 @@ def register_generated_tools(mcp, _get_client):
         - 400 `invalid_field_value` on `accountId`: not an ad account by Zernio. Your own ad accounts are authorized in your app as usual.
         - 503 `temporarily_unavailable`: Meta did not answer. Try again in a minute.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta
 
@@ -7767,7 +7767,7 @@ def register_generated_tools(mcp, _get_client):
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta, google
 
@@ -7802,7 +7802,7 @@ def register_generated_tools(mcp, _get_client):
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta, google
 
@@ -7837,7 +7837,7 @@ def register_generated_tools(mcp, _get_client):
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta, google
 
@@ -7872,7 +7872,7 @@ def register_generated_tools(mcp, _get_client):
 
         Answers 404 unless ad accounts by Zernio are enabled for the account's workspace.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta, google
 
@@ -21103,7 +21103,7 @@ def register_generated_tools(mcp, _get_client):
 
             - **Sequences and comment to DM** need inbox access and a key with the `messages` group, as `/v1/sequences` and `/v1/comment-automations` do.
             - **Flows** need inbox access and a full-access key, as `/v1/workflows` does.
-            - **Ad rules, event and scheduled automations** need only access to their profile, as reading, pausing and deleting them does. Creating, editing, activating or previewing an ad rule needs the ads add-on.
+            - **Ad rules, event and scheduled automations** need only access to their profile, as reading, pausing and deleting them does. Creating, editing, activating or previewing an ad rule needs ads access.
 
             Args:
                 account_id: Only automations on this account: the ads connection of an ad rule, one of the `accountIds` of an event or scheduled automation, or the account a sequence, comment to DM or flow runs on.
@@ -26493,14 +26493,14 @@ def register_generated_tools(mcp, _get_client):
 
             ### Meta ads
 
-            For users with ads access (included on usage-based plans; legacy plans need the Ads add-on), the user's Meta ads (boosted/dark posts) are included too.
+            For users with ads access (included on usage-based plans; on a legacy plan, switch to usage-based billing), the user's Meta ads (boosted/dark posts) are included too.
 
             There's one row per (ad, placement-with-comments). An ad that runs on both Facebook feed and Instagram feed produces up to two rows, since the Page dark post and the IG media have separate comment threads.
 
             Each ad row is flagged `isAd: true` with `adId` and `placement` (`id` is `{adId}:{placement}`). Filter with `platform`:
 
             - `?platform=metaads`: *only* ad rows.
-            - `facebook`/`instagram`: *organic* ...
+            - `facebook`/`instagram`: ...
 
             Args:
                 profile_id: Filter by profile ID
@@ -33171,7 +33171,7 @@ def register_generated_tools(mcp, _get_client):
 
         Zernio checks the token against the pixel on Snap's validate endpoint before saving it. The account then receives the conversion events you forward to it (`POST /v1/events`, forwarding rules). Connecting the same pixel again replaces its token.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             access_token: Conversions API token from the organization that owns the pixel. (required)
@@ -33215,7 +33215,7 @@ def register_generated_tools(mcp, _get_client):
 
         Zernio reads the key's account once to check it, then sends the events you forward to it (`POST /v1/events`, forwarding rules) to Klaviyo's Events API. Connecting the same account again replaces its key.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             api_key: Klaviyo private API key, starting with pk_. (required)
@@ -33259,7 +33259,7 @@ def register_generated_tools(mcp, _get_client):
 
         Each event you forward to one of its audiences (`POST /v1/events`, forwarding rules) adds the email as a transactional contact when it is new (an existing member keeps its status), tags it with the event name and records the event on it.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             api_key: Mailchimp API key, ending with its data center (e.g. -us6). (required)
@@ -33438,7 +33438,7 @@ def register_generated_tools(mcp, _get_client):
 
         Zernio reads the key's company from Attentive once to check it, then sends the events you forward to it to Attentive. Connecting the same company again replaces its key.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             api_key: API key of an Attentive custom app. (required)
@@ -33483,7 +33483,7 @@ def register_generated_tools(mcp, _get_client):
 
         Zernio lists the account's programs once to check the token, then sends the conversions you forward to it to `<programId>:<eventTypeId>`. Another event type of the same account is another forwarding rule with that `destinationId`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             account_sid: Account SID, starting with IR. (required)
@@ -33532,7 +33532,7 @@ def register_generated_tools(mcp, _get_client):
 
         Zernio checks the key with one test order (`isTest`, not tracked by Awin) before saving it. Events sent with `testCode` reach Awin the same way.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             api_key: Awin API key. (required)
@@ -33577,7 +33577,7 @@ def register_generated_tools(mcp, _get_client):
 
         The Trade Desk does not check either id when it receives events, so a wrong id loses conversions silently: check the tag's conversions in The Trade Desk after the first sends. Connecting the same tag again replaces its advertiser.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: tradedeskads
 
@@ -33627,7 +33627,7 @@ def register_generated_tools(mcp, _get_client):
 
         Zernio lists the partner's advertisers with the token before saving anything. Each advertiser becomes an ad account of the connection (`GET /v1/ads/accounts`), and `adAccountIds` keeps only some of them. The token is stored encrypted and never returned.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: tradedeskdsp
 
@@ -33729,7 +33729,7 @@ def register_generated_tools(mcp, _get_client):
 
         Outbrain counts an event only when its name equals the name of an Event-Based Conversion in Amplify, case included. Rename events in the forwarding rule when they differ.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             outbrain_marketer_id: Outbrain marketer id from Amplify, letters and digits. (required)
@@ -33773,7 +33773,7 @@ def register_generated_tools(mcp, _get_client):
 
         Criteo does not dedupe a server event against the same event from the browser OneTag, so send each event one way only. Your Criteo representative may need to turn on server-to-server events for the partner.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             criteo_partner_id: Criteo partner ID, digits only: the account your OneTag sets. (required)
@@ -33872,7 +33872,7 @@ def register_generated_tools(mcp, _get_client):
         - `eventId` is sent as Quora's `event_id`, so the same event from the Quora pixel and from Zernio counts once.
         - `Lead` maps to `GenerateLead`; `Purchase`, `CompleteRegistration`, `ViewContent`, `Search`, `AddToCart`, `AddToWishlist`, `InitiateCheckout` and `AddPaymentInfo` keep their names; `Generic` and `AppInstall` pass through.
 
-        Requires the Ads add-on.
+        Needs ads access: included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             access_token: The Conversion API token generated in Quora Ads Manager (Conversion API tab, Generate Token). (required)
@@ -36508,7 +36508,7 @@ def register_generated_tools(mcp, _get_client):
         `accountId`, this `datasetId` as `destinationId`, `actionSource` `business_messaging` and `messaging.channel`
         `messenger`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         The Page must be connected, or reconnected, so it grants the `page_events` permission. Without it the endpoint
         returns 422 asking the user to reconnect the Page.
@@ -36543,7 +36543,7 @@ def register_generated_tools(mcp, _get_client):
         pixel/dataset, live from Meta's Dataset Quality API. Web events only (a
         Meta limitation). Other platforms return 405, except Pinterest.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Pinterest (`pinterestads`): `destinationId` is the numeric ad account id. Rows come from
         Pinterest's Event Quality Score for Conversions API web events over the last 14 days,
@@ -36589,12 +36589,12 @@ def register_generated_tools(mcp, _get_client):
 
             Relays one or more events to the target ad platform's native Conversions API. The platform is inferred from the provided `accountId`.
 
-            Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+            Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             ### Supported platforms
 
             - Meta (`metaads`) via Graph API
-            - Google Ads (`googleads`) via Data Manager API ...
+            - Google Ads (`googleads`) via ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, reddit
 
@@ -36645,7 +36645,7 @@ def register_generated_tools(mcp, _get_client):
 
         It adjusts conversions previously uploaded via `POST /v1/ads/conversions`: retract them, restate their value, or enhance them with first-party data.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         ### Google Ads, Impact and Microsoft Ads only
 
@@ -36696,7 +36696,7 @@ def register_generated_tools(mcp, _get_client):
         included when Google has them for that action's type, e.g. `WEBPAGE`.
         Google-only; other platforms return `501`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         `adAccountId` (alias `customerId`) is optional: when omitted, it is resolved from the connection's
         accessible Google Ads customers, and the call fails with `400` when more than
@@ -36785,7 +36785,7 @@ def register_generated_tools(mcp, _get_client):
         Clears the cached list that `GET` on this resource would otherwise keep serving.
         Google-only; other platforms return `501`.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: google
 
@@ -37304,7 +37304,7 @@ def register_generated_tools(mcp, _get_client):
 
         The recommended way to send conversions. Sends conversion events once and forwards them to every destination saved for the profile, ad platforms, CRMs and email, affiliate or custom endpoints alike (see `POST /v1/events/forwarding-rules`), or to the `destinations` given in the request.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         ### Forwarding
 
@@ -37314,7 +37314,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Consent
 
-        Send each visitor's consent on the event (`events[].consent`) or for the whole request (`consent`), as Google Consent Mode's four signals. Zernio applies it per destination for visitors in the EEA, the UK and Switzerland, read from ...
+        Send each visitor's consent on the event (`events[].consent`) or for the whole request (`consent`), as Google Consent Mode's four signals. Zernio applies it per destination for visitors in the EEA, the UK and ...
 
         Platforms: meta, google, tiktok, linkedin, microsoft, x, pinterest, reddit, openai, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, campaignmanager360, tradedeskads, amazonads, googleanalytics, hubspot, salesforce, gohighlevel
 
@@ -37360,7 +37360,7 @@ def register_generated_tools(mcp, _get_client):
 
         Only conversions with more than one touch have a path. Without `profileId` it covers every profile you can access.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit for every profile you can access.
@@ -37398,7 +37398,7 @@ def register_generated_tools(mcp, _get_client):
 
         Revenue is what the orders are worth now (refunds taken off), summed across currencies as sent. Without `profileId` it covers every profile you can access.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit for every profile you can access.
@@ -37431,7 +37431,7 @@ def register_generated_tools(mcp, _get_client):
 
         A buyer is a hashed email, else external id, else phone. The first channel is the first touch's platform, else the first purchase's own campaign, else `none`. Values stay in each purchase's currency, one row per currency.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit for every profile you can access.
@@ -37466,7 +37466,7 @@ def register_generated_tools(mcp, _get_client):
 
         Without `profileId` it covers every profile you can access.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit to cover every profile you can access.
@@ -37496,7 +37496,7 @@ def register_generated_tools(mcp, _get_client):
 
         Without `profileId` it covers every profile you can access, summed across them.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit to cover every profile you can access, summed across them."""
@@ -37528,7 +37528,7 @@ def register_generated_tools(mcp, _get_client):
 
         An event sent to a destination counts once, on the day of its first send, by its latest outcome. Without `profileId` it covers every profile you can access. `eventName`, `sources` and `platform` narrow every figure.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit to cover every profile you can access, summed across them.
@@ -37565,7 +37565,7 @@ def register_generated_tools(mcp, _get_client):
 
         Without `profileId` it covers every profile you can access. Retracted events are left out.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             profile_id: The profile to read. Omit to cover every profile you can access."""
@@ -37589,7 +37589,7 @@ def register_generated_tools(mcp, _get_client):
 
         Returns one stored event of a profile (the latest copy of it) and, for each destination it was forwarded to, the newest send: `sent`, `retrying` (failed for now and queued again), `failed` (final) or `dropped` (left out on purpose, `errorCode` says why).
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Args:
             event_id: The `eventId` the event was sent with. (required)
@@ -46980,7 +46980,7 @@ def register_generated_tools(mcp, _get_client):
 
             Returns submitted Lead Gen leads for your team, newest-first, with keyset pagination on `cursor`.
 
-            Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+            Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             ### Meta (default)
 
@@ -46997,7 +46997,7 @@ def register_generated_tools(mcp, _get_client):
 
             ### LinkedIn
 
-            LinkedIn lead form responses are also stored and listed with the other networks (`platform: linkedin`), usually within 15 minutes, ...
+            LinkedIn lead form responses are also stored and listed with the other networks (`platform: linkedin`), usually ...
 
             Platforms: meta, google, linkedin
 
@@ -47055,7 +47055,7 @@ def register_generated_tools(mcp, _get_client):
 
         Every status is present, with 0 when no lead has it.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta
 
@@ -47100,7 +47100,7 @@ def register_generated_tools(mcp, _get_client):
 
         `{id}` is the Zernio lead id (`id` on `GET /v1/ads/leads`, `leadId` on `GET /v1/ads/lead-forms/{formId}/leads`) or the Meta `leadgenId` together with `accountId` in the body.
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         Platforms: meta, google, linkedin, tiktok
 
@@ -47244,7 +47244,7 @@ def register_generated_tools(mcp, _get_client):
 
             Meta: forms on the connected Facebook Page. Pass either the `metaads` ads connection (the Page is taken from the Facebook account linked to it) or the Facebook account itself. LinkedIn: forms owned by the ad account's Company Page. Pass `adAccountId` (LinkedIn forms are org-owned).
 
-            Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+            Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
             Platforms: meta, linkedin
 
@@ -47302,7 +47302,7 @@ def register_generated_tools(mcp, _get_client):
 
         The form content goes inside `platformSpecificData` for both platforms (the shape is selected by the accountId's platform).
 
-        Ads access is included on usage-based plans; legacy plans need the Ads add-on.
+        Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
         NOT idempotent: a retry creates a second form.
 
@@ -60355,16 +60355,16 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Check Ads add-on access",
+            title="Check ads access",
             readOnlyHint=True,
             destructiveHint=False,
             openWorldHint=False,
         )
     )
     def usage_get_ads_addon_access() -> str:
-        """Check Ads add-on access
+        """Check ads access
 
-        Whether the caller can use the Ads endpoints (boosts, campaigns and ad accounts), and what the ads add-on would cost on their plan.
+        Whether the caller can use the Ads endpoints (boosts, campaigns and ad accounts), and, on a legacy plan without ads, what ads would cost on that plan.
 
         A teammate inherits access from the team or workspace that pays (`inheritedFromRootUser`)."""
         client = _get_client()
