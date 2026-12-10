@@ -69599,13 +69599,22 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "analytics:read",
         "analytics:write",
     ),
-    "metrics_query_google_ads": ("ads:write",),
+    "metrics_query_google_ads": (
+        "ads:read",
+        "ads:write",
+    ),
     "metrics_query_google_analytics": (
         "analytics:read",
         "analytics:write",
     ),
-    "metrics_query_meta_ads": ("ads:write",),
-    "metrics_query_tik_tok_ads": ("ads:write",),
+    "metrics_query_meta_ads": (
+        "ads:read",
+        "ads:write",
+    ),
+    "metrics_query_tik_tok_ads": (
+        "ads:read",
+        "ads:write",
+    ),
     "phone_numbers_cancel_phone_number_port_in": ("messaging:write",),
     "phone_numbers_check_phone_number_availability": (
         "messaging:read",

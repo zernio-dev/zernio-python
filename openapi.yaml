@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.140803"
+  version: "1.20261210.175642"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -42146,7 +42146,7 @@ paths:
   /v1/metrics/platform-queries/meta-ads:
     post:
       x-resource-group: "ads"
-      x-oauth-scopes: ["ads:write"]
+      x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: queryMetaAds
       tags:
       - Metrics
@@ -42222,7 +42222,7 @@ paths:
   /v1/metrics/platform-queries/google-ads:
     post:
       x-resource-group: "ads"
-      x-oauth-scopes: ["ads:write"]
+      x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: queryGoogleAds
       tags:
       - Metrics
@@ -42297,7 +42297,7 @@ paths:
   /v1/metrics/platform-queries/tiktok-ads:
     post:
       x-resource-group: "ads"
-      x-oauth-scopes: ["ads:write"]
+      x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: queryTikTokAds
       tags:
       - Metrics
