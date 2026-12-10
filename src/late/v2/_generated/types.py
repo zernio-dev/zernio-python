@@ -619,6 +619,83 @@ class EmailSendFailedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class EmailOpenedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email_tracking"]]
+
+
+class EmailOpenedWebhookData(TypedDict, total=False):
+    object: Required[EmailTracking | EmailOpenedWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailOpenedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.opened"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailOpenedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class EmailLinkClickedWebhookDataClick(TypedDict, total=False):
+    url: Required[str]
+    linkIndex: Required[int]
+    clickedAt: Required[str]
+
+
+class EmailLinkClickedWebhookData(TypedDict, total=False):
+    click: Required[EmailLinkClickedWebhookDataClick]
+    object: Required[EmailTracking | EmailOpenedWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailLinkClickedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.link_clicked"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailLinkClickedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class EmailThreadRepliedWebhookDataReplyFromOption1(TypedDict, total=False):
+    email: Required[str]
+    name: str | None
+
+
+class EmailThreadRepliedWebhookDataReplyClean(TypedDict, total=False):
+    text: Required[str]
+    status: Required[Literal["stripped", "unchanged", "fallback"]]
+
+
+EmailThreadRepliedWebhookDataReply = TypedDict(
+    "EmailThreadRepliedWebhookDataReply",
+    {
+        "messageId": "Required[str]",
+        "from": "Required[EmailThreadRepliedWebhookDataReplyFromOption1 | None]",
+        "receivedAt": "Required[str]",
+        "clean": "Required[EmailThreadRepliedWebhookDataReplyClean]",
+    },
+    total=False,
+)
+
+
+class EmailThreadRepliedWebhookData(TypedDict, total=False):
+    reply: Required[EmailThreadRepliedWebhookDataReply]
+    object: Required[EmailTracking | EmailOpenedWebhookDataObjectOption2]
+    legId: str
+
+
+class EmailThreadRepliedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email.thread_replied"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[EmailThreadRepliedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class WhatsAppAccountStatusUpdatedWebhookDataStatusRestrictionsItem(
     TypedDict, total=False
 ):
@@ -1386,6 +1463,26 @@ class EmailFolder(TypedDict, total=False):
     wellKnown: Literal["inbox", "sent", "drafts", "trash", "spam", "archive"]
     unreadCount: float
     totalCount: float
+
+
+class EmailTracking(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    messageId: Required[str | None]
+    threadId: Required[str | None]
+    trackOpens: Required[bool]
+    trackLinks: Required[bool]
+    trackReplies: Required[bool]
+    links: Required[list[str]]
+    metadata: Required[dict[str, str] | None]
+    openCount: Required[int]
+    firstOpenedAt: Required[str | None]
+    lastOpenedAt: Required[str | None]
+    clickCount: Required[int]
+    replyCount: Required[int]
+    bounceCount: Required[int]
+    createdAt: Required[str]
+    updatedAt: Required[str]
 
 
 class AddressBookPerson(TypedDict, total=False):
@@ -13795,6 +13892,7 @@ class TeamMember(TypedDict, total=False):
     disabledResourceGroups: Required[list[str]]
     createdAt: Required[str | None]
     lastLoginAt: Required[str | None]
+    joinedAt: Required[str | None]
 
 
 class RemovedTeamMemberRemovedUser(TypedDict, total=False):
@@ -28754,6 +28852,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "email.updated",
                 "email.deleted",
                 "email.send_failed",
+                "email.opened",
+                "email.link_clicked",
+                "email.thread_replied",
                 "workflow.run.started",
                 "workflow.run.completed",
                 "workflow.run.failed",
@@ -28964,6 +29065,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "email.updated",
             "email.deleted",
             "email.send_failed",
+            "email.opened",
+            "email.link_clicked",
+            "email.thread_replied",
             "workflow.run.started",
             "workflow.run.completed",
             "workflow.run.failed",
@@ -31872,6 +31976,8 @@ ListEmailThreadsQuery: TypeAlias = ListEmailMessagesQuery
 ListEmailThreadsItem: TypeAlias = EmailThread
 DownloadEmailAttachmentQuery: TypeAlias = ListEmailSendAsQuery
 ListEmailFoldersQuery: TypeAlias = ListEmailSendAsQuery
+GetEmailTrackingQuery: TypeAlias = ListEmailSendAsQuery
+GetEmailTrackingResponse: TypeAlias = EmailTracking
 ListAddressBookGroupsQuery: TypeAlias = ListEmailSendAsQuery
 GetConnectionSettingsResponse: TypeAlias = ConnectionSettings
 UpdateConnectionSettingsResponse: TypeAlias = ConnectionSettings
@@ -35239,7 +35345,13 @@ __all__ = [
     "EmailFolder",
     "EmailLabel",
     "EmailLabelColorOption1",
+    "EmailLinkClickedWebhook",
+    "EmailLinkClickedWebhookData",
+    "EmailLinkClickedWebhookDataClick",
     "EmailMessage",
+    "EmailOpenedWebhook",
+    "EmailOpenedWebhookData",
+    "EmailOpenedWebhookDataObjectOption2",
     "EmailSendAsIdentity",
     "EmailSendAsIdentitySignatureOption1",
     "EmailSendFailedWebhook",
@@ -35251,7 +35363,13 @@ __all__ = [
     "EmailSharedMailbox",
     "EmailSignature",
     "EmailThread",
+    "EmailThreadRepliedWebhook",
+    "EmailThreadRepliedWebhookData",
+    "EmailThreadRepliedWebhookDataReply",
+    "EmailThreadRepliedWebhookDataReplyClean",
+    "EmailThreadRepliedWebhookDataReplyFromOption1",
     "EmailThreadWithMessages",
+    "EmailTracking",
     "EmailUpdatedWebhook",
     "EmailUpdatedWebhookData",
     "EmailUpdatedWebhookDataChangesOption1",
@@ -35678,6 +35796,8 @@ __all__ = [
     "GetEmailSignatureResponse",
     "GetEmailThreadQuery",
     "GetEmailThreadResponse",
+    "GetEmailTrackingQuery",
+    "GetEmailTrackingResponse",
     "GetEventsConversionPathsQuery",
     "GetEventsConversionPathsResponse",
     "GetEventsConversionPathsResponseMeta",

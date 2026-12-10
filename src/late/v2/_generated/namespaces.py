@@ -4844,6 +4844,40 @@ class EmailNamespace:
             ),
         )
 
+    def get_email_tracking(
+        self,
+        *,
+        tracking_id: str,
+        query: t.GetEmailTrackingQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetEmailTrackingResponse:
+        return cast(
+            "t.GetEmailTrackingResponse",
+            self._transport.send(
+                operation_id="getEmailTracking",
+                path={"trackingId": tracking_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_email_tracking(
+        self,
+        *,
+        tracking_id: str,
+        query: t.GetEmailTrackingQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetEmailTrackingResponse:
+        return cast(
+            "t.GetEmailTrackingResponse",
+            await self._transport.asend(
+                operation_id="getEmailTracking",
+                path={"trackingId": tracking_id},
+                query=query,
+                options=options,
+            ),
+        )
+
 
 class AddressBookNamespace:
     def __init__(self, transport: Transport) -> None:

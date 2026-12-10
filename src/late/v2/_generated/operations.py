@@ -96,6 +96,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         binary=True,
     ),
     "listEmailFolders": OperationSpec(method="GET", path="/email/folders"),
+    "getEmailTracking": OperationSpec(
+        method="GET", path="/email/tracking/{trackingId}"
+    ),
     "searchAddressBookPeople": OperationSpec(method="GET", path="/address-book/people"),
     "listAddressBookGroups": OperationSpec(method="GET", path="/address-book/groups"),
     "getConnectionSettings": OperationSpec(method="GET", path="/connections/settings"),
