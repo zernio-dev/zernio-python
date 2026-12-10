@@ -63475,6 +63475,9 @@ def register_generated_tools(mcp, _get_client):
         backfills the mirror from Meta's full list). Constant-time regardless
         of blocklist size.
 
+        While the mirror is still being copied from Meta, the call answers 503
+        with Retry-After instead of a non-definitive answer.
+
         Args:
             account_id: (required)
             user: Consumer wa_id or E.164 phone (leading + optional) (required)"""

@@ -6783,6 +6783,8 @@ class CampaignListItemMetrics(TypedDict, total=False):
     video6SecWatchedActions: Required[float]
     video6SecFocusedViews: Required[float]
     costPerThruplay: Required[float]
+    follows: Required[float | None]
+    costPerFollow: Required[float | None]
 
 
 class CampaignListItemDailyItem(TypedDict, total=False):
@@ -6827,6 +6829,8 @@ class CampaignListItemDailyItem(TypedDict, total=False):
     qualityRanking: str
     engagementRateRanking: str
     conversionRateRanking: str
+    follows: Required[float | None]
+    costPerFollow: Required[float | None]
 
 
 class CampaignListItemAdSetsItemAdsItem(TypedDict, total=False):
@@ -22963,6 +22967,8 @@ class GetAdMetricsResponseDataItemSummary(TypedDict, total=False):
     engagementRateRanking: str
     conversionRateRanking: str
     videoTotalWatchTime: float
+    follows: Required[float | None]
+    costPerFollow: Required[float | None]
 
 
 class GetAdMetricsResponseDataItem(TypedDict, total=False):
@@ -23055,6 +23061,8 @@ class GetCampaignMetricsResponseDataItemMetrics(TypedDict, total=False):
     costPerThruplay: float
     externalWebsiteConversions: float | None
     oneClickLeads: float | None
+    follows: float | None
+    costPerFollow: float | None
 
 
 class GetCampaignMetricsResponseDataItemDailyItem(TypedDict, total=False):
@@ -23097,6 +23105,8 @@ class GetCampaignMetricsResponseDataItemDailyItem(TypedDict, total=False):
     costPerThruplay: float
     externalWebsiteConversions: float | None
     oneClickLeads: float | None
+    follows: float | None
+    costPerFollow: float | None
     date: Required[str]
 
 

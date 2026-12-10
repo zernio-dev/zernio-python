@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.182834"
+  version: "1.20261210.190158"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -93181,6 +93181,9 @@ paths:
         sync by the block/unblock endpoints; the first call per account
         backfills the mirror from Meta's full list). Constant-time regardless
         of blocklist size.
+
+        While the mirror is still being copied from Meta, the call answers 503
+        with Retry-After instead of a non-definitive answer.
       security:
         - bearerAuth: []
       parameters:
@@ -93201,6 +93204,7 @@ paths:
         '404': { description: WhatsApp account not found }
         '409': { $ref: '#/components/responses/AccountConnectionRequiredOrParked' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
 
   /v1/whatsapp/block-users:
     get:
