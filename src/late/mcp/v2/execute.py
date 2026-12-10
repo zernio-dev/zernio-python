@@ -27,6 +27,7 @@ from late.mcp.v2.input_schema import (
 )
 
 if TYPE_CHECKING:
+    from late.mcp.v2.slim import Shape
     from late.mcp.v2.spec import JsonObject, Operation
 
 API_URL_ENV = "ZERNIO_V2_API_URL"
@@ -222,7 +223,12 @@ def _error_of(response: httpx.Response) -> JsonObject:
     return error if isinstance(error, dict) else {}
 
 
-def answer_text(response: httpx.Response, request: PreparedRequest) -> str:
+def answer_text(
+    response: httpx.Response,
+    request: PreparedRequest,
+    *,
+    shape: Shape | None = None,
+) -> str:
     if response.status_code >= 400:
         raise ToolError(_error_text(response, request)) from _api_error(response)
     if _is_file(response):
@@ -232,7 +238,7 @@ def answer_text(response: httpx.Response, request: PreparedRequest) -> str:
         return format_payload(_accepted_answer(response, body))
     if body is None:
         return format_payload({"status": response.status_code})
-    return format_payload(body)
+    return format_payload(body if shape is None else shape(body))
 
 
 def _is_file(response: httpx.Response) -> bool:

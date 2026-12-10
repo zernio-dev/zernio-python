@@ -37,6 +37,7 @@ from late.mcp.v2.input_schema import (
 )
 from late.mcp.v2.operation_tools import OperationToolsTransform
 from late.mcp.v2.resources import register_resources
+from late.mcp.v2.slim import Shape, agent_request, listed_with_agent_defaults
 from late.mcp.v2.spec import (
     SNAPSHOT_SOURCE,
     JsonObject,
@@ -182,7 +183,13 @@ class Executor:
         operation_id = name if name in self.spec.operations else self._by_name.get(name)
         return self.spec.operations.get(operation_id) if operation_id else None
 
-    async def run(self, operation: Operation, arguments: JsonObject) -> str:
+    async def run(
+        self,
+        operation: Operation,
+        arguments: JsonObject,
+        *,
+        shape: Shape | None = None,
+    ) -> str:
         arguments = with_body_fields_folded(operation, arguments)
         problems = self.schemas.problems(operation.operation_id, arguments)
         if problems:
@@ -199,7 +206,7 @@ class Executor:
             )
         request = prepare_request(operation, arguments)
         response = await send(request, bearer=caller_bearer())
-        return answer_text(response, request)
+        return answer_text(response, request, shape=shape)
 
 
 class OperationTool(Tool):
@@ -211,7 +218,10 @@ class OperationTool(Tool):
         tool = cls(
             name=tool_name(operation.operation_id),
             description=describe(operation),
-            parameters=executor.schemas.listed_schema(operation.operation_id),
+            parameters=listed_with_agent_defaults(
+                operation.operation_id,
+                executor.schemas.listed_schema(operation.operation_id),
+            ),
             annotations=annotations_of(operation),
             meta=oauth_meta(operation),
         )
@@ -220,7 +230,8 @@ class OperationTool(Tool):
         return tool
 
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
-        text = await self._executor.run(self._operation, arguments)
+        sent, shape = agent_request(self._operation.operation_id, arguments)
+        text = await self._executor.run(self._operation, sent, shape=shape)
         return ToolResult(content=[TextContent(type="text", text=text)])
 
 
