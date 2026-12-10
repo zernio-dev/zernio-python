@@ -8466,6 +8466,183 @@ class WhatsAppTemplateStatusUpdatedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class SmsRegistrationActionRequiredWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["sms_registration"]]
+
+
+class SmsRegistrationActionRequiredWebhookData(TypedDict, total=False):
+    reason: Required[
+        Literal["changes_requested", "otp_required", "carrier_info_required"]
+    ]
+    message: str
+    object: Required[
+        SmsRegistration | SmsRegistrationActionRequiredWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class SmsRegistrationActionRequiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["sms.registration.action_required"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[SmsRegistrationActionRequiredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class SmsRegistrationStatusUpdatedWebhookData(TypedDict, total=False):
+    status: Required[
+        Literal[
+            "changes_requested",
+            "requested",
+            "pending",
+            "approved",
+            "rejected",
+            "deactivated",
+        ]
+    ]
+    reason: str
+    object: Required[
+        SmsRegistration | SmsRegistrationActionRequiredWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class SmsRegistrationStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["sms.registration.status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[SmsRegistrationStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class RcsAgentStatusUpdatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["rcs_agent"]]
+
+
+class RcsAgentStatusUpdatedWebhookData(TypedDict, total=False):
+    status: Required[str]
+    reason: str
+    object: Required[RcsAgent | RcsAgentStatusUpdatedWebhookDataObjectOption2]
+    legId: str
+
+
+class RcsAgentStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["rcs.agent.status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[RcsAgentStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class BrandedCallingIdentityActionRequiredWebhookDataObjectOption2(
+    TypedDict, total=False
+):
+    id: Required[str]
+    type: Required[Literal["branded_calling_identity"]]
+
+
+class BrandedCallingIdentityActionRequiredWebhookData(TypedDict, total=False):
+    reason: Required[
+        Literal[
+            "changes_requested",
+            "email_code",
+            "rejected",
+            "infringement_claim",
+            "expired",
+        ]
+    ]
+    message: str
+    object: Required[
+        BrandedCallingIdentity
+        | BrandedCallingIdentityActionRequiredWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class BrandedCallingIdentityActionRequiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["branded_calling.identity.action_required"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BrandedCallingIdentityActionRequiredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class BrandedCallingIdentityStatusUpdatedWebhookData(TypedDict, total=False):
+    status: Required[str]
+    reason: str
+    object: Required[
+        BrandedCallingIdentity
+        | BrandedCallingIdentityActionRequiredWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class BrandedCallingIdentityStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["branded_calling.identity.status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BrandedCallingIdentityStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class BrandedCallingNumberStatusUpdatedWebhookDataNumber(TypedDict, total=False):
+    phoneNumberId: Required[str]
+    phoneNumber: Required[str]
+    status: Required[str]
+
+
+class BrandedCallingNumberStatusUpdatedWebhookData(TypedDict, total=False):
+    number: Required[BrandedCallingNumberStatusUpdatedWebhookDataNumber]
+    reason: str
+    object: Required[
+        BrandedCallingIdentity
+        | BrandedCallingIdentityActionRequiredWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class BrandedCallingNumberStatusUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["branded_calling.number.status_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BrandedCallingNumberStatusUpdatedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class PhoneNumberStockAvailableWebhookDataTypesItem(TypedDict, total=False):
+    numberType: Required[str]
+    availableCount: Required[int]
+
+
+class PhoneNumberStockAvailableWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["stock_watch"]]
+
+
+class PhoneNumberStockAvailableWebhookData(TypedDict, total=False):
+    types: Required[list[PhoneNumberStockAvailableWebhookDataTypesItem]]
+    areaName: str
+    object: Required[StockWatch | PhoneNumberStockAvailableWebhookDataObjectOption2]
+    legId: str
+
+
+class PhoneNumberStockAvailableWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["phone_number.stock_available"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[PhoneNumberStockAvailableWebhookData]
+    dataTruncated: Literal[True]
+
+
 class DiscordMemberUser(TypedDict, total=False):
     id: Required[str]
     username: str
@@ -8711,6 +8888,58 @@ class SharedWhatsAppSandboxOption1(TypedDict, total=False):
     phoneNumber: Required[str]
     accountId: Required[str | None]
     template: Required[SharedWhatsAppSandboxOption1Template]
+
+
+class StockWatch(TypedDict, total=False):
+    id: Required[str]
+    country: Required[str]
+    countryName: Required[str | None]
+    numberType: Required[str | None]
+    areaCode: Required[str | None]
+    createdAt: Required[str]
+
+
+class BrandedCallingIdentityAuthorizer(TypedDict, total=False):
+    name: Required[str | None]
+    email: Required[str | None]
+
+
+class BrandedCallingIdentityRejectionReasonsItem(TypedDict, total=False):
+    code: Required[str]
+    title: Required[str]
+    detail: Required[str]
+    message: str | None
+
+
+class BrandedCallingIdentityNumbersItem(TypedDict, total=False):
+    phoneNumberId: Required[str]
+    phoneNumber: Required[str]
+    status: Required[str]
+    rejectionReason: Required[BrandedCallingIdentityRejectionReasonsItem | None]
+    verifiedAt: Required[str | None]
+    addedAt: Required[str | None]
+
+
+class BrandedCallingIdentity(TypedDict, total=False):
+    id: Required[str]
+    businessId: Required[str]
+    displayName: Required[str]
+    callReasons: Required[list[str]]
+    callReasonsPreApproved: Required[bool | None]
+    logoUrl: Required[str | None]
+    authorizer: Required[BrandedCallingIdentityAuthorizer]
+    references: Required[JsonValue]
+    status: Required[str]
+    rejectionReasons: Required[list[BrandedCallingIdentityRejectionReasonsItem]]
+    reviewNote: Required[str | None]
+    reviewRequest: Required[JsonValue]
+    emailVerifiedAt: Required[str | None]
+    submittedAt: Required[str | None]
+    verifiedAt: Required[str | None]
+    expiringAt: Required[str | None]
+    numbers: Required[list[BrandedCallingIdentityNumbersItem]]
+    createdAt: Required[str | None]
+    updatedAt: Required[str | None]
 
 
 class RcsBrand(TypedDict, total=False):
@@ -24182,17 +24411,8 @@ class RotateSipTrunkCredentialsResponse(TypedDict, total=False):
     digestPassword: Required[str]
 
 
-class ListStockWatchesResponseDataItem(TypedDict, total=False):
-    id: Required[str]
-    country: Required[str]
-    countryName: Required[str | None]
-    numberType: Required[str | None]
-    areaCode: Required[str | None]
-    createdAt: Required[str]
-
-
 class ListStockWatchesResponse(TypedDict, total=False):
-    data: Required[list[ListStockWatchesResponseDataItem]]
+    data: Required[list[StockWatch]]
 
 
 class CreateStockWatchBody(TypedDict, total=False):
@@ -24485,57 +24705,8 @@ class CheckBrandedCallingIdentityResponse(TypedDict, total=False):
     findings: Required[list[CheckBrandedCallingIdentityResponseFindingsItem]]
 
 
-class ListBrandedCallingIdentitiesResponseDataItemAuthorizer(TypedDict, total=False):
-    name: Required[str | None]
-    email: Required[str | None]
-
-
-class ListBrandedCallingIdentitiesResponseDataItemRejectionReasonsItem(
-    TypedDict, total=False
-):
-    code: Required[str]
-    title: Required[str]
-    detail: Required[str]
-    message: str | None
-
-
-class ListBrandedCallingIdentitiesResponseDataItemNumbersItem(TypedDict, total=False):
-    phoneNumberId: Required[str]
-    phoneNumber: Required[str]
-    status: Required[str]
-    rejectionReason: Required[
-        ListBrandedCallingIdentitiesResponseDataItemRejectionReasonsItem | None
-    ]
-    verifiedAt: Required[str | None]
-    addedAt: Required[str | None]
-
-
-class ListBrandedCallingIdentitiesResponseDataItem(TypedDict, total=False):
-    id: Required[str]
-    businessId: Required[str]
-    displayName: Required[str]
-    callReasons: Required[list[str]]
-    callReasonsPreApproved: Required[bool | None]
-    logoUrl: Required[str | None]
-    authorizer: Required[ListBrandedCallingIdentitiesResponseDataItemAuthorizer]
-    references: Required[JsonValue]
-    status: Required[str]
-    rejectionReasons: Required[
-        list[ListBrandedCallingIdentitiesResponseDataItemRejectionReasonsItem]
-    ]
-    reviewNote: Required[str | None]
-    reviewRequest: Required[JsonValue]
-    emailVerifiedAt: Required[str | None]
-    submittedAt: Required[str | None]
-    verifiedAt: Required[str | None]
-    expiringAt: Required[str | None]
-    numbers: Required[list[ListBrandedCallingIdentitiesResponseDataItemNumbersItem]]
-    createdAt: Required[str | None]
-    updatedAt: Required[str | None]
-
-
 class ListBrandedCallingIdentitiesResponse(TypedDict, total=False):
-    data: Required[list[ListBrandedCallingIdentitiesResponseDataItem]]
+    data: Required[list[BrandedCallingIdentity]]
 
 
 class UpdateBrandedCallingIdentityBodyReviewAnswersValue(TypedDict, total=False):
@@ -24558,7 +24729,7 @@ class SendBrandedCallingEmailVerificationResponse(TypedDict, total=False):
 
 
 class ListBrandedCallingIdentityNumbersResponse(TypedDict, total=False):
-    data: Required[list[ListBrandedCallingIdentitiesResponseDataItemNumbersItem]]
+    data: Required[list[BrandedCallingIdentityNumbersItem]]
 
 
 class AddBrandedCallingIdentityNumbersBodySignature(TypedDict, total=False):
@@ -27518,6 +27689,13 @@ class CreateWebhookBody(TypedDict, total=False):
                 "managed_ads.verification.action_needed",
                 "managed_ads.verification.verified",
                 "managed_ads.ad.review",
+                "sms.registration.action_required",
+                "sms.registration.status_updated",
+                "rcs.agent.status_updated",
+                "branded_calling.identity.action_required",
+                "branded_calling.identity.status_updated",
+                "branded_calling.number.status_updated",
+                "phone_number.stock_available",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -27681,6 +27859,13 @@ class UpdateWebhookBody(TypedDict, total=False):
             "managed_ads.verification.action_needed",
             "managed_ads.verification.verified",
             "managed_ads.ad.review",
+            "sms.registration.action_required",
+            "sms.registration.status_updated",
+            "rcs.agent.status_updated",
+            "branded_calling.identity.action_required",
+            "branded_calling.identity.status_updated",
+            "branded_calling.number.status_updated",
+            "phone_number.stock_available",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -31520,20 +31705,12 @@ GetBrandedCallingBusinessResponse: TypeAlias = (
 )
 DeleteBrandedCallingBusinessResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 CreateBrandedCallingIdentityBody: TypeAlias = CheckBrandedCallingIdentityBody
-CreateBrandedCallingIdentityResponse: TypeAlias = (
-    ListBrandedCallingIdentitiesResponseDataItem
-)
-GetBrandedCallingIdentityResponse: TypeAlias = (
-    ListBrandedCallingIdentitiesResponseDataItem
-)
-UpdateBrandedCallingIdentityResponse: TypeAlias = (
-    ListBrandedCallingIdentitiesResponseDataItem
-)
+CreateBrandedCallingIdentityResponse: TypeAlias = BrandedCallingIdentity
+GetBrandedCallingIdentityResponse: TypeAlias = BrandedCallingIdentity
+UpdateBrandedCallingIdentityResponse: TypeAlias = BrandedCallingIdentity
 DeleteBrandedCallingIdentityResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 VerifyBrandedCallingEmailBody: TypeAlias = ConfirmManagedBusinessEmailBody
-VerifyBrandedCallingEmailResponse: TypeAlias = (
-    ListBrandedCallingIdentitiesResponseDataItem
-)
+VerifyBrandedCallingEmailResponse: TypeAlias = BrandedCallingIdentity
 AddBrandedCallingIdentityNumbersResponse: TypeAlias = (
     ListBrandedCallingIdentityNumbersResponse
 )
@@ -32579,6 +32756,18 @@ __all__ = [
     "BlueskyPostLeg",
     "BookmarkXTweetBody",
     "BookmarkXTweetResponse",
+    "BrandedCallingIdentity",
+    "BrandedCallingIdentityActionRequiredWebhook",
+    "BrandedCallingIdentityActionRequiredWebhookData",
+    "BrandedCallingIdentityActionRequiredWebhookDataObjectOption2",
+    "BrandedCallingIdentityAuthorizer",
+    "BrandedCallingIdentityNumbersItem",
+    "BrandedCallingIdentityRejectionReasonsItem",
+    "BrandedCallingIdentityStatusUpdatedWebhook",
+    "BrandedCallingIdentityStatusUpdatedWebhookData",
+    "BrandedCallingNumberStatusUpdatedWebhook",
+    "BrandedCallingNumberStatusUpdatedWebhookData",
+    "BrandedCallingNumberStatusUpdatedWebhookDataNumber",
     "Broadcast",
     "BroadcastRecipient",
     "BroadcastRecipientImportJob",
@@ -34933,10 +35122,6 @@ __all__ = [
     "ListBrandedCallingBusinessesResponseDataItemOrganizationContactOption1",
     "ListBrandedCallingCallReasonsResponse",
     "ListBrandedCallingIdentitiesResponse",
-    "ListBrandedCallingIdentitiesResponseDataItem",
-    "ListBrandedCallingIdentitiesResponseDataItemAuthorizer",
-    "ListBrandedCallingIdentitiesResponseDataItemNumbersItem",
-    "ListBrandedCallingIdentitiesResponseDataItemRejectionReasonsItem",
     "ListBrandedCallingIdentityNumbersResponse",
     "ListBroadcastRecipientsItem",
     "ListBroadcastRecipientsQuery",
@@ -35265,7 +35450,6 @@ __all__ = [
     "ListSoundsQuery",
     "ListSoundsResponse",
     "ListStockWatchesResponse",
-    "ListStockWatchesResponseDataItem",
     "ListStoreCatalogSyncsResponse",
     "ListStoreChannelsResponse",
     "ListStoreCustomersItem",
@@ -35618,6 +35802,10 @@ __all__ = [
     "PayoutBatchItemsItemTransferOption1",
     "PayoutBatchPreview",
     "PendingInvitation",
+    "PhoneNumberStockAvailableWebhook",
+    "PhoneNumberStockAvailableWebhookData",
+    "PhoneNumberStockAvailableWebhookDataObjectOption2",
+    "PhoneNumberStockAvailableWebhookDataTypesItem",
     "PickerSession",
     "PinDiscordMessageBody",
     "PinDiscordMessageResponse",
@@ -35771,6 +35959,9 @@ __all__ = [
     "RaiseCreatorCampaignBudgetBody",
     "RaiseCreatorCampaignBudgetResponse",
     "RcsAgent",
+    "RcsAgentStatusUpdatedWebhook",
+    "RcsAgentStatusUpdatedWebhookData",
+    "RcsAgentStatusUpdatedWebhookDataObjectOption2",
     "RcsBrand",
     "RcsCapability",
     "RcsCard",
@@ -36029,6 +36220,9 @@ __all__ = [
     "SmsCarrierOptOut",
     "SmsNumberLookup",
     "SmsRegistration",
+    "SmsRegistrationActionRequiredWebhook",
+    "SmsRegistrationActionRequiredWebhookData",
+    "SmsRegistrationActionRequiredWebhookDataObjectOption2",
     "SmsRegistrationCheck",
     "SmsRegistrationCheckAdvisoriesItem",
     "SmsRegistrationCheckComposed",
@@ -36037,6 +36231,8 @@ __all__ = [
     "SmsRegistrationLink",
     "SmsRegistrationReviewRequest",
     "SmsRegistrationReviewRequestPointsItem",
+    "SmsRegistrationStatusUpdatedWebhook",
+    "SmsRegistrationStatusUpdatedWebhookData",
     "SmsRegistrationSubmission",
     "SmsRegistrationThroughput",
     "SmsSenderId",
@@ -36070,6 +36266,7 @@ __all__ = [
     "StartedSupportRunJob",
     "StartedSupportRunJobResultOption1",
     "StartedSupportRunJobRun",
+    "StockWatch",
     "StopManagedAdAccountSpendQuery",
     "StopManagedAdAccountSpendResponse",
     "Store",
