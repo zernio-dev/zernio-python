@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.21025"
+  version: "1.20261210.32132"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -1970,6 +1970,8 @@ components:
         7. The member behind the key has read-only access (viewer or approver) and the operation writes: the error reads "Your access is read-only." An approver can only approve or reject the posts of their profiles. Fix: a key of a member with write access.
 
         Cases 1 to 5 are restricted keys (zrk_ prefix). An OAuth grant is refused the same way when its scopes do not cover the resource group. `required_group` is set when a resource group is the reason.
+
+        An AI app's connection (OAuth) is refused in one line that names the area it lacks and where to get it: reconnecting Zernio in the app when that grants the area, otherwise the Zernio dashboard or an API key with the area enabled.
       content:
         application/json:
           schema:
@@ -130813,9 +130815,26 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403': { $ref: '#/components/responses/AdsAccessRequired' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/IdempotencyKeyInFlightOrParked' }
+        '409':
+          description: |-
+            - `idempotency_conflict`: a request with this Idempotency-Key is still in progress. Retry with the same key after `Retry-After` seconds; the retry answers the first request's result.
+            - `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
+          headers:
+            Retry-After:
+              description: 'On `idempotency_conflict`: seconds to wait before retrying with the same key.'
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '413': { $ref: '#/components/responses/EventsBodyTooLarge' }
-        '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
+        '422':
+          description: |-
+            `idempotency_key_reused`: this Idempotency-Key was already used with a different body. Use a new key for a new request.
+
+            An event is identified by its `eventId`, not by the key: to change the value of an event the first request already sent, call `PATCH /v1/events/{eventId}` instead of sending it again. `details.eventIds` lists the event ids of this request (up to 10) and `details.patchPath` the call, such as `PATCH /v1/events/order_1042`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429': { $ref: '#/components/responses/EventQuotaExceeded' }
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
   /v1/events/paths:
@@ -131713,7 +131732,8 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: |-
-            The profile already sends events to this destination (code `invalid_resource_state`).
+            The profile already sends events to this destination (code `invalid_resource_state`). `details.ruleId` (also `details.existingId`) is
+            that rule and `details.patchPath` the call that changes it, `PATCH /v1/events/forwarding-rules/{ruleId}`.
 
             `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
           content:
@@ -131849,7 +131869,9 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: |-
-            The profile already forwards events to this destination (code `invalid_resource_state`).
+            The profile already forwards events to this destination (code `invalid_resource_state`). `details.ruleId` (also `details.existingId`) is
+            that rule and `details.patchPath` the call that changes it, such as `PATCH /v1/events/forwarding-rules/{ruleId}`; the message ends with
+            `Already exists: PATCH /v1/events/forwarding-rules/{ruleId}.`
 
             `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
           content:
@@ -132089,10 +132111,13 @@ paths:
           description: |
             - The store already has a site (code `store_already_tracked`, with `details.siteId`).
             - The workspace already tracks the `url` with another site, profile or install method (code `site_already_tracked`, with `details.siteId` when the caller can see it).
+            - The Tag Manager container already publishes another site (code `invalid_resource_state`, `param: tagManagerContainer`, with `details.siteId` when it is yours).
             - The store or an ad account in `adAccounts` must be reconnected (code `reconnect_required`).
             - An ad account in `adAccounts` has no destination Zernio can use or create (code `invalid_resource_state`).
 
             A link that fails after the site was created carries `details.siteId`.
+
+            On `store_already_tracked` and `site_already_tracked`, when the caller can see the existing site, `details.existingId` names it and `details.patchPath` is the call that changes it (`PATCH /v1/tracking-sites/{siteId}`), also at the end of the message (`Already exists: PATCH /v1/tracking-sites/{siteId}.`).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }

@@ -910,6 +910,10 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     appId: str
     accountCount: float
     siteId: str
+    ruleId: str
+    patchPath: str
+    eventIds: list[str]
+    accountProfileId: str
     phase: Literal["template_lookup"]
     status: str
     languages: list[str]
