@@ -12612,6 +12612,62 @@ class CreatorPortalPayoutLogin(TypedDict, total=False):
     url: Required[str]
 
 
+class VerificationApprovedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["verification"]]
+
+
+class VerificationApprovedWebhookData(TypedDict, total=False):
+    object: Required[Verification | VerificationApprovedWebhookDataObjectOption2]
+    legId: str
+
+
+class VerificationApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["verification.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[VerificationApprovedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class VerificationFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["verification.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[VerificationApprovedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class SupportRunCompletedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["support_run"]]
+
+
+class SupportRunCompletedWebhookData(TypedDict, total=False):
+    object: Required[SupportRun | SupportRunCompletedWebhookDataObjectOption2]
+    legId: str
+
+
+class SupportRunCompletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["support.run.completed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[SupportRunCompletedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class SupportRunFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["support.run.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[SupportRunCompletedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class Webhook(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
@@ -16269,6 +16325,44 @@ class AgenticOrder(TypedDict, total=False):
     firstName: str
     lastName: str
     attribution: dict[str, str]
+
+
+class TrackingSiteReadyWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["tracking_site"]]
+
+
+class TrackingSiteReadyWebhookData(TypedDict, total=False):
+    object: Required[TrackingSite | TrackingSiteReadyWebhookDataObjectOption2]
+    legId: str
+
+
+class TrackingSiteReadyWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["tracking_site.ready"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[TrackingSiteReadyWebhookData]
+    dataTruncated: Literal[True]
+
+
+class TrackingSiteStatusChangedWebhookData(TypedDict, total=False):
+    previousTrackingStatus: Required[
+        Literal[
+            "tag_not_installed", "ready", "choose_ad_account", "no_ad_account_linked"
+        ]
+    ]
+    object: Required[TrackingSite | TrackingSiteReadyWebhookDataObjectOption2]
+    legId: str
+
+
+class TrackingSiteStatusChangedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["tracking_site.status_changed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[TrackingSiteStatusChangedWebhookData]
+    dataTruncated: Literal[True]
 
 
 class ForwardingRuleValueOverride(TypedDict, total=False):
@@ -27696,6 +27790,12 @@ class CreateWebhookBody(TypedDict, total=False):
                 "branded_calling.identity.status_updated",
                 "branded_calling.number.status_updated",
                 "phone_number.stock_available",
+                "tracking_site.ready",
+                "tracking_site.status_changed",
+                "verification.approved",
+                "verification.failed",
+                "support.run.completed",
+                "support.run.failed",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -27866,6 +27966,12 @@ class UpdateWebhookBody(TypedDict, total=False):
             "branded_calling.identity.status_updated",
             "branded_calling.number.status_updated",
             "phone_number.stock_available",
+            "tracking_site.ready",
+            "tracking_site.status_changed",
+            "verification.approved",
+            "verification.failed",
+            "support.run.completed",
+            "support.run.failed",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -36321,7 +36427,11 @@ __all__ = [
     "SubmitPhoneNumberKycResponseAdvisoriesItem",
     "SubmitPhoneNumberKycResponseNumbersItem",
     "SupportRun",
+    "SupportRunCompletedWebhook",
+    "SupportRunCompletedWebhookData",
+    "SupportRunCompletedWebhookDataObjectOption2",
     "SupportRunDiagnosisOption1",
+    "SupportRunFailedWebhook",
     "SupportRunJob",
     "SupportRunSupportTicketOption1",
     "SupportRunUsage",
@@ -36385,8 +36495,13 @@ __all__ = [
     "TrackingSitePixelsItem",
     "TrackingSiteProxyOption1",
     "TrackingSiteProxyOption1GoogleTagsItem",
+    "TrackingSiteReadyWebhook",
+    "TrackingSiteReadyWebhookData",
+    "TrackingSiteReadyWebhookDataObjectOption2",
     "TrackingSiteSeenEvent",
     "TrackingSiteSetup",
+    "TrackingSiteStatusChangedWebhook",
+    "TrackingSiteStatusChangedWebhookData",
     "TrackingSiteTagCheck",
     "TrackingSiteTagCheckFailureOption1",
     "TrackingSiteTagCheckPublishedContainersItem",
@@ -36869,7 +36984,11 @@ __all__ = [
     "ValidateStoreOrderRefundBodyShippingOption2",
     "ValidateStoreOrderRefundResponse",
     "Verification",
+    "VerificationApprovedWebhook",
+    "VerificationApprovedWebhookData",
+    "VerificationApprovedWebhookDataObjectOption2",
     "VerificationCheck",
+    "VerificationFailedWebhook",
     "VerifiedKey",
     "VerifiedKeyKeyOption1",
     "VerifiedKeyLimits",
