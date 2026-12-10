@@ -534,3 +534,52 @@ async def test_async_throwing_hooks_do_not_break_the_call(waits: list[float]) ->
         )
     assert result["data"] == []
     assert waits == [1.0]
+
+
+@respx.mock
+def test_deadline_after_a_network_failure_has_no_request_id(
+    v2: V2Client, waits: list[float]
+) -> None:
+    respx.get(ACCOUNTS).mock(
+        side_effect=[unavailable(retry_after="0"), httpx.ConnectError("refused")]
+    )
+    with pytest.raises(ZernioV2Error) as caught:
+        v2.accounts.list_accounts(deadline=0.3)
+    assert caught.value.code == "deadline_exceeded"
+    assert caught.value.request_id is None
+    assert isinstance(caught.value.__cause__, ZernioV2Error)
+    assert caught.value.__cause__.code == "network_error"
+    assert waits == [0.0]
+
+
+@pytest.mark.usefixtures("waits")
+@respx.mock
+def test_cancel_after_a_network_failure_has_no_request_id(v2: V2Client) -> None:
+    cancel = threading.Event()
+
+    def refuse_and_cancel(_request: httpx.Request) -> httpx.Response:
+        cancel.set()
+        raise httpx.ConnectError("refused")
+
+    respx.get(ACCOUNTS).mock(
+        side_effect=[unavailable(retry_after="0"), refuse_and_cancel]
+    )
+    with pytest.raises(ZernioV2Error) as caught:
+        v2.accounts.list_accounts(cancel=cancel)
+    assert caught.value.code == "cancelled"
+    assert caught.value.request_id is None
+    assert isinstance(caught.value.__cause__, ZernioV2Error)
+    assert caught.value.__cause__.code == "network_error"
+
+
+@pytest.mark.parametrize(("value", "attempts"), [(True, 2), (False, 1)])
+@pytest.mark.usefixtures("waits")
+@respx.mock
+def test_client_max_retries_bool_keeps_its_int_meaning(
+    value: bool, attempts: int
+) -> None:
+    route = respx.get(ACCOUNTS).mock(return_value=unavailable())
+    v2 = Zernio(api_key="k", v2={"max_retries": value}).v2
+    with pytest.raises(ZernioV2Error):
+        v2.accounts.list_accounts()
+    assert route.call_count == attempts

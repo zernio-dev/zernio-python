@@ -186,9 +186,9 @@ class Call:
         return sent
 
     def failed(self, failure: Failure) -> float:
-        self.last_error = failure.error
-        if isinstance(failure, Refused):
+        if not self.cut_in_flight(failure):
             self.request_id = failure.error.request_id
+        self.last_error = failure.error
         plan, stop = self.decide(failure)
         self.report(
             status=failure.error.status,
@@ -200,6 +200,13 @@ class Call:
             raise stop or failure.error
         self.attempt += 1
         return plan.wait
+
+    def cut_in_flight(self, failure: Failure) -> bool:
+        return (
+            failure.error.code == "timeout"
+            and self.deadline is not None
+            and time.monotonic() >= self.deadline.at
+        )
 
     def decide(self, failure: Failure) -> tuple[RetryPlan, Exception | None]:
         plan = retry_plan(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 from ..client.base import BaseClient
@@ -9,7 +10,6 @@ from .send_request import (
     RequestInput,
     asend_request,
     normalize_timeout,
-    retries_or,
     send_request,
 )
 from .transport import Transport
@@ -101,9 +101,15 @@ def create_v2_client(
             base_url=settings.get("base_url", DEFAULT_BASE_URL),
             headers={"User-Agent": " ".join(filter(None, [user_agent, sdk_token]))},
             timeout=normalize_timeout(settings.get("timeout", DEFAULT_TIMEOUT_SECONDS)),
-            max_retries=retries_or(settings.get("max_retries"), DEFAULT_MAX_RETRIES),
+            max_retries=_max_retries(settings.get("max_retries")),
             transport=transport,
             deadline=normalize_timeout(settings.get("deadline")),
             on_attempt=settings.get("on_attempt"),
         )
     )
+
+
+def _max_retries(value: int | None) -> int:
+    if value is None or not math.isfinite(value) or value < 0:
+        return DEFAULT_MAX_RETRIES
+    return int(value)
