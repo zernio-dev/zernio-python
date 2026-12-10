@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261210.190158"
+  version: "1.20261210.202317"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -139215,7 +139215,6 @@ paths:
           required: false
           schema:
             type: string
-            default: event
             enum:
               - event
               - host
@@ -139233,7 +139232,7 @@ paths:
               - event_processing_results
               - event_total_counts
               - event_value_count
-          description: 'Meta only (400 on other platforms): aggregation dimension. Defaults to `event`.'
+          description: 'Meta only: aggregation dimension. Omit it for every other platform (sending it there is a 400). When omitted on Meta, the server uses `event`.'
         - { name: startTime, in: query, required: false, schema: { type: integer }, description: 'Unix seconds lower bound.' }
         - { name: endTime, in: query, required: false, schema: { type: integer }, description: 'Unix seconds upper bound.' }
       responses:

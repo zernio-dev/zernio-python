@@ -459,7 +459,7 @@ class TrackingTagsResource:
         tag_id: str,
         *,
         ad_account_id: str | None = None,
-        aggregation: str | None = "event",
+        aggregation: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
     ) -> dict[str, Any]:
@@ -840,7 +840,7 @@ class TrackingTagsResource:
         tag_id: str,
         *,
         ad_account_id: str | None = None,
-        aggregation: str | None = "event",
+        aggregation: str | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
     ) -> dict[str, Any]:

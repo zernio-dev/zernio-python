@@ -58950,7 +58950,8 @@ def register_generated_tools(mcp, _get_client):
             "event_processing_results",
             "event_total_counts",
             "event_value_count",
-        ] = "event",
+        ]
+        | None = None,
         start_time: int | None = None,
         end_time: int | None = None,
     ) -> str:
@@ -58987,7 +58988,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: (required)
             tag_id: Tag id (`TrackingTag.id`). (required)
             ad_account_id: Scopes the lookup on platforms whose tag ids live inside an ad account. Ignored elsewhere.
-            aggregation: Meta only (400 on other platforms): aggregation dimension. Defaults to `event`.
+            aggregation: Meta only: aggregation dimension. Omit it for every other platform (sending it there is a 400). When omitted on Meta, the server uses `event`.
             start_time: Unix seconds lower bound.
             end_time: Unix seconds upper bound."""
         client = _get_client()
