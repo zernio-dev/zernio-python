@@ -40,6 +40,12 @@ class NamedTools:
     over_cap: list[str]
 
 
+@dataclass(frozen=True)
+class AppToolNames:
+    widgets: Sequence[str] = ()
+    app_only: Sequence[str] = ()
+
+
 class OperationToolsTransform(Transform):
     def __init__(
         self,
@@ -49,6 +55,7 @@ class OperationToolsTransform(Transform):
         other_tools: Sequence[str],
         always_listed: Sequence[str] = (),
         explicit_tools: ExplicitTools = lambda: None,
+        app_tools: AppToolNames | None = None,
     ) -> None:
         super().__init__()
         self._explicit_tools = explicit_tools
@@ -61,8 +68,13 @@ class OperationToolsTransform(Transform):
             operation_id: tool_name(operation_id) for operation_id in operations
         }
         self._tool_of = tool_of
-        self._known_names = [*other_tools, *self._operation_by_tool]
-        self._known = frozenset(self._known_names)
+        self._app_tools = app_tools or AppToolNames()
+        self._known = frozenset([*other_tools, *self._operation_by_tool])
+        self._known_names = [
+            name
+            for name in [*other_tools, *self._operation_by_tool]
+            if name not in self._app_tools.app_only
+        ]
         self._served: dict[str, Tool] = {}
 
     def operation_tool(self, name: str) -> Tool | None:
@@ -84,12 +96,24 @@ class OperationToolsTransform(Transform):
         if requested == [ALL_TOOLS]:
             return [*tools, *self._unlisted_operation_tools(by_name)]
         named = self.named_tools(requested).names
-        listed = [*named, *(name for name in self._always_listed if name not in named)]
+        listed = [
+            *named,
+            *(
+                name
+                for name in [*self._always_listed, *self._app_only_for(named)]
+                if name not in named
+            ),
+        ]
         return [
             tool
             for name in listed
             if (tool := by_name.get(name) or self.operation_tool(name)) is not None
         ]
+
+    def _app_only_for(self, named: Sequence[str]) -> Sequence[str]:
+        if any(name in self._app_tools.widgets for name in named):
+            return self._app_tools.app_only
+        return ()
 
     def named_tools(self, requested: Sequence[str]) -> NamedTools:
         names: list[str] = []

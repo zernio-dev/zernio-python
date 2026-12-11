@@ -30,7 +30,7 @@ from late.mcp.token_access import (
     allows,
     caller_access,
 )
-from late.mcp.v2.apps import APP_TOOLS, register_v2_apps
+from late.mcp.v2.apps import APP_TOOLS, app_tool_names, register_v2_apps
 from late.mcp.v2.execute import answer_of, body_of, prepare_request, send
 from late.mcp.v2.help_tools import HELP_TOOLS, register_help_tools
 from late.mcp.v2.hubspot import HUBSPOT_INSTRUCTIONS, hubspot_surface, hubspot_tools
@@ -413,6 +413,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         ),
         always_listed=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL),
         explicit_tools=explicit_tools,
+        app_tools=app_tool_names() if apps_enabled() else None,
     )
     server = FastMCP(
         "Zernio API v2",

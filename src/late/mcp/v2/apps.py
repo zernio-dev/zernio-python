@@ -39,6 +39,7 @@ from late.mcp.apps.views import (
 from late.mcp.media_items import media_item
 from late.mcp.v2.execute import answer_text, body_of, prepare_request, send
 from late.mcp.v2.input_schema import BODY_ARGUMENT, build_listed_schema
+from late.mcp.v2.operation_tools import AppToolNames
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -107,6 +108,13 @@ APP_TOOLS = [
     "ui_retry_post",
     "ui_reply_to_comment",
 ]
+
+
+def app_tool_names() -> AppToolNames:
+    return AppToolNames(
+        widgets=[name for name in APP_TOOLS if not name.startswith("ui_")],
+        app_only=[name for name in APP_TOOLS if name.startswith("ui_")],
+    )
 
 _TEXTS = shared_tool_texts(
     ToolNames(
@@ -884,7 +892,7 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         media_urls: str = "",
         publish_now: bool = False,
         is_draft: bool = False,
-    ) -> str:
+    ) -> ToolResult:
         request = PreviewRequest(
             content=content,
             platforms=platforms,
@@ -900,13 +908,15 @@ def register_v2_apps(mcp: FastMCP, spec: LoadedSpec) -> None:
         mode = {"isDraft": True} if is_draft else {"publishNow": True}
         post = await api.call("createPost", {"body": {**plan.body, **mode}})
         if is_draft:
-            return _draft_text(post, plan)
-        return f"Post {post.get('id')} sent to publish (status {post.get('status')})."
+            return ToolResult(content=_draft_text(post, plan))
+        return ToolResult(
+            content=f"Post {post.get('id')} sent to publish (status {post.get('status')})."
+        )
 
     @app_only(_APP_ONLY_TEXTS["ui_retry_post"], name="ui_retry_post")
-    async def ui_retry_post(post_id: str) -> str:
+    async def ui_retry_post(post_id: str) -> ToolResult:
         await api.call("createPostRetry", {"postId": post_id})
-        return f"✅ Post {post_id} has been queued for retry"
+        return ToolResult(content=f"✅ Post {post_id} has been queued for retry")
 
     @app_only(_APP_ONLY_TEXTS["ui_reply_to_comment"], name="ui_reply_to_comment")
     async def ui_reply_to_comment(comment_id: str, message: str) -> dict[str, Any]:

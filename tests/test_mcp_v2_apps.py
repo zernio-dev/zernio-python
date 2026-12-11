@@ -7,6 +7,7 @@ import pytest
 import respx
 from fastmcp import Client
 
+from late.mcp import hubspot
 from late.mcp.v2 import execute, operation_tools, server
 from late.mcp.v2.apps import APP_TOOLS, APP_URI, CONNECT_URL
 from late.mcp.v2.server import build_v2_server
@@ -95,8 +96,79 @@ async def test_tools_query_can_name_a_widget(app_server, monkeypatch):
         "list_posts",
         "search_operations",
         "call_operation",
+        *(name for name in APP_TOOLS if name.startswith("ui_")),
     ]
     assert options.instructions == server.INSTRUCTIONS
+
+
+async def test_naming_a_widget_also_lists_the_app_only_tools_behind_its_buttons(
+    app_server, monkeypatch
+):
+    monkeypatch.setattr(
+        operation_tools, "requested_tools", lambda: ["show_post_preview"]
+    )
+    async with Client(app_server) as client:
+        names = [tool.name for tool in await client.list_tools()]
+    assert names[0] == "show_post_preview"
+    assert set(names[1:]) == {
+        "search_operations",
+        "call_operation",
+        *(name for name in APP_TOOLS if name.startswith("ui_")),
+    }
+
+
+async def test_naming_only_operations_lists_no_app_tool(app_server, monkeypatch):
+    monkeypatch.setattr(operation_tools, "requested_tools", lambda: ["listPosts"])
+    async with Client(app_server) as client:
+        names = [tool.name for tool in await client.list_tools()]
+    assert names == ["list_posts", "search_operations", "call_operation"]
+
+
+async def test_unknown_tool_hints_never_suggest_an_app_only_tool(app_server):
+    async with Client(app_server) as client:
+        result = await client.call_tool(
+            "publish_post", {"content": "Hi"}, raise_on_error=False
+        )
+    assert result.is_error
+    assert "ui_" not in result.content[0].text
+
+
+async def test_hubspot_sees_no_app_tool_or_resource(app_server, monkeypatch):
+    monkeypatch.setattr(hubspot, "is_hubspot_client", lambda: True)
+    async with Client(app_server) as client:
+        names = {tool.name for tool in await client.list_tools()}
+        resources = {str(r.uri) for r in await client.list_resources()}
+        refused = await client.call_tool("show_inbox", {}, raise_on_error=False)
+    assert not names & set(APP_TOOLS)
+    assert APP_URI not in resources
+    assert refused.is_error
+
+
+@respx.mock
+async def test_a_failed_retry_answers_the_error_envelope_with_no_output_schema(
+    app_server,
+):
+    respx.post(f"{API}/posts/post_1/retries").mock(
+        return_value=httpx.Response(
+            409,
+            json={
+                "error": {
+                    "code": "conflict",
+                    "type": "invalid_request_error",
+                    "message": "Not failed.",
+                }
+            },
+        )
+    )
+    async with Client(app_server) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+        result = await client.call_tool(
+            "ui_retry_post", {"post_id": "post_1"}, raise_on_error=False
+        )
+    assert tools["ui_retry_post"].outputSchema is None
+    assert tools["ui_publish_post"].outputSchema is None
+    assert result.is_error
+    assert result.structured_content["status"] == 409
 
 
 @respx.mock
