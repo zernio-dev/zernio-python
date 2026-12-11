@@ -7,7 +7,7 @@ import pytest
 import respx
 from fastmcp import Client
 
-from late.mcp.v2 import execute, server
+from late.mcp.v2 import execute, operation_tools, server
 from late.mcp.v2.apps import APP_TOOLS, APP_URI, CONNECT_URL
 from late.mcp.v2.server import build_v2_server
 from late.mcp.v2.spec import index_spec, read_snapshot
@@ -81,6 +81,22 @@ async def test_tools_list_shows_the_twelve_app_tools_with_the_v2_app_meta(app_se
     assert APP_URI in resources
     assert "ui_publish_post" in html and "posts_cross_post" not in html
     assert "__ZERNIO_ORIGIN__" not in html
+
+
+async def test_tools_query_can_name_a_widget(app_server, monkeypatch):
+    monkeypatch.setattr(
+        operation_tools, "requested_tools", lambda: ["show_analytics", "listPosts"]
+    )
+    async with Client(app_server) as client:
+        names = [tool.name for tool in await client.list_tools()]
+    options = app_server._mcp_server.create_initialization_options()
+    assert names == [
+        "show_analytics",
+        "list_posts",
+        "search_operations",
+        "call_operation",
+    ]
+    assert options.instructions == server.INSTRUCTIONS
 
 
 @respx.mock
