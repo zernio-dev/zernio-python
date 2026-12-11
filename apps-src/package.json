@@ -5,6 +5,7 @@
   "description": "The Zernio MCP App (the interactive view Claude and ChatGPT render). Built into ../src/late/mcp/apps/bundle/app.html, which the Python server serves.",
   "scripts": {
     "build": "tsc --noEmit && vite build",
+    "build:v2": "tsc --noEmit && vite build --mode v2",
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit"
   },
