@@ -20648,7 +20648,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: The ID of the LinkedIn personal account (required)
             aggregation: TOTAL (default, lifetime totals) or DAILY (time series). MEMBERS_REACHED not available with DAILY.
             from_date: Start date (YYYY-MM-DD). If omitted, returns lifetime analytics.
-            to_date: End date (YYYY-MM-DD, exclusive). Defaults to today if omitted.
+            to_date: End date (YYYY-MM-DD, inclusive). Defaults to today if omitted.
             start_date: Alias of fromDate, kept for existing callers
             end_date: Alias of toDate, kept for existing callers
             metrics: Comma-separated metrics: IMPRESSION, MEMBERS_REACHED, REACTION, COMMENT, RESHARE, POST_SAVE, POST_SEND. Omit for all."""

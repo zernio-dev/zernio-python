@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261211.105017"
+  version: "1.20261211.115805"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -69635,7 +69635,7 @@ paths:
         - name: toDate
           in: query
           required: false
-          description: End date (YYYY-MM-DD, exclusive). Defaults to today if omitted.
+          description: End date (YYYY-MM-DD, inclusive). Defaults to today if omitted.
           schema:
             type: string
             format: date
