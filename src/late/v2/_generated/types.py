@@ -19353,6 +19353,7 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
         ]
     ]
     oauthAppId: str
+    hostedSelection: bool
 
 
 class CreateConnectionBodyOption27(TypedDict, total=False):
@@ -19379,6 +19380,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
         ]
     ]
     oauthAppId: str
+    hostedSelection: bool
     fromAccountId: str
     locationId: str
     googleAccountId: str
@@ -19408,6 +19410,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
         ]
     ]
     oauthAppId: str
+    hostedSelection: bool
     fromAccountId: str
     pageId: str
 
@@ -19436,6 +19439,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
         ]
     ]
     oauthAppId: str
+    hostedSelection: bool
     fromOrgConnectionId: str
     email: str
     name: str
@@ -19446,6 +19450,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     profileId: Required[str]
     reconnectAccountId: str
     redirectUrl: str
+    hostedSelection: bool
     accessToken: str
     wabaId: str
     phoneNumberId: str
@@ -19480,6 +19485,7 @@ class CreateConnectionBodyOption31(TypedDict, total=False):
         ]
     ]
     oauthAppId: str
+    hostedSelection: bool
     loginMethod: Literal["instagram_login", "facebook_login"]
 
 
@@ -19507,6 +19513,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
         ]
     ]
     oauthAppId: str
+    hostedSelection: bool
     fromAccountId: str
 
 
@@ -19531,6 +19538,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     region: Literal["NA", "EU", "FE"]
     access: Literal["ads", "ads_read"]
     environment: Literal["production", "sandbox"]
+    hostedSelection: bool
 
 
 class CreateConnectionBodyOption34(TypedDict, total=False):
