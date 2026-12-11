@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261211.115805"
+  version: "1.20261211.122557"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -3694,7 +3694,7 @@ components:
             - string
             - 'null'
         externalPostId:
-          description: The synced post, null while a published post waits for its first sync.
+          description: The synced post, null when a published post has no synced copy.
           type:
             - string
             - 'null'
