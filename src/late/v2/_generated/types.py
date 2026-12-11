@@ -17144,6 +17144,11 @@ class PostValidation(TypedDict, total=False):
     destinations: Required[list[PostValidationDestinationsItem]]
 
 
+class HiddenPost(TypedDict, total=False):
+    id: Required[str]
+    hidden: Required[Literal[True]]
+
+
 class PostEditJobResultOption1(TypedDict, total=False):
     postId: Required[str]
     platform: Required[str]
@@ -33995,6 +34000,7 @@ GetPostQuery: TypeAlias = GetAccountQuery
 GetPostResponse: TypeAlias = Post
 UpdatePostResponse: TypeAlias = Post
 DeletePostResponse: TypeAlias = DeletedResource
+HidePostResponse: TypeAlias = HiddenPost
 CreatePostEditBody: TypeAlias = (
     TwitterPostEdit
     | DiscordPostEdit
@@ -36850,6 +36856,8 @@ __all__ = [
     "GooglebusinessDestination",
     "GooglebusinessPostEdit",
     "GooglebusinessPostLeg",
+    "HiddenPost",
+    "HidePostResponse",
     "HostSmsOptInProofBody",
     "HostSmsOptInProofResponse",
     "HubSpotContactProperties",

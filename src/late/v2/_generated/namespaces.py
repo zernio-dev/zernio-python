@@ -7617,6 +7617,26 @@ class PostsNamespace:
             ),
         )
 
+    def hide_post(
+        self, *, post_id: str, **options: Unpack[CallOptions]
+    ) -> t.HidePostResponse:
+        return cast(
+            "t.HidePostResponse",
+            self._transport.send(
+                operation_id="hidePost", path={"postId": post_id}, options=options
+            ),
+        )
+
+    async def ahide_post(
+        self, *, post_id: str, **options: Unpack[CallOptions]
+    ) -> t.HidePostResponse:
+        return cast(
+            "t.HidePostResponse",
+            await self._transport.asend(
+                operation_id="hidePost", path={"postId": post_id}, options=options
+            ),
+        )
+
     def create_post_edit(
         self,
         *,

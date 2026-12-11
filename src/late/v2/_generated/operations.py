@@ -3373,6 +3373,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getPost": OperationSpec(method="GET", path="/posts/{postId}"),
     "updatePost": OperationSpec(method="PATCH", path="/posts/{postId}"),
     "deletePost": OperationSpec(method="DELETE", path="/posts/{postId}"),
+    "hidePost": OperationSpec(method="POST", path="/posts/{postId}/hide"),
     "createPostEdit": OperationSpec(
         method="POST", path="/posts/{postId}/edits", idempotency_required=True, job=True
     ),
