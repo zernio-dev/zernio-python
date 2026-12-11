@@ -32093,6 +32093,7 @@ class ListTrackingTagsResponseDataItem(TypedDict, total=False):
     createdAt: Required[str | None]
     unavailable: Required[bool | None]
     ownerBusinessId: Required[str | None]
+    ownerPlatformAdAccountId: Required[str | None]
     autoTagging: Required[bool | None]
     automaticMatchingFields: Required[list[str] | None]
     events: Required[list[ListTrackingTagsResponseDataItemEventsOption1Item] | None]

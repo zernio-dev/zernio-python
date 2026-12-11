@@ -51408,7 +51408,7 @@ def register_generated_tools(mcp, _get_client):
             cursor: With groupBy=keyword or a Search Console account: pagination.nextCursor of the previous page, sent with the same query.
             limit: Search Console accounts only: rows per page. Defaults to 1,000.
             include: With platformPostId on YouTube: retentionCurve adds the audience retention curve.
-            from_date: First day, inclusive (YYYY-MM-DD, UTC). Defaults to 30 days before toDate. The window is at most 541 days.
+            from_date: First day, inclusive (YYYY-MM-DD, UTC). Defaults to 30 days before toDate. The window is at most 551 days.
             to_date: Last day, inclusive (YYYY-MM-DD, UTC). Defaults to today."""
         client = _get_client()
         try:
