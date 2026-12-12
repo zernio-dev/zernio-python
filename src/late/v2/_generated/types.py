@@ -308,6 +308,7 @@ class AccountAdsSyncRecoveredWebhook(TypedDict, total=False):
 class AnalyticsSyncedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["account_sync"]]
+    accountId: Required[str]
 
 
 class AnalyticsSyncedWebhookData(TypedDict, total=False):
@@ -457,6 +458,7 @@ class PostAuthenticityChangedWebhook(TypedDict, total=False):
 class FileCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["file"]]
+    accountId: Required[str]
 
 
 class FileCreatedWebhookData(TypedDict, total=False):
@@ -482,8 +484,13 @@ class FileUpdatedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class FileDeletedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file"]]
+
+
 class FileDeletedWebhookData(TypedDict, total=False):
-    object: Required[DeletedResource | FileCreatedWebhookDataObjectOption2]
+    object: Required[DeletedResource | FileDeletedWebhookDataObjectOption2]
     legId: str
 
 
@@ -499,6 +506,8 @@ class FileDeletedWebhook(TypedDict, total=False):
 class CalendarEventCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["calendar_event"]]
+    accountId: Required[str]
+    calendarId: Required[str]
 
 
 class CalendarEventCreatedWebhookData(TypedDict, total=False):
@@ -524,10 +533,15 @@ class CalendarEventUpdatedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class CalendarEventDeletedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["calendar_event"]]
+
+
 class CalendarEventDeletedWebhookData(TypedDict, total=False):
     calendarId: Required[str | None]
     masterEventId: Required[str | None]
-    object: Required[DeletedResource | CalendarEventCreatedWebhookDataObjectOption2]
+    object: Required[DeletedResource | CalendarEventDeletedWebhookDataObjectOption2]
     legId: str
 
 
@@ -543,6 +557,7 @@ class CalendarEventDeletedWebhook(TypedDict, total=False):
 class EmailSentWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["email_message"]]
+    accountId: Required[str]
 
 
 class EmailSentWebhookData(TypedDict, total=False):
@@ -585,9 +600,14 @@ class EmailUpdatedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class EmailDeletedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["email_message"]]
+
+
 class EmailDeletedWebhookData(TypedDict, total=False):
     threadId: Required[str | None]
-    object: Required[DeletedResource | EmailSentWebhookDataObjectOption2]
+    object: Required[DeletedResource | EmailDeletedWebhookDataObjectOption2]
     legId: str
 
 
@@ -603,6 +623,7 @@ class EmailDeletedWebhook(TypedDict, total=False):
 class EmailSendFailedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["scheduled_email"]]
+    accountId: Required[str]
 
 
 class EmailSendFailedWebhookData(TypedDict, total=False):
@@ -622,6 +643,7 @@ class EmailSendFailedWebhook(TypedDict, total=False):
 class EmailOpenedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["email_tracking"]]
+    accountId: Required[str]
 
 
 class EmailOpenedWebhookData(TypedDict, total=False):
@@ -892,6 +914,9 @@ class WhatsAppAccountNameStatusUpdatedWebhook(TypedDict, total=False):
 class WhatsAppContactIdentityChangedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["whatsapp_contact_identity_change"]]
+    accountId: Required[str]
+    contactId: Required[str | None]
+    conversationId: Required[str | None]
 
 
 class WhatsAppContactIdentityChangedWebhookData(TypedDict, total=False):
@@ -5253,6 +5278,9 @@ class AdDeliveryIssueWebhook(TypedDict, total=False):
 class AdStatusChangedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_status_change"]]
+    platformAdAccountId: Required[str]
+    platformId: Required[str]
+    adId: Required[str | None]
 
 
 class AdStatusChangedWebhookData(TypedDict, total=False):
@@ -5330,6 +5358,8 @@ class AdVideoProcessedWebhook(TypedDict, total=False):
 class LeadReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["lead"]]
+    accountId: Required[str]
+    formId: Required[str | None]
 
 
 class LeadReceivedWebhookData(TypedDict, total=False):
@@ -8428,6 +8458,7 @@ class AutomationRewind(TypedDict, total=False):
 class AutomationRunCompletedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["automation_run"]]
+    automationId: Required[str]
 
 
 class AutomationRunCompletedWebhookData(TypedDict, total=False):
@@ -8591,6 +8622,7 @@ class WorkflowRunFailedWebhook(TypedDict, total=False):
 class AutomationAlertOpenedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["automation_alert"]]
+    automationId: Required[str]
 
 
 class AutomationAlertOpenedWebhookData(TypedDict, total=False):
@@ -8964,6 +8996,7 @@ class AutomationRunOutput(TypedDict, total=False):
 class BlogArticlePublishedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["blog_article"]]
+    blogId: Required[str]
 
 
 class BlogArticlePublishedWebhookData(TypedDict, total=False):
@@ -9166,6 +9199,9 @@ class WhatsAppTemplateCategoryUpdatedWebhook(TypedDict, total=False):
 class WhatsAppAutomaticEventWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["whatsapp_automatic_event"]]
+    accountId: Required[str]
+    conversationId: Required[str | None]
+    messageId: Required[str]
 
 
 class WhatsAppAutomaticEventWebhookData(TypedDict, total=False):
@@ -10325,6 +10361,7 @@ class DeletedReview(TypedDict, total=False):
 class MentionReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["mention"]]
+    accountId: Required[str]
 
 
 class MentionReceivedWebhookData(TypedDict, total=False):
@@ -10561,6 +10598,7 @@ class StoreMenuItemInput(TypedDict, total=False):
 class CommerceProductCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["product"]]
+    accountId: Required[str]
 
 
 class CommerceProductCreatedWebhookData(TypedDict, total=False):
@@ -10620,6 +10658,7 @@ class CommerceProductDeletedWebhook(TypedDict, total=False):
 class CommerceOrderCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["order"]]
+    accountId: Required[str]
 
 
 class CommerceOrderCreatedWebhookData(TypedDict, total=False):
@@ -11545,9 +11584,16 @@ class CallRecordingReadyWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
-class CallPermissionRequestWebhookDataObjectOption2(TypedDict, total=False):
-    id: Required[str]
-    type: Required[Literal["call_permission_reply"]]
+CallPermissionRequestWebhookDataObjectOption2 = TypedDict(
+    "CallPermissionRequestWebhookDataObjectOption2",
+    {
+        "id": "Required[str]",
+        "type": 'Required[Literal["call_permission_reply"]]',
+        "accountId": "Required[str]",
+        "from": "Required[str]",
+    },
+    total=False,
+)
 
 
 class CallPermissionRequestWebhookData(TypedDict, total=False):
@@ -12272,6 +12318,8 @@ class RcsCard(TypedDict, total=False):
 class MessageReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["message"]]
+    conversationId: Required[str]
+    accountId: Required[str]
 
 
 class MessageReceivedWebhookData(TypedDict, total=False):
@@ -12524,6 +12572,9 @@ class ConversationControlChangedWebhook(TypedDict, total=False):
 class ReactionReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["reaction"]]
+    messageId: Required[str]
+    conversationId: Required[str]
+    accountId: Required[str]
 
 
 class ReactionReceivedWebhookData(TypedDict, total=False):
@@ -12843,6 +12894,7 @@ class CreatorCampaignClosedWebhook(TypedDict, total=False):
 class CampaignParticipantJoinedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_participant"]]
+    campaignId: Required[str]
 
 
 class CampaignParticipantJoinedWebhookData(TypedDict, total=False):
@@ -12917,6 +12969,7 @@ class CampaignParticipantRemovedWebhook(TypedDict, total=False):
 class CampaignSubmissionReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_submission"]]
+    campaignId: Required[str]
 
 
 class CampaignSubmissionReceivedWebhookData(TypedDict, total=False):
@@ -12974,6 +13027,7 @@ class CampaignSubmissionRejectedWebhook(TypedDict, total=False):
 class CampaignDraftSubmittedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_draft"]]
+    campaignId: Required[str]
 
 
 class CampaignDraftSubmittedWebhookData(TypedDict, total=False):
@@ -13103,6 +13157,7 @@ class CampaignPayoutFailedWebhook(TypedDict, total=False):
 class CampaignSampleRequestedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_sample"]]
+    campaignId: Required[str]
 
 
 class CampaignSampleRequestedWebhookData(TypedDict, total=False):
@@ -18281,6 +18336,7 @@ class ConversionReceivedWebhookDataMatchedCampaignOption1(TypedDict, total=False
 class ConversionReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["tracking_event"]]
+    profileId: Required[str]
 
 
 class ConversionReceivedWebhookData(TypedDict, total=False):
@@ -35585,6 +35641,7 @@ __all__ = [
     "CalendarEventCreatedWebhookDataObjectOption2",
     "CalendarEventDeletedWebhook",
     "CalendarEventDeletedWebhookData",
+    "CalendarEventDeletedWebhookDataObjectOption2",
     "CalendarEventParticipantsItem",
     "CalendarEventReminders",
     "CalendarEventRemindersOverridesItem",
@@ -36900,6 +36957,7 @@ __all__ = [
     "EmailBouncedWebhookDataEmail",
     "EmailDeletedWebhook",
     "EmailDeletedWebhookData",
+    "EmailDeletedWebhookDataObjectOption2",
     "EmailDraft",
     "EmailDraftAttachmentsItem",
     "EmailDraftClean",
@@ -37056,6 +37114,7 @@ __all__ = [
     "FileCreatedWebhookDataObjectOption2",
     "FileDeletedWebhook",
     "FileDeletedWebhookData",
+    "FileDeletedWebhookDataObjectOption2",
     "FileShareLink",
     "FileUpdatedWebhook",
     "FinishedAccountDisconnectJob",
