@@ -4,6 +4,7 @@ Base HTTP client with sync/async support.
 
 from __future__ import annotations
 
+import math
 import re
 import time
 import uuid
@@ -62,9 +63,11 @@ def _retry_after_seconds(value: str | None) -> float | None:
     if not value:
         return None
     try:
-        return max(0.0, float(value))
+        seconds = float(value)
     except ValueError:
         pass
+    else:
+        return max(0.0, seconds) if math.isfinite(seconds) else None
     try:
         when = parsedate_to_datetime(value)
     except (TypeError, ValueError):
@@ -188,6 +191,8 @@ class BaseClient:
         max_retries: int = DEFAULT_MAX_RETRIES,
         publish_timeout: float = DEFAULT_PUBLISH_TIMEOUT,
         transport: httpx.BaseTransport | None = None,
+        async_transport: httpx.AsyncBaseTransport | None = None,
+        async_client: httpx.AsyncClient | None = None,
         user_agent: str | None = None,
     ) -> None:
         """
@@ -208,12 +213,25 @@ class BaseClient:
                        connections and TLS sessions are reused. The caller owns
                        it: the client never closes it. Default: a new
                        connection per request.
+            async_transport: Async transport shared across requests and clients,
+                             so connections and TLS sessions are reused without
+                             sharing cookies or default headers across tenants.
+                             The caller owns it: the client never closes it.
+                             Mutually exclusive with `async_client`.
+            async_client: Pre-configured `httpx.AsyncClient` shared across
+                          requests. The caller owns it: the client never closes
+                          it. Mutually exclusive with `async_transport`. Prefer
+                          `async_transport` when sharing across multiple API
+                          keys/tenants, as `httpx.AsyncClient` shares a cookie
+                          jar and default headers across requests.
             user_agent: Product token of the integration built on the SDK,
                         sent ahead of the SDK's own in the User-Agent header
                         (e.g. "my-app/1.2" sends "my-app/1.2 late-python-sdk/<ver>")
         """
         if not api_key:
             raise ValueError("API key is required")
+        if async_client is not None and async_transport is not None:
+            raise ValueError("Pass either async_client or async_transport, not both.")
 
         self.api_key = api_key
         self.base_url = (base_url or self.DEFAULT_BASE_URL).rstrip("/")
@@ -221,6 +239,8 @@ class BaseClient:
         self.max_retries = max_retries
         self.publish_timeout = publish_timeout
         self._transport = transport
+        self._async_transport = async_transport
+        self._async_client_override = async_client
         self._rate_limiter = RateLimiter()
 
         self._headers = {
@@ -526,24 +546,55 @@ class BaseClient:
     # Async Client
     # =========================================================================
 
+    def _async_request_url(self, path: str) -> str:
+        """Resolve relative paths against ``base_url`` for a caller-owned AsyncClient."""
+        if self._async_client_override is not None and not path.startswith(
+            ("http://", "https://")
+        ):
+            return f"{self.base_url}/{path.lstrip('/')}"
+        return path
+
+    @staticmethod
+    def _merge_headers(
+        base: dict[str, str], override: dict[str, str] | None
+    ) -> dict[str, str]:
+        """Merge per-request headers over default headers, case-insensitively."""
+        if not override:
+            return dict(base)
+        override_lower = {k.lower() for k in override}
+        merged = {k: v for k, v in base.items() if k.lower() not in override_lower}
+        merged.update(override)
+        return merged
+
     @asynccontextmanager
-    async def _async_client(self) -> AsyncIterator[httpx.AsyncClient]:
+    async def _async_client(
+        self, headers: dict[str, str] | None = None
+    ) -> AsyncIterator[httpx.AsyncClient]:
         """Create an async HTTP client context."""
+        if self._async_client_override is not None:
+            yield self._async_client_override
+            return
         client = httpx.AsyncClient(
             base_url=self.base_url,
-            headers=self._headers,
+            headers=self._headers if headers is None else headers,
             timeout=self.timeout,
+            transport=self._async_transport,
         )
         try:
             yield client
         finally:
-            await client.aclose()
+            # Closing a client closes its transport, and a shared one belongs
+            # to the caller.
+            if self._async_transport is None:
+                await client.aclose()
 
     async def _arequest_with_retry(
         self,
         client: httpx.AsyncClient,
         method: str,
         path: str,
+        *,
+        _default_headers: dict[str, str] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         """Make an async request with automatic retry on transient errors."""
@@ -555,11 +606,36 @@ class BaseClient:
         # x-request-id or the server cannot match a replay to the original. httpx
         # copies this dict per attempt rather than mutating it, so one assignment
         # here is genuinely reused. setdefault keeps a caller-supplied id.
-        kwargs["headers"] = _with_request_id(kwargs.get("headers"))
+        request_headers = kwargs.get("headers")
+        if self._async_client_override is not None:
+            base = self._headers if _default_headers is None else _default_headers
+            request_headers = self._merge_headers(base, request_headers)
+            kwargs.setdefault("timeout", self.timeout)
+        kwargs["headers"] = _with_request_id(request_headers)
+        request_url = self._async_request_url(path)
 
         for attempt in range(self.max_retries):
             try:
-                response = await client.request(method, path, **kwargs)
+                if (
+                    self._async_client_override is not None
+                    and "files" in kwargs
+                    and "content-type" in client.headers
+                ):
+                    # Build directly so a default Content-Type on the caller's
+                    # AsyncClient does not override httpx's multipart boundary.
+                    request = httpx.Request(
+                        method,
+                        request_url,
+                        params=kwargs.get("params"),
+                        files=kwargs["files"],
+                        headers=kwargs["headers"],
+                        extensions={
+                            "timeout": httpx.Timeout(kwargs["timeout"]).as_dict()
+                        },
+                    )
+                    response = await client.send(request)
+                else:
+                    response = await client.request(method, request_url, **kwargs)
                 return self._handle_response(response)
 
             except LateRateLimitError:
@@ -624,16 +700,19 @@ class BaseClient:
         """Make an async POST request."""
         if files:
             # For file uploads, create a fresh client without Content-Type
+            # (httpx sets the correct multipart Content-Type automatically)
             client_headers = {
                 k: v for k, v in self._headers.items() if k != "Content-Type"
             }
-            async with httpx.AsyncClient(
-                base_url=self.base_url,
-                headers=client_headers,
-                timeout=self.timeout,
-            ) as client:
+            async with self._async_client(client_headers) as client:
                 return await self._arequest_with_retry(
-                    client, "POST", path, files=files, params=params, headers=headers
+                    client,
+                    "POST",
+                    path,
+                    _default_headers=client_headers,
+                    files=files,
+                    params=params,
+                    headers=headers,
                 )
 
         if content is not None:

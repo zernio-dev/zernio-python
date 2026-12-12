@@ -91,9 +91,13 @@ def create_v2_client(
     api_key: Callable[[], str],
     user_agent: str | None,
     transport: httpx.BaseTransport | None,
+    async_transport: httpx.AsyncBaseTransport | None = None,
+    async_client: httpx.AsyncClient | None = None,
     options: V2Options | None,
 ) -> V2Client:
     settings: V2Options = options or {}
+    resolved_async_transport = settings.get("async_transport", async_transport)
+    resolved_async_client = settings.get("async_client", async_client)
     sdk_token = f"late-python-sdk/{BaseClient.SDK_VERSION} (v2)"
     return V2Client(
         Connection(
@@ -103,6 +107,8 @@ def create_v2_client(
             timeout=normalize_timeout(settings.get("timeout", DEFAULT_TIMEOUT_SECONDS)),
             max_retries=_max_retries(settings.get("max_retries")),
             transport=transport,
+            async_transport=resolved_async_transport,
+            async_client=resolved_async_client,
             deadline=normalize_timeout(settings.get("deadline")),
             on_attempt=settings.get("on_attempt"),
         )

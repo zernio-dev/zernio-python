@@ -972,6 +972,12 @@ def test_v2_errors_survive_pickle_and_copy() -> None:
         issues=[{"path": "bogus", "code": "unknown_field", "message": "no"}],
         details={"field": "bogus"},
         request_id="req_1",
+        headers=[
+            ("Retry-After", "42"),
+            ("RateLimit-Remaining", "0"),
+            ("X-Multi", "a"),
+            ("X-Multi", "b"),
+        ],
     )
     job_error = ZernioV2JobError(job_id="job_1", reason="failed", job=None)
     for clone in (
@@ -981,11 +987,170 @@ def test_v2_errors_survive_pickle_and_copy() -> None:
     ):
         assert type(clone) is ZernioV2Error
         assert vars(clone) == vars(error)
+        assert isinstance(clone.headers, httpx.Headers)
+        assert clone.headers.get("retry-after") == "42"
+        assert clone.headers.get("Retry-After") == "42"
+        assert clone.headers.get("RateLimit-Remaining") == "0"
+        assert clone.headers.get_list("x-multi") == ["a", "b"]
+        assert clone.retry_after == 42.0
         assert str(clone) == "no"
     for clone in (pickle.loads(pickle.dumps(job_error)), copy.copy(job_error)):
         assert type(clone) is ZernioV2JobError
         assert (clone.job_id, clone.reason, clone.job) == ("job_1", "failed", None)
         assert str(clone) == str(job_error)
+
+
+@respx.mock
+def test_v2_error_exposes_headers_and_retry_after_on_429_envelope_and_non_envelope(
+    waits: list[float],
+) -> None:
+    respx.get(f"{BASE}/accounts").mock(
+        return_value=httpx.Response(
+            429,
+            headers={
+                "Retry-After": "12",
+                "RateLimit-Remaining": "0",
+                "x-request-id": "req_429",
+            },
+            json=envelope(
+                "rate_limited",
+                status_type="rate_limit_error",
+                retryable=True,
+                details={"scope": "minute", "retryAfterSeconds": 99},
+            ),
+        )
+    )
+    with pytest.raises(ZernioV2Error) as caught:
+        Zernio(api_key="k", v2={"max_retries": 0}).v2.accounts.list_accounts()
+    err = caught.value
+    assert isinstance(err.headers, httpx.Headers)
+    assert err.headers.get("Retry-After") == "12"
+    assert err.headers.get("retry-after") == "12"
+    assert err.headers.get("RateLimit-Remaining") == "0"
+    assert err.retry_after == 12.0
+    assert waits == []
+
+    # After retries exhaust, headers of the final response are attached
+    respx.get(f"{BASE}/accounts").mock(
+        side_effect=[
+            httpx.Response(
+                429,
+                headers={"Retry-After": "1", "RateLimit-Remaining": "0"},
+                json=envelope("rate_limited", retryable=True),
+            ),
+            httpx.Response(
+                429,
+                headers={"Retry-After": "7", "RateLimit-Remaining": "0"},
+                json=envelope("rate_limited", retryable=True),
+            ),
+        ]
+    )
+    with pytest.raises(ZernioV2Error) as exhausted:
+        Zernio(api_key="k", v2={"max_retries": 1}).v2.accounts.list_accounts()
+    assert exhausted.value.headers.get("Retry-After") == "7"
+    assert exhausted.value.retry_after == 7.0
+
+    # Plain-text / HTML non-envelope responses also expose headers and retry_after
+    respx.get(f"{BASE}/accounts").mock(
+        return_value=httpx.Response(
+            503,
+            headers={"Retry-After": "15", "X-Upstream": "edge"},
+            text="<html>503</html>",
+        )
+    )
+    with pytest.raises(ZernioV2Error) as plain:
+        Zernio(api_key="k", v2={"max_retries": 0}).v2.accounts.list_accounts()
+    assert plain.value.code == "http_503"
+    assert plain.value.headers.get("Retry-After") == "15"
+    assert plain.value.headers.get("x-upstream") == "edge"
+    assert plain.value.retry_after == 15.0
+
+    # Details fallback when Retry-After header is absent
+    respx.get(f"{BASE}/accounts").mock(
+        return_value=httpx.Response(
+            429,
+            json=envelope(
+                "rate_limited",
+                retryable=True,
+                details={"scope": "minute", "retryAfterSeconds": 9},
+            ),
+        )
+    )
+    with pytest.raises(ZernioV2Error) as details_only:
+        Zernio(api_key="k", v2={"max_retries": 0}).v2.accounts.list_accounts()
+    assert details_only.value.headers.get("Retry-After") is None
+    assert details_only.value.retry_after == 9.0
+
+
+@respx.mock
+def test_v2_connection_error_has_empty_headers_and_deadline_preserves_cause_headers() -> (
+    None
+):
+    respx.get(f"{BASE}/accounts").mock(side_effect=httpx.ConnectError("refused"))
+    with pytest.raises(ZernioV2Error) as net:
+        Zernio(api_key="k", v2={"max_retries": 0}).v2.accounts.list_accounts()
+    assert net.value.status == 0
+    assert isinstance(net.value.headers, httpx.Headers)
+    assert len(net.value.headers) == 0
+    assert net.value.retry_after is None
+
+    respx.get(f"{BASE}/accounts").mock(
+        return_value=httpx.Response(
+            429,
+            headers={"Retry-After": "30", "RateLimit-Remaining": "0"},
+            json=envelope("rate_limited", retryable=True),
+        )
+    )
+    with pytest.raises(ZernioV2Error) as cut:
+        Zernio(api_key="k").v2.accounts.list_accounts(deadline=1)
+    assert cut.value.code == "deadline_exceeded"
+    assert cut.value.headers.get("Retry-After") == "30"
+    assert cut.value.headers.get("RateLimit-Remaining") == "0"
+    assert cut.value.retry_after == 30.0
+    assert isinstance(cut.value.__cause__, ZernioV2Error)
+    assert cut.value.__cause__.headers.get("Retry-After") == "30"
+    # Defensive copy: mutating outer error headers does not mutate cause headers
+    cut.value.headers["Retry-After"] = "999"
+    assert cut.value.__cause__.headers.get("Retry-After") == "30"
+
+    # Deadline exceeded after details-only retryAfterSeconds still exposes retry_after
+    respx.get(f"{BASE}/accounts").mock(
+        return_value=httpx.Response(
+            429,
+            json=envelope(
+                "rate_limited",
+                retryable=True,
+                details={"scope": "minute", "retryAfterSeconds": 30},
+            ),
+        )
+    )
+    with pytest.raises(ZernioV2Error) as details_cut:
+        Zernio(api_key="k").v2.accounts.list_accounts(deadline=1)
+    assert details_cut.value.code == "deadline_exceeded"
+    assert details_cut.value.retry_after == 30.0
+
+    # Non-finite Retry-After values return None rather than inf/nan
+    for bad_header in ("inf", "nan", "-inf"):
+        err = ZernioV2Error(
+            status=429,
+            code="rate_limited",
+            type="rate_limit_error",
+            message="slow down",
+            retryable=True,
+            headers={"Retry-After": bad_header},
+        )
+        assert err.retry_after is None
+
+    for bad_detail in (float("inf"), float("nan"), -1, True):
+        err = ZernioV2Error(
+            status=429,
+            code="rate_limited",
+            type="rate_limit_error",
+            message="slow down",
+            retryable=True,
+            details={"retryAfterSeconds": bad_detail},
+        )
+        assert err.retry_after is None
 
 
 def load_generator(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
