@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.122613"
+  version: "1.20261212.124338"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -19191,7 +19191,7 @@ components:
                   required: [year, month, day]
                 startTime:
                   type: object
-                  description: "Optional start time as { hours, minutes } in 24h format"
+                  description: "Start time as { hours, minutes } in 24h format. Optional, except on an EVENT post that starts and ends on the same day."
                   properties:
                     hours:
                       type: integer
@@ -19223,7 +19223,7 @@ components:
                   required: [year, month, day]
                 endTime:
                   type: object
-                  description: "Optional end time as { hours, minutes } in 24h format"
+                  description: "End time as { hours, minutes } in 24h format. Optional, except on an EVENT post that starts and ends on the same day."
                   properties:
                     hours:
                       type: integer
