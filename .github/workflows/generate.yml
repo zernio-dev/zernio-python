@@ -7,6 +7,12 @@ on:
 
   # Allow manual trigger
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a patch release even when OpenAPI specs have no diff"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: regenerate-sdk-python
@@ -149,8 +155,10 @@ jobs:
           fi
 
       - name: Bump version and commit
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         id: version
+        env:
+          HAS_CHANGES: ${{ steps.changes.outputs.has_changes }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -180,10 +188,14 @@ jobs:
           git add -A
 
           # Commit
-          git commit -m "chore: regenerate from OpenAPI spec
+          if [ "$HAS_CHANGES" = "true" ]; then
+            git commit -m "chore: regenerate from OpenAPI spec
 
           - Auto-generated SDK updates
           - Version: $NEW_VERSION"
+          else
+            git commit -m "chore: release v$NEW_VERSION"
+          fi
           # Retry with rebase to survive concurrent dispatches that land
           # back-to-back pushes to the same branch. Rebase onto the branch this
           # run is on (github.ref_name), not a hardcoded one.
@@ -195,11 +207,11 @@ jobs:
           done
 
       - name: Build package
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         run: uv build
 
       - name: Create GitHub Release
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.new_version }}
@@ -207,9 +219,9 @@ jobs:
           files: dist/*
           generate_release_notes: true
           body: |
-            ## Auto-generated SDK Update
+            ## ${{ steps.changes.outputs.has_changes == 'true' && 'Auto-generated SDK Update' || 'SDK Release' }}
 
-            This release was automatically generated from the latest OpenAPI spec.
+            ${{ steps.changes.outputs.has_changes == 'true' && 'This release was automatically generated from the latest OpenAPI spec.' || format('Manual patch release published from `{0}`.', github.ref_name) }}
 
             This package is published under two names:
 
@@ -220,14 +232,14 @@ jobs:
             ```
 
       - name: Publish zernio-sdk to PyPI
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
           skip-existing: true
 
       - name: Swap package name to late-sdk
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         run: |
           python3 -c "
           import re
@@ -239,13 +251,13 @@ jobs:
           "
 
       - name: Build as late-sdk
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         run: |
           rm -rf dist/
           uv build
 
       - name: Publish late-sdk to PyPI
-        if: steps.changes.outputs.has_changes == 'true'
+        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}

@@ -490,11 +490,20 @@ class TrackingClient(BaseClient):
             test_code=test_code,
         )
         headers = _idempotent_headers()
+        request_headers = (
+            self._merge_headers(self._headers, headers)
+            if self._async_client_override is not None
+            else headers
+        )
+        request_url = self._async_request_url(EVENTS_PATH)
+        request_kwargs: dict[str, Any] = {"json": body, "headers": request_headers}
+        if self._async_client_override is not None:
+            request_kwargs["timeout"] = self.timeout
         async with self._async_client() as http:
             for attempt in range(TRACK_MAX_ATTEMPTS):
                 retry_after = None
                 try:
-                    raw = await http.post(EVENTS_PATH, json=body, headers=headers)
+                    raw = await http.post(request_url, **request_kwargs)
                     retry_after = _retry_after_seconds(raw.headers.get("Retry-After"))
                     response = self._handle_response(raw)
                 except (LateAPIError, httpx.HTTPError, ValueError) as error:

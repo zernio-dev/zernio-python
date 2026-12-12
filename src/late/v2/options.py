@@ -7,6 +7,8 @@ from typing_extensions import TypedDict
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
+    import httpx
+
     from .events import AttemptEvent, ResponseInfo
 
 
@@ -33,3 +35,5 @@ class V2Options(TypedDict, total=False):
     max_retries: int
     deadline: float | None
     on_attempt: Callable[[AttemptEvent], None]
+    async_transport: httpx.AsyncBaseTransport | None
+    async_client: httpx.AsyncClient | None

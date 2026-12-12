@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Literal
 
+import httpx
 from typing_extensions import TypedDict
 
-if TYPE_CHECKING:
-    from collections.abc import Callable
+from ..client.base import _retry_after_seconds
 
-    import httpx
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
 
     from ._generated.types import Job
     from .json_value import JsonValue
@@ -36,6 +38,10 @@ class ZernioV2Error(Exception):
         details: dict[str, JsonValue] | None = None,
         request_id: str | None = None,
         doc_url: str | None = None,
+        headers: httpx.Headers
+        | Mapping[str, str]
+        | Sequence[tuple[str, str]]
+        | None = None,
     ) -> None:
         super().__init__(message)
         self.status = status
@@ -49,6 +55,28 @@ class ZernioV2Error(Exception):
         self.details = details
         self.request_id = request_id
         self.doc_url = doc_url
+        self.headers: httpx.Headers = (
+            headers.copy()
+            if isinstance(headers, httpx.Headers)
+            else httpx.Headers(headers)
+        )
+
+    @property
+    def retry_after(self) -> float | None:
+        header = _retry_after_seconds(self.headers.get("Retry-After"))
+        if header is not None:
+            return header
+        asked = (self.details or {}).get("retryAfterSeconds")
+        if (
+            isinstance(asked, (int, float))
+            and not isinstance(asked, bool)
+            and math.isfinite(asked)
+            and asked >= 0
+        ):
+            return float(asked)
+        if isinstance(self.__cause__, ZernioV2Error):
+            return self.__cause__.retry_after
+        return None
 
     def __reduce__(self) -> tuple[Callable[..., Exception], tuple[object, ...]]:
         fields = {
@@ -63,6 +91,7 @@ class ZernioV2Error(Exception):
             "details": self.details,
             "request_id": self.request_id,
             "doc_url": self.doc_url,
+            "headers": list(self.headers.multi_items()),
         }
         return (restore_error, (type(self), fields))
 
@@ -121,6 +150,7 @@ def error_from_response(response: httpx.Response) -> ZernioV2Error:
             else f"HTTP {response.status_code} {response.reason_phrase}".strip(),
             retryable=_is_retryable_status(response.status_code),
             request_id=header_request_id,
+            headers=response.headers,
         )
     return ZernioV2Error(
         status=response.status_code,
@@ -134,6 +164,7 @@ def error_from_response(response: httpx.Response) -> ZernioV2Error:
         details=_details(envelope.get("details")),
         request_id=_string(envelope.get("requestId")) or header_request_id,
         doc_url=_string(envelope.get("docUrl")),
+        headers=response.headers,
     )
 
 
@@ -163,6 +194,7 @@ def cancelled_error(
         message="The call was cancelled by the caller",
         retryable=False,
         request_id=request_id,
+        headers=cause.headers if cause is not None else None,
     )
     error.__cause__ = cause
     return error
@@ -178,6 +210,7 @@ def deadline_exceeded_error(
         message=f"The call did not finish within its {budget:g} s deadline",
         retryable=False,
         request_id=request_id,
+        headers=cause.headers if cause is not None else None,
     )
     error.__cause__ = cause
     return error

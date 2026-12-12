@@ -8,7 +8,7 @@ import re
 import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 from urllib.parse import quote
@@ -28,7 +28,7 @@ from .events import AttemptEvent, ResponseInfo, notify
 from .options import CallOptions
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import AsyncIterator, Callable, Iterator, Mapping
 
     from .events import AttemptReason
     from .operation import OperationSpec
@@ -51,8 +51,14 @@ class Connection:
     timeout: float | None
     max_retries: int
     transport: httpx.BaseTransport | None
+    async_transport: httpx.AsyncBaseTransport | None = None
+    async_client: httpx.AsyncClient | None = None
     deadline: float | None = None
     on_attempt: Callable[[AttemptEvent], None] | None = None
+
+    def __post_init__(self) -> None:
+        if self.async_client is not None and self.async_transport is not None:
+            raise ValueError("Pass either async_client or async_transport, not both.")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -312,7 +318,7 @@ async def asend_request(
         request=request,
         deadline=deadline,
     )
-    async with httpx.AsyncClient() as client:
+    async with _aclient(connection) as client:
         while True:
             call.check_before_attempt()
             outcome = await _aattempt(
@@ -477,6 +483,19 @@ def _client(connection: Connection) -> Iterator[httpx.Client]:
             client.close()
 
 
+@asynccontextmanager
+async def _aclient(connection: Connection) -> AsyncIterator[httpx.AsyncClient]:
+    if connection.async_client is not None:
+        yield connection.async_client
+        return
+    client = httpx.AsyncClient(transport=connection.async_transport)
+    try:
+        yield client
+    finally:
+        if connection.async_transport is None:
+            await client.aclose()
+
+
 def _attempt(
     *, client: httpx.Client, prepared: PreparedRequest, timeout: float | None
 ) -> Outcome:
@@ -554,10 +573,7 @@ def retry_after_of(response: httpx.Response, error: ZernioV2Error) -> float | No
     header = _retry_after_seconds(response.headers.get("Retry-After"))
     if header is not None:
         return header
-    asked = (error.details or {}).get("retryAfterSeconds")
-    if isinstance(asked, (int, float)) and not isinstance(asked, bool) and asked >= 0:
-        return float(asked)
-    return None
+    return error.retry_after
 
 
 def cut_by_deadline(

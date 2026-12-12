@@ -155,6 +155,8 @@ class Zernio(TrackingClient):
         max_retries: int = 3,
         publish_timeout: float = 300.0,
         transport: httpx.BaseTransport | None = None,
+        async_transport: httpx.AsyncBaseTransport | None = None,
+        async_client: httpx.AsyncClient | None = None,
         user_agent: str | None = None,
         v2: V2Options | None = None,
     ) -> None:
@@ -173,12 +175,27 @@ class Zernio(TrackingClient):
             transport: Sync httpx transport shared across requests and clients,
                        so connections and TLS sessions are reused. The caller
                        owns it and closes it (default: a new connection per request)
+            async_transport: Async httpx transport shared across async requests
+                             and clients (v1 and v2), so connections and TLS
+                             sessions are reused without sharing cookies or
+                             default headers across tenants. The caller owns it
+                             and closes it. Mutually exclusive with
+                             `async_client`.
+            async_client: Pre-configured `httpx.AsyncClient` shared across async
+                          requests (v1 and v2). The caller owns it and closes
+                          it. Mutually exclusive with `async_transport`. Prefer
+                          `async_transport` when sharing across multiple API
+                          keys/tenants, as `httpx.AsyncClient` shares a cookie
+                          jar and default headers across requests.
             user_agent: Product token of the integration built on the SDK, sent
                         ahead of the SDK's own in the User-Agent header
+            v2: Options for `client.v2` (`base_url`, `timeout`, `max_retries`,
+                `deadline`, `on_attempt`, `async_transport`, `async_client`).
 
         Raises:
             ValueError: If no API key is provided and neither ZERNIO_API_KEY
-                        nor LATE_API_KEY environment variable is set.
+                        nor LATE_API_KEY environment variable is set, or if both
+                        `async_client` and `async_transport` are passed.
         """
         # Resolve API key: explicit arg > ZERNIO_API_KEY env > LATE_API_KEY env
         resolved_key = api_key or os.environ.get("ZERNIO_API_KEY") or os.environ.get("LATE_API_KEY")
@@ -195,8 +212,17 @@ class Zernio(TrackingClient):
             max_retries=max_retries,
             publish_timeout=publish_timeout,
             transport=transport,
+            async_transport=async_transport,
+            async_client=async_client,
             user_agent=user_agent,
         )
+        if v2 is not None:
+            v2_async_client = v2.get("async_client", async_client)
+            v2_async_transport = v2.get("async_transport", async_transport)
+            if v2_async_client is not None and v2_async_transport is not None:
+                raise ValueError(
+                    "Pass either async_client or async_transport, not both."
+                )
         self._user_agent = user_agent
         self._v2_options = v2
 
@@ -300,6 +326,8 @@ class Zernio(TrackingClient):
             api_key=lambda: self.api_key,
             user_agent=self._user_agent,
             transport=self._transport,
+            async_transport=self._async_transport,
+            async_client=self._async_client_override,
             options=self._v2_options,
         )
 
