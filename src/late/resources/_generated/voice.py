@@ -262,6 +262,8 @@ class VoiceResource:
         id: str,
         *,
         forward_to: str | None = None,
+        sip_auth_username: Any | None = None,
+        sip_auth_password: Any | None = None,
         ring_in_browser: bool | None = None,
         recording_enabled: bool | None = None,
         transcription_enabled: bool | None = None,
@@ -281,6 +283,8 @@ class VoiceResource:
         payload = self._build_body(
             {
                 "forwardTo": forward_to,
+                "sipAuthUsername": sip_auth_username,
+                "sipAuthPassword": sip_auth_password,
                 "ringInBrowser": ring_in_browser,
                 "recordingEnabled": recording_enabled,
                 "transcriptionEnabled": transcription_enabled,
@@ -518,6 +522,8 @@ class VoiceResource:
         id: str,
         *,
         forward_to: str | None = None,
+        sip_auth_username: Any | None = None,
+        sip_auth_password: Any | None = None,
         ring_in_browser: bool | None = None,
         recording_enabled: bool | None = None,
         transcription_enabled: bool | None = None,
@@ -537,6 +543,8 @@ class VoiceResource:
         payload = self._build_body(
             {
                 "forwardTo": forward_to,
+                "sipAuthUsername": sip_auth_username,
+                "sipAuthPassword": sip_auth_password,
                 "ringInBrowser": ring_in_browser,
                 "recordingEnabled": recording_enabled,
                 "transcriptionEnabled": transcription_enabled,

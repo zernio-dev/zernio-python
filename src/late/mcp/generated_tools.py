@@ -14266,11 +14266,12 @@ def register_generated_tools(mcp, _get_client):
 
             Click-to-Message ads use POST /v1/ads/messaging.
 
-            Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT Ads), Reddit Ads, Microsoft Ads, Snapchat Ads and Amazon Ads (Sponsored Products, Sponsored Brands and Sponsored Display, see `AmazonAdsPlatformData`). Per-platform required fields, budget minimums, and video-ad rules are documented on each property below.
+            **The ad goes live by default**: leaving `status` out creates every level switched on, except for Google Performance Max and Demand Gen campaigns and The Trade Desk, which are always created paused.
 
-            ### Ad accounts by Zernio
+            - Send `status: PAUSED` to hold it, or `stage: true` to review the create before it reaches the network.
+            - On Meta each ad account takes 30 creates per 5 minutes. `validateOnly` checks count against that cap; staging does not, and the confirm counts as the create.
 
-            On an ad account opened with `POST /v1/connect/{platform}/zernio-managed`, the ad is created paused and goes through the Zernio check, then Meta review or Google review, before it ...
+            Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, x, openai, reddit, microsoft, amazon, snapchat, apple
 
@@ -30547,7 +30548,7 @@ def register_generated_tools(mcp, _get_client):
         | instagram (Instagram Login) | `instagram_business_content_publish` | `instagram_business_manage_insights` | `instagram_business_manage_comments` | `instagram_business_manage_messages` | none | `instagram_business_basic` |
         | instagram (`loginMethod=facebook_login`) | `instagram_content_publish` | `instagram_manage_insights` | `instagram_manage_comments` | `instagram_manage_messages` | `ads_management`, `ads_read`, `leads_retrieval`, `pages_manage_ads` | `instagram_basic`, `pages_show_list`, `pages_read_engagement`, `business_management`, `pages_messaging`, `pages_manage_metadata` |
         | linkedin | `w_member_social`, `w_organization_social`, `r_organization_social`, `r_organization_followers` | `r_member_postAnalytics`, `r_member_profileAnalytics`, `rw_organization_admin`, `r_organization_social`, `r_organization_followers` | `w_member_social`, `w_member_social_feed`, `w_organization_social`, `w_organization_social_feed`, `r_organization_social`, `r_organization_social_feed` | none | `r_ads`, `rw_ads`, `r_ads_reporting`, `r_marketing_leadgen_automation`, `rw_conversions` | `openid`, `profile`, `email`, `r_basicprofile`, `rw_organization_admin` |
-        | twitter | `tweet.write`, `media.write` | (in the always-requested set) | `tweet.write`, `like.write`, `tweet.moderate.write` | `dm.read`, `dm.write`, `media.write` | none | `tweet.read`, `users.read`, `offline.access` |
+        | twitter | `tweet.write`, `media` | (in the always-requested set) | `tweet.write`, `like.write`, `tweet.moderate.write` | `dm.read`, `dm.write`, `media` | none | `tweet.read`, `users.read`, `offline.access` |
         | tiktok | `video.publish`, `video.upload` | `user.info.stats`, `user.insights`, `video.list`, `video.insights` | `comment.list`, `comment.list.manage`, `video.list` | `message.list.read`, `message.list.send`, `message.list.manage` | none | `user.info.basic`, `user.info.username`, `user.info.profile`, `user.account.type`, `video.list` |
         | youtube | `youtube.upload` | `yt-analytics.readonly` | `youtube.force-ssl` | none | none | `youtube` |
         | threads | `threads_content_publish`, `threads_manage_replies`, `threads_delete` | `threads_manage_insights` | `threads_content_publish`, `threads_read_replies`, `threads_manage_replies`, `threads_delete` | none | none | `threads_basic` |
@@ -48057,12 +48058,11 @@ def register_generated_tools(mcp, _get_client):
         ### Video, per target
 
         - `instagram`, `facebook_reel`: re-encode to H.264 Main 4.1, 30 fps, 1080 wide (HDR sources only get the size step, so they are not flattened to SDR).
-        - `instagram_story`: re-encodes a video over 100MB to fit 60 seconds and 100MB.
+        - `instagram_story`: re-encodes a video over 100MB, or one that is not MP4 or MOV, to fit 60 seconds and 100MB.
         - `facebook_story`: reframes anything wider than 9:16 onto a 1080x1920 canvas with a blurred background (Facebook otherwise publishes such stories with 0 seconds of video and no error).
         - `threads`: re-encodes to the conservative H.264 Baseline profile Threads processes reliably.
         - `bluesky`: re-encodes to 1080 wide and at most 180 seconds, then compresses under 50MB if the result is still larger.
-        - `telegram`: compresses to 50MB and moves the index to the start of the file.
-        - Other targets ...
+        - `telegram`: compresses to 50MB and moves the index to the ...
 
         Args:
             url: Public http(s) URL of the image or video. (required)
@@ -61162,6 +61162,8 @@ def register_generated_tools(mcp, _get_client):
     def voice_enable_voice_on_number(
         id: str,
         forward_to: str | None = None,
+        sip_auth_username: str | None = None,
+        sip_auth_password: str | None = None,
         ring_in_browser: bool | None = None,
         recording_enabled: bool | None = None,
         transcription_enabled: bool | None = None,
@@ -61191,10 +61193,13 @@ def register_generated_tools(mcp, _get_client):
 
         - Omitting `forwardTo` preserves the current destination.
         - Sending an empty string clears it.
+        - For `sip:` forwards that require digest authentication, pass `sipAuthUsername` and `sipAuthPassword` as separate fields (never inline in `forwardTo`). `sipAuthPassword` is stored encrypted and never returned; `sipAuthPasswordConfigured` indicates whether one is set. Omitting either preserves it; `null` or `\"\"` clears it.
 
         Args:
             id: Phone number record ID (from GET /v1/phone-numbers). (required)
             forward_to: tel:+E164, sip:..., or wss://... destination for inbound calls. Empty string clears the forward (outbound-only); omitted preserves the current one.
+            sip_auth_username: Optional SIP digest auth username for a sip: forward destination. Send null or an empty string to clear; omit to preserve the stored value.
+            sip_auth_password: Optional SIP digest auth password for a sip: forward destination. Stored encrypted and never returned by any endpoint. Send null or an empty string to clear; omit to preserve the stored value.
             ring_in_browser: Ring the browsers registered via POST /v1/voice/calls/web/inbound first: the number's own (registered with its phoneNumberId) and the owner's open Zernio dashboard tabs. Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR.
             recording_enabled
             transcription_enabled
@@ -61214,6 +61219,8 @@ def register_generated_tools(mcp, _get_client):
             response = client.voice.enable_voice_on_number(
                 id=id,
                 forward_to=forward_to,
+                sip_auth_username=sip_auth_username,
+                sip_auth_password=sip_auth_password,
                 ring_in_browser=ring_in_browser,
                 recording_enabled=recording_enabled,
                 transcription_enabled=transcription_enabled,

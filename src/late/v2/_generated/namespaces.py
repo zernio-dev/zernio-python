@@ -21159,6 +21159,26 @@ class AdsNamespace:
             ),
         )
 
+    def get_ad_live_status(
+        self, *, ad_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdLiveStatusResponse:
+        return cast(
+            "t.GetAdLiveStatusResponse",
+            self._transport.send(
+                operation_id="getAdLiveStatus", path={"adId": ad_id}, options=options
+            ),
+        )
+
+    async def aget_ad_live_status(
+        self, *, ad_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdLiveStatusResponse:
+        return cast(
+            "t.GetAdLiveStatusResponse",
+            await self._transport.asend(
+                operation_id="getAdLiveStatus", path={"adId": ad_id}, options=options
+            ),
+        )
+
     def validate_ad_update(
         self,
         *,
@@ -23154,6 +23174,138 @@ class AutomationsNamespace:
             "AsyncIterator[t.ListAutomationAlertsItem]",
             self._transport.apaginate(
                 operation_id="listAutomationAlerts", query=query, options=options
+            ),
+        )
+
+    def get_automation_settings(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetAutomationSettingsResponse:
+        return cast(
+            "t.GetAutomationSettingsResponse",
+            self._transport.send(operation_id="getAutomationSettings", options=options),
+        )
+
+    async def aget_automation_settings(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetAutomationSettingsResponse:
+        return cast(
+            "t.GetAutomationSettingsResponse",
+            await self._transport.asend(
+                operation_id="getAutomationSettings", options=options
+            ),
+        )
+
+    def update_automation_settings(
+        self, *, body: t.UpdateAutomationSettingsBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateAutomationSettingsResponse:
+        return cast(
+            "t.UpdateAutomationSettingsResponse",
+            self._transport.send(
+                operation_id="updateAutomationSettings", body=body, options=options
+            ),
+        )
+
+    async def aupdate_automation_settings(
+        self, *, body: t.UpdateAutomationSettingsBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateAutomationSettingsResponse:
+        return cast(
+            "t.UpdateAutomationSettingsResponse",
+            await self._transport.asend(
+                operation_id="updateAutomationSettings", body=body, options=options
+            ),
+        )
+
+    def get_ai_providers(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetAiProvidersResponse:
+        return cast(
+            "t.GetAiProvidersResponse",
+            self._transport.send(operation_id="getAiProviders", options=options),
+        )
+
+    async def aget_ai_providers(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetAiProvidersResponse:
+        return cast(
+            "t.GetAiProvidersResponse",
+            await self._transport.asend(operation_id="getAiProviders", options=options),
+        )
+
+    def update_ai_providers(
+        self, *, body: t.UpdateAiProvidersBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateAiProvidersResponse:
+        return cast(
+            "t.UpdateAiProvidersResponse",
+            self._transport.send(
+                operation_id="updateAiProviders", body=body, options=options
+            ),
+        )
+
+    async def aupdate_ai_providers(
+        self, *, body: t.UpdateAiProvidersBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateAiProvidersResponse:
+        return cast(
+            "t.UpdateAiProvidersResponse",
+            await self._transport.asend(
+                operation_id="updateAiProviders", body=body, options=options
+            ),
+        )
+
+    def update_ai_provider(
+        self,
+        *,
+        provider: str,
+        body: t.UpdateAiProviderBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAiProviderResponse:
+        return cast(
+            "t.UpdateAiProviderResponse",
+            self._transport.send(
+                operation_id="updateAiProvider",
+                path={"provider": provider},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ai_provider(
+        self,
+        *,
+        provider: str,
+        body: t.UpdateAiProviderBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAiProviderResponse:
+        return cast(
+            "t.UpdateAiProviderResponse",
+            await self._transport.asend(
+                operation_id="updateAiProvider",
+                path={"provider": provider},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ai_provider(
+        self, *, provider: str, **options: Unpack[CallOptions]
+    ) -> t.DeleteAiProviderResponse:
+        return cast(
+            "t.DeleteAiProviderResponse",
+            self._transport.send(
+                operation_id="deleteAiProvider",
+                path={"provider": provider},
+                options=options,
+            ),
+        )
+
+    async def adelete_ai_provider(
+        self, *, provider: str, **options: Unpack[CallOptions]
+    ) -> t.DeleteAiProviderResponse:
+        return cast(
+            "t.DeleteAiProviderResponse",
+            await self._transport.asend(
+                operation_id="deleteAiProvider",
+                path={"provider": provider},
+                options=options,
             ),
         )
 
@@ -35654,6 +35806,26 @@ class ConversationsNamespace:
             ),
         )
 
+    def purge_conversations(
+        self, *, body: t.PurgeConversationsBody, **options: Unpack[CallOptions]
+    ) -> t.PurgeConversationsResponse:
+        return cast(
+            "t.PurgeConversationsResponse",
+            self._transport.send(
+                operation_id="purgeConversations", body=body, options=options
+            ),
+        )
+
+    async def apurge_conversations(
+        self, *, body: t.PurgeConversationsBody, **options: Unpack[CallOptions]
+    ) -> t.PurgeConversationsResponse:
+        return cast(
+            "t.PurgeConversationsResponse",
+            await self._transport.asend(
+                operation_id="purgeConversations", body=body, options=options
+            ),
+        )
+
     def get_conversation(
         self, *, conversation_id: str, **options: Unpack[CallOptions]
     ) -> t.GetConversationResponse:
@@ -39222,6 +39394,46 @@ class LogsNamespace:
             ),
         )
 
+    def create_log_export(
+        self, *, body: t.CreateLogExportBody, **options: Unpack[CallOptions]
+    ) -> t.CreateLogExportResponse:
+        return cast(
+            "t.CreateLogExportResponse",
+            self._transport.send(
+                operation_id="createLogExport", body=body, options=options
+            ),
+        )
+
+    async def acreate_log_export(
+        self, *, body: t.CreateLogExportBody, **options: Unpack[CallOptions]
+    ) -> t.CreateLogExportResponse:
+        return cast(
+            "t.CreateLogExportResponse",
+            await self._transport.asend(
+                operation_id="createLogExport", body=body, options=options
+            ),
+        )
+
+    def get_log_export_link(
+        self, *, job_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetLogExportLinkResponse:
+        return cast(
+            "t.GetLogExportLinkResponse",
+            self._transport.send(
+                operation_id="getLogExportLink", path={"jobId": job_id}, options=options
+            ),
+        )
+
+    async def aget_log_export_link(
+        self, *, job_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetLogExportLinkResponse:
+        return cast(
+            "t.GetLogExportLinkResponse",
+            await self._transport.asend(
+                operation_id="getLogExportLink", path={"jobId": job_id}, options=options
+            ),
+        )
+
 
 class AuthNamespace:
     def __init__(self, transport: Transport) -> None:
@@ -39820,6 +40032,50 @@ class UsageAndBillingNamespace:
             ),
         )
 
+    def get_billing_add_ons(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingAddOnsResponse:
+        return cast(
+            "t.GetBillingAddOnsResponse",
+            self._transport.send(operation_id="getBillingAddOns", options=options),
+        )
+
+    async def aget_billing_add_ons(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetBillingAddOnsResponse:
+        return cast(
+            "t.GetBillingAddOnsResponse",
+            await self._transport.asend(
+                operation_id="getBillingAddOns", options=options
+            ),
+        )
+
+    def get_usage_spend(
+        self,
+        *,
+        query: t.GetUsageSpendQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetUsageSpendResponse:
+        return cast(
+            "t.GetUsageSpendResponse",
+            self._transport.send(
+                operation_id="getUsageSpend", query=query, options=options
+            ),
+        )
+
+    async def aget_usage_spend(
+        self,
+        *,
+        query: t.GetUsageSpendQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetUsageSpendResponse:
+        return cast(
+            "t.GetUsageSpendResponse",
+            await self._transport.asend(
+                operation_id="getUsageSpend", query=query, options=options
+            ),
+        )
+
     def get_billing(self, **options: Unpack[CallOptions]) -> t.GetBillingResponse:
         return cast(
             "t.GetBillingResponse",
@@ -39832,6 +40088,26 @@ class UsageAndBillingNamespace:
         return cast(
             "t.GetBillingResponse",
             await self._transport.asend(operation_id="getBilling", options=options),
+        )
+
+    def update_billing(
+        self, *, body: t.UpdateBillingBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBillingResponse:
+        return cast(
+            "t.UpdateBillingResponse",
+            self._transport.send(
+                operation_id="updateBilling", body=body, options=options
+            ),
+        )
+
+    async def aupdate_billing(
+        self, *, body: t.UpdateBillingBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateBillingResponse:
+        return cast(
+            "t.UpdateBillingResponse",
+            await self._transport.asend(
+                operation_id="updateBilling", body=body, options=options
+            ),
         )
 
     def list_payment_methods(
@@ -40625,6 +40901,64 @@ class WorkspacesNamespace:
                 operation_id="deleteWorkspace",
                 path={"workspaceId": workspace_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def get_workspace_inbox_sync(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceInboxSyncResponse:
+        return cast(
+            "t.GetWorkspaceInboxSyncResponse",
+            self._transport.send(
+                operation_id="getWorkspaceInboxSync",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    async def aget_workspace_inbox_sync(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceInboxSyncResponse:
+        return cast(
+            "t.GetWorkspaceInboxSyncResponse",
+            await self._transport.asend(
+                operation_id="getWorkspaceInboxSync",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    def update_workspace_inbox_sync(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceInboxSyncBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceInboxSyncResponse:
+        return cast(
+            "t.UpdateWorkspaceInboxSyncResponse",
+            self._transport.send(
+                operation_id="updateWorkspaceInboxSync",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_workspace_inbox_sync(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceInboxSyncBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceInboxSyncResponse:
+        return cast(
+            "t.UpdateWorkspaceInboxSyncResponse",
+            await self._transport.asend(
+                operation_id="updateWorkspaceInboxSync",
+                path={"workspaceId": workspace_id},
+                body=body,
                 options=options,
             ),
         )

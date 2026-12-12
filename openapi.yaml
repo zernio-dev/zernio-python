@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261211.122557"
+  version: "1.20261212.63233"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -7854,7 +7854,10 @@ components:
             - `priority` is `low` | `medium` | `high`.
             - Saves `{ id, contactId, dueAt }` to `vars[saveAs]` (default `crmTask`).
 
-            **ai**: `{ provider: anthropic|openai|google|mistral|groq|openrouter, model, preset: smart|tools|cheap, systemPrompt, userPromptTemplate, saveAs, temperature, maxTokens, outputType: text|json, tools:[{ name, description, parameters }] }`. Set `provider` + `model` for BYOK (uses your stored API key); omit `provider` for the legacy Telnyx path. Edges: `'success'`, `'tool:<name>'` (model picked a tool), `'error'`.
+            **ai**: `{ provider: anthropic|openai|google|mistral|groq|openrouter, model, preset: smart|tools|cheap, systemPrompt, userPromptTemplate, includeHistory, historyWindow, saveAs, temperature, maxTokens, outputType: text|json, tools:[{ name, description, parameters }] }`. Set `provider` + `model` for BYOK (uses your stored API key); omit `provider` for the legacy Telnyx path. Edges: `'success'`, `'tool:<name>'` (model picked a tool), `'error'`.
+
+            - `includeHistory: true` sends the last `historyWindow` (1 to 50, default 10) messages of the run's conversation before the prompt, incoming as `user` and outgoing as `assistant`. A run with no conversation (`api_call` trigger) sends none.
+            - `temperature` is 0 to 2 (default 0.3) and `maxTokens` at most 4000 (default 1500).
 
             **agent**: `{ provider, model, instructions, allowedTools:[lookup_order|add_tag|remove_tag|set_field|handoff_to_human], writableFields:[string], maxTurns:int (1-20, default 6), timeoutMinutes:int (max 43200, default 1440), outputSchema:[{ name, type: string|number|boolean, description, required }], handoffPolicy: end_run|follow_edge, conversion:{ eventName: QualifiedLead|Schedule, whenField, idField }, saveAs }`. An AI agent that holds a conversation with the contact using your stored provider key (BYOK, as `ai`).
 
@@ -11888,7 +11891,7 @@ components:
     WebhookPayloadAnalyticsSynced:
       type: object
       description: |
-        Webhook payload for `analytics.synced`. Fired once per connected account each time its analytics sync cycle completes successfully. Poll-driven (roughly hourly per account), not real-time, and never fired for a skipped or failed cycle.
+        Webhook payload for `analytics.synced`. Fired once per connected account each time its analytics sync cycle completes successfully. Poll-driven (about every 90 minutes per account), not real-time, and never fired for a skipped or failed cycle.
 
         A TRIGGER, not a transport: it deliberately carries no metrics and no cursor. When it arrives, call `GET /v1/analytics/delta` with YOUR OWN last `nextCursor` to read what changed, across every account, in one paginated stream.
 
@@ -31817,7 +31820,7 @@ webhooks:
 
         ### When it fires
 
-        Detected by a background sync roughly hourly, once per platform target. Platforms push no deletion notice, so it can trail the rollup by days.
+        Detected by a background sync that runs about every 90 minutes per account, once per platform target. Platforms push no deletion notice, so it can trail the rollup by days.
 
         ### Payload notes
 
@@ -33096,7 +33099,7 @@ webhooks:
 
         ### When it fires
 
-        Per account, per successful sync cycle, roughly hourly. It does not fire for a failed or skipped cycle, an inactive or disconnected account, or a platform without analytics sync.
+        Per account, per successful sync cycle, about every 90 minutes. It does not fire for a failed or skipped cycle, an inactive or disconnected account, or a platform without analytics sync.
 
         ### Empty page
 
@@ -34752,7 +34755,7 @@ webhooks:
 
         ### When it fires
 
-        Detected by a background sync roughly hourly, not in real time. Example: a Google Business Profile post created in the Google interface.
+        Detected by a background sync that runs about every 90 minutes per account, not in real time. Example: a Google Business Profile post created in the Google interface.
 
         ### Payload notes
 
@@ -47432,7 +47435,7 @@ paths:
                   clientSecret: { type: string, description: "Account session secret for Stripe's embedded onboarding component. Only usable on Zernio's own creator page; integrations use `url`." }
         '400':
           x-summary: "The payout country is missing on the first call or differs from the saved one: send the correct country."
-          description: '`country` is missing on the first call ("Choose the country you live in.") or differs from the one already saved ("Payout country cannot be changed.").'
+          description: '`country` is missing on the first call (`missing_required_field`, `param: country`, "country is required: ..."), is not a two-letter code (`invalid_field_value`, "country must be the two-letter code ..."), or differs from the one already saved ("Payout country cannot be changed.").'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -56504,7 +56507,7 @@ paths:
           description: 'Invalid accountId, limit or cursor, platform does not support posts listing, or the account has no access token'
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { description: "X analytics capability not enabled for this account (code X_ANALYTICS_NOT_ENABLED)\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "X analytics capability not enabled for this account (code X_ANALYTICS_NOT_ENABLED), or Meta refused to read a Facebook Page feed for a missing permission (pages_read_user_content not granted, or the Page left out of a later Meta authorization) (code reconnect_required): reconnect without scopes, or with comments in scopes, and select the Page.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/AccountParked' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -58339,7 +58342,7 @@ paths:
             | instagram (Instagram Login) | `instagram_business_content_publish` | `instagram_business_manage_insights` | `instagram_business_manage_comments` | `instagram_business_manage_messages` | none | `instagram_business_basic` |
             | instagram (`loginMethod=facebook_login`) | `instagram_content_publish` | `instagram_manage_insights` | `instagram_manage_comments` | `instagram_manage_messages` | `ads_management`, `ads_read`, `leads_retrieval`, `pages_manage_ads` | `instagram_basic`, `pages_show_list`, `pages_read_engagement`, `business_management`, `pages_messaging`, `pages_manage_metadata` |
             | linkedin | `w_member_social`, `w_organization_social`, `r_organization_social`, `r_organization_followers` | `r_member_postAnalytics`, `r_member_profileAnalytics`, `rw_organization_admin`, `r_organization_social`, `r_organization_followers` | `w_member_social`, `w_member_social_feed`, `w_organization_social`, `w_organization_social_feed`, `r_organization_social`, `r_organization_social_feed` | none | `r_ads`, `rw_ads`, `r_ads_reporting`, `r_marketing_leadgen_automation`, `rw_conversions` | `openid`, `profile`, `email`, `r_basicprofile`, `rw_organization_admin` |
-            | twitter | `tweet.write`, `media.write` | (in the always-requested set) | `tweet.write`, `like.write`, `tweet.moderate.write` | `dm.read`, `dm.write`, `media.write` | none | `tweet.read`, `users.read`, `offline.access` |
+            | twitter | `tweet.write`, `media` | (in the always-requested set) | `tweet.write`, `like.write`, `tweet.moderate.write` | `dm.read`, `dm.write`, `media` | none | `tweet.read`, `users.read`, `offline.access` |
             | tiktok | `video.publish`, `video.upload` | `user.info.stats`, `user.insights`, `video.list`, `video.insights` | `comment.list`, `comment.list.manage`, `video.list` | `message.list.read`, `message.list.send`, `message.list.manage` | none | `user.info.basic`, `user.info.username`, `user.info.profile`, `user.account.type`, `video.list` |
             | youtube | `youtube.upload` | `yt-analytics.readonly` | `youtube.force-ssl` | none | none | `youtube` |
             | threads | `threads_content_publish`, `threads_manage_replies`, `threads_delete` | `threads_manage_insights` | `threads_content_publish`, `threads_read_replies`, `threads_manage_replies`, `threads_delete` | none | none | `threads_basic` |
@@ -66290,7 +66293,7 @@ paths:
                   type: string
                   description: Optional URL to redirect to after a successful connection, echoed back as redirectUrl.
             example:
-              apiKey: pdl_live_apikey_01gtgztp8f4kek3yd4g1wrksa3_q6TGTJyvoIz7LDtXT65bX7_AYV
+              apiKey: pdl_live_apikey_0000000example000000000000_EXAMPLEKEYDONOTUSE0000_XXX
               profileId: 6507a1b2c3d4e5f6a7b8c9d0
       responses:
         '200':
@@ -96489,6 +96492,7 @@ paths:
 
         - Omitting `forwardTo` preserves the current destination.
         - Sending an empty string clears it.
+        - For `sip:` forwards that require digest authentication, pass `sipAuthUsername` and `sipAuthPassword` as separate fields (never inline in `forwardTo`). `sipAuthPassword` is stored encrypted and never returned; `sipAuthPasswordConfigured` indicates whether one is set. Omitting either preserves it; `null` or `""` clears it.
       security:
         - bearerAuth: []
       parameters:
@@ -96501,6 +96505,8 @@ paths:
               type: object
               properties:
                 forwardTo: { type: string, description: "tel:+E164, sip:..., or wss://... destination for inbound calls. Empty string clears the forward (outbound-only); omitted preserves the current one." }
+                sipAuthUsername: { type: [string, "null"], maxLength: 128, description: "Optional SIP digest auth username for a sip: forward destination. Send null or an empty string to clear; omit to preserve the stored value." }
+                sipAuthPassword: { type: [string, "null"], maxLength: 256, writeOnly: true, description: "Optional SIP digest auth password for a sip: forward destination. Stored encrypted and never returned by any endpoint. Send null or an empty string to clear; omit to preserve the stored value." }
                 ringInBrowser: { type: boolean, description: "Ring the browsers registered via POST /v1/voice/calls/web/inbound first: the number's own (registered with its phoneNumberId) and the owner's open Zernio dashboard tabs. Unanswered after 20 seconds, declined, or with no tab open, the call takes the forward destination, else voicemail. Superseded by an active IVR." }
                 recordingEnabled: { type: boolean }
                 transcriptionEnabled: { type: boolean }
@@ -96548,6 +96554,8 @@ paths:
                   enabled: { type: boolean }
                   phoneNumber: { type: string }
                   pstnForwardTo: { type: [string, "null"] }
+                  sipAuthUsername: { type: [string, "null"], description: "SIP digest auth username for a sip: forward destination, or null if not set." }
+                  sipAuthPasswordConfigured: { type: boolean, description: "True when a SIP digest password is stored. The password itself is never returned." }
                   ringInBrowser: { type: boolean }
                   recordingEnabled: { type: boolean }
                   transcriptionEnabled: { type: boolean }
@@ -101896,6 +101904,7 @@ paths:
                       trigger: { type: string, enum: [comment, live_comment, story_reply, story_mention] }
                       accountId: { type: string }
                       platformPostId: { type: string }
+                      targetType: { type: string, enum: [post, ad], description: 'ad: platformPostId is the Meta ad id the automation answers every post of.' }
                       keywords: { type: array, items: { type: string } }
                       matchMode: { type: string, enum: [exact, contains, word], description: "How a keyword is compared with the comment. 'contains' (default) matches anywhere, even inside another word (keyword 'app' fires on 'happy'). 'word' matches the keyword only as a standalone word. 'exact' requires the whole comment to be exactly the keyword." }
                       excludeKeywords: { type: array, items: { type: string }, description: "Comments containing one of these never trigger the automation, even when a trigger keyword also matches. Compared using the same matchMode." }
@@ -121583,6 +121592,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
   /v1/ads/managed/enrollment/prefill:
     post:
       x-resource-group: "ads"
@@ -123898,6 +123908,11 @@ paths:
         This is the general create ad endpoint, also for lead ads and lead form ads (instant form ads on Meta, lead gen form ads on LinkedIn): create the lead form with POST /v1/ads/lead-forms, then pass its id as `leadGenFormId` with `goal: lead_generation` so the ad opens that form.
 
         Click-to-Message ads use POST /v1/ads/messaging.
+
+        **The ad goes live by default**: leaving `status` out creates every level switched on, except for Google Performance Max and Demand Gen campaigns and The Trade Desk, which are always created paused.
+
+        - Send `status: PAUSED` to hold it, or `stage: true` to review the create before it reaches the network.
+        - On Meta each ad account takes 30 creates per 5 minutes. `validateOnly` checks count against that cap; staging does not, and the confirm counts as the create.
 
         Works across Meta, Google Ads, Pinterest, TikTok, X, LinkedIn, OpenAI Ads (ChatGPT Ads), Reddit Ads, Microsoft Ads, Snapchat Ads and Amazon Ads (Sponsored Products, Sponsored Brands and Sponsored Display, see `AmazonAdsPlatformData`). Per-platform required fields, budget minimums, and video-ad rules are documented on each property below.
 
@@ -144832,7 +144847,7 @@ paths:
         ### Video, per target
 
         - `instagram`, `facebook_reel`: re-encode to H.264 Main 4.1, 30 fps, 1080 wide (HDR sources only get the size step, so they are not flattened to SDR).
-        - `instagram_story`: re-encodes a video over 100MB to fit 60 seconds and 100MB.
+        - `instagram_story`: re-encodes a video over 100MB, or one that is not MP4 or MOV, to fit 60 seconds and 100MB.
         - `facebook_story`: reframes anything wider than 9:16 onto a 1080x1920 canvas with a blurred background (Facebook otherwise publishes such stories with 0 seconds of video and no error).
         - `threads`: re-encodes to the conservative H.264 Baseline profile Threads processes reliably.
         - `bluesky`: re-encodes to 1080 wide and at most 180 seconds, then compresses under 50MB if the result is still larger.

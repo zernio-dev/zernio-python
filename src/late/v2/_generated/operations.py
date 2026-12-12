@@ -1574,6 +1574,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAd": OperationSpec(method="GET", path="/ads/{adId}"),
     "updateAd": OperationSpec(method="PATCH", path="/ads/{adId}"),
     "deleteAd": OperationSpec(method="DELETE", path="/ads/{adId}"),
+    "getAdLiveStatus": OperationSpec(method="GET", path="/ads/{adId}/live-status"),
     "validateAdUpdate": OperationSpec(method="POST", path="/ads/{adId}/validations"),
     "createAdReviewCheck": OperationSpec(
         method="POST", path="/ads/{adId}/review-checks"
@@ -1693,6 +1694,20 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listAutomationAlerts": OperationSpec(
         method="GET", path="/automations/alerts", cursor="query"
+    ),
+    "getAutomationSettings": OperationSpec(method="GET", path="/automations/settings"),
+    "updateAutomationSettings": OperationSpec(
+        method="PATCH", path="/automations/settings"
+    ),
+    "getAiProviders": OperationSpec(method="GET", path="/automations/ai-providers"),
+    "updateAiProviders": OperationSpec(
+        method="PATCH", path="/automations/ai-providers"
+    ),
+    "updateAiProvider": OperationSpec(
+        method="PATCH", path="/automations/ai-providers/{provider}"
+    ),
+    "deleteAiProvider": OperationSpec(
+        method="DELETE", path="/automations/ai-providers/{provider}"
     ),
     "getAutomationCatalog": OperationSpec(method="GET", path="/automations/catalog"),
     "exportCollectedContacts": OperationSpec(
@@ -2870,6 +2885,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "searchConversations": OperationSpec(
         method="GET", path="/conversations/search", cursor="query"
     ),
+    "purgeConversations": OperationSpec(
+        method="POST", path="/conversations/purge", idempotency_required=True
+    ),
     "getConversation": OperationSpec(
         method="GET", path="/conversations/{conversationId}"
     ),
@@ -3238,6 +3256,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "getLogTimeseries": OperationSpec(method="GET", path="/metrics/logs/timeseries"),
     "getLogBreakdown": OperationSpec(method="GET", path="/metrics/logs/breakdown"),
+    "createLogExport": OperationSpec(
+        method="POST", path="/log-exports", idempotency_required=True, job=True
+    ),
+    "getLogExportLink": OperationSpec(method="GET", path="/log-exports/{jobId}/link"),
     "verifyAuth": OperationSpec(method="GET", path="/auth/verify"),
     "listTeamMembers": OperationSpec(
         method="GET", path="/team/members", cursor="query"
@@ -3288,7 +3310,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getUsage": OperationSpec(method="GET", path="/usage"),
     "getCallUsage": OperationSpec(method="GET", path="/usage/calls"),
     "getMessageUsage": OperationSpec(method="GET", path="/usage/messages"),
+    "getBillingAddOns": OperationSpec(method="GET", path="/billing/add-ons"),
+    "getUsageSpend": OperationSpec(method="GET", path="/usage/spend"),
     "getBilling": OperationSpec(method="GET", path="/billing"),
+    "updateBilling": OperationSpec(method="PATCH", path="/billing"),
     "listPaymentMethods": OperationSpec(method="GET", path="/billing/payment-methods"),
     "updatePaymentMethod": OperationSpec(
         method="PATCH",
@@ -3361,6 +3386,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateWorkspace": OperationSpec(method="PATCH", path="/workspaces/{workspaceId}"),
     "deleteWorkspace": OperationSpec(
         method="DELETE", path="/workspaces/{workspaceId}", idempotency_required=True
+    ),
+    "getWorkspaceInboxSync": OperationSpec(
+        method="GET", path="/workspaces/{workspaceId}/inbox-sync"
+    ),
+    "updateWorkspaceInboxSync": OperationSpec(
+        method="PATCH", path="/workspaces/{workspaceId}/inbox-sync"
     ),
     "createWorkspaceApiKey": OperationSpec(
         method="POST", path="/workspaces/{workspaceId}/api-keys"
