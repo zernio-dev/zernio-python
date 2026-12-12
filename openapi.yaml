@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.205639"
+  version: "1.20261212.211306"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -85004,6 +85004,10 @@ paths:
         On Facebook, passing a COMMENT id as `postId` (instead of using `commentId`) is also supported for backwards compatibility. It returns that comment's replies the same way.
 
         Prefer `commentId` for new integrations; it also works on Instagram, which rejects a comment id passed as `postId`. YouTube does not support either form: `postId` must be a video id.
+
+        ### Facebook order
+
+        Facebook returns top-level comments oldest first, so on a post with many comments the newest ones are on the last page: follow `cursor` to the end. To act on new comments as they arrive, subscribe to the `comment.received` webhook.
 
         ### Caching
 

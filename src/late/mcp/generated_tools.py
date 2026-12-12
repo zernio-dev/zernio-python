@@ -26574,11 +26574,9 @@ def register_generated_tools(mcp, _get_client):
 
             Prefer `commentId` for new integrations; it also works on Instagram, which rejects a comment id passed as `postId`. YouTube does not support either form: `postId` must be a video id.
 
-            ### Caching
+            ### Facebook order
 
-            Responses are cached for up to 10 minutes, so a page may lag new comments by that window.
-
-            Do not poll this endpoint for real-time updates: ...
+            Facebook returns top-level comments oldest first, so on a post with many comments the newest ones are on the last page: follow `cursor` to ...
 
             Args:
                 post_id: Zernio post ID or platform-specific post ID. Zernio IDs are auto-resolved.
