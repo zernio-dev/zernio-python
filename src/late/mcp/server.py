@@ -384,16 +384,19 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
 
     # The catalog the BM25 index was last built from.
     _indexed_tools: Sequence[Tool] = ()
+    _indexed_phrases: tuple[str, ...] = ()
 
     async def _search_by_text(
         self, tools: Sequence[Tool], query: str, limit: int | None = None
     ) -> Sequence[Tool]:
         if tools is not self._indexed_tools:
+            texts = [_searchable_text(t) for t in tools]
             index = _BM25Index(self._index.k1, self._index.b)
-            index.build([_searchable_text(t) for t in tools])
+            index.build(texts)
             self._index, self._indexed_names = index, [t.name for t in tools]
             self._indexed_tools = tools
             self._indexed_by_name = {t.name: t for t in tools}
+            self._indexed_phrases = tuple(_phrase_text(text) for text in texts)
         indices = self._index.query(query, limit or self._max_results)
         return [self._indexed_by_name[self._indexed_names[i]] for i in indices]
 
@@ -411,7 +414,10 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         )
         named = _tools_named_by(query, tools)
         spanned = self._by_text_rank(_tools_whose_action_spans(query, tools), query)
-        found = list({t.name: t for t in [*named, *spanned, *by_text]}.values())
+        phrased = self._by_text_rank(self._tools_with_phrase(query), query)
+        found = list(
+            {t.name: t for t in [*named, *spanned, *phrased, *by_text]}.values()
+        )
         if restricted:
             found = reachable_tools(
                 found,
@@ -420,6 +426,27 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
                 group_reads=_tool_group_reads(),
             )
         return found[: self._max_results]
+
+    def _tools_with_phrase(self, query: str) -> list[Tool]:
+        """Tools whose indexed overview holds the query's words as a contiguous phrase.
+
+        Compound terms like "lead ad" and "lead form ad" otherwise lose to
+        shorter single-purpose lead_gen_* tools under unigram BM25 (where
+        "lead" and "form" carry much higher IDF than "ad", and plural "ads"
+        does not match "ad"). Matching the singularized phrase keeps the tool
+        that explicitly describes those ads ahead of incidental word overlaps.
+        """
+        words = _singular_words(query)
+        if len(words) < 2:
+            return []
+        needle = f" {' '.join(words)} "
+        return [
+            tool
+            for tool, haystack in zip(
+                self._indexed_tools, self._indexed_phrases, strict=True
+            )
+            if needle in haystack
+        ]
 
     def _by_text_rank(self, tools: list[Tool], query: str) -> list[Tool]:
         if not tools:
@@ -451,25 +478,37 @@ class _AnnotatedBM25SearchTransform(BM25SearchTransform):
         return list(dict.fromkeys([*typos, *interleaved]))[:MAX_TOOL_SUGGESTIONS]
 
 
-# The overview ends at the first heading ("### Request shapes") or the Args section.
-_END_OF_OVERVIEW = re.compile(r"^\s*(?:#{1,6}\s|Args:\s*$)", re.MULTILINE)
+_ARGS_SECTION = re.compile(r"^\s*Args:\s*$", re.MULTILINE)
+# The overview ends at the first heading ("### Request shapes"), bold callout
+# ("**The ad goes live by default**:"), or retry boilerplate.
+_END_OF_OVERVIEW = re.compile(
+    r"^\s*(?:#{1,6}\s|\*\*[^*\n]+\*\*\s*:|Safe to retry:)",
+    re.MULTILINE,
+)
+_PLATFORMS_LINE = re.compile(r"^\s*Platforms(?:\s*\([^)]+\))?:.*$", re.MULTILINE)
 
 
 def _searchable_text(tool: Tool) -> str:
-    """The tool's name and the overview of what it does.
+    """The tool's name, the overview of what it does, and its Platforms line.
 
     FastMCP indexes the whole description plus every argument's description.
     The ad create tools carry a full field reference (~100K characters for
     ad_campaigns_create_standalone_ad, ~90x the average tool), so BM25's length
     normalisation kept them out of the results even for "standalone ad" and
-    "lead form ad".
+    "lead form ad". Operational callouts and the shared "Safe to retry:" note
+    similarly bloat the overview without describing what the tool creates.
     """
-    return f"{tool.name} {_END_OF_OVERVIEW.split(tool.description or '', maxsplit=1)[0]}"
+    body = _ARGS_SECTION.split(tool.description or "", maxsplit=1)[0]
+    overview = _END_OF_OVERVIEW.split(body, maxsplit=1)[0]
+    platforms = _PLATFORMS_LINE.search(body)
+    if platforms and platforms.group(0) not in overview:
+        return f"{tool.name} {overview}\n{platforms.group(0)}"
+    return f"{tool.name} {overview}"
 
 
 def _tools_named_by(query: str, tools: Sequence[Tool]) -> list[Tool]:
     """Tools whose name, past its area prefix, is three or more words all in the query."""
-    query_words = {_singular(w) for w in re.findall(r"[a-z0-9]+", query.lower())}
+    query_words = set(_singular_words(query))
     named = []
     for tool in tools:
         action_words = {_singular(w) for w in tool.name.split("_")[1:]}
@@ -485,7 +524,7 @@ def _tools_whose_action_spans(query: str, tools: Sequence[Tool]) -> list[Tool]:
     the messaging ad creates. Two words this common carry almost no BM25 signal,
     so short "create ... ad" overviews (ad_audiences_create_ad_audience) led.
     """
-    words = [_singular(w) for w in re.findall(r"[a-z0-9]+", query.lower())]
+    words = _singular_words(query)
     if len(words) < 2:
         return []
     spanned = []
@@ -497,6 +536,14 @@ def _tools_whose_action_spans(query: str, tools: Sequence[Tool]) -> list[Tool]:
         if action[-1] == words[-1] and set(words) <= set(action):
             spanned.append(tool)
     return spanned
+
+
+def _singular_words(text: str) -> list[str]:
+    return [_singular(w) for w in re.findall(r"[a-z0-9]+", text.lower())]
+
+
+def _phrase_text(text: str) -> str:
+    return f" {' '.join(_singular_words(text))} "
 
 
 def _singular(word: str) -> str:
