@@ -18411,9 +18411,11 @@ def register_generated_tools(mcp, _get_client):
         - For follower stats, use /v1/accounts/follower-stats.
         - Accounts creators connected to your creator campaigns are left out, here and in every other analytics, follower-stats, account health, inbox and external posts read, unless the request names their profileId or accountId.
 
-        ### LinkedIn personal accounts
+        ### Paging a large list
 
-        Analytics are only available for posts published through Zernio. LinkedIn's API only returns metrics for posts authored by the authenticated user. ...
+        When the filters match a large number of posts:
+
+        - `pagination.total` and `overview.totalPosts` are an upper bound: they can count posts that are no longer returned, ...
 
         Args:
             post_id: Returns analytics for a single post. Accepts Zernio Post IDs, External Post IDs and the platform's native post ID. Zernio IDs are auto-resolved to External Post analytics.

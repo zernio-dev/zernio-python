@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.120858"
+  version: "1.20261212.122613"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -42626,6 +42626,14 @@ paths:
         - Single post lookups may return 202 (sync pending) or 424 (all platforms failed).
         - For follower stats, use /v1/accounts/follower-stats.
         - Accounts creators connected to your creator campaigns are left out, here and in every other analytics, follower-stats, account health, inbox and external posts read, unless the request names their profileId or accountId.
+
+        ### Paging a large list
+
+        When the filters match a large number of posts:
+
+        - `pagination.total` and `overview.totalPosts` are an upper bound: they can count posts that are no longer returned, such as deleted posts.
+        - A page before the last can hold fewer than `limit` posts, or none. Keep requesting pages until `page` reaches `pagination.pages` instead of stopping at a short or empty page.
+        - Narrowing the request (a shorter `fromDate`/`toDate` window, or a `platform` or `accountId` filter) until it matches fewer posts gives an exact total and full pages.
 
         ### LinkedIn personal accounts
 
