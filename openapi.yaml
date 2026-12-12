@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.120204"
+  version: "1.20261212.120858"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -6738,7 +6738,7 @@ components:
         goal: { type: string, description: "Sent when `goal` was omitted: the goal Zernio inferred.\n\n- `lead_generation`: with a `leadGenFormId`.\n- `app_promotion`: when `promotedObject` names an app.\n- `conversions`: with `promotedObject.pixelId` and `customEventType`.\n- `traffic`: when the ad has a link (`linkUrl`, a carousel card, `creatives[].linkUrl`, `dynamicCreative.linkUrls` or a LinkedIn carousel card).\n- `engagement`: otherwise.\n\nEach applies only when the platform offers it, falling back to `engagement`, then `awareness`, then the platform's first goal. Never inferred with `existingCampaignId`, `smartPlus` or the LinkedIn spotlight, follower and jobs formats: those still return 400 without `goal`." }
         budgetType: { type: string, enum: [daily], description: 'Sent when `budgetAmount` came without `budgetType`.' }
         endDate: { type: string, description: "Sent when a lifetime budget had no `endDate`: 7 days after the start. A daily budget never gets one and runs until paused.\n\n- A start with an offset (or no start) gets a UTC instant.\n- An offset-less start gets an offset-less end, read in the ad account timezone like the start.\n- A date-only start gets the date 6 days later, which runs to 23:59:59." }
-        countries: { type: array, items: { type: string }, description: 'Sent when the request sent no countries and the ad gets the long-standing United States default. Not sent on attach, Google Performance Max or Demand Gen, or a Google ad group joining `existingCampaignId`, which keep their own geo.' }
+        countries: { type: array, items: { type: string }, description: 'Sent when the request sent no countries and the ad gets the long-standing United States default. Not sent on attach, Google Performance Max or Demand Gen, or a Google, Microsoft or Apple Ads ad group joining `existingCampaignId`, which keep their own geo.' }
     AdTracking:
       type: object
       description: |
