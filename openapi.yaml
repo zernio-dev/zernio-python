@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.171027"
+  version: "1.20261212.205639"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -113480,7 +113480,7 @@ paths:
         '404': { description: "Ad not found", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '405': { description: "Platform has no click-URL tracking surface", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '422': { description: "Meta creative cannot be rebuilt (e.g. placement-customized/asset-feed/dark creative)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '502': { x-summary: "Meta accepted the request but failed to produce the image, for example from an upload or processing timeout.", description: "Meta accepted the request then failed to produce the media (upload session, chunk transfer, processing timeout, or a response with no image hash). Inspect `platformError.reason`.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '502': { x-summary: "Meta accepted the request but failed to produce the image, or the ad's creative did not end up with the requested url_tags.", description: "Meta failed to produce the media (upload, chunk transfer, processing timeout, or no image hash): read `platformError.reason`. Or the ad's creative, read back after the update, lacks the requested url_tags: the tags were not applied, and the message names the url_tags it carries. Retry, or send `creative`.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
   /v1/ads/{adId}/comments:
     get:
       x-resource-group: "engagement"
