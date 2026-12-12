@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.211306"
+  version: "1.20261212.225925"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -52703,6 +52703,10 @@ paths:
         ### TikTok Business accounts
 
         A `postId` or TikTok `url` that the listing has not stored is fetched from TikTok and imported as an external post, at any age, with its current metrics.
+
+        ### Instagram accounts
+
+        An Instagram post or reel `url` that the listing has not stored is looked up by the date its link carries and imported, at any age within the 10,000 most recent posts Instagram lists for the account.
 
         ### Analytics delay
 
