@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.63233"
+  version: "1.20261212.120204"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -109418,7 +109418,7 @@ paths:
 
                     - Idempotency-Key storage is bypassed, so the real update can reuse the key.
                 stage: { type: boolean, description: 'Send true to stage this change instead of applying it. Nothing is written to the ad network; the response is `202` with the staged change and its diff. Apply it with POST /v1/ads/changes/{changeId}/confirm. Meta, Google, TikTok, X, Snapchat and Reddit; cannot be combined with `validateOnly` or `dryRun`.' }
-                platform: { type: string, enum: [facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, snapchat] }
+                platform: { type: string, enum: [facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, snapchat, apple] }
                 budget:
                   type: object
                   description: Omit if not updating budget
@@ -109438,6 +109438,7 @@ paths:
                     - **X:** writes the line item's `bid_strategy`: LOWEST_COST_WITHOUT_CAP = AUTO, LOWEST_COST_WITH_BID_CAP = MAX, COST_CAP = TARGET, with `bidAmount` as `bid_amount_local_micro`. LOWEST_COST_WITH_MIN_ROAS is rejected with 422.
                     - **X objectives:** X decides which strategy the objective allows (TARGET only on REACH, FOLLOWERS and WEBSITE_CLICKS; MAX not on REACH or FOLLOWERS).
                     - **Reddit:** see the mapping in the description above (LOWEST_COST_WITH_MIN_ROAS returns 422).
+                    - **Apple Ads:** `LOWEST_COST_WITH_BID_CAP` with `bidAmount`, the ad group's max cost per tap in the ad account's currency. Any other strategy returns 422.
                     - **Others** (linkedin, pinterest, google): 501 Not Implemented when bidStrategy is set.
                 dsaBeneficiary:
                   type: string
@@ -109528,15 +109529,15 @@ paths:
                 startDate:
                   type: string
                   description: |
-                    Reddit only: the ad group's new start_time, ISO 8601. A value without an offset (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
+                    Reddit and Apple Ads: the ad group's new start_time, ISO 8601. A value without an offset (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
 
-                    It cannot be earlier than the start of a campaign that starts in the future, nor at or after the ad group's end (400, `param: startDate`).
+                    On Reddit it cannot be earlier than the start of a campaign that starts in the future, nor at or after the ad group's end (400, `param: startDate`). On Apple Ads a start Apple refuses, such as one already past, returns 400 with Apple's reason.
 
                     Every other platform ignores it (nothing is written and no error is returned, so a body that also sends `status` still applies it). Meta takes it in `platformSpecificData.startDate`.
                 endDate:
                   type: [string, "null"]
                   description: |
-                    Reddit only. The ad group's new end_time, ISO 8601, read in the ad account timezone when it has no offset; a date alone means the end of that day. `null` removes the end date so the ad group runs continuously.
+                    Reddit and Apple Ads. The ad group's new end_time, ISO 8601, read in the ad account timezone when it has no offset; a date alone means the end of that day. `null` removes the end date so the ad group runs continuously.
 
                     Every other platform ignores it: nothing is written and no error is returned, so a body that also sends `status` still applies it. Meta takes it in `platformSpecificData.endDate`.
 
@@ -109606,8 +109607,16 @@ paths:
                   type: object
                   description: |
                     Platform-specific post-launch delivery settings. The platform is implied by the
-                    `platform` body param. Meta and TikTok (`placements` only); other platforms return 400. Unknown keys are rejected.
+                    `platform` body param. Meta, TikTok (`placements` only) and Apple Ads (`searchMatch` and `devices` only); other platforms return 400. Unknown keys are rejected.
                   properties:
+                    searchMatch:
+                      type: boolean
+                      description: "Apple Ads only. Turns Search Match on or off: Apple then also matches the ad group to searches from the app's metadata."
+                    devices:
+                      type: array
+                      minItems: 1
+                      items: { type: string, enum: [IPHONE, IPAD] }
+                      description: "Apple Ads only. The devices the ad group shows on."
                     placements:
                       type: [array, "null"]
                       minItems: 1
@@ -109785,7 +109794,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '502': { description: "Meta: the ad set's live targeting could not be read, so the placements or targeting update was not written; or Meta answered success to a platformSpecificData.adSchedule update but kept the previous schedule (param platformSpecificData.adSchedule)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '501': { description: "bidStrategy not supported on the platform (Meta, TikTok, OpenAI and Reddit only)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '501': { description: "bidStrategy not supported on the platform (Meta, TikTok, OpenAI, Reddit and Apple Ads only)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     delete:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
@@ -109838,14 +109847,14 @@ paths:
       description: |
         Shows a Reddit ad group's live targeting and schedule in the same shape PUT /v1/ads/ad-sets/{adSetId} takes, so you can prefill an editor.
 
-        It is read live from the platform on every call. Reddit, Amazon, Snapchat and LinkedIn; every other platform returns 501.
+        It is read live from the platform on every call. Reddit, Amazon, Snapchat, LinkedIn and Apple Ads; every other platform returns 501.
 
         ### How fields come back
 
         - Location and interest names are resolved with Reddit's targeting taxonomy. When Reddit cannot resolve them the ids stand in as names, and a location that is not a two-letter country is listed under `regions`.
         - Excluded DMAs are listed under `excludedLocations.regions`, since excluded locations have no metro list.
         - Languages come back as lowercase ISO 639-1 codes.
-        - Targeting Zernio cannot edit (devices, platforms, carriers, automated expansion) is left out and kept on every edit.
+        - On Reddit, targeting Zernio cannot edit (devices, platforms, carriers, automated expansion) is left out and kept on every edit.
 
         ### Amazon
 
@@ -109863,11 +109872,15 @@ paths:
         `creatives` lists the ad set's ads, each with `platformAdId` (usable as `{adId}`), its LinkedIn `status`, and `creative` in the shape `PUT /v1/ads/{adId}` takes.
 
         `creative` is null for formats the creative update cannot rebuild (carousel, document, event, text, lead-gen and other ads). `imageUrl` and `videoUrl` are LinkedIn's signed download links, which expire: download the media before sending it back.
+
+        ### Apple Ads
+
+        On Apple Ads `targeting` is the ad group's `ageMin`, `ageMax`, `gender`, `devices` and `searchMatch`, in the shape `PUT /v1/ads/ad-sets/{adSetId}` takes them (`ageMin`, `ageMax` and `gender` in `targeting`, `devices` and `searchMatch` in `platformSpecificData`). An ad group with no age bound reads 18 and 65. Its countries are the campaign's.
       security:
         - bearerAuth: []
       parameters:
-        - { name: adSetId, in: path, required: true, schema: { type: string }, description: "Reddit ad group ID, or the LinkedIn campaign ID" }
-        - { name: platform, in: query, schema: { type: string, enum: [reddit, amazon, snapchat, linkedin] }, description: "Disambiguates when the same adSetId string exists on more than one connected platform." }
+        - { name: adSetId, in: path, required: true, schema: { type: string }, description: "Reddit ad group ID, the LinkedIn campaign ID, or the Apple Ads ad group ID" }
+        - { name: platform, in: query, schema: { type: string, enum: [reddit, amazon, snapchat, linkedin, apple] }, description: "Disambiguates when the same adSetId string exists on more than one connected platform." }
       responses:
         '200':
           description: Current ad group targeting and schedule
@@ -109919,7 +109932,7 @@ paths:
         '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { description: Ad set not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
-        '501': { description: "The platform has no ad set targeting read (every platform but Reddit, Amazon, Snapchat and LinkedIn)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '501': { description: "The platform has no ad set targeting read (every platform but Reddit, Amazon, Snapchat, LinkedIn and Apple Ads)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
   /v1/ads/ad-sets/{adSetId}/status:
     put:
       x-resource-group: "ads"

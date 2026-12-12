@@ -11444,6 +11444,7 @@ def register_generated_tools(mcp, _get_client):
             "openai",
             "reddit",
             "snapchat",
+            "apple",
         ],
         validate_only: bool | None = None,
         stage: bool | None = None,
@@ -11496,7 +11497,7 @@ def register_generated_tools(mcp, _get_client):
             - Sending `valueRulesApplied: false` TOGETHER with `valueRuleSetId` returns 400 `mutually_exclusive_fields`.
             - Eligibility: only ad sets on ...
 
-            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, snapchat
+            Platforms (the platform parameter takes): facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, snapchat, apple
 
             Args:
                 ad_set_id: Platform ad set ID (required)
@@ -11528,6 +11529,7 @@ def register_generated_tools(mcp, _get_client):
         - **X:** writes the line item's `bid_strategy`: LOWEST_COST_WITHOUT_CAP = AUTO, LOWEST_COST_WITH_BID_CAP = MAX, COST_CAP = TARGET, with `bidAmount` as `bid_amount_local_micro`. LOWEST_COST_WITH_MIN_ROAS is rejected with 422.
         - **X objectives:** X decides which strategy the objective allows (TARGET only on REACH, FOLLOWERS and WEBSITE_CLICKS; MAX not on REACH or FOLLOWERS).
         - **Reddit:** see the mapping in the description above (LOWEST_COST_WITH_MIN_ROAS returns 422).
+        - **Apple Ads:** `LOWEST_COST_WITH_BID_CAP` with `bidAmount`, the ad group's max cost per tap in the ad account's currency. Any other strategy returns 422.
         - **Others** (linkedin, pinterest, google): 501 Not Implemented when bidStrategy is set.
                 dsa_beneficiary: Meta only (400 elsewhere, before anything in the request is written). Writes the ad set's `dsa_beneficiary`, the legal entity that benefits from its ads. Same field and limits as `dsaBeneficiary` on POST /v1/ads/create. Only the fields you send are written.
 
@@ -11551,12 +11553,12 @@ def register_generated_tools(mcp, _get_client):
         Read both back with GET /v1/ads/ad-sets/{adSetId}?accountId={accountId}&fields=regional_regulated_categories,regional_regulation_identities.
                 smart_targeting: TikTok only (a 400 elsewhere). TikTok Smart Targeting on the ad group: `audience` is TikTok's `smart_audience_enabled`, `interestsBehaviors` its `smart_interest_behavior_enabled`. When on, TikTok may deliver beyond the selected audiences or interests. Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off. Applied with TikTok's adgroup/update; read it back with GET /v1/ads/ad-sets?adSetId=...&live=true. Object with keys: audience (boolean) - TikTok smart_audience_enabled.; interestsBehaviors (boolean) - TikTok smart_interest_behavior_enabled.
                 placements: Meta only (400 elsewhere). Manual placements, with the same object and enums as `placements` on POST /v1/ads/create. - **Object:** REPLACES the ad set's current placement set (`publisher_platforms`, every `*_positions` list and `device_platforms`). A position list you leave out is removed. An object with no non-empty list is a 400 (send `null` instead). - **`null`:** removes every placement key, so Meta returns to automatic (Advantage+) placements. - **Omitted:** placements are left untouched. Meta enforces co-selection rules (e.g. a position needs its publisher platform) and its error is returned as is. Meta may also reject `null` or a narrower set when an ad's creative uses per-placement asset customization (`placementAssets`). Cannot be combined with `targeting.placements` (400). Object with keys: publisherPlatforms (list of string); facebookPositions (list of string); instagramPositions (list of string); messengerPositions (list of string); audienceNetworkPositions (list of string); threadsPositions (list of string); whatsappPositions (list of string); devicePlatforms (list of string)
-                start_date: Reddit only: the ad group's new start_time, ISO 8601. A value without an offset (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
+                start_date: Reddit and Apple Ads: the ad group's new start_time, ISO 8601. A value without an offset (`YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.
 
-        It cannot be earlier than the start of a campaign that starts in the future, nor at or after the ad group's end (400, `param: startDate`).
+        On Reddit it cannot be earlier than the start of a campaign that starts in the future, nor at or after the ad group's end (400, `param: startDate`). On Apple Ads a start Apple refuses, such as one already past, returns 400 with Apple's reason.
 
         Every other platform ignores it (nothing is written and no error is returned, so a body that also sends `status` still applies it). Meta takes it in `platformSpecificData.startDate`.
-                end_date: Reddit only. The ad group's new end_time, ISO 8601, read in the ad account timezone when it has no offset; a date alone means the end of that day. `null` removes the end date so the ad group runs continuously.
+                end_date: Reddit and Apple Ads. The ad group's new end_time, ISO 8601, read in the ad account timezone when it has no offset; a date alone means the end of that day. `null` removes the end date so the ad group runs continuously.
 
         Every other platform ignores it: nothing is written and no error is returned, so a body that also sends `status` still applies it. Meta takes it in `platformSpecificData.endDate`.
 
@@ -11585,7 +11587,7 @@ def register_generated_tools(mcp, _get_client):
         rule set and must be sent WITHOUT `valueRuleSetId`; the combination returns
         400. `true` is optional when attaching, since attachment is driven by
         `valueRuleSetId`, and requires it to be present.
-                platform_specific_data: Platform-specific post-launch delivery settings. The platform is implied by the `platform` body param. Meta and TikTok (`placements` only); other platforms return 400. Unknown keys are rejected. Object with keys: placements (list of string) - TikTok only. Changes the ad group's placements with TikTok's `/adgroup/update/`. - **A list:** the ad group delivers only on those apps (`placement_type: ...; optimizationGoal (string) - Meta ad-set optimization_goal (e.g. OFFSITE_CONVERSIONS, LANDING_PAGE_VIEWS). Meta fixes an ad set's attribution window (`attribution_spec`) at creation. A ...; billingEvent (string) - Meta ad-set billing_event (e.g. IMPRESSIONS, LINK_CLICKS, THRUPLAY).; startDate (string) - Ad set start_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.; endDate (string) - Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone. ...; dailyMinSpendTarget (number) - Meta `daily_min_spend_target`: the least this ad set should spend per day, in whole currency units of the ad account. It reserves a share of a CAMPAIGN budget ...; lifetimeMinSpendTarget (number) - Meta `lifetime_min_spend_target`: the lifetime-budget flavour of `dailyMinSpendTarget`, in whole currency units. Send this one when the campaign budget is a ...; customerLifecycle (object with keys strategy, existingCustomerAudienceIds, engagedAudienceIds); adSchedule (list of objects with keys dayOfWeek, startHour, endHour, timezoneType) - Replaces the ad set's dayparting (Meta `adset_schedule`, `pacing_type: [\"day_parting\"]`). An empty array removes the schedule (`pacing_type: [\"standard\"]`). ...; promotedObject (object with keys pixelId, customEventType, customEventStr, pageId, applicationId, objectStoreUrl, customConversionId, productCatalogId, productSetId, offlineConversionDataSetId, whatsappPhoneNumber) - Meta ad-set promoted_object (same shape as /v1/ads/create). Meta makes promoted_object immutable once the ad set exists, so only `pixelId`, `customEventType`, ...
+                platform_specific_data: Platform-specific post-launch delivery settings. The platform is implied by the `platform` body param. Meta, TikTok (`placements` only) and Apple Ads (`searchMatch` and `devices` only); other platforms return 400. Unknown keys are rejected. Object with keys: searchMatch (boolean) - Apple Ads only. Turns Search Match on or off: Apple then also matches the ad group to searches from the app's metadata.; devices (list of string) - Apple Ads only. The devices the ad group shows on.; placements (list of string) - TikTok only. Changes the ad group's placements with TikTok's `/adgroup/update/`. - **A list:** the ad group delivers only on those apps (`placement_type: ...; optimizationGoal (string) - Meta ad-set optimization_goal (e.g. OFFSITE_CONVERSIONS, LANDING_PAGE_VIEWS). Meta fixes an ad set's attribution window (`attribution_spec`) at creation. A ...; billingEvent (string) - Meta ad-set billing_event (e.g. IMPRESSIONS, LINK_CLICKS, THRUPLAY).; startDate (string) - Ad set start_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.; endDate (string) - Ad set end_time (ISO 8601). A value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone. ...; dailyMinSpendTarget (number) - Meta `daily_min_spend_target`: the least this ad set should spend per day, in whole currency units of the ad account. It reserves a share of a CAMPAIGN budget ...; lifetimeMinSpendTarget (number) - Meta `lifetime_min_spend_target`: the lifetime-budget flavour of `dailyMinSpendTarget`, in whole currency units. Send this one when the campaign budget is a ...; customerLifecycle (object with keys strategy, existingCustomerAudienceIds, engagedAudienceIds); adSchedule (list of objects with keys dayOfWeek, startHour, endHour, timezoneType) - Replaces the ad set's dayparting (Meta `adset_schedule`, `pacing_type: [\"day_parting\"]`). An empty array removes the schedule (`pacing_type: [\"standard\"]`). ...; promotedObject (object with keys pixelId, customEventType, customEventStr, pageId, applicationId, objectStoreUrl, customConversionId, productCatalogId, productSetId, offlineConversionDataSetId, whatsappPhoneNumber) - Meta ad-set promoted_object (same shape as /v1/ads/create). Meta makes promoted_object immutable once the ad set exists, so only `pixelId`, `customEventType`, ...
                 idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
         client = _get_client()
         try:
@@ -11664,29 +11666,30 @@ def register_generated_tools(mcp, _get_client):
     )
     def ad_campaigns_get_ad_set_targeting(
         ad_set_id: str,
-        platform: Literal["reddit", "amazon", "snapchat", "linkedin"] | None = None,
+        platform: Literal["reddit", "amazon", "snapchat", "linkedin", "apple"]
+        | None = None,
     ) -> str:
         """Read an ad group's targeting and schedule
 
         Shows a Reddit ad group's live targeting and schedule in the same shape PUT /v1/ads/ad-sets/{adSetId} takes, so you can prefill an editor.
 
-        It is read live from the platform on every call. Reddit, Amazon, Snapchat and LinkedIn; every other platform returns 501.
+        It is read live from the platform on every call. Reddit, Amazon, Snapchat, LinkedIn and Apple Ads; every other platform returns 501.
 
         ### How fields come back
 
         - Location and interest names are resolved with Reddit's targeting taxonomy. When Reddit cannot resolve them the ids stand in as names, and a location that is not a two-letter country is listed under `regions`.
         - Excluded DMAs are listed under `excludedLocations.regions`, since excluded locations have no metro list.
         - Languages come back as lowercase ISO 639-1 codes.
-        - Targeting Zernio cannot edit (devices, platforms, carriers, automated expansion) is left out and kept on every edit.
+        - On Reddit, targeting Zernio cannot edit (devices, platforms, carriers, automated expansion) is left out and kept on every edit.
 
         ### Amazon
 
-        On Amazon it reads the ad group's live targets and negative targets in Amazon's own expression shape: `targeting` is `{ product, targets, negativeTargets }`, each target with `targetId`, `state`, ...
+        On Amazon it reads the ad group's live targets and negative targets in Amazon's own expression shape: `targeting` is `{ product, targets, negativeTargets }`, each target with ...
 
-        Platforms (the platform parameter takes): reddit, amazon, snapchat, linkedin
+        Platforms: reddit, amazon, snapchat, linkedin, apple
 
         Args:
-            ad_set_id: Reddit ad group ID, or the LinkedIn campaign ID (required)
+            ad_set_id: Reddit ad group ID, the LinkedIn campaign ID, or the Apple Ads ad group ID (required)
             platform: Disambiguates when the same adSetId string exists on more than one connected platform."""
         client = _get_client()
         try:
