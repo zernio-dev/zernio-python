@@ -3147,6 +3147,21 @@ class SoundOption1(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     audioId: Required[str]
     title: str | None
+    audioType: Literal["music", "original_sound"] | None
+    durationInMs: float | None
+    displayArtist: str | None
+    coverArtworkThumbnailUrl: str | None
+    downloadUrl: str | None
+    igUsername: str | None
+    profilePictureUrl: str | None
+    isAdsEligible: bool | None
+    onPlatformAudioPreviewLink: str | None
+
+
+class SoundOption2Clip(TypedDict, total=False):
+    id: Required[str]
+    durationSec: Required[float]
+    previewUrl: Required[str]
 
 
 class SoundOption2(TypedDict, total=False):
@@ -3154,6 +3169,13 @@ class SoundOption2(TypedDict, total=False):
     id: Required[str]
     commercialMusicId: Required[str]
     name: Required[str]
+    artist: str
+    durationSec: float
+    genres: list[str]
+    previewUrl: str
+    thumbnailUrl: str
+    rank: float
+    clip: SoundOption2Clip
 
 
 class Place(TypedDict, total=False):
@@ -3162,10 +3184,49 @@ class Place(TypedDict, total=False):
     address: Required[str]
 
 
-class AccountMention(TypedDict, total=False):
+class AccountMentionFromOption1(TypedDict, total=False):
     id: Required[str]
-    platform: Required[Literal["facebook", "instagram"]]
-    type: Required[Literal["tagged", "visitor"]]
+    name: str | None
+
+
+class AccountMentionMediaOption1MediaItemsItem(TypedDict, total=False):
+    type: Required[Literal["image", "video"]]
+    url: Required[str]
+    thumbnail: str
+
+
+class AccountMentionMediaOption1(TypedDict, total=False):
+    mediaType: Required[Literal["image", "video", "carousel", "text"]]
+    thumbnailUrl: Required[str]
+    mediaItems: Required[list[AccountMentionMediaOption1MediaItemsItem]]
+
+
+AccountMention = TypedDict(
+    "AccountMention",
+    {
+        "id": "Required[str]",
+        "platform": 'Required[Literal["facebook", "instagram"]]',
+        "type": 'Required[Literal["tagged", "visitor"]]',
+        "caption": "str | None",
+        "username": "str | None",
+        "mediaType": "str | None",
+        "mediaProductType": "str | None",
+        "mediaUrl": "str | None",
+        "thumbnailUrl": "str | None",
+        "permalink": "str | None",
+        "timestamp": "str | None",
+        "likeCount": "float | None",
+        "commentsCount": "float | None",
+        "message": "str | None",
+        "createdTime": "str | None",
+        "taggedTime": "str | None",
+        "permalinkUrl": "str | None",
+        "pictureUrl": "str | None",
+        "from": "AccountMentionFromOption1 | None",
+        "media": "AccountMentionMediaOption1 | None",
+    },
+    total=False,
+)
 
 
 class SlackWorkspaceMembersDataItem(TypedDict, total=False):
@@ -17387,7 +17448,33 @@ class InstagramPostLeg(TypedDict, total=False):
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["instagram"]]
-    platformOptions: InstagramPlatformOptions
+    platformOptions: InstagramPlatformOptionsOutput
+
+
+class InstagramPlatformOptionsOutputDroppedCollaboratorsItem(TypedDict, total=False):
+    username: Required[str]
+    reason: Required[str]
+
+
+class InstagramPlatformOptionsOutput(TypedDict, total=False):
+    contentType: Literal["story"]
+    shareToFeed: bool
+    collaborators: list[str]
+    firstComment: str
+    trialParams: InstagramPlatformOptionsTrialParams
+    userTags: list[InstagramPlatformOptionsUserTagsItem]
+    productTags: list[InstagramPlatformOptionsProductTagsItem]
+    audioName: str
+    audioConfiguration: InstagramPlatformOptionsAudioConfiguration
+    muteAudio: bool
+    thumbOffset: int
+    thumbnailUrl: str
+    isAiGenerated: bool
+    isPaidPartnership: bool
+    brandedContentSponsors: list[str]
+    commentsEnabled: bool
+    locationId: str
+    droppedCollaborators: list[InstagramPlatformOptionsOutputDroppedCollaboratorsItem]
 
 
 class FacebookPostLeg(TypedDict, total=False):
@@ -17408,7 +17495,28 @@ class FacebookPostLeg(TypedDict, total=False):
     error: Required[TiktokPostLegErrorOption1 | None]
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["facebook"]]
-    platformOptions: FacebookPlatformOptions
+    platformOptions: FacebookPlatformOptionsOutput
+
+
+class FacebookPlatformOptionsOutputFailedCollaboratorsItem(TypedDict, total=False):
+    pageId: Required[str]
+    reason: Required[str]
+
+
+class FacebookPlatformOptionsOutput(TypedDict, total=False):
+    contentType: Literal["story", "reel"]
+    title: str
+    firstComment: str
+    isAiGenerated: bool
+    pageId: str
+    albumId: str
+    geoRestriction: GeoRestriction
+    collaborators: list[str]
+    draft: bool
+    carouselCards: list[FacebookPlatformOptionsCarouselCardsItem]
+    carouselLink: str
+    textFormatPresetId: str
+    failedCollaborators: list[FacebookPlatformOptionsOutputFailedCollaboratorsItem]
 
 
 class YoutubePostLeg(TypedDict, total=False):
@@ -35138,6 +35246,9 @@ __all__ = [
     "AccountHealthSummary",
     "AccountInboundActivity",
     "AccountMention",
+    "AccountMentionFromOption1",
+    "AccountMentionMediaOption1",
+    "AccountMentionMediaOption1MediaItemsItem",
     "AccountMessagingRestrictionOption1",
     "AccountMetricRow",
     "AccountPermissionsChangedWebhook",
@@ -37111,6 +37222,8 @@ __all__ = [
     "FacebookPageInfo",
     "FacebookPlatformOptions",
     "FacebookPlatformOptionsCarouselCardsItem",
+    "FacebookPlatformOptionsOutput",
+    "FacebookPlatformOptionsOutputFailedCollaboratorsItem",
     "FacebookPostEdit",
     "FacebookPostEditOptions",
     "FacebookPostLeg",
@@ -37803,6 +37916,8 @@ __all__ = [
     "InstagramHashtagResearch",
     "InstagramPlatformOptions",
     "InstagramPlatformOptionsAudioConfiguration",
+    "InstagramPlatformOptionsOutput",
+    "InstagramPlatformOptionsOutputDroppedCollaboratorsItem",
     "InstagramPlatformOptionsProductTagsItem",
     "InstagramPlatformOptionsTrialParams",
     "InstagramPlatformOptionsUserTagsItem",
@@ -39269,6 +39384,7 @@ __all__ = [
     "Sound",
     "SoundOption1",
     "SoundOption2",
+    "SoundOption2Clip",
     "StartAutomationManualRunBody",
     "StartAutomationManualRunResponse",
     "StartAutomationRunBody",
