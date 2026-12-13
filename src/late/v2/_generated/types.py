@@ -26358,6 +26358,7 @@ class GetWhatsAppAccountResponseWabaOption1(TypedDict, total=False):
     timezoneId: Required[str | None]
     currency: Required[str | None]
     health: Required[dict[str, JsonValue] | None]
+    ownerBusiness: Required[DefaultDestination | None]
 
 
 class GetWhatsAppAccountResponse(TypedDict, total=False):
