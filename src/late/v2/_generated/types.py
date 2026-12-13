@@ -6443,6 +6443,8 @@ class LiveAdSet(TypedDict, total=False):
     targeting: Required[JsonValue]
     schedule: Required[AdAccountBoostRequestSchedule | None]
     adSchedule: JsonValue
+    regionalRegulatedCategories: list[str] | None
+    regionalRegulationIdentities: dict[str, str] | None
 
 
 class AdPresetWelcomeMessage(TypedDict, total=False):
@@ -7058,6 +7060,8 @@ class CampaignListItemAdSetsItem(TypedDict, total=False):
     adSetName: Required[str]
     status: Required[str]
     adCount: Required[float]
+    regionalRegulatedCategories: list[str] | None
+    regionalRegulationIdentities: dict[str, str] | None
     metrics: Required[CampaignListItemMetrics]
     previousMetrics: CampaignListItemMetrics
     daily: list[CampaignListItemDailyItem]
@@ -7794,6 +7798,8 @@ class AdSet(TypedDict, total=False):
     learning: Required[AdSetLearningOption1 | None]
     destinationType: Required[str | None]
     attributionSpec: Required[list[AdSetAttributionSpecItem]]
+    regionalRegulatedCategories: Required[list[str] | None]
+    regionalRegulationIdentities: Required[dict[str, str] | None]
     currency: Required[str | None]
     origin: Required[Literal["zernio", "external"]]
     platformCreatedAt: Required[str | None]
