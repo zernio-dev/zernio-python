@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261212.225925"
+  version: "1.20261213.930"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -11279,7 +11279,7 @@ components:
         settled: { type: integer }
     CampaignParticipant:
       type: object
-      required: [id, campaignId, creator, status, joinedAt, accounts, balances, flags, submissionCounts, payout]
+      required: [id, campaignId, creator, status, paidOutside, joinedAt, accounts, balances, flags, submissionCounts, payout]
       properties:
         id: { type: string }
         campaignId: { type: string }
@@ -11292,6 +11292,7 @@ components:
             email: { type: [string, "null"] }
             avatarUrl: { type: [string, "null"], description: 'The creator''s profile picture: their connected account with the most followers, else their Gravatar. Null when neither exists. Platform picture URLs can expire, so show initials when the image fails to load.' }
         status: { type: string, enum: [invited, pending, active, suspended, removed, denied] }
+        paidOutside: { type: boolean, description: 'True when the brand pays this creator directly outside Zernio on a treasury campaign.' }
         joinedAt: { type: [string, "null"], format: date-time }
         accounts:
           type: array

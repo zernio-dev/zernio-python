@@ -13352,6 +13352,7 @@ class CreatorCampaignParticipant(TypedDict, total=False):
     status: Required[
         Literal["invited", "pending", "active", "suspended", "removed", "denied"]
     ]
+    paidOutside: Required[bool]
     joinedAt: Required[str | None]
     accounts: Required[list[CreatorCampaignParticipantAccountsItem]]
     balances: Required[CreatorCampaignParticipantBalances]
@@ -13367,6 +13368,7 @@ class CreatorCampaignInvitedParticipant(TypedDict, total=False):
     status: Required[
         Literal["invited", "pending", "active", "suspended", "removed", "denied"]
     ]
+    paidOutside: Required[bool]
     joinedAt: Required[str | None]
     accounts: Required[list[CreatorCampaignParticipantAccountsItem]]
     balances: Required[CreatorCampaignParticipantBalances]
