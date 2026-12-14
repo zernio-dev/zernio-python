@@ -8752,6 +8752,328 @@ class PostWindow(TypedDict, total=False):
     latest: Required[PostWindowLatestOption1 | None]
 
 
+class AutomationTriggerFieldOption1FilterLeft(TypedDict, total=False):
+    var: Required[str]
+
+
+class AutomationTriggerFieldOption1FilterRight(TypedDict, total=False):
+    keywords: Required[list[str]]
+    mode: Required[Literal["contains", "word", "exact"]]
+    exclude: list[str] | None
+    typoTolerance: bool | None
+
+
+class AutomationTriggerFieldOption1Filter(TypedDict, total=False):
+    left: Required[AutomationTriggerFieldOption1FilterLeft]
+    op: Required[Literal["matches_text"]]
+    right: Required[AutomationTriggerFieldOption1FilterRight]
+
+
+class AutomationTriggerFieldOption1(TypedDict, total=False):
+    type: Required[
+        Literal["comment.keyword", "comment.live", "story.reply", "story.mention"]
+    ]
+    profileId: Required[str]
+    accountId: Required[str]
+    platformPostId: str | None
+    targetType: Literal["post", "ad"]
+    postId: str | None
+    postTitle: str | None
+    filter: Required[AutomationTriggerFieldOption1Filter]
+    entry: Required[
+        list[
+            Literal[
+                "like",
+                "hide",
+                "reply",
+                "delay",
+                "dm",
+                "audience",
+                "gate",
+                "decline",
+                "gate_wait",
+                "gate_check",
+                "nudge",
+                "nudge_end",
+            ]
+        ]
+    ]
+
+
+class AutomationOrTriggersFieldOption1Item(TypedDict, total=False):
+    type: Required[Literal["dm.keyword"]]
+    filter: Required[AutomationTriggerFieldOption1Filter]
+    entry: Required[
+        list[
+            Literal[
+                "like",
+                "hide",
+                "reply",
+                "delay",
+                "dm",
+                "audience",
+                "gate",
+                "decline",
+                "gate_wait",
+                "gate_check",
+                "nudge",
+                "nudge_end",
+            ]
+        ]
+    ]
+
+
+class AutomationGraphFieldOption1NodesItemOption1(TypedDict, total=False):
+    id: Required[Literal["like"]]
+    type: Required[Literal["comments.like"]]
+    config: Required[dict[str, JsonValue]]
+
+
+class AutomationGraphFieldOption1NodesItemOption2(TypedDict, total=False):
+    id: Required[Literal["hide"]]
+    type: Required[Literal["comments.hide"]]
+    config: Required[dict[str, JsonValue]]
+
+
+class AutomationGraphFieldOption1NodesItemOption3Config(TypedDict, total=False):
+    text: str | None
+    variations: list[str] | None
+    publicReplyPolicy: Required[Literal["after_dm", "always"]]
+    secondsAfterTrigger: Required[int]
+
+
+class AutomationGraphFieldOption1NodesItemOption3(TypedDict, total=False):
+    id: Required[Literal["reply"]]
+    type: Required[Literal["comments.reply"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption3Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption4Config(TypedDict, total=False):
+    delaySeconds: Required[int]
+
+
+class AutomationGraphFieldOption1NodesItemOption4(TypedDict, total=False):
+    id: Required[Literal["delay"]]
+    type: Required[Literal["delay"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption4Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption5Config(TypedDict, total=False):
+    via: Required[Literal["trigger"]]
+    text: Required[str]
+    variations: list[str] | None
+    buttons: JsonValue
+    template: JsonValue
+    quickReplies: JsonValue
+    media: JsonValue
+    linkTracking: bool
+    clickTag: str | None
+
+
+class AutomationGraphFieldOption1NodesItemOption5(TypedDict, total=False):
+    id: Required[Literal["dm"]]
+    type: Required[Literal["messages.send"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption5Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption1(
+    TypedDict, total=False
+):
+    id: Required[Literal["not_following"]]
+    variable: Required[Literal["contact.isFollower"]]
+    operator: Required[Literal["not_equals"]]
+    value: Required[Literal["true"]]
+
+
+class AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption2(
+    TypedDict, total=False
+):
+    id: Required[Literal["is_follower"]]
+    variable: Required[Literal["contact.isFollower"]]
+    operator: Required[Literal["is_true"]]
+
+
+class AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption3(
+    TypedDict, total=False
+):
+    id: Required[Literal["below_min"]]
+    variable: Required[Literal["contact.followerCount"]]
+    operator: Required[Literal["less_than"]]
+    value: Required[str]
+
+
+class AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption4(
+    TypedDict, total=False
+):
+    id: Required[Literal["below_min"]]
+    variable: Required[Literal["contact.followerCount"]]
+    operator: Required[Literal["not_exists"]]
+
+
+class AutomationGraphFieldOption1NodesItemOption6Config(TypedDict, total=False):
+    rules: Required[
+        list[
+            AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption1
+            | AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption2
+            | AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption3
+            | AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption4
+        ]
+    ]
+
+
+class AutomationGraphFieldOption1NodesItemOption6(TypedDict, total=False):
+    id: Required[Literal["audience"]]
+    type: Required[Literal["condition"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption6Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption7Config(TypedDict, total=False):
+    via: Required[Literal["trigger"]]
+    unlock: Required[Literal["follow", "tap"]]
+    text: str | None
+    confirmLabel: str | None
+    profileLabel: str | None
+
+
+class AutomationGraphFieldOption1NodesItemOption7(TypedDict, total=False):
+    id: Required[Literal["gate"]]
+    type: Required[Literal["messages.send"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption7Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption8Config(TypedDict, total=False):
+    via: Required[Literal["trigger"]]
+    text: Required[str]
+    confirmLabel: str | None
+    profileLabel: str | None
+
+
+class AutomationGraphFieldOption1NodesItemOption8(TypedDict, total=False):
+    id: Required[Literal["decline"]]
+    type: Required[Literal["messages.send"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption8Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption9Config(TypedDict, total=False):
+    event: Required[Literal["button_tap"]]
+
+
+class AutomationGraphFieldOption1NodesItemOption9(TypedDict, total=False):
+    id: Required[Literal["gate_wait"]]
+    type: Required[Literal["wait_for_event"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption9Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption10Config(TypedDict, total=False):
+    rules: Required[
+        list[
+            AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption1
+            | AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption2
+            | AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption3
+            | AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption4
+        ]
+    ]
+    fresh: Required[Literal[True]]
+
+
+class AutomationGraphFieldOption1NodesItemOption10(TypedDict, total=False):
+    id: Required[Literal["gate_check"]]
+    type: Required[Literal["condition"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption10Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption11Config(TypedDict, total=False):
+    via: Required[Literal["trigger"]]
+    text: str | None
+    confirmLabel: str | None
+    profileLabel: str | None
+
+
+class AutomationGraphFieldOption1NodesItemOption11(TypedDict, total=False):
+    id: Required[Literal["nudge"]]
+    type: Required[Literal["messages.send"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption11Config]
+
+
+class AutomationGraphFieldOption1NodesItemOption12Config(TypedDict, total=False):
+    via: Required[Literal["trigger"]]
+    text: str | None
+
+
+class AutomationGraphFieldOption1NodesItemOption12(TypedDict, total=False):
+    id: Required[Literal["nudge_end"]]
+    type: Required[Literal["messages.send"]]
+    config: Required[AutomationGraphFieldOption1NodesItemOption12Config]
+
+
+class AutomationGraphFieldOption1EdgesItem(TypedDict, total=False):
+    id: str
+    source: Required[
+        Literal[
+            "like",
+            "hide",
+            "reply",
+            "delay",
+            "dm",
+            "audience",
+            "gate",
+            "decline",
+            "gate_wait",
+            "gate_check",
+            "nudge",
+            "nudge_end",
+        ]
+    ]
+    target: Required[
+        Literal[
+            "like",
+            "hide",
+            "reply",
+            "delay",
+            "dm",
+            "audience",
+            "gate",
+            "decline",
+            "gate_wait",
+            "gate_check",
+            "nudge",
+            "nudge_end",
+        ]
+    ]
+    sourceHandle: (
+        Literal[
+            "not_following",
+            "is_follower",
+            "below_min",
+            "default",
+            "unknown",
+            "tapped",
+            "sent",
+        ]
+        | None
+    )
+
+
+class AutomationGraphFieldOption1(TypedDict, total=False):
+    nodes: Required[
+        list[
+            AutomationGraphFieldOption1NodesItemOption1
+            | AutomationGraphFieldOption1NodesItemOption2
+            | AutomationGraphFieldOption1NodesItemOption3
+            | AutomationGraphFieldOption1NodesItemOption4
+            | AutomationGraphFieldOption1NodesItemOption5
+            | AutomationGraphFieldOption1NodesItemOption6
+            | AutomationGraphFieldOption1NodesItemOption7
+            | AutomationGraphFieldOption1NodesItemOption8
+            | AutomationGraphFieldOption1NodesItemOption9
+            | AutomationGraphFieldOption1NodesItemOption10
+            | AutomationGraphFieldOption1NodesItemOption11
+            | AutomationGraphFieldOption1NodesItemOption12
+        ]
+    ]
+    edges: Required[list[AutomationGraphFieldOption1EdgesItem]]
+
+
 class AutomationRewind(TypedDict, total=False):
     enabled: Required[bool]
     windowHours: int
@@ -26721,6 +27043,23 @@ class ListAutomationsResponse(TypedDict, total=False):
     pagination: Required[ProfileLookupOption1Pagination]
 
 
+class CreateAutomationBody(TypedDict, total=False):
+    name: JsonValue
+    description: JsonValue
+    status: JsonValue
+    trigger: AutomationTriggerField
+    orTriggers: AutomationOrTriggersField
+    subjects: JsonValue
+    filter: JsonValue
+    conditions: JsonValue
+    alert: JsonValue
+    steps: JsonValue
+    limits: JsonValue
+    graph: AutomationGraphField
+    contactGate: JsonValue
+    contactDestinations: JsonValue
+
+
 class ActivateAutomationBody(TypedDict, total=False):
     rewind: AutomationRewind
 
@@ -34513,6 +34852,9 @@ CampaignManagerStandardReport: TypeAlias = (
 CampaignManagerFloodlightReport: TypeAlias = (
     CampaignManagerFloodlightReportOption1 | CampaignManagerStandardReportOption2
 )
+AutomationTriggerField: TypeAlias = JsonValue
+AutomationOrTriggersField: TypeAlias = JsonValue
+AutomationGraphField: TypeAlias = JsonValue
 AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
 AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
 AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
@@ -35537,11 +35879,10 @@ PreviewAutomationDraftResponse: TypeAlias = AutomationDraftPreview
 BacktestAutomationDraftBody: TypeAlias = PreviewAutomationDraftBody
 BacktestAutomationDraftResponse: TypeAlias = AutomationBacktest
 ListAutomationsItem: TypeAlias = Automation
-CreateAutomationBody: TypeAlias = PreviewAutomationDraftBody
 CreateAutomationResponse: TypeAlias = Automation
 GetAutomationQuery: TypeAlias = GetAccountQuery
 GetAutomationResponse: TypeAlias = Automation
-UpdateAutomationBody: TypeAlias = PreviewAutomationDraftBody
+UpdateAutomationBody: TypeAlias = CreateAutomationBody
 UpdateAutomationResponse: TypeAlias = Automation
 DeleteAutomationResponse: TypeAlias = DeletedResource
 ActivateAutomationResponse: TypeAlias = ActivatedAutomation
@@ -36712,8 +37053,39 @@ __all__ = [
     "AutomationDraftPreview",
     "AutomationDryRunDecision",
     "AutomationDryRunSample",
+    "AutomationGraphField",
+    "AutomationGraphFieldOption1",
+    "AutomationGraphFieldOption1EdgesItem",
+    "AutomationGraphFieldOption1NodesItemOption1",
+    "AutomationGraphFieldOption1NodesItemOption10",
+    "AutomationGraphFieldOption1NodesItemOption10Config",
+    "AutomationGraphFieldOption1NodesItemOption11",
+    "AutomationGraphFieldOption1NodesItemOption11Config",
+    "AutomationGraphFieldOption1NodesItemOption12",
+    "AutomationGraphFieldOption1NodesItemOption12Config",
+    "AutomationGraphFieldOption1NodesItemOption2",
+    "AutomationGraphFieldOption1NodesItemOption3",
+    "AutomationGraphFieldOption1NodesItemOption3Config",
+    "AutomationGraphFieldOption1NodesItemOption4",
+    "AutomationGraphFieldOption1NodesItemOption4Config",
+    "AutomationGraphFieldOption1NodesItemOption5",
+    "AutomationGraphFieldOption1NodesItemOption5Config",
+    "AutomationGraphFieldOption1NodesItemOption6",
+    "AutomationGraphFieldOption1NodesItemOption6Config",
+    "AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption1",
+    "AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption2",
+    "AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption3",
+    "AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption4",
+    "AutomationGraphFieldOption1NodesItemOption7",
+    "AutomationGraphFieldOption1NodesItemOption7Config",
+    "AutomationGraphFieldOption1NodesItemOption8",
+    "AutomationGraphFieldOption1NodesItemOption8Config",
+    "AutomationGraphFieldOption1NodesItemOption9",
+    "AutomationGraphFieldOption1NodesItemOption9Config",
     "AutomationKeywordMisses",
     "AutomationKeywordMissesSamplesItem",
+    "AutomationOrTriggersField",
+    "AutomationOrTriggersFieldOption1Item",
     "AutomationPreview",
     "AutomationRewind",
     "AutomationRun",
@@ -36762,6 +37134,11 @@ __all__ = [
     "AutomationTemplateInstall",
     "AutomationTemplateSummary",
     "AutomationTemplateSummaryPublisher",
+    "AutomationTriggerField",
+    "AutomationTriggerFieldOption1",
+    "AutomationTriggerFieldOption1Filter",
+    "AutomationTriggerFieldOption1FilterLeft",
+    "AutomationTriggerFieldOption1FilterRight",
     "AutomationVersion",
     "AutomationVersionDetail",
     "BacktestAutomationDraftBody",
