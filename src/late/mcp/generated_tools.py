@@ -30780,6 +30780,7 @@ def register_generated_tools(mcp, _get_client):
         redirect_url: str | None = None,
         headless: bool = False,
         force: bool = False,
+        rebind: bool = False,
         ad_account_id: str | None = None,
         ad_account_ids: list[str] | None = None,
         welcome: bool | None = None,
@@ -30834,7 +30835,7 @@ def register_generated_tools(mcp, _get_client):
         A reconnect never narrows: `ads_read` on a full connection keeps it full, and an explicit `ads` gives a read-only one write access. Leaving `scopes` out connects with full access the first time and keeps the connection's access on a reconnect.
 
         When the profile's posting account holds more than `ads_read` and must sign in again, the request answers 409 `INVALID_RESOURCE_STATE` (`param: scopes`). Add `ads_read` to that account first with `GET /v1/connect/{platform}?scopes=<its areas>,ads_read`.
-                page_id: Business login only. Facebook Page ID to select from the token grants for ad creatives and lead forms.
+                page_id: Business login only. Facebook Page ID to select from the token grants for ad creatives and lead forms. A business login must grant at least one Page: a grant without one redirects with error=invalid_field_value and error_reason=no_pages_granted.
                 platform: Platform to connect ads for. Only platforms with ads support are accepted.
 
         In classic mode, `instagram` requires an Instagram account connected with loginMethod=facebook_login whose
@@ -30873,6 +30874,15 @@ def register_generated_tools(mcp, _get_client):
         An `alreadyConnected` response re-runs ad discovery and webhook subscriptions in the background at most once every 15 minutes per ads account (always when the call changes the ad-account scope), so it is not a sync trigger.
 
         To check the connection's health, read GET /v1/ads/accounts?accountId=<ads account ID>.
+                rebind: Moves an existing Meta connection to the Facebook user who completes this login, keeping its accountId and history. Only the workspace owner or an admin with access to every profile can rebind, through a dashboard session or a full-scope API key with write access; any other caller gets 403 `insufficient_permissions`.
+
+        `accountId` is required (400 `missing_required_field`), and other platforms answer 400 `invalid_field_value`.
+
+        With `loginMode=business` (facebook or instagram), `accountId` is the Meta Ads connection to move (404 `account_not_found` when it is not one on this profile). On the classic login (facebook only), it is the profile's Facebook account to move (400 `invalid_field_value` otherwise).
+
+        Nothing changes unless the new login reaches what the connection stores. With business login, that is the connection's own ad account on a connection per ad account, else its business or one of its known ad accounts, and its Page only when it stores none of those.
+
+        Otherwise business login redirects with `error=reconnect_account_mismatch`. On the classic login the same Page must be picked, else POST /v1/connect/facebook/select-page answers 409 `reconnect_account_mismatch`.
                 ad_account_id: Scopes ad sync to a single platform ad account. Without it, sync covers every ad account the connected token can see. For multiple accounts use `adAccountIds` instead.
 
         Supported on:
@@ -30946,6 +30956,7 @@ def register_generated_tools(mcp, _get_client):
                 redirect_url=redirect_url,
                 headless=headless,
                 force=force,
+                rebind=rebind,
                 ad_account_id=ad_account_id,
                 ad_account_ids=ad_account_ids,
                 welcome=welcome,
@@ -53722,10 +53733,7 @@ def register_generated_tools(mcp, _get_client):
 
         An entry that a worker has already started sending when you delete may still go out. It may also fail, because media uploaded to Zernio and not used by another post is deleted with the post.
 
-        ### Side effects
-
-        - Analytics for entries already published are removed too.
-        - Deleting frees the content for re-creation, so the same caption ...
+        Zernio checks for due scheduled posts every minute, so deleting a post at least a minute before its `scheduledFor` cancels it everywhere except ...
 
         Args:
             post_id: (required)"""
