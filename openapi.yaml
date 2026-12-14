@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261214.10925"
+  version: "1.20261214.120800"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -164,7 +164,7 @@ x-documentation:
 
     Legacy AppSumo lifetime tiers get a flat 600 req/min regardless of tier.
 
-    Reads that integrations tend to poll have an extra cap of 1,800 requests per hour per team, on a sliding window, counted separately for each group: inbox comments (`GET /v1/inbox/comments` and `GET /v1/inbox/comments/{postId}`), ad comments (`GET /v1/ads/{adId}/comments`) and Google Business reviews (`GET /v1/accounts/{accountId}/gmb-reviews` and `POST /v1/accounts/{accountId}/gmb-reviews/batch`). Past it the API answers 429 with `details.scope` naming the group. Subscribe to the `comment.received`, `review.new` and `review.updated` webhooks instead of polling these routes.
+    Reads that integrations tend to poll have an extra cap of 1,800 requests per hour per team, on a sliding window, counted separately for each group: inbox comments (`GET /v1/inbox/comments` and `GET /v1/inbox/comments/{postId}`), ad comments (`GET /v1/ads/{adId}/comments`), Google Business reviews (`GET /v1/accounts/{accountId}/gmb-reviews` and `POST /v1/accounts/{accountId}/gmb-reviews/batch`) and automation previews (`POST /v1/automations/preview`, `POST /v1/automations/{automationId}/preview`, `POST /v1/automations/backtest` and `POST /v1/automations/{automationId}/backtest`). Past it the API answers 429 with `details.scope` naming the group. Subscribe to the `comment.received`, `review.new` and `review.updated` webhooks instead of polling these routes.
 
     Analytics reads made with an API key have a cap per team on a 30-second sliding window of half the plan's requests per minute, at least 300 (600 on a 1,200 req/min plan), on top of the limits above and counted separately for each group: campaign analytics (`GET /v1/ads/campaigns/{campaignId}/analytics`), ad analytics (`GET /v1/ads/{adId}/analytics`), ads listings (`GET /v1/ads`, `/v1/ads/tree`, `/v1/ads/timeline`, `/v1/ads/campaigns`, `/v1/ads/performance` and `/v1/ads/alerts`), post and inbox analytics (the `/v1/analytics` routes that read stored metrics) and account insights (the live platform routes such as `/v1/analytics/instagram/*`). On the account insights routes that read the platform live (all except `/v1/analytics/instagram/follower-history`), a request about one account also counts against that account on that endpoint: 120 requests per hour, answered with `details.scope` `account_route`. Routes that read stored data are not counted per account. Past a cap the API answers 429 with `Retry-After`, `details.scope` naming the group and `details.window`. Read many ads or campaigns in one request with `GET /v1/ads/tree` instead of one request each. Requests from the Zernio dashboard do not count.
 
@@ -2041,6 +2041,8 @@ components:
         - **Meta ads:** every Meta throttle (codes 4, 17, 32, 613 and business-use-case codes 80000-80014) returns 429 `rate_limited`, even when Meta answers HTTP 400. `Retry-After` comes from Meta's `x-business-use-case-usage` estimate when sent, else Meta's 60-second minimum (30 seconds for the one-write-per-30-seconds limit on one object).
         - **Pinterest ads:** limits per user and app, per category (ads_read, ads_write, ads_analytics). `Retry-After` comes from Pinterest's `x-ratelimit-reset` when sent, otherwise 60 seconds.
         - **TikTok ads:** limits per app and per endpoint (per second, minute and day), answering overage with code 40100 or code 40002 `OVER_QPS_LIMIT`. Both return 429 `rate_limited` with `platform: tiktok` and `Retry-After: 10`. Space out bulk reads (e.g. one ad at a time per advertiser) instead of retrying at once.
+        - **Inbox comment writes:** a platform `429` on a reply, edit, hide, unhide, pin, unpin, like, unlike or YouTube moderation (such as TikTok's on pins) returns 429 `rate_limited` with `Retry-After` (the platform's value when sent, else the platform default).
+        - **Meta and Threads comment writes:** Meta's rate-limit codes (4, 17, 32, 613, 80000-80014 and Threads 80016) return the same 429, even when Meta answers HTTP 400 or 403.
 
         **TikTok Smart+ review read** (`GET /v1/ads/{adId}/tiktok-smart-plus-review`) has its own stricter TikTok quota. After an overage, Zernio answers 429 for that advertiser and connection without calling TikTok for about 60 seconds, then 120, up to 240 while TikTok keeps refusing, each with up to 10% random jitter.
 
@@ -12002,7 +12004,7 @@ components:
         timestamp: { type: string, format: date-time }
     WebhookPayloadComment:
       type: object
-      description: 'Webhook payload for comment received events (Instagram, Facebook, Threads, YouTube, LinkedIn, Bluesky, Reddit, TikTok). X/Twitter does NOT fire this event. TikTok events carry only the author id: the comment.update webhook has no username, picture or owner flag.'
+      description: 'Webhook payload for comment received events (Instagram, Facebook, Threads, YouTube, LinkedIn, Bluesky, Reddit, TikTok). X/Twitter does NOT fire this event. TikTok events add author username, name and picture when TikTok''s comment list already has the comment (best-effort, read right after the event); otherwise they carry only the author id.'
       required: [id, event, comment, post, account, timestamp]
       properties:
         id:
@@ -56761,7 +56763,7 @@ paths:
                       nickname: { type: string, description: Creator display name }
                       avatarUrl: { type: string, description: Creator avatar URL }
                       isVerified: { type: boolean, description: Whether the creator is verified }
-                      canPostMore: { type: boolean, description: Whether the creator can publish more posts right now }
+                      canPostMore: { type: boolean, description: "False while a recorded restriction blocks publishing now: the last 3 publishes failed with the same account-level error (such as a ban) and the latest was under 24 hours ago. When TikTok itself says the creator cannot post more, the request fails with rate_limited instead." }
                   privacyLevels:
                     type: array
                     description: Available privacy level options for this creator
@@ -85507,7 +85509,7 @@ paths:
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '404': { description: Account not found }
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
         '502': { x-summary: "Reddit was unreachable or returned an unclassified error: retry later, and note that Reddit 4xx statuses pass through unchanged.", description: Reddit was unreachable or returned an unclassified error. Reddit 4xx statuses are forwarded as-is. }
 
   /v1/inbox/comments/{postId}/{commentId}/moderation:
@@ -85586,7 +85588,7 @@ paths:
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '404': { description: Account not found }
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
         '502': { x-summary: "YouTube rejected the request, for example because the account does not own the video: check the account and video.", description: "YouTube rejected the request (e.g. the account does not own the video)." }
 
   /v1/inbox/comments/{postId}/{commentId}/hide:
@@ -85649,7 +85651,7 @@ paths:
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       x-resource-group: "engagement"
       x-oauth-scopes: ["messaging:write"]
@@ -85699,7 +85701,7 @@ paths:
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/inbox/comments/{postId}/{commentId}/pin:
     post:
@@ -85754,7 +85756,7 @@ paths:
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       x-resource-group: "engagement"
       x-oauth-scopes: ["messaging:write"]
@@ -85802,7 +85804,7 @@ paths:
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/inbox/comments/{postId}/{commentId}/like:
     post:
@@ -85887,7 +85889,7 @@ paths:
             LinkedIn only: the account already holds a reaction on this target, either of a different type or one LinkedIn does not let this account read (code invalid_resource_state); remove it before creating another.
 
             `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       x-resource-group: "engagement"
       x-oauth-scopes: ["messaging:write"]
@@ -85944,7 +85946,7 @@ paths:
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/inbox/posts/{postId}/like:
     post:

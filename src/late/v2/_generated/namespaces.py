@@ -6148,6 +6148,40 @@ class AccountsNamespace:
             ),
         )
 
+    def get_profile_lookup_all(
+        self,
+        *,
+        account_id: str,
+        query: t.GetProfileLookupQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.GetProfileLookupItem]:
+        return cast(
+            "Iterator[t.GetProfileLookupItem]",
+            self._transport.paginate(
+                operation_id="getProfileLookup",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def aget_profile_lookup_all(
+        self,
+        *,
+        account_id: str,
+        query: t.GetProfileLookupQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.GetProfileLookupItem]:
+        return cast(
+            "AsyncIterator[t.GetProfileLookupItem]",
+            self._transport.apaginate(
+                operation_id="getProfileLookup",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_sounds(
         self,
         *,
