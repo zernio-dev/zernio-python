@@ -7957,6 +7957,36 @@ class AdSetTargeting(TypedDict, total=False):
     creatives: list[AdSetTargetingCreativesItem]
 
 
+class AdSetAdResultsDataItem(TypedDict, total=False):
+    adId: Required[str]
+    name: Required[str | None]
+    status: Required[str | None]
+    spend: Required[float]
+    impressions: Required[float]
+    clicks: Required[float]
+    conversions: Required[float]
+    purchaseValue: Required[float]
+    value: Required[float | None]
+
+
+class AdSetAdResultsMeta(TypedDict, total=False):
+    metric: Required[Literal["cpa", "ctr", "cpc", "roas"]]
+    currency: Required[str | None]
+    fromDate: Required[str | None]
+    toDate: Required[str | None]
+    backfillPending: Required[bool]
+    stale: Required[bool]
+    staleSince: Required[str | None]
+
+
+class AdSetAdResults(TypedDict, total=False):
+    data: Required[list[AdSetAdResultsDataItem]]
+    truncated: Required[bool]
+    leader: Required[str | None]
+    confidence: Required[Literal["low", "enough"]]
+    meta: Required[AdSetAdResultsMeta]
+
+
 class AdSetValidationResultsItem(TypedDict, total=False):
     node: Required[Literal["adSet", "ad"]]
     status: Required[Literal["validated"]]
@@ -12790,6 +12820,43 @@ class ReferralReceivedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class ConversationReferredWebhookDataConversation(TypedDict, total=False):
+    id: Required[str]
+    platform: Required[str]
+    accountId: Required[str]
+    profileId: Required[str | None]
+
+
+class ConversationReferredWebhookData(TypedDict, total=False):
+    conversation: Required[ConversationReferredWebhookDataConversation]
+    referral: Required[ConversationReferral]
+    object: Required[
+        ConversationReference | ConversationStartedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ConversationReferredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversation.referred"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ConversationReferredWebhookData]
+    dataTruncated: Literal[True]
+
+
+class ConversationReferral(TypedDict, total=False):
+    platform: Required[Literal["facebook", "instagram", "whatsapp"]]
+    kind: Required[Literal["ad", "link", "post"]]
+    adId: Required[str | None]
+    ref: Required[str | None]
+    source: Required[str | None]
+    sourceUrl: Required[str | None]
+    headline: Required[str | None]
+    clickId: Required[str | None]
+    capturedAt: Required[str]
+
+
 class Conversation(TypedDict, total=False):
     id: Required[str | None]
     platformConversationId: Required[str]
@@ -12809,6 +12876,7 @@ class Conversation(TypedDict, total=False):
     url: str | None
     unreadCount: float
     adAttribution: JsonValue
+    referral: ConversationReferralOutput | None
 
 
 class ConversationParticipantMatch(TypedDict, total=False):
@@ -12860,6 +12928,7 @@ class ConversationDetail(TypedDict, total=False):
     instagramProfile: JsonValue
     metadata: dict[str, JsonValue]
     adAttribution: Required[JsonValue]
+    referral: Required[ConversationReferralOutput | None]
 
 
 class UpdatedConversation(TypedDict, total=False):
@@ -12945,6 +13014,18 @@ class SentMessage(TypedDict, total=False):
     attachments: list[SentMessageAttachmentsItem]
     partialFailure: JsonValue
     warnings: list[JsonValue]
+
+
+class ConversationReferralOutput(TypedDict, total=False):
+    platform: Required[Literal["facebook", "instagram", "whatsapp"]]
+    kind: Required[Literal["ad", "link", "post"]]
+    adId: Required[str | None]
+    ref: Required[str | None]
+    source: Required[str | None]
+    sourceUrl: Required[str | None]
+    headline: Required[str | None]
+    clickId: Required[str | None]
+    capturedAt: Required[str]
 
 
 class MessageOutputAttachmentsItem(TypedDict, total=False):
@@ -25122,6 +25203,12 @@ class UpdateAdSetBody(TypedDict, total=False):
     contextHints: list[str]
 
 
+class GetAdSetAdResultsQuery(TypedDict, total=False):
+    metric: Required[Literal["cpa", "ctr", "cpc", "roas"]]
+    fromDate: str
+    toDate: str
+
+
 class UpdateAdSetAudiencesBody(TypedDict, total=False):
     audienceInclude: list[str] | None
     audienceExclude: list[str] | None
@@ -30698,6 +30785,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_change.staged",
                 "ad_change.confirmed",
                 "ad_change.failed",
+                "conversation.referred",
                 "conversion.delivery_failed",
             ]
         ]
@@ -30917,6 +31005,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_change.staged",
             "ad_change.confirmed",
             "ad_change.failed",
+            "conversation.referred",
             "conversion.delivery_failed",
         ]
     ]
@@ -33749,6 +33838,7 @@ RcsSuggestion: TypeAlias = (
     | RcsSuggestionOption5
     | RcsSuggestionOption6
 )
+ConversationReference: TypeAlias = AdChangeJobOption1
 ConversationLabel: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
 LogExportLink: TypeAlias = SmsRegistrationLink
 DestinationScheduledFor: TypeAlias = str
@@ -34668,6 +34758,7 @@ UpdateAdSetResponse: TypeAlias = AdSet | AdChange
 DeleteAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteAdSetResponse: TypeAlias = AdChange
 GetAdSetTargetingResponse: TypeAlias = AdSetTargeting
+GetAdSetAdResultsResponse: TypeAlias = AdSetAdResults
 ValidateAdSetUpdateBody: TypeAlias = UpdateAdSetBody
 ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
 GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
@@ -35748,6 +35839,9 @@ __all__ = [
     "AdReviewRejectedWebhook",
     "AdSearchTerm",
     "AdSet",
+    "AdSetAdResults",
+    "AdSetAdResultsDataItem",
+    "AdSetAdResultsMeta",
     "AdSetAssets",
     "AdSetAssetsAttached",
     "AdSetAssetsCallAssetsItem",
@@ -36351,6 +36445,12 @@ __all__ = [
     "ConversationLabel",
     "ConversationLabelChange",
     "ConversationParticipantMatch",
+    "ConversationReference",
+    "ConversationReferral",
+    "ConversationReferralOutput",
+    "ConversationReferredWebhook",
+    "ConversationReferredWebhookData",
+    "ConversationReferredWebhookDataConversation",
     "ConversationStartedWebhook",
     "ConversationStartedWebhookData",
     "ConversationStartedWebhookDataObjectOption2",
@@ -37766,6 +37866,8 @@ __all__ = [
     "GetAdPreviewsResponsePreviewsItem",
     "GetAdQuery",
     "GetAdResponse",
+    "GetAdSetAdResultsQuery",
+    "GetAdSetAdResultsResponse",
     "GetAdSetAudiencesResponse",
     "GetAdSetMetricsItem",
     "GetAdSetMetricsQuery",

@@ -21021,6 +21021,40 @@ class AdsNamespace:
             ),
         )
 
+    def get_ad_set_ad_results(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.GetAdSetAdResultsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdSetAdResultsResponse:
+        return cast(
+            "t.GetAdSetAdResultsResponse",
+            self._transport.send(
+                operation_id="getAdSetAdResults",
+                path={"adSetId": ad_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_set_ad_results(
+        self,
+        *,
+        ad_set_id: str,
+        query: t.GetAdSetAdResultsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdSetAdResultsResponse:
+        return cast(
+            "t.GetAdSetAdResultsResponse",
+            await self._transport.asend(
+                operation_id="getAdSetAdResults",
+                path={"adSetId": ad_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def validate_ad_set_update(
         self,
         *,
