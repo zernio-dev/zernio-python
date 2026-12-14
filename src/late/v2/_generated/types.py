@@ -4333,6 +4333,14 @@ class AdAccountAdRequestPromotedObject(TypedDict, total=False):
     whatsappPhoneNumber: str
 
 
+class AdAccountAdRequestCreativesItemAudioOption1(TypedDict, total=False):
+    url: Required[str]
+
+
+class AdAccountAdRequestCreativesItemAudioOption2(TypedDict, total=False):
+    musicId: Required[str]
+
+
 class AdAccountAdRequestCreativesItem(TypedDict, total=False):
     name: str | None
     creativeFeatures: dict[str, Literal["OPT_IN", "OPT_OUT"]]
@@ -4344,6 +4352,11 @@ class AdAccountAdRequestCreativesItem(TypedDict, total=False):
     linkUrl: str
     imageUrl: Literal[""] | str
     video: AdAccountAdRequestVideo
+    imageUrls: list[str]
+    audio: (
+        AdAccountAdRequestCreativesItemAudioOption1
+        | AdAccountAdRequestCreativesItemAudioOption2
+    )
 
 
 class AdAccountAdRequest(TypedDict, total=False):
@@ -16292,20 +16305,12 @@ class TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption1(
     ]
 
 
-class TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data(
-    TypedDict, total=False
-):
-    url: Required[str]
-
-
 class TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2(
     TypedDict, total=False
 ):
     type: Required[Literal["link"]]
     mutability: Required[Literal["immutable", "mutable", "segmented"]]
-    data: Required[
-        TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-    ]
+    data: Required[AdAccountAdRequestCreativesItemAudioOption1]
 
 
 class TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption3Data(
@@ -16639,8 +16644,8 @@ class DiscordPlatformOptionsEmbedsItem(TypedDict, total=False):
     url: str
     timestamp: str
     color: int
-    image: TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-    thumbnail: TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+    image: AdAccountAdRequestCreativesItemAudioOption1
+    thumbnail: AdAccountAdRequestCreativesItemAudioOption1
     footer: DiscordPlatformOptionsEmbedsItemFooter
     author: DiscordPlatformOptionsEmbedsItemAuthor
     fields: list[DiscordPlatformOptionsEmbedsItemFieldsItem]
@@ -26952,8 +26957,8 @@ class SendDiscordDirectMessageBodyEmbedsItem(TypedDict, total=False):
     description: str
     url: str
     color: int
-    image: TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-    thumbnail: TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+    image: AdAccountAdRequestCreativesItemAudioOption1
+    thumbnail: AdAccountAdRequestCreativesItemAudioOption1
     footer: SendDiscordDirectMessageBodyEmbedsItemFooter
     author: SendDiscordDirectMessageBodyEmbedsItemAuthor
     fields: list[DiscordPlatformOptionsEmbedsItemFieldsItem]
@@ -28026,9 +28031,7 @@ class RespondToPhoneNumberRemediationBody(TypedDict, total=False):
     endUserFirstName: str
     endUserLastName: str
     message: str
-    attachments: list[
-        TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-    ]
+    attachments: list[AdAccountAdRequestCreativesItemAudioOption1]
     bypassDocReview: bool
 
 
@@ -34768,9 +34771,7 @@ UpdateAccountSettingsBody: TypeAlias = (
 UpdateAccountSettingsResponse: TypeAlias = AccountSettings
 GetFunnelTrackingResponse: TypeAlias = FunnelTracking
 SetUpFunnelTrackingResponse: TypeAlias = FunnelTrackingSetup
-CreateFunnelTrackingCheckBody: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-)
+CreateFunnelTrackingCheckBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 CreateFunnelTrackingCheckResponse: TypeAlias = FunnelTrackingCheck
 CreateWonDealBackfillResponse: TypeAlias = WonDealsBackfillJob
 GetWebhookSubscriptionResponse: TypeAlias = WebhookSubscription
@@ -35036,9 +35037,7 @@ CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedUploadsResponse: TypeAlias = BusinessAgentEvalSummaries
 CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
-CreateCatalogFeedUploadBody: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-)
+CreateCatalogFeedUploadBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 CreateCatalogFeedUploadResponse: TypeAlias = AdChangeJobOption1
 UpdateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
 UpdateCatalogProductSetResponse: TypeAlias = JsonValue
@@ -35631,7 +35630,7 @@ AddBrandedCallingIdentityNumbersResponse: TypeAlias = (
 ListBrandedCallingCallReasonsResponse: TypeAlias = BusinessAgentEvalSummaries
 CreateBrandedCallingLinkResponse: TypeAlias = SmsRegistrationLink
 UploadPhoneNumberKycDocumentBody: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+    AdAccountAdRequestCreativesItemAudioOption1
     | UploadPhoneNumberKycDocumentBodyOption2
 )
 UploadPhoneNumberKycDocumentResponse: TypeAlias = (
@@ -35649,9 +35648,7 @@ DeactivateRcsAgentResponse: TypeAlias = RcsAgent
 RequestRcsAgentLaunchResponse: TypeAlias = RcsAgent
 AddRcsTestDeviceResponse: TypeAlias = RcsTestDevice
 RemoveRcsTestDeviceResponse: TypeAlias = DeleteBusinessAgentFaqResponse
-UploadRcsAssetResponse: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-)
+UploadRcsAssetResponse: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 ListSmsCarrierOptOutsQuery: TypeAlias = ListEmailDraftsQuery
 ListSmsCarrierOptOutsItem: TypeAlias = SmsCarrierOptOut
 CreateSmsSenderIdResponse: TypeAlias = SmsSenderId
@@ -35660,9 +35657,7 @@ LookupSmsNumberResponse: TypeAlias = SmsNumberLookup
 CreateSmsRegistrationResponse: TypeAlias = SmsRegistrationSubmission
 CheckSmsRegistrationResponse: TypeAlias = SmsRegistrationCheck
 CreateSmsRegistrationLinkResponse: TypeAlias = SmsRegistrationLink
-HostSmsOptInProofResponse: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-)
+HostSmsOptInProofResponse: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 GetSmsRegistrationResponse: TypeAlias = SmsRegistrationDetail
 ResendSmsRegistrationCodeResponse: TypeAlias = (
     SendBrandedCallingEmailVerificationResponse
@@ -36051,9 +36046,7 @@ CreatePostJobBody: TypeAlias = (
 CreatePostJobResponse: TypeAlias = (
     PostBulkUploadJob | PostBulkDeleteJob | QueueReshuffleJob
 )
-ValidateMediaBody: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
-)
+ValidateMediaBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 ValidateMediaResponse: TypeAlias = MediaValidation
 CreateMediaUploadResponse: TypeAlias = MediaUpload
 CompleteMediaUploadResponse: TypeAlias = CompletedMediaUpload
@@ -36144,7 +36137,7 @@ ListEventNamesQuery: TypeAlias = ListContactTagsQuery
 CreateConversionAuditResponse: TypeAlias = ConversionAuditScanJob
 GetConversionAuditResponse: TypeAlias = ConversionAudit
 CreateConversionAuditMonitorBody: TypeAlias = (
-    TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data
+    AdAccountAdRequestCreativesItemAudioOption1
 )
 CreateConversionAuditMonitorResponse: TypeAlias = ConversionAuditMonitor
 ListTrackingConversionActionsItem: TypeAlias = (
@@ -36361,6 +36354,8 @@ __all__ = [
     "AdAccountAdRequestCatalogIntroCardsItem",
     "AdAccountAdRequestCitiesItem",
     "AdAccountAdRequestCreativesItem",
+    "AdAccountAdRequestCreativesItemAudioOption1",
+    "AdAccountAdRequestCreativesItemAudioOption2",
     "AdAccountAdRequestCustomLocationsItem",
     "AdAccountAdRequestDemandGen",
     "AdAccountAdRequestDemandGenAudience",
@@ -40702,7 +40697,6 @@ __all__ = [
     "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption1",
     "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption1Data",
     "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2",
-    "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption2Data",
     "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption3",
     "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption3Data",
     "TwitterPlatformOptionsArticleContentStateEntitiesItemValueOption4",
