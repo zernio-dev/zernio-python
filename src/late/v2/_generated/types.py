@@ -32407,6 +32407,42 @@ class ListConversionsResponse(TypedDict, total=False):
     pagination: Required[PlatformQueryPagePagination]
 
 
+class CreateConversionsBodyEventsItemOption1Messaging(TypedDict, total=False):
+    channel: Required[Literal["whatsapp", "messenger", "instagram_direct"]]
+    wabaId: str
+    pageId: str
+    pageScopedUserId: str
+    instagramScopedUserId: str
+    instagramBusinessAccountId: str
+    ctwaClid: str
+    conversationId: str
+
+
+class CreateConversionsBodyEventsItemOption1(TypedDict, total=False):
+    eventName: Required[str]
+    eventTime: Required[float]
+    eventId: Required[str]
+    user: Required[CreateTrackingEventsBodyEventsItemUser]
+    consent: CreateTrackingEventsBodyEventsItemConsent
+    agent: CreateTrackingEventsBodyEventsItemAgent
+    value: float
+    currency: str
+    sourceUrl: str
+    campaign: DiscordPlatformOptionsPollAnswersItemPollMediaEmoji
+    items: list[CreateTrackingEventsBodyEventsItemItemsItem]
+    actionSource: Literal[
+        "web",
+        "app",
+        "offline",
+        "crm",
+        "phone_call",
+        "system_generated",
+        "business_messaging",
+    ]
+    messaging: CreateConversionsBodyEventsItemOption1Messaging
+    platformData: dict[str, JsonValue]
+
+
 class CreateConversionsBodyEventsItemOption2(TypedDict, total=False):
     eventName: Required[
         Literal[
@@ -32438,7 +32474,8 @@ class CreateConversionsBody(TypedDict, total=False):
     destinationId: str
     events: Required[
         list[
-            CreateTrackingEventsBodyEventsItem | CreateConversionsBodyEventsItemOption2
+            CreateConversionsBodyEventsItemOption1
+            | CreateConversionsBodyEventsItemOption2
         ]
     ]
     testCode: str
@@ -36450,6 +36487,8 @@ __all__ = [
     "CreateConversionAuditMonitorResponse",
     "CreateConversionAuditResponse",
     "CreateConversionsBody",
+    "CreateConversionsBodyEventsItemOption1",
+    "CreateConversionsBodyEventsItemOption1Messaging",
     "CreateConversionsBodyEventsItemOption2",
     "CreateConversionsResponse",
     "CreateCreatorCampaignAdjustmentBody",
