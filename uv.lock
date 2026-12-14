@@ -2497,7 +2497,7 @@ wheels = [
 
 [[package]]
 name = "zernio-sdk"
-version = "1.6.102"
+version = "1.6.103"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

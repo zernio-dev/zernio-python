@@ -2056,6 +2056,7 @@ class Account(TypedDict, total=False):
     capabilities: dict[str, JsonValue] | None
     permissions: list[str]
     profile: AccountProfile | None
+    metaAdsSyncEnabled: bool | None
     reconnectWarning: MetaAdsReconnectWarning
 
 
@@ -2080,6 +2081,21 @@ class AccountProfile(TypedDict, total=False):
 class MetaAdsReconnectWarning(TypedDict, total=False):
     code: Required[Literal["meta_ads_reauthorization_required", "meta_ads_sync_failed"]]
     facebookAccountId: Required[str | None]
+
+
+class ListTotal(TypedDict, total=False):
+    count: Required[int]
+    precision: Required[Literal["exact", "atLeast"]]
+
+
+class AccountListMetaStatusCounts(TypedDict, total=False):
+    all: Required[int]
+    disconnected: Required[int]
+
+
+class AccountListMeta(TypedDict, total=False):
+    statusCounts: AccountListMetaStatusCounts
+    profileTotals: dict[str, int]
 
 
 class AccountHealthPublishingRestrictionOption1(TypedDict, total=False):
@@ -2376,11 +2392,6 @@ class ExternalPostMediaItem(TypedDict, total=False):
     altText: Required[str | None]
     mediaStatus: Required[str | None]
     unavailableReason: Required[str | None]
-
-
-class ListTotal(TypedDict, total=False):
-    count: Required[int]
-    precision: Required[Literal["exact", "atLeast"]]
 
 
 class PostReactionFrom(TypedDict, total=False):
@@ -21908,7 +21919,7 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
 class CreateConnectionBodyOption42(TypedDict, total=False):
     platform: Required[Literal["tiktokads"]]
     profileId: Required[str]
-    redirectUrl: Required[str]
+    redirectUrl: str
     welcome: bool
     brandName: str
     primaryColor: str
@@ -21922,20 +21933,21 @@ class CreateConnectionBodyOption42(TypedDict, total=False):
 class CreateConnectionBodyOption43(TypedDict, total=False):
     platform: Required[Literal["xads"]]
     profileId: Required[str]
-    redirectUrl: Required[str]
+    redirectUrl: str
     welcome: bool
     brandName: str
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
-    accountId: Required[str]
+    accountId: str
+    adAccountIds: list[str]
     access: Literal["ads", "ads_read"]
 
 
 class CreateConnectionBodyOption44(TypedDict, total=False):
     platform: Required[Literal["googleads"]]
     profileId: Required[str]
-    redirectUrl: Required[str]
+    redirectUrl: str
     welcome: bool
     brandName: str
     primaryColor: str
@@ -21948,7 +21960,7 @@ class CreateConnectionBodyOption44(TypedDict, total=False):
 class CreateConnectionBodyOption45(TypedDict, total=False):
     platform: Required[Literal["redditads"]]
     profileId: Required[str]
-    redirectUrl: Required[str]
+    redirectUrl: str
     welcome: bool
     brandName: str
     primaryColor: str
@@ -21960,7 +21972,7 @@ class CreateConnectionBodyOption45(TypedDict, total=False):
 class CreateConnectionBodyOption46(TypedDict, total=False):
     platform: Required[Literal["microsoftads"]]
     profileId: Required[str]
-    redirectUrl: Required[str]
+    redirectUrl: str
     welcome: bool
     brandName: str
     primaryColor: str
@@ -22009,12 +22021,35 @@ class ListAccountsQuery(TypedDict, total=False):
     ]
     excludeHidden: bool
     includeOverLimit: bool
+    includeCreatorAccounts: bool
+    includeSandbox: bool
+    sort: Literal[
+        "account-asc",
+        "account-desc",
+        "platform-asc",
+        "platform-desc",
+        "profile-asc",
+        "profile-desc",
+        "status-asc",
+        "status-desc",
+        "connected-asc",
+        "connected-desc",
+    ]
+    profileIds: str
+    perProfile: int
     include: str
+
+
+class ListAccountsResponsePagination(TypedDict, total=False):
+    nextCursor: Required[str | None]
+    hasMore: Required[bool]
+    total: ListTotal
 
 
 class ListAccountsResponse(TypedDict, total=False):
     data: Required[list[Account]]
-    pagination: Required[ProfileLookupOption1Pagination]
+    pagination: Required[ListAccountsResponsePagination]
+    meta: AccountListMeta
 
 
 class ListAccountHealthQuery(TypedDict, total=False):
@@ -22073,15 +22108,9 @@ class ListExternalPostsQuery(TypedDict, total=False):
     include: str
 
 
-class ListExternalPostsResponsePagination(TypedDict, total=False):
-    nextCursor: Required[str | None]
-    hasMore: Required[bool]
-    total: ListTotal
-
-
 class ListExternalPostsResponse(TypedDict, total=False):
     data: Required[list[ExternalPost]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class ListPostReactionsResponse(TypedDict, total=False):
@@ -23471,7 +23500,7 @@ class ListAdAccountsResponseMeta(TypedDict, total=False):
 
 class ListAdAccountsResponse(TypedDict, total=False):
     data: Required[list[ListAdAccountsResponseDataItem]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     meta: Required[ListAdAccountsResponseMeta]
 
 
@@ -23650,7 +23679,7 @@ class ListAdAccountAdsResponseMeta(TypedDict, total=False):
 
 class ListAdAccountAdsResponse(TypedDict, total=False):
     data: Required[list[ListAdAccountAdsResponseDataItem]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     meta: Required[ListAdAccountAdsResponseMeta]
 
 
@@ -25333,7 +25362,7 @@ class ListAdAccountCampaignsResponseMeta(TypedDict, total=False):
 
 class ListAdAccountCampaignsResponse(TypedDict, total=False):
     data: Required[list[CampaignListItem]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     meta: Required[ListAdAccountCampaignsResponseMeta]
 
 
@@ -25361,7 +25390,7 @@ class ListLeadsResponseMeta(TypedDict, total=False):
 
 class ListLeadsResponse(TypedDict, total=False):
     data: Required[list[Lead]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     meta: Required[ListLeadsResponseMeta]
 
 
@@ -30619,7 +30648,7 @@ class ListContactsQuery(TypedDict, total=False):
 
 class ListContactsResponse(TypedDict, total=False):
     data: Required[list[ListedContact]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateContactBodyChannel(TypedDict, total=False):
@@ -30744,7 +30773,7 @@ class ListBroadcastsQuery(TypedDict, total=False):
 
 class ListBroadcastsResponse(TypedDict, total=False):
     data: Required[list[Broadcast]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateBroadcastBodyMessageAttachmentsItem(TypedDict, total=False):
@@ -31066,7 +31095,7 @@ class ListConversationsResponseSync(TypedDict, total=False):
 
 class ListConversationsResponse(TypedDict, total=False):
     data: Required[list[Conversation]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     meta: Required[ListCommentedPostsResponseMeta]
     sync: ListConversationsResponseSync
 
@@ -31102,7 +31131,7 @@ class ListConversationMessagesQuery(TypedDict, total=False):
 
 class ListConversationMessagesResponse(TypedDict, total=False):
     data: Required[list[MessageOutput]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     sortApplied: Required[Literal["sent-asc", "sent-desc"]]
 
 
@@ -31350,7 +31379,7 @@ class ListCreatorCampaignsQuery(TypedDict, total=False):
 
 class ListCreatorCampaignsResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaign]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateCreatorCampaignBodyEconomicsOption1(TypedDict, total=False):
@@ -31565,7 +31594,7 @@ class ListCreatorCampaignParticipantsQuery(TypedDict, total=False):
 
 class ListCreatorCampaignParticipantsResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignParticipant]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class InviteCreatorCampaignParticipantBody(TypedDict, total=False):
@@ -31633,7 +31662,7 @@ class ListCreatorCampaignSubmissionsQuery(TypedDict, total=False):
 
 class ListCreatorCampaignSubmissionsResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignSubmission]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class RejectCreatorCampaignSubmissionBody(TypedDict, total=False):
@@ -31650,7 +31679,7 @@ class ListCreatorCampaignDraftsQuery(TypedDict, total=False):
 
 class ListCreatorCampaignDraftsResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignDraft]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class RequestCreatorCampaignDraftRevisionBodyCommentsItem(TypedDict, total=False):
@@ -31673,7 +31702,7 @@ class ListCreatorCampaignSamplesQuery(TypedDict, total=False):
 
 class ListCreatorCampaignSamplesResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignSample]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class ShipCreatorCampaignSampleBody(TypedDict, total=False):
@@ -31690,12 +31719,12 @@ class ListCreatorCampaignOrdersQuery(TypedDict, total=False):
 
 class ListCreatorCampaignOrdersResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignOrder]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class ListCreatorCampaignReferralCodesResponse(TypedDict, total=False):
     data: Required[list[CreatorCampaignReferralCode]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class GetCreatorCampaignMetricsQuery(TypedDict, total=False):
@@ -31738,7 +31767,7 @@ class GetCreatorCampaignMetricsResponse(TypedDict, total=False):
             | CreatorCampaignMetricsPost
         ]
     ]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
     meta: Required[GetCreatorCampaignMetricsResponseMeta]
 
 
@@ -31789,7 +31818,7 @@ class ListPayoutLedgerEntriesQuery(TypedDict, total=False):
 
 class ListPayoutLedgerEntriesResponse(TypedDict, total=False):
     data: Required[list[LedgerEntry]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class GetPayoutBalancesQuery(TypedDict, total=False):
@@ -31807,7 +31836,7 @@ class ListPayoutPayablesQuery(TypedDict, total=False):
 
 class ListPayoutPayablesResponse(TypedDict, total=False):
     data: Required[list[CreatorPayable]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class ListPayoutBatchesQuery(TypedDict, total=False):
@@ -31819,7 +31848,7 @@ class ListPayoutBatchesQuery(TypedDict, total=False):
 
 class ListPayoutBatchesResponse(TypedDict, total=False):
     data: Required[list[PayoutBatch]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreatePayoutBatchBody(TypedDict, total=False):
@@ -31842,7 +31871,7 @@ class PreviewPayoutBatchBody(TypedDict, total=False):
 
 class ListBalanceTopUpsResponse(TypedDict, total=False):
     data: Required[list[BalanceTopUp]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateBalanceTopUpBody(TypedDict, total=False):
@@ -31853,7 +31882,7 @@ class CreateBalanceTopUpBody(TypedDict, total=False):
 
 class ListPayeesResponse(TypedDict, total=False):
     data: Required[list[Payee]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateBalanceHostedTopUpBody(TypedDict, total=False):
@@ -31942,7 +31971,7 @@ class CreateCreatorPortalSampleBody(TypedDict, total=False):
 
 class ListCreatorPortalPayoutsResponse(TypedDict, total=False):
     data: Required[list[CreatorPortalPayoutEntry]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateCreatorPortalPayoutOnboardingBody(TypedDict, total=False):
@@ -33173,7 +33202,7 @@ class ListPostsQuery(TypedDict, total=False):
 
 class ListPostsResponse(TypedDict, total=False):
     data: Required[list[Post]]
-    pagination: Required[ListExternalPostsResponsePagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreatePostBody(TypedDict, total=False):
@@ -37035,6 +37064,8 @@ __all__ = [
     "AccountHealthPublishingRestrictionOption1",
     "AccountHealthSummary",
     "AccountInboundActivity",
+    "AccountListMeta",
+    "AccountListMetaStatusCounts",
     "AccountMention",
     "AccountMentionFromOption1",
     "AccountMentionMediaOption1",
@@ -39941,6 +39972,7 @@ __all__ = [
     "ListAccountsItem",
     "ListAccountsQuery",
     "ListAccountsResponse",
+    "ListAccountsResponsePagination",
     "ListAdAccountActivityItem",
     "ListAdAccountActivityQuery",
     "ListAdAccountActivityResponse",
@@ -40313,7 +40345,6 @@ __all__ = [
     "ListExternalPostsItem",
     "ListExternalPostsQuery",
     "ListExternalPostsResponse",
-    "ListExternalPostsResponsePagination",
     "ListFilesItem",
     "ListFilesQuery",
     "ListFilesResponse",
