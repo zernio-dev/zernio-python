@@ -50,10 +50,27 @@ export function textOf(result: CallResult): string {
   return result.content.map((block) => (block.type === "text" ? block.text : "")).join("");
 }
 
+interface FailureEnvelope {
+  message?: unknown;
+  next?: unknown;
+  issues?: unknown;
+}
+
+function issuesOf(issues: unknown, message: string): string[] {
+  if (!Array.isArray(issues)) return [];
+  return issues.flatMap((issue: { path?: unknown; message?: unknown }) => {
+    if (typeof issue?.message !== "string" || issue.message === message) return [];
+    return [typeof issue.path === "string" && issue.path ? `${issue.path}: ${issue.message}` : issue.message];
+  });
+}
+
 export function failureOf(result: CallResult): string {
-  const envelope = result.structuredContent as { message?: unknown; next?: unknown } | undefined;
+  const envelope = result.structuredContent as FailureEnvelope | undefined;
   if (typeof envelope?.message !== "string") return textOf(result);
-  return typeof envelope.next === "string" ? `${envelope.message} ${envelope.next}` : envelope.message;
+  const issues = issuesOf(envelope.issues, envelope.message);
+  const parts = [envelope.message, ...(issues.length > 0 ? [`(${issues.join("; ")})`] : [])];
+  if (typeof envelope.next === "string") parts.push(envelope.next);
+  return parts.join(" ");
 }
 
 /** The screen a tool result carries, or undefined when it is not one of ours. */

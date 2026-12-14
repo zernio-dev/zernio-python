@@ -59,7 +59,7 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
     ctx.tell(
       ok
         ? `From the Zernio app the user ${mode === "publish" ? "published" : "saved as a draft"} the previewed post. ${result.text}`
-        : `Submitting the previewed post from the Zernio app failed. ${result.text}`,
+        : `Submitting the previewed post from the Zernio app failed. ${!result.ok && result.data ? JSON.stringify(result.data) : result.text}`,
     );
   };
 
