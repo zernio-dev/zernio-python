@@ -8334,6 +8334,7 @@ class PostMetricFormat(TypedDict, total=False):
 
 
 class PostMetricChange(TypedDict, total=False):
+    externalPostId: Required[str]
     accountId: Required[str]
     profileId: Required[str]
     platform: Required[str]
@@ -14280,6 +14281,82 @@ class ApiChangelogEntry(TypedDict, total=False):
     specVersion: Required[str | None]
     url: Required[str]
     changes: Required[ApiChangelogEntryChanges]
+
+
+class NotificationSentWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["notification"]]
+    category: Required[str]
+    subject: Required[str]
+    url: Required[str]
+
+
+class NotificationSentWebhookData(TypedDict, total=False):
+    object: Required[Notification | NotificationSentWebhookDataObjectOption2]
+    legId: str
+
+
+class NotificationSentWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["notification.sent"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[NotificationSentWebhookData]
+    dataTruncated: Literal[True]
+
+
+class NotificationRefsPlatformsItem(TypedDict, total=False):
+    platform: Required[str]
+    accountId: Required[str]
+
+
+class NotificationRefsAccount(TypedDict, total=False):
+    id: Required[str]
+    platform: Required[str]
+    username: Required[str]
+    profileId: Required[str]
+
+
+class NotificationRefsApiKey(TypedDict, total=False):
+    id: Required[str]
+    keyPreview: Required[str | None]
+    expiresAt: Required[str | None]
+
+
+class NotificationRefs(TypedDict, total=False):
+    post: PostTrackingCompletedWebhookDataObjectOption1Option2
+    platforms: list[NotificationRefsPlatformsItem]
+    account: NotificationRefsAccount
+    apiKey: NotificationRefsApiKey
+
+
+class NotificationActionsItem(TypedDict, total=False):
+    type: Required[Literal["retry_post", "reconnect_account", "check_account"]]
+    operationId: Required[
+        Literal["createPostRetry", "createConnection", "getAccountHealth"]
+    ]
+    method: Required[Literal["GET", "POST"]]
+    path: Required[str]
+
+
+class Notification(TypedDict, total=False):
+    id: Required[str]
+    category: Required[Literal["postFailures", "accountIssues", "securityAlerts"]]
+    type: Required[
+        Literal[
+            "post_failed",
+            "account_disconnected",
+            "conversions_failing",
+            "api_key_handed_over",
+            "whatsapp_inbound_lost",
+        ]
+    ]
+    subject: Required[str]
+    text: Required[str]
+    url: Required[str]
+    refs: Required[NotificationRefs]
+    reason: str
+    actions: Required[list[NotificationActionsItem]]
 
 
 class Webhook(TypedDict, total=False):
@@ -20595,7 +20672,12 @@ class ListAccountsQuery(TypedDict, total=False):
     cursor: str
     profileId: str
     platform: str
+    platforms: str
     status: Literal["connected", "disconnected", "parked"]
+    category: Literal[
+        "social", "ads", "communication", "blogs", "crm", "analytics", "workspace"
+    ]
+    excludeHidden: bool
     includeOverLimit: bool
     include: str
 
@@ -30575,6 +30657,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "commerce.order.updated",
                 "commerce.order.refunded",
                 "api.changelog.published",
+                "notification.sent",
                 "job.succeeded",
                 "job.failed",
                 "automation.run.completed",
@@ -30793,6 +30876,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "commerce.order.updated",
             "commerce.order.refunded",
             "api.changelog.published",
+            "notification.sent",
             "job.succeeded",
             "job.failed",
             "automation.run.completed",
@@ -39070,6 +39154,15 @@ __all__ = [
     "NegativeKeywordsChange",
     "NegativeKeywordsWriteJob",
     "NextQueueSlot",
+    "Notification",
+    "NotificationActionsItem",
+    "NotificationRefs",
+    "NotificationRefsAccount",
+    "NotificationRefsApiKey",
+    "NotificationRefsPlatformsItem",
+    "NotificationSentWebhook",
+    "NotificationSentWebhookData",
+    "NotificationSentWebhookDataObjectOption2",
     "OAuthApp",
     "OAuthAppSlackEventsOption1",
     "OAuthAppWebhookOption1",
