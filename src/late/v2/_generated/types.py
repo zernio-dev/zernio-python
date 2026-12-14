@@ -2250,6 +2250,7 @@ class AccountPost(TypedDict, total=False):
     reactionCount: float | None
     shareCount: float | None
     platform: Required[str]
+    subreddit: str | None
     title: str | None
     description: str | None
     link: str | None
@@ -3338,6 +3339,35 @@ class DestinationPlaylist(TypedDict, total=False):
     privacy: Required[str]
     itemCount: Required[float]
     thumbnailUrl: Required[str | None]
+
+
+class DestinationSubredditRulesItem(TypedDict, total=False):
+    kind: Required[str]
+    shortName: Required[str]
+    description: Required[str]
+    violationReason: Required[str]
+    createdUtc: Required[float]
+    priority: Required[float]
+
+
+class DestinationSubredditFlairsItem(TypedDict, total=False):
+    id: Required[str]
+    text: Required[str | None]
+    textColor: Required[str | None]
+    backgroundColor: Required[str | None]
+
+
+class DestinationSubreddit(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    isDefault: Required[bool]
+    kind: Required[Literal["subreddit"]]
+    title: Required[str | None]
+    url: Required[str | None]
+    over18: Required[bool | None]
+    rules: list[DestinationSubredditRulesItem]
+    siteRules: list[str]
+    flairs: list[DestinationSubredditFlairsItem]
 
 
 class DestinationChannel(TypedDict, total=False):
@@ -10496,6 +10526,7 @@ class CommentedPost(TypedDict, total=False):
     picture: Required[str | None]
     commentCount: Required[float]
     likeCount: Required[float]
+    subreddit: str
     cid: str
     isAd: bool
     adId: str
@@ -15855,6 +15886,30 @@ class PinterestPlatformOptions(TypedDict, total=False):
     isAiGenerated: bool
 
 
+class RedditDestination(TypedDict, total=False):
+    platform: Required[Literal["reddit"]]
+    accountId: Required[str]
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: RedditPlatformOptions
+
+
+class RedditPlatformOptions(TypedDict, total=False):
+    subreddit: str
+    title: str
+    url: str
+    forceSelf: bool
+    flairId: str
+    flairText: str
+    nsfw: bool
+    spoiler: bool
+    sendReplies: bool
+    nativeVideo: bool
+    videoGif: bool
+    thumbnailUrl: str
+
+
 class BlueskyDestination(TypedDict, total=False):
     platform: Required[Literal["bluesky"]]
     accountId: Required[str]
@@ -17683,21 +17738,6 @@ class RedditPostLeg(TypedDict, total=False):
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["reddit"]]
     platformOptions: RedditPlatformOptions
-
-
-class RedditPlatformOptions(TypedDict, total=False):
-    subreddit: str
-    title: str
-    url: str
-    forceSelf: bool
-    flairId: str
-    flairText: str
-    nsfw: bool
-    spoiler: bool
-    sendReplies: bool
-    nativeVideo: bool
-    videoGif: bool
-    thumbnailUrl: str
 
 
 class BlueskyPostLeg(TypedDict, total=False):
@@ -20128,6 +20168,7 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
             "youtube",
             "twitter",
             "threads",
+            "reddit",
             "linkedin",
             "snapchat",
             "pinterest",
@@ -20970,6 +21011,8 @@ class ListAccountDestinationsQuery(TypedDict, total=False):
     cursor: str
     search: str
     refresh: bool
+    id: str
+    include: str
 
 
 class ListAccountDestinationsResponse(TypedDict, total=False):
@@ -28213,6 +28256,7 @@ class ListPostCommentsQuery(TypedDict, total=False):
     since: str
     until: str
     parentCommentId: str
+    subreddit: str
 
 
 class ListPostCommentsResponseMeta(TypedDict, total=False):
@@ -28295,6 +28339,7 @@ class UpdateCommentBody(TypedDict, total=False):
     pinned: bool
     moderationStatus: Literal["published", "rejected", "heldForReview"]
     banAuthor: bool
+    text: str
 
 
 class DeleteCommentResponse(TypedDict, total=False):
@@ -31593,6 +31638,7 @@ class CreatePostBody(TypedDict, total=False):
         | TwitterDestination
         | ThreadsDestination
         | PinterestDestination
+        | RedditDestination
         | BlueskyDestination
         | GooglebusinessDestination
         | TelegramDestination
@@ -31631,6 +31677,7 @@ class UpdatePostBody(TypedDict, total=False):
         | TwitterDestination
         | ThreadsDestination
         | PinterestDestination
+        | RedditDestination
         | BlueskyDestination
         | GooglebusinessDestination
         | TelegramDestination
@@ -31696,6 +31743,7 @@ class CreatePostPlatformDeletionBody(TypedDict, total=False):
             "twitter",
             "threads",
             "pinterest",
+            "reddit",
             "bluesky",
             "googlebusiness",
             "telegram",
@@ -33499,6 +33547,7 @@ AccountDestination: TypeAlias = (
     | DestinationOrganization
     | DestinationMember
     | DestinationPlaylist
+    | DestinationSubreddit
     | DestinationChannel
 )
 BusinessAgentFaq: TypeAlias = ProfileLookupOption1MediaItem
@@ -37188,6 +37237,9 @@ __all__ = [
     "DestinationPageInstagramAccountOption1",
     "DestinationPlaylist",
     "DestinationScheduledFor",
+    "DestinationSubreddit",
+    "DestinationSubredditFlairsItem",
+    "DestinationSubredditRulesItem",
     "DialFromBrowserSessionBody",
     "DialFromBrowserSessionResponse",
     "DialedCall",
@@ -39286,6 +39338,7 @@ __all__ = [
     "ReadKeywordHistoricalMetricsBody",
     "ReadKeywordHistoricalMetricsQuery",
     "ReadKeywordHistoricalMetricsResponse",
+    "RedditDestination",
     "RedditPlatformOptions",
     "RedditPostEdit",
     "RedditPostLeg",
