@@ -1342,6 +1342,7 @@ class ErrorErrorDetailsOption14(TypedDict, total=False):
     areaName: str
     estimatedWeeks: str
     billedWhenActive: bool
+    trialAvailable: bool
     addressSuggestions: list[ErrorErrorDetailsOption14AddressSuggestionsItem]
     paymentReason: Literal[
         "free_tier_exceeded",
