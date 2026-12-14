@@ -22098,6 +22098,46 @@ class MetricsNamespace:
             ),
         )
 
+    def query_search_console(
+        self, *, body: t.QuerySearchConsoleBody, **options: Unpack[CallOptions]
+    ) -> t.QuerySearchConsoleResponse:
+        return cast(
+            "t.QuerySearchConsoleResponse",
+            self._transport.send(
+                operation_id="querySearchConsole", body=body, options=options
+            ),
+        )
+
+    async def aquery_search_console(
+        self, *, body: t.QuerySearchConsoleBody, **options: Unpack[CallOptions]
+    ) -> t.QuerySearchConsoleResponse:
+        return cast(
+            "t.QuerySearchConsoleResponse",
+            await self._transport.asend(
+                operation_id="querySearchConsole", body=body, options=options
+            ),
+        )
+
+    def query_search_console_all(
+        self, *, body: t.QuerySearchConsoleBody, **options: Unpack[CallOptions]
+    ) -> Iterator[t.QuerySearchConsoleItem]:
+        return cast(
+            "Iterator[t.QuerySearchConsoleItem]",
+            self._transport.paginate(
+                operation_id="querySearchConsole", body=body, options=options
+            ),
+        )
+
+    def aquery_search_console_all(
+        self, *, body: t.QuerySearchConsoleBody, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.QuerySearchConsoleItem]:
+        return cast(
+            "AsyncIterator[t.QuerySearchConsoleItem]",
+            self._transport.apaginate(
+                operation_id="querySearchConsole", body=body, options=options
+            ),
+        )
+
     def get_google_analytics_metadata(
         self,
         *,

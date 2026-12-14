@@ -27049,6 +27049,69 @@ class QueryGoogleAnalyticsBodyOption2(TypedDict, total=False):
     minuteRanges: list[QueryGoogleAnalyticsBodyOption2MinuteRangesItem]
 
 
+class QuerySearchConsoleBodyDimensionFilterGroupsItemFiltersItem(
+    TypedDict, total=False
+):
+    dimension: Required[
+        Literal[
+            "query",
+            "page",
+            "country",
+            "device",
+            "searchAppearance",
+            "brandedClassification",
+        ]
+    ]
+    operator: Literal[
+        "equals",
+        "notEquals",
+        "contains",
+        "notContains",
+        "includingRegex",
+        "excludingRegex",
+    ]
+    expression: Required[str]
+
+
+class QuerySearchConsoleBodyDimensionFilterGroupsItemFilterListsItem(
+    TypedDict, total=False
+):
+    dimension: Required[Literal["country", "device"]]
+    expressions: Required[list[str]]
+
+
+class QuerySearchConsoleBodyDimensionFilterGroupsItem(TypedDict, total=False):
+    groupType: Literal["and"]
+    filters: list[QuerySearchConsoleBodyDimensionFilterGroupsItemFiltersItem]
+    filterLists: list[QuerySearchConsoleBodyDimensionFilterGroupsItemFilterListsItem]
+
+
+class QuerySearchConsoleBody(TypedDict, total=False):
+    accountId: Required[str]
+    fromDate: str
+    toDate: str
+    dimensions: list[
+        Literal[
+            "date",
+            "hour",
+            "query",
+            "page",
+            "country",
+            "device",
+            "searchAppearance",
+            "brandedClassification",
+        ]
+    ]
+    type: Literal[
+        "web", "image", "video", "news", "discover", "googleNews", "webMultimodal"
+    ]
+    dimensionFilterGroups: list[QuerySearchConsoleBodyDimensionFilterGroupsItem]
+    aggregationType: Literal["auto", "byPage", "byProperty", "byNewsShowcasePanel"]
+    dataState: Literal["final", "all", "hourly_all"]
+    limit: int
+    cursor: str
+
+
 class CreateSearchConsoleUrlInspectionBody(TypedDict, total=False):
     accountId: Required[str]
     inspectionUrl: Required[str]
@@ -36222,6 +36285,8 @@ QueryGoogleAnalyticsBody: TypeAlias = (
 )
 QueryGoogleAnalyticsResponse: TypeAlias = PlatformQueryPage
 QueryGoogleAnalyticsItem: TypeAlias = JsonValue
+QuerySearchConsoleResponse: TypeAlias = PlatformQueryPage
+QuerySearchConsoleItem: TypeAlias = JsonValue
 GetGoogleAnalyticsMetadataQuery: TypeAlias = ListEmailSendAsQuery
 GetGoogleAnalyticsMetadataResponse: TypeAlias = GoogleAnalyticsMetadata
 ListSearchConsoleSitemapsQuery: TypeAlias = ListEmailSendAsQuery
@@ -41044,6 +41109,12 @@ __all__ = [
     "QueryMetaAdsBodyFilteringItem",
     "QueryMetaAdsItem",
     "QueryMetaAdsResponse",
+    "QuerySearchConsoleBody",
+    "QuerySearchConsoleBodyDimensionFilterGroupsItem",
+    "QuerySearchConsoleBodyDimensionFilterGroupsItemFilterListsItem",
+    "QuerySearchConsoleBodyDimensionFilterGroupsItemFiltersItem",
+    "QuerySearchConsoleItem",
+    "QuerySearchConsoleResponse",
     "QueryTikTokAdsBody",
     "QueryTikTokAdsItem",
     "QueryTikTokAdsResponse",

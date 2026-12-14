@@ -1610,6 +1610,11 @@ OPERATIONS: dict[str, OperationSpec] = {
     "queryGoogleAnalytics": OperationSpec(
         method="POST", path="/metrics/platform-queries/google-analytics", cursor="body"
     ),
+    "querySearchConsole": OperationSpec(
+        method="POST",
+        path="/metrics/platform-queries/google-search-console",
+        cursor="body",
+    ),
     "getGoogleAnalyticsMetadata": OperationSpec(
         method="GET", path="/metrics/platform-queries/google-analytics/metadata"
     ),
