@@ -34352,6 +34352,9 @@ class ListConversionsResponseDataItem(TypedDict, total=False):
     sentAt: Required[str]
     valueSent: Required[float | None]
     currencySent: Required[str | None]
+    hasClickId: Required[bool | None]
+    conversationId: Required[str | None]
+    traceId: Required[str | None]
 
 
 class ListConversionsResponse(TypedDict, total=False):
