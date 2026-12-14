@@ -29439,6 +29439,45 @@ class RequestPhoneNumberWhatsAppCodeResponse(TypedDict, total=False):
     newPhoneNumber: Required[str | None]
 
 
+class EnablePhoneNumberSmsResponseRegistrationOptionsOption1ReusableItem(
+    TypedDict, total=False
+):
+    registrationId: Required[str]
+    status: Required[str]
+    displayName: Required[str]
+    usecase: Required[str | None]
+    numberCount: Required[int]
+
+
+class EnablePhoneNumberSmsResponseRegistrationOptionsOption1RequestedOption1(
+    TypedDict, total=False
+):
+    registrationId: Required[str]
+    status: Required[str]
+    adminReviewNote: Required[str | None]
+
+
+class EnablePhoneNumberSmsResponseRegistrationOptionsOption1RejectedOption1(
+    TypedDict, total=False
+):
+    registrationId: Required[str]
+    displayName: Required[str | None]
+    declineReason: Required[str | None]
+
+
+class EnablePhoneNumberSmsResponseRegistrationOptionsOption1(TypedDict, total=False):
+    suggested: Required[ReusePhoneNumberSmsRegistrationResponse | None]
+    reusable: Required[
+        list[EnablePhoneNumberSmsResponseRegistrationOptionsOption1ReusableItem]
+    ]
+    requested: Required[
+        EnablePhoneNumberSmsResponseRegistrationOptionsOption1RequestedOption1 | None
+    ]
+    rejected: Required[
+        EnablePhoneNumberSmsResponseRegistrationOptionsOption1RejectedOption1 | None
+    ]
+
+
 class EnablePhoneNumberSmsResponse(TypedDict, total=False):
     state: Required[Literal["enabled", "pending", "not_ready", "not_capable"]]
     smsCapable: Required[bool | None]
@@ -29446,6 +29485,15 @@ class EnablePhoneNumberSmsResponse(TypedDict, total=False):
     domesticOnly: Required[bool | None]
     registrationRequired: Required[bool]
     registrationStatus: Required[str | None]
+    registrationBrandName: Required[str | None]
+    alreadyRegistered: Required[bool]
+    tollFreeNumber: Required[bool]
+    registrationOptions: Required[
+        EnablePhoneNumberSmsResponseRegistrationOptionsOption1 | None
+    ]
+    smsAccountId: Required[str | None]
+    smsAccountActive: Required[bool | None]
+    message: Required[str | None]
 
 
 class GetPhoneNumberVoiceResponseBusinessHoursItem(TypedDict, total=False):
@@ -39318,6 +39366,10 @@ __all__ = [
     "EmailedInvitationsResultsItem",
     "EmailedInvitationsSummary",
     "EnablePhoneNumberSmsResponse",
+    "EnablePhoneNumberSmsResponseRegistrationOptionsOption1",
+    "EnablePhoneNumberSmsResponseRegistrationOptionsOption1RejectedOption1",
+    "EnablePhoneNumberSmsResponseRegistrationOptionsOption1RequestedOption1",
+    "EnablePhoneNumberSmsResponseRegistrationOptionsOption1ReusableItem",
     "EnablePhoneNumberVoiceBody",
     "EnablePhoneNumberVoiceResponse",
     "EnableWhatsAppCallingBody",
