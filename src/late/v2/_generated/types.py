@@ -6834,6 +6834,7 @@ class AdKeywordMetricsOption1(TypedDict, total=False):
     conversions: Required[float]
     firstPageCpc: Required[float | None]
     firstPositionCpc: Required[float | None]
+    revenue: float | None
 
 
 class AdKeyword(TypedDict, total=False):
