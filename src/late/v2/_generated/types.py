@@ -24887,6 +24887,11 @@ class UpdateAdSetAudiencesBody(TypedDict, total=False):
     audienceExclude: list[str] | None
 
 
+class GetAdQuery(TypedDict, total=False):
+    include: str
+    accountId: str
+
+
 class UpdateAdBodyAssetGroupImages(TypedDict, total=False):
     landscape: list[str]
     square: list[str]
@@ -34426,7 +34431,6 @@ ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
 GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
 UpdateAdSetAudiencesQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetAudiencesResponse: TypeAlias = AdSetAudiences | AdChange
-GetAdQuery: TypeAlias = GetAccountQuery
 GetAdResponse: TypeAlias = Ad
 UpdateAdQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdResponse: TypeAlias = Ad | AdChange
