@@ -3402,9 +3402,6 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateWorkspaceInboxSync": OperationSpec(
         method="PATCH", path="/workspaces/{workspaceId}/inbox-sync"
     ),
-    "createWorkspaceApiKey": OperationSpec(
-        method="POST", path="/workspaces/{workspaceId}/api-keys"
-    ),
     "listPosts": OperationSpec(method="GET", path="/posts", cursor="query"),
     "createPost": OperationSpec(
         method="POST", path="/posts", idempotency_required=True

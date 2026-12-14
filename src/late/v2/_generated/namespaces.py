@@ -41165,40 +41165,6 @@ class WorkspacesNamespace:
             ),
         )
 
-    def create_workspace_api_key(
-        self,
-        *,
-        workspace_id: str,
-        body: t.CreateWorkspaceApiKeyBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateWorkspaceApiKeyResponse:
-        return cast(
-            "t.CreateWorkspaceApiKeyResponse",
-            self._transport.send(
-                operation_id="createWorkspaceApiKey",
-                path={"workspaceId": workspace_id},
-                body=body,
-                options=options,
-            ),
-        )
-
-    async def acreate_workspace_api_key(
-        self,
-        *,
-        workspace_id: str,
-        body: t.CreateWorkspaceApiKeyBody,
-        **options: Unpack[CallOptions],
-    ) -> t.CreateWorkspaceApiKeyResponse:
-        return cast(
-            "t.CreateWorkspaceApiKeyResponse",
-            await self._transport.asend(
-                operation_id="createWorkspaceApiKey",
-                path={"workspaceId": workspace_id},
-                body=body,
-                options=options,
-            ),
-        )
-
 
 class JobsNamespace:
     def __init__(self, transport: Transport) -> None:

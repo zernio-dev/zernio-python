@@ -32934,6 +32934,7 @@ class ApproveTeamJoinRequestBody(TypedDict, total=False):
 class ListApiKeysQuery(TypedDict, total=False):
     limit: int
     cursor: str
+    workspaceId: str
     userId: str
 
 
@@ -33145,31 +33146,6 @@ class ListWorkspacesResponse(TypedDict, total=False):
 class DeleteWorkspaceQuery(TypedDict, total=False):
     moveBalanceTo: str
     forfeitBalance: bool
-
-
-class CreateWorkspaceApiKeyBody(TypedDict, total=False):
-    name: Required[str]
-    permission: Literal["read-write", "read"]
-    expiresIn: int
-    disabledResourceGroups: list[
-        Literal[
-            "publishing",
-            "engagement",
-            "messages",
-            "contacts",
-            "analytics",
-            "ads",
-            "telephony",
-            "accounts",
-            "billing",
-            "webhooks",
-            "commerce",
-            "calendar",
-            "files",
-            "creator_campaigns",
-            "money",
-        ]
-    ]
 
 
 class ListPostsQuery(TypedDict, total=False):
@@ -36788,7 +36764,6 @@ DeleteWorkspaceResponse: TypeAlias = Workspace
 GetWorkspaceInboxSyncResponse: TypeAlias = WorkspaceInboxSync
 UpdateWorkspaceInboxSyncBody: TypeAlias = UpdateBusinessAgentSettingsBodyRollout
 UpdateWorkspaceInboxSyncResponse: TypeAlias = WorkspaceInboxSync
-CreateWorkspaceApiKeyResponse: TypeAlias = CreatedApiKey
 ListPostsItem: TypeAlias = Post
 CreatePostResponse: TypeAlias = Post
 ValidatePostResponse: TypeAlias = PostValidation
@@ -38675,8 +38650,6 @@ __all__ = [
     "CreateWhatsAppTemplateBodyComponentsItemOption6CardsItem",
     "CreateWhatsAppTemplateResponse",
     "CreateWonDealBackfillResponse",
-    "CreateWorkspaceApiKeyBody",
-    "CreateWorkspaceApiKeyResponse",
     "CreateWorkspaceBody",
     "CreateWorkspaceResponse",
     "CreateYouTubeVideoEditBody",
