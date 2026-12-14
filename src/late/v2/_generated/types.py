@@ -25560,6 +25560,7 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
     sort: Literal["created-desc", "created-asc", "spend-desc", "spend-asc"]
     include: str
     granularity: Literal["total", "day"]
+    dailyLevel: Literal["campaign", "adSet", "ad"]
     compare: Literal["previous"]
     model: Literal[
         "last_click",
