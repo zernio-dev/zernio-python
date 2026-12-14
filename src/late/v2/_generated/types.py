@@ -9892,7 +9892,11 @@ class SequenceEnrollmentJobResultOption1FailedItem(TypedDict, total=False):
     index: Required[float]
     reason: Required[
         Literal[
-            "no_subscribed_channel", "already_enrolled", "unsubscribed", "enroll_failed"
+            "no_subscribed_channel",
+            "already_enrolled",
+            "unsubscribed",
+            "channel_not_found",
+            "enroll_failed",
         ]
     ]
 
@@ -17514,7 +17518,11 @@ class FinishedSequenceEnrollmentJobResultOption1FailedItem(TypedDict, total=Fals
     index: Required[float]
     reason: Required[
         Literal[
-            "no_subscribed_channel", "already_enrolled", "unsubscribed", "enroll_failed"
+            "no_subscribed_channel",
+            "already_enrolled",
+            "unsubscribed",
+            "channel_not_found",
+            "enroll_failed",
         ]
     ]
 
@@ -21778,6 +21786,7 @@ class ListAccountsQuery(TypedDict, total=False):
     profileId: str
     platform: str
     platforms: str
+    search: str
     status: Literal["connected", "disconnected", "parked"]
     category: Literal[
         "social", "ads", "communication", "blogs", "crm", "analytics", "workspace"
@@ -24257,12 +24266,19 @@ class GetAdMediaResponseMediaItem(TypedDict, total=False):
     index: float
 
 
+class GetAdMediaResponseCreative(TypedDict, total=False):
+    id: Required[str | None]
+    effectiveInstagramMediaId: Required[str | None]
+    effectiveObjectStoryId: Required[str | None]
+
+
 class GetAdMediaResponse(TypedDict, total=False):
     adId: Required[str]
     platform: Required[str]
     platformAdId: Required[str]
     synced: Required[bool]
     media: Required[list[GetAdMediaResponseMediaItem]]
+    creative: Required[GetAdMediaResponseCreative]
 
 
 class ListManagedAdReviewsResponse(TypedDict, total=False):
@@ -27228,6 +27244,7 @@ class StartAutomationManualRunResponse(TypedDict, total=False):
 
 class CreateAutomationEnrollmentBody(TypedDict, total=False):
     contactIds: Required[list[str]]
+    channelIds: list[str]
 
 
 class ListAutomationVersionsResponse(TypedDict, total=False):
@@ -39065,6 +39082,7 @@ __all__ = [
     "GetAdLiveStatusResponse",
     "GetAdMediaQuery",
     "GetAdMediaResponse",
+    "GetAdMediaResponseCreative",
     "GetAdMediaResponseMediaItem",
     "GetAdMetricsQuery",
     "GetAdMetricsResponse",
