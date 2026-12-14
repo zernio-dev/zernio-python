@@ -24848,6 +24848,7 @@ class ValidateAdAccountAdResponseAppliedDefaults(TypedDict, total=False):
 
 class ValidateAdAccountAdResponse(TypedDict, total=False):
     nodes: Required[list[ValidateAdAccountCreativeResponseNodesItem]]
+    creatives: list[ValidateAdAccountCreativeResponse]
     appliedDefaults: Required[ValidateAdAccountAdResponseAppliedDefaults]
 
 
