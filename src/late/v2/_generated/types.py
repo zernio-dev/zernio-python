@@ -12465,6 +12465,9 @@ class MessageReceivedWebhookDataObjectOption2(TypedDict, total=False):
 
 
 class MessageReceivedWebhookData(TypedDict, total=False):
+    zernioMessageId: Required[str]
+    conversation: Required[MessageEventConversation]
+    attribution: Required[MessageSendAttribution]
     metadata: dict[str, JsonValue]
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
@@ -12477,6 +12480,21 @@ class MessageReceivedWebhook(TypedDict, total=False):
     createdAt: Required[str]
     data: Required[MessageReceivedWebhookData]
     dataTruncated: Literal[True]
+
+
+class MessageEventConversation(TypedDict, total=False):
+    id: Required[str]
+    platformConversationId: Required[str]
+    participantId: Required[str | None]
+    contactId: Required[str | None]
+
+
+class MessageSendAttribution(TypedDict, total=False):
+    automationId: Required[str | None]
+    workflowId: Required[str | None]
+    executionId: Required[str | None]
+    broadcastId: Required[str | None]
+    sequenceId: Required[str | None]
 
 
 class MessageAttachmentsItem(TypedDict, total=False):
@@ -12565,6 +12583,9 @@ class Message(TypedDict, total=False):
 
 
 class MessageSentWebhookData(TypedDict, total=False):
+    zernioMessageId: Required[str]
+    conversation: Required[MessageEventConversation]
+    attribution: Required[MessageSendAttribution]
     metadata: dict[str, JsonValue]
     pricing: JsonValue
     billingConversation: JsonValue
@@ -12582,6 +12603,8 @@ class MessageSentWebhook(TypedDict, total=False):
 
 
 class MessageDeliveredWebhookData(TypedDict, total=False):
+    zernioMessageId: Required[str]
+    conversation: Required[MessageEventConversation]
     pricing: JsonValue
     billingConversation: JsonValue
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
@@ -12607,6 +12630,8 @@ class MessageReadWebhook(TypedDict, total=False):
 
 
 class MessagePlayedWebhookData(TypedDict, total=False):
+    zernioMessageId: Required[str]
+    conversation: Required[MessageEventConversation]
     playedAt: Required[str]
     pricing: JsonValue
     billingConversation: JsonValue
@@ -12624,6 +12649,8 @@ class MessagePlayedWebhook(TypedDict, total=False):
 
 
 class MessageHeldWebhookData(TypedDict, total=False):
+    zernioMessageId: Required[str]
+    conversation: Required[MessageEventConversation]
     heldAt: Required[str]
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
@@ -12648,6 +12675,8 @@ class MessageFailedWebhook(TypedDict, total=False):
 
 
 class MessageEditedWebhookData(TypedDict, total=False):
+    zernioMessageId: Required[str]
+    conversation: Required[MessageEventConversation]
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -39100,6 +39129,7 @@ __all__ = [
     "MessageEditHistoryItem",
     "MessageEditedWebhook",
     "MessageEditedWebhookData",
+    "MessageEventConversation",
     "MessageFailedWebhook",
     "MessageHeldWebhook",
     "MessageHeldWebhookData",
@@ -39116,6 +39146,7 @@ __all__ = [
     "MessageReceivedWebhookData",
     "MessageReceivedWebhookDataObjectOption2",
     "MessageSearchHit",
+    "MessageSendAttribution",
     "MessageSentWebhook",
     "MessageSentWebhookData",
     "MessageStoryReply",
