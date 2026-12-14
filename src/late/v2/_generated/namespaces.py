@@ -19966,25 +19966,35 @@ class AdsNamespace:
         )
 
     def get_campaign(
-        self, *, campaign_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        campaign_id: str,
+        query: t.GetCampaignQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetCampaignResponse:
         return cast(
             "t.GetCampaignResponse",
             self._transport.send(
                 operation_id="getCampaign",
                 path={"campaignId": campaign_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def aget_campaign(
-        self, *, campaign_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        campaign_id: str,
+        query: t.GetCampaignQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetCampaignResponse:
         return cast(
             "t.GetCampaignResponse",
             await self._transport.asend(
                 operation_id="getCampaign",
                 path={"campaignId": campaign_id},
+                query=query,
                 options=options,
             ),
         )
@@ -20974,22 +20984,36 @@ class AdsNamespace:
         )
 
     def get_ad_set(
-        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        ad_set_id: str,
+        query: t.GetAdSetQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetAdSetResponse:
         return cast(
             "t.GetAdSetResponse",
             self._transport.send(
-                operation_id="getAdSet", path={"adSetId": ad_set_id}, options=options
+                operation_id="getAdSet",
+                path={"adSetId": ad_set_id},
+                query=query,
+                options=options,
             ),
         )
 
     async def aget_ad_set(
-        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        ad_set_id: str,
+        query: t.GetAdSetQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetAdSetResponse:
         return cast(
             "t.GetAdSetResponse",
             await self._transport.asend(
-                operation_id="getAdSet", path={"adSetId": ad_set_id}, options=options
+                operation_id="getAdSet",
+                path={"adSetId": ad_set_id},
+                query=query,
+                options=options,
             ),
         )
 

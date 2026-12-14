@@ -35766,6 +35766,7 @@ ConfirmAdChangeResponse: TypeAlias = (
     | CampaignStatusChangeJob
 )
 RestageAdChangeResponse: TypeAlias = AdChange
+GetCampaignQuery: TypeAlias = ListEmailSignaturesQuery
 GetCampaignResponse: TypeAlias = Campaign
 UpdateCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignResponse: TypeAlias = Campaign | AdChange
@@ -35830,6 +35831,7 @@ UpdateCampaignNegativeKeywordsBody: TypeAlias = (
 UpdateCampaignNegativeKeywordsResponse: TypeAlias = (
     CampaignNegativeKeywordsChange | NegativeKeywordsWriteJob | AdChange
 )
+GetAdSetQuery: TypeAlias = ListEmailSignaturesQuery
 GetAdSetResponse: TypeAlias = AdSet
 UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetResponse: TypeAlias = AdSet | AdChange
@@ -39033,6 +39035,7 @@ __all__ = [
     "GetAdSetMetricsResponseDataItemDailyItem",
     "GetAdSetMetricsResponseDataItemMetrics",
     "GetAdSetMetricsResponseMeta",
+    "GetAdSetQuery",
     "GetAdSetResponse",
     "GetAdSetTargetingResponse",
     "GetAdSmartPlusReviewResponse",
@@ -39106,6 +39109,7 @@ __all__ = [
     "GetCampaignMetricsResponseDataItemDailyItem",
     "GetCampaignMetricsResponseDataItemMetrics",
     "GetCampaignMetricsResponseMeta",
+    "GetCampaignQuery",
     "GetCampaignResponse",
     "GetCampaignTargetingResponse",
     "GetCatalogBatchQuery",
