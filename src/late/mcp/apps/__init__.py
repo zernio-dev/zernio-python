@@ -163,18 +163,22 @@ async def _app_font(request: Request) -> Response:
     )
 
 
-def register_apps(mcp: FastMCP) -> None:
-    """Serve the app and its fonts, and register the tools that open it."""
-    html = (_DIR / "bundle" / "mcp-app.html").read_text(encoding="utf-8")
+def add_app_resource(mcp: FastMCP, *, uri: str, bundle: str) -> None:
+    html = (_DIR / bundle / "mcp-app.html").read_text(encoding="utf-8")
     mcp.add_resource(
         TextResource(
-            uri=APP_URI,
+            uri=uri,
             name="Zernio",
             mime_type=UI_MIME_TYPE,
             text=html.replace("__ZERNIO_ORIGIN__", MCP_PUBLIC_URL),
             meta={"ui": app_config_to_meta_dict(AppConfig(csp=_CSP))},
         )
     )
+
+
+def register_apps(mcp: FastMCP) -> None:
+    """Serve the app and its fonts, and register the tools that open it."""
+    add_app_resource(mcp, uri=APP_URI, bundle="bundle")
     mcp.custom_route(_FONT_PATH, methods=["GET"])(_app_font)
     mcp.custom_route(_OPENED_PATH, methods=["GET"])(_app_opened)
     register_tools(mcp, APP_URI)

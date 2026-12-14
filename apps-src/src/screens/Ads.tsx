@@ -1,6 +1,7 @@
 /** Ads: what needs attention across the ads, most severe first, each with its fix. */
 import { Megaphone } from "pixelarticons/react/Megaphone.js";
 import { useState } from "react";
+import { dismissAlert } from "../actions";
 import { type AdsAlert, type AdsData, formatNumber, platformName } from "../api";
 import { Button, Empty, Kpis, PlatformTile, Row, Rows, Section, StatusPill, type Tone } from "../ui";
 import { askLabel, type Ctx } from "./context";
@@ -18,7 +19,8 @@ export function Ads({ ctx, data }: { ctx: Ctx; data: AdsData }) {
   const n = (v?: number) => formatNumber(v ?? 0, ctx.locale);
 
   const dismiss = async (alert: AdsAlert) => {
-    const result = await ctx.act("ui_dismiss_ads_alert", { alert_id: alert.id });
+    const call = dismissAlert(alert);
+    const result = await ctx.act(call.tool, call.args);
     if (result.ok) {
       setDismissed((d) => [...d, alert.id]);
       ctx.tell(`From the Zernio app the user dismissed ads alert ${alert.id} ("${alert.title}") for 30 days.`);

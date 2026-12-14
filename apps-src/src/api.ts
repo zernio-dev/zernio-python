@@ -122,6 +122,8 @@ export interface AdsAlert {
   platform?: string;
   entity?: { level?: string; id?: string; name?: string | null };
   fix?: { label?: string; url?: string };
+  adAccountId?: string;
+  connectionId?: string;
 }
 
 export interface AdsData {

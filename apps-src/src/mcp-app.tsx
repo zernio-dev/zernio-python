@@ -31,6 +31,7 @@ import {
   type View,
   VIEW_TITLES,
 } from "./api";
+import { PUBLISH_TOOL } from "./actions";
 import { HAS_ORIGIN, installFonts, ORIGIN } from "./fonts";
 import { Accounts } from "./screens/Accounts";
 import { Ads } from "./screens/Ads";
@@ -82,7 +83,7 @@ function assistantName(app: { getHostVersion(): { name?: string } | undefined })
 function allowedUnguarded(tool: string, args: Record<string, unknown>): boolean {
   if (tool.startsWith("show_") || tool === "zernio_open_app") return true;
   if (tool === "ui_dismiss_ads_alert" || tool === "ui_reconnect_account") return true;
-  return tool === "posts_cross_post" && args.is_draft === true && !args.publish_now && !args.scheduled_for;
+  return tool === PUBLISH_TOOL && args.is_draft === true && !args.publish_now && !args.scheduled_for;
 }
 
 /** How long the content must hold a height the frame does not fit before we stop waiting for the host to grow it. */

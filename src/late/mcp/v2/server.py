@@ -11,6 +11,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field, PrivateAttr
 
 from late.mcp.api_reads import replaced_v1_reads
+from late.mcp.apps import apps_enabled
 from late.mcp.auth import build_auth_provider
 from late.mcp.hubspot import (
     answer_hubspot_instructions,
@@ -29,6 +30,7 @@ from late.mcp.token_access import (
     allows,
     caller_access,
 )
+from late.mcp.v2.apps import APP_TOOLS, app_tool_names, register_v2_apps
 from late.mcp.v2.execute import answer_of, body_of, prepare_request, send
 from late.mcp.v2.help_tools import HELP_TOOLS, register_help_tools
 from late.mcp.v2.hubspot import HUBSPOT_INSTRUCTIONS, hubspot_surface, hubspot_tools
@@ -403,9 +405,15 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
     operation_tools = OperationToolsTransform(
         operations=spec.operations,
         tool_of=lambda operation: OperationTool.of(operation, executor),
-        other_tools=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL, *HELP_TOOLS),
+        other_tools=(
+            SEARCH_OPERATIONS_TOOL,
+            CALL_OPERATION_TOOL,
+            *HELP_TOOLS,
+            *(APP_TOOLS if apps_enabled() else ()),
+        ),
         always_listed=(SEARCH_OPERATIONS_TOOL, CALL_OPERATION_TOOL),
         explicit_tools=explicit_tools,
+        app_tools=app_tool_names() if apps_enabled() else None,
     )
     server = FastMCP(
         "Zernio API v2",
@@ -538,6 +546,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
 
     register_help_tools(server, spec=spec, bearer=lambda: caller_bearer())
     register_resources(server)
+    register_v2_apps(server, spec)
     return server
 
 

@@ -2,6 +2,7 @@
 import { ArrowLeft } from "pixelarticons/react/ArrowLeft.js";
 import { Message } from "pixelarticons/react/Message.js";
 import { useState } from "react";
+import { replyToComment } from "../actions";
 import { type Comment, type CommentsData, formatDate } from "../api";
 import { Badge, Button, Empty, Notice, ReplyBox, Section } from "../ui";
 import type { Ctx } from "./context";
@@ -19,7 +20,8 @@ export function Comments({ ctx, data }: { ctx: Ctx; data: CommentsData }) {
       setOpen(undefined);
       return undefined;
     }
-    const result = await ctx.act("comments_reply_to_inbox_post", { post_id: data.postId, account_id: data.accountId, message: text, comment_id: comment.id });
+    const call = replyToComment({ postId: data.postId, accountId: data.accountId, commentId: comment.id, message: text });
+    const result = await ctx.act(call.tool, call.args);
     if (!result.ok) return result.text || "The reply was not sent.";
     setReplied((list) => [...list, comment.id]);
     setOpen(undefined);

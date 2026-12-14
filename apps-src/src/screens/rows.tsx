@@ -1,5 +1,6 @@
 /** The rows several screens share: an account and a failed post. */
 import { useState } from "react";
+import { retryPost } from "../actions";
 import { type Account, type FailedPost, formatDate, platformName } from "../api";
 import { Button, PlatformTile, PlatformTiles, Row, StatusPill, type Tone } from "../ui";
 import { askLabel, type Ctx } from "./context";
@@ -99,7 +100,8 @@ export function FailedPostRow({ ctx, post }: { ctx: Ctx; post: FailedPost }) {
 
   const retry = async () => {
     setState("busy");
-    const result = await ctx.act("posts_retry", { post_id: post.id });
+    const call = retryPost(post.id);
+    const result = await ctx.act(call.tool, call.args);
     // posts_retry answers in text: ✅ when queued, ⚠️ or ❌ when not.
     const ok = result.ok && result.text.trim().startsWith("✅");
     setState(ok ? "queued" : result.text || "Retry failed");

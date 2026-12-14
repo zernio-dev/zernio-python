@@ -9,6 +9,7 @@
 import { Image } from "pixelarticons/react/Image.js";
 import { Video } from "pixelarticons/react/Video.js";
 import { useState } from "react";
+import { PUBLISH_TOOL } from "../actions";
 import { platformName, type PreviewData } from "../api";
 import { Button, Notice, PlatformTile, Row, Rows, Section, StatusPill } from "../ui";
 import { askLabel, type Ctx } from "./context";
@@ -50,7 +51,7 @@ export function Preview({ ctx, data }: { ctx: Ctx; data: PreviewData }) {
   const submit = async (mode: "publish" | "draft") => {
     setBusy(mode);
     setConfirming(false);
-    const result = await ctx.act("posts_cross_post", { ...data.request, ...(mode === "publish" ? { publish_now: true } : { is_draft: true }) });
+    const result = await ctx.act(PUBLISH_TOOL, { ...data.request, ...(mode === "publish" ? { publish_now: true } : { is_draft: true }) });
     // posts_cross_post reports account problems as text starting with ❌.
     const ok = result.ok && !result.text.trim().startsWith("❌");
     setOutcome({ ok, text: result.text });
