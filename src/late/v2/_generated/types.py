@@ -26982,24 +26982,7 @@ class GetPostMetricsQuery(TypedDict, total=False):
     groupBy: str
     fromDate: str
     toDate: str
-    platform: Literal[
-        "tiktok",
-        "instagram",
-        "facebook",
-        "youtube",
-        "linkedin",
-        "twitter",
-        "threads",
-        "pinterest",
-        "reddit",
-        "bluesky",
-        "googlebusiness",
-        "telegram",
-        "snapchat",
-        "whatsapp",
-        "discord",
-        "slack",
-    ]
+    platform: str
     granularity: Literal["total", "day"]
     origin: Literal["all", "zernio", "external"]
     tags: str
@@ -27009,6 +26992,7 @@ class GetPostMetricsQuery(TypedDict, total=False):
     limit: int
     cursor: str
     syncStatus: Literal["synced"]
+    samplesLimit: int
 
 
 class GetPostMetricsResponseMetaMetricsSample(TypedDict, total=False):
@@ -27052,24 +27036,7 @@ class GetAccountMetricsQuery(TypedDict, total=False):
     groupBy: str
     fromDate: str
     toDate: str
-    platform: Literal[
-        "tiktok",
-        "instagram",
-        "facebook",
-        "youtube",
-        "linkedin",
-        "twitter",
-        "threads",
-        "pinterest",
-        "reddit",
-        "bluesky",
-        "googlebusiness",
-        "telegram",
-        "snapchat",
-        "whatsapp",
-        "discord",
-        "slack",
-    ]
+    platform: str
     granularity: Literal["total", "day", "week", "month"]
     attribution: Literal["publish", "received"]
     limit: int
@@ -30256,6 +30223,8 @@ class ListReviewsQuery(TypedDict, total=False):
     cursor: str
     accountId: str
     locations: str
+    locationsOnly: bool
+    sort: Literal["created-desc", "created-asc", "rating-desc", "rating-asc"]
     profileId: str
     minRating: int
     maxRating: int
