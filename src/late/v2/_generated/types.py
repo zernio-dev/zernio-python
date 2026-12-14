@@ -7545,6 +7545,7 @@ class CampaignStatusChangeJobResultOption1ResultsItem(TypedDict, total=False):
     updated: Required[float]
     skipped: Required[float]
     platformCampaignStatus: str | None
+    error: str
     errorCode: str
     retryAfterSeconds: float
 
@@ -18042,6 +18043,7 @@ class FinishedCampaignStatusChangeJobResultOption1ResultsItem(TypedDict, total=F
     updated: Required[float]
     skipped: Required[float]
     platformCampaignStatus: str | None
+    error: str
     errorCode: str
     retryAfterSeconds: float
 
@@ -18126,12 +18128,26 @@ class FinishedPostBulkUploadJobResultOption1CreatedItem(TypedDict, total=False):
 class FinishedPostBulkUploadJobResultOption1FailedItem(TypedDict, total=False):
     row: Required[float]
     errors: Required[list[str]]
+    messages: list[str]
+
+
+class FinishedPostBulkUploadJobResultOption1RateLimitedAccountsItem(
+    TypedDict, total=False
+):
+    accountId: Required[str]
+    platform: Required[str]
+    username: Required[str | None]
+    rateLimitedUntil: Required[str | None]
 
 
 class FinishedPostBulkUploadJobResultOption1(TypedDict, total=False):
     total: Required[float]
     created: Required[list[FinishedPostBulkUploadJobResultOption1CreatedItem]]
     failed: Required[list[FinishedPostBulkUploadJobResultOption1FailedItem]]
+    warnings: list[str]
+    rateLimitedAccounts: list[
+        FinishedPostBulkUploadJobResultOption1RateLimitedAccountsItem
+    ]
 
 
 class FinishedPostBulkUploadJob(TypedDict, total=False):
@@ -19581,12 +19597,22 @@ class PostBulkUploadJobResultOption1CreatedItem(TypedDict, total=False):
 class PostBulkUploadJobResultOption1FailedItem(TypedDict, total=False):
     row: Required[float]
     errors: Required[list[str]]
+    messages: list[str]
+
+
+class PostBulkUploadJobResultOption1RateLimitedAccountsItem(TypedDict, total=False):
+    accountId: Required[str]
+    platform: Required[str]
+    username: Required[str | None]
+    rateLimitedUntil: Required[str | None]
 
 
 class PostBulkUploadJobResultOption1(TypedDict, total=False):
     total: Required[float]
     created: Required[list[PostBulkUploadJobResultOption1CreatedItem]]
     failed: Required[list[PostBulkUploadJobResultOption1FailedItem]]
+    warnings: list[str]
+    rateLimitedAccounts: list[PostBulkUploadJobResultOption1RateLimitedAccountsItem]
 
 
 class PostBulkUploadJob(TypedDict, total=False):
@@ -39670,6 +39696,7 @@ __all__ = [
     "FinishedPostBulkUploadJobResultOption1",
     "FinishedPostBulkUploadJobResultOption1CreatedItem",
     "FinishedPostBulkUploadJobResultOption1FailedItem",
+    "FinishedPostBulkUploadJobResultOption1RateLimitedAccountsItem",
     "FinishedPostBulkValidationJob",
     "FinishedPostEditJob",
     "FinishedPostEditJobResultOption1",
@@ -41321,6 +41348,7 @@ __all__ = [
     "PostBulkUploadJobResultOption1",
     "PostBulkUploadJobResultOption1CreatedItem",
     "PostBulkUploadJobResultOption1FailedItem",
+    "PostBulkUploadJobResultOption1RateLimitedAccountsItem",
     "PostBulkValidationJob",
     "PostCancelledWebhook",
     "PostCommentSettings",
