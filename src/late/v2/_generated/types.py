@@ -15431,6 +15431,7 @@ class TeamWebhookDelivery(TypedDict, total=False):
     errorMessage: Required[str | None]
     attemptNumber: Required[float]
     responseTimeMs: Required[float | None]
+    test: Required[bool]
     createdAt: Required[str]
     payload: JsonValue
     responseBody: str | None
@@ -15534,6 +15535,7 @@ class VerifiedKeyKeyOption1(TypedDict, total=False):
 class VerifiedKeyOauthTokenOption1(TypedDict, total=False):
     clientId: Required[str]
     scopes: Required[list[str]]
+    audience: Required[str | None]
 
 
 class VerifiedKeyUser(TypedDict, total=False):
@@ -15752,6 +15754,11 @@ class DecidedJoinRequest(TypedDict, total=False):
     status: Required[Literal["approved", "declined"]]
 
 
+class ApiKeyCreatedByOption1(TypedDict, total=False):
+    id: Required[str]
+    email: Required[str | None]
+
+
 class ApiKey(TypedDict, total=False):
     id: Required[str]
     userId: Required[str]
@@ -15766,6 +15773,7 @@ class ApiKey(TypedDict, total=False):
     lastUsedAt: Required[str | None]
     expiresAt: Required[str | None]
     createdAt: Required[str | None]
+    createdBy: Required[ApiKeyCreatedByOption1 | None]
 
 
 class CreatedApiKey(TypedDict, total=False):
@@ -15782,6 +15790,7 @@ class CreatedApiKey(TypedDict, total=False):
     lastUsedAt: Required[str | None]
     expiresAt: Required[str | None]
     createdAt: Required[str | None]
+    createdBy: Required[ApiKeyCreatedByOption1 | None]
     key: Required[str]
 
 
@@ -15791,25 +15800,38 @@ class UsageLimits(TypedDict, total=False):
 
 
 class UsageCurrentPeriod(TypedDict, total=False):
-    messages: Required[int]
-    automationRuns: Required[int]
-    websiteEvents: Required[int]
+    uploads: Required[int | None]
+    uploadsResetAt: Required[str | None]
+    messages: Required[int | None]
+    automationRuns: Required[int | None]
+    websiteEvents: Required[int | None]
     xSpend: Required[Money]
+    xApiCallsByOperation: dict[str, float] | None
 
 
 class Usage(TypedDict, total=False):
     planName: Required[str]
     usageBased: Required[bool]
+    billingPeriod: Required[Literal["monthly", "yearly"]]
     limits: Required[UsageLimits]
     connectedAccounts: Required[int]
-    liveAds: Required[int]
+    profilesUsed: Required[int | None]
+    liveAds: Required[int | None]
     currentPeriod: Required[UsageCurrentPeriod]
     xSpendLimit: Required[Money | None]
+    profile: Required[ProfileUsage | None]
+    profiles: Required[list[ProfileUsage] | None]
 
 
 class Money(TypedDict, total=False):
     amountMinor: Required[float]
     currency: Required[str]
+
+
+class ProfileUsage(TypedDict, total=False):
+    id: Required[str]
+    externalId: Required[str | None]
+    connectedAccounts: Required[int]
 
 
 class CallUsageTotals(TypedDict, total=False):
@@ -32299,6 +32321,7 @@ class ListWebhooksResponse(TypedDict, total=False):
 class CreateWebhookBody(TypedDict, total=False):
     name: Required[str]
     url: Required[str]
+    secret: str
     events: Required[
         list[
             Literal[
@@ -32522,6 +32545,7 @@ class CreateWebhookBody(TypedDict, total=False):
 class UpdateWebhookBody(TypedDict, total=False):
     name: str
     url: str
+    secret: str
     events: list[
         Literal[
             "post.scheduled",
@@ -32970,6 +32994,7 @@ class ListWebhookDeliveriesResponseDataItem(TypedDict, total=False):
     errorMessage: Required[str | None]
     attemptNumber: Required[float]
     responseTimeMs: Required[float | None]
+    test: Required[bool]
     createdAt: Required[str]
     payload: JsonValue
     responseBody: str | None
@@ -33044,6 +33069,7 @@ class ListLogsQuery(TypedDict, total=False):
     postId: str
     requestId: str
     eventType: str
+    action: str
     search: str
     include: str
 
@@ -33310,6 +33336,13 @@ class CreateApiKeyBody(TypedDict, total=False):
         ]
     ]
     workspaceId: str
+
+
+class GetUsageQuery(TypedDict, total=False):
+    profileId: str
+    externalId: str
+    reconcile: bool
+    include: str
 
 
 class GetCallUsageQuery(TypedDict, total=False):
@@ -37695,6 +37728,7 @@ __all__ = [
     "ApiChangelogPublishedWebhookData",
     "ApiChangelogPublishedWebhookDataObjectOption2",
     "ApiKey",
+    "ApiKeyCreatedByOption1",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
     "ApplyAdAccountRecommendationsBody",
@@ -40039,6 +40073,7 @@ __all__ = [
     "GetTrackingTagResponse",
     "GetTrackingTagStatsQuery",
     "GetTrackingTagStatsResponse",
+    "GetUsageQuery",
     "GetUsageResponse",
     "GetUsageSpendQuery",
     "GetUsageSpendResponse",
@@ -41340,6 +41375,7 @@ __all__ = [
     "ProfileMoveOptionsDropping",
     "ProfileMoveOptionsMoving",
     "ProfileMoveRefusal",
+    "ProfileUsage",
     "PublishJob",
     "PublishJobErrorsItem",
     "PublishJobHeldUntilItem",

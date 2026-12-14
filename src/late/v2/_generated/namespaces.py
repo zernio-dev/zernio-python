@@ -40232,16 +40232,22 @@ class UsageAndBillingNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
 
-    def get_usage(self, **options: Unpack[CallOptions]) -> t.GetUsageResponse:
+    def get_usage(
+        self, *, query: t.GetUsageQuery | None = None, **options: Unpack[CallOptions]
+    ) -> t.GetUsageResponse:
         return cast(
             "t.GetUsageResponse",
-            self._transport.send(operation_id="getUsage", options=options),
+            self._transport.send(operation_id="getUsage", query=query, options=options),
         )
 
-    async def aget_usage(self, **options: Unpack[CallOptions]) -> t.GetUsageResponse:
+    async def aget_usage(
+        self, *, query: t.GetUsageQuery | None = None, **options: Unpack[CallOptions]
+    ) -> t.GetUsageResponse:
         return cast(
             "t.GetUsageResponse",
-            await self._transport.asend(operation_id="getUsage", options=options),
+            await self._transport.asend(
+                operation_id="getUsage", query=query, options=options
+            ),
         )
 
     def get_call_usage(
