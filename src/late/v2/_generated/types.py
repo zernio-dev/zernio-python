@@ -6388,6 +6388,8 @@ class AdChange(TypedDict, total=False):
     input: Required[AdChangeInput]
     preview: Required[AdChangePreviewOption1 | None]
     diff: Required[list[AdChangeDiffOption1Item] | None]
+    leftBehind: Required[list[ErrorErrorDetailsOption11LeftBehindItem]]
+    restaged: Required[bool]
 
 
 class AdCreateJobResultOption1AdsItem(TypedDict, total=False):
@@ -7030,6 +7032,8 @@ class GoogleNegativeKeywordListDetail(TypedDict, total=False):
     memberCount: Required[float]
     referenceCount: Required[float]
     keywords: Required[list[GoogleNegativeKeywordListDetailKeywordsItem]]
+    cachedAt: Required[str | None]
+    platformStale: Required[bool]
 
 
 class NegativeKeywordsChange(TypedDict, total=False):
@@ -7215,6 +7219,14 @@ class AdMessagingJob(TypedDict, total=False):
     errors: Required[list[AdCreateJobErrorsItem]]
 
 
+class CampaignListItemCampaignIssuesInfoOption1Item(TypedDict, total=False):
+    level: str
+    error_code: float
+    error_type: str
+    error_message: str
+    error_summary: str
+
+
 class CampaignListItemMetrics(TypedDict, total=False):
     spend: Required[float]
     impressions: Required[float]
@@ -7342,6 +7354,9 @@ class CampaignListItem(TypedDict, total=False):
     adCount: Required[float]
     adSetCount: Required[float]
     currency: str | None
+    reviewStatus: Literal["with_issues", "rejected", "in_review", "approved"] | None
+    campaignIssuesInfo: list[CampaignListItemCampaignIssuesInfoOption1Item] | None
+    promotedObject: dict[str, JsonValue] | None
     specialAdCategories: list[str]
     metrics: CampaignListItemMetrics
     previousMetrics: CampaignListItemMetrics
@@ -7631,6 +7646,11 @@ class Campaign(TypedDict, total=False):
     platformStatus: Required[str | None]
     deliveryStatus: Required[str | None]
     deliveryStatusReasons: Required[list[str]]
+    reviewStatus: Required[
+        Literal["with_issues", "rejected", "in_review", "approved"] | None
+    ]
+    issuesInfo: Required[list[CampaignListItemCampaignIssuesInfoOption1Item] | None]
+    promotedObject: Required[dict[str, JsonValue] | None]
     objective: Required[str | None]
     buyingType: Required[str | None]
     specialAdCategories: Required[list[str]]
@@ -8316,6 +8336,7 @@ class AdLiveStatus(TypedDict, total=False):
 
 class AdReviewCheck(TypedDict, total=False):
     adId: Required[str]
+    synced: Required[bool]
     platform: Required[str]
     platformAdId: Required[str | None]
     review: Required[dict[str, JsonValue]]
@@ -25500,6 +25521,7 @@ class ListLeadsQuery(TypedDict, total=False):
     accountId: str
     accountIds: str
     formId: str
+    pageId: str
     status: str
     campaignId: str
     platform: Literal["meta", "google", "linkedin", "web"]
@@ -25569,6 +25591,7 @@ class ListFormLeadsQuery(TypedDict, total=False):
     limit: int
     cursor: str
     accountId: Required[str]
+    pageId: str
     since: int
     until: int
     include: str
@@ -25726,6 +25749,11 @@ class GetCampaignMetricsResponseDataItemMetrics(TypedDict, total=False):
     conversions1dView: float | None
     conversionValue7dClick: float | None
     conversionValue1dView: float | None
+    searchImpressionShare: float | None
+    searchBudgetLostImpressionShare: float | None
+    searchRankLostImpressionShare: float | None
+    searchTopImpressionShare: float | None
+    searchAbsoluteTopImpressionShare: float | None
 
 
 class GetCampaignMetricsResponseDataItemDailyItem(TypedDict, total=False):
@@ -25796,6 +25824,11 @@ class GetCampaignMetricsResponseDataItem(TypedDict, total=False):
     breakdownDroppedMetrics: dict[str, list[str]]
 
 
+class GetCampaignMetricsResponseMetaImpressionShareCache(TypedDict, total=False):
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+
+
 class GetCampaignMetricsResponseMeta(TypedDict, total=False):
     fromDate: Required[str]
     toDate: Required[str]
@@ -25803,6 +25836,7 @@ class GetCampaignMetricsResponseMeta(TypedDict, total=False):
     staleSince: Required[str | None]
     missingIds: list[str]
     backfillPending: Required[bool]
+    impressionShareCache: GetCampaignMetricsResponseMetaImpressionShareCache
 
 
 class GetCampaignMetricsResponse(TypedDict, total=False):
@@ -36436,6 +36470,7 @@ DeleteAdResponse: TypeAlias = AdChange
 GetAdLiveStatusResponse: TypeAlias = AdLiveStatus
 ValidateAdUpdateBody: TypeAlias = UpdateAdBody
 ValidateAdUpdateResponse: TypeAlias = AdValidation
+CreateAdReviewCheckQuery: TypeAlias = ListEmailSignaturesQuery
 CreateAdReviewCheckResponse: TypeAlias = AdReviewCheck
 DismissAdAccountAlertQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetPostMetricsItem: TypeAlias = (
@@ -37983,6 +38018,7 @@ __all__ = [
     "CampaignListItem",
     "CampaignListItemAdSetsItem",
     "CampaignListItemAdSetsItemAdsItem",
+    "CampaignListItemCampaignIssuesInfoOption1Item",
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
     "CampaignManagerAd",
@@ -38346,6 +38382,7 @@ __all__ = [
     "CreateAdCopyBody",
     "CreateAdCopyQuery",
     "CreateAdCopyResponse",
+    "CreateAdReviewCheckQuery",
     "CreateAdReviewCheckResponse",
     "CreateAdSetAssetsBody",
     "CreateAdSetAssetsQuery",
@@ -39700,6 +39737,7 @@ __all__ = [
     "GetCampaignMetricsResponseDataItemDailyItem",
     "GetCampaignMetricsResponseDataItemMetrics",
     "GetCampaignMetricsResponseMeta",
+    "GetCampaignMetricsResponseMetaImpressionShareCache",
     "GetCampaignQuery",
     "GetCampaignResponse",
     "GetCampaignTargetingResponse",

@@ -21398,25 +21398,35 @@ class AdsNamespace:
         )
 
     def create_ad_review_check(
-        self, *, ad_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        ad_id: str,
+        query: t.CreateAdReviewCheckQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreateAdReviewCheckResponse:
         return cast(
             "t.CreateAdReviewCheckResponse",
             self._transport.send(
                 operation_id="createAdReviewCheck",
                 path={"adId": ad_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def acreate_ad_review_check(
-        self, *, ad_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        ad_id: str,
+        query: t.CreateAdReviewCheckQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreateAdReviewCheckResponse:
         return cast(
             "t.CreateAdReviewCheckResponse",
             await self._transport.asend(
                 operation_id="createAdReviewCheck",
                 path={"adId": ad_id},
+                query=query,
                 options=options,
             ),
         )
