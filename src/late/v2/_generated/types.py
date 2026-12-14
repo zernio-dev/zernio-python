@@ -2050,6 +2050,7 @@ class Account(TypedDict, total=False):
     capabilities: dict[str, JsonValue] | None
     permissions: list[str]
     profile: AccountProfile | None
+    reconnectWarning: MetaAdsReconnectWarning
 
 
 class AccountXCapabilities(TypedDict, total=False):
@@ -2068,6 +2069,11 @@ class AccountProfile(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
     externalId: Required[str | None]
+
+
+class MetaAdsReconnectWarning(TypedDict, total=False):
+    code: Required[Literal["meta_ads_reauthorization_required", "meta_ads_sync_failed"]]
+    facebookAccountId: Required[str | None]
 
 
 class AccountHealthPublishingRestrictionOption1(TypedDict, total=False):
@@ -8238,6 +8244,24 @@ class Ad(TypedDict, total=False):
     post: AdPostOption1 | None
     metrics: AdMetrics
     details: dict[str, JsonValue]
+
+
+class AdDarkPostAnswer(TypedDict, total=False):
+    ad: Required[None]
+    darkPost: Required[DiscoveredDarkPost]
+
+
+class DiscoveredDarkPost(TypedDict, total=False):
+    platform: Required[Literal["facebook"]]
+    platformPostId: Required[str]
+    pageId: Required[str]
+    isDarkPost: Required[Literal[True]]
+    adId: Required[None]
+    accountId: Required[str | None]
+    facebookAccountId: Required[str]
+    platformAdAccountIds: Required[list[str]]
+    firstSeenAt: Required[str]
+    lastActivityAt: Required[str]
 
 
 class AdLiveStatus(TypedDict, total=False):
@@ -35809,7 +35833,7 @@ ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
 GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
 UpdateAdSetAudiencesQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetAudiencesResponse: TypeAlias = AdSetAudiences | AdChange
-GetAdResponse: TypeAlias = Ad
+GetAdResponse: TypeAlias = Ad | AdDarkPostAnswer
 UpdateAdQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdResponse: TypeAlias = Ad | AdChange
 DeleteAdQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -36863,6 +36887,7 @@ __all__ = [
     "AdCreatedWebhook",
     "AdCreatedWebhookData",
     "AdCreatedWebhookDataObjectOption2",
+    "AdDarkPostAnswer",
     "AdDeliveryIssueWebhook",
     "AdDeliveryIssueWebhookData",
     "AdDeliveryIssueWebhookDataIssue",
@@ -38592,6 +38617,7 @@ __all__ = [
     "DiscordThread",
     "DiscoverImapSettingsBody",
     "DiscoverImapSettingsResponse",
+    "DiscoveredDarkPost",
     "DismissAdAccountAlertQuery",
     "DismissAdAccountAlertResponse",
     "DismissAdAccountRecommendationsBody",
@@ -40391,6 +40417,7 @@ __all__ = [
     "MessagingProfileIceBreakersOption1ItemQuestionsItem",
     "MessagingProfileMenuOption1Item",
     "MessengerContact",
+    "MetaAdsReconnectWarning",
     "MetaSavedAudience",
     "MetricDefinition",
     "MetricEntity",
