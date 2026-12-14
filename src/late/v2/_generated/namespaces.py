@@ -26561,25 +26561,37 @@ class WhatsappNamespace:
         )
 
     def get_whats_app_flow(
-        self, *, account_id: str, flow_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        flow_id: str,
+        query: t.GetWhatsAppFlowQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetWhatsAppFlowResponse:
         return cast(
             "t.GetWhatsAppFlowResponse",
             self._transport.send(
                 operation_id="getWhatsAppFlow",
                 path={"accountId": account_id, "flowId": flow_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def aget_whats_app_flow(
-        self, *, account_id: str, flow_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        flow_id: str,
+        query: t.GetWhatsAppFlowQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetWhatsAppFlowResponse:
         return cast(
             "t.GetWhatsAppFlowResponse",
             await self._transport.asend(
                 operation_id="getWhatsAppFlow",
                 path={"accountId": account_id, "flowId": flow_id},
+                query=query,
                 options=options,
             ),
         )

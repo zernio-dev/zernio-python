@@ -10738,6 +10738,9 @@ class WhatsAppFlow(TypedDict, total=False):
     endpointUri: str
     previewUrl: str
     previewExpiresAt: str
+    health: dict[str, JsonValue]
+    whatsappBusinessAccount: dict[str, JsonValue]
+    application: dict[str, JsonValue]
 
 
 class WhatsAppFlowAsset(TypedDict, total=False):
@@ -19812,6 +19815,10 @@ class MediaUpload(TypedDict, total=False):
     uploadUrl: Required[str]
     url: Required[str]
     expiresIn: Required[float]
+    status: Literal["completed"]
+    filename: str
+    contentType: str
+    size: float
 
 
 class CompletedMediaUpload(TypedDict, total=False):
@@ -28285,6 +28292,11 @@ class CreateWhatsAppFlowBody(TypedDict, total=False):
     endpointUri: str
 
 
+class GetWhatsAppFlowQuery(TypedDict, total=False):
+    include: str
+    phoneNumberId: str
+
+
 class UpdateWhatsAppFlowBody(TypedDict, total=False):
     name: str
     categories: list[
@@ -30102,11 +30114,12 @@ class ListImessageAudienceQuery(TypedDict, total=False):
     accountId: str
     status: Literal["subscribed", "unsubscribed"]
     search: str
+    include: str
 
 
 class ListImessageAudienceResponse(TypedDict, total=False):
     data: Required[list[ImessageAudienceContact]]
-    pagination: Required[ProfileLookupOption1Pagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class ListCommentedPostsQuery(TypedDict, total=False):
@@ -40133,6 +40146,7 @@ __all__ = [
     "GetWhatsAppConversationalAutomationResponseCommandsItem",
     "GetWhatsAppFlowPreviewQuery",
     "GetWhatsAppFlowPreviewResponse",
+    "GetWhatsAppFlowQuery",
     "GetWhatsAppFlowResponse",
     "GetWhatsAppFlowsEncryptionKeyResponse",
     "GetWhatsAppGroupResponse",
