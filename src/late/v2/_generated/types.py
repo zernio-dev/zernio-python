@@ -9,15 +9,20 @@ from ..json_value import JsonValue
 
 class YouTubeVideoEdit(TypedDict, total=False):
     content: str
-    platformOptions: YouTubePostEditOptions
+    platformOptions: YouTubeVideoEditOptions
 
 
-class YouTubePostEditOptionsLocalizationsValue(TypedDict, total=False):
+class YouTubeVideoEditOptionsLocalizationsValue(TypedDict, total=False):
     title: Required[str]
     description: str
 
 
-class YouTubePostEditOptions(TypedDict, total=False):
+class YouTubeVideoEditOptionsSubtitlesItem(TypedDict, total=False):
+    url: Required[str]
+    language: Required[str]
+
+
+class YouTubeVideoEditOptions(TypedDict, total=False):
     title: str
     visibility: Literal["public", "private", "unlisted"]
     tags: list[str]
@@ -28,7 +33,8 @@ class YouTubePostEditOptions(TypedDict, total=False):
     containsSyntheticMedia: bool
     defaultLanguage: str
     defaultAudioLanguage: str
-    localizations: dict[str, YouTubePostEditOptionsLocalizationsValue]
+    localizations: dict[str, YouTubeVideoEditOptionsLocalizationsValue]
+    subtitles: list[YouTubeVideoEditOptionsSubtitlesItem]
 
 
 class ParkAccountsRequest(TypedDict, total=False):
@@ -2424,10 +2430,16 @@ class ExternalPostsSyncJob(TypedDict, total=False):
     errors: Required[list[AccountDisconnectJobErrorsItem]]
 
 
+class YouTubeVideoEditJobResultOption1Subtitles(TypedDict, total=False):
+    tracks: Required[float]
+    error: Required[str | None]
+
+
 class YouTubeVideoEditJobResultOption1(TypedDict, total=False):
     accountId: Required[str]
     videoId: Required[str]
     updatedFields: Required[list[str]]
+    subtitles: YouTubeVideoEditJobResultOption1Subtitles
 
 
 class YouTubeVideoEditJob(TypedDict, total=False):
@@ -16548,7 +16560,7 @@ class YouTubePlatformOptions(TypedDict, total=False):
     thumbnailUrl: str
     defaultLanguage: str
     defaultAudioLanguage: str
-    localizations: dict[str, YouTubePostEditOptionsLocalizationsValue]
+    localizations: dict[str, YouTubeVideoEditOptionsLocalizationsValue]
 
 
 class LinkedinDestination(TypedDict, total=False):
@@ -17147,6 +17159,20 @@ class YoutubePostEdit(TypedDict, total=False):
     accountId: str
     content: str
     platformOptions: YouTubePostEditOptions
+
+
+class YouTubePostEditOptions(TypedDict, total=False):
+    title: str
+    visibility: Literal["public", "private", "unlisted"]
+    tags: list[str]
+    categoryId: str
+    playlistId: str
+    thumbnailUrl: str
+    madeForKids: bool
+    containsSyntheticMedia: bool
+    defaultLanguage: str
+    defaultAudioLanguage: str
+    localizations: dict[str, YouTubeVideoEditOptionsLocalizationsValue]
 
 
 class FacebookPostEdit(TypedDict, total=False):
@@ -17823,10 +17849,16 @@ class FinishedQueueReshuffleJob(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedYouTubeVideoEditJobResultOption1Subtitles(TypedDict, total=False):
+    tracks: Required[float]
+    error: Required[str | None]
+
+
 class FinishedYouTubeVideoEditJobResultOption1(TypedDict, total=False):
     accountId: Required[str]
     videoId: Required[str]
     updatedFields: Required[list[str]]
+    subtitles: FinishedYouTubeVideoEditJobResultOption1Subtitles
 
 
 class FinishedYouTubeVideoEditJob(TypedDict, total=False):
@@ -18479,11 +18511,6 @@ class Post(TypedDict, total=False):
     warnings: list[str]
 
 
-class PostMediaItemSubtitlesOption1Item(TypedDict, total=False):
-    url: Required[str]
-    language: Required[str]
-
-
 class PostMediaItem(TypedDict, total=False):
     id: Required[str | None]
     type: Required[str | None]
@@ -18498,7 +18525,7 @@ class PostMediaItem(TypedDict, total=False):
     thumbnail: Required[str | None]
     title: Required[str | None]
     instagramThumbnail: Required[str | None]
-    subtitles: Required[list[PostMediaItemSubtitlesOption1Item] | None]
+    subtitles: Required[list[YouTubeVideoEditOptionsSubtitlesItem] | None]
 
 
 class TiktokPostLegErrorOption1(TypedDict, total=False):
@@ -23560,7 +23587,7 @@ class ListAccountLeadFormsQuery(TypedDict, total=False):
 
 
 class ListAccountLeadFormsResponse(TypedDict, total=False):
-    data: Required[list[JsonValue]]
+    data: Required[list[dict[str, JsonValue]]]
     pagination: Required[ProfileLookupOption1Pagination]
 
 
@@ -23604,6 +23631,11 @@ class ListAdAccountCreativesQuery(TypedDict, total=False):
     connectionId: str
     include: str
     fields: str
+
+
+class ListAdAccountCreativesResponse(TypedDict, total=False):
+    data: Required[list[JsonValue]]
+    pagination: Required[ProfileLookupOption1Pagination]
 
 
 class GetCreativeQuery(TypedDict, total=False):
@@ -24013,7 +24045,7 @@ class ListAccountCatalogsQuery(TypedDict, total=False):
 
 class ListAccountCatalogsResponse(TypedDict, total=False):
     businessId: Required[str | None]
-    data: Required[list[JsonValue]]
+    data: Required[list[dict[str, JsonValue]]]
 
 
 class CreateCatalogQuery(TypedDict, total=False):
@@ -24137,6 +24169,10 @@ class UpdateCatalogProductBody(TypedDict, total=False):
     customLabel2: str
     customLabel3: str
     customLabel4: str
+
+
+class ListCatalogProductSetsResponse(TypedDict, total=False):
+    data: Required[list[dict[str, JsonValue]]]
 
 
 class CreateCatalogFeedBodySchedule(TypedDict, total=False):
@@ -35405,18 +35441,17 @@ GetResultsSettingsResponse: TypeAlias = AdsResultsSettings
 UpdateResultsSettingsResponse: TypeAlias = AdsResultsSettings
 PutResultMetricResponse: TypeAlias = CampaignResultMetric
 SearchAdLibraryItem: TypeAlias = JsonValue
-ListAccountLeadFormsItem: TypeAlias = JsonValue
+ListAccountLeadFormsItem: TypeAlias = dict[str, JsonValue]
 CreateAccountLeadFormQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateAccountLeadFormBody: TypeAlias = LeadFormRequest
 CreateAccountLeadFormResponse: TypeAlias = (
     CreateAccountLeadFormResponseOption1 | AdChange
 )
-GetLeadFormResponse: TypeAlias = JsonValue
+GetLeadFormResponse: TypeAlias = dict[str, JsonValue]
 DeleteLeadFormResponse: TypeAlias = AdChange
 DeleteLeadFormTestLeadsQuery: TypeAlias = ListEmailSendAsQuery
 DeleteLeadFormTestLeadQuery: TypeAlias = ListEmailSendAsQuery
 DeleteLeadFormTestLeadResponse: TypeAlias = DeleteLeadFormTestLeadsResponse
-ListAdAccountCreativesResponse: TypeAlias = ListAccountLeadFormsResponse
 ListAdAccountCreativesItem: TypeAlias = JsonValue
 CreateAdAccountCreativeQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountCreativeBody: TypeAlias = CreativeRequest
@@ -35454,40 +35489,39 @@ CreatePartnershipPermissionResponse: TypeAlias = (
     ListPartnershipPermissionsResponseDataItem | AdChange
 )
 ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateCatalogResponse: TypeAlias = JsonValue
-GetCatalogResponse: TypeAlias = JsonValue
+CreateCatalogResponse: TypeAlias = dict[str, JsonValue]
+GetCatalogResponse: TypeAlias = dict[str, JsonValue]
 DeleteCatalogQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductsResponse: TypeAlias = ListAccountLeadFormsResponse
-ListCatalogProductsItem: TypeAlias = JsonValue
+ListCatalogProductsItem: TypeAlias = dict[str, JsonValue]
 CreateCatalogProductQuery: TypeAlias = GetCatalogQuery
-CreateCatalogProductResponse: TypeAlias = JsonValue
+CreateCatalogProductResponse: TypeAlias = dict[str, JsonValue]
 GetCatalogProductQuery: TypeAlias = GetCatalogQuery
-GetCatalogProductResponse: TypeAlias = JsonValue
+GetCatalogProductResponse: TypeAlias = dict[str, JsonValue]
 UpdateCatalogProductQuery: TypeAlias = GetCatalogQuery
-UpdateCatalogProductResponse: TypeAlias = JsonValue
+UpdateCatalogProductResponse: TypeAlias = dict[str, JsonValue]
 DeleteCatalogProductQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductSetsQuery: TypeAlias = GetCatalogQuery
-ListCatalogProductSetsResponse: TypeAlias = BusinessAgentEvalSummaries
 ListCatalogFeedsQuery: TypeAlias = GetCatalogQuery
-ListCatalogFeedsResponse: TypeAlias = BusinessAgentEvalSummaries
+ListCatalogFeedsResponse: TypeAlias = ListCatalogProductSetsResponse
 CreateCatalogFeedQuery: TypeAlias = GetCatalogQuery
-CreateCatalogFeedResponse: TypeAlias = JsonValue
+CreateCatalogFeedResponse: TypeAlias = dict[str, JsonValue]
 GetCatalogBatchQuery: TypeAlias = GetCatalogQuery
-GetCatalogBatchResponse: TypeAlias = JsonValue
+GetCatalogBatchResponse: TypeAlias = dict[str, JsonValue] | None
 CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
-ListCatalogFeedUploadsResponse: TypeAlias = BusinessAgentEvalSummaries
+ListCatalogFeedUploadsResponse: TypeAlias = ListCatalogProductSetsResponse
 CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedUploadBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 CreateCatalogFeedUploadResponse: TypeAlias = AdChangeJobOption1
 UpdateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
-UpdateCatalogProductSetResponse: TypeAlias = JsonValue
+UpdateCatalogProductSetResponse: TypeAlias = dict[str, JsonValue]
 DeleteCatalogProductSetQuery: TypeAlias = GetCatalogQuery
-ListAdAccountImagesResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountImagesResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountImagesItem: TypeAlias = JsonValue
 CreateAdAccountImageQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountVideosQuery: TypeAlias = ListAdAccountImagesQuery
-ListAdAccountVideosResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountVideosResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountVideosItem: TypeAlias = JsonValue
 CreateAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountVideoResponse: TypeAlias = AdVideoUploadJob | AdChange
@@ -35521,7 +35555,7 @@ CloseManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
 CloseManagedAdAccountResponse: TypeAlias = ManagedAdAccountStopDeliveryStartedJob
 SetAdAccountMonthlyCapQuery: TypeAlias = ValidateAdAccountCreativeQuery
 SetAdAccountMonthlyCapResponse: TypeAlias = ManagedAdAccount
-ListAdAccountHighDemandPeriodsResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountHighDemandPeriodsResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountHighDemandPeriodsItem: TypeAlias = JsonValue
 CreateAdAccountHighDemandPeriodQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountHighDemandPeriodResponse: TypeAlias = (
@@ -35530,13 +35564,13 @@ CreateAdAccountHighDemandPeriodResponse: TypeAlias = (
 ListAdAccountLiveCampaignsItem: TypeAlias = LiveCampaign
 ListAdAccountLiveAdSetsQuery: TypeAlias = ListAdAccountLiveCampaignsQuery
 ListAdAccountLiveAdSetsItem: TypeAlias = LiveAdSet
-ListAdAccountActivityResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountActivityResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountActivityItem: TypeAlias = JsonValue
 ListAdAccountValueRuleSetsItem: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
 GetAdAccountValueRuleSetQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountValueRuleSetResponse: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
 ListAdAccountStudiesQuery: TypeAlias = ListAdAccountImagesQuery
-ListAdAccountStudiesResponse: TypeAlias = ListAccountLeadFormsResponse
+ListAdAccountStudiesResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountStudiesItem: TypeAlias = JsonValue
 ListAdAccountAdvertisableAppsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountDsaDefaultsQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -38940,6 +38974,7 @@ __all__ = [
     "FinishedWonDealsBackfillJobResultOption1Option2",
     "FinishedYouTubeVideoEditJob",
     "FinishedYouTubeVideoEditJobResultOption1",
+    "FinishedYouTubeVideoEditJobResultOption1Subtitles",
     "FloodlightAdvertiser",
     "FollowXUserBody",
     "FollowXUserResponse",
@@ -40562,7 +40597,6 @@ __all__ = [
     "PostLike",
     "PostMediaItem",
     "PostMediaItemInput",
-    "PostMediaItemSubtitlesOption1Item",
     "PostMetricAge",
     "PostMetricAuthenticity",
     "PostMetricAuthenticityReasonsItem",
@@ -41790,10 +41824,13 @@ __all__ = [
     "XTweetAuthor",
     "YouTubePlatformOptions",
     "YouTubePostEditOptions",
-    "YouTubePostEditOptionsLocalizationsValue",
     "YouTubeVideoEdit",
     "YouTubeVideoEditJob",
     "YouTubeVideoEditJobResultOption1",
+    "YouTubeVideoEditJobResultOption1Subtitles",
+    "YouTubeVideoEditOptions",
+    "YouTubeVideoEditOptionsLocalizationsValue",
+    "YouTubeVideoEditOptionsSubtitlesItem",
     "YoutubeDestination",
     "YoutubePostEdit",
     "YoutubePostLeg",
