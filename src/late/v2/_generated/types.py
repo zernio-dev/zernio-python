@@ -25128,9 +25128,10 @@ class ListAdAccountKeywordsQuery(TypedDict, total=False):
     campaignId: str
     adSetId: str
     status: Literal["active", "paused"]
-    matchType: Literal["exact", "phrase", "broad"]
+    matchType: Literal["exact", "phrase", "broad", "unknown"]
     negative: bool
     search: str
+    platformCriterionId: str
 
 
 class ListAdAccountKeywordsResponse(TypedDict, total=False):
