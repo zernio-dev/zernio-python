@@ -31132,6 +31132,24 @@ class SearchMessagesQuery(TypedDict, total=False):
     accountId: str
     profileId: str
     direction: Literal["incoming", "outgoing"]
+    platform: Literal[
+        "facebook",
+        "instagram",
+        "twitter",
+        "reddit",
+        "telegram",
+        "whatsapp",
+        "sms",
+        "rcs",
+        "slack",
+        "tiktok",
+        "imessage",
+        "line",
+        "wechat",
+        "google",
+        "microsoft",
+        "imap",
+    ]
 
 
 class SearchMessagesResponseMetaAccountsSkippedItem(TypedDict, total=False):
