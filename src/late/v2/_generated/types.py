@@ -8411,7 +8411,7 @@ class MetricEntity(TypedDict, total=False):
     maxScopeIds: Required[dict[str, int]]
     maxRangeDays: Required[int]
     defaultRangeDays: Required[int | None]
-    granularities: Required[list[Literal["total", "day", "week", "month"]]]
+    granularities: Required[list[Literal["total", "day", "week", "month", "year"]]]
     sorts: Required[list[str]]
     maxSortedRows: Required[int | None]
     includes: Required[list[MetricEntityIncludesItem]]
@@ -8441,7 +8441,7 @@ class MetricDefinition(TypedDict, total=False):
     source: Required[Literal["stored", "live"]]
     platforms: Required[list[str]]
     freshness: Required[str]
-    granularities: Required[list[Literal["total", "day", "week", "month"]]]
+    granularities: Required[list[Literal["total", "day", "week", "month", "year"]]]
     totalOnlyPlatforms: list[str]
 
 
@@ -10760,25 +10760,25 @@ WhatsAppFlowResponse = TypedDict(
 )
 
 
-class PhoneNumberSmsOption1(TypedDict, total=False):
+class PhoneNumberWithEndUserSmsOption1(TypedDict, total=False):
     capable: Required[bool]
     mmsCapable: Required[bool]
     domesticOnly: Required[bool]
     checkedAt: Required[str]
 
 
-class PhoneNumberSmsInboundWhileOffOption1(TypedDict, total=False):
+class PhoneNumberWithEndUserSmsInboundWhileOffOption1(TypedDict, total=False):
     lastAt: Required[str]
     count: Required[int]
 
 
-class PhoneNumberSmsRegistration(TypedDict, total=False):
+class PhoneNumberWithEndUserSmsRegistration(TypedDict, total=False):
     pending: Required[bool]
     sendingAllowed: Required[bool]
     brandName: Required[str | None]
 
 
-class PhoneNumberVoice(TypedDict, total=False):
+class PhoneNumberWithEndUserVoice(TypedDict, total=False):
     pstnEnabled: Required[bool]
     whatsAppCallingEnabled: Required[bool]
     forwardTo: Required[str | None]
@@ -10788,34 +10788,39 @@ class PhoneNumberVoice(TypedDict, total=False):
     transcriptionLanguage: Required[Literal["auto", "en", "es"] | None]
 
 
-class PhoneNumberWhatsAppSignupErrorOption1(TypedDict, total=False):
+class PhoneNumberWithEndUserWhatsAppSignupErrorOption1(TypedDict, total=False):
     message: Required[str]
     step: Required[str | None]
     at: Required[str | None]
 
 
-class PhoneNumberWhatsApp(TypedDict, total=False):
+class PhoneNumberWithEndUserWhatsApp(TypedDict, total=False):
     requested: Required[bool]
     verificationStatus: Required[
         Literal["pending", "code_requested", "verified", "expired"] | None
     ]
     preverifiedId: Required[str | None]
     poolAddRejectedAt: Required[str | None]
-    signupError: Required[PhoneNumberWhatsAppSignupErrorOption1 | None]
+    signupError: Required[PhoneNumberWithEndUserWhatsAppSignupErrorOption1 | None]
 
 
-class PhoneNumberRegulatory(TypedDict, total=False):
+class PhoneNumberWithEndUserRegulatory(TypedDict, total=False):
     actionRequired: Required[bool]
     reviewComment: Required[str | None]
     declineReason: Required[str | None]
+    registrantName: Required[str | None]
+    endUserFirstName: Required[str | None]
+    endUserLastName: Required[str | None]
+    verifyUrl: Required[str | None]
+    verifyOpened: Required[bool]
 
 
-class PhoneNumberPaymentHoldOption1(TypedDict, total=False):
+class PhoneNumberWithEndUserPaymentHoldOption1(TypedDict, total=False):
     since: Required[str]
     releaseOn: Required[str]
 
 
-class PhoneNumber(TypedDict, total=False):
+class PhoneNumberWithEndUser(TypedDict, total=False):
     id: Required[str]
     phoneNumber: Required[str]
     status: Required[
@@ -10837,15 +10842,15 @@ class PhoneNumber(TypedDict, total=False):
     whatsAppAccountId: Required[str | None]
     sipTrunkId: Required[str | None]
     monthlyCents: Required[int]
-    sms: Required[PhoneNumberSmsOption1 | None]
-    smsInboundWhileOff: Required[PhoneNumberSmsInboundWhileOffOption1 | None]
-    smsRegistration: Required[PhoneNumberSmsRegistration]
-    voice: Required[PhoneNumberVoice]
-    whatsApp: Required[PhoneNumberWhatsApp]
-    regulatory: Required[PhoneNumberRegulatory]
+    sms: Required[PhoneNumberWithEndUserSmsOption1 | None]
+    smsInboundWhileOff: Required[PhoneNumberWithEndUserSmsInboundWhileOffOption1 | None]
+    smsRegistration: Required[PhoneNumberWithEndUserSmsRegistration]
+    voice: Required[PhoneNumberWithEndUserVoice]
+    whatsApp: Required[PhoneNumberWithEndUserWhatsApp]
+    regulatory: Required[PhoneNumberWithEndUserRegulatory]
     phoneAccountId: Required[str | None]
     hostedByZernio: Required[bool]
-    paymentHold: Required[PhoneNumberPaymentHoldOption1 | None]
+    paymentHold: Required[PhoneNumberWithEndUserPaymentHoldOption1 | None]
     createdAt: Required[str]
     updatedAt: Required[str]
     provisionedAt: Required[str | None]
@@ -10913,6 +10918,49 @@ class BrandedCallingIdentity(TypedDict, total=False):
     numbers: Required[list[BrandedCallingIdentityNumbersItem]]
     createdAt: Required[str | None]
     updatedAt: Required[str | None]
+
+
+class PhoneNumberRegulatory(TypedDict, total=False):
+    actionRequired: Required[bool]
+    reviewComment: Required[str | None]
+    declineReason: Required[str | None]
+
+
+class PhoneNumber(TypedDict, total=False):
+    id: Required[str]
+    phoneNumber: Required[str]
+    status: Required[
+        Literal[
+            "pending_payment",
+            "provisioning",
+            "verifying",
+            "pending_regulatory",
+            "regulatory_declined",
+            "active",
+            "suspended",
+            "releasing",
+            "released",
+        ]
+    ]
+    country: Required[str | None]
+    numberType: Required[str | None]
+    profileId: Required[str]
+    whatsAppAccountId: Required[str | None]
+    sipTrunkId: Required[str | None]
+    monthlyCents: Required[int]
+    sms: Required[PhoneNumberWithEndUserSmsOption1 | None]
+    smsInboundWhileOff: Required[PhoneNumberWithEndUserSmsInboundWhileOffOption1 | None]
+    smsRegistration: Required[PhoneNumberWithEndUserSmsRegistration]
+    voice: Required[PhoneNumberWithEndUserVoice]
+    whatsApp: Required[PhoneNumberWithEndUserWhatsApp]
+    regulatory: Required[PhoneNumberRegulatory]
+    phoneAccountId: Required[str | None]
+    hostedByZernio: Required[bool]
+    paymentHold: Required[PhoneNumberWithEndUserPaymentHoldOption1 | None]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    provisionedAt: Required[str | None]
+    activatedAt: Required[str | None]
 
 
 class RcsBrand(TypedDict, total=False):
@@ -20362,6 +20410,15 @@ class TrackingLinkStats(TypedDict, total=False):
     formerDestinationClicks: Required[float]
 
 
+class DestinationConversionEvent(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    eventType: Required[str | None]
+    customEventName: Required[str | None]
+    archived: Required[bool]
+    optimizable: Required[bool]
+
+
 class FloodlightAdvertiser(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
@@ -28430,7 +28487,7 @@ class ListPhoneNumbersQuery(TypedDict, total=False):
 
 
 class ListPhoneNumbersResponse(TypedDict, total=False):
-    data: Required[list[PhoneNumber]]
+    data: Required[list[PhoneNumberWithEndUser]]
     pagination: Required[ProfileLookupOption1Pagination]
     sandbox: Required[SharedWhatsAppSandbox]
 
@@ -28570,6 +28627,7 @@ class SearchPhoneNumbersResponse(TypedDict, total=False):
 class ListPhoneNumberPortInsResponseDataItem(TypedDict, total=False):
     id: Required[str]
     status: Required[str]
+    carrierStatus: Required[str | None]
     phoneNumbers: Required[list[str]]
     fastPortEligible: Required[bool | None]
     focDatetimeRequested: Required[str | None]
@@ -28659,6 +28717,7 @@ class CheckPhoneNumberPortabilityResponseResultsItem(TypedDict, total=False):
     phoneNumber: Required[str]
     portable: Required[bool]
     fastPortable: Required[bool | None]
+    messagingCapable: Required[bool | None]
     notPortableReason: Required[str | None]
     phoneNumberType: Required[str | None]
     lineType: Required[str | None]
@@ -29154,6 +29213,7 @@ class CheckPhoneNumberKycAddressBody(TypedDict, total=False):
     locality: Required[str]
     administrative_area: str
     postal_code: Required[str]
+    language: Literal["en", "es", "pt-BR"]
 
 
 class CheckPhoneNumberKycAddressResponse(TypedDict, total=False):
@@ -29161,6 +29221,9 @@ class CheckPhoneNumberKycAddressResponse(TypedDict, total=False):
     checked: Required[bool]
     message: Required[str | None]
     suggestions: Required[list[dict[str, JsonValue]]]
+    field: Required[str | None]
+    hint: Required[Literal["br_street"] | None]
+    invalidRegion: Required[bool]
 
 
 class UploadPhoneNumberKycDocumentBodyOption2(TypedDict, total=False):
@@ -34427,6 +34490,7 @@ class ListTrackingDestinationsResponseDataItem(TypedDict, total=False):
     platformAdAccountId: Required[str | None]
     floodlightConfigurationId: Required[str | None]
     conversionMethod: Required[str | None]
+    conversionEvents: Required[list[DestinationConversionEvent] | None]
 
 
 class ListTrackingDestinationsResponseMeta(TypedDict, total=False):
@@ -34474,6 +34538,7 @@ class CreateTrackingDestinationResponseOption1(TypedDict, total=False):
     platformAdAccountId: Required[str | None]
     floodlightConfigurationId: Required[str | None]
     conversionMethod: Required[str | None]
+    conversionEvents: Required[list[DestinationConversionEvent] | None]
     created: Required[bool]
 
 
@@ -34535,7 +34600,7 @@ class GetTrackingMetricsQuery(TypedDict, total=False):
     destinationId: str
     fromDate: Required[str]
     toDate: Required[str]
-    granularity: Literal["total", "day", "month"]
+    granularity: Literal["total", "day", "month", "year"]
 
 
 class GetTrackingMetricsResponseDataPlatformOption1RowsItem(TypedDict, total=False):
@@ -34545,7 +34610,7 @@ class GetTrackingMetricsResponseDataPlatformOption1RowsItem(TypedDict, total=Fal
 
 
 class GetTrackingMetricsResponseDataPlatformOption1(TypedDict, total=False):
-    granularity: Required[Literal["total", "day", "month"]]
+    granularity: Required[Literal["total", "day", "month", "year"]]
     rows: Required[list[GetTrackingMetricsResponseDataPlatformOption1RowsItem]]
 
 
@@ -34589,7 +34654,7 @@ class GetTrackingMetricsResponseMeta(TypedDict, total=False):
     destinationId: Required[str | None]
     fromDate: Required[str]
     toDate: Required[str]
-    granularity: Required[Literal["total", "day", "month"]]
+    granularity: Required[Literal["total", "day", "month", "year"]]
     unavailable: Required[list[GetTrackingMetricsResponseMetaUnavailableItem]]
 
 
@@ -34794,6 +34859,7 @@ class ListTrackingConversionActionsResponseDataItem(TypedDict, total=False):
 class ListTrackingConversionActionsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingConversionActionsResponseDataItem]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateTrackingConversionActionBody(TypedDict, total=False):
@@ -34897,6 +34963,7 @@ class ListTrackingGoalsResponseDataItem(TypedDict, total=False):
 class ListTrackingGoalsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingGoalsResponseDataItem]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class UpdateTrackingGoalsBody(TypedDict, total=False):
@@ -34918,6 +34985,7 @@ class ListTrackingCustomGoalsResponseDataItem(TypedDict, total=False):
 class ListTrackingCustomGoalsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingCustomGoalsResponseDataItem]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class CreateTrackingCustomGoalBody(TypedDict, total=False):
@@ -36502,7 +36570,7 @@ RemoveWhatsAppGroupParticipantsBody: TypeAlias = ApproveWhatsAppGroupJoinRequest
 RemoveWhatsAppGroupParticipantsResponse: TypeAlias = (
     ApproveWhatsAppGroupJoinRequestsBody
 )
-ListPhoneNumbersItem: TypeAlias = PhoneNumber
+ListPhoneNumbersItem: TypeAlias = PhoneNumberWithEndUser
 GetPhoneNumberClaimResponse: TypeAlias = dict[str, JsonValue]
 DeleteStockWatchResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 CreateBrandedCallingBusinessResponse: TypeAlias = (
@@ -36531,7 +36599,7 @@ UploadPhoneNumberKycDocumentBody: TypeAlias = (
 UploadPhoneNumberKycDocumentResponse: TypeAlias = (
     UploadPhoneNumberPortInDocumentResponse
 )
-GetPhoneNumberResponse: TypeAlias = PhoneNumber
+GetPhoneNumberResponse: TypeAlias = PhoneNumberWithEndUser
 UpdatePhoneNumberResponse: TypeAlias = PhoneNumber
 DisablePhoneNumberSmsResponse: TypeAlias = InboundBrowserSessionOption1
 EnablePhoneNumberVoiceResponse: TypeAlias = GetPhoneNumberVoiceResponse
@@ -39038,6 +39106,7 @@ __all__ = [
     "DenyCreatorCampaignParticipantResponse",
     "DestinationBoard",
     "DestinationChannel",
+    "DestinationConversionEvent",
     "DestinationLocation",
     "DestinationLocationValidation",
     "DestinationMember",
@@ -40971,18 +41040,20 @@ __all__ = [
     "PendingInvitation",
     "PhoneNumber",
     "PhoneNumberIdOnly",
-    "PhoneNumberPaymentHoldOption1",
     "PhoneNumberRegulatory",
-    "PhoneNumberSmsInboundWhileOffOption1",
-    "PhoneNumberSmsOption1",
-    "PhoneNumberSmsRegistration",
     "PhoneNumberStockAvailableWebhook",
     "PhoneNumberStockAvailableWebhookData",
     "PhoneNumberStockAvailableWebhookDataObjectOption2",
     "PhoneNumberStockAvailableWebhookDataTypesItem",
-    "PhoneNumberVoice",
-    "PhoneNumberWhatsApp",
-    "PhoneNumberWhatsAppSignupErrorOption1",
+    "PhoneNumberWithEndUser",
+    "PhoneNumberWithEndUserPaymentHoldOption1",
+    "PhoneNumberWithEndUserRegulatory",
+    "PhoneNumberWithEndUserSmsInboundWhileOffOption1",
+    "PhoneNumberWithEndUserSmsOption1",
+    "PhoneNumberWithEndUserSmsRegistration",
+    "PhoneNumberWithEndUserVoice",
+    "PhoneNumberWithEndUserWhatsApp",
+    "PhoneNumberWithEndUserWhatsAppSignupErrorOption1",
     "PickerSession",
     "PinDiscordMessageBody",
     "PinDiscordMessageResponse",
