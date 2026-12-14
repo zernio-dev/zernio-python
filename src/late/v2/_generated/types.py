@@ -25155,7 +25155,9 @@ class DeleteLeadResponseDeleted(TypedDict, total=False):
 
 class DeleteLeadResponse(TypedDict, total=False):
     deleted: Required[DeleteLeadResponseDeleted]
-    metaDeletion: Required[Literal["deleted", "not_found", "kept", "failed"]]
+    metaDeletion: Required[
+        Literal["deleted", "not_found", "kept", "failed", "not_requested"]
+    ]
     metaError: str
 
 
