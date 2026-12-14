@@ -8081,6 +8081,7 @@ class AdSet(TypedDict, total=False):
     accountId: Required[str | None]
     status: Required[str | None]
     platformStatus: Required[str | None]
+    objective: Required[str | None]
     optimizationGoal: Required[str | None]
     billingEvent: Required[str | None]
     bidStrategy: Required[str | None]
@@ -34324,6 +34325,7 @@ class ListTrackingDestinationsResponseDataItem(TypedDict, total=False):
     adAccountId: Required[str | None]
     platformAdAccountId: Required[str | None]
     floodlightConfigurationId: Required[str | None]
+    conversionMethod: Required[str | None]
 
 
 class ListTrackingDestinationsResponseMeta(TypedDict, total=False):
@@ -34370,6 +34372,7 @@ class CreateTrackingDestinationResponseOption1(TypedDict, total=False):
     adAccountId: Required[str | None]
     platformAdAccountId: Required[str | None]
     floodlightConfigurationId: Required[str | None]
+    conversionMethod: Required[str | None]
     created: Required[bool]
 
 
