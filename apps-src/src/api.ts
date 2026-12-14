@@ -50,6 +50,12 @@ export function textOf(result: CallResult): string {
   return result.content.map((block) => (block.type === "text" ? block.text : "")).join("");
 }
 
+export function failureOf(result: CallResult): string {
+  const envelope = result.structuredContent as { message?: unknown; next?: unknown } | undefined;
+  if (typeof envelope?.message !== "string") return textOf(result);
+  return typeof envelope.next === "string" ? `${envelope.message} ${envelope.next}` : envelope.message;
+}
+
 /** The screen a tool result carries, or undefined when it is not one of ours. */
 export function screenOf(result: CallResult): Screen | undefined {
   const sc = result.structuredContent as Partial<Screen> | undefined;
