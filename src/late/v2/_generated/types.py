@@ -12790,10 +12790,10 @@ class ContactWithChannels(TypedDict, total=False):
     notes: Required[str | None]
     createdAt: Required[str]
     updatedAt: Required[str]
-    channels: Required[list[ContactChannel]]
+    channels: Required[list[ActiveContactChannel]]
 
 
-class ContactChannel(TypedDict, total=False):
+class ActiveContactChannel(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     platform: Required[str]
@@ -12803,6 +12803,7 @@ class ContactChannel(TypedDict, total=False):
     conversationId: Required[str | None]
     metadata: Required[dict[str, JsonValue] | None]
     createdAt: Required[str]
+    lastActiveAt: Required[str | None]
 
 
 class Contact(TypedDict, total=False):
@@ -12823,6 +12824,18 @@ class Contact(TypedDict, total=False):
     notes: Required[str | None]
     createdAt: Required[str]
     updatedAt: Required[str]
+
+
+class ContactChannel(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    platformIdentifier: Required[str]
+    displayIdentifier: Required[str | None]
+    isSubscribed: Required[bool | None]
+    conversationId: Required[str | None]
+    metadata: Required[dict[str, JsonValue] | None]
+    createdAt: Required[str]
 
 
 class Broadcast(TypedDict, total=False):
@@ -36816,6 +36829,7 @@ __all__ = [
     "ActivateCreatorCampaignResponse",
     "ActivatedAutomation",
     "ActivatedAutomationRewind",
+    "ActiveContactChannel",
     "Ad",
     "AdAccount",
     "AdAccountAdRequest",
