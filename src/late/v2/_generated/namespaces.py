@@ -235,7 +235,10 @@ class TrackingNamespace:
         )
 
     def list_forwarding_rules(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListForwardingRulesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListForwardingRulesResponse:
         return cast(
             "t.ListForwardingRulesResponse",
@@ -245,7 +248,10 @@ class TrackingNamespace:
         )
 
     async def alist_forwarding_rules(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListForwardingRulesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListForwardingRulesResponse:
         return cast(
             "t.ListForwardingRulesResponse",
@@ -255,7 +261,10 @@ class TrackingNamespace:
         )
 
     def list_forwarding_rules_all(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListForwardingRulesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> Iterator[t.ListForwardingRulesItem]:
         return cast(
             "Iterator[t.ListForwardingRulesItem]",
@@ -265,7 +274,10 @@ class TrackingNamespace:
         )
 
     def alist_forwarding_rules_all(
-        self, *, query: t.ListForwardingRulesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListForwardingRulesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> AsyncIterator[t.ListForwardingRulesItem]:
         return cast(
             "AsyncIterator[t.ListForwardingRulesItem]",
@@ -371,7 +383,10 @@ class TrackingNamespace:
         )
 
     def list_tracking_sites(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListTrackingSitesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListTrackingSitesResponse:
         return cast(
             "t.ListTrackingSitesResponse",
@@ -381,7 +396,10 @@ class TrackingNamespace:
         )
 
     async def alist_tracking_sites(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListTrackingSitesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListTrackingSitesResponse:
         return cast(
             "t.ListTrackingSitesResponse",
@@ -391,7 +409,10 @@ class TrackingNamespace:
         )
 
     def list_tracking_sites_all(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListTrackingSitesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> Iterator[t.ListTrackingSitesItem]:
         return cast(
             "Iterator[t.ListTrackingSitesItem]",
@@ -401,7 +422,10 @@ class TrackingNamespace:
         )
 
     def alist_tracking_sites_all(
-        self, *, query: t.ListTrackingSitesQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.ListTrackingSitesQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> AsyncIterator[t.ListTrackingSitesItem]:
         return cast(
             "AsyncIterator[t.ListTrackingSitesItem]",
@@ -22615,7 +22639,10 @@ class MetricsNamespace:
         )
 
     def get_events_overview(
-        self, *, query: t.GetEventsOverviewQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetEventsOverviewQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetEventsOverviewResponse:
         return cast(
             "t.GetEventsOverviewResponse",
@@ -22625,7 +22652,10 @@ class MetricsNamespace:
         )
 
     async def aget_events_overview(
-        self, *, query: t.GetEventsOverviewQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetEventsOverviewQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetEventsOverviewResponse:
         return cast(
             "t.GetEventsOverviewResponse",
@@ -22635,7 +22665,10 @@ class MetricsNamespace:
         )
 
     def get_events_daily(
-        self, *, query: t.GetEventsDailyQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetEventsDailyQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetEventsDailyResponse:
         return cast(
             "t.GetEventsDailyResponse",
@@ -22645,7 +22678,10 @@ class MetricsNamespace:
         )
 
     async def aget_events_daily(
-        self, *, query: t.GetEventsDailyQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetEventsDailyQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetEventsDailyResponse:
         return cast(
             "t.GetEventsDailyResponse",
@@ -22655,7 +22691,10 @@ class MetricsNamespace:
         )
 
     def get_events_delivery_accuracy(
-        self, *, query: t.GetEventsDeliveryAccuracyQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetEventsDeliveryAccuracyQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetEventsDeliveryAccuracyResponse:
         return cast(
             "t.GetEventsDeliveryAccuracyResponse",
@@ -22665,7 +22704,10 @@ class MetricsNamespace:
         )
 
     async def aget_events_delivery_accuracy(
-        self, *, query: t.GetEventsDeliveryAccuracyQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetEventsDeliveryAccuracyQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetEventsDeliveryAccuracyResponse:
         return cast(
             "t.GetEventsDeliveryAccuracyResponse",

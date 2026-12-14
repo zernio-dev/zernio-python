@@ -1228,6 +1228,8 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     unhealthySince: str | None
     providerError: ErrorErrorDetailsOption12ProviderErrorOption1 | None
     reason: str | None
+    since: str
+    lastFailedAt: str
     requiredGroup: str
     selectedAdAccountIds: list[str]
     metaCode: float
@@ -31752,7 +31754,7 @@ class CreatePostBody(TypedDict, total=False):
 class UpdatePostBody(TypedDict, total=False):
     content: str | None
     title: str
-    mediaItems: list[MediaItem]
+    mediaItems: list[PostMediaItemInput]
     platforms: list[
         TiktokDestination
         | InstagramDestination
@@ -32362,12 +32364,6 @@ class CreateTrackingAgenticOrderBodyOption3(TypedDict, total=False):
     agent: Required[CreateTrackingAgenticOrderBodyOption1Agent]
 
 
-class ListForwardingRulesQuery(TypedDict, total=False):
-    limit: int
-    cursor: str
-    profileId: Required[str]
-
-
 class ListForwardingRulesResponse(TypedDict, total=False):
     data: Required[list[ForwardingRule]]
     pagination: Required[PlatformQueryPagePagination]
@@ -32450,7 +32446,7 @@ class UpdateForwardingRuleBody(TypedDict, total=False):
 class ListTrackingSitesQuery(TypedDict, total=False):
     limit: int
     cursor: str
-    profileId: Required[str]
+    profileId: str
     trackingStatus: Literal[
         "tag_not_installed", "ready", "choose_ad_account", "no_ad_account_linked"
     ]
@@ -32959,7 +32955,7 @@ class GetTrackingMetricsResponse(TypedDict, total=False):
 
 class GetEventsOverviewResponseMeta(TypedDict, total=False):
     entity: Required[Literal["events"]]
-    profileId: Required[str]
+    profileId: Required[str | None]
 
 
 class GetEventsOverviewResponse(TypedDict, total=False):
@@ -32968,7 +32964,7 @@ class GetEventsOverviewResponse(TypedDict, total=False):
 
 
 class GetEventsDailyQuery(TypedDict, total=False):
-    profileId: Required[str]
+    profileId: str
     period: Literal["today", "7d", "30d", "90d"]
     eventName: str
     sources: str
@@ -32977,7 +32973,7 @@ class GetEventsDailyQuery(TypedDict, total=False):
 
 class GetEventsDailyResponseMeta(TypedDict, total=False):
     entity: Required[Literal["events"]]
-    profileId: Required[str]
+    profileId: Required[str | None]
     period: Required[Literal["today", "7d", "30d", "90d"]]
 
 
@@ -32987,7 +32983,7 @@ class GetEventsDailyResponse(TypedDict, total=False):
 
 
 class GetEventsDeliveryAccuracyQuery(TypedDict, total=False):
-    profileId: Required[str]
+    profileId: str
     period: Literal["today", "7d", "30d", "90d"]
 
 
@@ -33098,14 +33094,9 @@ class GetEventsLtvCohortsResponse(TypedDict, total=False):
     meta: Required[GetEventsLtvCohortsResponseMeta]
 
 
-class ListEventNamesResponseMeta(TypedDict, total=False):
-    entity: Required[Literal["events"]]
-    profileId: Required[str | None]
-
-
 class ListEventNamesResponse(TypedDict, total=False):
     data: Required[list[EventsStoredName]]
-    meta: Required[ListEventNamesResponseMeta]
+    meta: Required[GetEventsOverviewResponseMeta]
 
 
 class CreateConversionAuditBody(TypedDict, total=False):
@@ -35334,6 +35325,7 @@ CreateTrackingAgenticOrderBody: TypeAlias = (
     | CreateTrackingAgenticOrderBodyOption3
 )
 CreateTrackingAgenticOrderResponse: TypeAlias = CreateTrackingEventsResponse
+ListForwardingRulesQuery: TypeAlias = ListConnectionInvitesQuery
 ListForwardingRulesItem: TypeAlias = ForwardingRule
 CreateForwardingRuleResponse: TypeAlias = ForwardingRule
 GetForwardingRuleResponse: TypeAlias = ForwardingRule
@@ -35387,7 +35379,7 @@ UnlinkTrackingDestinationCampaignsBody: TypeAlias = LinkTrackingDestinationCampa
 UnlinkTrackingDestinationCampaignsResponse: TypeAlias = (
     LinkTrackingDestinationCampaignsResponseOption1 | AdChange
 )
-GetEventsOverviewQuery: TypeAlias = GetTrackingEventQuery
+GetEventsOverviewQuery: TypeAlias = ListContactTagsQuery
 GetEventsSurveyAnswersQuery: TypeAlias = GetEventsConversionPathsQuery
 ListEventNamesQuery: TypeAlias = ListContactTagsQuery
 CreateConversionAuditResponse: TypeAlias = ConversionAuditScanJob
@@ -38698,7 +38690,6 @@ __all__ = [
     "ListEmailThreadsResponse",
     "ListEventNamesQuery",
     "ListEventNamesResponse",
-    "ListEventNamesResponseMeta",
     "ListExternalPostsItem",
     "ListExternalPostsQuery",
     "ListExternalPostsResponse",
