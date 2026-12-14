@@ -581,6 +581,29 @@ class CalendarEventDeletedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class EmailSentWebhookDataEmailFromOption1(TypedDict, total=False):
+    email: Required[str]
+    name: str | None
+
+
+EmailSentWebhookDataEmail = TypedDict(
+    "EmailSentWebhookDataEmail",
+    {
+        "messageId": "Required[str]",
+        "threadId": "Required[str]",
+        "trackingId": "Required[str | None]",
+        "metadata": "Required[dict[str, str] | None]",
+        "subject": "Required[str]",
+        "from": "Required[EmailSentWebhookDataEmailFromOption1 | None]",
+        "to": "Required[list[EmailSentWebhookDataEmailFromOption1]]",
+        "cc": "Required[list[EmailSentWebhookDataEmailFromOption1]]",
+        "bcc": "Required[list[EmailSentWebhookDataEmailFromOption1]]",
+        "sentAt": "Required[str]",
+    },
+    total=False,
+)
+
+
 class EmailSentWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["email_message"]]
@@ -591,6 +614,9 @@ class EmailSentWebhookData(TypedDict, total=False):
     source: Required[Literal["send", "reply", "forward", "draft", "scheduled"]]
     scheduleId: Required[str | None]
     replyToMessageId: Required[str | None]
+    email: Required[EmailSentWebhookDataEmail]
+    draftId: Required[str | None]
+    forwardedFrom: Required[str | None]
     object: Required[EmailMessage | EmailSentWebhookDataObjectOption2]
     legId: str
 
@@ -604,6 +630,15 @@ class EmailSentWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class EmailUpdatedWebhookDataEmail(TypedDict, total=False):
+    messageId: Required[str]
+    threadId: Required[str | None]
+    folder: Required[str | None]
+    unread: Required[bool | None]
+    starred: Required[bool | None]
+    labels: Required[list[str] | None]
+
+
 class EmailUpdatedWebhookDataChangesOption1(TypedDict, total=False):
     unread: bool
     starred: bool
@@ -613,6 +648,7 @@ class EmailUpdatedWebhookDataChangesOption1(TypedDict, total=False):
 
 
 class EmailUpdatedWebhookData(TypedDict, total=False):
+    email: Required[EmailUpdatedWebhookDataEmail]
     changes: Required[EmailUpdatedWebhookDataChangesOption1 | None]
     object: Required[EmailMessage | EmailSentWebhookDataObjectOption2]
     legId: str
@@ -708,11 +744,6 @@ class EmailLinkClickedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
-class EmailThreadRepliedWebhookDataReplyFromOption1(TypedDict, total=False):
-    email: Required[str]
-    name: str | None
-
-
 class EmailThreadRepliedWebhookDataReplyClean(TypedDict, total=False):
     text: Required[str]
     status: Required[Literal["stripped", "unchanged", "fallback"]]
@@ -722,7 +753,7 @@ EmailThreadRepliedWebhookDataReply = TypedDict(
     "EmailThreadRepliedWebhookDataReply",
     {
         "messageId": "Required[str]",
-        "from": "Required[EmailThreadRepliedWebhookDataReplyFromOption1 | None]",
+        "from": "Required[EmailSentWebhookDataEmailFromOption1 | None]",
         "receivedAt": "Required[str]",
         "clean": "Required[EmailThreadRepliedWebhookDataReplyClean]",
     },
@@ -37521,6 +37552,8 @@ __all__ = [
     "EmailSendFailedWebhookDataObjectOption2",
     "EmailSentWebhook",
     "EmailSentWebhookData",
+    "EmailSentWebhookDataEmail",
+    "EmailSentWebhookDataEmailFromOption1",
     "EmailSentWebhookDataObjectOption2",
     "EmailSharedMailbox",
     "EmailSignature",
@@ -37529,12 +37562,12 @@ __all__ = [
     "EmailThreadRepliedWebhookData",
     "EmailThreadRepliedWebhookDataReply",
     "EmailThreadRepliedWebhookDataReplyClean",
-    "EmailThreadRepliedWebhookDataReplyFromOption1",
     "EmailThreadWithMessages",
     "EmailTracking",
     "EmailUpdatedWebhook",
     "EmailUpdatedWebhookData",
     "EmailUpdatedWebhookDataChangesOption1",
+    "EmailUpdatedWebhookDataEmail",
     "EmailedInvitations",
     "EmailedInvitationsResultsItem",
     "EmailedInvitationsSummary",
