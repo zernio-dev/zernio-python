@@ -13714,6 +13714,8 @@ class ConversationParticipantMatch(TypedDict, total=False):
     participantName: Required[str | None]
     participantUsername: Required[str | None]
     participantPicture: Required[str | None]
+    businessScopedUserId: Required[str | None]
+    whatsappUsername: Required[str | None]
     status: Required[str]
     lastMessage: Required[str | None]
     contentNotRetained: Literal[True]
@@ -27169,8 +27171,9 @@ class CreateMetricReportBody(TypedDict, total=False):
     actionReportTime: str
     useUnifiedAttributionSetting: bool
     filtering: list[QueryMetaAdsBodyFilteringItem]
-    fromDate: Required[str]
-    toDate: Required[str]
+    datePreset: str
+    fromDate: str
+    toDate: str
     timeIncrement: Literal["monthly", "all_days"] | int
     source: Required[Literal["meta-ads"]]
 
@@ -31171,12 +31174,49 @@ class SearchConversationsQuery(TypedDict, total=False):
     limit: int
     cursor: str
     participant: Required[str]
+    accountId: str
+    profileId: str
+    platform: Literal[
+        "facebook",
+        "instagram",
+        "twitter",
+        "reddit",
+        "telegram",
+        "whatsapp",
+        "sms",
+        "rcs",
+        "slack",
+        "tiktok",
+        "imessage",
+        "line",
+        "wechat",
+        "google",
+        "microsoft",
+        "imap",
+    ]
+
+
+class SearchConversationsResponseMetaAccountsSkippedItem(TypedDict, total=False):
     accountId: Required[str]
+    platform: Required[str]
+
+
+class SearchConversationsResponseMetaFailedAccountsItem(TypedDict, total=False):
+    accountId: Required[str]
+    platform: Required[str]
+    reason: Required[Literal["deadline", "failed"]]
+
+
+class SearchConversationsResponseMeta(TypedDict, total=False):
+    accountsSearched: Required[float]
+    accountsSkipped: Required[list[SearchConversationsResponseMetaAccountsSkippedItem]]
+    failedAccounts: Required[list[SearchConversationsResponseMetaFailedAccountsItem]]
 
 
 class SearchConversationsResponse(TypedDict, total=False):
     data: Required[list[ConversationParticipantMatch]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[SearchConversationsResponseMeta]
 
 
 class PurgeConversationsBody(TypedDict, total=False):
@@ -31271,14 +31311,9 @@ class SearchMessagesQuery(TypedDict, total=False):
     ]
 
 
-class SearchMessagesResponseMetaAccountsSkippedItem(TypedDict, total=False):
-    accountId: Required[str]
-    platform: Required[str]
-
-
 class SearchMessagesResponseMeta(TypedDict, total=False):
     accountsSearched: Required[float]
-    accountsSkipped: Required[list[SearchMessagesResponseMetaAccountsSkippedItem]]
+    accountsSkipped: Required[list[SearchConversationsResponseMetaAccountsSkippedItem]]
     contentNotRetained: Required[bool]
 
 
@@ -41319,13 +41354,15 @@ __all__ = [
     "SearchConversationsItem",
     "SearchConversationsQuery",
     "SearchConversationsResponse",
+    "SearchConversationsResponseMeta",
+    "SearchConversationsResponseMetaAccountsSkippedItem",
+    "SearchConversationsResponseMetaFailedAccountsItem",
     "SearchDiscordMembersQuery",
     "SearchDiscordMembersResponse",
     "SearchMessagesItem",
     "SearchMessagesQuery",
     "SearchMessagesResponse",
     "SearchMessagesResponseMeta",
-    "SearchMessagesResponseMetaAccountsSkippedItem",
     "SearchPhoneNumbersQuery",
     "SearchPhoneNumbersResponse",
     "SearchPhoneNumbersResponseDataItem",
