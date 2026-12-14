@@ -21804,6 +21804,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
     fromAccountId: str
     locationId: str
     googleAccountId: str
+    allowNoLocation: bool
 
 
 class CreateConnectionBodyOption29(TypedDict, total=False):
@@ -21877,6 +21878,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     fromOrgConnectionId: str
     email: str
     name: str
+    loginHint: str
 
 
 class CreateConnectionBodyOption31(TypedDict, total=False):
@@ -22166,6 +22168,7 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
 
 class CompleteConnectionBody(TypedDict, total=False):
     optionIds: Required[list[str]]
+    googleAccountId: str
 
 
 class CreateConnectionCodeBody(TypedDict, total=False):
