@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261214.140409"
+  version: "1.20261214.142632"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -23062,8 +23062,8 @@ components:
           type: string
           enum: [requested, imported, declined, already_synced, refused]
           description: |
-            - `requested`: Meta accepted the request and has not sent history yet, which can take a while.
-            - `imported`: Meta sent chat history to this account, including history a reconnect kept.
+            - `requested`: Meta accepted the request and has not finished sending history yet, which can take a while.
+            - `imported`: Meta finished sending chat history to this account, including history a reconnect kept.
             - `declined`: the business chose not to share its chat history in Meta's window.
             - `already_synced`: Meta refused the request because an earlier connection already used the number's one history share. Disconnecting inside the WhatsApp Business app (Settings > Account > Business Platform), then connecting again gets a new import.
             - `refused`: Meta refused it for another reason.

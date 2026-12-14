@@ -7543,6 +7543,42 @@ class TargetingPreset(TypedDict, total=False):
     updatedAt: Required[str]
 
 
+class AdChangeConfirmationsJobResultOption1DataItem(TypedDict, total=False):
+    id: Required[str]
+    outcome: Required[Literal["confirmed", "failed", "not_found", "not_staged"]]
+    jobId: Required[str | None]
+    error: Required[ConnectionErrorOption1 | None]
+
+
+class AdChangeConfirmationsJobResultOption1(TypedDict, total=False):
+    total: Required[float]
+    confirmed: Required[float]
+    failed: Required[float]
+    notFound: Required[float]
+    notStaged: Required[float]
+    data: Required[list[AdChangeConfirmationsJobResultOption1DataItem]]
+
+
+class AdChangeConfirmationsJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    confirmations: list[AdChangeConfirmationsJobResultOption1DataItem]
+
+
+class AdChangeConfirmationsJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: AdChangeConfirmationsJobErrorsItemDetails
+
+
+class AdChangeConfirmationsJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["ad_change_confirmations"]]
+    result: Required[AdChangeConfirmationsJobResultOption1 | None]
+    errors: Required[list[AdChangeConfirmationsJobErrorsItem]]
+
+
 class CampaignBudgetOption1(TypedDict, total=False):
     amount: float
     type: Literal["daily", "lifetime"]
@@ -17324,6 +17360,44 @@ class FinishedCampaignStatusChangeJob(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedAdChangeConfirmationsJobResultOption1DataItem(TypedDict, total=False):
+    id: Required[str]
+    outcome: Required[Literal["confirmed", "failed", "not_found", "not_staged"]]
+    jobId: Required[str | None]
+    error: Required[AdChangeSummaryErrorOption1 | None]
+
+
+class FinishedAdChangeConfirmationsJobResultOption1(TypedDict, total=False):
+    total: Required[float]
+    confirmed: Required[float]
+    failed: Required[float]
+    notFound: Required[float]
+    notStaged: Required[float]
+    data: Required[list[FinishedAdChangeConfirmationsJobResultOption1DataItem]]
+
+
+class FinishedAdChangeConfirmationsJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    confirmations: list[FinishedAdChangeConfirmationsJobResultOption1DataItem]
+
+
+class FinishedAdChangeConfirmationsJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: FinishedAdChangeConfirmationsJobErrorsItemDetails
+
+
+class FinishedAdChangeConfirmationsJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedExternalPostsSyncJobProgress]
+    type: Required[Literal["ad_change_confirmations"]]
+    result: Required[FinishedAdChangeConfirmationsJobResultOption1 | None]
+    errors: Required[list[FinishedAdChangeConfirmationsJobErrorsItem]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
 class FinishedAdsSyncJobResultOption1(TypedDict, total=False):
     synced: Required[float]
     skipped: Required[float]
@@ -25412,17 +25486,6 @@ class ListAdChangesResponse(TypedDict, total=False):
 
 class CreateAdChangeConfirmationsBody(TypedDict, total=False):
     ids: Required[list[str]]
-
-
-class CreateAdChangeConfirmationsResponseDataItem(TypedDict, total=False):
-    id: Required[str]
-    outcome: Required[Literal["confirmed", "failed", "not_found", "not_staged"]]
-    change: Required[AdChangeSummaryOutput | None]
-    error: Required[ConnectionErrorOption1 | None]
-
-
-class CreateAdChangeConfirmationsResponse(TypedDict, total=False):
-    data: Required[list[CreateAdChangeConfirmationsResponseDataItem]]
 
 
 class UpdateAdChangeBody(TypedDict, total=False):
@@ -34500,6 +34563,7 @@ FinishedJob: TypeAlias = (
     | FinishedAdSetCopyJob
     | FinishedCampaignCopyJob
     | FinishedCampaignStatusChangeJob
+    | FinishedAdChangeConfirmationsJob
     | FinishedAdsSyncJob
     | FinishedPostBulkUploadJob
     | FinishedPostBulkDeleteJob
@@ -34551,6 +34615,7 @@ Job: TypeAlias = (
     | AdSetCopyJob
     | CampaignCopyJob
     | CampaignStatusChangeJob
+    | AdChangeConfirmationsJob
     | AdsSyncJob
     | PostBulkUploadJob
     | PostBulkDeleteJob
@@ -35310,6 +35375,7 @@ GetTargetingPresetResponse: TypeAlias = TargetingPreset
 UpdateTargetingPresetResponse: TypeAlias = TargetingPreset
 RemoveAudienceUsersBody: TypeAlias = AddAudienceUsersBody
 ListAdChangesItem: TypeAlias = AdChangeSummaryOutput
+CreateAdChangeConfirmationsResponse: TypeAlias = AdChangeConfirmationsJob
 GetAdChangeResponse: TypeAlias = AdChange
 UpdateAdChangeResponse: TypeAlias = AdChange
 ConfirmAdChangeResponse: TypeAlias = (
@@ -36425,6 +36491,11 @@ __all__ = [
     "AdAudienceRequestOption9",
     "AdBoostJob",
     "AdChange",
+    "AdChangeConfirmationsJob",
+    "AdChangeConfirmationsJobErrorsItem",
+    "AdChangeConfirmationsJobErrorsItemDetails",
+    "AdChangeConfirmationsJobResultOption1",
+    "AdChangeConfirmationsJobResultOption1DataItem",
     "AdChangeConfirmedWebhook",
     "AdChangeDiffOption1Item",
     "AdChangeFailedWebhook",
@@ -37270,7 +37341,6 @@ __all__ = [
     "CreateAdAccountVideoResponse",
     "CreateAdChangeConfirmationsBody",
     "CreateAdChangeConfirmationsResponse",
-    "CreateAdChangeConfirmationsResponseDataItem",
     "CreateAdCopyBody",
     "CreateAdCopyQuery",
     "CreateAdCopyResponse",
@@ -38337,6 +38407,11 @@ __all__ = [
     "FinishedAccountProfileMoveJob",
     "FinishedAccountProfileMoveJobResultOption1",
     "FinishedAdBoostJob",
+    "FinishedAdChangeConfirmationsJob",
+    "FinishedAdChangeConfirmationsJobErrorsItem",
+    "FinishedAdChangeConfirmationsJobErrorsItemDetails",
+    "FinishedAdChangeConfirmationsJobResultOption1",
+    "FinishedAdChangeConfirmationsJobResultOption1DataItem",
     "FinishedAdCopyJob",
     "FinishedAdCopyJobResultOption1",
     "FinishedAdCreateJob",

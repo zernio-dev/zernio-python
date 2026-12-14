@@ -1466,7 +1466,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listAdChanges": OperationSpec(method="GET", path="/ads/changes", cursor="query"),
     "createAdChangeConfirmations": OperationSpec(
-        method="POST", path="/ads/changes/confirmations", job=True
+        method="POST",
+        path="/ads/changes/confirmations",
+        idempotency_required=True,
+        job=True,
     ),
     "getAdChange": OperationSpec(method="GET", path="/ads/changes/{changeId}"),
     "updateAdChange": OperationSpec(method="PATCH", path="/ads/changes/{changeId}"),
