@@ -2184,6 +2184,11 @@ class AccountDisconnectJobProgress(TypedDict, total=False):
     total: Required[float]
 
 
+class AccountDisconnectJobResultOption1Warning(TypedDict, total=False):
+    code: Required[Literal["whatsapp_history_retained"]]
+    message: Required[str]
+
+
 class AccountDisconnectJobResultOption1(TypedDict, total=False):
     accountId: Required[str]
     disconnected: Required[bool]
@@ -2191,6 +2196,7 @@ class AccountDisconnectJobResultOption1(TypedDict, total=False):
     scheduledPostsPreserved: Required[float]
     deletedExternalPosts: Required[float]
     deletedAccountStats: Required[float]
+    warning: AccountDisconnectJobResultOption1Warning
     purged: bool
 
 
@@ -2609,6 +2615,23 @@ class AccountSettingsOption3(TypedDict, total=False):
     settings: Required[AccountSettingsOption3Settings]
 
 
+class AccountSettingsOption4SettingsAdsSetupAdAccountsToChooseItem(
+    TypedDict, total=False
+):
+    accountId: Required[str]
+    platform: Required[str]
+    adAccountId: Required[str | None]
+    name: Required[str | None]
+
+
+class AccountSettingsOption4SettingsAdsSetup(TypedDict, total=False):
+    ruleTakesGohighlevel: Required[bool]
+    hasAdAccount: Required[bool]
+    adAccountsToChoose: Required[
+        list[AccountSettingsOption4SettingsAdsSetupAdAccountsToChooseItem]
+    ]
+
+
 class AccountSettingsOption4Settings(TypedDict, total=False):
     locationId: Required[str]
     companyId: Required[str | None]
@@ -2622,6 +2645,7 @@ class AccountSettingsOption4Settings(TypedDict, total=False):
     logDeliveryStatus: Required[bool]
     syncAdLeads: Required[bool]
     mirrorConversations: Required[bool]
+    adsSetup: Required[AccountSettingsOption4SettingsAdsSetup]
 
 
 class AccountSettingsOption4(TypedDict, total=False):
@@ -2915,6 +2939,7 @@ class AccountContactTag(TypedDict, total=False):
 class MessagingProfileMenuOption1Item(TypedDict, total=False):
     locale: Required[str]
     composerInputDisabled: bool
+    disabledSurfaces: list[str]
     buttons: Required[list[dict[str, JsonValue]]]
 
 
@@ -3499,6 +3524,12 @@ class DefaultDestination(TypedDict, total=False):
     name: Required[str | None]
 
 
+class BusinessAgentConnector(TypedDict, total=False):
+    id: Required[str]
+    auth_config: dict[str, JsonValue]
+    mtls_config: dict[str, JsonValue]
+
+
 class BusinessAgentConnectorLogs(TypedDict, total=False):
     data: Required[list[JsonValue]]
     stats: JsonValue
@@ -3753,6 +3784,13 @@ class GoogleBusinessLocationDetails(TypedDict, total=False):
     details: Required[dict[str, JsonValue]]
 
 
+class GoogleBusinessMediaItemAttributionOption1(TypedDict, total=False):
+    name: Required[str | None]
+    photoUrl: Required[str | None]
+    profileUrl: Required[str | None]
+    takedownUrl: Required[str | None]
+
+
 class GoogleBusinessMediaItem(TypedDict, total=False):
     id: Required[str]
     format: Required[str | None]
@@ -3761,6 +3799,11 @@ class GoogleBusinessMediaItem(TypedDict, total=False):
     thumbnailUrl: Required[str | None]
     description: Required[str | None]
     createdAt: Required[str | None]
+    sourceUrl: Required[str | None]
+    width: Required[int | None]
+    height: Required[int | None]
+    viewCount: Required[int | None]
+    attribution: Required[GoogleBusinessMediaItemAttributionOption1 | None]
 
 
 class GoogleBusinessServicesServiceItemsItemStructuredServiceItem(
@@ -17800,6 +17843,11 @@ class FinishedSequenceEnrollmentJob(TypedDict, total=False):
     resultSummary: Required[dict[str, float | bool] | None]
 
 
+class FinishedAccountDisconnectJobResultOption1Warning(TypedDict, total=False):
+    code: Required[Literal["whatsapp_history_retained"]]
+    message: Required[str]
+
+
 class FinishedAccountDisconnectJobResultOption1(TypedDict, total=False):
     accountId: Required[str]
     disconnected: Required[bool]
@@ -17807,6 +17855,7 @@ class FinishedAccountDisconnectJobResultOption1(TypedDict, total=False):
     scheduledPostsPreserved: Required[float]
     deletedExternalPosts: Required[float]
     deletedAccountStats: Required[float]
+    warning: FinishedAccountDisconnectJobResultOption1Warning
     purged: bool
 
 
@@ -22429,12 +22478,16 @@ class UpdateMessagingProfileBodyMenuOption1ItemButtonsItem(TypedDict, total=Fals
     payload: str
     url: str
     webviewHeightRatio: Literal["compact", "tall", "full"]
+    messengerExtensions: bool
+    fallbackUrl: str
+    webviewShareButton: Literal["hide"]
 
 
 class UpdateMessagingProfileBodyMenuOption1Item(TypedDict, total=False):
     locale: Required[str]
     composerInputDisabled: bool
-    buttons: Required[list[UpdateMessagingProfileBodyMenuOption1ItemButtonsItem]]
+    disabledSurfaces: list[str]
+    buttons: list[UpdateMessagingProfileBodyMenuOption1ItemButtonsItem]
 
 
 class UpdateMessagingProfileBody(TypedDict, total=False):
@@ -23173,9 +23226,14 @@ class UpdateGoogleBusinessLocationBody(TypedDict, total=False):
     changes: Required[dict[str, JsonValue]]
 
 
+class ListGoogleBusinessMediaResponseMeta(TypedDict, total=False):
+    totalCount: Required[int | None]
+
+
 class ListGoogleBusinessMediaResponse(TypedDict, total=False):
     data: Required[list[GoogleBusinessMediaItem]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListGoogleBusinessMediaResponseMeta]
 
 
 class CreateGoogleBusinessMediaBody(TypedDict, total=False):
@@ -35497,7 +35555,6 @@ BusinessAgentFile: TypeAlias = ProfileLookupOption1MediaItem
 BusinessAgentSkill: TypeAlias = ProfileLookupOption1MediaItem
 BusinessAgentUiSkill: TypeAlias = ProfileLookupOption1MediaItem
 BusinessAgentAllowlistEntry: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentConnector: TypeAlias = ProfileLookupOption1MediaItem
 BusinessAgentConnectorTool: TypeAlias = ProfileLookupOption1MediaItem
 BusinessAgentTestMessageAnswer: TypeAlias = dict[str, JsonValue]
 BusinessAgentEvent: TypeAlias = dict[str, JsonValue]
@@ -37366,6 +37423,7 @@ __all__ = [
     "AccountDisconnectJobErrorsItemDetails",
     "AccountDisconnectJobProgress",
     "AccountDisconnectJobResultOption1",
+    "AccountDisconnectJobResultOption1Warning",
     "AccountDisconnectedWebhook",
     "AccountDisconnectedWebhookData",
     "AccountDisconnectedWebhookDataReason",
@@ -37433,6 +37491,8 @@ __all__ = [
     "AccountSettingsOption3SettingsSyncIssueOption1",
     "AccountSettingsOption4",
     "AccountSettingsOption4Settings",
+    "AccountSettingsOption4SettingsAdsSetup",
+    "AccountSettingsOption4SettingsAdsSetupAdAccountsToChooseItem",
     "AccountSettingsOption5",
     "AccountSettingsOption5Settings",
     "AccountSettingsOption6",
@@ -39500,6 +39560,7 @@ __all__ = [
     "FileUpdatedWebhook",
     "FinishedAccountDisconnectJob",
     "FinishedAccountDisconnectJobResultOption1",
+    "FinishedAccountDisconnectJobResultOption1Warning",
     "FinishedAccountProfileMoveJob",
     "FinishedAccountProfileMoveJobResultOption1",
     "FinishedAdBoostJob",
@@ -40129,6 +40190,7 @@ __all__ = [
     "GoogleBusinessFoodMenus",
     "GoogleBusinessLocationDetails",
     "GoogleBusinessMediaItem",
+    "GoogleBusinessMediaItemAttributionOption1",
     "GoogleBusinessPlaceAction",
     "GoogleBusinessPlatformOptions",
     "GoogleBusinessPlatformOptionsCallToAction",
@@ -40704,6 +40766,7 @@ __all__ = [
     "ListGoogleBusinessMediaItem",
     "ListGoogleBusinessMediaQuery",
     "ListGoogleBusinessMediaResponse",
+    "ListGoogleBusinessMediaResponseMeta",
     "ListGoogleBusinessPlaceActionsItem",
     "ListGoogleBusinessPlaceActionsQuery",
     "ListGoogleBusinessPlaceActionsResponse",
