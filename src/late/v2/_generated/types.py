@@ -503,6 +503,33 @@ class FileDeletedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class FilePickedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file_pick"]]
+    accountId: Required[str]
+
+
+class FilePickedWebhookData(TypedDict, total=False):
+    fileIds: Required[list[str]]
+    object: Required[FilePick | FilePickedWebhookDataObjectOption2]
+    legId: str
+
+
+class FilePickedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["file.picked"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[FilePickedWebhookData]
+    dataTruncated: Literal[True]
+
+
+class FilePick(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    files: Required[list[File]]
+
+
 class CalendarEventCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["calendar_event"]]
@@ -4683,9 +4710,22 @@ class AdAccountMessagingAdRequestCreativesItem(TypedDict, total=False):
 
 class AdAccountMessagingAdRequest(TypedDict, total=False):
     destinations: Required[list[Literal["messenger", "whatsapp", "instagram", "call"]]]
-    optimizationGoal: Literal["CONVERSATIONS", "LEAD_GENERATION"]
     phoneNumber: str
     linkUrl: str
+    optimizationGoal: Literal["CONVERSATIONS", "LEAD_GENERATION", "OFFSITE_CONVERSIONS"]
+    pixelId: str
+    conversionEvent: Literal[
+        "PURCHASE",
+        "INITIATED_CHECKOUT",
+        "ADD_TO_CART",
+        "ADD_PAYMENT_INFO",
+        "ADD_TO_WISHLIST",
+        "COMPLETE_REGISTRATION",
+        "START_TRIAL",
+        "SUBSCRIBE",
+        "CONTENT_VIEW",
+        "SEARCH",
+    ]
     tracking: AdAccountAdRequestTracking
     name: Required[str]
     campaignName: str
@@ -8777,7 +8817,7 @@ class AutomationAlert(TypedDict, total=False):
     automationId: Required[str]
     subjectId: Required[str]
     state: Required[Literal["pending", "open", "resolved"]]
-    severity: Required[str]
+    severity: Required[Literal["warning", "critical"] | None]
     consecutiveMatches: Required[float]
     openedAt: Required[str | None]
     lastMatchedAt: Required[str]
@@ -18473,6 +18513,48 @@ class ConversionReceivedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class ConversionDeliveryFailedWebhookDataConversion(TypedDict, total=False):
+    eventId: Required[str]
+    eventName: Required[str]
+    eventNameSent: Required[str]
+    profileId: Required[str]
+    source: Required[str]
+
+
+class ConversionDeliveryFailedWebhookDataDestination(TypedDict, total=False):
+    platform: Required[str]
+    accountId: Required[str]
+    destinationId: Required[str]
+
+
+class ConversionDeliveryFailedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversion_delivery"]]
+
+
+class ConversionDeliveryFailedWebhookData(TypedDict, total=False):
+    conversion: Required[ConversionDeliveryFailedWebhookDataConversion]
+    destination: Required[ConversionDeliveryFailedWebhookDataDestination]
+    status: Required[Literal["failed", "dropped"]]
+    stage: Required[Literal["send", "processing"]]
+    attempts: Required[int]
+    error: Required[AdChangeSummaryErrorOption1 | None]
+    occurredAt: Required[str]
+    object: Required[
+        ConversionDelivery | ConversionDeliveryFailedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ConversionDeliveryFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversion.delivery_failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ConversionDeliveryFailedWebhookData]
+    dataTruncated: Literal[True]
+
+
 class TrackingEventUtm(TypedDict, total=False):
     source: Required[str | None]
     medium: Required[str | None]
@@ -22616,6 +22698,7 @@ class ListAccountInstagramPostsResponse(TypedDict, total=False):
 class GetAdAccountPartnershipContentQuery(TypedDict, total=False):
     connectionId: str
     postUrl: Required[str]
+    instagramAccountId: str
 
 
 class GetAdAccountPartnershipContentResponseCreator(TypedDict, total=False):
@@ -30354,6 +30437,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "file.created",
                 "file.updated",
                 "file.deleted",
+                "file.picked",
                 "calendar.event.created",
                 "calendar.event.updated",
                 "calendar.event.deleted",
@@ -30454,6 +30538,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_change.staged",
                 "ad_change.confirmed",
                 "ad_change.failed",
+                "conversion.delivery_failed",
             ]
         ]
     ]
@@ -30570,6 +30655,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "file.created",
             "file.updated",
             "file.deleted",
+            "file.picked",
             "calendar.event.created",
             "calendar.event.updated",
             "calendar.event.deleted",
@@ -30670,6 +30756,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_change.staged",
             "ad_change.confirmed",
             "ad_change.failed",
+            "conversion.delivery_failed",
         ]
     ]
     isActive: bool
@@ -33614,6 +33701,7 @@ Job: TypeAlias = (
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
 ProfileMoveRefusal: TypeAlias = ConnectionErrorOption1
+ConversionDelivery: TypeAlias = AdChangeJobOption1
 TrackingSiteDnsSetup: TypeAlias = (
     TrackingSiteDnsSetupOption1 | TrackingSiteDnsSetupOption2
 )
@@ -36120,6 +36208,12 @@ __all__ = [
     "ConversionAuditScanJobResultOption1NetworksItem",
     "ConversionAuditScanJobResultOption1PublicReportOption1",
     "ConversionAuditScanJobResultOption1TopFixesItem",
+    "ConversionDelivery",
+    "ConversionDeliveryFailedWebhook",
+    "ConversionDeliveryFailedWebhookData",
+    "ConversionDeliveryFailedWebhookDataConversion",
+    "ConversionDeliveryFailedWebhookDataDestination",
+    "ConversionDeliveryFailedWebhookDataObjectOption2",
     "ConversionGoalDay",
     "ConversionReceivedWebhook",
     "ConversionReceivedWebhookData",
@@ -37305,6 +37399,10 @@ __all__ = [
     "FileDeletedWebhook",
     "FileDeletedWebhookData",
     "FileDeletedWebhookDataObjectOption2",
+    "FilePick",
+    "FilePickedWebhook",
+    "FilePickedWebhookData",
+    "FilePickedWebhookDataObjectOption2",
     "FileShareLink",
     "FileUpdatedWebhook",
     "FinishedAccountDisconnectJob",
