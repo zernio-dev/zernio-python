@@ -16406,6 +16406,7 @@ class PostMediaItemInput(TypedDict, total=False):
     altText: str
     duration: float
     thumbnail: str
+    subtitles: list[YouTubeVideoEditOptionsSubtitlesItem]
 
 
 class TiktokDestination(TypedDict, total=False):
@@ -16429,6 +16430,7 @@ class MediaItem(TypedDict, total=False):
     altText: str
     duration: float
     thumbnail: str
+    subtitles: list[YouTubeVideoEditOptionsSubtitlesItem]
 
 
 class TikTokPlatformOptionsMusicSoundInfo(TypedDict, total=False):
@@ -17121,6 +17123,150 @@ class SlackPlatformOptions(TypedDict, total=False):
     unfurlMedia: bool
     username: str
     iconUrl: str
+
+
+class TiktokDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["tiktok"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: TikTokPlatformOptions
+
+
+class InstagramDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["instagram"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: InstagramPlatformOptions
+
+
+class FacebookDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["facebook"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: FacebookPlatformOptions
+
+
+class YoutubeDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["youtube"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: YouTubePlatformOptions
+
+
+class LinkedinDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["linkedin"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: LinkedInPlatformOptions
+
+
+class TwitterDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["twitter"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: TwitterPlatformOptions
+
+
+class ThreadsDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["threads"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: ThreadsPlatformOptions
+
+
+class PinterestDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["pinterest"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: PinterestPlatformOptions
+
+
+class RedditDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["reddit"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: RedditPlatformOptions
+
+
+class BlueskyDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["bluesky"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: BlueskyPlatformOptions
+
+
+class GooglebusinessDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["googlebusiness"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: GoogleBusinessPlatformOptions
+
+
+class TelegramDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["telegram"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: TelegramPlatformOptions
+
+
+class SnapchatDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["snapchat"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: SnapchatPlatformOptions
+
+
+class WhatsappDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["whatsapp"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: WhatsAppPlatformOptions
+
+
+class DiscordDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["discord"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: DiscordPlatformOptions
+
+
+class SlackDestinationToCheck(TypedDict, total=False):
+    platform: Required[Literal["slack"]]
+    accountId: str
+    customContent: str
+    customMedia: list[MediaItem]
+    scheduledFor: DestinationScheduledFor
+    platformOptions: SlackPlatformOptions
 
 
 class TwitterPostEdit(TypedDict, total=False):
@@ -19050,7 +19196,7 @@ class PostValidationDestinationsItemCharactersOption1(TypedDict, total=False):
 
 class PostValidationDestinationsItem(TypedDict, total=False):
     platform: Required[str]
-    accountId: Required[str]
+    accountId: Required[str | None]
     characters: Required[PostValidationDestinationsItemCharactersOption1 | None]
 
 
@@ -22250,6 +22396,7 @@ class ListAccountDestinationsQuery(TypedDict, total=False):
     limit: int
     cursor: str
     search: str
+    filter: str
     refresh: bool
     id: str
     include: str
@@ -22276,6 +22423,7 @@ class CreateAccountDestinationBodyOption2(TypedDict, total=False):
 
 class UpdateDefaultAccountDestinationBody(TypedDict, total=False):
     id: Required[str]
+    name: str
     googleAccountId: str
 
 
@@ -33050,6 +33198,45 @@ class CreatePostBody(TypedDict, total=False):
     externalId: str
 
 
+class ValidatePostBody(TypedDict, total=False):
+    content: str
+    title: str
+    mediaItems: list[PostMediaItemInput]
+    platforms: list[
+        TiktokDestinationToCheck
+        | InstagramDestinationToCheck
+        | FacebookDestinationToCheck
+        | YoutubeDestinationToCheck
+        | LinkedinDestinationToCheck
+        | TwitterDestinationToCheck
+        | ThreadsDestinationToCheck
+        | PinterestDestinationToCheck
+        | RedditDestinationToCheck
+        | BlueskyDestinationToCheck
+        | GooglebusinessDestinationToCheck
+        | TelegramDestinationToCheck
+        | SnapchatDestinationToCheck
+        | WhatsappDestinationToCheck
+        | DiscordDestinationToCheck
+        | SlackDestinationToCheck
+    ]
+    scheduledFor: str
+    publishNow: bool
+    isDraft: bool
+    requiresApproval: bool
+    timezone: str
+    visibility: Literal["public", "private", "unlisted"]
+    tags: list[str]
+    hashtags: list[str]
+    mentions: list[str]
+    metadata: dict[str, JsonValue]
+    recycling: PostRecyclingUpdate
+    queuedFromProfile: str
+    queueId: str
+    profileId: str
+    externalId: str
+
+
 class UpdatePostBody(TypedDict, total=False):
     content: str | None
     title: str
@@ -36563,7 +36750,6 @@ UpdateWorkspaceInboxSyncResponse: TypeAlias = WorkspaceInboxSync
 CreateWorkspaceApiKeyResponse: TypeAlias = CreatedApiKey
 ListPostsItem: TypeAlias = Post
 CreatePostResponse: TypeAlias = Post
-ValidatePostBody: TypeAlias = CreatePostBody
 ValidatePostResponse: TypeAlias = PostValidation
 GetPostQuery: TypeAlias = GetAccountQuery
 GetPostResponse: TypeAlias = Post
@@ -37365,6 +37551,7 @@ __all__ = [
     "BlogDelivery",
     "BlogTestDelivery",
     "BlueskyDestination",
+    "BlueskyDestinationToCheck",
     "BlueskyPlatformOptions",
     "BlueskyPostLeg",
     "BookmarkXTweetBody",
@@ -38718,6 +38905,7 @@ __all__ = [
     "DisablePhoneNumberVoiceResponse",
     "DisableWhatsAppCallingResponse",
     "DiscordDestination",
+    "DiscordDestinationToCheck",
     "DiscordDirectMessage",
     "DiscordMember",
     "DiscordMemberRole",
@@ -38906,6 +39094,7 @@ __all__ = [
     "FacebookAlbum",
     "FacebookBlockedUser",
     "FacebookDestination",
+    "FacebookDestinationToCheck",
     "FacebookPageImages",
     "FacebookPageInfo",
     "FacebookPlatformOptions",
@@ -39589,6 +39778,7 @@ __all__ = [
     "GoogleUserAccessInvitationSent",
     "GoogleUserInvitationApproval",
     "GooglebusinessDestination",
+    "GooglebusinessDestinationToCheck",
     "GooglebusinessPostEdit",
     "GooglebusinessPostLeg",
     "HiddenPost",
@@ -39624,6 +39814,7 @@ __all__ = [
     "InstagramCollaborationInviteResponse",
     "InstagramCollaborator",
     "InstagramDestination",
+    "InstagramDestinationToCheck",
     "InstagramHashtagMedia",
     "InstagramHashtagResearch",
     "InstagramPlatformOptions",
@@ -39696,6 +39887,7 @@ __all__ = [
     "LinkedInPlatformOptionsAudienceInterfaceLocalesItem",
     "LinkedInPlatformOptionsPoll",
     "LinkedinDestination",
+    "LinkedinDestinationToCheck",
     "LinkedinPostEdit",
     "LinkedinPostLeg",
     "ListAccountAlbumsItem",
@@ -40644,6 +40836,7 @@ __all__ = [
     "PinDiscordMessageBody",
     "PinDiscordMessageResponse",
     "PinterestDestination",
+    "PinterestDestinationToCheck",
     "PinterestPlatformOptions",
     "PinterestPostEdit",
     "PinterestPostLeg",
@@ -40843,6 +41036,7 @@ __all__ = [
     "ReadKeywordHistoricalMetricsQuery",
     "ReadKeywordHistoricalMetricsResponse",
     "RedditDestination",
+    "RedditDestinationToCheck",
     "RedditPlatformOptions",
     "RedditPostEdit",
     "RedditPostLeg",
@@ -41079,6 +41273,7 @@ __all__ = [
     "ShipCreatorCampaignSampleBody",
     "ShipCreatorCampaignSampleResponse",
     "SlackDestination",
+    "SlackDestinationToCheck",
     "SlackPlatformOptions",
     "SlackPostEdit",
     "SlackPostLeg",
@@ -41106,6 +41301,7 @@ __all__ = [
     "SmsSenderIdBudget",
     "SmsSenderIdBudgetPendingRequestOption1",
     "SnapchatDestination",
+    "SnapchatDestinationToCheck",
     "SnapchatPlatformOptions",
     "SnapchatPostLeg",
     "Sound",
@@ -41212,17 +41408,20 @@ __all__ = [
     "TeamMemberRemovalJobResultOption1",
     "TeamWebhookDelivery",
     "TelegramDestination",
+    "TelegramDestinationToCheck",
     "TelegramPlatformOptions",
     "TelegramPostEdit",
     "TelegramPostLeg",
     "ThreadControlChange",
     "ThreadControlChangeControl",
     "ThreadsDestination",
+    "ThreadsDestinationToCheck",
     "ThreadsPlatformOptions",
     "ThreadsPostLeg",
     "TikTokPlatformOptions",
     "TikTokPlatformOptionsMusicSoundInfo",
     "TiktokDestination",
+    "TiktokDestinationToCheck",
     "TiktokPostLeg",
     "TiktokPostLegDeferralOption1",
     "TiktokPostLegErrorOption1",
@@ -41293,6 +41492,7 @@ __all__ = [
     "TrashEmailMessageResponse",
     "TrashedFile",
     "TwitterDestination",
+    "TwitterDestinationToCheck",
     "TwitterPlatformOptions",
     "TwitterPlatformOptionsArticle",
     "TwitterPlatformOptionsArticleContentState",
@@ -41869,6 +42069,7 @@ __all__ = [
     "WhatsAppTemplateStatusUpdatedWebhookData",
     "WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2",
     "WhatsappDestination",
+    "WhatsappDestinationToCheck",
     "WhatsappNumberActionRequiredWebhook",
     "WhatsappNumberActionRequiredWebhookData",
     "WhatsappNumberActionRequiredWebhookDataRequirementsItem",
@@ -41913,6 +42114,7 @@ __all__ = [
     "YouTubeVideoEditOptionsLocalizationsValue",
     "YouTubeVideoEditOptionsSubtitlesItem",
     "YoutubeDestination",
+    "YoutubeDestinationToCheck",
     "YoutubePostEdit",
     "YoutubePostLeg",
 ]
