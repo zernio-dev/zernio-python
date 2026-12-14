@@ -18816,6 +18816,29 @@ class ConversionDeliveryFailedWebhook(TypedDict, total=False):
     dataTruncated: Literal[True]
 
 
+class ConversionDeliveredWebhookData(TypedDict, total=False):
+    conversion: Required[ConversionDeliveryFailedWebhookDataConversion]
+    destination: Required[ConversionDeliveryFailedWebhookDataDestination]
+    status: Required[Literal["delivered"]]
+    stage: Required[Literal["send"]]
+    attempts: Required[int]
+    error: Required[None]
+    occurredAt: Required[str]
+    object: Required[
+        ConversionDelivery | ConversionDeliveryFailedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ConversionDeliveredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["conversion.delivered"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ConversionDeliveredWebhookData]
+    dataTruncated: Literal[True]
+
+
 class TrackingEventUtm(TypedDict, total=False):
     source: Required[str | None]
     medium: Required[str | None]
@@ -30818,6 +30841,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_change.failed",
                 "conversation.referred",
                 "conversion.delivery_failed",
+                "conversion.delivered",
             ]
         ]
     ]
@@ -31038,6 +31062,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_change.failed",
             "conversation.referred",
             "conversion.delivery_failed",
+            "conversion.delivered",
         ]
     ]
     isActive: bool
@@ -36494,6 +36519,8 @@ __all__ = [
     "ConversionAuditScanJobResultOption1NetworksItem",
     "ConversionAuditScanJobResultOption1PublicReportOption1",
     "ConversionAuditScanJobResultOption1TopFixesItem",
+    "ConversionDeliveredWebhook",
+    "ConversionDeliveredWebhookData",
     "ConversionDelivery",
     "ConversionDeliveryFailedWebhook",
     "ConversionDeliveryFailedWebhookData",
