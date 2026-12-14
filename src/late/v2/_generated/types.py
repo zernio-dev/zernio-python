@@ -22613,6 +22613,31 @@ class ListAccountInstagramPostsResponse(TypedDict, total=False):
     username: Required[str]
 
 
+class GetAdAccountPartnershipContentQuery(TypedDict, total=False):
+    connectionId: str
+    postUrl: Required[str]
+
+
+class GetAdAccountPartnershipContentResponseCreator(TypedDict, total=False):
+    instagramUserId: Required[str | None]
+
+
+class GetAdAccountPartnershipContentResponseEligibilityErrorsItem(
+    TypedDict, total=False
+):
+    message: Required[str]
+
+
+class GetAdAccountPartnershipContentResponse(TypedDict, total=False):
+    mediaId: Required[str]
+    platform: Required[Literal["instagram"]]
+    creator: Required[GetAdAccountPartnershipContentResponseCreator]
+    adEligibility: Required[Literal["ELIGIBLE", "NOT_ELIGIBLE"]]
+    eligibilityErrors: Required[
+        list[GetAdAccountPartnershipContentResponseEligibilityErrorsItem]
+    ]
+
+
 class CreatePartnershipAdCodeResponse(TypedDict, total=False):
     mediaId: Required[str]
     adCode: Required[str]
@@ -37455,6 +37480,10 @@ __all__ = [
     "GetAdAccountMetricsResponseMeta",
     "GetAdAccountNegativeKeywordListQuery",
     "GetAdAccountNegativeKeywordListResponse",
+    "GetAdAccountPartnershipContentQuery",
+    "GetAdAccountPartnershipContentResponse",
+    "GetAdAccountPartnershipContentResponseCreator",
+    "GetAdAccountPartnershipContentResponseEligibilityErrorsItem",
     "GetAdAccountResponse",
     "GetAdAccountSavedAudienceQuery",
     "GetAdAccountSavedAudienceResponse",

@@ -13183,6 +13183,40 @@ class AdsNamespace:
             ),
         )
 
+    def get_ad_account_partnership_content(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountPartnershipContentQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountPartnershipContentResponse:
+        return cast(
+            "t.GetAdAccountPartnershipContentResponse",
+            self._transport.send(
+                operation_id="getAdAccountPartnershipContent",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_partnership_content(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.GetAdAccountPartnershipContentQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountPartnershipContentResponse:
+        return cast(
+            "t.GetAdAccountPartnershipContentResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountPartnershipContent",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_partnership_ad_code(
         self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
     ) -> t.CreatePartnershipAdCodeResponse:

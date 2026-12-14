@@ -884,6 +884,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAccountInstagramPosts": OperationSpec(
         method="GET", path="/accounts/{accountId}/instagram-posts", cursor="query"
     ),
+    "getAdAccountPartnershipContent": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/partnership-ads/content"
+    ),
     "createPartnershipAdCode": OperationSpec(
         method="POST",
         path="/accounts/{accountId}/instagram-posts/{mediaId}/partnership-ad-code",
