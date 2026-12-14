@@ -8736,6 +8736,114 @@ class AutomationRunComment(TypedDict, total=False):
     nextDueAt: Required[str | None]
     clickedAt: Required[str | None]
     clickCount: Required[float]
+    contentNotRetained: Literal[True]
+
+
+class AutomationRunWorkflowWaitingForOption1(TypedDict, total=False):
+    kind: Required[Literal["timer", "reply"]]
+    nodeId: Required[str]
+
+
+class AutomationRunWorkflow(TypedDict, total=False):
+    waitingFor: Required[AutomationRunWorkflowWaitingForOption1 | None]
+    resumeAt: Required[str | None]
+    variables: Required[dict[str, JsonValue]]
+    platformIdentifier: Required[str]
+    updatedAt: Required[str]
+
+
+class AutomationRunSequence(TypedDict, total=False):
+    nextStepAt: Required[str | None]
+    lastStepAt: Required[str | None]
+    channelId: Required[str]
+    platformIdentifier: Required[str]
+
+
+class AutomationRunCheckActionsItem(TypedDict, total=False):
+    step: str
+    type: Required[str]
+    subjectId: str
+    postId: str
+    status: Required[str]
+    reason: Required[str | None]
+    previous: dict[str, JsonValue] | None
+    target: dict[str, JsonValue] | None
+
+
+class AutomationRunCheckSubjectsItemSubject(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    campaignId: Required[str | None]
+    campaignName: Required[str | None]
+
+
+class AutomationRunCheckSubjectsItemConditionsItem(TypedDict, total=False):
+    metric: Required[str]
+    window: Required[str]
+    op: Required[str]
+    value: Required[float]
+    actual: Required[float | None]
+    met: Required[bool]
+
+
+class AutomationRunCheckSubjectsItemReadingsItem(TypedDict, total=False):
+    metric: Required[str]
+    window: Required[str]
+    actual: Required[float | None]
+
+
+class AutomationRunCheckSubjectsItem(TypedDict, total=False):
+    subject: Required[AutomationRunCheckSubjectsItemSubject]
+    matched: Required[bool]
+    conditions: Required[list[AutomationRunCheckSubjectsItemConditionsItem]]
+    readings: list[AutomationRunCheckSubjectsItemReadingsItem]
+
+
+class AutomationRunCheckNotificationOption1(TypedDict, total=False):
+    status: Required[Literal["done", "failed"]]
+    reason: str
+
+
+class AutomationRunCheckRule(TypedDict, total=False):
+    name: Required[str]
+    profileId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    platformAdAccountId: Required[str]
+    level: Required[str]
+
+
+class AutomationRunCheck(TypedDict, total=False):
+    outcome: Required[
+        Literal[
+            "running",
+            "triggered",
+            "no_match",
+            "cooldown",
+            "daily_limit",
+            "failed",
+            "paused",
+        ]
+    ]
+    evaluated: Required[float]
+    actions: Required[list[AutomationRunCheckActionsItem]]
+    subjects: list[AutomationRunCheckSubjectsItem]
+    matchedTotal: float
+    unreadObjects: float
+    notification: AutomationRunCheckNotificationOption1 | None
+    rule: AutomationRunCheckRule
+    today: str
+    timezone: str
+    timezoneAssumed: bool
+    currency: str | None
+    hourlyThrough: str | None
+    event: JsonValue
+    eventId: JsonValue
+    subject: JsonValue
+    facts: JsonValue
+    filter: JsonValue
+    analyticsSyncedAt: JsonValue
+    matched: JsonValue
 
 
 class AutomationRun(TypedDict, total=False):
@@ -8752,6 +8860,9 @@ class AutomationRun(TypedDict, total=False):
     error: Required[str | None]
     steps: Required[AutomationRunSteps]
     comment: AutomationRunComment
+    workflow: AutomationRunWorkflow
+    sequence: AutomationRunSequence
+    check: AutomationRunCheck
 
 
 class AutomationRunExitedWebhook(TypedDict, total=False):
@@ -9195,6 +9306,105 @@ class AutomationRunDetailComment(TypedDict, total=False):
     nextDueAt: Required[str | None]
     clickedAt: Required[str | None]
     clickCount: Required[float]
+    contentNotRetained: Literal[True]
+
+
+class AutomationRunDetailWorkflowWaitingForOption1(TypedDict, total=False):
+    kind: Required[Literal["timer", "reply"]]
+    nodeId: Required[str]
+
+
+class AutomationRunDetailWorkflow(TypedDict, total=False):
+    waitingFor: Required[AutomationRunDetailWorkflowWaitingForOption1 | None]
+    resumeAt: Required[str | None]
+    variables: Required[dict[str, JsonValue]]
+    platformIdentifier: Required[str]
+    updatedAt: Required[str]
+
+
+class AutomationRunDetailSequence(TypedDict, total=False):
+    nextStepAt: Required[str | None]
+    lastStepAt: Required[str | None]
+    channelId: Required[str]
+    platformIdentifier: Required[str]
+
+
+class AutomationRunDetailCheckActionsItem(TypedDict, total=False):
+    step: str
+    type: Required[str]
+    subjectId: str
+    postId: str
+    status: Required[str]
+    reason: Required[str | None]
+    previous: dict[str, JsonValue] | None
+    target: dict[str, JsonValue] | None
+
+
+class AutomationRunDetailCheckSubjectsItemSubject(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    campaignId: Required[str | None]
+    campaignName: Required[str | None]
+
+
+class AutomationRunDetailCheckSubjectsItemReadingsItem(TypedDict, total=False):
+    metric: Required[str]
+    window: Required[str]
+    actual: Required[float | None]
+
+
+class AutomationRunDetailCheckSubjectsItem(TypedDict, total=False):
+    subject: Required[AutomationRunDetailCheckSubjectsItemSubject]
+    matched: Required[bool]
+    conditions: Required[list[AutomationRunCheckSubjectsItemConditionsItem]]
+    readings: list[AutomationRunDetailCheckSubjectsItemReadingsItem]
+
+
+class AutomationRunDetailCheckNotificationOption1(TypedDict, total=False):
+    status: Required[Literal["done", "failed"]]
+    reason: str
+
+
+class AutomationRunDetailCheckRule(TypedDict, total=False):
+    name: Required[str]
+    profileId: Required[str]
+    accountId: Required[str]
+    platform: Required[str]
+    platformAdAccountId: Required[str]
+    level: Required[str]
+
+
+class AutomationRunDetailCheck(TypedDict, total=False):
+    outcome: Required[
+        Literal[
+            "running",
+            "triggered",
+            "no_match",
+            "cooldown",
+            "daily_limit",
+            "failed",
+            "paused",
+        ]
+    ]
+    evaluated: Required[float]
+    actions: Required[list[AutomationRunDetailCheckActionsItem]]
+    subjects: list[AutomationRunDetailCheckSubjectsItem]
+    matchedTotal: float
+    unreadObjects: float
+    notification: AutomationRunDetailCheckNotificationOption1 | None
+    rule: AutomationRunDetailCheckRule
+    today: str
+    timezone: str
+    timezoneAssumed: bool
+    currency: str | None
+    hourlyThrough: str | None
+    event: JsonValue
+    eventId: JsonValue
+    subject: JsonValue
+    facts: JsonValue
+    filter: JsonValue
+    analyticsSyncedAt: JsonValue
+    matched: JsonValue
 
 
 class AutomationRunDetailTraceOption1Item(TypedDict, total=False):
@@ -9220,6 +9430,9 @@ class AutomationRunDetail(TypedDict, total=False):
     error: Required[str | None]
     steps: Required[AutomationRunDetailSteps]
     comment: AutomationRunDetailComment
+    workflow: AutomationRunDetailWorkflow
+    sequence: AutomationRunDetailSequence
+    check: AutomationRunDetailCheck
     trace: Required[list[AutomationRunDetailTraceOption1Item] | None]
 
 
@@ -9299,6 +9512,9 @@ class AutomationRunOutput(TypedDict, total=False):
     error: Required[str | None]
     steps: Required[AutomationRunDetailSteps]
     comment: AutomationRunDetailComment
+    workflow: AutomationRunDetailWorkflow
+    sequence: AutomationRunDetailSequence
+    check: AutomationRunDetailCheck
 
 
 class BlogArticlePublishedWebhookDataObjectOption2(TypedDict, total=False):
@@ -12983,7 +13199,7 @@ class ConversationReferredWebhook(TypedDict, total=False):
 
 
 class ConversationReferral(TypedDict, total=False):
-    platform: Required[Literal["facebook", "instagram", "whatsapp"]]
+    platform: Required[Literal["facebook", "instagram", "whatsapp", "tiktok"]]
     kind: Required[Literal["ad", "link", "post"]]
     adId: Required[str | None]
     ref: Required[str | None]
@@ -13156,7 +13372,7 @@ class SentMessage(TypedDict, total=False):
 
 
 class ConversationReferralOutput(TypedDict, total=False):
-    platform: Required[Literal["facebook", "instagram", "whatsapp"]]
+    platform: Required[Literal["facebook", "instagram", "whatsapp", "tiktok"]]
     kind: Required[Literal["ad", "link", "post"]]
     adId: Required[str | None]
     ref: Required[str | None]
@@ -26423,6 +26639,8 @@ class ListAutomationRunsQuery(TypedDict, total=False):
     limit: int
     cursor: str
     status: Literal["live", "paused", "completed", "exited", "failed"]
+    since: str
+    checks: Literal["acted", "all"]
 
 
 class ListAutomationRunsResponse(TypedDict, total=False):
@@ -31360,6 +31578,11 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
+            "automation.check.completed",
+            "automation.action.applied",
+            "automation.action.failed",
+            "automation.action.unknown",
+            "managed_ads.balance.low",
         ]
     ]
     isActive: bool
@@ -36366,6 +36589,14 @@ __all__ = [
     "AutomationPreview",
     "AutomationRewind",
     "AutomationRun",
+    "AutomationRunCheck",
+    "AutomationRunCheckActionsItem",
+    "AutomationRunCheckNotificationOption1",
+    "AutomationRunCheckRule",
+    "AutomationRunCheckSubjectsItem",
+    "AutomationRunCheckSubjectsItemConditionsItem",
+    "AutomationRunCheckSubjectsItemReadingsItem",
+    "AutomationRunCheckSubjectsItemSubject",
     "AutomationRunClickedWebhook",
     "AutomationRunComment",
     "AutomationRunCommentPlatformErrorOption1",
@@ -36374,17 +36605,30 @@ __all__ = [
     "AutomationRunCompletedWebhookDataObjectOption2",
     "AutomationRunCounts",
     "AutomationRunDetail",
+    "AutomationRunDetailCheck",
+    "AutomationRunDetailCheckActionsItem",
+    "AutomationRunDetailCheckNotificationOption1",
+    "AutomationRunDetailCheckRule",
+    "AutomationRunDetailCheckSubjectsItem",
+    "AutomationRunDetailCheckSubjectsItemReadingsItem",
+    "AutomationRunDetailCheckSubjectsItemSubject",
     "AutomationRunDetailComment",
     "AutomationRunDetailCommentPlatformErrorOption1",
+    "AutomationRunDetailSequence",
     "AutomationRunDetailSteps",
     "AutomationRunDetailSubjectOption1",
     "AutomationRunDetailTraceOption1Item",
+    "AutomationRunDetailWorkflow",
+    "AutomationRunDetailWorkflowWaitingForOption1",
     "AutomationRunEvent",
     "AutomationRunExitedWebhook",
     "AutomationRunFailedWebhook",
     "AutomationRunOutput",
+    "AutomationRunSequence",
     "AutomationRunSteps",
     "AutomationRunSubjectOption1",
+    "AutomationRunWorkflow",
+    "AutomationRunWorkflowWaitingForOption1",
     "AutomationSettings",
     "AutomationTemplate",
     "AutomationTemplateInstall",
