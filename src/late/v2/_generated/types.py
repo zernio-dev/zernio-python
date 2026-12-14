@@ -9604,6 +9604,9 @@ class AutomationTemplateSummary(TypedDict, total=False):
     version: Required[float]
     automationCount: Required[float]
     installs: Required[float]
+    goal: Literal["protect", "scale", "schedule", "alert"]
+    platforms: list[str] | None
+    asksForCampaigns: bool
 
 
 class AutomationTemplate(TypedDict, total=False):
@@ -9614,6 +9617,9 @@ class AutomationTemplate(TypedDict, total=False):
     version: Required[float]
     inputs: Required[list[JsonValue]]
     automations: Required[list[JsonValue]]
+    goal: Literal["protect", "scale", "schedule", "alert"]
+    platforms: list[str] | None
+    asksForCampaigns: bool
 
 
 class AutomationActionUndo(TypedDict, total=False):
@@ -9743,6 +9749,66 @@ class ActivatedAutomation(TypedDict, total=False):
     rewind: ActivatedAutomationRewind
 
 
+class AutomationPreviewSubjectsItemSubject(TypedDict, total=False):
+    kind: Required[str]
+    id: Required[str]
+    name: Required[str]
+    campaignId: Required[str | None]
+    campaignName: Required[str | None]
+
+
+class AutomationPreviewSubjectsItemConditionsItem(TypedDict, total=False):
+    path: Required[str]
+    metric: Required[str]
+    window: Required[str]
+    op: Required[str]
+    value: Required[float]
+    actual: Required[float | None]
+    met: Required[bool]
+
+
+class AutomationPreviewSubjectsItemWouldRunItem(TypedDict, total=False):
+    step: str
+    type: Required[str]
+
+
+class AutomationPreviewSubjectsItemReadingsItem(TypedDict, total=False):
+    metric: Required[str]
+    window: Required[str]
+    actual: Required[float | None]
+
+
+class AutomationPreviewSubjectsItem(TypedDict, total=False):
+    subject: Required[AutomationPreviewSubjectsItemSubject]
+    group: str
+    matched: Required[bool]
+    conditions: Required[list[AutomationPreviewSubjectsItemConditionsItem]]
+    wouldRun: Required[list[AutomationPreviewSubjectsItemWouldRunItem]]
+    readings: list[AutomationPreviewSubjectsItemReadingsItem]
+    rankScore: float | None
+
+
+class AutomationPreviewGroupsItem(TypedDict, total=False):
+    name: Required[str]
+    matched: Required[bool]
+    conditions: Required[list[AutomationPreviewSubjectsItemConditionsItem]]
+    campaignIds: Required[list[str]]
+
+
+class AutomationPreview(TypedDict, total=False):
+    evaluatedAt: Required[str]
+    today: Required[str]
+    timezone: Required[str]
+    timezoneAssumed: Required[bool]
+    currency: Required[str | None]
+    hourlyThrough: Required[str | None]
+    evaluated: Required[float]
+    matched: Required[float]
+    truncated: Required[bool]
+    subjects: Required[list[AutomationPreviewSubjectsItem]]
+    groups: list[AutomationPreviewGroupsItem]
+
+
 class AutomationApproval(TypedDict, total=False):
     id: Required[str]
     automationId: Required[str]
@@ -9869,17 +9935,11 @@ class AutomationRunDetailCheckSubjectsItemSubject(TypedDict, total=False):
     campaignName: Required[str | None]
 
 
-class AutomationRunDetailCheckSubjectsItemReadingsItem(TypedDict, total=False):
-    metric: Required[str]
-    window: Required[str]
-    actual: Required[float | None]
-
-
 class AutomationRunDetailCheckSubjectsItem(TypedDict, total=False):
     subject: Required[AutomationRunDetailCheckSubjectsItemSubject]
     matched: Required[bool]
     conditions: Required[list[AutomationRunCheckSubjectsItemConditionsItem]]
-    readings: list[AutomationRunDetailCheckSubjectsItemReadingsItem]
+    readings: list[AutomationPreviewSubjectsItemReadingsItem]
 
 
 class AutomationRunDetailCheckNotificationOption1(TypedDict, total=False):
@@ -26106,6 +26166,25 @@ class GetAdAccountMetricsQuery(TypedDict, total=False):
         "time_decay",
         "w_shaped",
     ]
+    platform: Literal[
+        "facebook",
+        "instagram",
+        "google",
+        "tiktok",
+        "linkedin",
+        "pinterest",
+        "twitter",
+        "openai",
+        "reddit",
+        "microsoft",
+        "amazon",
+        "tradedesk",
+        "applovin",
+        "snapchat",
+        "taboola",
+        "apple",
+    ]
+    breakdowns: str
     connectionId: str
 
 
@@ -26128,6 +26207,8 @@ class GetAdAccountMetricsResponseDailyItem(TypedDict, total=False):
     actionValues: Required[dict[str, float]]
     purchaseValue: Required[float]
     roas: Required[float]
+    adAccountId: str | None
+    platformAdAccountId: str | None
 
 
 class GetAdAccountMetricsResponseMeta(TypedDict, total=False):
@@ -27566,12 +27647,16 @@ class CreateAutomationTemplateBodyFromOption2(TypedDict, total=False):
     templateId: Required[str]
 
 
+class CreateAutomationTemplateBodyFromOption3(TypedDict, total=False):
+    shareToken: Required[str]
+
+
 CreateAutomationTemplateBody = TypedDict(
     "CreateAutomationTemplateBody",
     {
         "name": "Required[str]",
         "description": "str",
-        "from": "CreateAutomationTemplateBodyFromOption1 | CreateAutomationTemplateBodyFromOption2",
+        "from": "CreateAutomationTemplateBodyFromOption1 | CreateAutomationTemplateBodyFromOption2 | CreateAutomationTemplateBodyFromOption3",
         "automations": "list[dict[str, JsonValue]]",
     },
     total=False,
@@ -27689,6 +27774,9 @@ class ListAutomationsQuery(TypedDict, total=False):
         Literal["ad_rule", "event", "scheduled", "sequence", "comment", "workflow"]
     ]
     profileId: str
+    accountId: str
+    adAccountId: str
+    status: Literal["draft", "active", "paused"]
     q: str
 
 
@@ -35670,7 +35758,6 @@ AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
 AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
 AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
 AutomationBacktest: TypeAlias = dict[str, JsonValue]
-AutomationPreview: TypeAlias = dict[str, JsonValue]
 PhoneNumberIdOnly: TypeAlias = PostTrackingCompletedWebhookDataObjectOption1Option2
 SharedWhatsAppSandbox: TypeAlias = SharedWhatsAppSandboxOption1 | None
 ImessageGroup: TypeAlias = dict[str, JsonValue] | None
@@ -37905,6 +37992,12 @@ __all__ = [
     "AutomationOrTriggersField",
     "AutomationOrTriggersFieldOption1Item",
     "AutomationPreview",
+    "AutomationPreviewGroupsItem",
+    "AutomationPreviewSubjectsItem",
+    "AutomationPreviewSubjectsItemConditionsItem",
+    "AutomationPreviewSubjectsItemReadingsItem",
+    "AutomationPreviewSubjectsItemSubject",
+    "AutomationPreviewSubjectsItemWouldRunItem",
     "AutomationRewind",
     "AutomationRun",
     "AutomationRunCheck",
@@ -37928,7 +38021,6 @@ __all__ = [
     "AutomationRunDetailCheckNotificationOption1",
     "AutomationRunDetailCheckRule",
     "AutomationRunDetailCheckSubjectsItem",
-    "AutomationRunDetailCheckSubjectsItemReadingsItem",
     "AutomationRunDetailCheckSubjectsItemSubject",
     "AutomationRunDetailComment",
     "AutomationRunDetailCommentPlatformErrorOption1",
@@ -38577,6 +38669,7 @@ __all__ = [
     "CreateAutomationTemplateBody",
     "CreateAutomationTemplateBodyFromOption1",
     "CreateAutomationTemplateBodyFromOption2",
+    "CreateAutomationTemplateBodyFromOption3",
     "CreateAutomationTemplateResponse",
     "CreateBalanceHostedTopUpBody",
     "CreateBalanceHostedTopUpResponse",
