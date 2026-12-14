@@ -7823,6 +7823,40 @@ class PostsNamespace:
             ),
         )
 
+    def get_post_poll(
+        self,
+        *,
+        post_id: str,
+        query: t.GetPostPollQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetPostPollResponse:
+        return cast(
+            "t.GetPostPollResponse",
+            self._transport.send(
+                operation_id="getPostPoll",
+                path={"postId": post_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_post_poll(
+        self,
+        *,
+        post_id: str,
+        query: t.GetPostPollQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetPostPollResponse:
+        return cast(
+            "t.GetPostPollResponse",
+            await self._transport.asend(
+                operation_id="getPostPoll",
+                path={"postId": post_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_post_review(
         self,
         *,

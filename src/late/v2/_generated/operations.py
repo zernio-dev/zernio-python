@@ -3419,6 +3419,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updatePostCommentSettings": OperationSpec(
         method="PATCH", path="/posts/{postId}/comment-settings"
     ),
+    "getPostPoll": OperationSpec(method="GET", path="/posts/{postId}/poll"),
     "createPostReview": OperationSpec(method="POST", path="/posts/{postId}/reviews"),
     "createPostRetry": OperationSpec(method="POST", path="/posts/{postId}/retries"),
     "createPostPlatformDeletion": OperationSpec(

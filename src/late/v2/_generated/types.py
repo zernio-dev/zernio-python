@@ -2076,6 +2076,8 @@ class AccountHealth(TypedDict, total=False):
     ]
     tokenValid: Required[bool]
     tokenExpiresAt: Required[str | None]
+    tokenExpiresIn: Required[str | None]
+    tokenNeedsRefresh: Required[bool]
     issues: Required[list[str]]
     messagingRestriction: Required[AccountMessagingRestrictionOption1 | None]
     publishingRestriction: Required[AccountHealthPublishingRestrictionOption1 | None]
@@ -16043,6 +16045,11 @@ class InstagramPlatformOptionsAudioConfiguration(TypedDict, total=False):
     videoVolume: int
 
 
+class InstagramPlatformOptionsPoll(TypedDict, total=False):
+    options: Required[list[str]]
+    extendedDuration: bool
+
+
 class InstagramPlatformOptions(TypedDict, total=False):
     contentType: Literal["story"]
     shareToFeed: bool
@@ -16061,6 +16068,7 @@ class InstagramPlatformOptions(TypedDict, total=False):
     brandedContentSponsors: list[str]
     commentsEnabled: bool
     locationId: str
+    poll: InstagramPlatformOptionsPoll
 
 
 class FacebookDestination(TypedDict, total=False):
@@ -18139,7 +18147,9 @@ class InstagramPlatformOptionsOutput(TypedDict, total=False):
     brandedContentSponsors: list[str]
     commentsEnabled: bool
     locationId: str
+    poll: InstagramPlatformOptionsPoll
     droppedCollaborators: list[InstagramPlatformOptionsOutputDroppedCollaboratorsItem]
+    pollNotAttached: bool
 
 
 class FacebookPostLeg(TypedDict, total=False):
@@ -18588,6 +18598,25 @@ class PostCommentSettings(TypedDict, total=False):
     accountId: Required[str]
     platformPostId: Required[str]
     commentsEnabled: Required[bool]
+
+
+class PostPollPollOption1OptionsItem(TypedDict, total=False):
+    text: Required[str]
+    votesPercentage: Required[float]
+
+
+class PostPollPollOption1(TypedDict, total=False):
+    options: Required[list[PostPollPollOption1OptionsItem]]
+    totalVotes: Required[int]
+    expiresAt: Required[str | None]
+
+
+class PostPoll(TypedDict, total=False):
+    postId: Required[str]
+    platform: Required[Literal["instagram"]]
+    accountId: Required[str]
+    platformPostId: Required[str]
+    poll: Required[PostPollPollOption1 | None]
 
 
 class PublishJobResultOption1(TypedDict, total=False):
@@ -26040,6 +26069,7 @@ class GetPostMetricsQuery(TypedDict, total=False):
     changedSince: str
     limit: int
     cursor: str
+    syncStatus: Literal["synced"]
 
 
 class GetPostMetricsResponseMetaMetricsSample(TypedDict, total=False):
@@ -35979,6 +36009,8 @@ CreatePostEditResponse: TypeAlias = PostEditJob
 CreatePostPinResponse: TypeAlias = PostPin
 DeletePostPinResponse: TypeAlias = PostPin
 UpdatePostCommentSettingsResponse: TypeAlias = PostCommentSettings
+GetPostPollQuery: TypeAlias = ListEmailSignaturesQuery
+GetPostPollResponse: TypeAlias = PostPoll
 CreatePostReviewResponse: TypeAlias = Post
 CreatePostRetryResponse: TypeAlias = PublishJob
 CreatePostPlatformDeletionResponse: TypeAlias = PostUnpublishJob
@@ -38729,6 +38761,8 @@ __all__ = [
     "GetPostMetricsResponse",
     "GetPostMetricsResponseMeta",
     "GetPostMetricsResponseMetaMetricsSample",
+    "GetPostPollQuery",
+    "GetPostPollResponse",
     "GetPostQuery",
     "GetPostResponse",
     "GetPostWindowResponse",
@@ -38966,6 +39000,7 @@ __all__ = [
     "InstagramPlatformOptionsAudioConfiguration",
     "InstagramPlatformOptionsOutput",
     "InstagramPlatformOptionsOutputDroppedCollaboratorsItem",
+    "InstagramPlatformOptionsPoll",
     "InstagramPlatformOptionsProductTagsItem",
     "InstagramPlatformOptionsTrialParams",
     "InstagramPlatformOptionsUserTagsItem",
@@ -40032,6 +40067,9 @@ __all__ = [
     "PostPlatformDeletedWebhook",
     "PostPlatformFailedWebhook",
     "PostPlatformPublishedWebhook",
+    "PostPoll",
+    "PostPollPollOption1",
+    "PostPollPollOption1OptionsItem",
     "PostPublishedWebhook",
     "PostReaction",
     "PostReactionFrom",

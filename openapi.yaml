@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261214.120800"
+  version: "1.20261214.130658"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -17932,6 +17932,24 @@ components:
             - Stories and individual carousel slides are unsupported (a Story with locationId is rejected with a 400).
             - A Page without location data, or that does not exist, fails the post with a user error at publish time.
           example: '105890561436614'
+        poll:
+          type: object
+          readOnly: true
+          required: [options]
+          additionalProperties: false
+          description: 'Output only. The poll a post created through API v2 sends under its caption. Create polls with `POST /v2/posts` and read the votes with `GET /v2/posts/{postId}/poll`.'
+          properties:
+            options:
+              type: array
+              minItems: 2
+              maxItems: 4
+              items: { type: string, minLength: 1 }
+            extendedDuration:
+              type: boolean
+        pollNotAttached:
+          type: boolean
+          readOnly: true
+          description: 'Output only. Set to true by Zernio when Instagram published the post without the poll it was sent.'
       description: Feed aspect ratio 0.5625-1.91, carousels up to 20 items, stories require media (no captions). User tag coordinates 0.0-1.0 from top-left. Images over 8 MB and videos over platform limits are auto-compressed.
 
     InstagramMediaCollaborator:
