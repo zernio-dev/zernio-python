@@ -21705,6 +21705,13 @@ class CreateConnectionBodyOption40(TypedDict, total=False):
     reconnectAccountId: str
     redirectUrl: str
     hostedSelection: bool
+    force: bool
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    access: Literal["ads", "ads_read"]
 
 
 class CreateConnectionBodyOption41(TypedDict, total=False):
@@ -21714,6 +21721,16 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     adAccountIds: list[str]
     reconnectAccountId: str
     redirectUrl: str
+    hostedSelection: bool
+    force: bool
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    access: Literal["ads", "ads_read", "ads_only"]
+    postingPlatform: Literal["facebook", "instagram"]
+    rebind: bool
     loginMode: Literal["business"]
     pageId: str
     permissionLevel: Literal["full", "advertise"]
@@ -21723,6 +21740,11 @@ class CreateConnectionBodyOption42(TypedDict, total=False):
     platform: Required[Literal["tiktokads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
     accountId: str
     adAccountIds: list[str]
     access: Literal["ads", "ads_read"]
@@ -21732,6 +21754,11 @@ class CreateConnectionBodyOption43(TypedDict, total=False):
     platform: Required[Literal["xads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
     accountId: Required[str]
     access: Literal["ads", "ads_read"]
 
@@ -21740,6 +21767,11 @@ class CreateConnectionBodyOption44(TypedDict, total=False):
     platform: Required[Literal["googleads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
     adAccountIds: list[str]
     access: Literal["ads", "ads_read"]
 
@@ -21748,6 +21780,11 @@ class CreateConnectionBodyOption45(TypedDict, total=False):
     platform: Required[Literal["redditads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
     adAccountIds: list[str]
 
 
@@ -21755,6 +21792,11 @@ class CreateConnectionBodyOption46(TypedDict, total=False):
     platform: Required[Literal["microsoftads"]]
     profileId: Required[str]
     redirectUrl: Required[str]
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
     adAccountIds: list[str]
     identityProvider: Literal["microsoft", "google"]
     access: Literal["ads", "ads_read"]
@@ -21764,6 +21806,11 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
     platform: Required[Literal["snapchatads"]]
     profileId: Required[str]
     redirectUrl: str
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
     adAccountIds: list[str]
     access: Literal["ads", "ads_read"]
     accessToken: str
