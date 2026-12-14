@@ -7325,6 +7325,7 @@ class CampaignListItemAdSetsItem(TypedDict, total=False):
     metrics: Required[CampaignListItemMetrics]
     previousMetrics: CampaignListItemMetrics
     daily: list[CampaignListItemDailyItem]
+    results: dict[str, float]
     ads: list[CampaignListItemAdSetsItemAdsItem]
 
 
@@ -7341,6 +7342,7 @@ class CampaignListItem(TypedDict, total=False):
     metrics: CampaignListItemMetrics
     previousMetrics: CampaignListItemMetrics
     daily: list[CampaignListItemDailyItem]
+    results: dict[str, float]
     adSets: list[CampaignListItemAdSetsItem]
 
 
@@ -32718,7 +32720,7 @@ class ListLogsQuery(TypedDict, total=False):
     cursor: str
     fromDate: str
     toDate: str
-    type: Required[str]
+    type: str
     status: str
     excludeStatus: str
     platform: str

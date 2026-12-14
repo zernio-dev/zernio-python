@@ -39491,7 +39491,7 @@ class LogsNamespace:
         self._transport = transport
 
     def list_logs(
-        self, *, query: t.ListLogsQuery, **options: Unpack[CallOptions]
+        self, *, query: t.ListLogsQuery | None = None, **options: Unpack[CallOptions]
     ) -> t.ListLogsResponse:
         return cast(
             "t.ListLogsResponse",
@@ -39499,7 +39499,7 @@ class LogsNamespace:
         )
 
     async def alist_logs(
-        self, *, query: t.ListLogsQuery, **options: Unpack[CallOptions]
+        self, *, query: t.ListLogsQuery | None = None, **options: Unpack[CallOptions]
     ) -> t.ListLogsResponse:
         return cast(
             "t.ListLogsResponse",
@@ -39509,7 +39509,7 @@ class LogsNamespace:
         )
 
     def list_logs_all(
-        self, *, query: t.ListLogsQuery, **options: Unpack[CallOptions]
+        self, *, query: t.ListLogsQuery | None = None, **options: Unpack[CallOptions]
     ) -> Iterator[t.ListLogsItem]:
         return cast(
             "Iterator[t.ListLogsItem]",
@@ -39519,7 +39519,7 @@ class LogsNamespace:
         )
 
     def alist_logs_all(
-        self, *, query: t.ListLogsQuery, **options: Unpack[CallOptions]
+        self, *, query: t.ListLogsQuery | None = None, **options: Unpack[CallOptions]
     ) -> AsyncIterator[t.ListLogsItem]:
         return cast(
             "AsyncIterator[t.ListLogsItem]",
