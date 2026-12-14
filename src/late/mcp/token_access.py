@@ -198,21 +198,44 @@ def allows(
     return not (writes and group != _PUBLIC and access.read_only)
 
 
+def allows_any_group(
+    access: CallerAccess,
+    *,
+    scopes: Sequence[str],
+    write: bool,
+    groups: Sequence[str],
+    api_key_only: bool = False,
+    group_write: bool | None = None,
+) -> bool:
+    """`allows` for an operation that takes any one of `groups`, as the API checks it."""
+    return any(
+        allows(
+            access,
+            scopes=scopes,
+            write=write,
+            group=group,
+            api_key_only=api_key_only,
+            group_write=group_write,
+        )
+        for group in groups or (None,)
+    )
+
+
 def tool_reachable(
     tool: Tool,
     access: CallerAccess,
     scopes_by_tool: Mapping[str, Sequence[str]],
-    groups_by_tool: Mapping[str, str] | None = None,
+    groups_by_tool: Mapping[str, Sequence[str]] | None = None,
     key_only_tools: Container[str] = (),
     group_reads: Container[str] | None = None,
 ) -> bool:
     if access.sees_everything:
         return True
-    return allows(
+    return allows_any_group(
         access,
         scopes=declared_scopes(tool, scopes_by_tool),
         write=is_write(tool),
-        group=(groups_by_tool or {}).get(tool.name),
+        groups=(groups_by_tool or {}).get(tool.name, ()),
         api_key_only=tool.name in key_only_tools,
         group_write=None if group_reads is None else tool.name not in group_reads,
     )
@@ -221,7 +244,7 @@ def tool_reachable(
 def caller_reaches_tool(
     tool: Tool,
     scopes_by_tool: Mapping[str, Sequence[str]],
-    groups_by_tool: Mapping[str, str] | None = None,
+    groups_by_tool: Mapping[str, Sequence[str]] | None = None,
     key_only_tools: Container[str] = (),
     group_reads: Container[str] | None = None,
 ) -> bool:
@@ -233,7 +256,7 @@ def caller_reaches_tool(
 def reachable_tools(
     tools: Iterable[Tool],
     scopes_by_tool: Mapping[str, Sequence[str]],
-    groups_by_tool: Mapping[str, str] | None = None,
+    groups_by_tool: Mapping[str, Sequence[str]] | None = None,
     key_only_tools: Container[str] = (),
     group_reads: Container[str] | None = None,
 ) -> list[Tool]:
@@ -257,7 +280,7 @@ class HideUnreachableToolsMiddleware(Middleware):
         self,
         *,
         scopes_by_tool: Mapping[str, Sequence[str]] | None = None,
-        groups_by_tool: Mapping[str, str] | None = None,
+        groups_by_tool: Mapping[str, Sequence[str]] | None = None,
         key_only_tools: Container[str] = (),
         group_reads: Container[str] | None = None,
     ) -> None:

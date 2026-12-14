@@ -38,8 +38,9 @@ class Operation:
     parameters: tuple[JsonObject, ...]
     request_body: JsonObject | None
     body_required: bool
-    # x-resource-group: the group (or admin-plane/public class) the API checks; None when it varies per request.
-    resource_group: str | None = None
+    # The groups (or admin-plane/public class) the API checks, any one of them enough:
+    # x-resource-group-any-of, else the single x-resource-group. Empty when it varies per request.
+    resource_groups: tuple[str, ...] = ()
     # x-api-key-only: the API refuses every OAuth token (the billing plan and card operations).
     api_key_only: bool = False
 
@@ -132,10 +133,12 @@ def _operation_from(raw: JsonObject, *, method: str, path: str) -> Operation:
         parameters=tuple(p for p in raw.get("parameters") or () if "in" in p),
         request_body=body_schema if isinstance(body_schema, dict) else None,
         body_required=bool(body.get("required")) and isinstance(body_schema, dict),
-        resource_group=_text_or_none(raw.get("x-resource-group")),
+        resource_groups=_resource_groups_of(raw),
         api_key_only=raw.get("x-api-key-only") is True,
     )
 
 
-def _text_or_none(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
+def _resource_groups_of(raw: JsonObject) -> tuple[str, ...]:
+    any_of = raw.get("x-resource-group-any-of")
+    declared = any_of if isinstance(any_of, list) else [raw.get("x-resource-group")]
+    return tuple(group for group in declared if isinstance(group, str) and group)

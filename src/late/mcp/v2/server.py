@@ -27,7 +27,7 @@ from late.mcp.middleware import (
 from late.mcp.middleware.feedback_source import with_feedback_source_in_body
 from late.mcp.token_access import (
     HideUnreachableToolsMiddleware,
-    allows,
+    allows_any_group,
     caller_access,
 )
 from late.mcp.v2.apps import APP_TOOLS, app_tool_names, register_v2_apps
@@ -336,11 +336,11 @@ def caller_reaches_operation(spec: LoadedSpec) -> Callable[[object], bool]:
         operation = spec.operations.get(operation_id) if isinstance(operation_id, str) else None
         if operation is None:
             return True
-        return allows(
+        return allows_any_group(
             access,
             scopes=operation.oauth_scopes,
             write=not is_read_only(operation),
-            group=operation.resource_group,
+            groups=operation.resource_groups,
             api_key_only=operation.api_key_only,
             group_write=not group_reads(operation),
         )
@@ -438,9 +438,9 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
     server.add_middleware(
         HideUnreachableToolsMiddleware(
             groups_by_tool={
-                tool_name(op.operation_id): op.resource_group
+                tool_name(op.operation_id): op.resource_groups
                 for op in spec.operations.values()
-                if op.resource_group
+                if op.resource_groups
             },
             key_only_tools=frozenset(
                 tool_name(op.operation_id) for op in spec.operations.values() if op.api_key_only
