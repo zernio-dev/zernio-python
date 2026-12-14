@@ -1944,6 +1944,8 @@ class ConnectionOptionsOption1Item(TypedDict, total=False):
         ]
     ]
     detail: Required[str | None]
+    pictureUrl: Required[str | None]
+    metadata: Required[ConnectionOptionMetadata]
 
 
 class ConnectionErrorOption1(TypedDict, total=False):
@@ -1970,6 +1972,30 @@ class Connection(TypedDict, total=False):
     createdAt: Required[str]
     expiresAt: Required[str]
     authUrl: str
+
+
+class ConnectionOptionMetadata(TypedDict, total=False):
+    username: str
+    category: str
+    followers: float
+    tasks: list[str]
+    instagramAccountId: str
+    accountId: str
+    googleAccountId: str
+    googleAccountName: str
+    storeCode: str
+    websiteUrl: str
+    industry: str
+    description: str
+    url: str
+    wabaId: str
+    wabaName: str
+    qualityRating: str
+    nameStatus: str
+    messagingLimitTier: str
+    status: str
+    codeVerificationStatus: str
+    platformType: str
 
 
 class WhatsAppSdkConfig(TypedDict, total=False):
@@ -37058,6 +37084,7 @@ __all__ = [
     "ConnectionDomain",
     "ConnectionDomainRecordsItem",
     "ConnectionErrorOption1",
+    "ConnectionOptionMetadata",
     "ConnectionOptionsOption1Item",
     "ConnectionSettings",
     "ConnectionSettingsWelcomeScreen",
