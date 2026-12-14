@@ -6438,6 +6438,9 @@ class CampaignResultsUploadJobResult(TypedDict, total=False):
     rowsMatched: Required[float]
     rowsUnmatched: Required[float]
     unmatched: Required[list[JsonValue]]
+    source: Required[str]
+    createdAt: Required[str]
+    completedAt: Required[str | None]
 
 
 class CampaignResultsUploadJob(TypedDict, total=False):
@@ -23905,10 +23908,15 @@ class SearchAdLibraryQuery(TypedDict, total=False):
     includeMedia: bool
 
 
+class SearchAdLibraryResponseMeta(TypedDict, total=False):
+    total: Required[float | None]
+
+
 class SearchAdLibraryResponse(TypedDict, total=False):
     data: Required[list[JsonValue]]
     pagination: Required[ProfileLookupOption1Pagination]
     platform: Required[Literal["meta", "linkedin"]]
+    meta: Required[SearchAdLibraryResponseMeta]
 
 
 class ListAccountLeadFormsQuery(TypedDict, total=False):
@@ -23918,9 +23926,15 @@ class ListAccountLeadFormsQuery(TypedDict, total=False):
     pageId: str
 
 
+class ListAccountLeadFormsResponseMeta(TypedDict, total=False):
+    platform: Required[Literal["facebook", "linkedin", "tiktok"]]
+    pageId: Required[str | None]
+
+
 class ListAccountLeadFormsResponse(TypedDict, total=False):
     data: Required[list[dict[str, JsonValue]]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAccountLeadFormsResponseMeta]
 
 
 class CreateAccountLeadFormResponseOption1(TypedDict, total=False):
@@ -24033,6 +24047,19 @@ class ListAdAccountSmartPlusReviewsResponseMetaCounts(TypedDict, total=False):
     failed: Required[float]
 
 
+class ListAdAccountSmartPlusReviewsResponseMetaListingErrorOption1(
+    TypedDict, total=False
+):
+    tiktokCode: Required[float | None]
+    message: Required[str]
+
+
+class ListAdAccountSmartPlusReviewsResponseMetaListing(TypedDict, total=False):
+    readAt: Required[str]
+    source: Required[Literal["fresh", "fallback"]]
+    error: Required[ListAdAccountSmartPlusReviewsResponseMetaListingErrorOption1 | None]
+
+
 class ListAdAccountSmartPlusReviewsResponseMeta(TypedDict, total=False):
     totalSmartPlusAds: Required[float]
     incomplete: Required[bool]
@@ -24041,6 +24068,11 @@ class ListAdAccountSmartPlusReviewsResponseMeta(TypedDict, total=False):
     counts: Required[ListAdAccountSmartPlusReviewsResponseMetaCounts]
     pendingSmartPlusAdIds: Required[list[str]]
     failedSmartPlusAds: Required[list[JsonValue]]
+    listing: Required[ListAdAccountSmartPlusReviewsResponseMetaListing]
+    reviewError: Required[
+        ListAdAccountSmartPlusReviewsResponseMetaListingErrorOption1 | None
+    ]
+    refreshState: Required[Literal["ok", "paused", "refused", "error"]]
 
 
 class ListAdAccountSmartPlusReviewsResponse(TypedDict, total=False):
@@ -24422,6 +24454,11 @@ class ListCatalogProductsQuery(TypedDict, total=False):
     retailerId: str
 
 
+class ListCatalogProductsResponse(TypedDict, total=False):
+    data: Required[list[dict[str, JsonValue]]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class CreateCatalogProductBody(TypedDict, total=False):
     name: str
     description: str
@@ -24606,6 +24643,33 @@ class StartManagedAdAccountMerchantCenterBody(TypedDict, total=False):
     feedUrl: str
     contentLanguage: str
     targetCountries: Required[list[str]]
+
+
+class StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1OneClickOption1(
+    TypedDict, total=False
+):
+    enableUrl: Required[str]
+
+
+class StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1(
+    TypedDict, total=False
+):
+    merchantId: Required[str]
+    websiteUrl: Required[str]
+    status: Required[Literal["verify_website", "linking", "ready"]]
+    verification: Required[ManagedMerchantCenterMerchantCenterOption1Verification]
+    feedUrl: Required[str]
+    lastError: Required[str | None]
+    oneClick: (
+        StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1OneClickOption1
+        | None
+    )
+
+
+class StartManagedAdAccountMerchantCenterResponse(TypedDict, total=False):
+    merchantCenter: Required[
+        StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1 | None
+    ]
 
 
 class CreateManagedAdReviewDisputeBody(TypedDict, total=False):
@@ -25024,6 +25088,7 @@ class ListAdAccountSearchTermsQuery(TypedDict, total=False):
 class ListAdAccountSearchTermsResponse(TypedDict, total=False):
     data: Required[list[AdSearchTerm]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
 class ListAdAccountLocalServicesLeadsQuery(TypedDict, total=False):
@@ -35380,7 +35445,7 @@ OpenedManagedAdAccount: TypeAlias = (
     OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
 )
 ManagedAdAccountConversions: TypeAlias = (
-    ManagedAdBudgetAccountsItemConversionsOption1Option1
+    OpenedManagedAdAccountOption1ConversionsOption1
     | OpenedManagedAdAccountOption1ConversionsOption2
     | OpenedManagedAdAccountOption1ConversionsOption3
 )
@@ -35979,7 +36044,6 @@ ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuer
 CreateCatalogResponse: TypeAlias = dict[str, JsonValue]
 GetCatalogResponse: TypeAlias = dict[str, JsonValue]
 DeleteCatalogQuery: TypeAlias = GetCatalogQuery
-ListCatalogProductsResponse: TypeAlias = ListAccountLeadFormsResponse
 ListCatalogProductsItem: TypeAlias = dict[str, JsonValue]
 CreateCatalogProductQuery: TypeAlias = GetCatalogQuery
 CreateCatalogProductResponse: TypeAlias = dict[str, JsonValue]
@@ -36023,7 +36087,6 @@ GetManagedAdsCapabilitiesResponse: TypeAlias = ManagedAdsCapabilities
 GetManagedAdAccountPageResponse: TypeAlias = ManagedAdAccountPage
 StartManagedAdAccountPageShareResponse: TypeAlias = ManagedAdAccountPageConnection
 GetManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
-StartManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
 GetAdAccountAppAuthorizationQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountAppAuthorizationResponse: TypeAlias = ManagedAppAuthorization
 CreateManagedAdReviewRecheckResponse: TypeAlias = ManagedAdReviewRecheckJob
@@ -40139,6 +40202,7 @@ __all__ = [
     "ListAccountLeadFormsItem",
     "ListAccountLeadFormsQuery",
     "ListAccountLeadFormsResponse",
+    "ListAccountLeadFormsResponseMeta",
     "ListAccountMentionsItem",
     "ListAccountMentionsQuery",
     "ListAccountMentionsResponse",
@@ -40248,6 +40312,8 @@ __all__ = [
     "ListAdAccountSmartPlusReviewsResponse",
     "ListAdAccountSmartPlusReviewsResponseMeta",
     "ListAdAccountSmartPlusReviewsResponseMetaCounts",
+    "ListAdAccountSmartPlusReviewsResponseMetaListing",
+    "ListAdAccountSmartPlusReviewsResponseMetaListingErrorOption1",
     "ListAdAccountStudiesItem",
     "ListAdAccountStudiesQuery",
     "ListAdAccountStudiesResponse",
@@ -41416,6 +41482,7 @@ __all__ = [
     "SearchAdLibraryItem",
     "SearchAdLibraryQuery",
     "SearchAdLibraryResponse",
+    "SearchAdLibraryResponseMeta",
     "SearchAddressBookPeopleQuery",
     "SearchAddressBookPeopleResponse",
     "SearchAddressBookPeopleResponseSourcesItem",
@@ -41555,6 +41622,8 @@ __all__ = [
     "StartGoogleBusinessVerificationResponse",
     "StartManagedAdAccountMerchantCenterBody",
     "StartManagedAdAccountMerchantCenterResponse",
+    "StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1",
+    "StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1OneClickOption1",
     "StartManagedAdAccountPageShareBody",
     "StartManagedAdAccountPageShareResponse",
     "StartWhatsAppCallerIdVerificationBody",
