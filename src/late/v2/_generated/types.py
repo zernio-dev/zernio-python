@@ -18672,6 +18672,8 @@ class Post(TypedDict, total=False):
             | SlackPostLeg
         ]
     ]
+    recycling: Required[PostRecycling]
+    recycledFromPostId: Required[str | None]
     createdAt: Required[str]
     updatedAt: Required[str]
     metadata: dict[str, JsonValue]
@@ -19182,6 +19184,20 @@ class SlackPostLeg(TypedDict, total=False):
     platformOptions: SlackPlatformOptions
 
 
+class PostRecycling(TypedDict, total=False):
+    enabled: Required[bool]
+    gap: Required[float | None]
+    gapFreq: Required[Literal["week", "month"]]
+    startDate: Required[str | None]
+    expireCount: Required[float | None]
+    expireDate: Required[str | None]
+    recycleCount: Required[float]
+    nextRecycleAt: Required[str | None]
+    lastRecycledAt: Required[str | None]
+    contentVariations: Required[list[str]]
+    contentVariationIndex: Required[float]
+
+
 class PostValidationIssuesItem(TypedDict, total=False):
     severity: Required[Literal["error", "warning"]]
     platform: Required[str]
@@ -19198,12 +19214,19 @@ class PostValidationDestinationsItem(TypedDict, total=False):
     platform: Required[str]
     accountId: Required[str | None]
     characters: Required[PostValidationDestinationsItemCharactersOption1 | None]
+    tiktokDirectPost: Required[TikTokDirectPostPreview | None]
 
 
 class PostValidation(TypedDict, total=False):
     valid: Required[bool]
     issues: Required[list[PostValidationIssuesItem]]
     destinations: Required[list[PostValidationDestinationsItem]]
+
+
+class TikTokDirectPostPreview(TypedDict, total=False):
+    canPublish: Required[bool]
+    alreadyPostedToday: Required[bool | None]
+    reason: Required[str]
 
 
 class HiddenPost(TypedDict, total=False):
@@ -40915,6 +40938,7 @@ __all__ = [
     "PostReaction",
     "PostReactionFrom",
     "PostRecycledWebhook",
+    "PostRecycling",
     "PostRecyclingUpdate",
     "PostScheduledWebhook",
     "PostScheduledWebhookData",
@@ -41436,6 +41460,7 @@ __all__ = [
     "ThreadsDestinationToCheck",
     "ThreadsPlatformOptions",
     "ThreadsPostLeg",
+    "TikTokDirectPostPreview",
     "TikTokPlatformOptions",
     "TikTokPlatformOptionsMusicSoundInfo",
     "TiktokDestination",
