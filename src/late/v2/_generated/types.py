@@ -1392,6 +1392,10 @@ class ErrorErrorDetailsOption14(TypedDict, total=False):
     ]
     dashboardUrl: str
     canAddCard: bool
+    hasPaymentMethod: bool
+    freeTierAccountLimit: float
+    currentAccountCount: float
+    effectiveAccountLimit: float
     nextAction: (
         ErrorErrorDetailsOption14NextActionOption1
         | ErrorErrorDetailsOption14NextActionOption2
