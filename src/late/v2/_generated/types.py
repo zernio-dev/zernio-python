@@ -27089,6 +27089,10 @@ class GetPostMetricsQuery(TypedDict, total=False):
     cursor: str
     syncStatus: Literal["synced"]
     samplesLimit: int
+    minAuthenticityScore: int
+    maxAuthenticityScore: int
+    scoredFrom: str
+    scoredTo: str
 
 
 class GetPostMetricsResponseMetaMetricsSample(TypedDict, total=False):
