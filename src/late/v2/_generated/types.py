@@ -12632,6 +12632,7 @@ class StoreOrder(TypedDict, total=False):
     billingAddress: Required[StoreAddress | None]
     shippingAddress: Required[StoreAddress | None]
     buyerNote: Required[str | None]
+    tags: Required[list[str]]
     attribution: Required[StoreOrderAttribution]
     lineItems: Required[list[StoreOrderLineItemsItem]]
     shippingLines: Required[list[StoreOrderShippingLinesItem]]
@@ -17192,6 +17193,7 @@ class TwitterPlatformOptions(TypedDict, total=False):
     article: TwitterPlatformOptionsArticle
     replyToTweetId: str
     quoteTweetId: str
+    communityId: str
     replySettings: Literal["following", "mentionedUsers", "subscribers", "verified"]
     threadItems: list[TwitterPlatformOptionsThreadItemsItem]
     poll: TwitterPlatformOptionsPoll
@@ -31332,7 +31334,8 @@ class UpdateStoreOrderBodyShippingAddress(TypedDict, total=False):
 
 
 class UpdateStoreOrderBody(TypedDict, total=False):
-    shippingAddress: Required[UpdateStoreOrderBodyShippingAddress]
+    shippingAddress: UpdateStoreOrderBodyShippingAddress
+    tags: ChangeCollectionProductsBody
 
 
 class ValidateStoreOrderRefundBodyLineItemsItem(TypedDict, total=False):
