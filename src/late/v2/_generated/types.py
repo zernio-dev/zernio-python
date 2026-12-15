@@ -28077,6 +28077,7 @@ class ListAutomationsQuery(TypedDict, total=False):
     adAccountId: str
     status: Literal["draft", "active", "paused"]
     q: str
+    include: str
 
 
 class ListAutomationsResponse(TypedDict, total=False):
