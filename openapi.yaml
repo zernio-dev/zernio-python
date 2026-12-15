@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.105535"
+  version: "1.20261215.110017"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -132282,9 +132282,12 @@ paths:
       tags: [Conversions]
       summary: Turn on server-side tracking for a website
       description: >
-        Creates a tracking site. With `storeAccountId`, Zernio installs its tag on the connected Shopify, WordPress
-        (WooCommerce), Wix or Webflow store. With only `url`, paste the returned `install.snippet` into the site. Adding a
-        `url` the profile already tracks returns that site and its snippet instead of creating a second one.
+        Creates a tracking site. With `storeAccountId`, Zernio installs its tag on the connected Shopify, WordPress, Wix
+        or Webflow site. A WordPress site needs no WooCommerce.
+
+
+        With only `url`, paste the returned `install.snippet` into the site. Adding a `url` the profile already tracks
+        returns that site and its snippet instead of creating a second one.
 
 
         Without `adAccounts`, the ad accounts you picked for each connection get a forwarding rule, so website
