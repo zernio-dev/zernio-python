@@ -36451,25 +36451,35 @@ class ConversationsNamespace:
         )
 
     def get_conversation(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.GetConversationQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetConversationResponse:
         return cast(
             "t.GetConversationResponse",
             self._transport.send(
                 operation_id="getConversation",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def aget_conversation(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.GetConversationQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetConversationResponse:
         return cast(
             "t.GetConversationResponse",
             await self._transport.asend(
                 operation_id="getConversation",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
@@ -36478,6 +36488,7 @@ class ConversationsNamespace:
         self,
         *,
         conversation_id: str,
+        query: t.UpdateConversationQuery | None = None,
         body: t.UpdateConversationBody,
         **options: Unpack[CallOptions],
     ) -> t.UpdateConversationResponse:
@@ -36486,6 +36497,7 @@ class ConversationsNamespace:
             self._transport.send(
                 operation_id="updateConversation",
                 path={"conversationId": conversation_id},
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -36495,6 +36507,7 @@ class ConversationsNamespace:
         self,
         *,
         conversation_id: str,
+        query: t.UpdateConversationQuery | None = None,
         body: t.UpdateConversationBody,
         **options: Unpack[CallOptions],
     ) -> t.UpdateConversationResponse:
@@ -36503,55 +36516,76 @@ class ConversationsNamespace:
             await self._transport.asend(
                 operation_id="updateConversation",
                 path={"conversationId": conversation_id},
+                query=query,
                 body=body,
                 options=options,
             ),
         )
 
     def delete_conversation(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.DeleteConversationQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteConversationResponse:
         return cast(
             "t.DeleteConversationResponse",
             self._transport.send(
                 operation_id="deleteConversation",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def adelete_conversation(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.DeleteConversationQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteConversationResponse:
         return cast(
             "t.DeleteConversationResponse",
             await self._transport.asend(
                 operation_id="deleteConversation",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     def get_messenger_contact(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.GetMessengerContactQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetMessengerContactResponse:
         return cast(
             "t.GetMessengerContactResponse",
             self._transport.send(
                 operation_id="getMessengerContact",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def aget_messenger_contact(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.GetMessengerContactQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetMessengerContactResponse:
         return cast(
             "t.GetMessengerContactResponse",
             await self._transport.asend(
                 operation_id="getMessengerContact",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
@@ -36625,49 +36659,69 @@ class ConversationsNamespace:
         )
 
     def create_conversation_read(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.CreateConversationReadQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreateConversationReadResponse:
         return cast(
             "t.CreateConversationReadResponse",
             self._transport.send(
                 operation_id="createConversationRead",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def acreate_conversation_read(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.CreateConversationReadQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreateConversationReadResponse:
         return cast(
             "t.CreateConversationReadResponse",
             await self._transport.asend(
                 operation_id="createConversationRead",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     def create_typing_indicator(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.CreateTypingIndicatorQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreateTypingIndicatorResponse:
         return cast(
             "t.CreateTypingIndicatorResponse",
             self._transport.send(
                 operation_id="createTypingIndicator",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def acreate_typing_indicator(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.CreateTypingIndicatorQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreateTypingIndicatorResponse:
         return cast(
             "t.CreateTypingIndicatorResponse",
             await self._transport.asend(
                 operation_id="createTypingIndicator",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
@@ -36676,6 +36730,7 @@ class ConversationsNamespace:
         self,
         *,
         conversation_id: str,
+        query: t.CreateThreadControlChangeQuery | None = None,
         body: t.CreateThreadControlChangeBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateThreadControlChangeResponse:
@@ -36684,6 +36739,7 @@ class ConversationsNamespace:
             self._transport.send(
                 operation_id="createThreadControlChange",
                 path={"conversationId": conversation_id},
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -36693,6 +36749,7 @@ class ConversationsNamespace:
         self,
         *,
         conversation_id: str,
+        query: t.CreateThreadControlChangeQuery | None = None,
         body: t.CreateThreadControlChangeBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateThreadControlChangeResponse:
@@ -36701,6 +36758,7 @@ class ConversationsNamespace:
             await self._transport.asend(
                 operation_id="createThreadControlChange",
                 path={"conversationId": conversation_id},
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -36711,6 +36769,7 @@ class ConversationsNamespace:
         *,
         conversation_id: str,
         message_id: str,
+        query: t.UpdateMessageQuery | None = None,
         body: t.UpdateMessageBody,
         **options: Unpack[CallOptions],
     ) -> t.UpdateMessageResponse:
@@ -36719,6 +36778,7 @@ class ConversationsNamespace:
             self._transport.send(
                 operation_id="updateMessage",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -36729,6 +36789,7 @@ class ConversationsNamespace:
         *,
         conversation_id: str,
         message_id: str,
+        query: t.UpdateMessageQuery | None = None,
         body: t.UpdateMessageBody,
         **options: Unpack[CallOptions],
     ) -> t.UpdateMessageResponse:
@@ -36737,31 +36798,44 @@ class ConversationsNamespace:
             await self._transport.asend(
                 operation_id="updateMessage",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 body=body,
                 options=options,
             ),
         )
 
     def delete_message(
-        self, *, conversation_id: str, message_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        message_id: str,
+        query: t.DeleteMessageQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteMessageResponse:
         return cast(
             "t.DeleteMessageResponse",
             self._transport.send(
                 operation_id="deleteMessage",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def adelete_message(
-        self, *, conversation_id: str, message_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        message_id: str,
+        query: t.DeleteMessageQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteMessageResponse:
         return cast(
             "t.DeleteMessageResponse",
             await self._transport.asend(
                 operation_id="deleteMessage",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 options=options,
             ),
         )
@@ -36771,6 +36845,7 @@ class ConversationsNamespace:
         *,
         conversation_id: str,
         message_id: str,
+        query: t.CreateMessageReactionQuery | None = None,
         body: t.CreateMessageReactionBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateMessageReactionResponse:
@@ -36779,6 +36854,7 @@ class ConversationsNamespace:
             self._transport.send(
                 operation_id="createMessageReaction",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -36789,6 +36865,7 @@ class ConversationsNamespace:
         *,
         conversation_id: str,
         message_id: str,
+        query: t.CreateMessageReactionQuery | None = None,
         body: t.CreateMessageReactionBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateMessageReactionResponse:
@@ -36797,31 +36874,44 @@ class ConversationsNamespace:
             await self._transport.asend(
                 operation_id="createMessageReaction",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 body=body,
                 options=options,
             ),
         )
 
     def delete_message_reaction(
-        self, *, conversation_id: str, message_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        message_id: str,
+        query: t.DeleteMessageReactionQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteMessageReactionResponse:
         return cast(
             "t.DeleteMessageReactionResponse",
             self._transport.send(
                 operation_id="deleteMessageReaction",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def adelete_message_reaction(
-        self, *, conversation_id: str, message_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        message_id: str,
+        query: t.DeleteMessageReactionQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteMessageReactionResponse:
         return cast(
             "t.DeleteMessageReactionResponse",
             await self._transport.asend(
                 operation_id="deleteMessageReaction",
                 path={"conversationId": conversation_id, "messageId": message_id},
+                query=query,
                 options=options,
             ),
         )
@@ -36832,6 +36922,7 @@ class ConversationsNamespace:
         conversation_id: str,
         message_id: str,
         index: str,
+        query: t.GetMessageAttachmentQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.GetMessageAttachmentResponse:
         return cast(
@@ -36843,6 +36934,7 @@ class ConversationsNamespace:
                     "messageId": message_id,
                     "index": index,
                 },
+                query=query,
                 options=options,
             ),
         )
@@ -36853,6 +36945,7 @@ class ConversationsNamespace:
         conversation_id: str,
         message_id: str,
         index: str,
+        query: t.GetMessageAttachmentQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.GetMessageAttachmentResponse:
         return cast(
@@ -36864,30 +36957,41 @@ class ConversationsNamespace:
                     "messageId": message_id,
                     "index": index,
                 },
+                query=query,
                 options=options,
             ),
         )
 
     def list_conversation_labels(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.ListConversationLabelsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListConversationLabelsResponse:
         return cast(
             "t.ListConversationLabelsResponse",
             self._transport.send(
                 operation_id="listConversationLabels",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def alist_conversation_labels(
-        self, *, conversation_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        query: t.ListConversationLabelsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListConversationLabelsResponse:
         return cast(
             "t.ListConversationLabelsResponse",
             await self._transport.asend(
                 operation_id="listConversationLabels",
                 path={"conversationId": conversation_id},
+                query=query,
                 options=options,
             ),
         )
@@ -36896,6 +37000,7 @@ class ConversationsNamespace:
         self,
         *,
         conversation_id: str,
+        query: t.CreateConversationLabelQuery | None = None,
         body: t.CreateConversationLabelBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateConversationLabelResponse:
@@ -36904,6 +37009,7 @@ class ConversationsNamespace:
             self._transport.send(
                 operation_id="createConversationLabel",
                 path={"conversationId": conversation_id},
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -36913,6 +37019,7 @@ class ConversationsNamespace:
         self,
         *,
         conversation_id: str,
+        query: t.CreateConversationLabelQuery | None = None,
         body: t.CreateConversationLabelBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateConversationLabelResponse:
@@ -36921,31 +37028,44 @@ class ConversationsNamespace:
             await self._transport.asend(
                 operation_id="createConversationLabel",
                 path={"conversationId": conversation_id},
+                query=query,
                 body=body,
                 options=options,
             ),
         )
 
     def delete_conversation_label(
-        self, *, conversation_id: str, label_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        label_id: str,
+        query: t.DeleteConversationLabelQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteConversationLabelResponse:
         return cast(
             "t.DeleteConversationLabelResponse",
             self._transport.send(
                 operation_id="deleteConversationLabel",
                 path={"conversationId": conversation_id, "labelId": label_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def adelete_conversation_label(
-        self, *, conversation_id: str, label_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        conversation_id: str,
+        label_id: str,
+        query: t.DeleteConversationLabelQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteConversationLabelResponse:
         return cast(
             "t.DeleteConversationLabelResponse",
             await self._transport.asend(
                 operation_id="deleteConversationLabel",
                 path={"conversationId": conversation_id, "labelId": label_id},
+                query=query,
                 options=options,
             ),
         )
