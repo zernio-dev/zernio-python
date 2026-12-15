@@ -9454,6 +9454,7 @@ class AutomationRunWorkflowWaitingForOption1(TypedDict, total=False):
 
 
 class AutomationRunWorkflow(TypedDict, total=False):
+    state: Required[Literal["running", "waiting"] | None]
     waitingFor: Required[AutomationRunWorkflowWaitingForOption1 | None]
     resumeAt: Required[str | None]
     variables: Required[dict[str, JsonValue]]
@@ -10102,6 +10103,7 @@ class AutomationRunDetailWorkflowWaitingForOption1(TypedDict, total=False):
 
 
 class AutomationRunDetailWorkflow(TypedDict, total=False):
+    state: Required[Literal["running", "waiting"] | None]
     waitingFor: Required[AutomationRunDetailWorkflowWaitingForOption1 | None]
     resumeAt: Required[str | None]
     variables: Required[dict[str, JsonValue]]
@@ -28336,14 +28338,17 @@ class GetAutomationDryRunSampleResponse(TypedDict, total=False):
 class ListAutomationRunsQuery(TypedDict, total=False):
     limit: int
     cursor: str
-    status: Literal["live", "paused", "completed", "exited", "failed"]
+    status: Literal[
+        "live", "paused", "completed", "exited", "failed", "running", "waiting"
+    ]
     since: str
     checks: Literal["acted", "all"]
+    include: str
 
 
 class ListAutomationRunsResponse(TypedDict, total=False):
     data: Required[list[AutomationRunOutput]]
-    pagination: Required[ProfileLookupOption1Pagination]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class ListAutomationRunEventsResponse(TypedDict, total=False):
