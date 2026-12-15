@@ -13980,6 +13980,7 @@ class Conversation(TypedDict, total=False):
     participantName: Required[str | None]
     participantUsername: str | None
     participantPicture: Required[str | None]
+    participantVerifiedType: str
     lastMessage: Required[str | None]
     contentNotRetained: Literal[True]
     updatedTime: Required[str]
@@ -14037,6 +14038,7 @@ class ConversationDetail(TypedDict, total=False):
     participantName: str | None
     participantUsername: Required[str | None]
     participantPicture: Required[str | None]
+    participantVerifiedType: str
     participants: Required[list[ConversationDetailParticipantsItem]]
     lastMessage: str | None
     contentNotRetained: Literal[True]
