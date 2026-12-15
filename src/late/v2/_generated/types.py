@@ -1959,6 +1959,12 @@ class ConnectionErrorOption1(TypedDict, total=False):
     message: Required[str]
 
 
+class ConnectionAccessCode(TypedDict, total=False):
+    code: Required[str]
+    botUsername: Required[str]
+    instructions: Required[list[str]]
+
+
 class ConnectionPhoneHandoff(TypedDict, total=False):
     url: str
     openedAt: Required[str | None]
@@ -1983,6 +1989,7 @@ class Connection(TypedDict, total=False):
     createdAt: Required[str]
     expiresAt: Required[str]
     authUrl: str
+    accessCode: ConnectionAccessCode
     phoneHandoff: ConnectionPhoneHandoff
 
 
@@ -21812,12 +21819,6 @@ class CreateConnectionBodyOption20(TypedDict, total=False):
 
 
 class CreateConnectionBodyOption21(TypedDict, total=False):
-    platform: Required[Literal["telegram"]]
-    profileId: Required[str]
-    chatId: Required[str]
-
-
-class CreateConnectionBodyOption22(TypedDict, total=False):
     platform: Required[Literal["applovinads"]]
     profileId: Required[str]
     apiKey: str
@@ -21829,14 +21830,14 @@ class CreateConnectionBodyOption22(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption23(TypedDict, total=False):
+class CreateConnectionBodyOption22(TypedDict, total=False):
     platform: Required[Literal["paddle"]]
     profileId: Required[str]
     apiKey: Required[str]
     name: str
 
 
-class CreateConnectionBodyOption24(TypedDict, total=False):
+class CreateConnectionBodyOption23(TypedDict, total=False):
     platform: Required[Literal["chargebee"]]
     profileId: Required[str]
     site: Required[str]
@@ -21844,7 +21845,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption25(TypedDict, total=False):
+class CreateConnectionBodyOption24(TypedDict, total=False):
     platform: Required[
         Literal[
             "tiktok",
@@ -21890,7 +21891,7 @@ class CreateConnectionBodyOption25(TypedDict, total=False):
     phoneHandoff: bool
 
 
-class CreateConnectionBodyOption26(TypedDict, total=False):
+class CreateConnectionBodyOption25(TypedDict, total=False):
     platform: Required[Literal["bluesky"]]
     profileId: Required[str]
     reconnectAccountId: str
@@ -21905,11 +21906,18 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
     phoneHandoff: bool
 
 
+class CreateConnectionBodyOption26(TypedDict, total=False):
+    platform: Required[Literal["telegram"]]
+    profileId: Required[str]
+    chatId: str
+    purpose: Literal["notifications"]
+
+
 class CreateConnectionBodyOption27(TypedDict, total=False):
     platform: Required[Literal["discord"]]
     profileId: Required[str]
     reconnectAccountId: str
-    redirectUrl: Required[str]
+    redirectUrl: str
     scopes: list[
         Literal[
             "posting",
@@ -21930,6 +21938,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    fromAccountId: str
 
 
 class CreateConnectionBodyOption28(TypedDict, total=False):
@@ -22135,6 +22144,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     oauthAppId: str
     hostedSelection: bool
     fromAccountId: str
+    purpose: Literal["notifications"]
 
 
 class CreateConnectionBodyOption34(TypedDict, total=False):
@@ -22207,7 +22217,7 @@ class CreateConnectionBodyOption39(TypedDict, total=False):
     platform: Required[Literal["email"]]
     profileId: Required[str]
     reconnectAccountId: str
-    redirectUrl: Required[str]
+    redirectUrl: str
     email: str
     name: str
 
@@ -38604,6 +38614,7 @@ __all__ = [
     "ConnectInvite",
     "ConnectedApp",
     "Connection",
+    "ConnectionAccessCode",
     "ConnectionDomain",
     "ConnectionDomainRecordsItem",
     "ConnectionErrorOption1",
