@@ -31362,10 +31362,15 @@ class ListCallsQuery(TypedDict, total=False):
     limit: int
     cursor: str
     profileId: str
+    externalId: str
+    accountId: str
     channel: Literal["pstn", "whatsapp"]
     status: Literal["ringing", "answered", "ended", "failed"]
     direction: Literal["inbound", "outbound"]
     number: str
+    search: str
+    fromDate: str
+    toDate: str
 
 
 class ListCallsResponse(TypedDict, total=False):
