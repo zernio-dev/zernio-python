@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261214.195739"
+  version: "1.20261215.12451"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -19808,7 +19808,7 @@ components:
         effectiveContentRetention:
           type: string
           enum: [standard, none]
-          description: 'The mode that applies to this profile: `none` when the profile or the whole team uses zero content retention.'
+          description: 'The mode that applies to this profile: `none` when the profile, its workspace or the whole team uses zero content retention.'
         maxOutboundCallsPerHour:
           type: [integer, "null"]
           description: 'Most outbound calls placed from this profile''s numbers in any rolling hour. Null means only the team limits apply.'
