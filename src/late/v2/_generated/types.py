@@ -23782,6 +23782,7 @@ class ChangeManagedBusinessContactEmailBody(TypedDict, total=False):
 class AnswerManagedBusinessInfoRequestBody(TypedDict, total=False):
     answer: Required[str]
     requestId: str
+    documentKeys: list[str]
 
 
 class LookupManagedAdsRegistryBody(TypedDict, total=False):
