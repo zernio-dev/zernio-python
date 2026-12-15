@@ -34958,6 +34958,26 @@ class ContactsNamespace:
             ),
         )
 
+    def export_contact_opt_outs(
+        self,
+        *,
+        query: t.ExportContactOptOutsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="exportContactOptOuts", query=query, options=options
+        )
+
+    async def aexport_contact_opt_outs(
+        self,
+        *,
+        query: t.ExportContactOptOutsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="exportContactOptOuts", query=query, options=options
+        )
+
     def get_contact(
         self, *, contact_id: str, **options: Unpack[CallOptions]
     ) -> t.GetContactResponse:
@@ -39942,6 +39962,18 @@ class LogsNamespace:
             await self._transport.asend(
                 operation_id="createLogExport", body=body, options=options
             ),
+        )
+
+    def export_logs(
+        self, *, query: t.ExportLogsQuery | None = None, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(operation_id="exportLogs", query=query, options=options)
+
+    async def aexport_logs(
+        self, *, query: t.ExportLogsQuery | None = None, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="exportLogs", query=query, options=options
         )
 
     def get_log_export_link(

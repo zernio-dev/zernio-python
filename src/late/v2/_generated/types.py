@@ -33616,6 +33616,25 @@ class CreateLogExportBody(TypedDict, total=False):
     includeBodies: bool
 
 
+class ExportLogsQuery(TypedDict, total=False):
+    type: str
+    status: str
+    excludeStatus: str
+    platform: str
+    excludePlatform: str
+    days: int
+    fromDate: str
+    toDate: str
+    route: str
+    errorMessage: str
+    accountId: str
+    statusCode: int
+    apiKeyId: str
+    profileId: str
+    search: str
+    includeReadReceipts: bool
+
+
 class ListTeamMembersQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -37344,6 +37363,7 @@ CreateContactImportResponse: TypeAlias = ContactImportJob
 ListContactOptOutsQuery: TypeAlias = ListOAuthAppsQuery
 ListContactOptOutsItem: TypeAlias = ContactOptOut
 CreateContactOptOutBody: TypeAlias = AddImessageGroupParticipantBody
+ExportContactOptOutsQuery: TypeAlias = GetHashtagQuery
 GetContactResponse: TypeAlias = ContactWithChannels
 UpdateContactResponse: TypeAlias = Contact
 DeleteContactResponse: TypeAlias = DeletedResource
@@ -39931,6 +39951,8 @@ __all__ = [
     "EventsStoredName",
     "EventsSurveyAnswer",
     "ExportCollectedContactsQuery",
+    "ExportContactOptOutsQuery",
+    "ExportLogsQuery",
     "ExternalPost",
     "ExternalPostCreatedWebhook",
     "ExternalPostCreatedWebhookData",

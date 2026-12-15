@@ -2811,6 +2811,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "createContactOptOut": OperationSpec(method="POST", path="/contacts/opt-outs"),
     "deleteContactOptOut": OperationSpec(method="DELETE", path="/contacts/opt-outs"),
+    "exportContactOptOuts": OperationSpec(
+        method="GET", path="/contacts/opt-outs/export"
+    ),
     "getContact": OperationSpec(method="GET", path="/contacts/{contactId}"),
     "updateContact": OperationSpec(method="PATCH", path="/contacts/{contactId}"),
     "deleteContact": OperationSpec(method="DELETE", path="/contacts/{contactId}"),
@@ -3291,6 +3294,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createLogExport": OperationSpec(
         method="POST", path="/log-exports", idempotency_required=True, job=True
     ),
+    "exportLogs": OperationSpec(method="GET", path="/logs/export"),
     "getLogExportLink": OperationSpec(method="GET", path="/log-exports/{jobId}/link"),
     "verifyAuth": OperationSpec(method="GET", path="/auth/verify"),
     "listTeamMembers": OperationSpec(
