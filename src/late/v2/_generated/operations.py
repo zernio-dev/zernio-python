@@ -798,6 +798,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         idempotency_required=True,
         job=True,
     ),
+    "listAdAccountAdSets": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/ad-sets", cursor="query"
+    ),
     "createCampaignResultsUpload": OperationSpec(
         method="POST", path="/campaign-results", idempotency_required=True
     ),

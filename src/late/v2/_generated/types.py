@@ -6483,6 +6483,55 @@ class AdCreateJob(TypedDict, total=False):
     errors: Required[list[AdCreateJobErrorsItem]]
 
 
+class AdSetListItemBudgetOption1(TypedDict, total=False):
+    amount: float
+    type: Literal["daily", "lifetime"]
+
+
+class AdSetListItemLearningOption1(TypedDict, total=False):
+    status: str
+    lastSigEditAt: str
+    checkedAt: str
+
+
+class AdSetListItemAttributionSpecItem(TypedDict, total=False):
+    eventType: Required[str]
+    windowDays: Required[float]
+
+
+class AdSetListItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    platform: Required[str]
+    platformAdSetId: Required[str]
+    platformCampaignId: Required[str | None]
+    platformAdAccountId: Required[str]
+    accountId: Required[str | None]
+    status: Required[str | None]
+    platformStatus: Required[str | None]
+    objective: Required[str | None]
+    optimizationGoal: Required[str | None]
+    billingEvent: Required[str | None]
+    bidStrategy: Required[str | None]
+    bidAmount: Required[float | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
+    schedule: Required[AdAccountBoostRequestSchedule | None]
+    targeting: JsonValue
+    learning: Required[AdSetListItemLearningOption1 | None]
+    destinationType: Required[str | None]
+    attributionSpec: Required[list[AdSetListItemAttributionSpecItem]]
+    regionalRegulatedCategories: Required[list[str] | None]
+    regionalRegulationIdentities: Required[dict[str, str] | None]
+    currency: Required[str | None]
+    origin: Required[Literal["zernio", "external"]]
+    platformCreatedAt: Required[str | None]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    syncedAt: Required[str | None]
+    profileId: Required[str | None]
+    promotedObject: Required[dict[str, JsonValue] | None]
+
+
 class CampaignResultsUploadJobResult(TypedDict, total=False):
     uploadId: Required[str]
     rowsReceived: Required[float]
@@ -7679,11 +7728,6 @@ class AdChangeConfirmationsJob(TypedDict, total=False):
     errors: Required[list[AdChangeConfirmationsJobErrorsItem]]
 
 
-class CampaignBudgetOption1(TypedDict, total=False):
-    amount: float
-    type: Literal["daily", "lifetime"]
-
-
 class Campaign(TypedDict, total=False):
     id: Required[str]
     name: Required[str | None]
@@ -7707,7 +7751,7 @@ class Campaign(TypedDict, total=False):
     bidStrategy: Required[str | None]
     bidAmount: Required[float | None]
     roasAverageFloor: Required[float | None]
-    budget: Required[CampaignBudgetOption1 | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
     budgetScheduleEnabled: Required[bool]
     schedule: Required[AdAccountBoostRequestSchedule | None]
     currency: Required[str | None]
@@ -7727,7 +7771,7 @@ class CampaignLiveStatus(TypedDict, total=False):
     campaignId: Required[str]
     optimizationGoal: Required[str | None]
     platformStatus: Required[str | None]
-    budget: Required[CampaignBudgetOption1 | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
     nativeSettings: Required[dict[str, JsonValue] | None]
     statusReadAt: Required[str | None]
     configReadAt: Required[str | None]
@@ -8149,17 +8193,6 @@ class CampaignNegativeKeywordsChange(TypedDict, total=False):
     keywords: Required[list[GoogleNegativeKeywordListDetailKeywordsItem]]
 
 
-class AdSetLearningOption1(TypedDict, total=False):
-    status: str
-    lastSigEditAt: str
-    checkedAt: str
-
-
-class AdSetAttributionSpecItem(TypedDict, total=False):
-    eventType: Required[str]
-    windowDays: Required[float]
-
-
 class AdSet(TypedDict, total=False):
     id: Required[str]
     name: Required[str | None]
@@ -8175,12 +8208,12 @@ class AdSet(TypedDict, total=False):
     billingEvent: Required[str | None]
     bidStrategy: Required[str | None]
     bidAmount: Required[float | None]
-    budget: Required[CampaignBudgetOption1 | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
     schedule: Required[AdAccountBoostRequestSchedule | None]
     targeting: Required[JsonValue]
-    learning: Required[AdSetLearningOption1 | None]
+    learning: Required[AdSetListItemLearningOption1 | None]
     destinationType: Required[str | None]
-    attributionSpec: Required[list[AdSetAttributionSpecItem]]
+    attributionSpec: Required[list[AdSetListItemAttributionSpecItem]]
     regionalRegulatedCategories: Required[list[str] | None]
     regionalRegulationIdentities: Required[dict[str, str] | None]
     currency: Required[str | None]
@@ -8199,7 +8232,7 @@ class AdSetLiveStatus(TypedDict, total=False):
     billingEvent: Required[str | None]
     adSetId: Required[str]
     platformStatus: Required[str | None]
-    budget: Required[CampaignBudgetOption1 | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
     nativeSettings: Required[dict[str, JsonValue] | None]
     statusReadAt: Required[str | None]
     configReadAt: Required[str | None]
@@ -8403,9 +8436,9 @@ class AdLiveStatus(TypedDict, total=False):
     issuesInfo: Required[list[AdIssuesInfoOption1Item] | None]
     platformAdSetStatus: Required[str | None]
     platformCampaignStatus: Required[str | None]
-    budget: Required[CampaignBudgetOption1 | None]
-    adSetBudget: Required[CampaignBudgetOption1 | None]
-    campaignBudget: Required[CampaignBudgetOption1 | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
+    adSetBudget: Required[AdSetListItemBudgetOption1 | None]
+    campaignBudget: Required[AdSetListItemBudgetOption1 | None]
     budgetLevel: Required[str | None]
     creative: Required[dict[str, str]]
     statusReadAt: Required[str | None]
@@ -8864,6 +8897,7 @@ class MetricReportJobResultOption1(TypedDict, total=False):
     source: Required[Literal["meta-ads"]]
     accountId: Required[str]
     adAccountId: Required[str]
+    objectId: str
     reportRunId: Required[str]
     dateStart: Required[str | None]
     dateStop: Required[str | None]
@@ -18406,6 +18440,7 @@ class FinishedMetricReportJobResultOption1(TypedDict, total=False):
     source: Required[Literal["meta-ads"]]
     accountId: Required[str]
     adAccountId: Required[str]
+    objectId: str
     reportRunId: Required[str]
     dateStart: Required[str | None]
     dateStop: Required[str | None]
@@ -23864,6 +23899,14 @@ class CreateAdAccountResponse(TypedDict, total=False):
 class ListAdAccountAdsQuery(TypedDict, total=False):
     limit: int
     cursor: str
+    sort: Literal[
+        "created-desc",
+        "spend-desc",
+        "impressions-desc",
+        "clicks-desc",
+        "conversions-desc",
+        "roas-desc",
+    ]
     profileId: str
     platform: Literal[
         "facebook",
@@ -23946,6 +23989,7 @@ class ListAdAccountAdsResponseDataItemMetrics(TypedDict, total=False):
     lastSyncedAt: Required[str | None]
     follows: Required[float | None]
     costPerFollow: Required[float | None]
+    conversionsByType: dict[str, float]
 
 
 class ListAdAccountAdsResponseDataItem(TypedDict, total=False):
@@ -24002,6 +24046,49 @@ class ListAdAccountAdsResponse(TypedDict, total=False):
 class CreateAdAccountAdQuery(TypedDict, total=False):
     connectionId: str
     stage: Literal["true", "false"]
+
+
+class ListAdAccountAdSetsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    sort: Literal["platform-id-asc", "created-desc"]
+    profileId: str
+    platform: Literal[
+        "facebook",
+        "instagram",
+        "google",
+        "tiktok",
+        "linkedin",
+        "pinterest",
+        "twitter",
+        "openai",
+        "reddit",
+        "microsoft",
+        "amazon",
+        "tradedesk",
+        "applovin",
+        "snapchat",
+        "taboola",
+        "apple",
+    ]
+    campaignId: str
+    adSetId: str
+    status: Literal[
+        "active",
+        "pending_review",
+        "paused",
+        "rejected",
+        "error",
+        "completed",
+        "cancelled",
+        "not_deleted",
+    ]
+    include: str
+
+
+class ListAdAccountAdSetsResponse(TypedDict, total=False):
+    data: Required[list[AdSetListItem]]
+    pagination: Required[ListAccountsResponsePagination]
 
 
 class CreateCampaignResultsUploadBodyRowsItem(TypedDict, total=False):
@@ -27280,6 +27367,7 @@ class GetAccountMetricsQuery(TypedDict, total=False):
     attribution: Literal["publish", "received"]
     limit: int
     cursor: str
+    origin: Literal["all", "zernio", "external"]
 
 
 class GetAccountMetricsResponseMeta(TypedDict, total=False):
@@ -27546,7 +27634,7 @@ class ListCampaignManagerAdsResponse(TypedDict, total=False):
 
 class CreateMetricReportBody(TypedDict, total=False):
     accountId: Required[str]
-    adAccountId: Required[str]
+    adAccountId: str
     level: Literal["ad", "adset", "campaign", "account"]
     fields: list[str]
     breakdowns: list[str]
@@ -27560,6 +27648,7 @@ class CreateMetricReportBody(TypedDict, total=False):
     toDate: str
     timeIncrement: Literal["monthly", "all_days"] | int
     source: Required[Literal["meta-ads"]]
+    objectId: str
 
 
 class ListPostWindowsQuery(TypedDict, total=False):
@@ -36328,6 +36417,7 @@ CreateAdAccountBody: TypeAlias = CreateAdAccountBodyOption1 | CreateAdAccountBod
 ListAdAccountAdsItem: TypeAlias = ListAdAccountAdsResponseDataItem
 CreateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountAdResponse: TypeAlias = AdCreateJob | AdChange
+ListAdAccountAdSetsItem: TypeAlias = AdSetListItem
 CreateCampaignResultsUploadResponse: TypeAlias = CampaignResultsUploadJob
 GetResultsSettingsResponse: TypeAlias = AdsResultsSettings
 UpdateResultsSettingsResponse: TypeAlias = AdsResultsSettings
@@ -37873,7 +37963,6 @@ __all__ = [
     "AdSetAssetsOtherAssetsItem",
     "AdSetAssetsSitelinksItem",
     "AdSetAssetsStructuredSnippetsItem",
-    "AdSetAttributionSpecItem",
     "AdSetAudiences",
     "AdSetAudiencesAudienceOption1",
     "AdSetCopyJob",
@@ -37883,7 +37972,10 @@ __all__ = [
     "AdSetCreatedWebhook",
     "AdSetCreatedWebhookData",
     "AdSetCreatedWebhookDataObjectOption2",
-    "AdSetLearningOption1",
+    "AdSetListItem",
+    "AdSetListItemAttributionSpecItem",
+    "AdSetListItemBudgetOption1",
+    "AdSetListItemLearningOption1",
     "AdSetLiveStatus",
     "AdSetTargeting",
     "AdSetTargetingCreativesItem",
@@ -38317,7 +38409,6 @@ __all__ = [
     "CampaignBudgetDepletedWebhook",
     "CampaignBudgetDepletedWebhookData",
     "CampaignBudgetDepletedWebhookDataBudget",
-    "CampaignBudgetOption1",
     "CampaignConversionGoals",
     "CampaignConversionGoalsGoalsItem",
     "CampaignConversionGoalsWritten",
@@ -40587,6 +40678,9 @@ __all__ = [
     "ListAdAccountActivityItem",
     "ListAdAccountActivityQuery",
     "ListAdAccountActivityResponse",
+    "ListAdAccountAdSetsItem",
+    "ListAdAccountAdSetsQuery",
+    "ListAdAccountAdSetsResponse",
     "ListAdAccountAdsItem",
     "ListAdAccountAdsQuery",
     "ListAdAccountAdsResponse",

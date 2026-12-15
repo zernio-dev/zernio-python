@@ -12093,6 +12093,74 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_ad_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAdSetsResponse:
+        return cast(
+            "t.ListAdAccountAdSetsResponse",
+            self._transport.send(
+                operation_id="listAdAccountAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_ad_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAdSetsResponse:
+        return cast(
+            "t.ListAdAccountAdSetsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_ad_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountAdSetsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountAdSetsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_ad_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAdSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountAdSetsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountAdSetsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountAdSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def search_ad_account_targeting(
         self,
         *,
