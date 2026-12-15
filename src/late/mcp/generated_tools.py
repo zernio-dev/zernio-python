@@ -18058,7 +18058,7 @@ def register_generated_tools(mcp, _get_client):
             - `behavior`: Meta, TikTok and LinkedIn, matched by name; ids feed `TargetingSpec.behaviors` (details below)
             - `interestKeyword`: TikTok only. The \"Additional interests\" of TikTok Ads Manager (e.g. `folk` returns `Folk Music`), from TikTok's keyword recommendations for the seed `q` ...
 
-            Platforms: meta, google, tiktok, linkedin, pinterest, reddit, snapchat
+            Platforms: meta, google, tiktok, linkedin, pinterest, reddit, snapchat, apple
 
             Args:
                 account_id: Account ID (a connected account on the target ad platform). (required)
@@ -18075,7 +18075,7 @@ def register_generated_tools(mcp, _get_client):
         - `industry`/`jobFunction`/`jobTitle`/`seniority`/`companySize`/`skill`: resolve LinkedIn B2B facets (LinkedIn only). `jobTitle` returns `urn:li:title:*` URNs for `targeting.jobTitles`.
                 geo_type: Only used when `dimension=geo`. The kind of location to resolve. `all` searches every type in one relevance-ranked call. Defaults to `city`.
                 country_code: ISO 3166-1 alpha-2 country code (e.g. NL) to scope a geo search.
-                ad_account_id: TikTok only: the advertiser to search as, when the connection holds several. Each TikTok advertiser has its own targetable regions and catalogs. Defaults to the connection's first advertiser; an advertiser the connection does not hold returns 400.
+                ad_account_id: TikTok: the advertiser to search as, when the connection holds several, each with its own regions and catalogs; defaults to the first, and one the connection does not hold returns 400. Apple Ads: required, the Apple ad account id as `platformAdAccountId` shows it.
                 locale: Meta only (ignored on other platforms). The language Meta matches `q` against and names results and `path` in, as language_TERRITORY (e.g. `pl_PL`, `en_US`).
 
         Applies to `geo`, `interest`, `interestSuggestion`, `behavior`, `workPosition`, `workEmployer` and `workIndustry`.

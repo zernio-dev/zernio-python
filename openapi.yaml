@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.110017"
+  version: "1.20261215.112430"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -109956,7 +109956,7 @@ paths:
 
         ### Apple Ads
 
-        On Apple Ads `targeting` is the ad group's `ageMin`, `ageMax`, `gender`, `devices`, `customerType` and `searchMatch`, in the shape `PUT /v1/ads/ad-sets/{adSetId}` takes them (`ageMin`, `ageMax` and `gender` in `targeting`, `devices`, `customerType` and `searchMatch` in `platformSpecificData`).
+        On Apple Ads `targeting` is the ad group's `ageMin`, `ageMax`, `gender`, `regions`, `cities`, `devices`, `customerType` and `searchMatch`, in the shape `PUT /v1/ads/ad-sets/{adSetId}` takes them (`ageMin`, `ageMax`, `gender`, `regions` and `cities` in `targeting`, the rest in `platformSpecificData`).
 
         `customerType` reads `custom` for a set Zernio cannot map to the campaign's app, such as the users of another app made in Apple Ads. `custom` cannot be sent back: leave `customerType` out of the update to keep it.
 
@@ -127195,7 +127195,7 @@ paths:
       x-oauth-scopes: ["ads:write", "ads:read"]
       operationId: searchAdTargeting
       tags: ["Ad Targeting"]
-      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "reddit", "snapchat"]
+      x-platforms: ["meta", "google", "tiktok", "linkedin", "pinterest", "reddit", "snapchat", "apple"]
       summary: Search targeting options
       description: |
         Finds targeting options by name, such as locations, interests or behaviors, and returns the ids to use in ad targeting.
@@ -127354,6 +127354,12 @@ paths:
 
         `interest` matches Reddit's interest catalog in Zernio, with the category as `path`.
 
+        ### Apple Ads
+
+        Apple Ads (`appleads` connection) searches `geo` only, for the states and cities an ad group narrows its campaign's countries to. `geoType` is `region` (states and provinces) or `city`; other values return 400.
+
+        `countryCode` scopes the search (the US when omitted) and `adAccountId` is required. A one-letter `q` returns no results. Each result's id is Apple's location id, usable as a `regions`/`cities` `key` on the ad group. Apple has no targetable cities in some countries, such as Brazil.
+
         ### Meta language
 
         Meta matches `q` against names in one language and returns names and `path` in that language. Pass `locale` (e.g. `pl_PL`) to choose it.
@@ -127376,7 +127382,7 @@ paths:
         - { name: dimension, in: query, required: false, schema: { type: string, enum: [geo, interest, interestSuggestion, interestKeyword, behavior, hashtag, income, language, workPosition, workEmployer, workIndustry, industry, jobFunction, jobTitle, seniority, companySize, skill, community, conversationKeyword], default: interest }, description: "What to search. Defaults to `interest` for backward compatibility with the deprecated /v1/ads/interests alias.\n\n- `geo`: resolves locations (scope further with `geoType`).\n- `interest`/`behavior`: resolve audience entities (`behavior` on Meta, TikTok and LinkedIn).\n- `interestSuggestion`: suggests interests related to the names in `q` (Meta only).\n- `interestKeyword`/`hashtag`: resolve TikTok additional interests and hashtags (TikTok only).\n- `income`: resolves the normalized income tiers.\n- `language`: resolves Google's targetable language_constant table (Google only).\n- `workPosition`/`workEmployer`/`workIndustry`: resolve Meta work demographics.\n- `industry`/`jobFunction`/`jobTitle`/`seniority`/`companySize`/`skill`: resolve LinkedIn B2B facets (LinkedIn only). `jobTitle` returns `urn:li:title:*` URNs for `targeting.jobTitles`." }
         - { name: geoType, in: query, required: false, schema: { type: string, enum: [all, country, country_group, region, city, subcity, neighborhood, place, zip, metro_area, geo_market], default: city }, description: "Only used when `dimension=geo`. The kind of location to resolve. `all` searches every type in one relevance-ranked call. Defaults to `city`." }
         - { name: countryCode, in: query, required: false, schema: { type: string, minLength: 2, maxLength: 2 }, description: "ISO 3166-1 alpha-2 country code (e.g. NL) to scope a geo search." }
-        - { name: adAccountId, in: query, required: false, schema: { type: string }, description: "TikTok only: the advertiser to search as, when the connection holds several. Each TikTok advertiser has its own targetable regions and catalogs. Defaults to the connection's first advertiser; an advertiser the connection does not hold returns 400." }
+        - { name: adAccountId, in: query, required: false, schema: { type: string }, description: "TikTok: the advertiser to search as, when the connection holds several, each with its own regions and catalogs; defaults to the first, and one the connection does not hold returns 400. Apple Ads: required, the Apple ad account id as `platformAdAccountId` shows it." }
         - { name: locale, in: query, required: false, schema: { type: string, pattern: '^[a-z]{2,3}_[A-Z]{2}$', examples: [pl_PL] }, description: "Meta only (ignored on other platforms). The language Meta matches `q` against and names results and `path` in, as language_TERRITORY (e.g. `pl_PL`, `en_US`).\n\nApplies to `geo`, `interest`, `interestSuggestion`, `behavior`, `workPosition`, `workEmployer` and `workIndustry`.\n\n**Without it:** `behavior`, `workIndustry` and `interestSuggestion` use `en_US`; other searches use the language of the Facebook user who connected the account. `income` always uses `en_US`." }
         - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 }, description: "Maximum results to return." }
       responses:
