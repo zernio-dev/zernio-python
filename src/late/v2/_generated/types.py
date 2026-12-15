@@ -4458,8 +4458,20 @@ class AdAccountAdRequestNetworkSettings(TypedDict, total=False):
     displayNetwork: bool
 
 
+class AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail(
+    TypedDict, total=False
+):
+    primaryBuyerName: Required[str]
+    primaryBuyerEmail: Required[str]
+    billingEmail: Required[str]
+    clientName: str
+    orderNumber: str
+
+
 class AdAccountAdRequestPlatformSpecificDataOption1(TypedDict, total=False):
     appId: str
+    frenchBusiness: bool
+    invoiceDetail: AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail
     defaultBid: float
     searchMatch: bool
     devices: list[Literal["IPHONE", "IPAD"]]
@@ -38336,6 +38348,7 @@ __all__ = [
     "AdAccountAdRequestPlacementAssets",
     "AdAccountAdRequestPlacementAssetsRulesItem",
     "AdAccountAdRequestPlatformSpecificDataOption1",
+    "AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail",
     "AdAccountAdRequestPromotedObject",
     "AdAccountAdRequestRegionsItem",
     "AdAccountAdRequestSitelinksItem",
