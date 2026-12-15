@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.14100"
+  version: "1.20261215.91250"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -28908,7 +28908,7 @@ components:
             firstPageCpc: { type: [number, "null"], description: Account currency }
             firstPositionCpc: { type: [number, "null"], description: Account currency }
     AdKeywordListItem:
-      description: 'A keyword as the listing returns it: an AdKeyword whose metrics also carry revenue on Apple Ads bidding keywords.'
+      description: 'A keyword as the listing returns it: an AdKeyword whose metrics also carry RevenueCat revenue, trials and paid subscriptions on Apple Ads bidding keywords.'
       allOf:
         - $ref: '#/components/schemas/AdKeyword'
         - type: object
@@ -28917,6 +28917,8 @@ components:
               type: [object, "null"]
               properties:
                 revenue: { type: [number, "null"], description: 'Apple Ads bidding keywords only: the revenue RevenueCat attributes to the keyword over the same window, in the account currency; null without a RevenueCat row.' }
+                trials: { type: [number, "null"], description: 'Apple Ads bidding keywords only: new trials RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.' }
+                paidSubscriptions: { type: [number, "null"], description: 'Apple Ads bidding keywords only: new paid subscriptions (trial conversions, direct subscriptions and intro offers) RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.' }
     AdScheduleWindow:
       type: object
       description: 'One ad schedule window as Google stores it. Half-open: it is exclusive of the end minute, so 09:00-12:00 and 12:00-17:00 are adjacent, not overlapping.'
