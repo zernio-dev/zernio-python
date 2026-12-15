@@ -13062,6 +13062,7 @@ class ContactWithChannels(TypedDict, total=False):
     notes: Required[str | None]
     createdAt: Required[str]
     updatedAt: Required[str]
+    conversationIds: Required[list[str]]
     channels: Required[list[ActiveContactChannel]]
 
 
