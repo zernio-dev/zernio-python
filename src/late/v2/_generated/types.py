@@ -11778,6 +11778,7 @@ class ReviewReviewer(TypedDict, total=False):
 
 class ReviewReplyOption1(TypedDict, total=False):
     text: Required[str | None]
+    contentNotRetained: Literal[True]
     updatedAt: Required[str]
 
 
