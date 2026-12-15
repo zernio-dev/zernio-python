@@ -1932,28 +1932,6 @@ class OrganizationUser(TypedDict, total=False):
     accountId: Required[str | None]
 
 
-class ConnectionOptionsOption1Item(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str]
-    kind: Required[
-        Literal[
-            "location",
-            "member",
-            "organization",
-            "page",
-            "profile",
-            "board",
-            "channel",
-            "phone_number",
-            "property",
-            "site",
-        ]
-    ]
-    detail: Required[str | None]
-    pictureUrl: Required[str | None]
-    metadata: Required[ConnectionOptionMetadata]
-
-
 class ConnectionErrorOption1(TypedDict, total=False):
     code: Required[str]
     message: Required[str]
@@ -1984,13 +1962,39 @@ class Connection(TypedDict, total=False):
         ]
     ]
     accountIds: Required[list[str]]
-    options: Required[list[ConnectionOptionsOption1Item] | None]
+    options: Required[list[ConnectionOption] | None]
     error: Required[ConnectionErrorOption1 | None]
     createdAt: Required[str]
     expiresAt: Required[str]
     authUrl: str
     accessCode: ConnectionAccessCode
     phoneHandoff: ConnectionPhoneHandoff
+    warnings: list[ConnectionWarning]
+    nextSteps: list[str]
+    lineWebhook: LineWebhookSetup
+    wechatServer: WeChatServerSetup
+
+
+class ConnectionOption(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    kind: Required[
+        Literal[
+            "location",
+            "member",
+            "organization",
+            "page",
+            "profile",
+            "board",
+            "channel",
+            "phone_number",
+            "property",
+            "site",
+        ]
+    ]
+    detail: Required[str | None]
+    pictureUrl: Required[str | None]
+    metadata: Required[ConnectionOptionMetadata]
 
 
 class ConnectionOptionMetadata(TypedDict, total=False):
@@ -2015,6 +2019,24 @@ class ConnectionOptionMetadata(TypedDict, total=False):
     status: str
     codeVerificationStatus: str
     platformType: str
+    connectedOnProfile: bool
+
+
+class LineWebhookSetup(TypedDict, total=False):
+    url: Required[str]
+    configured: Required[bool]
+    testSucceeded: Required[bool]
+    active: Required[bool | None]
+    detail: str
+    previousUrl: str
+
+
+class WeChatServerSetup(TypedDict, total=False):
+    url: Required[str]
+    token: Required[str]
+    encodingAESKey: Required[str]
+    encryptionMode: Required[Literal["safe"]]
+    ipAllowlist: Required[list[str]]
 
 
 class WhatsAppSdkConfig(TypedDict, total=False):
@@ -4924,7 +4946,8 @@ class AdAccountMessagingAdRequestCreativesItem(TypedDict, total=False):
 
 
 class AdAccountMessagingAdRequest(TypedDict, total=False):
-    destinations: Required[list[Literal["messenger", "whatsapp", "instagram", "call"]]]
+    destinations: list[Literal["messenger", "whatsapp", "instagram", "call"]]
+    preset: Literal["click_to_whatsapp"]
     phoneNumber: str
     linkUrl: str
     optimizationGoal: Literal["CONVERSATIONS", "LEAD_GENERATION", "OFFSITE_CONVERSIONS"]
@@ -16304,6 +16327,7 @@ class Billing(TypedDict, total=False):
     caps: Required[BillingCaps]
     status: Required[BillingStatus]
     planLimits: Required[BillingPlanLimitsOption1 | None]
+    signupDate: Required[str]
 
 
 class BillingAutoUpgrade(TypedDict, total=False):
@@ -22350,6 +22374,18 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
     accessToken: str
     pixelId: str
     name: str
+
+
+class ListConnectionOptionsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    search: str
+    filter: str
+
+
+class ListConnectionOptionsResponse(TypedDict, total=False):
+    data: Required[list[ConnectionOption]]
+    pagination: Required[ProfileLookupOption1Pagination]
 
 
 class CompleteConnectionBody(TypedDict, total=False):
@@ -35566,6 +35602,14 @@ class UpdateTrackingCustomConversionBody(TypedDict, total=False):
     defaultConversionValue: float
 
 
+class ListTrackingTagsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    adAccountId: Required[str]
+    connectionId: str
+    siteTagId: str
+
+
 class ListTrackingTagsResponseDataItemEventsOption1Item(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
@@ -35828,6 +35872,7 @@ class InstallTrackingTagResponse(TypedDict, total=False):
     details: Required[dict[str, JsonValue]]
 
 
+ConnectionWarning: TypeAlias = ConnectionErrorOption1
 PostingDelay: TypeAlias = PostingDelayOption1 | None
 AccountSettings: TypeAlias = (
     AccountSettingsOption1
@@ -36205,6 +36250,7 @@ CreateConnectionResponse: TypeAlias = Connection
 GetWhatsAppSdkConfigResponse: TypeAlias = WhatsAppSdkConfig
 GetWeChatIpAllowlistResponse: TypeAlias = WeChatIpAllowlist
 GetConnectionResponse: TypeAlias = Connection
+ListConnectionOptionsItem: TypeAlias = ConnectionOption
 CompleteConnectionResponse: TypeAlias = Connection
 CreateConnectionCodeResponse: TypeAlias = Connection
 ListAccountsItem: TypeAlias = Account
@@ -37665,7 +37711,6 @@ UpdateTrackingCustomConversionResponse: TypeAlias = (
     ListTrackingCustomConversionsResponseDataItem
 )
 DeleteTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
-ListTrackingTagsQuery: TypeAlias = ListTrackingGoalsQuery
 ListTrackingTagsItem: TypeAlias = ListTrackingTagsResponseDataItem
 CreateTrackingTagResponse: TypeAlias = ListTrackingTagsResponseDataItem
 GetTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
@@ -38623,12 +38668,13 @@ __all__ = [
     "ConnectionDomain",
     "ConnectionDomainRecordsItem",
     "ConnectionErrorOption1",
+    "ConnectionOption",
     "ConnectionOptionMetadata",
-    "ConnectionOptionsOption1Item",
     "ConnectionPhoneHandoff",
     "ConnectionSettings",
     "ConnectionSettingsWelcomeScreen",
     "ConnectionSettingsWelcomeScreenThemeOption1",
+    "ConnectionWarning",
     "Contact",
     "ContactChannel",
     "ContactDeletedWebhook",
@@ -40648,6 +40694,7 @@ __all__ = [
     "LedgerScopeBalances",
     "LikePostBody",
     "LikePostResponse",
+    "LineWebhookSetup",
     "LinkInvitation",
     "LinkTrackingDestinationCampaignsBody",
     "LinkTrackingDestinationCampaignsQuery",
@@ -40978,6 +41025,9 @@ __all__ = [
     "ListConnectionInvitesItem",
     "ListConnectionInvitesQuery",
     "ListConnectionInvitesResponse",
+    "ListConnectionOptionsItem",
+    "ListConnectionOptionsQuery",
+    "ListConnectionOptionsResponse",
     "ListConnectionOrganizationUsersItem",
     "ListConnectionOrganizationUsersQuery",
     "ListConnectionOrganizationUsersResponse",
@@ -42804,6 +42854,7 @@ __all__ = [
     "VideoTranscriptAvailableTracksItem",
     "VideoTranscriptCuesItem",
     "WeChatIpAllowlist",
+    "WeChatServerSetup",
     "Webhook",
     "WebhookCredentials",
     "WebhookDeliveryBreakdown",

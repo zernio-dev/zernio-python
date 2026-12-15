@@ -3729,6 +3729,74 @@ class ConnectionsNamespace:
             ),
         )
 
+    def list_connection_options(
+        self,
+        *,
+        connection_id: str,
+        query: t.ListConnectionOptionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListConnectionOptionsResponse:
+        return cast(
+            "t.ListConnectionOptionsResponse",
+            self._transport.send(
+                operation_id="listConnectionOptions",
+                path={"connectionId": connection_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_connection_options(
+        self,
+        *,
+        connection_id: str,
+        query: t.ListConnectionOptionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListConnectionOptionsResponse:
+        return cast(
+            "t.ListConnectionOptionsResponse",
+            await self._transport.asend(
+                operation_id="listConnectionOptions",
+                path={"connectionId": connection_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_connection_options_all(
+        self,
+        *,
+        connection_id: str,
+        query: t.ListConnectionOptionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListConnectionOptionsItem]:
+        return cast(
+            "Iterator[t.ListConnectionOptionsItem]",
+            self._transport.paginate(
+                operation_id="listConnectionOptions",
+                path={"connectionId": connection_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_connection_options_all(
+        self,
+        *,
+        connection_id: str,
+        query: t.ListConnectionOptionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListConnectionOptionsItem]:
+        return cast(
+            "AsyncIterator[t.ListConnectionOptionsItem]",
+            self._transport.apaginate(
+                operation_id="listConnectionOptions",
+                path={"connectionId": connection_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def complete_connection(
         self,
         *,

@@ -48248,7 +48248,7 @@ def register_generated_tools(mcp, _get_client):
             Args:
                 profile_id: Filter by profile ID
                 platform: Filter by platform
-                updated_since: ISO 8601 date-time with a timezone (e.g. `2026-11-19T10:00:00Z`). Turns the list into a change feed: only conversations written at or after this instant, ordered by `updatedAt` ascending. Feed `sync.nextUpdatedSince` from the last page back here. See Incremental sync above.
+                updated_since: ISO 8601 date-time with a timezone (e.g. `2026-11-19T10:00:00Z`). Does not filter the list on this operation, and `sync` is not returned, but it cannot be combined with `unread=true` or `folder=requests` (400). `GET /v2/conversations` filters by it. See Staying in sync above.
                 status: Filter by conversation status
                 folder: `requests` lists Facebook Page Message Requests (threads from people the account has not accepted) live from Meta, each item with `folder: requests`.
 

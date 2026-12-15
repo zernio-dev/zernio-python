@@ -176,6 +176,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/connections/wechat/ip-allowlist"
     ),
     "getConnection": OperationSpec(method="GET", path="/connections/{connectionId}"),
+    "listConnectionOptions": OperationSpec(
+        method="GET", path="/connections/{connectionId}/options", cursor="query"
+    ),
     "completeConnection": OperationSpec(
         method="POST", path="/connections/{connectionId}/complete"
     ),
