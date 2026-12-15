@@ -13821,6 +13821,7 @@ class MessageAttachmentsItem(TypedDict, total=False):
 class MessageStoryReply(TypedDict, total=False):
     storyId: str
     storyUrl: str
+    linkStickerUrl: str
 
 
 class MessageDeliveryError(TypedDict, total=False):
@@ -14341,6 +14342,7 @@ class MessageOutputAttachmentsItem(TypedDict, total=False):
 class MessageOutputStoryReply(TypedDict, total=False):
     storyId: str
     storyUrl: str
+    linkStickerUrl: str
 
 
 class MessageOutputDeliveryError(TypedDict, total=False):
