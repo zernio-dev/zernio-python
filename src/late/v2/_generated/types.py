@@ -25901,6 +25901,7 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
     origin: Literal["all", "zernio"]
     pageId: str
     profileId: str
+    accountId: str
     updatedSince: str
     hasDelivery: bool
     minSpend: float
@@ -26742,6 +26743,9 @@ class ListAdChangesQuery(TypedDict, total=False):
     limit: int
     cursor: str
     adAccountId: str
+    accountId: str
+    platform: str
+    operation: str
     status: Literal["staged", "confirming", "confirmed", "failed", "expired"]
     createdBy: str
 
