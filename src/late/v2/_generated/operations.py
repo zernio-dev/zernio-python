@@ -3193,6 +3193,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getBalanceTopUpReceipt": OperationSpec(
         method="GET", path="/balance/top-ups/{topupId}/receipt"
     ),
+    "downloadBalanceTopUpReceipt": OperationSpec(
+        method="GET", path="/balance/top-ups/{topupId}/receipt/pdf", binary=True
+    ),
     "getBalanceAutoRecharge": OperationSpec(
         method="GET", path="/balance/auto-recharge"
     ),

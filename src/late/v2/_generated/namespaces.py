@@ -38813,6 +38813,30 @@ class BalanceNamespace:
             ),
         )
 
+    def download_balance_top_up_receipt(
+        self, *, topup_id: str, **options: Unpack[CallOptions]
+    ) -> bytes:
+        return cast(
+            "bytes",
+            self._transport.send(
+                operation_id="downloadBalanceTopUpReceipt",
+                path={"topupId": topup_id},
+                options=options,
+            ),
+        )
+
+    async def adownload_balance_top_up_receipt(
+        self, *, topup_id: str, **options: Unpack[CallOptions]
+    ) -> bytes:
+        return cast(
+            "bytes",
+            await self._transport.asend(
+                operation_id="downloadBalanceTopUpReceipt",
+                path={"topupId": topup_id},
+                options=options,
+            ),
+        )
+
     def get_balance_auto_recharge(
         self, **options: Unpack[CallOptions]
     ) -> t.GetBalanceAutoRechargeResponse:

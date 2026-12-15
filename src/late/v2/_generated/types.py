@@ -15020,6 +15020,7 @@ class CreatorPayable(TypedDict, total=False):
     participantId: Required[str]
     creator: Required[CreatorCampaignMetricsParticipantCreator]
     payableCents: Required[float]
+    entries: Required[list[str]]
 
 
 class PayoutBatchItemsItemCreator(TypedDict, total=False):
@@ -28221,6 +28222,7 @@ class CreateDiscordEventBody(TypedDict, total=False):
         | CreateDiscordEventBodyEntityOption3
     ]
     imageUrl: str
+    imageDataUri: str
 
 
 class UpdateDiscordEventBody(TypedDict, total=False):
@@ -28231,6 +28233,7 @@ class UpdateDiscordEventBody(TypedDict, total=False):
     location: str
     status: Literal["scheduled", "active", "completed", "cancelled"]
     imageUrl: str
+    imageDataUri: str
 
 
 class ListDiscordPinsResponse(TypedDict, total=False):
@@ -28616,6 +28619,7 @@ class UpdateWhatsAppBusinessProfileBody(TypedDict, total=False):
     websites: list[str]
     vertical: str | None
     photoUrl: str
+    profilePictureHandle: str
     displayName: str
     username: str | None
     usernameTransfer: bool
