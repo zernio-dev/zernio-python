@@ -1,0 +1,164 @@
+{
+  "paths": {
+    "/automations": {
+      "get": {
+        "operationId": "listAutomations",
+        "summary": "List automations of one kind",
+        "description": "Lists the automations of one `kind` on the profiles the key can reach, newest first: `ad_rule`, `event`, `scheduled`, `sequence`, `comment` (comment to DM) or `workflow` (flows). Filter by `profileId`, or by `q`, part of the name (2 to 100 characters, case ignored). Page with `limit` (1 to 100, default 50) and `cursor` from `pagination.nextCursor`.\n\nItems leave out `graph`: read it with `GET /automations/{automationId}`. A flow carries `runCounts`, a sequence `enrollments` and a comment to DM automation `stats`. Each kind needs the access its own automations need: comment to DM, sequences and flows need inbox access and a key with the `messages` group, and ad rules, event and scheduled automations the `ads` group. Flows, event and scheduled automations need `accounts` too. A key that cannot read the kind gets 403.",
+        "tags": [
+          "Automations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-cost-class": "list",
+        "x-pagination": "cursor",
+        "x-list-source": "postgres",
+        "x-query-matrix": [
+          {
+            "filters": [
+              "kind"
+            ],
+            "optional": [
+              "q"
+            ],
+            "note": "kind=comment walks each team member; every other kind reads its own store on Vercel, as /v1/automations does"
+          },
+          {
+            "filters": [
+              "kind",
+              "profileId"
+            ],
+            "optional": [
+              "q"
+            ]
+          }
+        ],
+        "x-idempotency": "none",
+        "x-oauth-scopes": [
+          "accounts:read",
+          "accounts:write",
+          "messaging:write",
+          "messaging:read",
+          "ads:write",
+          "ads:read"
+        ],
+        "x-resource-group-any-of": [
+          "accounts",
+          "messages",
+          "ads"
+        ],
+        "x-replaces-v1": [
+          "GET /v1/automations",
+          "GET /v1/comment-automations",
+          "GET /v1/workflows",
+          "GET /v1/sequences",
+          "GET /v1/ads/rules"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "description": "Rows per page, 1 to 100. Defaults to 50.",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "description": "Rows per page, 1 to 100. Defaults to 50."
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "pagination.nextCursor of the previous page, sent with the same query.",
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "pagination.nextCursor of the previous page, sent with the same query."
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ad_rule",
+                "event",
+                "scheduled",
+                "sequence",
+                "comment",
+                "workflow"
+              ],
+              "description": "One kind per list: comment, sequence, workflow, ad_rule, event or scheduled."
+            },
+            "required": true,
+            "description": "One kind per list: comment, sequence, workflow, ad_rule, event or scheduled."
+          },
+          {
+            "in": "query",
+            "name": "profileId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Only automations whose name contains this text, case ignored.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "description": "Only automations whose name contains this text, case ignored."
+          }
+        ]
+      }
+    },
+    "/automations/{automationId}/pause": {
+      "post": {
+        "operationId": "pauseAutomation",
+        "summary": "Pause an automation",
+        "description": "Turns an automation off and returns it. The key needs write access to the automation's resource group (ad rules, event and scheduled automations are in `ads`), or the call answers 403; ads access is not required.\n\nA paused flow stops matching new inbound messages, while runs in progress continue. Contacts enrolled in a paused sequence get no more messages until it is activated again.",
+        "tags": [
+          "Automations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-cost-class": "write",
+        "x-pagination": "none",
+        "x-idempotency": "none",
+        "x-oauth-scopes": [
+          "accounts:write",
+          "messaging:write"
+        ],
+        "x-resource-group-any-of": [
+          "accounts",
+          "messages"
+        ],
+        "x-replaces-v1": [
+          "POST /v1/automations/{automationId}/pause",
+          "POST /v1/workflows/{workflowId}/pause",
+          "POST /v1/sequences/{sequenceId}/pause"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "automationId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ]
+      }
+    }
+  }
+}

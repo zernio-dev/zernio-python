@@ -34,7 +34,7 @@ import uuid
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from functools import cached_property
+from functools import cached_property, lru_cache
 from itertools import zip_longest
 from typing import TYPE_CHECKING, Any
 
@@ -228,13 +228,14 @@ def _tool_group_reads() -> frozenset[str] | None:
     return TOOL_GROUP_READS
 
 
-def _tool_resource_groups() -> dict[str, str]:
+@lru_cache(maxsize=1)
+def _tool_resource_groups() -> dict[str, tuple[str, ...]]:
     """The spec's x-resource-group by generated tool name; empty before generation."""
     try:
         from .generated_tools import TOOL_RESOURCE_GROUPS
     except ImportError:
         return {}
-    return TOOL_RESOURCE_GROUPS
+    return {name: (group,) for name, group in TOOL_RESOURCE_GROUPS.items()}
 
 
 _SEARCH_TOOL = "search_tools"

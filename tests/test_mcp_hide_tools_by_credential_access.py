@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from pathlib import Path
 
 import httpx
 import pytest
@@ -398,9 +399,9 @@ def _v2(groups: dict[str, str] | None = V2_GROUPS, *, key_only_pinned: bool = Fa
 def test_v2_spec_reads_the_group_and_key_only():
     spec, _ = _v2()
     operation = spec.operations["switchBillingToUsage"]
-    assert operation.resource_group == "money"
+    assert operation.resource_groups == ("money",)
     assert operation.api_key_only
-    assert spec.operations["listPosts"].resource_group == "publishing"
+    assert spec.operations["listPosts"].resource_groups == ("publishing",)
     assert not spec.operations["listPosts"].api_key_only
 
 
@@ -470,8 +471,104 @@ def test_v2_side_effect_free_posts_stay_for_a_read_only_key(caller):
     )
     assert v2_server.group_reads(free_busy) and not v2_server.group_reads(create_event)
     for op in (free_busy, create_event):
-        object.__setattr__(op, "resource_group", "calendar")
+        object.__setattr__(op, "resource_groups", ("calendar",))
     caller(_verify_answer(readOnly=True))
     reaches = v2_server.caller_reaches_operation(spec)
     assert reaches(free_busy.operation_id)
     assert not reaches(create_event.operation_id)
+
+
+# Two operations of the public v2 spec, without their responses: a read that takes
+# accounts, messages or ads, and a write that takes accounts or messages.
+ANY_OF_OPERATIONS = json.loads(
+    (Path(__file__).parent / "fixtures" / "v2_any_of_group_operations.json").read_text()
+)
+
+
+def _v2_any_of():
+    raw = copy.deepcopy(read_snapshot())
+    raw["paths"].update(copy.deepcopy(ANY_OF_OPERATIONS["paths"]))
+    spec = index_spec(raw, source="snapshot+any-of")
+    return spec, v2_server.build_v2_server(spec)
+
+
+def test_v2_spec_reads_every_group_of_an_any_of_operation():
+    spec, _ = _v2_any_of()
+    assert spec.operations["listAutomations"].resource_groups == ("accounts", "messages", "ads")
+    assert spec.operations["pauseAutomation"].resource_groups == ("accounts", "messages")
+    assert spec.operations["listPosts"].resource_groups == ()
+
+
+@pytest.mark.parametrize(
+    ("access", "lists", "pauses"),
+    [
+        ({"disabledResourceGroups": ["accounts", "messages", "ads"]}, False, False),
+        ({"disabledResourceGroups": ["accounts", "messages"]}, True, False),
+        ({"disabledResourceGroups": ["accounts", "ads"]}, True, True),
+        ({"disabledResourceGroups": ["messages", "ads"]}, True, True),
+        (
+            {"disabledResourceGroups": ["accounts"], "readOnlyResourceGroups": ["messages"]},
+            True,
+            False,
+        ),
+        (
+            {"disabledResourceGroups": ["ads"], "readOnlyResourceGroups": ["accounts"]},
+            True,
+            True,
+        ),
+        ({"readOnly": True}, True, False),
+    ],
+    ids=[
+        "no group",
+        "only the read's third group",
+        "only the second group",
+        "only the first group",
+        "second group read-only",
+        "first group read-only, second open",
+        "read-only key",
+    ],
+)
+def test_v2_any_one_open_group_reaches_an_any_of_operation(caller, access, lists, pauses):
+    spec, _ = _v2_any_of()
+    caller(_verify_answer(**access, restricted=True))
+    reaches = v2_server.caller_reaches_operation(spec)
+    assert (reaches("listAutomations"), reaches("pauseAutomation")) == (lists, pauses)
+
+
+@respx.mock
+async def test_v2_search_hides_an_any_of_operation_only_without_all_its_groups(caller, monkeypatch):
+    _, server = _v2_any_of()
+    monkeypatch.setattr(v2_server, "caller_bearer", lambda: "sk_t")
+    rows = [
+        {"operationId": "listAutomations", "method": "GET", "path": "/automations"},
+        {
+            "operationId": "pauseAutomation",
+            "method": "POST",
+            "path": "/automations/{automationId}/pause",
+        },
+    ]
+    respx.get(f"{execute.DEFAULT_API_URL}/operations").mock(
+        return_value=httpx.Response(200, json={"data": rows})
+    )
+
+    async def found() -> list[str]:
+        async with Client(server) as client:
+            result = await client.call_tool("search_operations", {"query": "automation"})
+        return [row["operationId"] for row in json.loads(result.content[0].text)["data"]]
+
+    caller(_verify_answer(disabledResourceGroups=["accounts", "messages", "ads"], restricted=True))
+    assert await found() == []
+    caller(_verify_answer(disabledResourceGroups=["accounts", "messages"], restricted=True))
+    assert await found() == ["listAutomations"]
+    caller(_verify_answer(disabledResourceGroups=["accounts", "ads"], restricted=True))
+    assert await found() == ["listAutomations", "pauseAutomation"]
+
+
+async def test_an_any_of_tool_is_listed_only_with_one_of_its_groups(caller):
+    _, server = _v2_any_of()
+    tool = (await _tools(server))["list_posts"]
+    groups = {"list_posts": ("accounts", "messages")}
+    caller(_verify_answer(disabledResourceGroups=["accounts", "messages"], restricted=True))
+    assert not token_access.reachable_tools([tool], {}, groups)
+    caller(_verify_answer(disabledResourceGroups=["accounts"], restricted=True))
+    assert token_access.reachable_tools([tool], {}, groups) == [tool]
