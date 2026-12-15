@@ -18311,6 +18311,80 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_creative_test(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCreativeTestQuery | None = None,
+        body: t.CreateAdAccountCreativeTestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCreativeTestResponse:
+        return cast(
+            "t.CreateAdAccountCreativeTestResponse",
+            self._transport.send(
+                operation_id="createAdAccountCreativeTest",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_creative_test(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCreativeTestQuery | None = None,
+        body: t.CreateAdAccountCreativeTestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCreativeTestResponse:
+        return cast(
+            "t.CreateAdAccountCreativeTestResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountCreativeTest",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_creative_test(
+        self,
+        *,
+        ad_account_id: str,
+        test_id: str,
+        query: t.GetAdAccountCreativeTestQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountCreativeTestResponse:
+        return cast(
+            "t.GetAdAccountCreativeTestResponse",
+            self._transport.send(
+                operation_id="getAdAccountCreativeTest",
+                path={"adAccountId": ad_account_id, "testId": test_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_creative_test(
+        self,
+        *,
+        ad_account_id: str,
+        test_id: str,
+        query: t.GetAdAccountCreativeTestQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountCreativeTestResponse:
+        return cast(
+            "t.GetAdAccountCreativeTestResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountCreativeTest",
+                path={"adAccountId": ad_account_id, "testId": test_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_ad_account_boost(
         self,
         *,

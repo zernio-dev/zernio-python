@@ -4848,6 +4848,40 @@ class CreativeRequest(TypedDict, total=False):
     instagramAccountId: str
 
 
+class AdAccountCreativeTestRequestCreativesItem(TypedDict, total=False):
+    name: str | None
+    creativeFeatures: dict[str, Literal["OPT_IN", "OPT_OUT"]]
+    promotion: JsonValue
+    headline: str
+    body: str
+    description: str
+    callToAction: str
+    linkUrl: str
+    imageUrl: Literal[""] | str
+    video: AdAccountAdRequestVideo
+
+
+class AdAccountCreativeTestRequestBudgetOption1(TypedDict, total=False):
+    daily: Required[float]
+
+
+class AdAccountCreativeTestRequestBudgetOption2(TypedDict, total=False):
+    lifetimePercentage: Required[int]
+
+
+class AdAccountCreativeTestRequest(TypedDict, total=False):
+    adSetId: Required[str]
+    name: Required[str]
+    creatives: Required[list[AdAccountCreativeTestRequestCreativesItem]]
+    budget: Required[
+        AdAccountCreativeTestRequestBudgetOption1
+        | AdAccountCreativeTestRequestBudgetOption2
+    ]
+    startTime: Required[str]
+    endTime: Required[str]
+    status: Literal["ACTIVE", "PAUSED"]
+
+
 class AdAccountBoostRequestBudget(TypedDict, total=False):
     amount: Required[float]
     type: Required[Literal["daily", "lifetime"]]
@@ -7418,6 +7452,47 @@ class GoogleAdsBillingSetup(TypedDict, total=False):
     reusedBillingSetup: Required[bool]
     accountBudgetProposalId: Required[str | None]
     nextSteps: str
+
+
+class CreativeTestJobResultOption1CellsItem(TypedDict, total=False):
+    name: Required[str]
+    adId: Required[str]
+    treatmentPercentage: Required[float]
+
+
+class CreativeTestJobResultOption1(TypedDict, total=False):
+    testId: Required[str]
+    adIds: Required[list[str]]
+    cells: Required[list[CreativeTestJobResultOption1CellsItem]]
+
+
+class CreativeTestJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["creative_test_create"]]
+    result: Required[CreativeTestJobResultOption1 | None]
+    errors: Required[list[AccountDisconnectJobErrorsItem]]
+
+
+class AdAccountCreativeTestCellsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    treatmentPercentage: Required[float | None]
+    adId: Required[str | None]
+
+
+class AdAccountCreativeTest(TypedDict, total=False):
+    testId: Required[str]
+    name: Required[str | None]
+    type: Required[str | None]
+    startTime: Required[str | None]
+    endTime: Required[str | None]
+    canceledTime: Required[str | None]
+    createdTime: Required[str | None]
+    cells: Required[list[AdAccountCreativeTestCellsItem]]
+    highPerformerAdIds: Required[list[str]]
+    confidenceByAdId: Required[dict[str, float]]
 
 
 class AdBoostJob(TypedDict, total=False):
@@ -19208,6 +19283,29 @@ class FinishedLogExportJob(TypedDict, total=False):
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["log_export"]]
     result: Required[FinishedLogExportJobResultOption1 | None]
+    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    resultTruncated: Required[bool]
+    resultSummary: Required[dict[str, float | bool] | None]
+
+
+class FinishedCreativeTestJobResultOption1CellsItem(TypedDict, total=False):
+    name: Required[str]
+    adId: Required[str]
+    treatmentPercentage: Required[float]
+
+
+class FinishedCreativeTestJobResultOption1(TypedDict, total=False):
+    testId: Required[str]
+    adIds: Required[list[str]]
+    cells: Required[list[FinishedCreativeTestJobResultOption1CellsItem]]
+
+
+class FinishedCreativeTestJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["succeeded", "failed"]]
+    progress: Required[FinishedExternalPostsSyncJobProgress]
+    type: Required[Literal["creative_test_create"]]
+    result: Required[FinishedCreativeTestJobResultOption1 | None]
     errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
@@ -36488,6 +36586,7 @@ FinishedJob: TypeAlias = (
     | FinishedManagedAdReviewRecheckJob
     | FinishedCommentAutomationRewindJob
     | FinishedLogExportJob
+    | FinishedCreativeTestJob
 )
 Job: TypeAlias = (
     PublishJob
@@ -36541,6 +36640,7 @@ Job: TypeAlias = (
     | ManagedAdReviewRecheckJob
     | CommentAutomationRewindJob
     | LogExportJob
+    | CreativeTestJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
 ProfileMoveRefusal: TypeAlias = ConnectionErrorOption1
@@ -37186,6 +37286,11 @@ CreateAdAccountBillingSetupQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountBillingSetupResponse: TypeAlias = GoogleAdsBillingSetup | AdChange
 ValidateAdAccountAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
+CreateAdAccountCreativeTestQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountCreativeTestBody: TypeAlias = AdAccountCreativeTestRequest
+CreateAdAccountCreativeTestResponse: TypeAlias = CreativeTestJob
+GetAdAccountCreativeTestQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountCreativeTestResponse: TypeAlias = AdAccountCreativeTest
 CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountBoostBody: TypeAlias = AdAccountBoostRequest
 CreateAdAccountBoostResponse: TypeAlias = AdBoostJob | AdChange
@@ -38390,6 +38495,12 @@ __all__ = [
     "AdAccountBoostRequestTargetingLocations",
     "AdAccountBoostRequestTracking",
     "AdAccountCampaignRequest",
+    "AdAccountCreativeTest",
+    "AdAccountCreativeTestCellsItem",
+    "AdAccountCreativeTestRequest",
+    "AdAccountCreativeTestRequestBudgetOption1",
+    "AdAccountCreativeTestRequestBudgetOption2",
+    "AdAccountCreativeTestRequestCreativesItem",
     "AdAccountFinance",
     "AdAccountFinanceFundingSourceOption1",
     "AdAccountMessagingAdRequest",
@@ -39251,6 +39362,9 @@ __all__ = [
     "CreateAdAccountCreativeBody",
     "CreateAdAccountCreativeQuery",
     "CreateAdAccountCreativeResponse",
+    "CreateAdAccountCreativeTestBody",
+    "CreateAdAccountCreativeTestQuery",
+    "CreateAdAccountCreativeTestResponse",
     "CreateAdAccountExtensionAssetsBody",
     "CreateAdAccountExtensionAssetsBodyOption1",
     "CreateAdAccountExtensionAssetsBodyOption2",
@@ -39925,6 +40039,9 @@ __all__ = [
     "CreatedWebhook",
     "CreativeRequest",
     "CreativeRequestCarouselCardsItem",
+    "CreativeTestJob",
+    "CreativeTestJobResultOption1",
+    "CreativeTestJobResultOption1CellsItem",
     "CreatorAdsLaunchJob",
     "CreatorAdsLaunchJobResultOption1",
     "CreatorAdsLaunchJobResultOption1ResultsItem",
@@ -40460,6 +40577,9 @@ __all__ = [
     "FinishedConversionsSendJobResultOption1DropsItem",
     "FinishedConversionsSendJobResultOption1FailuresItem",
     "FinishedConversionsSendJobResultOption1QueuedItem",
+    "FinishedCreativeTestJob",
+    "FinishedCreativeTestJobResultOption1",
+    "FinishedCreativeTestJobResultOption1CellsItem",
     "FinishedCreatorAdsLaunchJob",
     "FinishedCreatorAdsLaunchJobResultOption1",
     "FinishedCreatorAdsLaunchJobResultOption1ResultsItem",
@@ -40571,6 +40691,8 @@ __all__ = [
     "GetAdAccountAppAuthorizationResponse",
     "GetAdAccountBillingQuery",
     "GetAdAccountBillingResponse",
+    "GetAdAccountCreativeTestQuery",
+    "GetAdAccountCreativeTestResponse",
     "GetAdAccountDsaDefaultsQuery",
     "GetAdAccountDsaDefaultsResponse",
     "GetAdAccountHealthQuery",

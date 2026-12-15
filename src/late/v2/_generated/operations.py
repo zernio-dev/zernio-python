@@ -1317,6 +1317,15 @@ OPERATIONS: dict[str, OperationSpec] = {
     "validateAdAccountAd": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/ads/validations"
     ),
+    "createAdAccountCreativeTest": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/creative-tests",
+        idempotency_required=True,
+        job=True,
+    ),
+    "getAdAccountCreativeTest": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/creative-tests/{testId}"
+    ),
     "createAdAccountBoost": OperationSpec(
         method="POST",
         path="/ad-accounts/{adAccountId}/boosts",
