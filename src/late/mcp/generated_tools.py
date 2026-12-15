@@ -64909,7 +64909,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: WhatsApp account ID (required)
             name: Flow display name (required)
             categories: Flow categories (required)
-            clone_flow_id: Optional: ID of an existing flow to clone the Flow JSON from
+            clone_flow_id: Optional: ID of an existing flow to clone the Flow JSON from. The flow must be in the same WhatsApp Business Account as accountId.
             as_version: When cloning, true keeps the clone in cloneFlowId's version lineage (auto-numbered next version); false/absent creates an independent flow. Ignored without cloneFlowId.
             endpoint_uri: HTTPS-only data exchange endpoint for the flow. Settable only while the flow is in DRAFT, and the flow's uploaded Flow JSON must declare data_api_version "3.0" for the endpoint to be used."""
         client = _get_client()
@@ -64944,7 +64944,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             flow_id: Flow ID (required)
             account_id: WhatsApp account ID (required)
-            fields: Comma-separated fields to return (default: id,name,status,categories,validation_errors,json_version,preview,data_api_version,endpoint_uri)"""
+            fields: Comma-separated fields of the flow to return (default: id,name,status,categories,validation_errors,json_version,preview,data_api_version,endpoint_uri). Subfields can be one level deep, such as preview{preview_url}; deeper nesting answers 400."""
         client = _get_client()
         try:
             response = client.whatsapp_flows.get_whats_app_flow(

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.91250"
+  version: "1.20261215.94018"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -98338,7 +98338,7 @@ paths:
                     type: string
                     enum: [SIGN_UP, SIGN_IN, APPOINTMENT_BOOKING, LEAD_GENERATION, CONTACT_US, CUSTOMER_SUPPORT, SURVEY, OTHER]
                   description: Flow categories
-                cloneFlowId: { type: string, description: "Optional: ID of an existing flow to clone the Flow JSON from" }
+                cloneFlowId: { type: string, description: "Optional: ID of an existing flow to clone the Flow JSON from. The flow must be in the same WhatsApp Business Account as accountId." }
                 asVersion: { type: boolean, description: "When cloning, true keeps the clone in cloneFlowId's version lineage (auto-numbered next version); false/absent creates an independent flow. Ignored without cloneFlowId." }
                 endpointUri: { type: string, format: uri, description: "HTTPS-only data exchange endpoint for the flow. Settable only while the flow is in DRAFT, and the flow's uploaded Flow JSON must declare data_api_version \"3.0\" for the endpoint to be used." }
             examples:
@@ -98390,7 +98390,7 @@ paths:
       parameters:
         - { name: flowId, in: path, required: true, schema: { type: string }, description: Flow ID }
         - { name: accountId, in: query, required: true, schema: { type: string }, description: WhatsApp account ID }
-        - { name: fields, in: query, schema: { type: string }, description: "Comma-separated fields to return (default: id,name,status,categories,validation_errors,json_version,preview,data_api_version,endpoint_uri)" }
+        - { name: fields, in: query, schema: { type: string }, description: "Comma-separated fields of the flow to return (default: id,name,status,categories,validation_errors,json_version,preview,data_api_version,endpoint_uri). Subfields can be one level deep, such as preview{preview_url}; deeper nesting answers 400." }
       responses:
         '200':
           description: Flow details
