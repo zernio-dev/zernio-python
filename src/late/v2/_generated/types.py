@@ -30559,6 +30559,13 @@ class SyncMentionsBody(TypedDict, total=False):
     profileId: str
 
 
+class CreateMediaMentionReplyBody(TypedDict, total=False):
+    accountId: Required[str]
+    mediaId: Required[str]
+    commentId: str
+    text: Required[str]
+
+
 class ListReviewsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -33666,6 +33673,7 @@ class GetCallUsageQuery(TypedDict, total=False):
     toDate: Required[str]
     number: str
     profileId: str
+    externalId: str
     channel: Literal["whatsapp", "pstn"]
     groupBy: Literal["day", "number", "channel", "profile"]
 
@@ -33675,6 +33683,7 @@ class GetMessageUsageQuery(TypedDict, total=False):
     toDate: Required[str]
     number: str
     profileId: str
+    externalId: str
     groupBy: Literal["day", "number", "profile"]
 
 
@@ -37150,6 +37159,7 @@ ListMentionsItem: TypeAlias = StoredMention
 SyncMentionsResponse: TypeAlias = MentionsSyncJob
 CreateMentionReplyBody: TypeAlias = DiscordPlatformOptionsPollQuestion
 CreateMentionReplyResponse: TypeAlias = AdChangeJobOption1
+CreateMediaMentionReplyResponse: TypeAlias = AdChangeJobOption1
 ListReviewsItem: TypeAlias = Review
 GetReviewResponse: TypeAlias = Review
 CreateReviewReplyBody: TypeAlias = DiscordPlatformOptionsPollQuestion
@@ -39153,6 +39163,8 @@ __all__ = [
     "CreateManagedAdsDocumentUploadResponse",
     "CreateManagedBusinessBody",
     "CreateManagedBusinessResponse",
+    "CreateMediaMentionReplyBody",
+    "CreateMediaMentionReplyResponse",
     "CreateMediaPreparationBody",
     "CreateMediaPreparationResponse",
     "CreateMediaUploadBody",

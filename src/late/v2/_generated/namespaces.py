@@ -31417,6 +31417,26 @@ class MentionsNamespace:
             ),
         )
 
+    def create_media_mention_reply(
+        self, *, body: t.CreateMediaMentionReplyBody, **options: Unpack[CallOptions]
+    ) -> t.CreateMediaMentionReplyResponse:
+        return cast(
+            "t.CreateMediaMentionReplyResponse",
+            self._transport.send(
+                operation_id="createMediaMentionReply", body=body, options=options
+            ),
+        )
+
+    async def acreate_media_mention_reply(
+        self, *, body: t.CreateMediaMentionReplyBody, **options: Unpack[CallOptions]
+    ) -> t.CreateMediaMentionReplyResponse:
+        return cast(
+            "t.CreateMediaMentionReplyResponse",
+            await self._transport.asend(
+                operation_id="createMediaMentionReply", body=body, options=options
+            ),
+        )
+
 
 class ReviewsNamespace:
     def __init__(self, transport: Transport) -> None:

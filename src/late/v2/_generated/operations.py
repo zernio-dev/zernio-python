@@ -2480,6 +2480,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createMentionReply": OperationSpec(
         method="POST", path="/mentions/{mentionId}/replies", idempotency_required=True
     ),
+    "createMediaMentionReply": OperationSpec(
+        method="POST", path="/mentions/replies", idempotency_required=True
+    ),
     "listReviews": OperationSpec(method="GET", path="/reviews", cursor="query"),
     "getReview": OperationSpec(method="GET", path="/reviews/{reviewId}"),
     "createReviewReply": OperationSpec(
