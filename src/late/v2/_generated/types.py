@@ -6215,7 +6215,7 @@ class OpenedManagedAdAccountOption1Account(TypedDict, total=False):
     id: Required[str]
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads"]]
+    platform: Required[Literal["metaads", "googleads", "microsoftads"]]
     adAccountId: Required[str | None]
     name: Required[str]
     status: Required[
@@ -6303,7 +6303,7 @@ class ManagedAdAccountResource(TypedDict, total=False):
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads"]]
+    platform: Required[Literal["metaads", "googleads", "microsoftads"]]
     name: Required[str]
     platformAdAccountId: Required[str | None]
     status: Required[str]
@@ -6376,7 +6376,7 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads"]]
+    platform: Required[Literal["metaads", "googleads", "microsoftads"]]
     name: Required[str]
     platformAdAccountId: Required[str | None]
     status: Required[str]
@@ -6855,7 +6855,7 @@ class ManagedAdAccountStopDeliveryStartedJob(TypedDict, total=False):
 class ManagedAdAccount(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads"]]
+    platform: Required[Literal["metaads", "googleads", "microsoftads"]]
     platformAdAccountId: Required[str | None]
     status: Required[
         Literal[
@@ -24064,7 +24064,7 @@ class ListManagedAdAccountsResponse(TypedDict, total=False):
 
 
 class OpenManagedAdAccountBody(TypedDict, total=False):
-    platform: Required[Literal["metaads", "googleads"]]
+    platform: Required[Literal["metaads", "googleads", "microsoftads"]]
     profileId: Required[str]
     timeZone: Required[str]
     enrollmentId: str
