@@ -1338,6 +1338,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listConnectionAdAccounts": OperationSpec(
         method="GET", path="/accounts/{accountId}/ad-accounts"
     ),
+    "getConnectionMetaCampaign": OperationSpec(
+        method="GET", path="/accounts/{accountId}/meta-campaigns/{campaignId}"
+    ),
+    "getConnectionMetaAdSet": OperationSpec(
+        method="GET", path="/accounts/{accountId}/meta-ad-sets/{adSetId}"
+    ),
     "validateAdAccount": OperationSpec(method="POST", path="/ad-accounts/validations"),
     "listBusinesses": OperationSpec(
         method="GET", path="/accounts/{accountId}/businesses", cursor="query"
@@ -2162,6 +2168,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/phone-numbers/availability"
     ),
     "searchPhoneNumbers": OperationSpec(method="GET", path="/phone-numbers/search"),
+    "searchMaskedPhoneNumbers": OperationSpec(
+        method="GET", path="/phone-numbers/masked-search"
+    ),
     "listPhoneNumberPortIns": OperationSpec(
         method="GET", path="/phone-numbers/port-ins"
     ),

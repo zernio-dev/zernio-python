@@ -18497,6 +18497,78 @@ class AdsNamespace:
             ),
         )
 
+    def get_connection_meta_campaign(
+        self,
+        *,
+        account_id: str,
+        campaign_id: str,
+        query: t.GetConnectionMetaCampaignQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetConnectionMetaCampaignResponse:
+        return cast(
+            "t.GetConnectionMetaCampaignResponse",
+            self._transport.send(
+                operation_id="getConnectionMetaCampaign",
+                path={"accountId": account_id, "campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_connection_meta_campaign(
+        self,
+        *,
+        account_id: str,
+        campaign_id: str,
+        query: t.GetConnectionMetaCampaignQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetConnectionMetaCampaignResponse:
+        return cast(
+            "t.GetConnectionMetaCampaignResponse",
+            await self._transport.asend(
+                operation_id="getConnectionMetaCampaign",
+                path={"accountId": account_id, "campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_connection_meta_ad_set(
+        self,
+        *,
+        account_id: str,
+        ad_set_id: str,
+        query: t.GetConnectionMetaAdSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetConnectionMetaAdSetResponse:
+        return cast(
+            "t.GetConnectionMetaAdSetResponse",
+            self._transport.send(
+                operation_id="getConnectionMetaAdSet",
+                path={"accountId": account_id, "adSetId": ad_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_connection_meta_ad_set(
+        self,
+        *,
+        account_id: str,
+        ad_set_id: str,
+        query: t.GetConnectionMetaAdSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetConnectionMetaAdSetResponse:
+        return cast(
+            "t.GetConnectionMetaAdSetResponse",
+            await self._transport.asend(
+                operation_id="getConnectionMetaAdSet",
+                path={"accountId": account_id, "adSetId": ad_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def validate_ad_account(
         self, *, body: t.ValidateAdAccountBody, **options: Unpack[CallOptions]
     ) -> t.ValidateAdAccountResponse:
@@ -28496,6 +28568,32 @@ class PhoneNumbersNamespace:
             "t.SearchPhoneNumbersResponse",
             await self._transport.asend(
                 operation_id="searchPhoneNumbers", query=query, options=options
+            ),
+        )
+
+    def search_masked_phone_numbers(
+        self,
+        *,
+        query: t.SearchMaskedPhoneNumbersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.SearchMaskedPhoneNumbersResponse:
+        return cast(
+            "t.SearchMaskedPhoneNumbersResponse",
+            self._transport.send(
+                operation_id="searchMaskedPhoneNumbers", query=query, options=options
+            ),
+        )
+
+    async def asearch_masked_phone_numbers(
+        self,
+        *,
+        query: t.SearchMaskedPhoneNumbersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.SearchMaskedPhoneNumbersResponse:
+        return cast(
+            "t.SearchMaskedPhoneNumbersResponse",
+            await self._transport.asend(
+                operation_id="searchMaskedPhoneNumbers", query=query, options=options
             ),
         )
 

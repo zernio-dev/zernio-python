@@ -7348,6 +7348,16 @@ class AdMessagingJob(TypedDict, total=False):
     errors: Required[list[AdCreateJobErrorsItem]]
 
 
+class ConnectionMetaCampaign(TypedDict, total=False):
+    platformCampaignId: Required[str]
+    platformFields: Required[dict[str, JsonValue]]
+
+
+class ConnectionMetaAdSet(TypedDict, total=False):
+    platformAdSetId: Required[str]
+    platformFields: Required[dict[str, JsonValue]]
+
+
 class CampaignListItemCampaignIssuesInfoOption1Item(TypedDict, total=False):
     level: str
     error_code: float
@@ -22264,6 +22274,7 @@ class CreateConnectionBodyOption40(TypedDict, total=False):
     reconnectAccountId: str
     redirectUrl: str
     hostedSelection: bool
+    pickAdAccounts: bool
     force: bool
     welcome: bool
     brandName: str
@@ -22281,6 +22292,7 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     reconnectAccountId: str
     redirectUrl: str
     hostedSelection: bool
+    pickAdAccounts: bool
     force: bool
     welcome: bool
     brandName: str
@@ -22293,7 +22305,6 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     loginMode: Literal["business"]
     pageId: str
     permissionLevel: Literal["full", "advertise"]
-    pickAdAccounts: bool
 
 
 class CreateConnectionBodyOption42(TypedDict, total=False):
@@ -25748,6 +25759,10 @@ class ListConnectionAdAccountsResponse(TypedDict, total=False):
     meta: Required[ListConnectionAdAccountsResponseMeta]
 
 
+class GetConnectionMetaCampaignQuery(TypedDict, total=False):
+    fields: str
+
+
 class ListBusinessesResponseDataItem(TypedDict, total=False):
     id: Required[str]
     name: Required[str | None]
@@ -29012,6 +29027,7 @@ class PurchasePhoneNumberBody(TypedDict, total=False):
     whatsAppLater: bool
     sms: bool
     allowMultiple: bool
+    claimId: str
 
 
 class PurchasePhoneNumberResponsePhoneNumberOption1(TypedDict, total=False):
@@ -29132,6 +29148,72 @@ class SearchPhoneNumbersResponse(TypedDict, total=False):
     country: Required[str]
     numberType: Required[str]
     monthlyCents: Required[int | None]
+
+
+class SearchMaskedPhoneNumbersQuery(TypedDict, total=False):
+    country: str
+    numberType: Literal["local", "mobile", "national", "toll_free"]
+    areaCode: str
+    locality: str
+    contains: str
+    sms: bool
+
+
+class SearchMaskedPhoneNumbersResponseAreaOption1NearbyOption1Item(
+    TypedDict, total=False
+):
+    name: Required[str]
+    ndc: Required[str]
+
+
+class SearchMaskedPhoneNumbersResponseAreaOption1(TypedDict, total=False):
+    name: Required[str]
+    ndc: Required[str]
+    ndcs: Required[list[str]]
+    state: Required[Literal["in_stock", "pre_order", "out_of_stock"]]
+    count: Required[int]
+    matchedBy: Required[Literal["ndc", "name", "alias"]]
+    claimUrl: Required[str]
+    nearby: Required[
+        list[SearchMaskedPhoneNumbersResponseAreaOption1NearbyOption1Item] | None
+    ]
+
+
+class SearchMaskedPhoneNumbersResponseNumbersItemMatchOption1(TypedDict, total=False):
+    start: Required[int]
+    end: Required[int]
+
+
+class SearchMaskedPhoneNumbersResponseNumbersItem(TypedDict, total=False):
+    maskedNumber: Required[str]
+    match: Required[SearchMaskedPhoneNumbersResponseNumbersItemMatchOption1 | None]
+    numberType: Required[str]
+    memorable: Required[bool]
+    locality: Required[str | None]
+    features: Required[list[str]]
+    claimId: Required[str]
+    claimUrl: Required[str]
+
+
+class SearchMaskedPhoneNumbersResponsePreOrdersItem(TypedDict, total=False):
+    numberType: Required[str]
+    claimId: Required[str]
+    claimUrl: Required[str]
+
+
+class SearchMaskedPhoneNumbersResponse(TypedDict, total=False):
+    country: Required[str]
+    numberType: Required[str | None]
+    near: Required[str | None]
+    widened: Required[Literal["digits"] | None]
+    area: Required[SearchMaskedPhoneNumbersResponseAreaOption1 | None]
+    numbersFrom: Required[Literal["area", "nearby", "country"] | None]
+    numbers: Required[list[SearchMaskedPhoneNumbersResponseNumbersItem]]
+    preOrders: Required[list[SearchMaskedPhoneNumbersResponsePreOrdersItem]]
+    claimId: Required[str]
+    claimUrl: Required[str]
+    masked: Required[Literal[True]]
+    requireSms: Required[bool]
 
 
 class ListPhoneNumberPortInsResponseDataItem(TypedDict, total=False):
@@ -36819,6 +36901,9 @@ CreateAdAccountMessagingAdResponse: TypeAlias = AdMessagingJob | AdChange
 ValidateAdAccountMessagingAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountMessagingAdBody: TypeAlias = AdAccountMessagingAdRequest
 ValidateAdAccountMessagingAdResponse: TypeAlias = ValidateAdAccountCreativeResponse
+GetConnectionMetaCampaignResponse: TypeAlias = ConnectionMetaCampaign
+GetConnectionMetaAdSetQuery: TypeAlias = GetConnectionMetaCampaignQuery
+GetConnectionMetaAdSetResponse: TypeAlias = ConnectionMetaAdSet
 ValidateAdAccountBody: TypeAlias = CreateAdAccountBodyOption2
 ValidateAdAccountResponse: TypeAlias = CreateAdAccountResponse
 ListBusinessesQuery: TypeAlias = ListOAuthAppsQuery
@@ -38727,6 +38812,8 @@ __all__ = [
     "ConnectionDomain",
     "ConnectionDomainRecordsItem",
     "ConnectionErrorOption1",
+    "ConnectionMetaAdSet",
+    "ConnectionMetaCampaign",
     "ConnectionOption",
     "ConnectionOptionMetadata",
     "ConnectionPhoneHandoff",
@@ -40305,6 +40392,10 @@ __all__ = [
     "GetCollectionResponse",
     "GetConnectionDomainResponse",
     "GetConnectionInviteResponse",
+    "GetConnectionMetaAdSetQuery",
+    "GetConnectionMetaAdSetResponse",
+    "GetConnectionMetaCampaignQuery",
+    "GetConnectionMetaCampaignResponse",
     "GetConnectionOrganizationResponse",
     "GetConnectionResponse",
     "GetConnectionSettingsResponse",
@@ -42109,6 +42200,13 @@ __all__ = [
     "SearchConversationsResponseMetaFailedAccountsItem",
     "SearchDiscordMembersQuery",
     "SearchDiscordMembersResponse",
+    "SearchMaskedPhoneNumbersQuery",
+    "SearchMaskedPhoneNumbersResponse",
+    "SearchMaskedPhoneNumbersResponseAreaOption1",
+    "SearchMaskedPhoneNumbersResponseAreaOption1NearbyOption1Item",
+    "SearchMaskedPhoneNumbersResponseNumbersItem",
+    "SearchMaskedPhoneNumbersResponseNumbersItemMatchOption1",
+    "SearchMaskedPhoneNumbersResponsePreOrdersItem",
     "SearchMessagesItem",
     "SearchMessagesQuery",
     "SearchMessagesResponse",
