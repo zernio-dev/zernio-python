@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.102553"
+  version: "1.20261215.103005"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -97275,6 +97275,7 @@ paths:
             - `META_INVALID_NUMBER`: Meta refused a never-live number and no replacement could be sourced.
             - `PENDING_REGULATORY`: the number is still in carrier regulatory review.
             - `whatsapp_number_already_connected`: the number is already connected to WhatsApp, so there is no code to request.
+            - `invalid_resource_state`: the previous verification request is no longer available. Refresh the number’s WhatsApp status and continue setup if needed.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
