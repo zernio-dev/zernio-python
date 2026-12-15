@@ -20071,6 +20071,30 @@ class AdsNamespace:
             ),
         )
 
+    def get_campaign_live_status(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignLiveStatusResponse:
+        return cast(
+            "t.GetCampaignLiveStatusResponse",
+            self._transport.send(
+                operation_id="getCampaignLiveStatus",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_live_status(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignLiveStatusResponse:
+        return cast(
+            "t.GetCampaignLiveStatusResponse",
+            await self._transport.asend(
+                operation_id="getCampaignLiveStatus",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
     def get_campaign_targeting(
         self, *, campaign_id: str, **options: Unpack[CallOptions]
     ) -> t.GetCampaignTargetingResponse:
@@ -21085,6 +21109,30 @@ class AdsNamespace:
                 operation_id="deleteAdSet",
                 path={"adSetId": ad_set_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def get_ad_set_live_status(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdSetLiveStatusResponse:
+        return cast(
+            "t.GetAdSetLiveStatusResponse",
+            self._transport.send(
+                operation_id="getAdSetLiveStatus",
+                path={"adSetId": ad_set_id},
+                options=options,
+            ),
+        )
+
+    async def aget_ad_set_live_status(
+        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAdSetLiveStatusResponse:
+        return cast(
+            "t.GetAdSetLiveStatusResponse",
+            await self._transport.asend(
+                operation_id="getAdSetLiveStatus",
+                path={"adSetId": ad_set_id},
                 options=options,
             ),
         )

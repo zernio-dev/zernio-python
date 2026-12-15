@@ -7718,6 +7718,19 @@ class Campaign(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     syncedAt: Required[str | None]
+    platformFields: dict[str, JsonValue]
+
+
+class CampaignLiveStatus(TypedDict, total=False):
+    platform: Required[str]
+    platformCampaignId: Required[str]
+    campaignId: Required[str]
+    optimizationGoal: Required[str | None]
+    platformStatus: Required[str | None]
+    budget: Required[CampaignBudgetOption1 | None]
+    nativeSettings: Required[dict[str, JsonValue] | None]
+    statusReadAt: Required[str | None]
+    configReadAt: Required[str | None]
 
 
 class CampaignTargetingDevicesItem(TypedDict, total=False):
@@ -8176,6 +8189,20 @@ class AdSet(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     syncedAt: Required[str | None]
+    platformFields: dict[str, JsonValue]
+
+
+class AdSetLiveStatus(TypedDict, total=False):
+    platform: Required[str]
+    platformAdSetId: Required[str]
+    optimizationGoal: Required[str | None]
+    billingEvent: Required[str | None]
+    adSetId: Required[str]
+    platformStatus: Required[str | None]
+    budget: Required[CampaignBudgetOption1 | None]
+    nativeSettings: Required[dict[str, JsonValue] | None]
+    statusReadAt: Required[str | None]
+    configReadAt: Required[str | None]
 
 
 class AdSetTargetingCreativesItem(TypedDict, total=False):
@@ -26544,6 +26571,11 @@ class RestageAdChangeBody(TypedDict, total=False):
     acknowledge: bool
 
 
+class GetCampaignQuery(TypedDict, total=False):
+    accountId: str
+    fields: str
+
+
 class UpdateCampaignBody(TypedDict, total=False):
     allowSharedBudgetUpdate: bool
     budget: AdAccountBoostRequestBudget
@@ -36658,12 +36690,12 @@ ConfirmAdChangeResponse: TypeAlias = (
     | CampaignStatusChangeJob
 )
 RestageAdChangeResponse: TypeAlias = AdChange
-GetCampaignQuery: TypeAlias = ListEmailSignaturesQuery
 GetCampaignResponse: TypeAlias = Campaign
 UpdateCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignResponse: TypeAlias = Campaign | AdChange
 DeleteCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteCampaignResponse: TypeAlias = AdChange
+GetCampaignLiveStatusResponse: TypeAlias = CampaignLiveStatus
 GetCampaignTargetingResponse: TypeAlias = CampaignTargeting
 UpdateCampaignTargetingQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignTargetingResponse: TypeAlias = CampaignTargeting | AdChange
@@ -36723,12 +36755,13 @@ UpdateCampaignNegativeKeywordsBody: TypeAlias = (
 UpdateCampaignNegativeKeywordsResponse: TypeAlias = (
     CampaignNegativeKeywordsChange | NegativeKeywordsWriteJob | AdChange
 )
-GetAdSetQuery: TypeAlias = ListEmailSignaturesQuery
+GetAdSetQuery: TypeAlias = GetCampaignQuery
 GetAdSetResponse: TypeAlias = AdSet
 UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdSetResponse: TypeAlias = AdSet | AdChange
 DeleteAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteAdSetResponse: TypeAlias = AdChange
+GetAdSetLiveStatusResponse: TypeAlias = AdSetLiveStatus
 GetAdSetTargetingResponse: TypeAlias = AdSetTargeting
 GetAdSetAdResultsResponse: TypeAlias = AdSetAdResults
 ValidateAdSetUpdateBody: TypeAlias = UpdateAdSetBody
@@ -37851,6 +37884,7 @@ __all__ = [
     "AdSetCreatedWebhookData",
     "AdSetCreatedWebhookDataObjectOption2",
     "AdSetLearningOption1",
+    "AdSetLiveStatus",
     "AdSetTargeting",
     "AdSetTargetingCreativesItem",
     "AdSetUpdatedWebhook",
@@ -38304,6 +38338,7 @@ __all__ = [
     "CampaignListItemCampaignIssuesInfoOption1Item",
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
+    "CampaignLiveStatus",
     "CampaignManagerAd",
     "CampaignManagerAdCreativesItem",
     "CampaignManagerAdLandingPageOption1",
@@ -39947,6 +39982,7 @@ __all__ = [
     "GetAdSetAdResultsQuery",
     "GetAdSetAdResultsResponse",
     "GetAdSetAudiencesResponse",
+    "GetAdSetLiveStatusResponse",
     "GetAdSetMetricsItem",
     "GetAdSetMetricsQuery",
     "GetAdSetMetricsResponse",
@@ -40017,6 +40053,7 @@ __all__ = [
     "GetCampaignAdScheduleResponse",
     "GetCampaignBiddingResponse",
     "GetCampaignConversionGoalsResponse",
+    "GetCampaignLiveStatusResponse",
     "GetCampaignManagerFloodlightReportQuery",
     "GetCampaignManagerFloodlightReportResponse",
     "GetCampaignManagerStandardReportQuery",
