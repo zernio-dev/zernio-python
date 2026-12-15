@@ -4421,6 +4421,14 @@ class AdAccountAdRequestNetworkSettings(TypedDict, total=False):
     displayNetwork: bool
 
 
+class AdAccountAdRequestPlatformSpecificDataOption1(TypedDict, total=False):
+    appId: str
+    defaultBid: float
+    searchMatch: bool
+    devices: list[Literal["IPHONE", "IPAD"]]
+    customerType: Literal["all", "new", "returning"]
+
+
 class AdAccountAdRequestBrandIdentity(TypedDict, total=False):
     displayName: Required[str]
     imageUrl: Required[str]
@@ -4636,7 +4644,9 @@ class AdAccountAdRequest(TypedDict, total=False):
     networkSettings: AdAccountAdRequestNetworkSettings
     valueRuleSetId: str
     valueRulesApplied: bool
-    platformSpecificData: dict[str, JsonValue]
+    platformSpecificData: (
+        AdAccountAdRequestPlatformSpecificDataOption1 | dict[str, JsonValue]
+    )
     dsaBeneficiary: str
     dsaPayor: str
     brandIdentity: AdAccountAdRequestBrandIdentity
@@ -11655,9 +11665,10 @@ class CommentedPost(TypedDict, total=False):
     accountUsername: Required[str]
     platform: Required[str]
     content: Required[str]
+    contentTruncated: Literal[True]
     createdTime: Required[str]
     permalink: Required[str | None]
-    picture: Required[str | None]
+    picture: str | None
     commentCount: Required[float]
     likeCount: Required[float]
     subreddit: str
@@ -11685,15 +11696,15 @@ Comment = TypedDict(
         "from": "Required[CommentFrom]",
         "likeCount": "Required[float]",
         "replyCount": "Required[float]",
-        "platform": "Required[str]",
+        "platform": "str",
         "url": "str | None",
-        "replies": "Required[list[Comment]]",
-        "isHidden": "Required[bool]",
-        "canReply": "Required[bool]",
-        "canDelete": "Required[bool]",
-        "canHide": "Required[bool]",
-        "canLike": "Required[bool]",
-        "isLiked": "Required[bool]",
+        "replies": "list[Comment]",
+        "isHidden": "bool",
+        "canReply": "bool",
+        "canDelete": "bool",
+        "canHide": "bool",
+        "canLike": "bool",
+        "isLiked": "bool",
         "canPin": "bool",
         "isPinned": "bool",
         "repliesHasMore": "bool",
@@ -26962,6 +26973,12 @@ class ListCampaignNegativeKeywordsResponse(TypedDict, total=False):
     meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
+class UpdateAdSetBodyPlatformSpecificDataOption1(TypedDict, total=False):
+    searchMatch: bool
+    devices: list[Literal["IPHONE", "IPAD"]]
+    customerType: Literal["all", "new", "returning"]
+
+
 class UpdateAdSetBodyTargetingRegionsItem(TypedDict, total=False):
     key: Required[str]
     name: str
@@ -27148,7 +27165,9 @@ class UpdateAdSetBody(TypedDict, total=False):
     dsaPayor: str
     regionalRegulatedCategories: list[str]
     regionalRegulationIdentities: dict[str, str | float]
-    platformSpecificData: dict[str, JsonValue]
+    platformSpecificData: (
+        UpdateAdSetBodyPlatformSpecificDataOption1 | dict[str, JsonValue]
+    )
     smartTargeting: AdAccountAdRequestSmartTargeting
     placements: AdAccountAdRequestTargetingPlacements | None
     targeting: UpdateAdSetBodyTargeting
@@ -27162,6 +27181,34 @@ class GetAdSetAdResultsQuery(TypedDict, total=False):
     metric: Required[Literal["cpa", "ctr", "cpc", "roas"]]
     fromDate: str
     toDate: str
+
+
+class ValidateAdSetUpdateBody(TypedDict, total=False):
+    budget: AdAccountBoostRequestBudget
+    status: Literal["active", "paused"]
+    name: str
+    bidStrategy: Literal[
+        "LOWEST_COST_WITHOUT_CAP",
+        "LOWEST_COST_WITH_BID_CAP",
+        "COST_CAP",
+        "LOWEST_COST_WITH_MIN_ROAS",
+    ]
+    bidAmount: float
+    roasAverageFloor: float
+    valueRuleSetId: str
+    valueRulesApplied: bool
+    dsaBeneficiary: str
+    dsaPayor: str
+    regionalRegulatedCategories: list[str]
+    regionalRegulationIdentities: dict[str, str | float]
+    platformSpecificData: dict[str, JsonValue]
+    smartTargeting: AdAccountAdRequestSmartTargeting
+    placements: AdAccountAdRequestTargetingPlacements | None
+    targeting: UpdateAdSetBodyTargeting
+    startDate: JsonValue
+    endDate: JsonValue
+    rawTargeting: dict[str, JsonValue]
+    contextHints: list[str]
 
 
 class UpdateAdSetAudiencesBody(TypedDict, total=False):
@@ -30581,6 +30628,7 @@ class ListCommentedPostsQuery(TypedDict, total=False):
     minComments: int
     since: str
     sort: Literal["created-desc", "created-asc", "comments-desc", "comments-asc"]
+    view: Literal["full", "summary"]
 
 
 class ListCommentedPostsResponseMeta(TypedDict, total=False):
@@ -30606,6 +30654,7 @@ class ListPostCommentsQuery(TypedDict, total=False):
     since: str
     until: str
     parentCommentId: str
+    view: Literal["full", "summary"]
     subreddit: str
 
 
@@ -37070,7 +37119,6 @@ DeleteAdSetResponse: TypeAlias = AdChange
 GetAdSetLiveStatusResponse: TypeAlias = AdSetLiveStatus
 GetAdSetTargetingResponse: TypeAlias = AdSetTargeting
 GetAdSetAdResultsResponse: TypeAlias = AdSetAdResults
-ValidateAdSetUpdateBody: TypeAlias = UpdateAdSetBody
 ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
 GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
 UpdateAdSetAudiencesQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -38057,6 +38105,7 @@ __all__ = [
     "AdAccountAdRequestNetworkSettings",
     "AdAccountAdRequestPlacementAssets",
     "AdAccountAdRequestPlacementAssetsRulesItem",
+    "AdAccountAdRequestPlatformSpecificDataOption1",
     "AdAccountAdRequestPromotedObject",
     "AdAccountAdRequestRegionsItem",
     "AdAccountAdRequestSitelinksItem",
@@ -42629,6 +42678,7 @@ __all__ = [
     "UpdateAdSetAudiencesQuery",
     "UpdateAdSetAudiencesResponse",
     "UpdateAdSetBody",
+    "UpdateAdSetBodyPlatformSpecificDataOption1",
     "UpdateAdSetBodyTargeting",
     "UpdateAdSetBodyTargetingCitiesItem",
     "UpdateAdSetBodyTargetingCustomLocationsItem",

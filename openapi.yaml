@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.94018"
+  version: "1.20261215.102553"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -18849,10 +18849,11 @@ components:
         defaultBid: { type: number, exclusiveMinimum: 0, example: 1.5, description: "The ad group's max cost per tap (CPT), in the ad account currency." }
         searchMatch: { type: boolean, description: "Lets Apple match the ad group to searches from the app's metadata. Off when omitted." }
         devices: { type: array, minItems: 1, items: { type: string, enum: [IPHONE, IPAD] }, description: "The devices the ad group shows on." }
+        customerType: { type: string, enum: [all, new, returning], description: "Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did)." }
     AppleAdsCampaignPlatformData:
       type: object
       additionalProperties: false
-      description: "Apple Ads options in platformSpecificData on POST /v1/ads/campaigns: the app the campaign promotes. The ad group fields (`defaultBid`, `searchMatch`, `devices`) belong to POST /v1/ads/create."
+      description: "Apple Ads options in platformSpecificData on POST /v1/ads/campaigns: the app the campaign promotes. The ad group fields (`defaultBid`, `searchMatch`, `devices`, `customerType`) belong to POST /v1/ads/create."
       required: [appId]
       properties:
         appId: { type: string, pattern: '^[0-9]+$', example: '6449012345', description: "The App Store id of the app: the digits after `id` in its App Store URL." }
@@ -109682,7 +109683,7 @@ paths:
                   type: object
                   description: |
                     Platform-specific post-launch delivery settings. The platform is implied by the
-                    `platform` body param. Meta, TikTok (`placements` only) and Apple Ads (`searchMatch` and `devices` only); other platforms return 400. Unknown keys are rejected.
+                    `platform` body param. Meta, TikTok (`placements` only) and Apple Ads (`searchMatch`, `devices` and `customerType` only); other platforms return 400. Unknown keys are rejected.
                   properties:
                     searchMatch:
                       type: boolean
@@ -109692,6 +109693,10 @@ paths:
                       minItems: 1
                       items: { type: string, enum: [IPHONE, IPAD] }
                       description: "Apple Ads only. The devices the ad group shows on."
+                    customerType:
+                      type: string
+                      enum: [all, new, returning]
+                      description: "Apple Ads only. Who the ad group reaches: `all`, `new` (people who never downloaded the campaign's app) or `returning` (people who already did)."
                     placements:
                       type: [array, "null"]
                       minItems: 1
@@ -109950,7 +109955,11 @@ paths:
 
         ### Apple Ads
 
-        On Apple Ads `targeting` is the ad group's `ageMin`, `ageMax`, `gender`, `devices` and `searchMatch`, in the shape `PUT /v1/ads/ad-sets/{adSetId}` takes them (`ageMin`, `ageMax` and `gender` in `targeting`, `devices` and `searchMatch` in `platformSpecificData`). An ad group with no age bound reads 18 and 65. Its countries are the campaign's.
+        On Apple Ads `targeting` is the ad group's `ageMin`, `ageMax`, `gender`, `devices`, `customerType` and `searchMatch`, in the shape `PUT /v1/ads/ad-sets/{adSetId}` takes them (`ageMin`, `ageMax` and `gender` in `targeting`, `devices`, `customerType` and `searchMatch` in `platformSpecificData`).
+
+        `customerType` reads `custom` for a set Zernio cannot map to the campaign's app, such as the users of another app made in Apple Ads. `custom` cannot be sent back: leave `customerType` out of the update to keep it.
+
+        An ad group with no age bound reads 18 and 65. Its countries are the campaign's.
       security:
         - bearerAuth: []
       parameters:
