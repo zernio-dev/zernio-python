@@ -21731,7 +21731,10 @@ class MetricsNamespace:
         )
 
     def get_campaign_metrics(
-        self, *, query: t.GetCampaignMetricsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetCampaignMetricsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetCampaignMetricsResponse:
         return cast(
             "t.GetCampaignMetricsResponse",
@@ -21741,7 +21744,10 @@ class MetricsNamespace:
         )
 
     async def aget_campaign_metrics(
-        self, *, query: t.GetCampaignMetricsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetCampaignMetricsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetCampaignMetricsResponse:
         return cast(
             "t.GetCampaignMetricsResponse",
@@ -21751,7 +21757,10 @@ class MetricsNamespace:
         )
 
     def get_campaign_metrics_all(
-        self, *, query: t.GetCampaignMetricsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetCampaignMetricsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> Iterator[t.GetCampaignMetricsItem]:
         return cast(
             "Iterator[t.GetCampaignMetricsItem]",
@@ -21761,7 +21770,10 @@ class MetricsNamespace:
         )
 
     def aget_campaign_metrics_all(
-        self, *, query: t.GetCampaignMetricsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetCampaignMetricsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> AsyncIterator[t.GetCampaignMetricsItem]:
         return cast(
             "AsyncIterator[t.GetCampaignMetricsItem]",
@@ -21811,7 +21823,10 @@ class MetricsNamespace:
         )
 
     def get_ad_account_metrics(
-        self, *, query: t.GetAdAccountMetricsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetAdAccountMetricsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetAdAccountMetricsResponse:
         return cast(
             "t.GetAdAccountMetricsResponse",
@@ -21821,7 +21836,10 @@ class MetricsNamespace:
         )
 
     async def aget_ad_account_metrics(
-        self, *, query: t.GetAdAccountMetricsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetAdAccountMetricsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetAdAccountMetricsResponse:
         return cast(
             "t.GetAdAccountMetricsResponse",

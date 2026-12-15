@@ -22285,6 +22285,7 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     loginMode: Literal["business"]
     pageId: str
     permissionLevel: Literal["full", "advertise"]
+    pickAdAccounts: bool
 
 
 class CreateConnectionBodyOption42(TypedDict, total=False):
@@ -22296,6 +22297,7 @@ class CreateConnectionBodyOption42(TypedDict, total=False):
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
     force: bool
     accountId: str
     adAccountIds: list[str]
@@ -22311,6 +22313,7 @@ class CreateConnectionBodyOption43(TypedDict, total=False):
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
     force: bool
     accountId: str
     adAccountIds: list[str]
@@ -22326,6 +22329,7 @@ class CreateConnectionBodyOption44(TypedDict, total=False):
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
     force: bool
     adAccountIds: list[str]
     access: Literal["ads", "ads_read"]
@@ -22340,6 +22344,7 @@ class CreateConnectionBodyOption45(TypedDict, total=False):
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
     force: bool
     adAccountIds: list[str]
 
@@ -22353,6 +22358,7 @@ class CreateConnectionBodyOption46(TypedDict, total=False):
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
     force: bool
     adAccountIds: list[str]
     identityProvider: Literal["microsoft", "google"]
@@ -22368,6 +22374,7 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
     primaryColor: str
     logoUrl: str
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
     force: bool
     adAccountIds: list[str]
     access: Literal["ads", "ads_read"]
@@ -22391,6 +22398,7 @@ class ListConnectionOptionsResponse(TypedDict, total=False):
 class CompleteConnectionBody(TypedDict, total=False):
     optionIds: Required[list[str]]
     googleAccountId: str
+    acknowledgeLiveOnAnotherApp: bool
 
 
 class CreateConnectionCodeBody(TypedDict, total=False):
@@ -25805,7 +25813,16 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
     cursor: str
     fromDate: str
     toDate: str
-    sort: Literal["created-desc", "created-asc", "spend-desc", "spend-asc"]
+    sort: Literal[
+        "created-desc",
+        "created-asc",
+        "spend-desc",
+        "spend-asc",
+        "results-desc",
+        "results-asc",
+        "cost-per-result-asc",
+        "cost-per-result-desc",
+    ]
     include: str
     granularity: Literal["total", "day"]
     dailyLevel: Literal["campaign", "adSet", "ad"]
@@ -26052,8 +26069,8 @@ class GetAdMetricsResponse(TypedDict, total=False):
 class GetCampaignMetricsQuery(TypedDict, total=False):
     limit: int
     cursor: str
-    fromDate: Required[str]
-    toDate: Required[str]
+    fromDate: str
+    toDate: str
     campaignId: str
     metrics: str
     granularity: Literal["total", "day"]
@@ -26339,8 +26356,8 @@ class GetAdSetMetricsResponse(TypedDict, total=False):
 
 
 class GetAdAccountMetricsQuery(TypedDict, total=False):
-    fromDate: Required[str]
-    toDate: Required[str]
+    fromDate: str
+    toDate: str
     adAccountId: str
     granularity: Literal["total", "day"]
     goal: str
