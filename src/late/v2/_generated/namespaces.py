@@ -20542,25 +20542,35 @@ class AdsNamespace:
         )
 
     def list_ad_set_assets(
-        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        ad_set_id: str,
+        query: t.ListAdSetAssetsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListAdSetAssetsResponse:
         return cast(
             "t.ListAdSetAssetsResponse",
             self._transport.send(
                 operation_id="listAdSetAssets",
                 path={"adSetId": ad_set_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def alist_ad_set_assets(
-        self, *, ad_set_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        ad_set_id: str,
+        query: t.ListAdSetAssetsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListAdSetAssetsResponse:
         return cast(
             "t.ListAdSetAssetsResponse",
             await self._transport.asend(
                 operation_id="listAdSetAssets",
                 path={"adSetId": ad_set_id},
+                query=query,
                 options=options,
             ),
         )
@@ -20900,25 +20910,35 @@ class AdsNamespace:
         )
 
     def list_campaign_assets(
-        self, *, campaign_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignAssetsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListCampaignAssetsResponse:
         return cast(
             "t.ListCampaignAssetsResponse",
             self._transport.send(
                 operation_id="listCampaignAssets",
                 path={"campaignId": campaign_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def alist_campaign_assets(
-        self, *, campaign_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignAssetsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ListCampaignAssetsResponse:
         return cast(
             "t.ListCampaignAssetsResponse",
             await self._transport.asend(
                 operation_id="listCampaignAssets",
                 path={"campaignId": campaign_id},
+                query=query,
                 options=options,
             ),
         )
@@ -40377,6 +40397,44 @@ class TeamNamespace:
                 path={"requestId": request_id},
                 query=query,
                 options=options,
+            ),
+        )
+
+    def get_content_retention(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetContentRetentionResponse:
+        return cast(
+            "t.GetContentRetentionResponse",
+            self._transport.send(operation_id="getContentRetention", options=options),
+        )
+
+    async def aget_content_retention(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetContentRetentionResponse:
+        return cast(
+            "t.GetContentRetentionResponse",
+            await self._transport.asend(
+                operation_id="getContentRetention", options=options
+            ),
+        )
+
+    def update_content_retention(
+        self, *, body: t.UpdateContentRetentionBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateContentRetentionResponse:
+        return cast(
+            "t.UpdateContentRetentionResponse",
+            self._transport.send(
+                operation_id="updateContentRetention", body=body, options=options
+            ),
+        )
+
+    async def aupdate_content_retention(
+        self, *, body: t.UpdateContentRetentionBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateContentRetentionResponse:
+        return cast(
+            "t.UpdateContentRetentionResponse",
+            await self._transport.asend(
+                operation_id="updateContentRetention", body=body, options=options
             ),
         )
 

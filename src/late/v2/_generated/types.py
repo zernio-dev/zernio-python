@@ -5280,6 +5280,7 @@ class AdSetCreateRequest(TypedDict, total=False):
     roasAverageFloor: float
     contextHints: list[str]
     campaignId: Required[str]
+    connectionId: str
 
 
 class AdChangeStagedWebhookDataObjectOption2(TypedDict, total=False):
@@ -15960,6 +15961,11 @@ class DecidedJoinRequest(TypedDict, total=False):
     status: Required[Literal["approved", "declined"]]
 
 
+class ContentRetention(TypedDict, total=False):
+    mode: Required[Literal["standard", "none"]]
+    profileIds: Required[list[str]]
+
+
 class ApiKeyCreatedByOption1(TypedDict, total=False):
     id: Required[str]
     email: Required[str | None]
@@ -20041,6 +20047,7 @@ class ListedProfile(TypedDict, total=False):
     externalId: Required[str | None]
     isDefault: Required[bool]
     contentRetention: Required[Literal["standard", "none"]]
+    effectiveContentRetention: Required[Literal["standard", "none"]]
     maxOutboundCallsPerHour: Required[int | None]
     maxDailyCallSpendUsd: Required[float | None]
     maxForwardedMinutesPerDay: Required[int | None]
@@ -20080,6 +20087,7 @@ class Profile(TypedDict, total=False):
     externalId: Required[str | None]
     isDefault: Required[bool]
     contentRetention: Required[Literal["standard", "none"]]
+    effectiveContentRetention: Required[Literal["standard", "none"]]
     maxOutboundCallsPerHour: Required[int | None]
     maxDailyCallSpendUsd: Required[float | None]
     maxForwardedMinutesPerDay: Required[int | None]
@@ -26850,13 +26858,16 @@ class CreateAdSetAssetsBody(TypedDict, total=False):
     structuredSnippets: list[AdAccountAdRequestStructuredSnippetsItem]
     callAssets: list[AdAccountAdRequestCallAssetsItem]
     images: list[str]
+    connectionId: str
 
 
 class UpdateAdSetAssetsBody(TypedDict, total=False):
+    connectionId: str
     updates: Required[list[UpdateAdAccountExtensionAssetsBodyUpdatesItem]]
 
 
 class DeleteAdSetAssetsBody(TypedDict, total=False):
+    connectionId: str
     assetResourceNames: Required[list[str]]
     adGroupAssetResourceNames: Required[list[str]]
 
@@ -26916,9 +26927,11 @@ class CreateCampaignAssetsBody(TypedDict, total=False):
     images: list[str]
     businessName: str
     businessLogo: str
+    connectionId: str
 
 
 class DeleteCampaignAssetsBody(TypedDict, total=False):
+    connectionId: str
     assetResourceNames: Required[list[str]]
     campaignAssetResourceNames: Required[list[str]]
 
@@ -33690,6 +33703,10 @@ class ApproveTeamJoinRequestBody(TypedDict, total=False):
     workspaceId: str
 
 
+class UpdateContentRetentionBody(TypedDict, total=False):
+    mode: Required[Literal["standard", "none"]]
+
+
 class ListApiKeysQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -36892,6 +36909,7 @@ UpdateAssetGroupListingGroupFiltersResponse: TypeAlias = (
 CreateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateAdSetBody: TypeAlias = AdSetCreateRequest
 CreateAdSetResponse: TypeAlias = CreatedAdSet | AdChange
+ListAdSetAssetsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdSetAssetsResponse: TypeAlias = AdSetAssets
 CreateAdSetAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateAdSetAssetsResponse: TypeAlias = AdSetAssetsAttached | AdChange
@@ -36914,6 +36932,7 @@ UpdateCampaignConversionGoalsQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignConversionGoalsResponse: TypeAlias = (
     CampaignConversionGoalsWritten | AdChange
 )
+ListCampaignAssetsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListCampaignAssetsResponse: TypeAlias = CampaignAssets
 CreateCampaignAssetsQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateCampaignAssetsResponse: TypeAlias = CampaignAssetsAttached | AdChange
@@ -37504,6 +37523,8 @@ ListTeamJoinRequestsItem: TypeAlias = JoinRequest
 ApproveTeamJoinRequestResponse: TypeAlias = DecidedJoinRequest
 DeclineTeamJoinRequestQuery: TypeAlias = CancelTeamInvitationQuery
 DeclineTeamJoinRequestResponse: TypeAlias = DecidedJoinRequest
+GetContentRetentionResponse: TypeAlias = ContentRetention
+UpdateContentRetentionResponse: TypeAlias = ContentRetention
 ListApiKeysItem: TypeAlias = ApiKey
 CreateApiKeyResponse: TypeAlias = CreatedApiKey
 GetApiKeyResponse: TypeAlias = ApiKey
@@ -38710,6 +38731,7 @@ __all__ = [
     "ContactUpdatedWebhookData",
     "ContactUpdatedWebhookDataObjectOption2",
     "ContactWithChannels",
+    "ContentRetention",
     "Conversation",
     "ConversationControlChangedWebhook",
     "ConversationControlChangedWebhookData",
@@ -40265,6 +40287,7 @@ __all__ = [
     "GetConnectionResponse",
     "GetConnectionSettingsResponse",
     "GetContactResponse",
+    "GetContentRetentionResponse",
     "GetConversationResponse",
     "GetConversionAuditResponse",
     "GetCreativeQuery",
@@ -40902,6 +40925,7 @@ __all__ = [
     "ListAdChangesItem",
     "ListAdChangesQuery",
     "ListAdChangesResponse",
+    "ListAdSetAssetsQuery",
     "ListAdSetAssetsResponse",
     "ListAddressBookGroupsQuery",
     "ListAddressBookGroupsResponse",
@@ -41001,6 +41025,7 @@ __all__ = [
     "ListCallsItem",
     "ListCallsQuery",
     "ListCallsResponse",
+    "ListCampaignAssetsQuery",
     "ListCampaignAssetsResponse",
     "ListCampaignManagerAdsItem",
     "ListCampaignManagerAdsQuery",
@@ -42607,6 +42632,8 @@ __all__ = [
     "UpdateContactFieldBody",
     "UpdateContactFieldResponse",
     "UpdateContactResponse",
+    "UpdateContentRetentionBody",
+    "UpdateContentRetentionResponse",
     "UpdateConversationBody",
     "UpdateConversationResponse",
     "UpdateCreativeBody",

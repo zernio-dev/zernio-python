@@ -3335,6 +3335,8 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/team/join-requests/{requestId}/decline",
         idempotency_required=True,
     ),
+    "getContentRetention": OperationSpec(method="GET", path="/content-retention"),
+    "updateContentRetention": OperationSpec(method="PATCH", path="/content-retention"),
     "listApiKeys": OperationSpec(method="GET", path="/api-keys", cursor="query"),
     "createApiKey": OperationSpec(method="POST", path="/api-keys"),
     "getApiKey": OperationSpec(method="GET", path="/api-keys/{keyId}"),
