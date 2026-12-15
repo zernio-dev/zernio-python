@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.114450"
+  version: "1.20261215.155804"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -18842,7 +18842,7 @@ components:
     AppleAdsPlatformData:
       type: object
       additionalProperties: false
-      description: "Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId` names the app of a new campaign and is refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group."
+      description: "Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId`, `frenchBusiness` and `invoiceDetail` belong to a new campaign and are refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group."
       required: [defaultBid]
       properties:
         appId: { type: string, pattern: '^[0-9]+$', example: '6449012345', description: "The App Store id of the app: the digits after `id` in its App Store URL. Required for a new campaign." }
@@ -18850,13 +18850,28 @@ components:
         searchMatch: { type: boolean, description: "Lets Apple match the ad group to searches from the app's metadata. Off when omitted." }
         devices: { type: array, minItems: 1, items: { type: string, enum: [IPHONE, IPAD] }, description: "The devices the ad group shows on." }
         customerType: { type: string, enum: [all, new, returning], description: "Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did)." }
+        frenchBusiness: { type: boolean, description: "The new campaign's Sapin Law answer: `true` when the advertiser is a French business, `false` when not, unanswered when omitted. Apple may limit or pause delivery in France while it is unanswered, and takes it only at creation (change it later in Apple Ads)." }
+        invoiceDetail: { $ref: '#/components/schemas/AppleAdsInvoiceDetail' }
     AppleAdsCampaignPlatformData:
       type: object
       additionalProperties: false
-      description: "Apple Ads options in platformSpecificData on POST /v1/ads/campaigns: the app the campaign promotes. The ad group fields (`defaultBid`, `searchMatch`, `devices`, `customerType`) belong to POST /v1/ads/create."
+      description: "Apple Ads options in platformSpecificData on POST /v1/ads/campaigns: the app the campaign promotes, its Sapin Law answer and its invoice contacts. The ad group fields (`defaultBid`, `searchMatch`, `devices`, `customerType`) belong to POST /v1/ads/create."
       required: [appId]
       properties:
         appId: { type: string, pattern: '^[0-9]+$', example: '6449012345', description: "The App Store id of the app: the digits after `id` in its App Store URL." }
+        frenchBusiness: { type: boolean, description: "The new campaign's Sapin Law answer: `true` when the advertiser is a French business, `false` when not, unanswered when omitted. Apple may limit or pause delivery in France while it is unanswered, and takes it only at creation (change it later in Apple Ads)." }
+        invoiceDetail: { $ref: '#/components/schemas/AppleAdsInvoiceDetail' }
+    AppleAdsInvoiceDetail:
+      type: object
+      additionalProperties: false
+      description: "The invoice contacts of a new Apple Ads campaign. Apple requires them on ad accounts billed on a line of credit (monthly invoice) and refuses them on pay-as-you-go ones (400)."
+      required: [primaryBuyerName, primaryBuyerEmail, billingEmail]
+      properties:
+        primaryBuyerName: { type: string, minLength: 1, description: "The name of the primary buyer." }
+        primaryBuyerEmail: { type: string, format: email, description: "The email address of the primary buyer." }
+        billingEmail: { type: string, format: email, description: "The email address invoices go to." }
+        clientName: { type: string, minLength: 1, description: "The advertiser or product the campaign is for." }
+        orderNumber: { type: string, minLength: 1, description: "The purchase order number." }
     AmazonAdsCampaignPlatformData:
       description: |
         Amazon Ads: the ad product of the campaign and its settings. Unknown keys return a 400.
@@ -107054,7 +107069,7 @@ paths:
                   items: { type: object, properties: { key: { type: string, example: 'New York-Newark-Jersey City, NY-NJ-PA' } }, required: [key] }
                   description: "AppLovin only (400 elsewhere). AppLovin metro names, with `US` in countries. Never together with regions."
                 platformSpecificData:
-                  description: "Amazon Ads, AppLovin and Apple Ads only, 400 elsewhere.\n\n- Amazon Ads (required): the ad product and its campaign settings.\n- AppLovin: the campaign type, app or website, goal, bidding and tracking; its creative set fields do not apply here.\n- Apple Ads (required): `appId`, the App Store id of the app (`AppleAdsCampaignPlatformData`); the ad group fields do not apply here."
+                  description: "Amazon Ads, AppLovin and Apple Ads only, 400 elsewhere.\n\n- Amazon Ads (required): the ad product and its campaign settings.\n- AppLovin: the campaign type, app or website, goal, bidding and tracking; its creative set fields do not apply here.\n- Apple Ads (required): `appId`, the App Store id of the app, plus the optional Sapin Law answer `frenchBusiness` and invoice contacts `invoiceDetail` (`AppleAdsCampaignPlatformData`); the ad group fields do not apply here."
                   oneOf:
                     - $ref: '#/components/schemas/AmazonAdsCampaignPlatformData'
                     - $ref: '#/components/schemas/AppLovinAdsPlatformData'
