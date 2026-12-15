@@ -53336,17 +53336,7 @@ def register_generated_tools(mcp, _get_client):
         updated_since: str | None = None,
         external_id: str | None = None,
         source: Literal["zernio", "external"] = "zernio",
-        status: Literal[
-            "draft",
-            "pending_approval",
-            "scheduled",
-            "publishing",
-            "published",
-            "partial",
-            "failed",
-            "cancelled",
-        ]
-        | None = None,
+        status: str | None = None,
         platform: str | None = None,
         profile_id: str | None = None,
         created_by: str | None = None,
@@ -53408,9 +53398,9 @@ def register_generated_tools(mcp, _get_client):
 
         Values stored in `metadata` cannot be filtered: set `externalId` on create or update to look a post up by your own id.
                 source: Which collection to read. `zernio` (default) returns posts authored through Zernio. `external` returns posts synced from the platform (existing/historical posts that were published outside Zernio). Combine with `accountId` and paginate via `page`/`limit` to walk the full synced history (we keep up to the last ~12 months per account).
-                status
+                status: Filter posts to those in one of these statuses. Send one status or a comma-separated list of `draft`, `pending_approval`, `scheduled`, `publishing`, `published`, `partial`, `failed` and `cancelled`.
                 platform: Filter posts to those with at least one destination on one of these platforms. Send one platform or a comma-separated list. Unknown platform names are ignored; when none is known the list is empty.
-                profile_id: Filter posts to a specific profile (24-char hex ObjectId), including drafts filed under it without platforms. Omit it, or send `all` or an empty value, to list posts across every profile.
+                profile_id: Filter posts to these profiles, drafts filed under them included. Send one profile id (24-char hex ObjectId) or up to 100 comma-separated. A profile you cannot access returns 403. Omit it, or send `all` or an empty value, for every profile.
                 created_by: Filter posts to those created by a specific team user (24-char hex ObjectId).
                 from_date: Zero-padded YYYY-MM-DD, or a full ISO 8601 datetime. An empty value means no date filter; any other malformed value returns 400. The same name the other date-window filters use (ads, analytics).
                 to_date: Zero-padded YYYY-MM-DD, or a full ISO 8601 datetime. An empty value means no date filter; any other malformed value returns 400. The same name the other date-window filters use (ads, analytics).
@@ -53824,7 +53814,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             post_ids: The posts to delete. Ignored when `filters` is sent.
-            filters: Delete the posts that match, as `GET /v1/posts` filters them. Object with keys: status (string) - A post status, such as `draft`, `scheduled` or `failed`.; platform (string); profileId (string); createdBy (string) - The user ID that created the posts.; dateFrom (string) - Scheduled on or after this date (`YYYY-MM-DD` or ISO 8601).; dateTo (string) - Scheduled on or before this date (`YYYY-MM-DD` or ISO 8601).; timezone (string) - IANA timezone for `dateFrom` and `dateTo`."""
+            filters: Delete the posts that match, as `GET /v1/posts` filters them. Object with keys: status (string) - A post status, such as `draft`, `scheduled` or `failed`, or a comma-separated list of them.; platform (string); profileId (string) - A profile id, or a comma-separated list of them.; createdBy (string) - The user ID that created the posts.; dateFrom (string) - Scheduled on or after this date (`YYYY-MM-DD` or ISO 8601).; dateTo (string) - Scheduled on or before this date (`YYYY-MM-DD` or ISO 8601).; timezone (string) - IANA timezone for `dateFrom` and `dateTo`."""
         client = _get_client()
         try:
             response = client.posts.bulk_delete_posts(

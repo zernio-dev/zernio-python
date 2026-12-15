@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.172704"
+  version: "1.20261215.174652"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -151,7 +151,7 @@ x-documentation:
 
     > **Google Business Profile Analytics Note:** Per-post analytics for Google Business Profile are deprecated by Google with no replacement, so Google Business Profile posts always report `syncStatus: "unavailable"` with an explanatory `errorMessage`. Location-level metrics (impressions, clicks, calls, directions, bookings) are available via the dedicated `/v1/analytics/googlebusiness/performance` endpoint.
 
-    > **TikTok Inbox Note:** Comment management (read, reply, hide, pin, like, delete) needs an account connected through the TikTok for Business app, which is what every new TikTok connection now uses. It does not require the TikTok account itself to be a Business Account. An account connected earlier through the TikTok developer app returns 400 `PLATFORM_LIMITATION` on the comment routes until it is reconnected. TikTok direct messages are not generally available: on top of the same connection they need a real TikTok Business Account whose sign-up region is outside the EEA, Switzerland and the UK, plus TikTok messaging approval for the calling app, and TikTok reports every one of those as a misleading "access token is invalid". Do not treat that as an expired token.
+    > **TikTok Inbox Note:** Comment management (read, reply, hide, pin, like, delete) needs an account connected through the TikTok for Business app, which is what every new TikTok connection now uses. It does not require the TikTok account itself to be a Business Account. An account connected earlier through the TikTok developer app returns 400 `PLATFORM_LIMITATION` on the comment routes until it is reconnected. TikTok direct messages are not generally available: on top of the same connection they need TikTok's Advanced Access tier (the TikTok account linked to a TikTok for Business account or a Business Center) or a Verified Business Account, signed up outside the EEA, Switzerland and the UK, plus TikTok messaging approval for the calling app, and TikTok reports every one of those as a misleading "access token is invalid". Do not treat that as an expired token.
 
     ## Rate Limits
 
@@ -21613,8 +21613,8 @@ components:
           description: |
             TikTok accounts only. The account type TikTok reported when the account was connected.
 
-            - `personal`: TikTok reported a personal account. TikTok limits Business Messaging to Business Accounts, so sends usually fail with 400 `PLATFORM_LIMITATION`; the send still goes to TikTok, which decides. The fix is switching to a Business Account in the TikTok app, then reconnecting.
-            - `business`: the prerequisite, not a guarantee. Messaging also needs the messaging scopes granted and TikTok's regional availability.
+            - `personal`: TikTok reported a personal account. Business Messaging needs Advanced Access (the account linked to TikTok for Business or a Business Center) or a Verified Business Account, so sends usually fail with 400 `PLATFORM_LIMITATION`. The send still goes to TikTok, which decides.
+            - `business`: TikTok reported a Business Account. That alone does not open messaging: it also needs Advanced Access or a Verified Business Account, the messaging scopes granted and TikTok's regional availability.
             - `unknown`: accounts connected before this was captured, or whose grant left out the account-type scope.
         profilePicture:
           type: [string, "null"]
@@ -51642,7 +51642,8 @@ paths:
             full synced history (we keep up to the last ~12 months per account).
         - name: status
           in: query
-          schema: { type: string, enum: [draft, pending_approval, scheduled, publishing, published, partial, failed, cancelled] }
+          schema: { type: string, example: 'scheduled,failed' }
+          description: 'Filter posts to those in one of these statuses. Send one status or a comma-separated list of `draft`, `pending_approval`, `scheduled`, `publishing`, `published`, `partial`, `failed` and `cancelled`.'
         - name: platform
           in: query
           schema: { type: string, example: 'instagram,twitter,linkedin' }
@@ -51650,7 +51651,7 @@ paths:
         - name: profileId
           in: query
           schema: { type: string }
-          description: 'Filter posts to a specific profile (24-char hex ObjectId), including drafts filed under it without platforms. Omit it, or send `all` or an empty value, to list posts across every profile.'
+          description: 'Filter posts to these profiles, drafts filed under them included. Send one profile id (24-char hex ObjectId) or up to 100 comma-separated. A profile you cannot access returns 403. Omit it, or send `all` or an empty value, for every profile.'
         - name: createdBy
           in: query
           schema: { type: string }
@@ -53429,9 +53430,9 @@ paths:
                   type: [object, "null"]
                   description: Delete the posts that match, as `GET /v1/posts` filters them.
                   properties:
-                    status: { type: string, description: 'A post status, such as `draft`, `scheduled` or `failed`.' }
+                    status: { type: string, description: 'A post status, such as `draft`, `scheduled` or `failed`, or a comma-separated list of them.' }
                     platform: { type: string }
-                    profileId: { type: string }
+                    profileId: { type: string, description: 'A profile id, or a comma-separated list of them.' }
                     createdBy: { type: string, description: The user ID that created the posts. }
                     dateFrom: { type: string, description: 'Scheduled on or after this date (`YYYY-MM-DD` or ISO 8601).' }
                     dateTo: { type: string, description: 'Scheduled on or before this date (`YYYY-MM-DD` or ISO 8601).' }
