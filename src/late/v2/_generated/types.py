@@ -12264,6 +12264,7 @@ class ProductVariantsItem(TypedDict, total=False):
     inventoryQuantity: Required[float | None]
     availableForSale: Required[bool | None]
     options: Required[list[ProductVariantsItemOptionsItem]]
+    unitCost: StoreMoney | None
 
 
 class ProductSeo(TypedDict, total=False):
@@ -12337,6 +12338,18 @@ class ProductTagsChangeJob(TypedDict, total=False):
     result: Required[ProductStateChangeJobResultOption1 | None]
     errors: Required[list[AccountDisconnectJobErrorsItem]]
     type: Required[Literal["product_tags_change"]]
+
+
+class ProductVariant(TypedDict, total=False):
+    id: Required[str]
+    title: Required[str]
+    sku: Required[str | None]
+    barcode: Required[str | None]
+    price: Required[StoreMoney]
+    compareAtPrice: Required[StoreMoney | None]
+    inventoryQuantity: Required[float | None]
+    availableForSale: Required[bool | None]
+    options: Required[list[ProductVariantsItemOptionsItem]]
 
 
 class InventoryItemLevelsItem(TypedDict, total=False):
@@ -12652,6 +12665,7 @@ class StoreOrderLineItemsItem(TypedDict, total=False):
     title: Required[str]
     variantTitle: Required[str | None]
     quantity: Required[float]
+    giftCard: Required[bool | None]
     unitPrice: Required[StoreMoney]
     subtotal: Required[StoreMoney]
     discountTotal: Required[StoreMoney]
@@ -12711,6 +12725,7 @@ class StoreOrder(TypedDict, total=False):
     accountId: Required[str]
     platform: Required[Literal["shopify", "woocommerce"]]
     number: Required[str]
+    test: Required[bool | None]
     status: Required[
         Literal[
             "pending_payment",
@@ -36401,7 +36416,6 @@ PhoneNumberIdOnly: TypeAlias = PostTrackingCompletedWebhookDataObjectOption1Opti
 SharedWhatsAppSandbox: TypeAlias = SharedWhatsAppSandboxOption1 | None
 ImessageGroup: TypeAlias = dict[str, JsonValue] | None
 SalesChannel: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
-ProductVariant: TypeAlias = ProductVariantsItem
 CollectionMetafield: TypeAlias = ProductMetafield
 StoreOrderRefund: TypeAlias = StoreOrderRefundsItem
 BroadcastRecipientsAdded: TypeAlias = CreatedBroadcastRecipientsOption1
