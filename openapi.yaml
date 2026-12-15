@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.103005"
+  version: "1.20261215.105535"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -113165,7 +113165,7 @@ paths:
         '400': { x-summary: "The input is invalid or the platform rejected the query, such as an unknown field or malformed GAQL: correct the query.", description: "Invalid input, or the platform rejected the query (unknown field, invalid breakdown combo, malformed GAQL); the message carries the platform's error", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "The TikTok connection cannot read that advertiser, or the ad account is not selected: use a connection with access or select it.", description: "TikTok: the connection cannot read that advertiser.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { x-summary: "The TikTok connection cannot read that advertiser, the ad account is not selected, or the Meta login has not granted ads_read: use a connection with access, select it, or reconnect Meta Ads.", description: "TikTok: the connection cannot read that advertiser.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `ads_addon_required` when the account has no ads access (usage-based plans include it; on a legacy plan, switch to usage-based billing).\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.\n\nMeta: also 403 `insufficient_permissions` when the Facebook login behind the Meta Ads connection has not granted the ads_read permission on the ad account (Meta error code 200). Reconnect the Meta Ads account and grant ads_read, then retry.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429':
           x-summary: 'A platform rate limit was reached, including every Meta throttle: wait for `Retry-After` before retrying.'
           description: |-
