@@ -19545,6 +19545,7 @@ class Post(TypedDict, total=False):
     createdBy: Required[str]
     queueId: Required[str | None]
     fromQueue: Required[bool]
+    queuedFromProfile: Required[str | None]
     externalId: Required[str | None]
     scheduledFor: Required[str]
     timezone: Required[str | None]
