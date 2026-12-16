@@ -11502,6 +11502,7 @@ class PhoneNumber(TypedDict, total=False):
     updatedAt: Required[str]
     provisionedAt: Required[str | None]
     activatedAt: Required[str | None]
+    movedPlatforms: list[str]
 
 
 class RcsBrand(TypedDict, total=False):
@@ -30088,6 +30089,7 @@ class CheckPhoneNumberPortabilityResponseResultsItem(TypedDict, total=False):
     carrierName: Required[str | None]
     countryCode: Required[str | None]
     claimId: str
+    claimUrl: str
 
 
 class CheckPhoneNumberPortabilityResponse(TypedDict, total=False):
@@ -35839,6 +35841,7 @@ class ListConversionsResponseDataItem(TypedDict, total=False):
     hasClickId: Required[bool | None]
     conversationId: Required[str | None]
     traceId: Required[str | None]
+    durationMs: Required[int | None]
 
 
 class ListConversionsResponse(TypedDict, total=False):
