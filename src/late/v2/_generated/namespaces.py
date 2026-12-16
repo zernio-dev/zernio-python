@@ -16961,6 +16961,210 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_apple_impression_share(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleImpressionShareQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleImpressionShareResponse:
+        return cast(
+            "t.ListAdAccountAppleImpressionShareResponse",
+            self._transport.send(
+                operation_id="listAdAccountAppleImpressionShare",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_apple_impression_share(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleImpressionShareQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleImpressionShareResponse:
+        return cast(
+            "t.ListAdAccountAppleImpressionShareResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAppleImpressionShare",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_impression_share_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleImpressionShareQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountAppleImpressionShareItem]:
+        return cast(
+            "Iterator[t.ListAdAccountAppleImpressionShareItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountAppleImpressionShare",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_apple_impression_share_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleImpressionShareQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountAppleImpressionShareItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountAppleImpressionShareItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountAppleImpressionShare",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_search_term_popularity(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleSearchTermPopularityQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleSearchTermPopularityResponse:
+        return cast(
+            "t.ListAdAccountAppleSearchTermPopularityResponse",
+            self._transport.send(
+                operation_id="listAdAccountAppleSearchTermPopularity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_apple_search_term_popularity(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleSearchTermPopularityQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleSearchTermPopularityResponse:
+        return cast(
+            "t.ListAdAccountAppleSearchTermPopularityResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAppleSearchTermPopularity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_search_term_popularity_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleSearchTermPopularityQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountAppleSearchTermPopularityItem]:
+        return cast(
+            "Iterator[t.ListAdAccountAppleSearchTermPopularityItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountAppleSearchTermPopularity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_apple_search_term_popularity_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleSearchTermPopularityQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountAppleSearchTermPopularityItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountAppleSearchTermPopularityItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountAppleSearchTermPopularity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_low_volume_search_terms(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleLowVolumeSearchTermsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleLowVolumeSearchTermsResponse:
+        return cast(
+            "t.ListAdAccountAppleLowVolumeSearchTermsResponse",
+            self._transport.send(
+                operation_id="listAdAccountAppleLowVolumeSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_apple_low_volume_search_terms(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleLowVolumeSearchTermsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleLowVolumeSearchTermsResponse:
+        return cast(
+            "t.ListAdAccountAppleLowVolumeSearchTermsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAppleLowVolumeSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_low_volume_search_terms_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleLowVolumeSearchTermsQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountAppleLowVolumeSearchTermsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountAppleLowVolumeSearchTermsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountAppleLowVolumeSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_apple_low_volume_search_terms_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleLowVolumeSearchTermsQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountAppleLowVolumeSearchTermsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountAppleLowVolumeSearchTermsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountAppleLowVolumeSearchTerms",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_local_services_leads(
         self,
         *,

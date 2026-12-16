@@ -7135,6 +7135,43 @@ class AdSearchTerm(TypedDict, total=False):
     conversionsValue: Required[float]
 
 
+class AppleImpressionShareRow(TypedDict, total=False):
+    period: Required[str]
+    appId: Required[str]
+    appName: Required[str | None]
+    country: Required[str]
+    searchTerm: Required[str | None]
+    lowImpressionShare: Required[float]
+    highImpressionShare: Required[float]
+    rank: Required[float | None]
+    popularityLevel: Required[float | None]
+
+
+class AppleSearchTermPopularityRow(TypedDict, total=False):
+    period: Required[str]
+    country: Required[str]
+    genre: Required[str]
+    searchTerm: Required[str]
+    rankInGenre: Required[float | None]
+    popularityInGenre: Required[float | None]
+    popularity: Required[float | None]
+    popularityLevel: Required[float | None]
+
+
+class AppleLowVolumeSearchTermRow(TypedDict, total=False):
+    week: Required[str]
+    appId: Required[str]
+    appName: Required[str | None]
+    country: Required[str]
+    searchTerm: Required[str]
+    spend: Required[float | None]
+    currency: Required[str | None]
+    impressions: Required[float | None]
+    lowVolumeImpressionsPercent: Required[float | None]
+    taps: Required[float | None]
+    tapInstalls: Required[float | None]
+
+
 class LocalServicesLeadContactOption1(TypedDict, total=False):
     consumerName: Required[str | None]
     email: Required[str | None]
@@ -25843,6 +25880,71 @@ class ListAdAccountSearchTermsResponse(TypedDict, total=False):
     meta: Required[ListAdAccountRecommendationsResponseMeta]
 
 
+class ListAdAccountAppleImpressionShareQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    fromDate: str
+    toDate: str
+    granularity: Literal["daily", "weekly"]
+    appId: str
+    country: str
+    slots: Literal["first", "all"]
+
+
+class ListAdAccountAppleImpressionShareResponse(TypedDict, total=False):
+    data: Required[list[AppleImpressionShareRow]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
+class ListAdAccountAppleSearchTermPopularityQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    fromDate: str
+    toDate: str
+    granularity: Literal["weekly", "monthly"]
+    country: Required[str]
+    genre: Literal[
+        "BUSINESS",
+        "EDUCATION",
+        "ENTERTAINMENT",
+        "FINANCE",
+        "FOOD_DRINK",
+        "GAMES",
+        "HEALTH_FITNESS",
+        "LIFESTYLE",
+        "NEW_PUBLICATION",
+        "PHOTO_VIDEO",
+        "PRODUCTIVITY_UTILITIES",
+        "SHOPPING",
+        "SOCIAL_NETWORKING",
+        "SPORTS",
+        "TRAVEL",
+    ]
+    searchTerm: str
+
+
+class ListAdAccountAppleSearchTermPopularityResponse(TypedDict, total=False):
+    data: Required[list[AppleSearchTermPopularityRow]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
+class ListAdAccountAppleLowVolumeSearchTermsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    fromDate: str
+    toDate: str
+    appId: Required[str]
+    country: str
+
+
+class ListAdAccountAppleLowVolumeSearchTermsResponse(TypedDict, total=False):
+    data: Required[list[AppleLowVolumeSearchTermRow]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class ListAdAccountLocalServicesLeadsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -37205,6 +37307,9 @@ CreateAdAccountKeywordsResponse: TypeAlias = (
 GenerateKeywordIdeasQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ReadKeywordHistoricalMetricsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountSearchTermsItem: TypeAlias = AdSearchTerm
+ListAdAccountAppleImpressionShareItem: TypeAlias = AppleImpressionShareRow
+ListAdAccountAppleSearchTermPopularityItem: TypeAlias = AppleSearchTermPopularityRow
+ListAdAccountAppleLowVolumeSearchTermsItem: TypeAlias = AppleLowVolumeSearchTermRow
 ListAdAccountLocalServicesLeadsItem: TypeAlias = LocalServicesLead
 ListAdAccountLocalServicesLeadConversationsQuery: TypeAlias = (
     ValidateAdAccountCreativeQuery
@@ -38694,6 +38799,9 @@ __all__ = [
     "ApiKeyCreatedByOption1",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
+    "AppleImpressionShareRow",
+    "AppleLowVolumeSearchTermRow",
+    "AppleSearchTermPopularityRow",
     "ApplyAdAccountRecommendationsBody",
     "ApplyAdAccountRecommendationsBodyRecommendationsItem",
     "ApplyAdAccountRecommendationsQuery",
@@ -41373,6 +41481,15 @@ __all__ = [
     "ListAdAccountAlertsResponse",
     "ListAdAccountAlertsResponseMeta",
     "ListAdAccountAlertsResponseMetaCounts",
+    "ListAdAccountAppleImpressionShareItem",
+    "ListAdAccountAppleImpressionShareQuery",
+    "ListAdAccountAppleImpressionShareResponse",
+    "ListAdAccountAppleLowVolumeSearchTermsItem",
+    "ListAdAccountAppleLowVolumeSearchTermsQuery",
+    "ListAdAccountAppleLowVolumeSearchTermsResponse",
+    "ListAdAccountAppleSearchTermPopularityItem",
+    "ListAdAccountAppleSearchTermPopularityQuery",
+    "ListAdAccountAppleSearchTermPopularityResponse",
     "ListAdAccountAudiencesItem",
     "ListAdAccountAudiencesQuery",
     "ListAdAccountAudiencesResponse",

@@ -1203,6 +1203,21 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAdAccountSearchTerms": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/search-terms", cursor="query"
     ),
+    "listAdAccountAppleImpressionShare": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/apple-impression-share",
+        cursor="query",
+    ),
+    "listAdAccountAppleSearchTermPopularity": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/apple-search-term-popularity",
+        cursor="query",
+    ),
+    "listAdAccountAppleLowVolumeSearchTerms": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/apple-low-volume-search-terms",
+        cursor="query",
+    ),
     "listAdAccountLocalServicesLeads": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/local-services-leads",
