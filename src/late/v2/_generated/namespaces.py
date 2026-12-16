@@ -13305,6 +13305,146 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_rf_prediction(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountRfPredictionQuery | None = None,
+        body: t.CreateAdAccountRfPredictionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountRfPredictionResponse:
+        return cast(
+            "t.CreateAdAccountRfPredictionResponse",
+            self._transport.send(
+                operation_id="createAdAccountRfPrediction",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_rf_prediction(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountRfPredictionQuery | None = None,
+        body: t.CreateAdAccountRfPredictionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountRfPredictionResponse:
+        return cast(
+            "t.CreateAdAccountRfPredictionResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountRfPrediction",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_rf_prediction(
+        self,
+        *,
+        ad_account_id: str,
+        prediction_id: str,
+        query: t.GetAdAccountRfPredictionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountRfPredictionResponse:
+        return cast(
+            "t.GetAdAccountRfPredictionResponse",
+            self._transport.send(
+                operation_id="getAdAccountRfPrediction",
+                path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_rf_prediction(
+        self,
+        *,
+        ad_account_id: str,
+        prediction_id: str,
+        query: t.GetAdAccountRfPredictionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountRfPredictionResponse:
+        return cast(
+            "t.GetAdAccountRfPredictionResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountRfPrediction",
+                path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_rf_prediction(
+        self,
+        *,
+        ad_account_id: str,
+        prediction_id: str,
+        query: t.DeleteAdAccountRfPredictionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteAdAccountRfPrediction",
+            path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+            query=query,
+            options=options,
+        )
+
+    async def adelete_ad_account_rf_prediction(
+        self,
+        *,
+        ad_account_id: str,
+        prediction_id: str,
+        query: t.DeleteAdAccountRfPredictionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteAdAccountRfPrediction",
+            path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+            query=query,
+            options=options,
+        )
+
+    def create_ad_account_rf_reservation(
+        self,
+        *,
+        ad_account_id: str,
+        prediction_id: str,
+        query: t.CreateAdAccountRfReservationQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountRfReservationResponse:
+        return cast(
+            "t.CreateAdAccountRfReservationResponse",
+            self._transport.send(
+                operation_id="createAdAccountRfReservation",
+                path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_rf_reservation(
+        self,
+        *,
+        ad_account_id: str,
+        prediction_id: str,
+        query: t.CreateAdAccountRfReservationQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountRfReservationResponse:
+        return cast(
+            "t.CreateAdAccountRfReservationResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountRfReservation",
+                path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_ad_account_preview(
         self,
         *,

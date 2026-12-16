@@ -884,6 +884,22 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdAccountIosFourteenCampaignLimits": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/ios-fourteen-campaign-limits"
     ),
+    "createAdAccountRfPrediction": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/rf-predictions",
+        idempotency_required=True,
+    ),
+    "getAdAccountRfPrediction": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/rf-predictions/{predictionId}"
+    ),
+    "deleteAdAccountRfPrediction": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/rf-predictions/{predictionId}"
+    ),
+    "createAdAccountRfReservation": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/rf-predictions/{predictionId}/reservations",
+        idempotency_required=True,
+    ),
     "createAdAccountPreview": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/previews"
     ),

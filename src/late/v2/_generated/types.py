@@ -6725,6 +6725,41 @@ class CampaignResultMetric(TypedDict, total=False):
     builtIn: Required[bool]
 
 
+class AdAccountRfPrediction(TypedDict, total=False):
+    predictionId: Required[str]
+    status: Required[str]
+    currency: Required[str | None]
+    budget: Required[float | None]
+    reach: Required[float | None]
+    impressions: Required[float | None]
+    minBudget: Required[float | None]
+    maxBudget: Required[float | None]
+    minReach: Required[float | None]
+    maxReach: Required[float | None]
+    frequencyCap: Required[float | None]
+    startTime: Required[float | None]
+    stopTime: Required[float | None]
+    expiresAt: Required[str | None]
+
+
+class AdAccountRfReservation(TypedDict, total=False):
+    predictionId: Required[str]
+    status: Required[str | None]
+    currency: Required[str | None]
+    budget: Required[float | None]
+    reach: Required[float | None]
+    impressions: Required[float | None]
+    minBudget: Required[float | None]
+    maxBudget: Required[float | None]
+    minReach: Required[float | None]
+    maxReach: Required[float | None]
+    frequencyCap: Required[float | None]
+    startTime: Required[float | None]
+    stopTime: Required[float | None]
+    expiresAt: Required[str | None]
+    warnings: list[str]
+
+
 class AdVideoUploadJobResultOption1(TypedDict, total=False):
     platformVideoId: Required[str]
     thumbnailUrl: Required[str | None]
@@ -25026,6 +25061,16 @@ class GetAdAccountIosFourteenCampaignLimitsResponse(TypedDict, total=False):
     limits: Required[GetAdAccountIosFourteenCampaignLimitsResponseLimitsOption1 | None]
 
 
+class CreateAdAccountRfPredictionBody(TypedDict, total=False):
+    budgetAmount: float
+    reach: int
+    startDate: Required[str]
+    endDate: Required[str]
+    frequencyCap: int
+    targeting: TargetingSpec
+    placements: AdAccountAdRequestTargetingPlacements
+
+
 class CreateAdAccountPreviewBody(TypedDict, total=False):
     formats: list[str]
     existingCreativeId: str
@@ -37170,6 +37215,13 @@ CreateAdAccountSupplyForecastResponse: TypeAlias = (
     CreateAdAccountReachEstimateResponseOption1
     | CreateAdAccountSupplyForecastResponseOption2
 )
+CreateAdAccountRfPredictionQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountRfPredictionResponse: TypeAlias = AdAccountRfPrediction
+GetAdAccountRfPredictionQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountRfPredictionResponse: TypeAlias = AdAccountRfPrediction
+DeleteAdAccountRfPredictionQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountRfReservationQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountRfReservationResponse: TypeAlias = AdAccountRfReservation
 CreateAdAccountPreviewQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAccountInstagramPostsItem: TypeAlias = ListAccountInstagramPostsResponseDataItem
 AllowPostBoostResponse: TypeAlias = ListPostBoostAccessResponseDataItem
@@ -38616,6 +38668,8 @@ __all__ = [
     "AdAccountMessagingAdRequestCreativesItem",
     "AdAccountMessagingAdRequestWelcomeMessage",
     "AdAccountMessagingAdRequestWelcomeMessageQuickRepliesItem",
+    "AdAccountRfPrediction",
+    "AdAccountRfReservation",
     "AdAccountStatusChangedWebhook",
     "AdAccountStatusChangedWebhookData",
     "AdAccountStatusChangedWebhookDataObjectOption2",
@@ -39528,6 +39582,11 @@ __all__ = [
     "CreateAdAccountReachEstimateResponseOption1",
     "CreateAdAccountReachEstimateResponseOption2",
     "CreateAdAccountResponse",
+    "CreateAdAccountRfPredictionBody",
+    "CreateAdAccountRfPredictionQuery",
+    "CreateAdAccountRfPredictionResponse",
+    "CreateAdAccountRfReservationQuery",
+    "CreateAdAccountRfReservationResponse",
     "CreateAdAccountSharedBudgetBody",
     "CreateAdAccountSharedBudgetQuery",
     "CreateAdAccountSharedBudgetResponse",
@@ -40244,6 +40303,7 @@ __all__ = [
     "DeleteAdAccountLabelResponse",
     "DeleteAdAccountNegativeKeywordListQuery",
     "DeleteAdAccountNegativeKeywordListResponse",
+    "DeleteAdAccountRfPredictionQuery",
     "DeleteAdAccountUserInvitationApprovalQuery",
     "DeleteAdAccountUserInvitationApprovalResponse",
     "DeleteAdAccountUserInvitationQuery",
@@ -40827,6 +40887,8 @@ __all__ = [
     "GetAdAccountPartnershipContentResponseCreator",
     "GetAdAccountPartnershipContentResponseEligibilityErrorsItem",
     "GetAdAccountResponse",
+    "GetAdAccountRfPredictionQuery",
+    "GetAdAccountRfPredictionResponse",
     "GetAdAccountSavedAudienceQuery",
     "GetAdAccountSavedAudienceResponse",
     "GetAdAccountValueRuleSetQuery",
