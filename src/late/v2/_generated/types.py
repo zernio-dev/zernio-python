@@ -26174,6 +26174,7 @@ class ListConnectionAdAccountsQuery(TypedDict, total=False):
     selectedOnly: bool
     adAccountId: str
     limit: int
+    live: bool
 
 
 class ListConnectionAdAccountsResponseDataItem(TypedDict, total=False):
