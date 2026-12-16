@@ -114,6 +114,7 @@ class ApiKeysResource:
         expires_in: int | None = None,
         scope: str | None = "full",
         profile_ids: list[str] | None = None,
+        can_create_profiles: bool | None = False,
         permission: str | None = "read-write",
         disabled_resource_groups: list[str] | None = None,
     ) -> dict[str, Any]:
@@ -124,6 +125,7 @@ class ApiKeysResource:
                 "expiresIn": expires_in,
                 "scope": scope,
                 "profileIds": profile_ids,
+                "canCreateProfiles": can_create_profiles,
                 "permission": permission,
                 "disabledResourceGroups": disabled_resource_groups,
             }
@@ -149,6 +151,7 @@ class ApiKeysResource:
         expires_in: int | None = None,
         scope: str | None = "full",
         profile_ids: list[str] | None = None,
+        can_create_profiles: bool | None = False,
         permission: str | None = "read-write",
         disabled_resource_groups: list[str] | None = None,
     ) -> dict[str, Any]:
@@ -159,6 +162,7 @@ class ApiKeysResource:
                 "expiresIn": expires_in,
                 "scope": scope,
                 "profileIds": profile_ids,
+                "canCreateProfiles": can_create_profiles,
                 "permission": permission,
                 "disabledResourceGroups": disabled_resource_groups,
             }

@@ -20903,6 +20903,7 @@ def register_generated_tools(mcp, _get_client):
         expires_in: int | None = None,
         scope: Literal["full", "profiles"] = "full",
         profile_ids: list[str] | None = None,
+        can_create_profiles: bool = False,
         permission: Literal["read-write", "read"] = "read-write",
         disabled_resource_groups: list[
             Literal[
@@ -20934,6 +20935,7 @@ def register_generated_tools(mcp, _get_client):
                 expires_in: Days until expiry
                 scope: 'full' grants access to all profiles (default), 'profiles' restricts to specific profiles
                 profile_ids: Profile IDs this key can access. Required when scope is 'profiles'.
+                can_create_profiles: Allow a profile-scoped write key with the accounts group to create profiles and access the profiles it creates.
                 permission: 'read-write' allows all operations (default), 'read' restricts to GET requests only
                 disabled_resource_groups: Resource groups to DISABLE on this key (opt-out denylist). Omit for a legacy full-access key.
 
@@ -20953,6 +20955,7 @@ def register_generated_tools(mcp, _get_client):
                 expires_in=expires_in,
                 scope=scope,
                 profile_ids=profile_ids,
+                can_create_profiles=can_create_profiles,
                 permission=permission,
                 disabled_resource_groups=disabled_resource_groups,
             )
@@ -55183,16 +55186,14 @@ def register_generated_tools(mcp, _get_client):
 
         Creates a new profile with a name, optional description, and color.
 
+        A key limited to selected profiles needs write access and the Accounts permission group. During the [transition](https://docs.zernio.com/changelog/profile-creation-permission), a request can succeed with `canCreateProfiles: false`. A successful create returns 201, sets `canCreateProfiles` to `true` and grants access to the new profile.
+
+        After the transition, a key limited to selected profiles must have `canCreateProfiles: true` or the API returns 403 `insufficient_permissions`, even if the workspace owner issued the key. See [Profile creation permissions](https://docs.zernio.com/guides/profiles#create-a-profile).
+
         ### Uniqueness
 
         - Names are unique per team: a duplicate returns a 409 whose details.existingProfileId carries the id of the existing profile.
-        - Set externalId to your own tenant or client id to find the profile later without storing its Zernio id. A duplicate externalId returns the same kind of 409, with code profile_external_id_conflict.
-
-        ### Idempotency
-
-        Send an Idempotency-Key header to make retries safe. A retried create with the same key and body replays the original 201 (same _id) instead of conflicting.
-
-        While the first request is still running, a retry gets 409 with code idempotency_conflict and a Retry-After header, with no existingProfileId. Wait and retry.
+        - Set externalId to your own tenant or client id to find the profile later without storing its Zernio id. A duplicate externalId returns the same kind of 409, with ...
 
         Args:
             name: (required)

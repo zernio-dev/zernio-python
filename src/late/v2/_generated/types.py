@@ -16284,6 +16284,7 @@ class ApiKey(TypedDict, total=False):
     isActive: Required[bool]
     scope: Required[Literal["full", "profiles"] | None]
     profileIds: Required[list[str]]
+    canCreateProfiles: bool
     permission: Required[Literal["read-write", "read"] | None]
     disabledResourceGroups: Required[list[str]]
     lastUsedAt: Required[str | None]
@@ -16301,6 +16302,7 @@ class CreatedApiKey(TypedDict, total=False):
     isActive: Required[bool]
     scope: Required[Literal["full", "profiles"] | None]
     profileIds: Required[list[str]]
+    canCreateProfiles: bool
     permission: Required[Literal["read-write", "read"] | None]
     disabledResourceGroups: Required[list[str]]
     lastUsedAt: Required[str | None]
@@ -34221,6 +34223,7 @@ class CreateApiKeyBody(TypedDict, total=False):
     expiresIn: int
     scope: Literal["full", "profiles"]
     profileIds: list[str]
+    canCreateProfiles: bool
     permission: Literal["read-write", "read"]
     disabledResourceGroups: list[
         Literal[

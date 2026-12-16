@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261215.174652"
+  version: "1.20261215.234515"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -21806,6 +21806,9 @@ components:
               name: { type: string }
               color: { type: string }
           description: Profiles this key can access (populated with name and color). Only present when scope is 'profiles'.
+        canCreateProfiles:
+          type: boolean
+          description: Additional creation permission for keys limited to selected profiles. Full-access keys do not need this permission.
         deletedProfileCount:
           type: integer
           description: "Listed keys only. How many of the profiles this key is limited to were deleted: they are left out of profileIds but still limit the key, so a key with scope 'profiles' and an empty profileIds reaches no profile."
@@ -54961,6 +54964,10 @@ paths:
       description: |
         Creates a new profile with a name, optional description, and color.
 
+        A key limited to selected profiles needs write access and the Accounts permission group. During the [transition](https://docs.zernio.com/changelog/profile-creation-permission), a request can succeed with `canCreateProfiles: false`. A successful create returns 201, sets `canCreateProfiles` to `true` and grants access to the new profile.
+
+        After the transition, a key limited to selected profiles must have `canCreateProfiles: true` or the API returns 403 `insufficient_permissions`, even if the workspace owner issued the key. See [Profile creation permissions](https://docs.zernio.com/guides/profiles#create-a-profile).
+
         ### Uniqueness
 
         - Names are unique per team: a duplicate returns a 409 whose details.existingProfileId carries the id of the existing profile.
@@ -55020,7 +55027,7 @@ paths:
         '400': { description: Invalid request }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/PaymentRequired' }
-        '403': { description: "Profile limit exceeded.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { description: "A legacy plan’s profile limit returns 403 with `details.resource` set to `profiles` and no `code`. After the transition, a profile-scoped key without `canCreateProfiles` receives 403 `insufficient_permissions`. For this permission denial, `message` and `error` contain the same explanation, `code` is `insufficient_permissions`, and `docUrl` links to the profile creation guide.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '409': { x-summary: "A profile with this name or external ID already exists (use `details.existingProfileId`), or the same idempotency key is still processing (`idempotency_conflict`).", description: 'A profile with this name (code: profile_name_conflict) or this externalId (code: profile_external_id_conflict) already exists; details.existingProfileId carries the id of the existing profile. Also returned with code idempotency_conflict and Retry-After while a request with the same Idempotency-Key is still processing.' }
         '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
@@ -57174,6 +57181,10 @@ paths:
                   type: array
                   items: { type: string }
                   description: Profile IDs this key can access. Required when scope is 'profiles'.
+                canCreateProfiles:
+                  type: boolean
+                  default: false
+                  description: Allow a profile-scoped write key with the accounts group to create profiles and access the profiles it creates.
                 permission:
                   type: string
                   enum: [read-write, read]
