@@ -29268,6 +29268,56 @@ class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption8(
     text: Required[str]
 
 
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1Boleto(
+    TypedDict, total=False
+):
+    digitable_line: Required[str]
+
+
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1(
+    TypedDict, total=False
+):
+    type: Required[Literal["boleto"]]
+    boleto: Required[
+        CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1Boleto
+    ]
+
+
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2(
+    TypedDict, total=False
+):
+    type: Required[Literal["pix_dynamic_code"]]
+    pix_dynamic_code: Required[ConfirmManagedBusinessEmailBody]
+
+
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption3(
+    TypedDict, total=False
+):
+    type: Required[Literal["payment_link"]]
+    payment_link: Required[
+        UpdateGoogleBusinessAttributesBodyAttributesItemUriValuesItem
+    ]
+
+
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption4(
+    TypedDict, total=False
+):
+    type: Required[Literal["offsite_card_pay"]]
+
+
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9(
+    TypedDict, total=False
+):
+    type: Required[Literal["payment_request"]]
+    text: Required[str]
+    payment_setting: Required[
+        CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1
+        | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2
+        | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption3
+        | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption4
+    ]
+
+
 class CreateWhatsAppTemplateBodyComponentsItemOption4(TypedDict, total=False):
     type: Required[Literal["buttons"]]
     buttons: Required[
@@ -29280,6 +29330,7 @@ class CreateWhatsAppTemplateBodyComponentsItemOption4(TypedDict, total=False):
             | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption6
             | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption7
             | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption8
+            | CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9
         ]
     ]
 
@@ -40403,6 +40454,12 @@ __all__ = [
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption6",
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption7",
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption8",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1Boleto",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption3",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption4",
     "CreateWhatsAppTemplateBodyComponentsItemOption5",
     "CreateWhatsAppTemplateBodyComponentsItemOption5LimitedTimeOffer",
     "CreateWhatsAppTemplateBodyComponentsItemOption6",
