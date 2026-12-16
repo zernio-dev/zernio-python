@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261216.103128"
+  version: "1.20261216.105303"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -85400,7 +85400,7 @@ paths:
                     (LinkedIn only) When true, the reply starts with an @mention of the author of `commentId` (a member or a page), tagged with their URN and the name LinkedIn returns for them. Requires `commentId`.
 
                     - Returns 400 `platform_not_supported` on other platforms.
-                    - Returns 400 `linkedin_mention_name_unavailable` with `details.authorUrn` when LinkedIn does not return the author's name (for example a page the account does not administer); mention them in `message` as @[Name](urn) instead.
+                    - Returns 400 `linkedin_mention_name_unavailable` with `details.authorUrn` when LinkedIn does not return the author's name (for example when its name lookup fails); mention them in `message` as @[Name](urn) instead.
                     - If LinkedIn rejects any mention in the reply, it is posted once more with every mention as plain text.
                 parentCid: { type: string, description: (Bluesky only) Parent content identifier }
                 rootUri: { type: string, description: (Bluesky only) Root post URI }
