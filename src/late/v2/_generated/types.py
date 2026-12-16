@@ -24521,6 +24521,7 @@ class ListAdAccountAdsQuery(TypedDict, total=False):
     pageId: str
     effectiveObjectStoryId: str
     effectiveInstagramMediaId: str
+    updatedSince: str
     fromDate: str
     toDate: str
     include: str
@@ -26025,6 +26026,7 @@ class ListAdAccountKeywordsQuery(TypedDict, total=False):
     negative: bool
     search: str
     platformCriterionId: str
+    updatedSince: str
 
 
 class ListAdAccountKeywordsResponse(TypedDict, total=False):
