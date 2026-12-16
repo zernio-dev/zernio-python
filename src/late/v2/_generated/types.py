@@ -16877,6 +16877,7 @@ class WebhookTest(TypedDict, total=False):
 
 class TeamWebhookDelivery(TypedDict, total=False):
     id: Required[str]
+    userId: Required[str]
     eventId: Required[str]
     event: Required[str]
     status: Required[str]
@@ -35182,6 +35183,7 @@ class ListWebhookDeliveriesQuery(TypedDict, total=False):
 
 class ListWebhookDeliveriesResponseDataItem(TypedDict, total=False):
     id: Required[str]
+    userId: Required[str]
     eventId: Required[str]
     event: Required[str]
     status: Required[str]
@@ -35283,6 +35285,7 @@ class ListLogsResponseDataItem(TypedDict, total=False):
         ]
     ]
     createdAt: Required[str]
+    userId: Required[str]
     status: Required[str | None]
     action: Required[str | None]
     eventType: Required[str | None]
