@@ -24191,7 +24191,7 @@ class AutomationsNamespace:
         self,
         *,
         automation_id: str,
-        body: t.ActivateAutomationBody,
+        body: t.ActivateAutomationBody | None = None,
         **options: Unpack[CallOptions],
     ) -> t.ActivateAutomationResponse:
         return cast(
@@ -24208,7 +24208,7 @@ class AutomationsNamespace:
         self,
         *,
         automation_id: str,
-        body: t.ActivateAutomationBody,
+        body: t.ActivateAutomationBody | None = None,
         **options: Unpack[CallOptions],
     ) -> t.ActivateAutomationResponse:
         return cast(
