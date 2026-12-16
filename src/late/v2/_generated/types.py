@@ -1478,6 +1478,42 @@ class Error(TypedDict, total=False):
     error: Required[ErrorError]
 
 
+class MailDiscoveryProviderOption1(TypedDict, total=False):
+    id: Required[str | None]
+    name: Required[str | None]
+
+
+MailDiscoveryHostReplacementsItem = TypedDict(
+    "MailDiscoveryHostReplacementsItem",
+    {
+        "server": "Required[str]",
+        "from": "Required[str]",
+        "to": "Required[str]",
+    },
+    total=False,
+)
+
+
+class MailDiscoveryAppPasswordFallbackImap(TypedDict, total=False):
+    host: Required[str]
+    port: Required[float]
+    security: Required[Literal["tls", "starttls"]]
+
+
+class MailDiscoveryAppPasswordFallbackAuth(TypedDict, total=False):
+    kind: Required[str]
+    label: Required[str]
+    why: Required[str]
+    helpUrl: Required[str]
+    steps: Required[list[str]]
+
+
+class MailDiscoveryAppPasswordFallback(TypedDict, total=False):
+    imap: Required[MailDiscoveryAppPasswordFallbackImap]
+    smtp: Required[MailDiscoveryAppPasswordFallbackImap]
+    auth: Required[MailDiscoveryAppPasswordFallbackAuth]
+
+
 class MailDiscovery(TypedDict, total=False):
     email: Required[str]
     route: Required[Literal["imap", "google_oauth", "microsoft_oauth", "unsupported"]]
@@ -1488,6 +1524,12 @@ class MailDiscovery(TypedDict, total=False):
     preflight: Required[list[JsonValue]]
     reason: str | None
     suggestedEmail: Required[str | None]
+    provider: Required[MailDiscoveryProviderOption1 | None]
+    source: Required[str]
+    hostReplacements: list[MailDiscoveryHostReplacementsItem]
+    reconnectCause: str | None
+    unsupportedReason: Required[str | None]
+    appPasswordFallback: MailDiscoveryAppPasswordFallback
 
 
 class ImapConnectionAccountOption1(TypedDict, total=False):
@@ -6814,6 +6856,76 @@ class PartnershipContent(TypedDict, total=False):
     eligibilityErrors: Required[list[str]]
 
 
+class MetaCatalog(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    vertical: Required[str | None]
+    productCount: Required[float]
+    businessId: str | None
+
+
+class MetaCatalogProduct(TypedDict, total=False):
+    id: Required[str]
+    retailerId: Required[str | None]
+    name: Required[str]
+    description: Required[str | None]
+    url: Required[str | None]
+    imageUrl: Required[str | None]
+    additionalImageUrls: Required[list[str]]
+    price: Required[str | None]
+    salePrice: Required[str | None]
+    currency: Required[str | None]
+    availability: Required[str | None]
+    condition: Required[str | None]
+    brand: Required[str | None]
+    category: Required[str | None]
+    productType: Required[str | None]
+    gtin: Required[str | None]
+    inventory: Required[float | None]
+    visibility: Required[str | None]
+    color: Required[str | None]
+    size: Required[str | None]
+    gender: Required[str | None]
+    material: Required[str | None]
+    pattern: Required[str | None]
+    customLabels: Required[list[str | None]]
+    reviewStatus: Required[str | None]
+    reviewRejectionReasons: Required[list[str]]
+
+
+class MetaProductSet(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    productCount: Required[float]
+
+
+class MetaProductFeedScheduleOption1(TypedDict, total=False):
+    interval: Required[str]
+    url: Required[str]
+    hour: Required[float | None]
+    dayOfWeek: Required[str | None]
+
+
+class MetaProductFeed(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    productCount: Required[float]
+    schedule: Required[MetaProductFeedScheduleOption1 | None]
+    createdTime: Required[str | None]
+    latestUpload: Required[MetaFeedUpload | None]
+
+
+class MetaFeedUpload(TypedDict, total=False):
+    id: Required[str]
+    url: Required[str | None]
+    startTime: Required[str | None]
+    endTime: Required[str | None]
+    errorCount: Required[float]
+    warningCount: Required[float]
+    itemsDetected: Required[float]
+    itemsDeleted: Required[float]
+
+
 class AdVideoUploadJobResultOption1(TypedDict, total=False):
     platformVideoId: Required[str]
     thumbnailUrl: Required[str | None]
@@ -10046,9 +10158,17 @@ class AutomationTemplateSummary(TypedDict, total=False):
     version: Required[float]
     automationCount: Required[float]
     installs: Required[float]
+    installedInTeam: float
+    createdAt: str
+    updatedAt: str
     goal: Literal["protect", "scale", "schedule", "alert"]
     platforms: list[str] | None
     asksForCampaigns: bool
+
+
+class AutomationTemplateShareOption1(TypedDict, total=False):
+    token: Required[str]
+    path: Required[str]
 
 
 class AutomationTemplate(TypedDict, total=False):
@@ -10056,12 +10176,298 @@ class AutomationTemplate(TypedDict, total=False):
     name: Required[str]
     description: Required[str]
     publisher: Required[AutomationTemplateSummaryPublisher]
+    visibility: Required[str]
     version: Required[float]
+    areas: Required[list[str]]
     inputs: Required[list[JsonValue]]
     automations: Required[list[JsonValue]]
+    installs: Required[float]
+    share: Required[AutomationTemplateShareOption1 | None]
+    createdBy: str
+    installedInTeam: float
+    createdAt: str
+    updatedAt: str
     goal: Literal["protect", "scale", "schedule", "alert"]
     platforms: list[str] | None
     asksForCampaigns: bool
+
+
+class AutomationTemplateInstallInstallation(TypedDict, total=False):
+    templateId: Required[str]
+    templateVersion: Required[float]
+    automations: Required[list[Automation]]
+
+
+class AutomationTemplateInstallInstallationsItemError(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    param: str
+    details: JsonValue
+
+
+class AutomationTemplateInstallInstallationsItem(TypedDict, total=False):
+    target: Required[float]
+    status: Required[Literal["created", "failed"]]
+    installation: AutomationTemplateInstallInstallation
+    error: AutomationTemplateInstallInstallationsItemError
+
+
+class AutomationTemplateInstall(TypedDict, total=False):
+    installation: AutomationTemplateInstallInstallation
+    installations: list[AutomationTemplateInstallInstallationsItem]
+
+
+class AutomationTriggerTimesItem(TypedDict, total=False):
+    days: Required[list[str]]
+    at: Required[str]
+
+
+AutomationTriggerQuietHours = TypedDict(
+    "AutomationTriggerQuietHours",
+    {
+        "from": "Required[str]",
+        "to": "Required[str]",
+    },
+    total=False,
+)
+
+
+class AutomationTrigger(TypedDict, total=False):
+    type: str
+    profileId: str
+    accountId: str
+    accountIds: list[str]
+    filter: dict[str, JsonValue]
+    every: str
+    times: list[AutomationTriggerTimesItem]
+    startsAt: str
+    endsAt: str
+    quietHours: AutomationTriggerQuietHours
+    platformPostId: str | None
+    targetType: str
+    postId: str | None
+    postTitle: str | None
+    entry: list[str]
+
+
+class AutomationOrTriggersItem(TypedDict, total=False):
+    type: Required[str]
+    filter: Required[dict[str, JsonValue]]
+    entry: Required[list[str]]
+
+
+class AutomationSubjectsAdAccountsItem(TypedDict, total=False):
+    accountId: Required[str]
+    adAccountId: Required[str]
+
+
+class AutomationSubjectsFiltersItem(TypedDict, total=False):
+    field: Required[str]
+    op: Required[str]
+
+
+class AutomationSubjectsGroupsItem(TypedDict, total=False):
+    name: Required[str]
+    filters: Required[list[AutomationSubjectsFiltersItem]]
+
+
+class AutomationSubjects(TypedDict, total=False):
+    each: Required[str]
+    adAccounts: list[AutomationSubjectsAdAccountsItem]
+    campaignIds: list[str]
+    filters: list[AutomationSubjectsFiltersItem]
+    groups: list[AutomationSubjectsGroupsItem]
+    profileId: str
+    accountIds: list[str]
+    publishedWithin: str
+
+
+class AutomationConditions(TypedDict, total=False):
+    all: list[JsonValue]
+    any: list[JsonValue]
+
+
+class AutomationAlert2(TypedDict, total=False):
+    confirmChecks: float
+    hold: AutomationConditions
+    critical: AutomationConditions
+
+
+class AutomationStepsItem(TypedDict, total=False):
+    type: Required[str]
+    id: str
+    after: str
+    message: dict[str, JsonValue]
+    template: dict[str, JsonValue]
+
+
+class AutomationLimitsRepeat(TypedDict, total=False):
+    mode: Required[str]
+    cooldownHours: float
+
+
+class AutomationLimits(TypedDict, total=False):
+    cooldown: str
+    maxChangesPerDay: float
+    maxChangesPerObject: float
+    stopOn: list[str]
+    repeat: AutomationLimitsRepeat
+    sameTextDedupeHours: float | None
+
+
+class AutomationGraphNodesItem(TypedDict, total=False):
+    id: Required[str]
+    type: Required[str]
+    config: dict[str, JsonValue]
+
+
+class AutomationGraphEdgesItem(TypedDict, total=False):
+    id: str
+    source: Required[str]
+    target: Required[str]
+    sourceHandle: str | None
+
+
+class AutomationGraphTriggersItem(TypedDict, total=False):
+    type: Required[str]
+    config: Required[dict[str, JsonValue]]
+
+
+class AutomationGraph(TypedDict, total=False):
+    nodes: Required[list[AutomationGraphNodesItem]]
+    edges: Required[list[AutomationGraphEdgesItem]]
+    entryNodeId: str
+    entry: list[str]
+    triggers: list[AutomationGraphTriggersItem]
+
+
+class AutomationEnrollments(TypedDict, total=False):
+    total: Required[float]
+    completed: Required[float]
+    exited: Required[float]
+
+
+class AutomationStats(TypedDict, total=False):
+    triggered: float
+    dmsSent: float
+    dmsFailed: float
+    uniqueContacts: float
+    trackedSends: float
+    linkClicks: float
+    uniqueClicks: float
+    delivered: float
+    read: float
+    audienceSkipped: float
+    followGateSent: float
+    followGatePassed: float
+    followGateFailed: float
+
+
+class AutomationContactGateOption1(TypedDict, total=False):
+    field: Required[Literal["email", "phone", "either"]]
+    message: Required[str]
+
+
+class AutomationKeywordMissesSamplesItem(TypedDict, total=False):
+    commentText: str | None
+    commenterName: str | None
+    excludedBy: str
+    at: str
+
+
+class AutomationKeywordMisses(TypedDict, total=False):
+    total: Required[float]
+    retentionDays: Required[float]
+    samples: Required[list[AutomationKeywordMissesSamplesItem]]
+
+
+class AutomationTemplate2(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    version: Required[float]
+    latestVersion: Required[float | None]
+
+
+class AutomationRunCounts(TypedDict, total=False):
+    started: Required[int]
+    completed: Required[int]
+    exited: Required[int]
+
+
+class AutomationContactDestinationsItem(TypedDict, total=False):
+    accountId: Required[str]
+    targetType: Required[Literal["form", "list", "audience"]]
+    targetId: Required[str]
+    targetName: str
+
+
+class Automation(TypedDict, total=False):
+    id: Required[str]
+    kind: Required[
+        Literal["ad_rule", "event", "scheduled", "sequence", "comment", "workflow"]
+    ]
+    name: Required[str]
+    status: Required[str]
+    version: Required[str]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    trigger: Required[AutomationTrigger]
+    orTriggers: list[AutomationOrTriggersItem]
+    subjects: AutomationSubjects
+    conditions: AutomationConditions
+    filter: dict[str, JsonValue]
+    alert: AutomationAlert2
+    steps: list[AutomationStepsItem]
+    limits: AutomationLimits
+    graph: AutomationGraph
+    platform: str
+    timezone: str | None
+    timezoneSource: Literal["ad_account", "default_utc"] | None
+    enrollments: AutomationEnrollments
+    stats: AutomationStats
+    readOnly: Literal[True]
+    lastCheckAt: Required[str | None]
+    nextCheckAt: Required[str | None]
+    description: str
+    contactGate: AutomationContactGateOption1 | None
+    keywordMisses: AutomationKeywordMisses
+    profileId: str
+    template: AutomationTemplate2
+    runCounts: AutomationRunCounts
+    contactDestinations: list[AutomationContactDestinationsItem]
+    warnings: list[str]
+
+
+class AutomationActionSubject(TypedDict, total=False):
+    kind: Required[str]
+    id: Required[str]
+    name: Required[str | None]
+
+
+class AutomationActionPreviousOption1(TypedDict, total=False):
+    dailyBudget: float
+    name: str
+    bidAmount: float
+    targetCpa: float
+    targetRoas: float
+
+
+class AutomationAction(TypedDict, total=False):
+    id: Required[str]
+    automationId: Required[str]
+    automationName: Required[str]
+    checkId: Required[str]
+    step: Required[str]
+    type: Required[str]
+    status: Required[str]
+    reason: Required[str | None]
+    subject: Required[AutomationActionSubject]
+    previous: Required[AutomationActionPreviousOption1 | None]
+    target: Required[AutomationActionPreviousOption1 | None]
+    platform: Required[str]
+    adAccount: Required[AutomationSubjectsAdAccountsItem]
+    currency: Required[str | None]
+    createdAt: Required[str]
 
 
 class AutomationActionUndo(TypedDict, total=False):
@@ -10120,62 +10526,117 @@ class AutomationCatalog(TypedDict, total=False):
     triggers: Required[list[JsonValue]]
 
 
-class AutomationContactGateOption1(TypedDict, total=False):
-    field: Required[Literal["email", "phone", "either"]]
+class AutomationDraftPreviewSubjectsItemSubject(TypedDict, total=False):
+    kind: Required[str]
+    id: Required[str]
+    name: Required[str]
+    campaignId: Required[str | None]
+
+
+class AutomationDraftPreviewSubjectsItemConditionsItem(TypedDict, total=False):
+    path: Required[str]
+    metric: Required[str]
+    window: Required[str]
+    op: Required[str]
+    value: Required[float]
+    actual: Required[float | None]
+    met: Required[bool]
+
+
+class AutomationDraftPreviewSubjectsItemWouldRunItem(TypedDict, total=False):
+    step: str
+    type: Required[str]
+
+
+class AutomationDraftPreviewSubjectsItem(TypedDict, total=False):
+    subject: Required[AutomationDraftPreviewSubjectsItemSubject]
+    group: str
+    matched: Required[bool]
+    conditions: Required[list[AutomationDraftPreviewSubjectsItemConditionsItem]]
+    wouldRun: Required[list[AutomationDraftPreviewSubjectsItemWouldRunItem]]
+
+
+class AutomationDraftPreviewGroupsItem(TypedDict, total=False):
+    name: Required[str]
+    matched: Required[bool]
+    conditions: Required[list[AutomationDraftPreviewSubjectsItemConditionsItem]]
+    campaignIds: Required[list[str]]
+
+
+class AutomationDraftPreview(TypedDict, total=False):
+    evaluatedAt: Required[str]
+    today: Required[str]
+    timezone: Required[str]
+    timezoneAssumed: Required[bool]
+    currency: Required[str | None]
+    hourlyThrough: Required[str | None]
+    evaluated: Required[float]
+    matched: Required[float]
+    truncated: Required[bool]
+    subjects: Required[list[AutomationDraftPreviewSubjectsItem]]
+    groups: list[AutomationDraftPreviewGroupsItem]
+
+
+class AutomationBacktestTotals(TypedDict, total=False):
+    actions: Required[float]
+    pauses: Required[float]
+    activations: Required[float]
+    budgetRaised: Required[float]
+    budgetLowered: Required[float]
+    budgetChange: Required[float]
+    notifications: Required[float]
+    skipped: Required[float]
+    subjects: Required[float]
+    heldBack: Required[float]
+    daysWithActions: Required[float]
+
+
+AutomationBacktestDaysItemActionsItemBudget = TypedDict(
+    "AutomationBacktestDaysItemActionsItemBudget",
+    {
+        "from": "Required[float]",
+        "to": "Required[float]",
+    },
+    total=False,
+)
+
+
+class AutomationBacktestDaysItemActionsItem(TypedDict, total=False):
+    subject: Required[AutomationDraftPreviewSubjectsItemSubject]
+    group: str
+    type: Required[str]
+    budget: AutomationBacktestDaysItemActionsItemBudget
+    skipped: str
+
+
+class AutomationBacktestDaysItem(TypedDict, total=False):
+    date: Required[str]
+    checks: Required[float]
+    evaluated: Required[float]
+    matched: Required[float]
+    heldBack: Required[float]
+    actions: Required[list[AutomationBacktestDaysItemActionsItem]]
+
+
+class AutomationBacktestNotesItem(TypedDict, total=False):
+    code: Required[str]
     message: Required[str]
 
 
-class AutomationKeywordMissesSamplesItem(TypedDict, total=False):
-    commentText: str | None
-    commenterName: str | None
-    excludedBy: str
-    at: str
-
-
-class AutomationKeywordMisses(TypedDict, total=False):
-    total: Required[float]
-    retentionDays: Required[float]
-    samples: Required[list[AutomationKeywordMissesSamplesItem]]
-
-
-class AutomationTemplate2(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str | None]
-    version: Required[float]
-    latestVersion: Required[float | None]
-
-
-class AutomationRunCounts(TypedDict, total=False):
-    started: Required[int]
-    completed: Required[int]
-    exited: Required[int]
-
-
-class AutomationContactDestinationsItem(TypedDict, total=False):
-    accountId: Required[str]
-    targetType: Required[Literal["form", "list", "audience"]]
-    targetId: Required[str]
-    targetName: str
-
-
-class Automation(TypedDict, total=False):
-    id: Required[str]
-    kind: Required[
-        Literal["ad_rule", "event", "scheduled", "sequence", "comment", "workflow"]
-    ]
-    name: Required[str]
-    status: Required[str]
-    version: Required[str]
-    createdAt: Required[str]
-    updatedAt: Required[str]
-    description: str
-    contactGate: AutomationContactGateOption1 | None
-    keywordMisses: AutomationKeywordMisses
-    profileId: str
-    template: AutomationTemplate2
-    runCounts: AutomationRunCounts
-    contactDestinations: list[AutomationContactDestinationsItem]
-    warnings: list[str]
+AutomationBacktest = TypedDict(
+    "AutomationBacktest",
+    {
+        "from": "Required[str]",
+        "to": "Required[str]",
+        "timezone": "Required[str]",
+        "timezoneAssumed": "Required[bool]",
+        "currency": "Required[str | None]",
+        "totals": "Required[AutomationBacktestTotals]",
+        "days": "Required[list[AutomationBacktestDaysItem]]",
+        "notes": "Required[list[AutomationBacktestNotesItem]]",
+    },
+    total=False,
+)
 
 
 class ActivatedAutomationRewind(TypedDict, total=False):
@@ -10193,6 +10654,23 @@ class ActivatedAutomation(TypedDict, total=False):
     version: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
+    trigger: Required[AutomationTrigger]
+    orTriggers: list[AutomationOrTriggersItem]
+    subjects: AutomationSubjects
+    conditions: AutomationConditions
+    filter: dict[str, JsonValue]
+    alert: AutomationAlert2
+    steps: list[AutomationStepsItem]
+    limits: AutomationLimits
+    graph: AutomationGraph
+    platform: str
+    timezone: str | None
+    timezoneSource: Literal["ad_account", "default_utc"] | None
+    enrollments: AutomationEnrollments
+    stats: AutomationStats
+    readOnly: Literal[True]
+    lastCheckAt: Required[str | None]
+    nextCheckAt: Required[str | None]
     description: str
     contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
@@ -10212,21 +10690,6 @@ class AutomationPreviewSubjectsItemSubject(TypedDict, total=False):
     campaignName: Required[str | None]
 
 
-class AutomationPreviewSubjectsItemConditionsItem(TypedDict, total=False):
-    path: Required[str]
-    metric: Required[str]
-    window: Required[str]
-    op: Required[str]
-    value: Required[float]
-    actual: Required[float | None]
-    met: Required[bool]
-
-
-class AutomationPreviewSubjectsItemWouldRunItem(TypedDict, total=False):
-    step: str
-    type: Required[str]
-
-
 class AutomationPreviewSubjectsItemReadingsItem(TypedDict, total=False):
     metric: Required[str]
     window: Required[str]
@@ -10237,17 +10700,10 @@ class AutomationPreviewSubjectsItem(TypedDict, total=False):
     subject: Required[AutomationPreviewSubjectsItemSubject]
     group: str
     matched: Required[bool]
-    conditions: Required[list[AutomationPreviewSubjectsItemConditionsItem]]
-    wouldRun: Required[list[AutomationPreviewSubjectsItemWouldRunItem]]
+    conditions: Required[list[AutomationDraftPreviewSubjectsItemConditionsItem]]
+    wouldRun: Required[list[AutomationDraftPreviewSubjectsItemWouldRunItem]]
     readings: list[AutomationPreviewSubjectsItemReadingsItem]
     rankScore: float | None
-
-
-class AutomationPreviewGroupsItem(TypedDict, total=False):
-    name: Required[str]
-    matched: Required[bool]
-    conditions: Required[list[AutomationPreviewSubjectsItemConditionsItem]]
-    campaignIds: Required[list[str]]
 
 
 class AutomationPreview(TypedDict, total=False):
@@ -10261,16 +10717,24 @@ class AutomationPreview(TypedDict, total=False):
     matched: Required[float]
     truncated: Required[bool]
     subjects: Required[list[AutomationPreviewSubjectsItem]]
-    groups: list[AutomationPreviewGroupsItem]
+    groups: list[AutomationDraftPreviewGroupsItem]
+
+
+class AutomationApprovalDecidedByOption1(TypedDict, total=False):
+    email: Required[str]
 
 
 class AutomationApproval(TypedDict, total=False):
     id: Required[str]
     automationId: Required[str]
+    checkId: Required[str]
     status: Required[Literal["pending", "approved", "rejected", "expired", "cancelled"]]
+    to: Required[list[str]]
     canDecide: Required[bool]
     expiresAt: Required[str]
     createdAt: Required[str]
+    decidedBy: Required[AutomationApprovalDecidedByOption1 | None]
+    decidedAt: Required[str | None]
     changes: Required[list[JsonValue]]
 
 
@@ -11168,6 +11632,10 @@ class DiscordRole(TypedDict, total=False):
     hoist: Required[bool]
 
 
+class DiscordScheduledEventEntityMetadataOption1(TypedDict, total=False):
+    location: str
+
+
 class DiscordScheduledEvent(TypedDict, total=False):
     id: Required[str]
     guild_id: Required[str]
@@ -11179,6 +11647,11 @@ class DiscordScheduledEvent(TypedDict, total=False):
     entity_type: Required[float]
     channel_id: str | None
     user_count: float
+    creator_id: str | None
+    privacy_level: float
+    entity_id: str | None
+    entity_metadata: DiscordScheduledEventEntityMetadataOption1 | None
+    image: str | None
 
 
 class DiscordMessage(TypedDict, total=False):
@@ -11187,6 +11660,8 @@ class DiscordMessage(TypedDict, total=False):
     content: Required[str]
     author: DiscordMemberUser
     timestamp: Required[str]
+    attachments: list[dict[str, JsonValue]]
+    embeds: list[dict[str, JsonValue]]
 
 
 class DiscordPin(TypedDict, total=False):
@@ -11259,10 +11734,19 @@ class WhatsAppTemplate(TypedDict, total=False):
     qualityScore: JsonValue
 
 
+class WhatsAppLibraryTemplateButtonsItem(TypedDict, total=False):
+    type: str
+    text: str
+
+
 class WhatsAppLibraryTemplate(TypedDict, total=False):
     name: Required[str]
     language: Required[str]
     availableLanguages: Required[list[str]]
+    category: str
+    body: str
+    body_params: list[str]
+    buttons: list[WhatsAppLibraryTemplateButtonsItem]
 
 
 class WhatsAppFlowsEncryptionKey(TypedDict, total=False):
@@ -11484,6 +11968,26 @@ class SharedWhatsAppSandboxOption1(TypedDict, total=False):
     template: Required[SharedWhatsAppSandboxOption1Template]
 
 
+class PhoneNumberClaimCountry(TypedDict, total=False):
+    code: Required[str]
+    needsKyc: Required[bool]
+    monthlyCents: Required[float]
+    types: Required[list[dict[str, JsonValue]]]
+
+
+class PhoneNumberClaimAreaOption1(TypedDict, total=False):
+    ndc: Required[str]
+    name: Required[str]
+    count: Required[float]
+
+
+class PhoneNumberClaim(TypedDict, total=False):
+    phoneNumber: Required[str | None]
+    country: Required[PhoneNumberClaimCountry]
+    type: Required[dict[str, JsonValue]]
+    area: Required[PhoneNumberClaimAreaOption1 | None]
+
+
 class StockWatch(TypedDict, total=False):
     id: Required[str]
     country: Required[str]
@@ -11620,6 +12124,7 @@ class RcsAgent(TypedDict, total=False):
 class RcsTestDevice(TypedDict, total=False):
     testDeviceId: Required[str]
     phoneNumber: Required[str]
+    inviteStatus: str
 
 
 class RcsCapability(TypedDict, total=False):
@@ -13659,6 +14164,30 @@ class BroadcastRecipientImportJob(TypedDict, total=False):
     errors: Required[list[AccountDisconnectJobErrorsItem]]
 
 
+class CallCallErrorsOption1Item(TypedDict, total=False):
+    code: float | None
+    message: str | None
+
+
+class CallTranscriptOption1Item(TypedDict, total=False):
+    text: str | None
+    confidence: float | None
+    at: str | None
+
+
+class CallBillingOption1(TypedDict, total=False):
+    metaMinutes: float | None
+    telnyxSeconds: float | None
+    transcriptionSeconds: float | None
+    metaCostUSD: float | None
+    telnyxCostUSD: float | None
+    recordingCostUSD: float | None
+    transcriptionCostUSD: float | None
+    billableCostUSD: float | None
+    totalCostUSD: float | None
+    currency: str | None
+
+
 Call = TypedDict(
     "Call",
     {
@@ -13672,6 +14201,30 @@ Call = TypedDict(
         "contactId": "str | None",
         "contactName": "str | None",
         "contentNotRetained": "Literal[True]",
+        "conversationId": "Required[str | None]",
+        "forwardTo": "Required[str | None]",
+        "greeting": "Required[str | None]",
+        "isVoicemail": "Required[bool | None]",
+        "amd": "Required[bool]",
+        "answeredMachine": "Required[bool | None]",
+        "forwardCallerId": 'Required[Literal["business", "caller"]]',
+        "recordingEnabled": "Required[bool | None]",
+        "transcriptionEnabled": "Required[bool | None]",
+        "transcriptionLanguage": 'Required[Literal["auto", "en", "es"]]',
+        "startedAt": "Required[str | None]",
+        "answeredAt": "Required[str | None]",
+        "transferredAt": "Required[str | None]",
+        "endedAt": "Required[str | None]",
+        "durationSeconds": "Required[float | None]",
+        "endReason": 'Required[Literal["hangup", "no_answer", "rejected", "meta_rejected", "error"] | None]',
+        "hangupCause": "Required[str | None]",
+        "sipHangupCause": "Required[str | None]",
+        "callErrors": "Required[list[CallCallErrorsOption1Item] | None]",
+        "lastTranscriptSnippet": "Required[str | None]",
+        "transcript": "list[CallTranscriptOption1Item] | None",
+        "billing": "Required[CallBillingOption1 | None]",
+        "createdAt": "Required[str]",
+        "updatedAt": "Required[str]",
     },
     total=False,
 )
@@ -15664,6 +16217,9 @@ class BalanceTopUpPayment(TypedDict, total=False):
     taxCents: Required[float]
     chargedCents: Required[float]
     totalCents: Required[float]
+    taxLabel: Required[str | None]
+    reverseCharge: Required[bool]
+    feeIsExact: Required[bool]
 
 
 class Payee(TypedDict, total=False):
@@ -15729,6 +16285,8 @@ class BalanceAutoRecharge(TypedDict, total=False):
     retryCount: Required[float]
     nextRetryAt: Required[str | None]
     monthRechargedCents: Required[float]
+    awaitsFirstPayment: Required[bool]
+    untouchedDefault: Required[bool]
 
 
 class CreatorPortalLinkRecovery(TypedDict, total=False):
@@ -25486,7 +26044,7 @@ class ListAccountCatalogsQuery(TypedDict, total=False):
 
 class ListAccountCatalogsResponse(TypedDict, total=False):
     businessId: Required[str | None]
-    data: Required[list[dict[str, JsonValue]]]
+    data: Required[list[MetaCatalog]]
 
 
 class CreateCatalogQuery(TypedDict, total=False):
@@ -25532,7 +26090,7 @@ class ListCatalogProductsQuery(TypedDict, total=False):
 
 
 class ListCatalogProductsResponse(TypedDict, total=False):
-    data: Required[list[dict[str, JsonValue]]]
+    data: Required[list[MetaCatalogProduct]]
     pagination: Required[ProfileLookupOption1Pagination]
 
 
@@ -25618,7 +26176,7 @@ class UpdateCatalogProductBody(TypedDict, total=False):
 
 
 class ListCatalogProductSetsResponse(TypedDict, total=False):
-    data: Required[list[dict[str, JsonValue]]]
+    data: Required[list[MetaProductSet]]
 
 
 class CreateCatalogProductSetBody(TypedDict, total=False):
@@ -25631,6 +26189,10 @@ class CreateCatalogProductSetResponse(TypedDict, total=False):
     name: Required[str]
     productCount: Required[float]
     filter: Required[dict[str, JsonValue] | None]
+
+
+class ListCatalogFeedsResponse(TypedDict, total=False):
+    data: Required[list[MetaProductFeed]]
 
 
 class CreateCatalogFeedBodySchedule(TypedDict, total=False):
@@ -25659,6 +26221,10 @@ class CreateCatalogProductOperationsBody(TypedDict, total=False):
 class CreateCatalogProductOperationsResponse(TypedDict, total=False):
     handles: Required[list[str]]
     statusUrl: Required[str]
+
+
+class ListCatalogFeedUploadsResponse(TypedDict, total=False):
+    data: Required[list[MetaFeedUpload]]
 
 
 class UpdateCatalogProductSetBody(TypedDict, total=False):
@@ -37091,10 +37657,6 @@ CampaignManagerFloodlightReport: TypeAlias = (
 AutomationTriggerField: TypeAlias = JsonValue
 AutomationOrTriggersField: TypeAlias = JsonValue
 AutomationGraphField: TypeAlias = JsonValue
-AutomationTemplateInstall: TypeAlias = dict[str, JsonValue]
-AutomationAction: TypeAlias = ProfileLookupOption1MediaItem
-AutomationDraftPreview: TypeAlias = dict[str, JsonValue]
-AutomationBacktest: TypeAlias = dict[str, JsonValue]
 PhoneNumberIdOnly: TypeAlias = PostTrackingCompletedWebhookDataObjectOption1Option2
 SharedWhatsAppSandbox: TypeAlias = SharedWhatsAppSandboxOption1 | None
 ImessageGroup: TypeAlias = dict[str, JsonValue] | None
@@ -37665,33 +38227,31 @@ CreatePartnershipPermissionResponse: TypeAlias = (
     ListPartnershipPermissionsResponseDataItem | AdChange
 )
 ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateCatalogResponse: TypeAlias = dict[str, JsonValue]
-GetCatalogResponse: TypeAlias = dict[str, JsonValue]
+CreateCatalogResponse: TypeAlias = MetaCatalog
+GetCatalogResponse: TypeAlias = MetaCatalog
 DeleteCatalogQuery: TypeAlias = GetCatalogQuery
-ListCatalogProductsItem: TypeAlias = dict[str, JsonValue]
+ListCatalogProductsItem: TypeAlias = MetaCatalogProduct
 CreateCatalogProductQuery: TypeAlias = GetCatalogQuery
-CreateCatalogProductResponse: TypeAlias = dict[str, JsonValue]
+CreateCatalogProductResponse: TypeAlias = MetaCatalogProduct
 GetCatalogProductQuery: TypeAlias = GetCatalogQuery
-GetCatalogProductResponse: TypeAlias = dict[str, JsonValue]
+GetCatalogProductResponse: TypeAlias = MetaCatalogProduct
 UpdateCatalogProductQuery: TypeAlias = GetCatalogQuery
-UpdateCatalogProductResponse: TypeAlias = dict[str, JsonValue]
+UpdateCatalogProductResponse: TypeAlias = MetaCatalogProduct
 DeleteCatalogProductQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductSetsQuery: TypeAlias = GetCatalogQuery
 CreateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedsQuery: TypeAlias = GetCatalogQuery
-ListCatalogFeedsResponse: TypeAlias = ListCatalogProductSetsResponse
 CreateCatalogFeedQuery: TypeAlias = GetCatalogQuery
-CreateCatalogFeedResponse: TypeAlias = dict[str, JsonValue]
+CreateCatalogFeedResponse: TypeAlias = MetaProductFeed
 GetCatalogBatchQuery: TypeAlias = GetCatalogQuery
 GetCatalogBatchResponse: TypeAlias = dict[str, JsonValue] | None
 CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
-ListCatalogFeedUploadsResponse: TypeAlias = ListCatalogProductSetsResponse
 CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedUploadBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 CreateCatalogFeedUploadResponse: TypeAlias = AdChangeJobOption1
 UpdateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
-UpdateCatalogProductSetResponse: TypeAlias = dict[str, JsonValue]
+UpdateCatalogProductSetResponse: TypeAlias = CreateCatalogProductSetResponse
 DeleteCatalogProductSetQuery: TypeAlias = GetCatalogQuery
 ListAdAccountImagesResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountImagesItem: TypeAlias = JsonValue
@@ -38287,7 +38847,7 @@ RemoveWhatsAppGroupParticipantsResponse: TypeAlias = (
     ApproveWhatsAppGroupJoinRequestsBody
 )
 ListPhoneNumbersItem: TypeAlias = PhoneNumberWithEndUser
-GetPhoneNumberClaimResponse: TypeAlias = dict[str, JsonValue]
+GetPhoneNumberClaimResponse: TypeAlias = PhoneNumberClaim
 DeleteStockWatchResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 CreateBrandedCallingBusinessResponse: TypeAlias = (
     ListBrandedCallingBusinessesResponseDataItem
@@ -39348,26 +39908,44 @@ __all__ = [
     "AudienceSyncAudiencesItem",
     "Automation",
     "AutomationAction",
+    "AutomationActionPreviousOption1",
+    "AutomationActionSubject",
     "AutomationActionUndo",
     "AutomationAlert",
+    "AutomationAlert2",
     "AutomationAlertEscalatedWebhook",
     "AutomationAlertOpenedWebhook",
     "AutomationAlertOpenedWebhookData",
     "AutomationAlertOpenedWebhookDataObjectOption2",
     "AutomationAlertResolvedWebhook",
     "AutomationApproval",
+    "AutomationApprovalDecidedByOption1",
     "AutomationApprovalJob",
     "AutomationApprovalJobResultOption1",
     "AutomationApprovalJobResultOption1Changes",
     "AutomationBacktest",
+    "AutomationBacktestDaysItem",
+    "AutomationBacktestDaysItemActionsItem",
+    "AutomationBacktestDaysItemActionsItemBudget",
+    "AutomationBacktestNotesItem",
+    "AutomationBacktestTotals",
     "AutomationCatalog",
+    "AutomationConditions",
     "AutomationContactDestinationsItem",
     "AutomationContactGateOption1",
     "AutomationControls",
     "AutomationControlsAdAccountsItem",
     "AutomationDraftPreview",
+    "AutomationDraftPreviewGroupsItem",
+    "AutomationDraftPreviewSubjectsItem",
+    "AutomationDraftPreviewSubjectsItemConditionsItem",
+    "AutomationDraftPreviewSubjectsItemSubject",
+    "AutomationDraftPreviewSubjectsItemWouldRunItem",
     "AutomationDryRunDecision",
     "AutomationDryRunSample",
+    "AutomationEnrollments",
+    "AutomationGraph",
+    "AutomationGraphEdgesItem",
     "AutomationGraphField",
     "AutomationGraphFieldOption1",
     "AutomationGraphFieldOption1EdgesItem",
@@ -39397,17 +39975,19 @@ __all__ = [
     "AutomationGraphFieldOption1NodesItemOption8Config",
     "AutomationGraphFieldOption1NodesItemOption9",
     "AutomationGraphFieldOption1NodesItemOption9Config",
+    "AutomationGraphNodesItem",
+    "AutomationGraphTriggersItem",
     "AutomationKeywordMisses",
     "AutomationKeywordMissesSamplesItem",
+    "AutomationLimits",
+    "AutomationLimitsRepeat",
     "AutomationOrTriggersField",
     "AutomationOrTriggersFieldOption1Item",
+    "AutomationOrTriggersItem",
     "AutomationPreview",
-    "AutomationPreviewGroupsItem",
     "AutomationPreviewSubjectsItem",
-    "AutomationPreviewSubjectsItemConditionsItem",
     "AutomationPreviewSubjectsItemReadingsItem",
     "AutomationPreviewSubjectsItemSubject",
-    "AutomationPreviewSubjectsItemWouldRunItem",
     "AutomationRewind",
     "AutomationRun",
     "AutomationRunCheck",
@@ -39452,16 +40032,29 @@ __all__ = [
     "AutomationRunWorkflow",
     "AutomationRunWorkflowWaitingForOption1",
     "AutomationSettings",
+    "AutomationStats",
+    "AutomationStepsItem",
+    "AutomationSubjects",
+    "AutomationSubjectsAdAccountsItem",
+    "AutomationSubjectsFiltersItem",
+    "AutomationSubjectsGroupsItem",
     "AutomationTemplate",
     "AutomationTemplate2",
     "AutomationTemplateInstall",
+    "AutomationTemplateInstallInstallation",
+    "AutomationTemplateInstallInstallationsItem",
+    "AutomationTemplateInstallInstallationsItemError",
+    "AutomationTemplateShareOption1",
     "AutomationTemplateSummary",
     "AutomationTemplateSummaryPublisher",
+    "AutomationTrigger",
     "AutomationTriggerField",
     "AutomationTriggerFieldOption1",
     "AutomationTriggerFieldOption1Filter",
     "AutomationTriggerFieldOption1FilterLeft",
     "AutomationTriggerFieldOption1FilterRight",
+    "AutomationTriggerQuietHours",
+    "AutomationTriggerTimesItem",
     "AutomationVersion",
     "AutomationVersionDetail",
     "BacktestAutomationDraftBody",
@@ -39610,6 +40203,8 @@ __all__ = [
     "CalendarFreeBusyCalendarsItem",
     "CalendarFreeBusyPeopleItem",
     "Call",
+    "CallBillingOption1",
+    "CallCallErrorsOption1Item",
     "CallEndedWebhook",
     "CallEstimate",
     "CallEstimateBillingIncrementSeconds",
@@ -39636,6 +40231,7 @@ __all__ = [
     "CallRecordingReadyWebhook",
     "CallRecordingReadyWebhookData",
     "CallRecordingReadyWebhookDataRecording",
+    "CallTranscriptOption1Item",
     "CallTranscriptSegmentWebhook",
     "CallTranscriptSegmentWebhookData",
     "CallTranscriptSegmentWebhookDataSegment",
@@ -40967,6 +41563,7 @@ __all__ = [
     "DiscordPostLeg",
     "DiscordRole",
     "DiscordScheduledEvent",
+    "DiscordScheduledEventEntityMetadataOption1",
     "DiscordThread",
     "DiscoverImapSettingsBody",
     "DiscoverImapSettingsResponse",
@@ -42726,6 +43323,11 @@ __all__ = [
     "LookupSmsNumberQuery",
     "LookupSmsNumberResponse",
     "MailDiscovery",
+    "MailDiscoveryAppPasswordFallback",
+    "MailDiscoveryAppPasswordFallbackAuth",
+    "MailDiscoveryAppPasswordFallbackImap",
+    "MailDiscoveryHostReplacementsItem",
+    "MailDiscoveryProviderOption1",
     "ManagedAdAccount",
     "ManagedAdAccountConversions",
     "ManagedAdAccountPage",
@@ -42847,6 +43449,12 @@ __all__ = [
     "MessagingProfileMenuOption1Item",
     "MessengerContact",
     "MetaAdsReconnectWarning",
+    "MetaCatalog",
+    "MetaCatalogProduct",
+    "MetaFeedUpload",
+    "MetaProductFeed",
+    "MetaProductFeedScheduleOption1",
+    "MetaProductSet",
     "MetaSavedAudience",
     "MetricDefinition",
     "MetricEntity",
@@ -42930,6 +43538,9 @@ __all__ = [
     "PayoutBatchPreview",
     "PendingInvitation",
     "PhoneNumber",
+    "PhoneNumberClaim",
+    "PhoneNumberClaimAreaOption1",
+    "PhoneNumberClaimCountry",
     "PhoneNumberIdOnly",
     "PhoneNumberRegulatory",
     "PhoneNumberStockAvailableWebhook",
@@ -44205,6 +44816,7 @@ __all__ = [
     "WhatsAppFlowVersion",
     "WhatsAppFlowsEncryptionKey",
     "WhatsAppLibraryTemplate",
+    "WhatsAppLibraryTemplateButtonsItem",
     "WhatsAppPlatformOptions",
     "WhatsAppPricingAnalytics",
     "WhatsAppPricingDataPoint",
