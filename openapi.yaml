@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261216.105303"
+  version: "1.20261216.125818"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -77453,7 +77453,7 @@ paths:
         '404': { description: Webhook not found }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '500':
-          description: Test webhook failed to deliver
+          description: 'Test webhook failed to deliver. `message` says why, after `Test webhook failed: `: the status your endpoint returned, a timeout, an HTML page answering instead of your handler, or `The test could not be sent because of an error on our side` when the failure was on Zernio''s side.'
           content:
             application/json:
               schema:
@@ -77463,7 +77463,7 @@ paths:
                   message: { type: string }
               example:
                 success: false
-                message: "Test webhook failed"
+                message: "Test webhook failed: Webhook endpoint returned 403"
 
   /v1/webhooks/logs/facets:
     get:

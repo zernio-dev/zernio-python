@@ -16032,6 +16032,8 @@ class WebhookTest(TypedDict, total=False):
     webhookId: Required[str]
     event: Required[str]
     delivered: Required[bool]
+    errorMessage: Required[str | None]
+    statusCode: Required[int | None]
 
 
 class TeamWebhookDelivery(TypedDict, total=False):
@@ -26389,7 +26391,6 @@ class ListConnectionAdAccountsQuery(TypedDict, total=False):
     selectedOnly: bool
     adAccountId: str
     limit: int
-    live: bool
 
 
 class ListConnectionAdAccountsResponseDataItem(TypedDict, total=False):
