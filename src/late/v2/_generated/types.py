@@ -10138,6 +10138,13 @@ class AutomationKeywordMisses(TypedDict, total=False):
     samples: Required[list[AutomationKeywordMissesSamplesItem]]
 
 
+class AutomationTemplate2(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    version: Required[float]
+    latestVersion: Required[float | None]
+
+
 class AutomationRunCounts(TypedDict, total=False):
     started: Required[int]
     completed: Required[int]
@@ -10164,6 +10171,8 @@ class Automation(TypedDict, total=False):
     description: str
     contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
+    profileId: str
+    template: AutomationTemplate2
     runCounts: AutomationRunCounts
     contactDestinations: list[AutomationContactDestinationsItem]
     warnings: list[str]
@@ -10187,6 +10196,8 @@ class ActivatedAutomation(TypedDict, total=False):
     description: str
     contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
+    profileId: str
+    template: AutomationTemplate2
     runCounts: AutomationRunCounts
     contactDestinations: list[AutomationContactDestinationsItem]
     warnings: list[str]
@@ -39398,6 +39409,7 @@ __all__ = [
     "AutomationRunWorkflowWaitingForOption1",
     "AutomationSettings",
     "AutomationTemplate",
+    "AutomationTemplate2",
     "AutomationTemplateInstall",
     "AutomationTemplateSummary",
     "AutomationTemplateSummaryPublisher",
