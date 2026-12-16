@@ -15341,6 +15341,50 @@ class CreatorCampaignReferralCode(TypedDict, total=False):
     trackingUrl: Required[str | None]
 
 
+class CreatorCampaignSubmissionAd(TypedDict, total=False):
+    submissionId: Required[str]
+    adId: Required[str]
+    name: Required[str]
+    status: Required[str]
+    platformAdId: Required[str | None]
+
+
+class CreatorCampaignAdLaunch(TypedDict, total=False):
+    id: Required[str]
+    submissionId: Required[str]
+    placementKey: Required[str]
+    identity: Required[Literal["brand", "creator"]]
+    status: Required[Literal["launching", "launched", "failed"]]
+    adId: Required[str | None]
+    error: Required[str | None]
+    updatedAt: Required[str]
+
+
+class CreatorAdsLaunchJobResultOption1ResultsItem(TypedDict, total=False):
+    submissionId: Required[str]
+    outcome: Required[Literal["launched", "already_launched", "in_progress", "failed"]]
+    identity: Required[Literal["brand", "creator"]]
+    adId: Required[str | None]
+    error: Required[str | None]
+
+
+class CreatorAdsLaunchJobResultOption1(TypedDict, total=False):
+    launched: Required[float]
+    alreadyLaunched: Required[float]
+    inProgress: Required[float]
+    failed: Required[float]
+    results: Required[list[CreatorAdsLaunchJobResultOption1ResultsItem]]
+
+
+class CreatorAdsLaunchJob(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["queued", "running", "succeeded", "failed"]]
+    progress: Required[AccountDisconnectJobProgress]
+    type: Required[Literal["creator_ads_launch"]]
+    result: Required[CreatorAdsLaunchJobResultOption1 | None]
+    errors: Required[list[AccountDisconnectJobErrorsItem]]
+
+
 class CreatorCampaignMetricsTotalsSpend(TypedDict, total=False):
     budgetCents: Required[float]
     consumedCents: Required[float]
@@ -15450,31 +15494,6 @@ class CreatorCampaignMetricsPost(TypedDict, total=False):
     earnedCents: Required[float]
     releasedCents: Required[float]
     ads: CreatorCampaignMetricsPostAds
-
-
-class CreatorAdsLaunchJobResultOption1ResultsItem(TypedDict, total=False):
-    submissionId: Required[str]
-    outcome: Required[Literal["launched", "already_launched", "in_progress", "failed"]]
-    identity: Required[Literal["brand", "creator"]]
-    adId: Required[str | None]
-    error: Required[str | None]
-
-
-class CreatorAdsLaunchJobResultOption1(TypedDict, total=False):
-    launched: Required[float]
-    alreadyLaunched: Required[float]
-    inProgress: Required[float]
-    failed: Required[float]
-    results: Required[list[CreatorAdsLaunchJobResultOption1ResultsItem]]
-
-
-class CreatorAdsLaunchJob(TypedDict, total=False):
-    id: Required[str]
-    status: Required[Literal["queued", "running", "succeeded", "failed"]]
-    progress: Required[AccountDisconnectJobProgress]
-    type: Required[Literal["creator_ads_launch"]]
-    result: Required[CreatorAdsLaunchJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
 
 
 class LedgerEntryDebit(TypedDict, total=False):
@@ -33427,6 +33446,39 @@ class ListCreatorCampaignReferralCodesResponse(TypedDict, total=False):
     pagination: Required[ListAccountsResponsePagination]
 
 
+class ListCreatorCampaignSubmissionAdsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    submissionId: str
+    include: str
+
+
+class ListCreatorCampaignSubmissionAdsResponse(TypedDict, total=False):
+    data: Required[list[CreatorCampaignSubmissionAd]]
+    pagination: Required[ListAccountsResponsePagination]
+
+
+class ListCreatorCampaignAdLaunchesResponse(TypedDict, total=False):
+    data: Required[list[CreatorCampaignAdLaunch]]
+    pagination: Required[ListAccountsResponsePagination]
+
+
+class LaunchCreatorCampaignAdsBody(TypedDict, total=False):
+    submissionIds: Required[list[str]]
+    network: Required[Literal["meta", "tiktok"]]
+    accountId: Required[str]
+    adAccountId: Required[str]
+    adSetId: str
+    existingCampaignId: str
+    dailyBudget: float
+    identity: Required[Literal["brand", "creator"]]
+    body: str
+    headline: str
+    callToAction: str
+    linkUrl: str
+    status: Literal["ACTIVE", "PAUSED"]
+
+
 class GetCreatorCampaignMetricsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -33469,22 +33521,6 @@ class GetCreatorCampaignMetricsResponse(TypedDict, total=False):
     ]
     pagination: Required[ListAccountsResponsePagination]
     meta: Required[GetCreatorCampaignMetricsResponseMeta]
-
-
-class LaunchCreatorCampaignAdsBody(TypedDict, total=False):
-    submissionIds: Required[list[str]]
-    network: Required[Literal["meta", "tiktok"]]
-    accountId: Required[str]
-    adAccountId: Required[str]
-    adSetId: str
-    existingCampaignId: str
-    dailyBudget: float
-    identity: Required[Literal["brand", "creator"]]
-    body: str
-    headline: str
-    callToAction: str
-    linkUrl: str
-    status: Literal["ACTIVE", "PAUSED"]
 
 
 class ListPayoutLedgerEntriesQuery(TypedDict, total=False):
@@ -38533,12 +38569,15 @@ ShipCreatorCampaignSampleResponse: TypeAlias = CreatorCampaignSample
 ListCreatorCampaignOrdersItem: TypeAlias = CreatorCampaignOrder
 ListCreatorCampaignReferralCodesQuery: TypeAlias = ListExternalPostsQuery
 ListCreatorCampaignReferralCodesItem: TypeAlias = CreatorCampaignReferralCode
+ListCreatorCampaignSubmissionAdsItem: TypeAlias = CreatorCampaignSubmissionAd
+ListCreatorCampaignAdLaunchesQuery: TypeAlias = ListCreatorCampaignSubmissionAdsQuery
+ListCreatorCampaignAdLaunchesItem: TypeAlias = CreatorCampaignAdLaunch
+LaunchCreatorCampaignAdsResponse: TypeAlias = CreatorAdsLaunchJob
 GetCreatorCampaignMetricsItem: TypeAlias = (
     CreatorCampaignMetricsTotals
     | CreatorCampaignMetricsParticipant
     | CreatorCampaignMetricsPost
 )
-LaunchCreatorCampaignAdsResponse: TypeAlias = CreatorAdsLaunchJob
 ListPayoutLedgerEntriesItem: TypeAlias = LedgerEntry
 GetPayoutBalancesResponse: TypeAlias = LedgerScopeBalances
 ListPayoutPayablesItem: TypeAlias = CreatorPayable
@@ -40643,6 +40682,7 @@ __all__ = [
     "CreatorAdsLaunchJobResultOption1",
     "CreatorAdsLaunchJobResultOption1ResultsItem",
     "CreatorCampaign",
+    "CreatorCampaignAdLaunch",
     "CreatorCampaignAdjustment",
     "CreatorCampaignBudgetExhaustedWebhook",
     "CreatorCampaignBudgetExhaustedWebhookData",
@@ -40676,6 +40716,7 @@ __all__ = [
     "CreatorCampaignSample",
     "CreatorCampaignSettlement",
     "CreatorCampaignSubmission",
+    "CreatorCampaignSubmissionAd",
     "CreatorCampaignSubmissionCreator",
     "CreatorCampaignSubmissionSamplesItem",
     "CreatorPayable",
@@ -42288,6 +42329,9 @@ __all__ = [
     "ListConversionsQuery",
     "ListConversionsResponse",
     "ListConversionsResponseDataItem",
+    "ListCreatorCampaignAdLaunchesItem",
+    "ListCreatorCampaignAdLaunchesQuery",
+    "ListCreatorCampaignAdLaunchesResponse",
     "ListCreatorCampaignDraftsItem",
     "ListCreatorCampaignDraftsQuery",
     "ListCreatorCampaignDraftsResponse",
@@ -42303,6 +42347,9 @@ __all__ = [
     "ListCreatorCampaignSamplesItem",
     "ListCreatorCampaignSamplesQuery",
     "ListCreatorCampaignSamplesResponse",
+    "ListCreatorCampaignSubmissionAdsItem",
+    "ListCreatorCampaignSubmissionAdsQuery",
+    "ListCreatorCampaignSubmissionAdsResponse",
     "ListCreatorCampaignSubmissionsItem",
     "ListCreatorCampaignSubmissionsQuery",
     "ListCreatorCampaignSubmissionsResponse",

@@ -3205,14 +3205,22 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/creator-campaigns/{campaignId}/referral-codes",
         cursor="query",
     ),
-    "getCreatorCampaignMetrics": OperationSpec(
-        method="GET", path="/metrics/creator-campaigns", cursor="query"
+    "listCreatorCampaignSubmissionAds": OperationSpec(
+        method="GET",
+        path="/creator-campaigns/{campaignId}/submission-ads",
+        cursor="query",
+    ),
+    "listCreatorCampaignAdLaunches": OperationSpec(
+        method="GET", path="/creator-campaigns/{campaignId}/ad-launches", cursor="query"
     ),
     "launchCreatorCampaignAds": OperationSpec(
         method="POST",
         path="/creator-campaigns/{campaignId}/ad-launches",
         idempotency_required=True,
         job=True,
+    ),
+    "getCreatorCampaignMetrics": OperationSpec(
+        method="GET", path="/metrics/creator-campaigns", cursor="query"
     ),
     "listPayoutLedgerEntries": OperationSpec(
         method="GET", path="/payouts/ledger-entries", cursor="query"
