@@ -18084,8 +18084,42 @@ class PostDeleteFilters(TypedDict, total=False):
         "failed",
         "cancelled",
     ]
+    statuses: list[
+        Literal[
+            "draft",
+            "pending_approval",
+            "scheduled",
+            "publishing",
+            "published",
+            "partial",
+            "failed",
+            "cancelled",
+        ]
+    ]
     profileId: str
+    profileIds: list[str]
     accountId: str
+    platform: list[
+        Literal[
+            "tiktok",
+            "instagram",
+            "facebook",
+            "youtube",
+            "linkedin",
+            "twitter",
+            "threads",
+            "pinterest",
+            "reddit",
+            "bluesky",
+            "googlebusiness",
+            "telegram",
+            "snapchat",
+            "whatsapp",
+            "discord",
+            "slack",
+        ]
+    ]
+    createdBy: str
     fromDate: str
     toDate: str
 
@@ -18722,6 +18756,20 @@ class FinishedPostBulkDeleteJobResultOption1(TypedDict, total=False):
     deletedCount: Required[float]
     hiddenCount: Required[float]
     complete: Required[bool]
+    skippedCount: float
+
+
+class FinishedPostBulkDeleteJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    unauthorizedPosts: list[str]
+    publishedPosts: list[str]
+    validPosts: list[str]
+
+
+class FinishedPostBulkDeleteJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: FinishedPostBulkDeleteJobErrorsItemDetails
 
 
 class FinishedPostBulkDeleteJob(TypedDict, total=False):
@@ -18730,7 +18778,7 @@ class FinishedPostBulkDeleteJob(TypedDict, total=False):
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["post_bulk_delete"]]
     result: Required[FinishedPostBulkDeleteJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedPostBulkDeleteJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -20210,6 +20258,20 @@ class PostBulkDeleteJobResultOption1(TypedDict, total=False):
     deletedCount: Required[float]
     hiddenCount: Required[float]
     complete: Required[bool]
+    skippedCount: float
+
+
+class PostBulkDeleteJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    unauthorizedPosts: list[str]
+    publishedPosts: list[str]
+    validPosts: list[str]
+
+
+class PostBulkDeleteJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: PostBulkDeleteJobErrorsItemDetails
 
 
 class PostBulkDeleteJob(TypedDict, total=False):
@@ -20218,7 +20280,7 @@ class PostBulkDeleteJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["post_bulk_delete"]]
     result: Required[PostBulkDeleteJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[PostBulkDeleteJobErrorsItem]]
 
 
 class QueueReshuffleJobResultOption1(TypedDict, total=False):
@@ -40785,6 +40847,8 @@ __all__ = [
     "FinishedOrderEditJobResultOption1",
     "FinishedOrderEditJobResultOption1Subtotal",
     "FinishedPostBulkDeleteJob",
+    "FinishedPostBulkDeleteJobErrorsItem",
+    "FinishedPostBulkDeleteJobErrorsItemDetails",
     "FinishedPostBulkDeleteJobResultOption1",
     "FinishedPostBulkUploadJob",
     "FinishedPostBulkUploadJobResultOption1",
@@ -42470,6 +42534,8 @@ __all__ = [
     "PostAuthenticityChangedWebhookDataAuthenticity",
     "PostAuthenticityChangedWebhookDataAuthenticityReasonsItem",
     "PostBulkDeleteJob",
+    "PostBulkDeleteJobErrorsItem",
+    "PostBulkDeleteJobErrorsItemDetails",
     "PostBulkDeleteJobResultOption1",
     "PostBulkUploadJob",
     "PostBulkUploadJobResultOption1",
