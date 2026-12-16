@@ -909,6 +909,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdAccountPartnershipContent": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/partnership-ads/content"
     ),
+    "listPartnershipContent": OperationSpec(
+        method="GET", path="/accounts/{accountId}/partnership-content"
+    ),
     "createPartnershipAdCode": OperationSpec(
         method="POST",
         path="/accounts/{accountId}/instagram-posts/{mediaId}/partnership-ad-code",
@@ -977,6 +980,11 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "listCatalogProductSets": OperationSpec(
         method="GET", path="/catalogs/{catalogId}/product-sets"
+    ),
+    "createCatalogProductSet": OperationSpec(
+        method="POST",
+        path="/catalogs/{catalogId}/product-sets",
+        idempotency_required=True,
     ),
     "listCatalogFeeds": OperationSpec(method="GET", path="/catalogs/{catalogId}/feeds"),
     "createCatalogFeed": OperationSpec(
@@ -1129,8 +1137,21 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAdAccountValueRuleSets": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/value-rule-sets", cursor="query"
     ),
+    "createAdAccountValueRuleSet": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/value-rule-sets",
+        idempotency_required=True,
+    ),
     "getAdAccountValueRuleSet": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/value-rule-sets/{valueRuleSetId}"
+    ),
+    "updateAdAccountValueRuleSet": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/value-rule-sets/{valueRuleSetId}",
+    ),
+    "deleteAdAccountValueRuleSet": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/value-rule-sets/{valueRuleSetId}",
     ),
     "listAdAccountStudies": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/studies", cursor="query"

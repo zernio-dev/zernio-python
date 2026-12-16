@@ -13585,6 +13585,40 @@ class AdsNamespace:
             ),
         )
 
+    def list_partnership_content(
+        self,
+        *,
+        account_id: str,
+        query: t.ListPartnershipContentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPartnershipContentResponse:
+        return cast(
+            "t.ListPartnershipContentResponse",
+            self._transport.send(
+                operation_id="listPartnershipContent",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_partnership_content(
+        self,
+        *,
+        account_id: str,
+        query: t.ListPartnershipContentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListPartnershipContentResponse:
+        return cast(
+            "t.ListPartnershipContentResponse",
+            await self._transport.asend(
+                operation_id="listPartnershipContent",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_partnership_ad_code(
         self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
     ) -> t.CreatePartnershipAdCodeResponse:
@@ -14321,6 +14355,44 @@ class AdsNamespace:
                 operation_id="listCatalogProductSets",
                 path={"catalogId": catalog_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def create_catalog_product_set(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogProductSetQuery,
+        body: t.CreateCatalogProductSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogProductSetResponse:
+        return cast(
+            "t.CreateCatalogProductSetResponse",
+            self._transport.send(
+                operation_id="createCatalogProductSet",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_catalog_product_set(
+        self,
+        *,
+        catalog_id: str,
+        query: t.CreateCatalogProductSetQuery,
+        body: t.CreateCatalogProductSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateCatalogProductSetResponse:
+        return cast(
+            "t.CreateCatalogProductSetResponse",
+            await self._transport.asend(
+                operation_id="createCatalogProductSet",
+                path={"catalogId": catalog_id},
+                query=query,
+                body=body,
                 options=options,
             ),
         )
@@ -15909,6 +15981,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountValueRuleSetQuery | None = None,
+        body: t.CreateAdAccountValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountValueRuleSetResponse:
+        return cast(
+            "t.CreateAdAccountValueRuleSetResponse",
+            self._transport.send(
+                operation_id="createAdAccountValueRuleSet",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountValueRuleSetQuery | None = None,
+        body: t.CreateAdAccountValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountValueRuleSetResponse:
+        return cast(
+            "t.CreateAdAccountValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountValueRuleSet",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_ad_account_value_rule_set(
         self,
         *,
@@ -15942,6 +16052,94 @@ class AdsNamespace:
             "t.GetAdAccountValueRuleSetResponse",
             await self._transport.asend(
                 operation_id="getAdAccountValueRuleSet",
+                path={
+                    "adAccountId": ad_account_id,
+                    "valueRuleSetId": value_rule_set_id,
+                },
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        value_rule_set_id: str,
+        query: t.UpdateAdAccountValueRuleSetQuery | None = None,
+        body: t.UpdateAdAccountValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountValueRuleSetResponse:
+        return cast(
+            "t.UpdateAdAccountValueRuleSetResponse",
+            self._transport.send(
+                operation_id="updateAdAccountValueRuleSet",
+                path={
+                    "adAccountId": ad_account_id,
+                    "valueRuleSetId": value_rule_set_id,
+                },
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        value_rule_set_id: str,
+        query: t.UpdateAdAccountValueRuleSetQuery | None = None,
+        body: t.UpdateAdAccountValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountValueRuleSetResponse:
+        return cast(
+            "t.UpdateAdAccountValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountValueRuleSet",
+                path={
+                    "adAccountId": ad_account_id,
+                    "valueRuleSetId": value_rule_set_id,
+                },
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        value_rule_set_id: str,
+        query: t.DeleteAdAccountValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountValueRuleSetResponse:
+        return cast(
+            "t.DeleteAdAccountValueRuleSetResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountValueRuleSet",
+                path={
+                    "adAccountId": ad_account_id,
+                    "valueRuleSetId": value_rule_set_id,
+                },
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        value_rule_set_id: str,
+        query: t.DeleteAdAccountValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountValueRuleSetResponse:
+        return cast(
+            "t.DeleteAdAccountValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountValueRuleSet",
                 path={
                     "adAccountId": ad_account_id,
                     "valueRuleSetId": value_rule_set_id,

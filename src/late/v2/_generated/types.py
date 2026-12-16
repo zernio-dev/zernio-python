@@ -5412,6 +5412,7 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "creative",
             "high_demand_period",
             "lead_form",
+            "value_rule_set",
         ]
     ]
     id: Required[str | None]
@@ -6537,6 +6538,7 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "creative",
             "high_demand_period",
             "lead_form",
+            "value_rule_set",
         ]
     ]
     id: Required[str | None]
@@ -6758,6 +6760,15 @@ class AdAccountRfReservation(TypedDict, total=False):
     stopTime: Required[float | None]
     expiresAt: Required[str | None]
     warnings: list[str]
+
+
+class PartnershipContent(TypedDict, total=False):
+    id: Required[str]
+    permalink: Required[str | None]
+    ownerId: Required[str | None]
+    hasPermissionForPartnershipAd: Required[bool | None]
+    adEligibility: Required[str | None]
+    eligibilityErrors: Required[list[str]]
 
 
 class AdVideoUploadJobResultOption1(TypedDict, total=False):
@@ -25199,6 +25210,16 @@ class GetAdAccountPartnershipContentResponse(TypedDict, total=False):
     ]
 
 
+class ListPartnershipContentQuery(TypedDict, total=False):
+    creatorUsername: str
+    postUrl: str
+    onlyAllowlisted: bool
+
+
+class ListPartnershipContentResponse(TypedDict, total=False):
+    data: Required[list[PartnershipContent]]
+
+
 class CreatePartnershipAdCodeResponse(TypedDict, total=False):
     mediaId: Required[str]
     adCode: Required[str]
@@ -25437,6 +25458,18 @@ class UpdateCatalogProductBody(TypedDict, total=False):
 
 class ListCatalogProductSetsResponse(TypedDict, total=False):
     data: Required[list[dict[str, JsonValue]]]
+
+
+class CreateCatalogProductSetBody(TypedDict, total=False):
+    name: Required[str]
+    filter: Required[dict[str, JsonValue]]
+
+
+class CreateCatalogProductSetResponse(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    productCount: Required[float]
+    filter: Required[dict[str, JsonValue] | None]
 
 
 class CreateCatalogFeedBodySchedule(TypedDict, total=False):
@@ -25682,6 +25715,60 @@ class ListAdAccountValueRuleSetsResponseDataItem(TypedDict, total=False):
 class ListAdAccountValueRuleSetsResponse(TypedDict, total=False):
     data: Required[list[ListAdAccountValueRuleSetsResponseDataItem]]
     pagination: Required[ProfileLookupOption1Pagination]
+
+
+class CreateAdAccountValueRuleSetBodyRulesItemCriteriaItem(TypedDict, total=False):
+    id: str
+    criteriaType: Required[
+        Literal[
+            "AGE",
+            "GENDER",
+            "OS_TYPE",
+            "DEVICE_PLATFORM",
+            "LOCATION",
+            "PLACEMENT",
+            "OMNI_CHANNEL",
+            "AUDIENCE_LABEL",
+        ]
+    ]
+    operator: Required[Literal["CONTAINS"]]
+    criteriaValues: Required[list[str]]
+    criteriaValueTypes: Required[list[str]]
+
+
+class CreateAdAccountValueRuleSetBodyRulesItem(TypedDict, total=False):
+    id: str
+    name: Required[str]
+    adjustSign: Required[Literal["INCREASE", "DECREASE"]]
+    adjustValue: Required[int]
+    status: str
+    criteria: Required[list[CreateAdAccountValueRuleSetBodyRulesItemCriteriaItem]]
+
+
+class CreateAdAccountValueRuleSetBody(TypedDict, total=False):
+    name: Required[str]
+    rules: Required[list[CreateAdAccountValueRuleSetBodyRulesItem]]
+
+
+class CreateAdAccountValueRuleSetResponseOption1(TypedDict, total=False):
+    id: Required[str | None]
+
+
+class UpdateAdAccountValueRuleSetResponseOption1RulesItem(TypedDict, total=False):
+    id: str
+    name: Required[str]
+    adjustSign: Required[Literal["INCREASE", "DECREASE"]]
+    adjustValue: Required[float]
+    status: str
+    criteria: Required[
+        list[ListAdAccountValueRuleSetsResponseDataItemRulesItemCriteriaItem]
+    ]
+
+
+class UpdateAdAccountValueRuleSetResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    rules: Required[list[UpdateAdAccountValueRuleSetResponseOption1RulesItem]]
 
 
 class ListAdAccountAdvertisableAppsResponseDataItem(TypedDict, total=False):
@@ -37306,6 +37393,7 @@ UpdateCatalogProductQuery: TypeAlias = GetCatalogQuery
 UpdateCatalogProductResponse: TypeAlias = dict[str, JsonValue]
 DeleteCatalogProductQuery: TypeAlias = GetCatalogQuery
 ListCatalogProductSetsQuery: TypeAlias = GetCatalogQuery
+CreateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedsResponse: TypeAlias = ListCatalogProductSetsResponse
 CreateCatalogFeedQuery: TypeAlias = GetCatalogQuery
@@ -37370,8 +37458,19 @@ ListAdAccountLiveAdSetsItem: TypeAlias = LiveAdSet
 ListAdAccountActivityResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountActivityItem: TypeAlias = JsonValue
 ListAdAccountValueRuleSetsItem: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
+CreateAdAccountValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountValueRuleSetResponse: TypeAlias = (
+    CreateAdAccountValueRuleSetResponseOption1 | AdChange
+)
 GetAdAccountValueRuleSetQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountValueRuleSetResponse: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
+UpdateAdAccountValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountValueRuleSetBody: TypeAlias = CreateAdAccountValueRuleSetBody
+UpdateAdAccountValueRuleSetResponse: TypeAlias = (
+    UpdateAdAccountValueRuleSetResponseOption1 | AdChange
+)
+DeleteAdAccountValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountValueRuleSetResponse: TypeAlias = AdChange
 ListAdAccountStudiesQuery: TypeAlias = ListAdAccountImagesQuery
 ListAdAccountStudiesResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountStudiesItem: TypeAlias = JsonValue
@@ -39663,6 +39762,12 @@ __all__ = [
     "CreateAdAccountUserInvitationBody",
     "CreateAdAccountUserInvitationQuery",
     "CreateAdAccountUserInvitationResponse",
+    "CreateAdAccountValueRuleSetBody",
+    "CreateAdAccountValueRuleSetBodyRulesItem",
+    "CreateAdAccountValueRuleSetBodyRulesItemCriteriaItem",
+    "CreateAdAccountValueRuleSetQuery",
+    "CreateAdAccountValueRuleSetResponse",
+    "CreateAdAccountValueRuleSetResponseOption1",
     "CreateAdAccountVideoBody",
     "CreateAdAccountVideoQuery",
     "CreateAdAccountVideoResponse",
@@ -39829,6 +39934,9 @@ __all__ = [
     "CreateCatalogProductOperationsResponse",
     "CreateCatalogProductQuery",
     "CreateCatalogProductResponse",
+    "CreateCatalogProductSetBody",
+    "CreateCatalogProductSetQuery",
+    "CreateCatalogProductSetResponse",
     "CreateCatalogQuery",
     "CreateCatalogResponse",
     "CreateCollaborationInviteResponseBody",
@@ -40370,6 +40478,8 @@ __all__ = [
     "DeleteAdAccountUserInvitationApprovalResponse",
     "DeleteAdAccountUserInvitationQuery",
     "DeleteAdAccountUserInvitationResponse",
+    "DeleteAdAccountValueRuleSetQuery",
+    "DeleteAdAccountValueRuleSetResponse",
     "DeleteAdAccountVideoQuery",
     "DeleteAdAccountVideoResponse",
     "DeleteAdQuery",
@@ -42045,6 +42155,8 @@ __all__ = [
     "ListPageUsersQuery",
     "ListPageUsersResponse",
     "ListPageUsersResponseDataItem",
+    "ListPartnershipContentQuery",
+    "ListPartnershipContentResponse",
     "ListPartnershipPermissionsItem",
     "ListPartnershipPermissionsQuery",
     "ListPartnershipPermissionsResponse",
@@ -42483,6 +42595,7 @@ __all__ = [
     "ParkAccountsResponse",
     "ParkAccountsResult",
     "ParkAccountsResultResultsItem",
+    "PartnershipContent",
     "PauseAutomationResponse",
     "PauseCreatorCampaignResponse",
     "PauseManagedAdAccountQuery",
@@ -43299,6 +43412,11 @@ __all__ = [
     "UpdateAdAccountResponse",
     "UpdateAdAccountResponseOption1",
     "UpdateAdAccountResponseOption1UrlTracking",
+    "UpdateAdAccountValueRuleSetBody",
+    "UpdateAdAccountValueRuleSetQuery",
+    "UpdateAdAccountValueRuleSetResponse",
+    "UpdateAdAccountValueRuleSetResponseOption1",
+    "UpdateAdAccountValueRuleSetResponseOption1RulesItem",
     "UpdateAdBody",
     "UpdateAdBodyAssetGroup",
     "UpdateAdBodyAssetGroupImages",
