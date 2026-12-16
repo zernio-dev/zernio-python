@@ -36735,9 +36735,14 @@ class ListTrackingTagsResponseDataItem(TypedDict, total=False):
     events: Required[list[ListTrackingTagsResponseDataItemEventsOption1Item] | None]
 
 
+class ListTrackingTagsResponseMeta(TypedDict, total=False):
+    partial: Required[Literal[True]]
+
+
 class ListTrackingTagsResponse(TypedDict, total=False):
     data: Required[list[ListTrackingTagsResponseDataItem]]
     pagination: Required[ProfileLookupOption1Pagination]
+    meta: ListTrackingTagsResponseMeta
 
 
 class CreateTrackingTagBody(TypedDict, total=False):
@@ -42654,6 +42659,7 @@ __all__ = [
     "ListTrackingTagsResponse",
     "ListTrackingTagsResponseDataItem",
     "ListTrackingTagsResponseDataItemEventsOption1Item",
+    "ListTrackingTagsResponseMeta",
     "ListWebhookDeliveriesItem",
     "ListWebhookDeliveriesQuery",
     "ListWebhookDeliveriesResponse",
