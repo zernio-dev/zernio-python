@@ -3007,9 +3007,29 @@ class BusinessAgentStatus(TypedDict, total=False):
     unverifiedSteps: Required[list[BusinessAgentStatusManualStepsItem]]
 
 
+class BusinessAgentSettingsRollout(TypedDict, total=False):
+    enabled: Required[bool]
+
+
+class BusinessAgentSettingsHandoffOption1(TypedDict, total=False):
+    enabled: bool
+    message: str
+    message_selection: str
+
+
+class BusinessAgentSettingsFollowupOption1(TypedDict, total=False):
+    enabled: bool
+    followup_interval_in_seconds: int
+    message: str
+
+
 class BusinessAgentSettings(TypedDict, total=False):
     agent_id: Required[str]
     channel: Required[str]
+    rollout: BusinessAgentSettingsRollout
+    handoff: BusinessAgentSettingsHandoffOption1 | None
+    followup: BusinessAgentSettingsFollowupOption1 | None
+    ai_audience: str | None
 
 
 class BusinessAgentSettingsList(TypedDict, total=False):
@@ -3020,10 +3040,26 @@ class BusinessAgentBudgetsBudgetsItem(TypedDict, total=False):
     unit_type: Required[str]
     time_window: Required[str]
     max_budget: Required[float]
+    budget_id: str
 
 
 class BusinessAgentBudgets(TypedDict, total=False):
     budgets: Required[list[BusinessAgentBudgetsBudgetsItem]]
+
+
+class BusinessAgentBusinessInformationContactInfoOption1(TypedDict, total=False):
+    email: str
+    hours_of_operation: str
+    address: str
+
+
+class BusinessAgentBusinessInformation(TypedDict, total=False):
+    payment_method: str
+    return_policy: str
+    purchase_info: str
+    delivery_and_shipping: str
+    business_description: str
+    contact_info: BusinessAgentBusinessInformationContactInfoOption1 | None
 
 
 class HubSpotContactProperties(TypedDict, total=False):
@@ -3669,10 +3705,101 @@ class DefaultDestination(TypedDict, total=False):
     name: Required[str | None]
 
 
+class BusinessAgentFaq(TypedDict, total=False):
+    id: Required[str]
+    question: str
+    answer: str
+    metadata: dict[str, str] | None
+    created_at: int
+
+
+class BusinessAgentWebsite(TypedDict, total=False):
+    id: Required[str]
+    url: str
+    included_sub_domains: list[str]
+    included_url_patterns: list[str]
+    excluded_sub_domains: list[str]
+    excluded_url_patterns: list[str]
+    single_urls: list[str]
+    crawl_status: str
+    crawl_error: str
+    pages_crawled: int
+    last_crawled_at: int
+    created_at: int
+
+
+class BusinessAgentFile(TypedDict, total=False):
+    id: Required[str]
+    file_name: str
+
+
+class BusinessAgentSkill(TypedDict, total=False):
+    id: Required[str]
+    title: str
+    description: str
+    skill: str
+    channel: str
+    status: str
+    metadata: dict[str, str] | None
+    created_at: int
+
+
+class BusinessAgentUiSkill(TypedDict, total=False):
+    id: Required[str]
+    title: str
+    component_type: str
+    status: str
+    instruction: str
+    flow_id: int
+    created_at: int
+    updated_at: int
+
+
+class BusinessAgentAllowlistEntry(TypedDict, total=False):
+    id: Required[str]
+    consumer_phone_number: str
+
+
+class BusinessAgentConnectorUserAuthInjectionConfigOption1(TypedDict, total=False):
+    location: str
+    field_name: str
+    prefix: str
+
+
+class BusinessAgentConnectorMcpToolSyncOption1(TypedDict, total=False):
+    status: str
+    tool_count: int
+
+
+class BusinessAgentConnectorConnectionStatusOption1(TypedDict, total=False):
+    status: str
+    error_message: str
+
+
 class BusinessAgentConnector(TypedDict, total=False):
     id: Required[str]
+    name: str
+    description: str
+    base_url: str
+    connector_protocol: str
+    auth_type: str
     auth_config: dict[str, JsonValue]
+    user_auth_injection_config: (
+        BusinessAgentConnectorUserAuthInjectionConfigOption1 | None
+    )
     mtls_config: dict[str, JsonValue]
+    mcp_tool_sync: BusinessAgentConnectorMcpToolSyncOption1 | None
+    connection_status: BusinessAgentConnectorConnectionStatusOption1 | None
+
+
+class BusinessAgentConnectorTool(TypedDict, total=False):
+    id: Required[str]
+    name: str
+    description: str
+    request_definition: dict[str, JsonValue] | None
+    user_auth_required: bool
+    user_auth_action_config: dict[str, JsonValue] | None
+    transformation_spec: dict[str, JsonValue] | None
 
 
 class BusinessAgentConnectorLogs(TypedDict, total=False):
@@ -3685,9 +3812,29 @@ class BusinessAgentConnectorToolRun(TypedDict, total=False):
     status: str
 
 
+class BusinessAgentTestMessageAnswer(TypedDict, total=False):
+    message_id: str
+    agent_response: str
+    conversation_id: str
+    timestamp: int
+    handoff_reason: str
+    no_response_reason: str
+    quick_replies: list[str]
+    product_variant_ids: list[str]
+
+
 class BusinessAgentEventAccepted(TypedDict, total=False):
     status: Required[str]
     agent_event_id: str
+
+
+class BusinessAgentEvent(TypedDict, total=False):
+    status: str
+    event_type: str
+    error_message: str
+    skipped_reason: str
+    created_at: str
+    updated_at: str
 
 
 class BusinessAgentEvalCases(TypedDict, total=False):
@@ -6924,6 +7071,18 @@ class MetaFeedUpload(TypedDict, total=False):
     warningCount: Required[float]
     itemsDetected: Required[float]
     itemsDeleted: Required[float]
+
+
+class MetaCatalogBatch2ErrorsItem(TypedDict, total=False):
+    retailerId: Required[str | None]
+    message: Required[str]
+
+
+class MetaCatalogBatch2(TypedDict, total=False):
+    handle: Required[str]
+    status: Required[str]
+    errorsTotalCount: Required[float]
+    errors: Required[list[MetaCatalogBatch2ErrorsItem]]
 
 
 class AdVideoUploadJobResultOption1(TypedDict, total=False):
@@ -10510,8 +10669,17 @@ class AutomationSettings(TypedDict, total=False):
     commentLinkTrackingEnabled: Required[bool]
 
 
+class AiProvidersProviders(TypedDict, total=False):
+    anthropic: Required[bool]
+    openai: Required[bool]
+    google: Required[bool]
+    mistral: Required[bool]
+    groq: Required[bool]
+    openrouter: Required[bool]
+
+
 class AiProviders(TypedDict, total=False):
-    providers: Required[dict[str, bool]]
+    providers: Required[AiProvidersProviders]
     workspaceFallback: Required[bool | None]
     canManage: Required[bool | None]
 
@@ -12372,6 +12540,14 @@ class ImessageAvailableNumber(TypedDict, total=False):
 class ImessageNumberReservation(TypedDict, total=False):
     numberId: Required[str]
     expiresInSeconds: Required[float]
+
+
+class ImessageGroupOption1(TypedDict, total=False):
+    id: Required[str]
+    name: str
+    participants: Required[list[str]]
+    channel: str
+    createdAt: str
 
 
 class ImessageSandbox(TypedDict, total=False):
@@ -30742,9 +30918,31 @@ class CancelPhoneNumberPortInResponse(TypedDict, total=False):
     status: Required[str]
 
 
+class GetPhoneNumberPortInRequirementsResponseRequirementsItem(TypedDict, total=False):
+    requirementId: Required[str]
+    label: Required[str]
+    kind: Required[Literal["text", "date", "address", "file", "action"]]
+    audience: Literal["business", "individual"]
+    classes: list[Literal["natural_person", "legal_entity", "sole_proprietorship"]]
+    description: str
+    example: str
+    hint: str
+    localTo: str
+    addressMatch: Literal["geographic", "country", "worldwide", "none"]
+    acceptableValues: list[str]
+    regex: str
+    minLength: float
+    maxLength: float
+    recencyMonths: float
+    status: Required[str]
+    filled: Required[bool]
+
+
 class GetPhoneNumberPortInRequirementsResponse(TypedDict, total=False):
     country: Required[str]
-    requirements: Required[list[dict[str, JsonValue]]]
+    requirements: Required[
+        list[GetPhoneNumberPortInRequirementsResponseRequirementsItem]
+    ]
 
 
 class GetPhoneNumberPortInCountryRequirementsQuery(TypedDict, total=False):
@@ -30752,11 +30950,29 @@ class GetPhoneNumberPortInCountryRequirementsQuery(TypedDict, total=False):
     numberType: Literal["local", "mobile", "national", "toll_free"]
 
 
+class GetPhoneNumberPortInCountryRequirementsResponseFieldsItem(TypedDict, total=False):
+    requirementId: Required[str]
+    label: Required[str]
+    kind: Required[Literal["text", "date", "address", "file", "action"]]
+    audience: Literal["business", "individual"]
+    classes: list[Literal["natural_person", "legal_entity", "sole_proprietorship"]]
+    description: str
+    example: str
+    hint: str
+    localTo: str
+    addressMatch: Literal["geographic", "country", "worldwide", "none"]
+    acceptableValues: list[str]
+    regex: str
+    minLength: float
+    maxLength: float
+    recencyMonths: float
+
+
 class GetPhoneNumberPortInCountryRequirementsResponse(TypedDict, total=False):
     country: Required[str]
     numberType: Required[str]
     supported: Required[bool]
-    fields: Required[list[dict[str, JsonValue]]]
+    fields: Required[list[GetPhoneNumberPortInCountryRequirementsResponseFieldsItem]]
 
 
 class CheckPhoneNumberPortabilityBody(TypedDict, total=False):
@@ -37574,7 +37790,6 @@ WebhookSubscription: TypeAlias = WebhookSubscriptionOption1 | WebhookSubscriptio
 WebhookSubscriptionRepair: TypeAlias = (
     WebhookSubscriptionRepairOption1 | WebhookSubscriptionRepairOption2
 )
-BusinessAgentBusinessInformation: TypeAlias = dict[str, JsonValue]
 PublishingLimits: TypeAlias = PublishingLimitsOption1 | PublishingLimitsOption2
 ProfileLookup: TypeAlias = ProfileLookupOption1 | ProfileLookupOption2
 Sound: TypeAlias = SoundOption1 | SoundOption2
@@ -37588,15 +37803,6 @@ AccountDestination: TypeAlias = (
     | DestinationSubreddit
     | DestinationChannel
 )
-BusinessAgentFaq: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentWebsite: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentFile: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentSkill: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentUiSkill: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentAllowlistEntry: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentConnectorTool: TypeAlias = ProfileLookupOption1MediaItem
-BusinessAgentTestMessageAnswer: TypeAlias = dict[str, JsonValue]
-BusinessAgentEvent: TypeAlias = dict[str, JsonValue]
 BusinessAgentEvalRun: TypeAlias = dict[str, JsonValue]
 BusinessAgentEvaluations: TypeAlias = BusinessAgentEvalSummaries
 FacebookBlockedUser: TypeAlias = DefaultDestination
@@ -37624,6 +37830,7 @@ ManagedGoogleVerification: TypeAlias = (
 OpenedManagedAdAccount: TypeAlias = (
     OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
 )
+MetaCatalogBatch: TypeAlias = MetaCatalogBatch2 | None
 ManagedAdAccountConversions: TypeAlias = (
     OpenedManagedAdAccountOption1ConversionsOption1
     | OpenedManagedAdAccountOption1ConversionsOption2
@@ -37659,7 +37866,7 @@ AutomationOrTriggersField: TypeAlias = JsonValue
 AutomationGraphField: TypeAlias = JsonValue
 PhoneNumberIdOnly: TypeAlias = PostTrackingCompletedWebhookDataObjectOption1Option2
 SharedWhatsAppSandbox: TypeAlias = SharedWhatsAppSandboxOption1 | None
-ImessageGroup: TypeAlias = dict[str, JsonValue] | None
+ImessageGroup: TypeAlias = ImessageGroupOption1 | None
 SalesChannel: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
 CollectionMetafield: TypeAlias = ProductMetafield
 StoreOrderRefund: TypeAlias = StoreOrderRefundsItem
@@ -38244,7 +38451,7 @@ ListCatalogFeedsQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedResponse: TypeAlias = MetaProductFeed
 GetCatalogBatchQuery: TypeAlias = GetCatalogQuery
-GetCatalogBatchResponse: TypeAlias = dict[str, JsonValue] | None
+GetCatalogBatchResponse: TypeAlias = MetaCatalogBatch
 CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
 ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
@@ -39842,6 +40049,7 @@ __all__ = [
     "AgenticOrder",
     "AiProviderKey",
     "AiProviders",
+    "AiProvidersProviders",
     "AllowPostBoostResponse",
     "AnalyticsOffAccount",
     "AnalyticsSyncedWebhook",
@@ -40162,10 +40370,14 @@ __all__ = [
     "BusinessAgentBudgets",
     "BusinessAgentBudgetsBudgetsItem",
     "BusinessAgentBusinessInformation",
+    "BusinessAgentBusinessInformationContactInfoOption1",
     "BusinessAgentConnector",
+    "BusinessAgentConnectorConnectionStatusOption1",
     "BusinessAgentConnectorLogs",
+    "BusinessAgentConnectorMcpToolSyncOption1",
     "BusinessAgentConnectorTool",
     "BusinessAgentConnectorToolRun",
+    "BusinessAgentConnectorUserAuthInjectionConfigOption1",
     "BusinessAgentEvalCases",
     "BusinessAgentEvalRun",
     "BusinessAgentEvalRunStarted",
@@ -40176,7 +40388,10 @@ __all__ = [
     "BusinessAgentFaq",
     "BusinessAgentFile",
     "BusinessAgentSettings",
+    "BusinessAgentSettingsFollowupOption1",
+    "BusinessAgentSettingsHandoffOption1",
     "BusinessAgentSettingsList",
+    "BusinessAgentSettingsRollout",
     "BusinessAgentSkill",
     "BusinessAgentStatus",
     "BusinessAgentStatusManualStepsItem",
@@ -42234,7 +42449,9 @@ __all__ = [
     "GetPhoneNumberPortInClaimResponse",
     "GetPhoneNumberPortInCountryRequirementsQuery",
     "GetPhoneNumberPortInCountryRequirementsResponse",
+    "GetPhoneNumberPortInCountryRequirementsResponseFieldsItem",
     "GetPhoneNumberPortInRequirementsResponse",
+    "GetPhoneNumberPortInRequirementsResponseRequirementsItem",
     "GetPhoneNumberRemediationResponse",
     "GetPhoneNumberRemediationResponseExisting",
     "GetPhoneNumberRemediationResponseExistingAddressOption1",
@@ -42465,6 +42682,7 @@ __all__ = [
     "ImessageAudienceContactOptInOption1",
     "ImessageAvailableNumber",
     "ImessageGroup",
+    "ImessageGroupOption1",
     "ImessageNumberReservation",
     "ImessageOptInLink",
     "ImessageSandbox",
@@ -43450,6 +43668,9 @@ __all__ = [
     "MessengerContact",
     "MetaAdsReconnectWarning",
     "MetaCatalog",
+    "MetaCatalogBatch",
+    "MetaCatalogBatch2",
+    "MetaCatalogBatch2ErrorsItem",
     "MetaCatalogProduct",
     "MetaFeedUpload",
     "MetaProductFeed",
