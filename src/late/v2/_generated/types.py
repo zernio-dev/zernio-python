@@ -3407,6 +3407,14 @@ class ProfileLookupOption2(TypedDict, total=False):
     warning: str
 
 
+class OrganizationLookup(TypedDict, total=False):
+    id: Required[str]
+    urn: Required[str]
+    name: Required[str | None]
+    vanityName: Required[str | None]
+    followerCount: Required[int | None]
+
+
 class SoundOption1(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     audioId: Required[str]
@@ -23364,6 +23372,11 @@ class GetProfileLookupQuery(TypedDict, total=False):
     cursor: str
 
 
+class GetOrganizationLookupQuery(TypedDict, total=False):
+    url: str
+    organizationId: str
+
+
 class ListSoundsQuery(TypedDict, total=False):
     type: Literal["music", "original_sound"]
     q: str
@@ -37361,6 +37374,7 @@ GetPublishingLimitsResponse: TypeAlias = PublishingLimits
 GetAccountDailyPostUsageResponse: TypeAlias = AccountDailyPostUsage
 GetProfileLookupResponse: TypeAlias = ProfileLookup
 GetProfileLookupItem: TypeAlias = JsonValue
+GetOrganizationLookupResponse: TypeAlias = OrganizationLookup
 GetSoundResponse: TypeAlias = Sound
 ListAccountMentionsItem: TypeAlias = AccountMention
 GetAccountMentionResponse: TypeAlias = ProfileLookupOption1MediaItem
@@ -41522,6 +41536,8 @@ __all__ = [
     "GetMetricsCatalogResponse",
     "GetNextQueueSlotResponse",
     "GetOAuthAppResponse",
+    "GetOrganizationLookupQuery",
+    "GetOrganizationLookupResponse",
     "GetPageImagesResponse",
     "GetPageInfoResponse",
     "GetPaymentMethodSetupLinkResponse",
@@ -42803,6 +42819,7 @@ __all__ = [
     "OrganizationConnectionSetupOption1",
     "OrganizationConnectionSetupOption1DnsRecord",
     "OrganizationConnectionSetupOption2",
+    "OrganizationLookup",
     "OrganizationUser",
     "ParkAccountsBody",
     "ParkAccountsRequest",

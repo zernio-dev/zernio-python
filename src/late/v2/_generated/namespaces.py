@@ -6250,6 +6250,40 @@ class AccountsNamespace:
             ),
         )
 
+    def get_organization_lookup(
+        self,
+        *,
+        account_id: str,
+        query: t.GetOrganizationLookupQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetOrganizationLookupResponse:
+        return cast(
+            "t.GetOrganizationLookupResponse",
+            self._transport.send(
+                operation_id="getOrganizationLookup",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_organization_lookup(
+        self,
+        *,
+        account_id: str,
+        query: t.GetOrganizationLookupQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetOrganizationLookupResponse:
+        return cast(
+            "t.GetOrganizationLookupResponse",
+            await self._transport.asend(
+                operation_id="getOrganizationLookup",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_sounds(
         self,
         *,

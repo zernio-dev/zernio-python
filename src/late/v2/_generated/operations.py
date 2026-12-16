@@ -358,6 +358,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getProfileLookup": OperationSpec(
         method="GET", path="/accounts/{accountId}/profile-lookups", cursor="query"
     ),
+    "getOrganizationLookup": OperationSpec(
+        method="GET", path="/accounts/{accountId}/organization-lookups"
+    ),
     "listSounds": OperationSpec(method="GET", path="/accounts/{accountId}/sounds"),
     "getSound": OperationSpec(
         method="GET", path="/accounts/{accountId}/sounds/{soundId}"
