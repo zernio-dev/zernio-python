@@ -8268,6 +8268,7 @@ class AdAudience(TypedDict, total=False):
     retentionDays: Required[float | None]
     source: Required[str | None]
     lookalikeSpec: Required[dict[str, JsonValue] | None]
+    createdBy: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
 
@@ -8293,6 +8294,7 @@ class TargetingPreset(TypedDict, total=False):
     name: Required[str]
     description: Required[str | None]
     spec: Required[dict[str, JsonValue] | None]
+    createdBy: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
 
@@ -17001,6 +17003,7 @@ class VerifiedKeyUser(TypedDict, total=False):
 
 class VerifiedKeyTeam(TypedDict, total=False):
     ownerId: Required[str]
+    inviterId: Required[str | None]
     plan: Required[str | None]
 
 
@@ -17575,6 +17578,7 @@ class BillingPlanLimitsOption1(TypedDict, total=False):
 
 
 class Billing(TypedDict, total=False):
+    billingAccountId: Required[str | None]
     billingSystem: Required[Literal["metronome", "stripe", "shopify"]]
     plan: Required[BillingPlan]
     shopifyShopDomain: Required[str | None]
@@ -17587,6 +17591,7 @@ class Billing(TypedDict, total=False):
 
 
 class BillingAutoUpgrade(TypedDict, total=False):
+    billingAccountId: Required[str]
     autoUpgradeEnabled: Required[bool]
 
 
@@ -21423,6 +21428,7 @@ class ListedProfile(TypedDict, total=False):
     timezone: Required[str | None]
     externalId: Required[str | None]
     isDefault: Required[bool]
+    createdBy: Required[str]
     contentRetention: Required[Literal["standard", "none"]]
     effectiveContentRetention: Required[Literal["standard", "none"]]
     maxOutboundCallsPerHour: Required[int | None]
@@ -21463,6 +21469,7 @@ class Profile(TypedDict, total=False):
     timezone: Required[str | None]
     externalId: Required[str | None]
     isDefault: Required[bool]
+    createdBy: Required[str]
     contentRetention: Required[Literal["standard", "none"]]
     effectiveContentRetention: Required[Literal["standard", "none"]]
     maxOutboundCallsPerHour: Required[int | None]
@@ -28165,6 +28172,7 @@ class GetAudienceResponse(TypedDict, total=False):
     retentionDays: Required[float | None]
     source: Required[str | None]
     lookalikeSpec: Required[dict[str, JsonValue] | None]
+    createdBy: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
     platformData: Required[dict[str, JsonValue] | None]
@@ -35598,6 +35606,10 @@ class GetUsageSpendQuery(TypedDict, total=False):
     accountId: str
 
 
+class UpdateBillingBody(TypedDict, total=False):
+    autoUpgradeEnabled: Required[bool]
+
+
 class UpdatePaymentMethodBody(TypedDict, total=False):
     isDefault: Required[Literal[True]]
 
@@ -39435,7 +39447,6 @@ GetMessageUsageResponse: TypeAlias = MessageUsage
 GetBillingAddOnsResponse: TypeAlias = BillingAddOns
 GetUsageSpendResponse: TypeAlias = UsageSpend
 GetBillingResponse: TypeAlias = Billing
-UpdateBillingBody: TypeAlias = BillingAutoUpgrade
 UpdateBillingResponse: TypeAlias = BillingAutoUpgrade
 ListPaymentMethodsResponse: TypeAlias = PaymentMethodList
 UpdatePaymentMethodResponse: TypeAlias = DefaultPaymentMethodChange
