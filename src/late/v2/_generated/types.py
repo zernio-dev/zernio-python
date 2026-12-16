@@ -24504,6 +24504,7 @@ class ListAdAccountAdsQuery(TypedDict, total=False):
         "roas-desc",
     ]
     profileId: str
+    accountId: str
     platform: Literal[
         "facebook",
         "instagram",
@@ -26037,6 +26038,8 @@ class ListAdAccountTikTokIdentitiesResponse(TypedDict, total=False):
 class ListAdAccountKeywordsQuery(TypedDict, total=False):
     limit: int
     cursor: str
+    profileId: str
+    accountId: str
     campaignId: str
     adSetId: str
     status: Literal["active", "paused"]
