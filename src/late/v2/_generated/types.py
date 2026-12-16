@@ -13076,6 +13076,14 @@ class StoreOrderEditPreview(TypedDict, total=False):
     lineItems: Required[list[StoreOrderEditPreviewLineItemsItem]]
 
 
+class OrderEditJobResultOption1LineItemsItem(TypedDict, total=False):
+    lineItemId: Required[str | None]
+    variantId: Required[str | None]
+    title: Required[str]
+    quantity: Required[float]
+    unitPrice: Required[StoreMoney]
+
+
 class OrderEditJobResultOption1(TypedDict, total=False):
     orderId: Required[str]
     added: Required[float]
@@ -13083,6 +13091,7 @@ class OrderEditJobResultOption1(TypedDict, total=False):
     subtotal: Required[StoreMoney]
     total: Required[StoreMoney]
     outstanding: Required[StoreMoney]
+    lineItems: list[OrderEditJobResultOption1LineItemsItem]
 
 
 class OrderEditJob(TypedDict, total=False):
@@ -18978,6 +18987,14 @@ class FinishedOrderEditJobResultOption1Subtotal(TypedDict, total=False):
     currency: Required[str]
 
 
+class FinishedOrderEditJobResultOption1LineItemsItem(TypedDict, total=False):
+    lineItemId: Required[str | None]
+    variantId: Required[str | None]
+    title: Required[str]
+    quantity: Required[float]
+    unitPrice: Required[FinishedOrderEditJobResultOption1Subtotal]
+
+
 class FinishedOrderEditJobResultOption1(TypedDict, total=False):
     orderId: Required[str]
     added: Required[float]
@@ -18985,6 +19002,7 @@ class FinishedOrderEditJobResultOption1(TypedDict, total=False):
     subtotal: Required[FinishedOrderEditJobResultOption1Subtotal]
     total: Required[FinishedOrderEditJobResultOption1Subtotal]
     outstanding: Required[FinishedOrderEditJobResultOption1Subtotal]
+    lineItems: list[FinishedOrderEditJobResultOption1LineItemsItem]
 
 
 class FinishedOrderEditJob(TypedDict, total=False):
@@ -41181,6 +41199,7 @@ __all__ = [
     "FinishedOrderCancelJobResultOption1",
     "FinishedOrderEditJob",
     "FinishedOrderEditJobResultOption1",
+    "FinishedOrderEditJobResultOption1LineItemsItem",
     "FinishedOrderEditJobResultOption1Subtotal",
     "FinishedPostBulkDeleteJob",
     "FinishedPostBulkDeleteJobErrorsItem",
@@ -42812,6 +42831,7 @@ __all__ = [
     "OrderCancelJobResultOption1",
     "OrderEditJob",
     "OrderEditJobResultOption1",
+    "OrderEditJobResultOption1LineItemsItem",
     "OrderImessageSenderBody",
     "OrderImessageSenderBodyContact",
     "OrderImessageSenderResponse",
