@@ -9587,6 +9587,11 @@ class AutomationRunSteps(TypedDict, total=False):
     currentNodeId: Required[str | None]
 
 
+class AutomationRunStartedByOption1(TypedDict, total=False):
+    automationId: Required[str]
+    eventId: Required[str]
+
+
 class AutomationRunCommentPlatformErrorOption1(TypedDict, total=False):
     code: float
     subcode: float
@@ -9596,7 +9601,9 @@ class AutomationRunComment(TypedDict, total=False):
     commentId: Required[str]
     commenterId: Required[str]
     commentText: Required[str | None]
-    source: Required[str | None]
+    source: Required[
+        Literal["comment", "live_comment", "story_reply", "story_mention", "dm"] | None
+    ]
     outcome: Required[Literal["pending", "sent", "failed", "skipped", "gated"]]
     error: Required[str | None]
     platformError: Required[AutomationRunCommentPlatformErrorOption1 | None]
@@ -9739,6 +9746,7 @@ class AutomationRun(TypedDict, total=False):
     exitReason: Required[str | None]
     error: Required[str | None]
     steps: Required[AutomationRunSteps]
+    startedBy: AutomationRunStartedByOption1 | None
     comment: AutomationRunComment
     workflow: AutomationRunWorkflow
     sequence: AutomationRunSequence
@@ -10089,6 +10097,7 @@ class Automation(TypedDict, total=False):
     version: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
+    description: str
     contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
     runCounts: AutomationRunCounts
@@ -10111,6 +10120,7 @@ class ActivatedAutomation(TypedDict, total=False):
     version: Required[str]
     createdAt: Required[str]
     updatedAt: Required[str]
+    description: str
     contactGate: AutomationContactGateOption1 | None
     keywordMisses: AutomationKeywordMisses
     runCounts: AutomationRunCounts
@@ -10236,6 +10246,11 @@ class AutomationRunDetailSteps(TypedDict, total=False):
     currentNodeId: Required[str | None]
 
 
+class AutomationRunDetailStartedByOption1(TypedDict, total=False):
+    automationId: Required[str]
+    eventId: Required[str]
+
+
 class AutomationRunDetailCommentPlatformErrorOption1(TypedDict, total=False):
     code: float
     subcode: float
@@ -10245,7 +10260,9 @@ class AutomationRunDetailComment(TypedDict, total=False):
     commentId: Required[str]
     commenterId: Required[str]
     commentText: Required[str | None]
-    source: Required[str | None]
+    source: Required[
+        Literal["comment", "live_comment", "story_reply", "story_mention", "dm"] | None
+    ]
     outcome: Required[Literal["pending", "sent", "failed", "skipped", "gated"]]
     error: Required[str | None]
     platformError: Required[AutomationRunDetailCommentPlatformErrorOption1 | None]
@@ -10382,6 +10399,7 @@ class AutomationRunDetail(TypedDict, total=False):
     exitReason: Required[str | None]
     error: Required[str | None]
     steps: Required[AutomationRunDetailSteps]
+    startedBy: AutomationRunDetailStartedByOption1 | None
     comment: AutomationRunDetailComment
     workflow: AutomationRunDetailWorkflow
     sequence: AutomationRunDetailSequence
@@ -10468,6 +10486,7 @@ class AutomationRunOutput(TypedDict, total=False):
     exitReason: Required[str | None]
     error: Required[str | None]
     steps: Required[AutomationRunDetailSteps]
+    startedBy: AutomationRunDetailStartedByOption1 | None
     comment: AutomationRunDetailComment
     workflow: AutomationRunDetailWorkflow
     sequence: AutomationRunDetailSequence
@@ -39148,6 +39167,7 @@ __all__ = [
     "AutomationRunDetailComment",
     "AutomationRunDetailCommentPlatformErrorOption1",
     "AutomationRunDetailSequence",
+    "AutomationRunDetailStartedByOption1",
     "AutomationRunDetailSteps",
     "AutomationRunDetailSubjectOption1",
     "AutomationRunDetailTraceOption1Item",
@@ -39158,6 +39178,7 @@ __all__ = [
     "AutomationRunFailedWebhook",
     "AutomationRunOutput",
     "AutomationRunSequence",
+    "AutomationRunStartedByOption1",
     "AutomationRunSteps",
     "AutomationRunSubjectOption1",
     "AutomationRunWorkflow",
