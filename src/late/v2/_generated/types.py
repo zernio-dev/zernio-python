@@ -12080,6 +12080,7 @@ class MentionsSyncJob(TypedDict, total=False):
 
 
 class ReviewReviewer(TypedDict, total=False):
+    id: Required[str | None]
     name: Required[str | None]
     profileImage: Required[str | None]
     isAnonymous: Required[bool | None]
