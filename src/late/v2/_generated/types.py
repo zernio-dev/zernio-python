@@ -5413,6 +5413,11 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "high_demand_period",
             "lead_form",
             "value_rule_set",
+            "label",
+            "negative_keyword_list",
+            "bid_strategy",
+            "shared_budget",
+            "ad_account",
         ]
     ]
     id: Required[str | None]
@@ -5429,6 +5434,7 @@ class AdChangeSummary(TypedDict, total=False):
     object: Required[Literal["ad_change"]]
     operation: Required[str]
     status: Required[Literal["staged", "confirming", "confirmed", "failed", "expired"]]
+    stale: Required[bool]
     adAccountId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
@@ -6539,6 +6545,11 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "high_demand_period",
             "lead_form",
             "value_rule_set",
+            "label",
+            "negative_keyword_list",
+            "bid_strategy",
+            "shared_budget",
+            "ad_account",
         ]
     ]
     id: Required[str | None]
@@ -6574,6 +6585,7 @@ class AdChange(TypedDict, total=False):
     object: Required[Literal["ad_change"]]
     operation: Required[str]
     status: Required[Literal["staged", "confirming", "confirmed", "failed", "expired"]]
+    stale: Required[bool]
     adAccountId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
@@ -7912,6 +7924,8 @@ class CampaignCopyJobResultOption1(TypedDict, total=False):
     copiedCampaignId: Required[str]
     adSetIdMap: Required[dict[str, str]]
     adIdMap: Required[dict[str, str]]
+    copiedAdSetIds: list[str]
+    copiedAdIds: list[str]
     discovery: Required[Literal["triggered", "skipped", "failed"]]
 
 
@@ -8102,6 +8116,24 @@ class CampaignTargeting(TypedDict, total=False):
     cachedAt: Required[str | None]
     stale: Required[bool]
     syncedAt: str
+
+
+class ChangedCampaignTargeting(TypedDict, total=False):
+    campaignId: Required[str]
+    devices: Required[list[CampaignTargetingDevicesItem]]
+    locations: Required[list[CampaignTargetingLocationsItem]]
+    excludedLocations: Required[list[CampaignTargetingLocationsItem]]
+    excludedLocationsEditable: Required[bool]
+    languages: Required[list[CampaignTargetingLanguagesItem]]
+    locationTargetingType: Required[Literal["presence", "presence_or_interest"] | None]
+    audienceInclude: Required[list[str]]
+    audienceExclude: Required[list[str]]
+    audienceMode: Required[Literal["observation", "targeting"] | None]
+    audienceModeEditable: Required[bool]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+    syncedAt: str
+    adGroupId: Required[str | None]
 
 
 class AssetGroupAssetsItemPolicySummaryPolicyTopicsItem(TypedDict, total=False):
@@ -8779,6 +8811,7 @@ class AdChangeSummaryOutput(TypedDict, total=False):
     object: Required[Literal["ad_change"]]
     operation: Required[str]
     status: Required[Literal["staged", "confirming", "confirmed", "failed", "expired"]]
+    stale: Required[bool]
     adAccountId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
@@ -18642,6 +18675,8 @@ class FinishedCampaignCopyJobResultOption1(TypedDict, total=False):
     copiedCampaignId: Required[str]
     adSetIdMap: Required[dict[str, str]]
     adIdMap: Required[dict[str, str]]
+    copiedAdSetIds: list[str]
+    copiedAdIds: list[str]
     discovery: Required[Literal["triggered", "skipped", "failed"]]
 
 
@@ -35188,8 +35223,16 @@ ListTrackingEventsQuery = TypedDict(
 
 
 class ListTrackingEventsResponseDataItemDeliveriesItem(TypedDict, total=False):
+    accountId: Required[str]
+    destinationId: Required[str]
     platform: Required[str]
     status: Required[str]
+    attempt: Required[int]
+    error: Required[str | None]
+    errorCode: Required[str | None]
+    sentAt: Required[str]
+    valueSent: Required[float | None]
+    currencySent: Required[str | None]
     eventNameSent: Required[str | None]
 
 
@@ -37820,7 +37863,7 @@ DeleteCampaignResponse: TypeAlias = AdChange
 GetCampaignLiveStatusResponse: TypeAlias = CampaignLiveStatus
 GetCampaignTargetingResponse: TypeAlias = CampaignTargeting
 UpdateCampaignTargetingQuery: TypeAlias = UpdateAdUrlTagsQuery
-UpdateCampaignTargetingResponse: TypeAlias = CampaignTargeting | AdChange
+UpdateCampaignTargetingResponse: TypeAlias = ChangedCampaignTargeting | AdChange
 CreateAssetGroupQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateAssetGroupResponse: TypeAlias = AssetGroupCreated | AdChange
 GetAssetGroupResponse: TypeAlias = AssetGroupDetail
@@ -39591,6 +39634,7 @@ __all__ = [
     "ChangeProductInventoryResponse",
     "ChangeTeamMemberRoleBody",
     "ChangeTeamMemberRoleResponse",
+    "ChangedCampaignTargeting",
     "ChangedComment",
     "ChangedTeamMemberRole",
     "CheckApprovedCreatorsQuery",
