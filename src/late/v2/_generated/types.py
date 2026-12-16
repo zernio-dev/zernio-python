@@ -1972,6 +1972,7 @@ class OrganizationUser(TypedDict, total=False):
 class ConnectionErrorOption1(TypedDict, total=False):
     code: Required[str]
     message: Required[str]
+    failed: list[ConnectionRefusedOption]
 
 
 class ConnectionAccessCode(TypedDict, total=False):
@@ -2001,6 +2002,8 @@ class Connection(TypedDict, total=False):
     accountIds: Required[list[str]]
     options: Required[list[ConnectionOption] | None]
     error: Required[ConnectionErrorOption1 | None]
+    userProfile: Required[ConnectionUserProfile | None]
+    slackWorkspace: Required[ConnectionSlackWorkspace | None]
     createdAt: Required[str]
     expiresAt: Required[str]
     authUrl: str
@@ -2057,6 +2060,26 @@ class ConnectionOptionMetadata(TypedDict, total=False):
     codeVerificationStatus: str
     platformType: str
     connectedOnProfile: bool
+    isMember: bool
+
+
+class ConnectionUserProfile(TypedDict, total=False):
+    id: Required[str]
+    username: Required[str | None]
+    displayName: Required[str | None]
+    profilePicture: Required[str | None]
+    profileUrl: Required[str | None]
+
+
+class ConnectionSlackWorkspace(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    iconUrl: Required[str | None]
+
+
+class ConnectionWarning(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
 
 
 class LineWebhookSetup(TypedDict, total=False):
@@ -2208,7 +2231,7 @@ class AccountHealth(TypedDict, total=False):
     messagingRestriction: Required[AccountMessagingRestrictionOption1 | None]
     publishingRestriction: Required[AccountHealthPublishingRestrictionOption1 | None]
     analyticsSync: Required[AccountHealthAnalyticsSyncOption1 | None]
-    analyticsOff: Required[ConnectionErrorOption1 | None]
+    analyticsOff: Required[ConnectionWarning | None]
     inboundActivity: Required[AccountInboundActivity | None]
     coexistenceHistorySync: Required[CoexistenceHistorySync | None]
     postingDelay: Required[PostingDelay]
@@ -2415,7 +2438,7 @@ class AccountHealthCheck(TypedDict, total=False):
     messagingRestriction: Required[AccountMessagingRestrictionOption1 | None]
     publishingRestriction: Required[AccountHealthPublishingRestrictionOption1 | None]
     analyticsSync: Required[AccountHealthAnalyticsSyncOption1 | None]
-    analyticsOff: Required[ConnectionErrorOption1 | None]
+    analyticsOff: Required[ConnectionWarning | None]
     inboundActivity: Required[AccountInboundActivity | None]
     coexistenceHistorySync: Required[CoexistenceHistorySync | None]
     disconnectReason: Required[str | None]
@@ -3755,13 +3778,13 @@ class CalendarFreeBusyBusyOption1Item(TypedDict, total=False):
 class CalendarFreeBusyCalendarsItem(TypedDict, total=False):
     id: Required[str]
     busy: Required[list[CalendarFreeBusyBusyOption1Item]]
-    error: ConnectionErrorOption1
+    error: ConnectionWarning
 
 
 class CalendarFreeBusyPeopleItem(TypedDict, total=False):
     email: Required[str]
     busy: Required[list[CalendarFreeBusyBusyOption1Item]]
-    error: ConnectionErrorOption1
+    error: ConnectionWarning
 
 
 CalendarFreeBusy = TypedDict(
@@ -3773,7 +3796,7 @@ CalendarFreeBusy = TypedDict(
         "busy": "Required[list[CalendarFreeBusyBusyOption1Item] | None]",
         "calendars": "Required[list[CalendarFreeBusyCalendarsItem]]",
         "people": "Required[list[CalendarFreeBusyPeopleItem]]",
-        "error": "ConnectionErrorOption1",
+        "error": "ConnectionWarning",
     },
     total=False,
 )
@@ -6594,7 +6617,7 @@ class AdChange(TypedDict, total=False):
     creates: Required[bool]
     job: Required[AdChangeJobOption1 | None]
     result: Required[JsonValue]
-    error: Required[ConnectionErrorOption1 | None]
+    error: Required[ConnectionWarning | None]
     createdBy: Required[str]
     confirmedBy: Required[str | None]
     createdAt: Required[str]
@@ -7999,7 +8022,7 @@ class AdChangeConfirmationsJobResultOption1DataItem(TypedDict, total=False):
     id: Required[str]
     outcome: Required[Literal["confirmed", "failed", "not_found", "not_staged"]]
     jobId: Required[str | None]
-    error: Required[ConnectionErrorOption1 | None]
+    error: Required[ConnectionWarning | None]
 
 
 class AdChangeConfirmationsJobResultOption1(TypedDict, total=False):
@@ -8820,7 +8843,7 @@ class AdChangeSummaryOutput(TypedDict, total=False):
     creates: Required[bool]
     job: Required[AdChangeJobOption1 | None]
     result: Required[JsonValue]
-    error: Required[ConnectionErrorOption1 | None]
+    error: Required[ConnectionWarning | None]
     createdBy: Required[str]
     confirmedBy: Required[str | None]
     createdAt: Required[str]
@@ -20481,7 +20504,7 @@ class ConversionsSendJobResultOption1(TypedDict, total=False):
     traceId: str
     platformMessages: list[str]
     retryable: bool
-    warnings: list[ConnectionErrorOption1]
+    warnings: list[ConnectionWarning]
     testCode: Required[str | None]
 
 
@@ -34879,10 +34902,20 @@ class ListPostsQuery(TypedDict, total=False):
     toDate: str
     externalId: str
     platform: str
-    sort: Literal["scheduled-desc", "scheduled-asc", "created-desc", "created-asc"]
+    sort: Literal[
+        "scheduled-desc",
+        "scheduled-asc",
+        "created-desc",
+        "created-asc",
+        "status-asc",
+        "platform-asc",
+    ]
     createdBy: str
     includeHidden: bool
     fields: str
+    search: str
+    tags: str
+    updatedSince: str
     include: str
 
 
@@ -35461,7 +35494,7 @@ class CreateTrackingEventsResponse(TypedDict, total=False):
     destinations: Required[list[CreateTrackingEventsResponseDestinationsItem]]
     queuedDestinations: Required[int]
     testCode: Required[str | None]
-    warnings: list[ConnectionErrorOption1]
+    warnings: list[ConnectionWarning]
 
 
 class GetTrackingEventQuery(TypedDict, total=False):
@@ -36599,6 +36632,8 @@ class ListTrackingTagsResponseDataItemEventsOption1Item(TypedDict, total=False):
     alwaysUseDefaultValue: Required[bool | None]
     primary: Required[bool | None]
     countingType: Required[Literal["one", "every"] | None]
+    optimizationEvent: Required[str | None]
+    custom: Required[bool | None]
 
 
 class ListTrackingTagsResponseDataItem(TypedDict, total=False):
@@ -36830,6 +36865,28 @@ class InstallTrackingTagBody(TypedDict, total=False):
 class InstallTrackingTagResponseTagsOption1Item(TypedDict, total=False):
     platform: Required[str]
     siteTagId: Required[str]
+    widgetId: Required[str | None]
+    sidebarId: Required[str | None]
+    active: Required[bool | None]
+
+
+class InstallTrackingTagResponseDetailsPreflight(TypedDict, total=False):
+    ready: Required[bool]
+    reason: Required[str | None]
+    sidebars: Required[list[ErrorErrorDetailsOption11BusinessesItem]]
+
+
+class InstallTrackingTagResponseDetails(TypedDict, total=False):
+    method: str
+    widgetId: str | None
+    sidebarId: str | None
+    sidebarName: str
+    created: bool
+    homepageCheck: str
+    removed: float
+    preflight: InstallTrackingTagResponseDetailsPreflight
+    webPixelId: str | None
+    publishRequired: bool
 
 
 class InstallTrackingTagResponse(TypedDict, total=False):
@@ -36843,10 +36900,10 @@ class InstallTrackingTagResponse(TypedDict, total=False):
     installedTagId: Required[str | None]
     replacedTagId: Required[str | None]
     tags: Required[list[InstallTrackingTagResponseTagsOption1Item] | None]
-    details: Required[dict[str, JsonValue]]
+    details: Required[InstallTrackingTagResponseDetails]
 
 
-ConnectionWarning: TypeAlias = ConnectionErrorOption1
+ConnectionRefusedOption: TypeAlias = ErrorErrorDetailsOption12FailedItem
 PostingDelay: TypeAlias = PostingDelayOption1 | None
 AccountSettings: TypeAlias = (
     AccountSettingsOption1
@@ -37085,7 +37142,7 @@ Job: TypeAlias = (
     | CreativeTestJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
-ProfileMoveRefusal: TypeAlias = ConnectionErrorOption1
+ProfileMoveRefusal: TypeAlias = ConnectionWarning
 ConversionDelivery: TypeAlias = AdChangeJobOption1
 TrackingSiteDnsSetup: TypeAlias = (
     TrackingSiteDnsSetupOption1 | TrackingSiteDnsSetupOption2
@@ -39713,9 +39770,12 @@ __all__ = [
     "ConnectionOption",
     "ConnectionOptionMetadata",
     "ConnectionPhoneHandoff",
+    "ConnectionRefusedOption",
     "ConnectionSettings",
     "ConnectionSettingsWelcomeScreen",
     "ConnectionSettingsWelcomeScreenThemeOption1",
+    "ConnectionSlackWorkspace",
+    "ConnectionUserProfile",
     "ConnectionWarning",
     "Contact",
     "ContactChannel",
@@ -41753,6 +41813,8 @@ __all__ = [
     "InstallSharedAutomationTemplateResponse",
     "InstallTrackingTagBody",
     "InstallTrackingTagResponse",
+    "InstallTrackingTagResponseDetails",
+    "InstallTrackingTagResponseDetailsPreflight",
     "InstallTrackingTagResponseTagsOption1Item",
     "InventoryItem",
     "InventoryItemLevelsItem",
