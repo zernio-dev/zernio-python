@@ -10226,6 +10226,116 @@ class AutomationAlertResolvedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class AutomationCheckCompletedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation_check"]]
+    automationId: Required[str]
+    accountId: Required[str]
+
+
+class AutomationCheckCompletedWebhookData(TypedDict, total=False):
+    object: Required[AutomationCheck | AutomationCheckCompletedWebhookDataObjectOption2]
+    legId: str
+
+
+class AutomationCheckCompletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.check.completed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationCheckCompletedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class AutomationCheck(TypedDict, total=False):
+    id: Required[str]
+    automationId: Required[str]
+    kind: Required[Literal["ad_rule", "event", "scheduled"]]
+    accountId: Required[str]
+    slot: Required[str]
+    outcome: Required[
+        Literal["triggered", "no_match", "cooldown", "daily_limit", "failed", "paused"]
+    ]
+    subjectsEvaluated: Required[int]
+    actionsCount: Required[int]
+    error: Required[str | None]
+
+
+class AutomationActionAppliedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation_action"]]
+    automationId: Required[str]
+    checkId: Required[str]
+    accountId: Required[str]
+    subjectId: Required[str]
+
+
+class AutomationActionAppliedWebhookData(TypedDict, total=False):
+    object: Required[
+        AutomationCheckAction | AutomationActionAppliedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class AutomationActionAppliedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.action.applied"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationActionAppliedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class AutomationCheckAction(TypedDict, total=False):
+    id: Required[str]
+    automationId: Required[str]
+    kind: Required[Literal["ad_rule", "event", "scheduled"]]
+    accountId: Required[str]
+    checkId: Required[str]
+    subjectId: Required[str]
+    type: Required[
+        Literal[
+            "ads.pause",
+            "ads.activate",
+            "ads.set_budget",
+            "ads.set_bid",
+            "ads.set_target",
+            "ads.reallocate_budget",
+            "ads.duplicate",
+            "ads.edit_name",
+            "notify.send",
+            "ads.boost_post",
+        ]
+    ]
+    status: Required[Literal["applied", "skipped", "failed", "unknown"]]
+    reason: Required[str | None]
+    previous: Required[dict[str, JsonValue] | None]
+    target: Required[dict[str, JsonValue] | None]
+    actedAt: Required[str]
+
+
+class AutomationActionFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.action.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationActionAppliedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class AutomationActionUnknownWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["automation.action.unknown"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AutomationActionAppliedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class AdRuleTriggeredWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_rule_trigger"]]
@@ -34630,6 +34740,10 @@ class CreateWebhookBody(TypedDict, total=False):
                 "workflow.run.started",
                 "workflow.run.completed",
                 "workflow.run.failed",
+                "automation.check.completed",
+                "automation.action.applied",
+                "automation.action.failed",
+                "automation.action.unknown",
                 "automation.alert.opened",
                 "automation.alert.escalated",
                 "automation.alert.resolved",
@@ -34853,6 +34967,10 @@ class UpdateWebhookBody(TypedDict, total=False):
             "workflow.run.started",
             "workflow.run.completed",
             "workflow.run.failed",
+            "automation.check.completed",
+            "automation.action.applied",
+            "automation.action.failed",
+            "automation.action.unknown",
             "automation.alert.opened",
             "automation.alert.escalated",
             "automation.alert.resolved",
@@ -34930,10 +35048,6 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
-            "automation.check.completed",
-            "automation.action.applied",
-            "automation.action.failed",
-            "automation.action.unknown",
             "managed_ads.balance.low",
         ]
     ]
@@ -35076,6 +35190,10 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "workflow.run.started",
         "workflow.run.completed",
         "workflow.run.failed",
+        "automation.check.completed",
+        "automation.action.applied",
+        "automation.action.failed",
+        "automation.action.unknown",
         "automation.alert.opened",
         "automation.alert.escalated",
         "automation.alert.resolved",
@@ -35153,10 +35271,6 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "conversation.referred",
         "conversion.delivery_failed",
         "conversion.delivered",
-        "automation.check.completed",
-        "automation.action.applied",
-        "automation.action.failed",
-        "automation.action.unknown",
         "managed_ads.balance.low",
     ]
 
@@ -40130,9 +40244,14 @@ __all__ = [
     "AudienceSyncAudiencesItem",
     "Automation",
     "AutomationAction",
+    "AutomationActionAppliedWebhook",
+    "AutomationActionAppliedWebhookData",
+    "AutomationActionAppliedWebhookDataObjectOption2",
+    "AutomationActionFailedWebhook",
     "AutomationActionPreviousOption1",
     "AutomationActionSubject",
     "AutomationActionUndo",
+    "AutomationActionUnknownWebhook",
     "AutomationAlert",
     "AutomationAlert2",
     "AutomationAlertEscalatedWebhook",
@@ -40152,6 +40271,11 @@ __all__ = [
     "AutomationBacktestNotesItem",
     "AutomationBacktestTotals",
     "AutomationCatalog",
+    "AutomationCheck",
+    "AutomationCheckAction",
+    "AutomationCheckCompletedWebhook",
+    "AutomationCheckCompletedWebhookData",
+    "AutomationCheckCompletedWebhookDataObjectOption2",
     "AutomationConditions",
     "AutomationContactDestinationsItem",
     "AutomationContactGateOption1",
