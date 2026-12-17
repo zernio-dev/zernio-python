@@ -6248,6 +6248,44 @@ class ManagedAdsAdReviewWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsBalanceLowWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads_balance_alert"]]
+    workspaceId: Required[str]
+    enrollmentId: Required[str | None]
+
+
+class ManagedAdsBalanceLowWebhookData(TypedDict, total=False):
+    reason: Required[str]
+    fundingUrl: Required[str]
+    object: Required[
+        ManagedAdsBalanceAlert | ManagedAdsBalanceLowWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsBalanceLowWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.balance.low"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsBalanceLowWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsBalanceAlert(TypedDict, total=False):
+    id: Required[str]
+    workspaceId: Required[str]
+    enrollmentId: Required[str | None]
+    level: Required[Literal["low", "critical"]]
+    remainingCents: Required[int]
+    runwayDays: Required[float | None]
+    runLineCents: Required[int | None]
+    autoTopUp: Required[bool]
+    autoTopUpBelowCents: Required[int | None]
+
+
 class Schema0DimensionOption1ProductBrand(TypedDict, total=False):
     value: str
 
@@ -34786,6 +34824,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "managed_ads.account.resumed",
                 "managed_ads.verification.action_needed",
                 "managed_ads.verification.verified",
+                "managed_ads.balance.low",
                 "managed_ads.ad.review",
                 "sms.registration.action_required",
                 "sms.registration.status_updated",
@@ -35013,6 +35052,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "managed_ads.account.resumed",
             "managed_ads.verification.action_needed",
             "managed_ads.verification.verified",
+            "managed_ads.balance.low",
             "managed_ads.ad.review",
             "sms.registration.action_required",
             "sms.registration.status_updated",
@@ -35048,7 +35088,6 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
-            "managed_ads.balance.low",
         ]
     ]
     isActive: bool
@@ -35236,6 +35275,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "managed_ads.account.resumed",
         "managed_ads.verification.action_needed",
         "managed_ads.verification.verified",
+        "managed_ads.balance.low",
         "managed_ads.ad.review",
         "sms.registration.action_required",
         "sms.registration.status_updated",
@@ -35271,7 +35311,6 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "conversation.referred",
         "conversion.delivery_failed",
         "conversion.delivered",
-        "managed_ads.balance.low",
     ]
 
 
@@ -43726,6 +43765,10 @@ __all__ = [
     "ManagedAdsApplicationSubmittedWebhook",
     "ManagedAdsApplicationSubmittedWebhookData",
     "ManagedAdsApplicationSubmittedWebhookDataObjectOption2",
+    "ManagedAdsBalanceAlert",
+    "ManagedAdsBalanceLowWebhook",
+    "ManagedAdsBalanceLowWebhookData",
+    "ManagedAdsBalanceLowWebhookDataObjectOption2",
     "ManagedAdsCapabilities",
     "ManagedAdsCapabilitiesReservedBuying",
     "ManagedAdsCapabilitiesUnavailableCountriesItem",
