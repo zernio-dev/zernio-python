@@ -27708,6 +27708,7 @@ class GetAdMetricsQuery(TypedDict, total=False):
     toDate: str
     breakdowns: str
     attributionWindows: str
+    connectionId: str
 
 
 class GetAdMetricsResponseDataItemSummary(TypedDict, total=False):
@@ -27805,6 +27806,7 @@ class GetCampaignMetricsQuery(TypedDict, total=False):
         "time_decay",
         "w_shaped",
     ]
+    connectionId: str
 
 
 class GetCampaignMetricsResponseDataItemMetrics(TypedDict, total=False):
