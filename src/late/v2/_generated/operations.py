@@ -924,6 +924,11 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="DELETE",
         path="/accounts/{accountId}/instagram-posts/{mediaId}/partnership-ad-code",
     ),
+    "createTikTokSparkCode": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/tiktok-posts/{platformPostId}/spark-code",
+        idempotency_required=True,
+    ),
     "listPostBoostAccess": OperationSpec(
         method="GET",
         path="/accounts/{accountId}/instagram-posts/{mediaId}/boost-access",

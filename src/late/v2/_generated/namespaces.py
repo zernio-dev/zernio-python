@@ -13695,6 +13695,42 @@ class AdsNamespace:
             options=options,
         )
 
+    def create_tik_tok_spark_code(
+        self,
+        *,
+        account_id: str,
+        platform_post_id: str,
+        body: t.CreateTikTokSparkCodeBody | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTikTokSparkCodeResponse:
+        return cast(
+            "t.CreateTikTokSparkCodeResponse",
+            self._transport.send(
+                operation_id="createTikTokSparkCode",
+                path={"accountId": account_id, "platformPostId": platform_post_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_tik_tok_spark_code(
+        self,
+        *,
+        account_id: str,
+        platform_post_id: str,
+        body: t.CreateTikTokSparkCodeBody | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateTikTokSparkCodeResponse:
+        return cast(
+            "t.CreateTikTokSparkCodeResponse",
+            await self._transport.asend(
+                operation_id="createTikTokSparkCode",
+                path={"accountId": account_id, "platformPostId": platform_post_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_post_boost_access(
         self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
     ) -> t.ListPostBoostAccessResponse:

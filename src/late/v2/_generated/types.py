@@ -26570,6 +26570,20 @@ class CreatePartnershipAdCodeResponse(TypedDict, total=False):
     adCode: Required[str]
 
 
+class CreateTikTokSparkCodeBody(TypedDict, total=False):
+    authorizationDays: (
+        Literal[7] | Literal[30] | Literal[60] | Literal[180] | Literal[365]
+    )
+
+
+class CreateTikTokSparkCodeResponse(TypedDict, total=False):
+    platformPostId: Required[str]
+    sparkAuthCode: Required[str]
+    startsAt: Required[str]
+    expiresAt: Required[str]
+    authorizationDays: Required[int]
+
+
 class ListPostBoostAccessResponseDataItem(TypedDict, total=False):
     sponsorId: Required[str]
 
@@ -41868,6 +41882,8 @@ __all__ = [
     "CreateThreadControlChangeBody",
     "CreateThreadControlChangeQuery",
     "CreateThreadControlChangeResponse",
+    "CreateTikTokSparkCodeBody",
+    "CreateTikTokSparkCodeResponse",
     "CreateTrackingAdAccountLinkBody",
     "CreateTrackingAdAccountLinkResponse",
     "CreateTrackingAgenticOrderBody",
