@@ -2052,6 +2052,7 @@ class Connection(TypedDict, total=False):
     accessCode: ConnectionAccessCode
     phoneHandoff: ConnectionPhoneHandoff
     warnings: list[ConnectionWarning]
+    webhookSubscription: WhatsAppWebhookSubscription
     nextSteps: list[str]
     lineWebhook: LineWebhookSetup
     wechatServer: WeChatServerSetup
@@ -2122,6 +2123,16 @@ class ConnectionSlackWorkspace(TypedDict, total=False):
 class ConnectionWarning(TypedDict, total=False):
     code: Required[str]
     message: Required[str]
+
+
+class WhatsAppWebhookSubscriptionOption1(TypedDict, total=False):
+    status: Required[Literal["subscribed"]]
+
+
+class WhatsAppWebhookSubscriptionOption2(TypedDict, total=False):
+    status: Required[Literal["failed"]]
+    error: Required[str]
+    nextStep: Required[str]
 
 
 class LineWebhookSetup(TypedDict, total=False):
@@ -2991,6 +3002,12 @@ class WebhookSubscriptionRepairOption2(TypedDict, total=False):
     resubscribed: Required[Literal[True]]
     previousSubscriptionId: str | None
     recreated: bool
+
+
+class WebhookSubscriptionRepairOption3(TypedDict, total=False):
+    platform: Required[Literal["whatsapp"]]
+    wabaId: Required[str]
+    resubscribed: Required[Literal[True]]
 
 
 class BusinessAgentStatusManualStepsItem(TypedDict, total=False):
@@ -38268,6 +38285,9 @@ class InstallTrackingTagResponse(TypedDict, total=False):
 
 
 ConnectionRefusedOption: TypeAlias = ErrorErrorDetailsOption12FailedItem
+WhatsAppWebhookSubscription: TypeAlias = (
+    WhatsAppWebhookSubscriptionOption1 | WhatsAppWebhookSubscriptionOption2
+)
 PostingDelay: TypeAlias = PostingDelayOption1 | None
 AccountSettings: TypeAlias = (
     AccountSettingsOption1
@@ -38286,7 +38306,9 @@ AccountSettings: TypeAlias = (
 )
 WebhookSubscription: TypeAlias = WebhookSubscriptionOption1 | WebhookSubscriptionOption2
 WebhookSubscriptionRepair: TypeAlias = (
-    WebhookSubscriptionRepairOption1 | WebhookSubscriptionRepairOption2
+    WebhookSubscriptionRepairOption1
+    | WebhookSubscriptionRepairOption2
+    | WebhookSubscriptionRepairOption3
 )
 PublishingLimits: TypeAlias = PublishingLimitsOption1 | PublishingLimitsOption2
 ProfileLookup: TypeAlias = ProfileLookupOption1 | ProfileLookupOption2
@@ -45531,6 +45553,7 @@ __all__ = [
     "WebhookSubscriptionRepair",
     "WebhookSubscriptionRepairOption1",
     "WebhookSubscriptionRepairOption2",
+    "WebhookSubscriptionRepairOption3",
     "WebhookTest",
     "WhatsAppAccountAlertReceivedWebhook",
     "WhatsAppAccountAlertReceivedWebhookData",
@@ -45583,6 +45606,9 @@ __all__ = [
     "WhatsAppTemplateStatusUpdatedWebhook",
     "WhatsAppTemplateStatusUpdatedWebhookData",
     "WhatsAppTemplateStatusUpdatedWebhookDataObjectOption2",
+    "WhatsAppWebhookSubscription",
+    "WhatsAppWebhookSubscriptionOption1",
+    "WhatsAppWebhookSubscriptionOption2",
     "WhatsappDestination",
     "WhatsappDestinationToCheck",
     "WhatsappNumberActionRequiredWebhook",
