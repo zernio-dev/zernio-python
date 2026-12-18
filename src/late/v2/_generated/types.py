@@ -30839,10 +30839,17 @@ class PurchasePhoneNumberResponseDocumentsOption1(TypedDict, total=False):
 
 class PurchasePhoneNumberResponse(TypedDict, total=False):
     outcome: Required[
-        Literal["purchased", "in_progress", "already_purchased", "documents_required"]
+        Literal[
+            "purchased",
+            "in_progress",
+            "already_purchased",
+            "documents_required",
+            "checkout_created",
+        ]
     ]
     phoneNumber: Required[PurchasePhoneNumberResponsePhoneNumberOption1 | None]
     documents: Required[PurchasePhoneNumberResponseDocumentsOption1 | None]
+    checkoutUrl: Required[str | None]
 
 
 class ListPhoneNumberCountriesResponseDataItemTypesItem(TypedDict, total=False):
