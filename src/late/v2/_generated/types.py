@@ -34428,6 +34428,7 @@ class GetCreatorCampaignMetricsQuery(TypedDict, total=False):
     include: str
     fromDate: str
     toDate: str
+    period: Literal["lifetime"]
     rankBy: Literal["spend", "roas", "purchases"]
 
 
@@ -34438,8 +34439,8 @@ class GetCreatorCampaignMetricsResponseMetaAdResultsOption1Capabilities(
 
 
 class GetCreatorCampaignMetricsResponseMetaAdResultsOption1(TypedDict, total=False):
-    fromDate: Required[str]
-    toDate: Required[str]
+    fromDate: Required[str | None]
+    toDate: Required[str | None]
     capabilities: Required[
         GetCreatorCampaignMetricsResponseMetaAdResultsOption1Capabilities
     ]
