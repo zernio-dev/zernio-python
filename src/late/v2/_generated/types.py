@@ -17425,6 +17425,7 @@ class UsageCurrentPeriod(TypedDict, total=False):
 class Usage(TypedDict, total=False):
     planName: Required[str]
     usageBased: Required[bool]
+    isInvitedUser: Required[bool]
     billingPeriod: Required[Literal["monthly", "yearly"]]
     limits: Required[UsageLimits]
     connectedAccounts: Required[int]
