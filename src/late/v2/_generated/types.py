@@ -2185,6 +2185,9 @@ class Account(TypedDict, total=False):
     messagingRestriction: Required[AccountMessagingRestrictionOption1 | None]
     xCapabilities: Required[AccountXCapabilities | None]
     xCapabilitiesAutoDisabled: Required[AccountXCapabilities | None]
+    youtubeLongUploadsStatus: Required[
+        Literal["allowed", "eligible", "disallowed"] | None
+    ]
     createdAt: Required[str]
     updatedAt: Required[str]
     metadata: dict[str, JsonValue]
