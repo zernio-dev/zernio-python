@@ -17798,12 +17798,14 @@ class UsageBillingSwitchPreview(TypedDict, total=False):
 
 
 class UsageBillingSwitch(TypedDict, total=False):
-    mode: Required[Literal["instant", "scheduled"]]
+    mode: Required[Literal["instant", "scheduled", "yearly_early_with_credit"]]
     nextStep: Required[Literal["add_payment_method"] | None]
     migratesAt: Required[str | None]
     alreadyScheduled: Required[bool]
     rescued: Required[bool]
     openInvoicesVoided: Required[int | None]
+    credit: Required[Money | None]
+    creditedSubscriptions: Required[int | None]
 
 
 class BillingReactivation(TypedDict, total=False):
@@ -35781,6 +35783,10 @@ class UpdateBillingEmailBody(TypedDict, total=False):
     billingEmail: Required[str | None]
 
 
+class SwitchBillingToUsageBody(TypedDict, total=False):
+    acceptYearlyCredit: Literal[True]
+
+
 class ListBillingInvoicesResponse(TypedDict, total=False):
     data: Required[list[BillingInvoice]]
     pagination: Required[ProfileLookupOption1Pagination]
@@ -44553,6 +44559,7 @@ __all__ = [
     "SupportRunSupportTicketOption1",
     "SupportRunUsage",
     "SuspendCreatorCampaignParticipantResponse",
+    "SwitchBillingToUsageBody",
     "SwitchBillingToUsageResponse",
     "SyncMentionsBody",
     "SyncMentionsResponse",
