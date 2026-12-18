@@ -29304,6 +29304,8 @@ class UpdateAdBodyTargeting(TypedDict, total=False):
     placements: AdAccountAdRequestTargetingPlacements
     advantage_audience: Literal[0] | Literal[1] | bool
     advantageAudience: Literal[0] | Literal[1] | bool
+    ageMin: int | None
+    ageMax: int | None
 
 
 class UpdateAdBodyCreative(TypedDict, total=False):
