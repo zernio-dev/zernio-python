@@ -12734,12 +12734,59 @@ class ImessageAudienceContact(TypedDict, total=False):
     optIn: Required[ImessageAudienceContactOptInOption1 | None]
 
 
-class CommentReceivedWebhookDataPost(TypedDict, total=False):
+class CommentUpdatedWebhookDataPost(TypedDict, total=False):
     id: Required[str | None]
     platformPostId: Required[str]
     content: Required[str | None]
     imageUrl: Required[str | None]
     permalink: Required[str | None]
+
+
+class CommentUpdatedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment"]]
+
+
+class CommentUpdatedWebhookData(TypedDict, total=False):
+    change: Required[Literal["edited", "hidden", "unhidden"]]
+    post: Required[CommentUpdatedWebhookDataPost]
+    object: Required[Comment | CommentUpdatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CommentUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment.updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommentUpdatedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CommentDeletedWebhookData(TypedDict, total=False):
+    post: Required[CommentUpdatedWebhookDataPost]
+    object: Required[DeletedComment | CommentUpdatedWebhookDataObjectOption2]
+    legId: str
+
+
+class CommentDeletedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["comment.deleted"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommentDeletedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class DeletedComment(TypedDict, total=False):
+    id: Required[str]
+    platformCommentId: Required[str]
+    platform: Required[str]
+    accountId: Required[str]
+    postId: Required[str | None]
+    platformPostId: Required[str]
 
 
 class CommentReceivedWebhookDataAd(TypedDict, total=False):
@@ -12752,16 +12799,11 @@ class CommentReceivedWebhookDataAd(TypedDict, total=False):
     campaignId: str
 
 
-class CommentReceivedWebhookDataObjectOption2(TypedDict, total=False):
-    id: Required[str]
-    type: Required[Literal["comment"]]
-
-
 class CommentReceivedWebhookData(TypedDict, total=False):
-    post: Required[CommentReceivedWebhookDataPost]
+    post: Required[CommentUpdatedWebhookDataPost]
     isLive: Literal[True]
     ad: CommentReceivedWebhookDataAd
-    object: Required[Comment | CommentReceivedWebhookDataObjectOption2]
+    object: Required[Comment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
 
@@ -34958,6 +35000,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "conversation.started",
                 "conversation.control_changed",
                 "comment.received",
+                "comment.updated",
+                "comment.deleted",
                 "reaction.received",
                 "referral.received",
                 "mention.received",
@@ -35186,6 +35230,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversation.started",
             "conversation.control_changed",
             "comment.received",
+            "comment.updated",
+            "comment.deleted",
             "reaction.received",
             "referral.received",
             "mention.received",
@@ -35409,6 +35455,8 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "conversation.started",
         "conversation.control_changed",
         "comment.received",
+        "comment.updated",
+        "comment.deleted",
         "reaction.received",
         "referral.received",
         "mention.received",
@@ -41064,12 +41112,16 @@ __all__ = [
     "Comment",
     "CommentAutomationRewindJob",
     "CommentAutomationRewindJobResultOption1",
+    "CommentDeletedWebhook",
+    "CommentDeletedWebhookData",
     "CommentFrom",
     "CommentReceivedWebhook",
     "CommentReceivedWebhookData",
     "CommentReceivedWebhookDataAd",
-    "CommentReceivedWebhookDataObjectOption2",
-    "CommentReceivedWebhookDataPost",
+    "CommentUpdatedWebhook",
+    "CommentUpdatedWebhookData",
+    "CommentUpdatedWebhookDataObjectOption2",
+    "CommentUpdatedWebhookDataPost",
     "CommentedPost",
     "CommerceOrderCreatedWebhook",
     "CommerceOrderCreatedWebhookData",
@@ -42185,6 +42237,7 @@ __all__ = [
     "DeleteWorkspaceQuery",
     "DeleteWorkspaceResponse",
     "DeletedBlogArticle",
+    "DeletedComment",
     "DeletedConversation",
     "DeletedMessageReaction",
     "DeletedResource",
