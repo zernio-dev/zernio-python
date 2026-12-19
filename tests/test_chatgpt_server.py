@@ -147,6 +147,23 @@ async def test_every_tool_is_fully_annotated_for_review():
     assert by_name["publish_post_now"].annotations.destructive_hint is True
 
 
+async def test_schedule_post_definition_requires_explicit_confirmation():
+    async with Client(chatgpt_mcp) as client:
+        tools = {t.name: t for t in await client.list_tools()}
+
+    tool = tools["schedule_post"]
+    desc = (tool.description or "").lower()
+    assert tool.annotations is not None
+    assert tool.annotations.destructive_hint is False
+    assert "before calling" in desc
+    assert "list_social_accounts" in desc
+    assert "exact post text" in desc
+    assert "account names and platforms" in desc
+    assert "date, time, and timezone" in desc
+    assert "media" in desc and "title" in desc
+    assert "explicit approval" in desc
+
+
 @respx.mock
 async def test_list_social_accounts_hides_ads_and_disabled_and_strips_internal_fields():
     respx.get(f"{API}/v1/accounts").mock(
