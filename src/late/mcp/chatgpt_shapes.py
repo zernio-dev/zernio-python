@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, NamedTuple
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
@@ -205,8 +206,11 @@ def media_items_of(media_urls: list[str] | None) -> list[dict[str, str]]:
 
 
 def schedule_fields(scheduled_for: str, tz: str | None) -> dict[str, str]:
+    raw = scheduled_for.strip()
     try:
-        parsed = datetime.fromisoformat(scheduled_for.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(
+            raw[:-1] + "+00:00" if raw.endswith(("Z", "z")) else raw
+        )
     except ValueError as exc:
         raise ToolError(
             f"scheduled_for must be ISO 8601, for example 2026-10-01T09:00:00+02:00: {exc}"
@@ -221,12 +225,29 @@ def schedule_fields(scheduled_for: str, tz: str | None) -> dict[str, str]:
             "scheduledFor": parsed_utc.isoformat().replace("+00:00", "Z"),
             "timezone": "UTC",
         }
-    if not tz:
+    cleaned_tz = tz.strip() if tz else ""
+    if not cleaned_tz:
         raise ToolError(
             "scheduled_for has no UTC offset. Add the offset (2026-10-01T09:00:00+02:00) or pass the "
             "user's IANA timezone, for example Europe/Madrid."
         )
-    return {"scheduledFor": parsed.isoformat(), "timezone": tz}
+    try:
+        zone: ZoneInfo | None = ZoneInfo(cleaned_tz)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        if available_timezones() or isinstance(exc, ValueError):
+            raise ToolError(
+                f"Invalid timezone {cleaned_tz!r}. Pass a valid IANA timezone, for example Europe/Madrid."
+            ) from exc
+        zone = None
+    if (
+        zone is not None
+        and parsed.replace(tzinfo=zone).astimezone(timezone.utc)
+        <= datetime.now(timezone.utc)
+    ):
+        raise ToolError(
+            "scheduled_for is in the past. Use publish_post_now to publish immediately."
+        )
+    return {"scheduledFor": parsed.isoformat(), "timezone": cleaned_tz}
 
 
 def shape_metrics(raw: dict[str, Any] | None) -> Metrics:
@@ -452,6 +473,21 @@ def posts_result(listing: PostList, *, status: str | None, limit: int) -> ToolRe
     return tool_result(
         listing, f"{len(posts)} of {total} post(s):\n" + "\n".join(lines) + more
     )
+
+
+_CREATE_VERBS: dict[str, str] = {
+    "scheduled": "Scheduled",
+    "published": "Published",
+    "publishing": "Submitted",
+    "partial": "Partially published",
+    "draft": "Saved",
+    "failed": "Created",
+}
+
+
+def created_post_verb(status: str) -> str:
+    """Choose a create summary verb strictly from the API-confirmed post status."""
+    return _CREATE_VERBS.get(status, "Created")
 
 
 def post_result(post: Post, verb: str) -> ToolResult:

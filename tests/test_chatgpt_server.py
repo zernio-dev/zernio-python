@@ -143,7 +143,8 @@ async def test_every_tool_is_fully_annotated_for_review():
     }
     public_writes = {n for n, t in by_name.items() if t.annotations.open_world_hint}
     assert public_writes == {"schedule_post", "publish_post_now", "retry_failed_post"}
-    assert by_name["schedule_post"].annotations.destructive_hint is False
+    # Scheduling commits a future public post, so it requires confirmation just like immediate publish.
+    assert by_name["schedule_post"].annotations.destructive_hint is True
     assert by_name["publish_post_now"].annotations.destructive_hint is True
 
 
@@ -230,16 +231,10 @@ async def test_list_posts_does_not_mention_clamping_for_a_normal_limit():
 
 @respx.mock
 async def test_schedule_post_requires_known_accounts_and_a_timezone():
-    respx.get(f"{API}/v1/accounts").mock(
+    accounts = respx.get(f"{API}/v1/accounts").mock(
         return_value=httpx.Response(200, json=ACCOUNTS)
     )
-    unknown = await _call(
-        "schedule_post",
-        content="x",
-        account_ids=["nope"],
-        scheduled_for="2030-01-01T09:00:00Z",
-    )
-    assert unknown.is_error and "Unknown account id" in unknown.content[0].text
+    create = respx.post(f"{API}/v1/posts")
 
     naive = await _call(
         "schedule_post",
@@ -249,6 +244,24 @@ async def test_schedule_post_requires_known_accounts_and_a_timezone():
     )
     assert naive.is_error and "timezone" in naive.content[0].text
 
+    blank_tz = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00",
+        timezone="   ",
+    )
+    assert blank_tz.is_error and "timezone" in blank_tz.content[0].text
+
+    invalid_tz = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00",
+        timezone="Mars/Olympus",
+    )
+    assert invalid_tz.is_error and "Invalid timezone" in invalid_tz.content[0].text
+
     past = await _call(
         "schedule_post",
         content="x",
@@ -256,6 +269,114 @@ async def test_schedule_post_requires_known_accounts_and_a_timezone():
         scheduled_for="2020-01-01T09:00:00Z",
     )
     assert past.is_error and "past" in past.content[0].text
+
+    past_with_iana = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["acc_tw"],
+        scheduled_for="2020-01-01T09:00:00",
+        timezone="Europe/Madrid",
+    )
+    assert past_with_iana.is_error and "past" in past_with_iana.content[0].text
+
+    # Time/timezone validation happens before any API request.
+    assert not accounts.called
+    assert not create.called
+
+    unknown = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["nope"],
+        scheduled_for="2030-01-01T09:00:00Z",
+    )
+    assert unknown.is_error and "Unknown account id" in unknown.content[0].text
+    assert not create.called
+
+
+@respx.mock
+async def test_schedule_post_accepts_naive_time_with_explicit_iana_timezone():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    create = respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(201, json={"post": POST})
+    )
+    result = await _call(
+        "schedule_post",
+        content="Hello",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00",
+        timezone="Europe/Madrid",
+    )
+    assert not result.is_error
+    body = json.loads(create.calls[0].request.content)
+    assert body == {
+        "content": "Hello",
+        "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
+        "scheduledFor": "2030-01-01T09:00:00",
+        "timezone": "Europe/Madrid",
+    }
+    assert result.content[0].text.startswith(
+        "Scheduled post post_1 (scheduled) to twitter @demo for 2030-01-01T09:00:00.000Z."
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "expected_verb"),
+    [
+        ("draft", "Saved"),
+        ("publishing", "Submitted"),
+        ("partial", "Partially published"),
+        ("failed", "Created"),
+        ("published", "Published"),
+        ("unknown", "Created"),
+    ],
+)
+@respx.mock
+async def test_schedule_post_derives_summary_verb_from_api_status(
+    status: str, expected_verb: str
+):
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(201, json={"post": {**POST, "status": status}})
+    )
+
+    result = await _call(
+        "schedule_post",
+        content="Hello",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00Z",
+    )
+
+    assert not result.is_error
+    assert result.structured_content["post"]["status"] == status
+    text = result.content[0].text
+    assert text.startswith(f"{expected_verb} post post_1 ({status})")
+    assert not text.startswith("Scheduled")
+    assert " for 2030-01-01T09:00:00.000Z" not in text
+
+
+@respx.mock
+async def test_publish_post_now_derives_summary_verb_from_api_status():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(201, json={"post": {**POST, "status": "partial"}})
+    )
+
+    result = await _call(
+        "publish_post_now",
+        content="Hello",
+        account_ids=["acc_tw"],
+    )
+
+    assert not result.is_error
+    text = result.content[0].text
+    assert text.startswith("Partially published post post_1 (partial)")
+    assert not text.startswith("Published ")
 
 
 @respx.mock

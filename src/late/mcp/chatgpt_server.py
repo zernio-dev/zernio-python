@@ -51,6 +51,7 @@ from late.mcp.chatgpt_shapes import (
     best_times_result,
     cancel_result,
     cap_posts_limit,
+    created_post_verb,
     listing,
     media_items_of,
     post_analytics_result,
@@ -500,7 +501,7 @@ async def schedule_post(
         "platforms": await _resolve_targets(account_ids),
         **schedule,
     }
-    return await _create(body, media_urls=media_urls, title=title, verb="Scheduled")
+    return await _create(body, media_urls=media_urls, title=title)
 
 
 @chatgpt_mcp.tool(
@@ -528,14 +529,19 @@ async def publish_post_now(
         "platforms": await _resolve_targets(account_ids),
         "publishNow": True,
     }
-    return await _create(body, media_urls=media_urls, title=title, verb="Published")
+    return await _create(body, media_urls=media_urls, title=title)
 
 
 async def _create(
-    body: dict[str, Any], *, media_urls: list[str] | None, title: str | None, verb: str
+    body: dict[str, Any], *, media_urls: list[str] | None, title: str | None
 ) -> ToolResult:
-    data = await _api("POST", "/v1/posts", json=with_media_and_title(body, media_urls=media_urls, title=title))
-    return post_result(_shape_post(data["post"], await _usernames([data["post"]])), verb)
+    data = await _api(
+        "POST",
+        "/v1/posts",
+        json=with_media_and_title(body, media_urls=media_urls, title=title),
+    )
+    post = _shape_post(data["post"], await _usernames([data["post"]]))
+    return post_result(post, created_post_verb(post.status))
 
 
 async def _unpublished_post(post_id: str, action: str) -> dict[str, Any]:
