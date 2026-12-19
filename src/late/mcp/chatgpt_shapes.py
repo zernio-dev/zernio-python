@@ -312,7 +312,10 @@ SHAPED_LISTINGS: dict[str, ShapedListing] = {
     "schedule_post": ShapedListing(
         "Schedule a post",
         "Use this when the user wants a post published later at a specific time on one or more of "
-        "their connected accounts. The post stays editable and cancellable until that time. "
+        "their connected accounts. Before calling, show the user the exact post text, selected "
+        "account names and platforms, date, time and timezone, and any media or title. Wait for "
+        "the user's explicit approval before calling. The post stays editable and cancellable "
+        "until that time. "
         "Requires the text, the account_ids from list_social_accounts and the time. Media is "
         "attached from public URLs. For publishing right now use publish_post_now instead; for a "
         "text-only check use validate_post.",

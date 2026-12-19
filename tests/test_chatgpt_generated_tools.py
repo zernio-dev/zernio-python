@@ -72,6 +72,19 @@ async def test_the_live_tools_keep_the_definitions_openai_approved():
         assert listed[live["name"]] == live, live["name"]
 
 
+async def test_schedule_post_description_requires_explicit_approval_with_full_details():
+    description = (await _listed())["schedule_post"]["description"]
+
+    for detail in (
+        "exact post text",
+        "account names and platforms",
+        "date, time and timezone",
+        "any media or title",
+        "explicit approval",
+    ):
+        assert detail in description
+
+
 async def test_the_server_instructions_keep_their_published_text():
     async with Client(chatgpt_mcp) as client:
         assert client.instructions == LIVE_INSTRUCTIONS

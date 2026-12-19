@@ -423,14 +423,23 @@ class ShapedTools:
             description="Post text. Platform limits apply, for example 280 characters on X"
         ),
         account_ids: list[str] = Field(
-            description="Target social account ids from list_social_accounts"
+            description=(
+                "Exact account ids the user selected after confirming the account names and "
+                "platforms from list_social_accounts"
+            )
         ),
         scheduled_for: str = Field(
-            description="When to publish, ISO 8601 such as 2026-10-01T09:00:00+02:00"
+            description=(
+                "Confirmed date and time to publish, in ISO 8601 with a timezone offset such "
+                "as 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z"
+            )
         ),
         timezone: str | None = Field(
             default=None,
-            description="IANA timezone, needed only when scheduled_for has no UTC offset",
+            description=(
+                "Required IANA timezone when scheduled_for has no UTC offset. A timezone is "
+                "required to schedule."
+            ),
         ),
         media_urls: list[str] | None = Field(
             default=None, description="Public image, video or PDF URLs to attach"
