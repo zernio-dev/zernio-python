@@ -147,6 +147,23 @@ async def test_every_tool_is_fully_annotated_for_review():
     assert by_name["publish_post_now"].annotations.destructive_hint is True
 
 
+async def test_schedule_post_definition_requires_explicit_confirmation():
+    async with Client(chatgpt_mcp) as client:
+        tools = {t.name: t for t in await client.list_tools()}
+
+    tool = tools["schedule_post"]
+    desc = (tool.description or "").lower()
+    assert tool.annotations is not None
+    assert tool.annotations.destructive_hint is False
+    assert "before calling" in desc
+    assert "list_social_accounts" in desc
+    assert "exact post text" in desc
+    assert "account names and platforms" in desc
+    assert "date, time, and timezone" in desc
+    assert "media" in desc and "title" in desc
+    assert "explicit approval" in desc
+
+
 @respx.mock
 async def test_list_social_accounts_hides_ads_and_disabled_and_strips_internal_fields():
     respx.get(f"{API}/v1/accounts").mock(
@@ -230,16 +247,10 @@ async def test_list_posts_does_not_mention_clamping_for_a_normal_limit():
 
 @respx.mock
 async def test_schedule_post_requires_known_accounts_and_a_timezone():
-    respx.get(f"{API}/v1/accounts").mock(
+    accounts = respx.get(f"{API}/v1/accounts").mock(
         return_value=httpx.Response(200, json=ACCOUNTS)
     )
-    unknown = await _call(
-        "schedule_post",
-        content="x",
-        account_ids=["nope"],
-        scheduled_for="2030-01-01T09:00:00Z",
-    )
-    assert unknown.is_error and "Unknown account id" in unknown.content[0].text
+    create = respx.post(f"{API}/v1/posts")
 
     naive = await _call(
         "schedule_post",
@@ -249,6 +260,24 @@ async def test_schedule_post_requires_known_accounts_and_a_timezone():
     )
     assert naive.is_error and "timezone" in naive.content[0].text
 
+    blank_tz = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00",
+        timezone="   ",
+    )
+    assert blank_tz.is_error and "timezone" in blank_tz.content[0].text
+
+    invalid_tz = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00",
+        timezone="Mars/Olympus",
+    )
+    assert invalid_tz.is_error and "Invalid timezone" in invalid_tz.content[0].text
+
     past = await _call(
         "schedule_post",
         content="x",
@@ -256,6 +285,114 @@ async def test_schedule_post_requires_known_accounts_and_a_timezone():
         scheduled_for="2020-01-01T09:00:00Z",
     )
     assert past.is_error and "past" in past.content[0].text
+
+    past_with_iana = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["acc_tw"],
+        scheduled_for="2020-01-01T09:00:00",
+        timezone="Europe/Madrid",
+    )
+    assert past_with_iana.is_error and "past" in past_with_iana.content[0].text
+
+    # Time/timezone validation happens before any API request.
+    assert not accounts.called
+    assert not create.called
+
+    unknown = await _call(
+        "schedule_post",
+        content="x",
+        account_ids=["nope"],
+        scheduled_for="2030-01-01T09:00:00Z",
+    )
+    assert unknown.is_error and "Unknown account id" in unknown.content[0].text
+    assert not create.called
+
+
+@respx.mock
+async def test_schedule_post_accepts_naive_time_with_explicit_iana_timezone():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    create = respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(201, json={"post": POST})
+    )
+    result = await _call(
+        "schedule_post",
+        content="Hello",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00",
+        timezone="Europe/Madrid",
+    )
+    assert not result.is_error
+    body = json.loads(create.calls[0].request.content)
+    assert body == {
+        "content": "Hello",
+        "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
+        "scheduledFor": "2030-01-01T09:00:00",
+        "timezone": "Europe/Madrid",
+    }
+    assert result.content[0].text.startswith(
+        "Scheduled post post_1 (scheduled) to twitter @demo for 2030-01-01T09:00:00.000Z."
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "expected_verb"),
+    [
+        ("draft", "Saved"),
+        ("publishing", "Submitted"),
+        ("partial", "Partially published"),
+        ("failed", "Created"),
+        ("published", "Published"),
+        ("unknown", "Created"),
+    ],
+)
+@respx.mock
+async def test_schedule_post_derives_summary_verb_from_api_status(
+    status: str, expected_verb: str
+):
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(201, json={"post": {**POST, "status": status}})
+    )
+
+    result = await _call(
+        "schedule_post",
+        content="Hello",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00Z",
+    )
+
+    assert not result.is_error
+    assert result.structured_content["post"]["status"] == status
+    text = result.content[0].text
+    assert text.startswith(f"{expected_verb} post post_1 ({status})")
+    assert not text.startswith("Scheduled")
+    assert " for 2030-01-01T09:00:00.000Z" not in text
+
+
+@respx.mock
+async def test_publish_post_now_derives_summary_verb_from_api_status():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(201, json={"post": {**POST, "status": "partial"}})
+    )
+
+    result = await _call(
+        "publish_post_now",
+        content="Hello",
+        account_ids=["acc_tw"],
+    )
+
+    assert not result.is_error
+    text = result.content[0].text
+    assert text.startswith("Partially published post post_1 (partial)")
+    assert not text.startswith("Published ")
 
 
 @respx.mock
@@ -340,6 +477,98 @@ async def test_api_errors_surface_the_api_message_not_a_stack_trace():
     result = await _call("get_post", post_id="missing")
     assert result.is_error
     assert result.content[0].text == "Post not found"
+
+
+@respx.mock
+async def test_retry_failed_post_surfaces_partial_207_message_and_error():
+    retry = respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            207,
+            json={
+                "post": POST,
+                "message": "Retry completed for some platforms",
+                "error": "LinkedIn needs reconnection",
+            },
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert retry.called
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial result" in summary
+    assert "Retry completed for some platforms" in summary
+    assert "API error: LinkedIn needs reconnection" in summary
+    assert "Retried post post_1" in summary
+
+
+@respx.mock
+async def test_retry_failed_post_marks_207_partial_without_error_field():
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            207,
+            json={"post": POST, "message": "Retry completed for some platforms"},
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial result" in summary
+    assert "Retry completed for some platforms" in summary
+    assert "Retried post post_1" in summary
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "api_message",
+    ["Post retry successful", "Post retry in progress"],
+)
+async def test_retry_failed_post_200_success_message_has_no_partial_prefix(
+    api_message: str,
+):
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "post": {**POST, "status": "published"},
+                "message": api_message,
+            },
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial" not in summary.lower()
+    assert summary.startswith(f"{api_message}. ")
+    assert "Retried post post_1" in summary
+
+
+@respx.mock
+async def test_retry_failed_post_200_with_top_level_error_reports_partial():
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "post": POST,
+                "message": "Post retry completed with issues",
+                "error": "Twitter rate limited",
+            },
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial result" in summary
+    assert "Post retry completed with issues" in summary
+    assert "API error: Twitter rate limited" in summary
+    assert "Retried post post_1" in summary
 
 
 @respx.mock

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, NamedTuple
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
@@ -205,8 +206,11 @@ def media_items_of(media_urls: list[str] | None) -> list[dict[str, str]]:
 
 
 def schedule_fields(scheduled_for: str, tz: str | None) -> dict[str, str]:
+    raw = scheduled_for.strip()
     try:
-        parsed = datetime.fromisoformat(scheduled_for.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(
+            raw[:-1] + "+00:00" if raw.endswith(("Z", "z")) else raw
+        )
     except ValueError as exc:
         raise ToolError(
             f"scheduled_for must be ISO 8601, for example 2026-10-01T09:00:00+02:00: {exc}"
@@ -221,12 +225,29 @@ def schedule_fields(scheduled_for: str, tz: str | None) -> dict[str, str]:
             "scheduledFor": parsed_utc.isoformat().replace("+00:00", "Z"),
             "timezone": "UTC",
         }
-    if not tz:
+    cleaned_tz = tz.strip() if tz else ""
+    if not cleaned_tz:
         raise ToolError(
             "scheduled_for has no UTC offset. Add the offset (2026-10-01T09:00:00+02:00) or pass the "
             "user's IANA timezone, for example Europe/Madrid."
         )
-    return {"scheduledFor": parsed.isoformat(), "timezone": tz}
+    try:
+        zone: ZoneInfo | None = ZoneInfo(cleaned_tz)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        if available_timezones() or isinstance(exc, ValueError):
+            raise ToolError(
+                f"Invalid timezone {cleaned_tz!r}. Pass a valid IANA timezone, for example Europe/Madrid."
+            ) from exc
+        zone = None
+    if (
+        zone is not None
+        and parsed.replace(tzinfo=zone).astimezone(timezone.utc)
+        <= datetime.now(timezone.utc)
+    ):
+        raise ToolError(
+            "scheduled_for is in the past. Use publish_post_now to publish immediately."
+        )
+    return {"scheduledFor": parsed.isoformat(), "timezone": cleaned_tz}
 
 
 def shape_metrics(raw: dict[str, Any] | None) -> Metrics:
@@ -312,10 +333,14 @@ SHAPED_LISTINGS: dict[str, ShapedListing] = {
     "schedule_post": ShapedListing(
         "Schedule a post",
         "Use this when the user wants a post published later at a specific time on one or more of "
-        "their connected accounts. The post stays editable and cancellable until that time. "
-        "Requires the text, the account_ids from list_social_accounts and the time. Media is "
-        "attached from public URLs. For publishing right now use publish_post_now instead; for a "
-        "text-only check use validate_post.",
+        "their connected accounts. Before calling it, use list_social_accounts, show the user the "
+        "exact post text, the selected account names and platforms, and the date, time, and "
+        "timezone (plus any media URLs or title if present), and wait for the user's explicit "
+        "approval. Pass account_ids for the accounts the user selected. A timezone (IANA name or "
+        "UTC offset) is required; if it is missing or unclear, ask the user and do not schedule. "
+        "The post stays editable and cancellable until that time. Media is attached from public "
+        "URLs. For publishing right now use publish_post_now instead; for a text-only check use "
+        "validate_post.",
         tool_annotations(
             read_only=False, destructive=False, open_world=True, idempotent=False
         ),
@@ -450,8 +475,26 @@ def posts_result(listing: PostList, *, status: str | None, limit: int) -> ToolRe
     )
 
 
-def post_result(post: Post, verb: str) -> ToolResult:
-    return tool_result(PostResult(post=post), describe_post(post, verb))
+_CREATE_VERBS: dict[str, str] = {
+    "scheduled": "Scheduled",
+    "published": "Published",
+    "publishing": "Submitted",
+    "partial": "Partially published",
+    "draft": "Saved",
+    "failed": "Created",
+}
+
+
+def created_post_verb(status: str) -> str:
+    """Choose a create summary verb strictly from the API-confirmed post status."""
+    return _CREATE_VERBS.get(status, "Created")
+
+
+def post_result(post: Post, verb: str, *, note: str | None = None) -> ToolResult:
+    summary = describe_post(post, verb)
+    if note:
+        summary = f"{note} {summary}"
+    return tool_result(PostResult(post=post), summary)
 
 
 def validation_result(result: ValidationResult) -> ToolResult:

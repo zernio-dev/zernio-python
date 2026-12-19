@@ -51,6 +51,7 @@ from late.mcp.chatgpt_shapes import (
     best_times_result,
     cancel_result,
     cap_posts_limit,
+    created_post_verb,
     listing,
     media_items_of,
     post_analytics_result,
@@ -136,9 +137,9 @@ def _error_message(response: httpx.Response) -> str:
     return str(message)[:500]
 
 
-async def _api(
+async def _api_with_status(
     method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
-) -> Any:
+) -> tuple[int, Any]:
     bearer = _bearer()
     headers = {
         "Authorization": f"Bearer {bearer}",
@@ -162,7 +163,14 @@ async def _api(
         raise ToolError(f"{_error_message(response).rstrip('.')}. {hint}")
     if response.status_code >= 400:
         raise ToolError(_error_message(response))
-    return response.json() if response.content else {}
+    return response.status_code, (response.json() if response.content else {})
+
+
+async def _api(
+    method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
+) -> Any:
+    _, data = await _api_with_status(method, path, params=params, json=json)
+    return data
 
 
 def _meta(*scopes: str, **extra: Any) -> dict[str, Any]:
@@ -467,14 +475,23 @@ async def schedule_post(
         description="Post text. Platform limits apply, for example 280 characters on X"
     ),
     account_ids: list[str] = Field(
-        description="Target social account ids from list_social_accounts"
+        description=(
+            "Exact account ids the user selected after confirming the account names and "
+            "platforms from list_social_accounts"
+        )
     ),
     scheduled_for: str = Field(
-        description="When to publish, ISO 8601 such as 2026-10-01T09:00:00+02:00"
+        description=(
+            "Confirmed date and time to publish, in ISO 8601 with a timezone offset such "
+            "as 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z"
+        )
     ),
     timezone: str | None = Field(
         default=None,
-        description="IANA timezone, needed only when scheduled_for has no UTC offset",
+        description=(
+            "Required IANA timezone when scheduled_for has no UTC offset. A timezone is "
+            "required to schedule."
+        ),
     ),
     media_urls: list[str] | None = Field(
         default=None, description="Public image, video or PDF URLs to attach"
@@ -483,12 +500,15 @@ async def schedule_post(
         default=None, description="Title for YouTube or Pinterest"
     ),
 ) -> ToolResult:
+    # Validate the time before resolving accounts so an ambiguous or missing
+    # timezone is rejected before making any API request.
+    schedule = schedule_fields(scheduled_for, timezone)
     body: dict[str, Any] = {
         "content": content,
         "platforms": await _resolve_targets(account_ids),
-        **schedule_fields(scheduled_for, timezone),
+        **schedule,
     }
-    return await _create(body, media_urls=media_urls, title=title, verb="Scheduled")
+    return await _create(body, media_urls=media_urls, title=title)
 
 
 @chatgpt_mcp.tool(
@@ -516,14 +536,19 @@ async def publish_post_now(
         "platforms": await _resolve_targets(account_ids),
         "publishNow": True,
     }
-    return await _create(body, media_urls=media_urls, title=title, verb="Published")
+    return await _create(body, media_urls=media_urls, title=title)
 
 
 async def _create(
-    body: dict[str, Any], *, media_urls: list[str] | None, title: str | None, verb: str
+    body: dict[str, Any], *, media_urls: list[str] | None, title: str | None
 ) -> ToolResult:
-    data = await _api("POST", "/v1/posts", json=with_media_and_title(body, media_urls=media_urls, title=title))
-    return post_result(_shape_post(data["post"], await _usernames([data["post"]])), verb)
+    data = await _api(
+        "POST",
+        "/v1/posts",
+        json=with_media_and_title(body, media_urls=media_urls, title=title),
+    )
+    post = _shape_post(data["post"], await _usernames([data["post"]]))
+    return post_result(post, created_post_verb(post.status))
 
 
 async def _unpublished_post(post_id: str, action: str) -> dict[str, Any]:
@@ -591,8 +616,39 @@ async def cancel_scheduled_post(
 async def retry_failed_post(
     post_id: str = Field(description="Zernio post id of a failed post"),
 ) -> ToolResult:
-    data = await _api("POST", f"/v1/posts/{post_id}/retry")
-    return post_result(_shape_post(data["post"], await _usernames([data["post"]])), "Retried")
+    status_code, data = await _api_with_status("POST", f"/v1/posts/{post_id}/retry")
+    post = _shape_post(data["post"], await _usernames([data["post"]]))
+    message = data.get("message")
+    message_text = str(message).strip() if message else ""
+    error = data.get("error")
+    error_text = ""
+    if isinstance(error, dict):
+        raw_error = error.get("message") or error.get("code")
+        error_text = str(raw_error).strip() if raw_error else ""
+        if not error_text and error:
+            error_text = str(error)
+    elif error:
+        error_text = str(error).strip()
+
+    is_partial = status_code == 207 or bool(error_text)
+    if is_partial:
+        details: list[str] = []
+        if message_text:
+            details.append(message_text)
+        if error_text:
+            details.append(f"API error: {error_text}")
+        if details:
+            joined = " ".join(details)
+            suffix = "" if joined.endswith((".", "!", "?")) else "."
+            note: str | None = f"Retry returned a partial result: {joined}{suffix}"
+        else:
+            note = "Retry returned a partial result."
+    elif message_text:
+        suffix = "" if message_text.endswith((".", "!", "?")) else "."
+        note = f"{message_text}{suffix}"
+    else:
+        note = None
+    return post_result(post, "Retried", note=note)
 
 
 @chatgpt_mcp.tool(

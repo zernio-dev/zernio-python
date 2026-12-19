@@ -246,6 +246,50 @@ async def test_schedule_post_refuses_an_unknown_account_and_creates_nothing():
 
 
 @respx.mock
+async def test_schedule_post_rejects_missing_timezone_before_api_calls():
+    account_lookup = respx.get(f"{API}/accounts/acc_tw")
+    created = respx.post(f"{API}/posts")
+
+    result = await _call(
+        "schedule_post",
+        {
+            "content": "Hello",
+            "account_ids": ["acc_tw"],
+            "scheduled_for": "2030-01-01T10:00:00",
+        },
+    )
+
+    assert result.is_error
+    assert "timezone" in _text(result)
+    assert not account_lookup.called
+    assert not created.called
+
+
+@respx.mock
+async def test_schedule_post_derives_summary_verb_from_api_status():
+    respx.get(f"{API}/accounts/acc_tw").mock(
+        return_value=httpx.Response(200, json=_account("acc_tw", "twitter"))
+    )
+    respx.get(f"{API}/accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
+    respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(201, json=_post("draft"))
+    )
+
+    result = await _call(
+        "schedule_post",
+        {
+            "content": "Hello",
+            "account_ids": ["acc_tw"],
+            "scheduled_for": "2030-01-01T10:00:00+01:00",
+        },
+    )
+
+    assert not result.is_error
+    assert _text(result).startswith("Saved post post_1 (draft)")
+    assert not _text(result).startswith("Scheduled")
+
+
+@respx.mock
 async def test_publish_post_now_is_explicit():
     respx.get(f"{API}/accounts/acc_tw").mock(
         return_value=httpx.Response(200, json=_account("acc_tw", "twitter"))
