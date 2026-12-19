@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261219.132206"
+  version: "1.20261219.151948"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -82512,7 +82512,7 @@ paths:
 
             Also 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.
         '404':
-          description: 'Account not found, or (without `accountId`) no conversation with this id on an account you can access.'
+          description: 'Account not found, or (without `accountId`) no conversation with this id on an account you can access. With `accountId` on a WhatsApp account other than the shared sandbox, also `CONVERSATION_NOT_FOUND` when that account has no conversation with this id.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
