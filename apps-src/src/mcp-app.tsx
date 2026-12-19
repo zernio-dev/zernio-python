@@ -19,6 +19,7 @@ import {
   type CallResult,
   type CommentsData,
   type ConversationData,
+  failureOf,
   type HomeData,
   type InboxData,
   type PostsData,
@@ -208,7 +209,7 @@ function ZernioApp() {
 
   const show = useCallback((result: CallResult) => {
     if (result.isError) {
-      setError(textOf(result) || "The tool call failed.");
+      setError(failureOf(result) || "The tool call failed.");
       return;
     }
     const next = screenOf(result);
@@ -326,7 +327,7 @@ function ZernioApp() {
         }
         try {
           const result = await app.callServerTool({ name: tool, arguments: args });
-          return { ok: !result.isError, text: textOf(result), data: result.structuredContent };
+          return { ok: !result.isError, text: result.isError ? failureOf(result) : textOf(result), data: result.structuredContent };
         } catch (e) {
           return { ok: false, text: e instanceof Error ? e.message : String(e) };
         }
