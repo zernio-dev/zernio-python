@@ -137,9 +137,9 @@ def _error_message(response: httpx.Response) -> str:
     return str(message)[:500]
 
 
-async def _api(
+async def _api_with_status(
     method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
-) -> Any:
+) -> tuple[int, Any]:
     bearer = _bearer()
     headers = {
         "Authorization": f"Bearer {bearer}",
@@ -163,7 +163,14 @@ async def _api(
         raise ToolError(f"{_error_message(response).rstrip('.')}. {hint}")
     if response.status_code >= 400:
         raise ToolError(_error_message(response))
-    return response.json() if response.content else {}
+    return response.status_code, (response.json() if response.content else {})
+
+
+async def _api(
+    method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
+) -> Any:
+    _, data = await _api_with_status(method, path, params=params, json=json)
+    return data
 
 
 def _meta(*scopes: str, **extra: Any) -> dict[str, Any]:
@@ -609,22 +616,38 @@ async def cancel_scheduled_post(
 async def retry_failed_post(
     post_id: str = Field(description="Zernio post id of a failed post"),
 ) -> ToolResult:
-    data = await _api("POST", f"/v1/posts/{post_id}/retry")
+    status_code, data = await _api_with_status("POST", f"/v1/posts/{post_id}/retry")
     post = _shape_post(data["post"], await _usernames([data["post"]]))
-    details = []
     message = data.get("message")
+    message_text = str(message).strip() if message else ""
     error = data.get("error")
-    if message:
-        details.append(str(message))
-    if error:
-        if isinstance(error, dict):
-            error = error.get("message") or error.get("code") or str(error)
-        details.append(f"API error: {error}")
-    note = (
-        f"Retry returned a partial result: {' '.join(details)}."
-        if details
-        else None
-    )
+    error_text = ""
+    if isinstance(error, dict):
+        raw_error = error.get("message") or error.get("code")
+        error_text = str(raw_error).strip() if raw_error else ""
+        if not error_text and error:
+            error_text = str(error)
+    elif error:
+        error_text = str(error).strip()
+
+    is_partial = status_code == 207 or bool(error_text)
+    if is_partial:
+        details: list[str] = []
+        if message_text:
+            details.append(message_text)
+        if error_text:
+            details.append(f"API error: {error_text}")
+        if details:
+            joined = " ".join(details)
+            suffix = "" if joined.endswith((".", "!", "?")) else "."
+            note: str | None = f"Retry returned a partial result: {joined}{suffix}"
+        else:
+            note = "Retry returned a partial result."
+    elif message_text:
+        suffix = "" if message_text.endswith((".", "!", "?")) else "."
+        note = f"{message_text}{suffix}"
+    else:
+        note = None
     return post_result(post, "Retried", note=note)
 
 

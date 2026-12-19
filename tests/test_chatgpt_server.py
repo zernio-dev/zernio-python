@@ -504,6 +504,74 @@ async def test_retry_failed_post_surfaces_partial_207_message_and_error():
 
 
 @respx.mock
+async def test_retry_failed_post_marks_207_partial_without_error_field():
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            207,
+            json={"post": POST, "message": "Retry completed for some platforms"},
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial result" in summary
+    assert "Retry completed for some platforms" in summary
+    assert "Retried post post_1" in summary
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "api_message",
+    ["Post retry successful", "Post retry in progress"],
+)
+async def test_retry_failed_post_200_success_message_has_no_partial_prefix(
+    api_message: str,
+):
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "post": {**POST, "status": "published"},
+                "message": api_message,
+            },
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial" not in summary.lower()
+    assert summary.startswith(f"{api_message}. ")
+    assert "Retried post post_1" in summary
+
+
+@respx.mock
+async def test_retry_failed_post_200_with_top_level_error_reports_partial():
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "post": POST,
+                "message": "Post retry completed with issues",
+                "error": "Twitter rate limited",
+            },
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial result" in summary
+    assert "Post retry completed with issues" in summary
+    assert "API error: Twitter rate limited" in summary
+    assert "Retried post post_1" in summary
+
+
+@respx.mock
 async def test_best_time_returns_named_days_best_first():
     respx.get(f"{API}/v1/analytics/best-time").mock(
         return_value=httpx.Response(
