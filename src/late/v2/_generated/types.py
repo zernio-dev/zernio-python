@@ -4632,23 +4632,7 @@ class AdAccountAdRequestSitelinksItem(TypedDict, total=False):
 
 
 class AdAccountAdRequestStructuredSnippetsItem(TypedDict, total=False):
-    header: Required[
-        Literal[
-            "Amenities",
-            "Brands",
-            "Courses",
-            "Degree programs",
-            "Destinations",
-            "Featured hotels",
-            "Insurance coverage",
-            "Models",
-            "Neighborhoods",
-            "Service catalog",
-            "Shows",
-            "Styles",
-            "Types",
-        ]
-    ]
+    header: Required[GoogleStructuredSnippetHeader]
     values: Required[list[str]]
 
 
@@ -27576,14 +27560,9 @@ class CreateAdAccountExtensionAssetsBodyOption2(TypedDict, total=False):
     assets: Required[list[AdAccountAdRequestSitelinksItem]]
 
 
-class CreateAdAccountExtensionAssetsBodyOption3AssetsItem(TypedDict, total=False):
-    header: Required[GoogleStructuredSnippetHeader]
-    values: Required[list[str]]
-
-
 class CreateAdAccountExtensionAssetsBodyOption3(TypedDict, total=False):
     type: Required[Literal["structuredSnippets"]]
-    assets: Required[list[CreateAdAccountExtensionAssetsBodyOption3AssetsItem]]
+    assets: Required[list[AdAccountAdRequestStructuredSnippetsItem]]
 
 
 class CreateAdAccountExtensionAssetsBodyOption4(TypedDict, total=False):
@@ -27613,7 +27592,7 @@ class UpdateAdAccountExtensionAssetsBodyUpdatesItem(TypedDict, total=False):
     sitelinkAsset: UpdateAdAccountExtensionAssetsBodyUpdatesItemSitelinkAsset
     finalUrls: list[str]
     calloutAsset: UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset
-    structuredSnippetAsset: CreateAdAccountExtensionAssetsBodyOption3AssetsItem
+    structuredSnippetAsset: AdAccountAdRequestStructuredSnippetsItem
     callAsset: AdAccountAdRequestCallAssetsItem
 
 
@@ -28905,7 +28884,7 @@ class UpdateAssetGroupListingGroupFiltersBody(TypedDict, total=False):
 class CreateAdSetAssetsBody(TypedDict, total=False):
     sitelinks: list[AdAccountAdRequestSitelinksItem]
     callouts: list[str]
-    structuredSnippets: list[CreateAdAccountExtensionAssetsBodyOption3AssetsItem]
+    structuredSnippets: list[AdAccountAdRequestStructuredSnippetsItem]
     callAssets: list[AdAccountAdRequestCallAssetsItem]
     images: list[str]
     connectionId: str
@@ -28972,7 +28951,7 @@ class UpdateCampaignConversionGoalsBody(TypedDict, total=False):
 class CreateCampaignAssetsBody(TypedDict, total=False):
     sitelinks: list[AdAccountAdRequestSitelinksItem]
     callouts: list[str]
-    structuredSnippets: list[CreateAdAccountExtensionAssetsBodyOption3AssetsItem]
+    structuredSnippets: list[AdAccountAdRequestStructuredSnippetsItem]
     callAssets: list[AdAccountAdRequestCallAssetsItem]
     images: list[str]
     businessName: str
@@ -38336,8 +38315,6 @@ FacebookBlockedUser: TypeAlias = DefaultDestination
 GoogleBusinessFoodMenu: TypeAlias = dict[str, JsonValue]
 GoogleBusinessVoiceOfMerchantState: TypeAlias = dict[str, JsonValue]
 GoogleBusinessVerificationOption: TypeAlias = dict[str, JsonValue]
-LeadFormRequest: TypeAlias = LeadFormRequestOption1 | LeadFormRequestOption2
-TargetingSpec: TypeAlias = AdAccountAdRequestTargeting
 GoogleStructuredSnippetHeader: TypeAlias = Literal[
     "Amenities",
     "Brands",
@@ -38819,6 +38796,8 @@ GoogleStructuredSnippetHeader: TypeAlias = Literal[
     "C\u1ea5p b\u1eb1ng",
     "Kh\u00e1ch s\u1ea1n n\u1ed5i b\u1eadt",
 ]
+LeadFormRequest: TypeAlias = LeadFormRequestOption1 | LeadFormRequestOption2
+TargetingSpec: TypeAlias = AdAccountAdRequestTargeting
 AdAudienceRequest: TypeAlias = (
     AdAudienceRequestOption1
     | AdAudienceRequestOption2
@@ -41822,7 +41801,6 @@ __all__ = [
     "CreateAdAccountExtensionAssetsBodyOption1",
     "CreateAdAccountExtensionAssetsBodyOption2",
     "CreateAdAccountExtensionAssetsBodyOption3",
-    "CreateAdAccountExtensionAssetsBodyOption3AssetsItem",
     "CreateAdAccountExtensionAssetsBodyOption4",
     "CreateAdAccountExtensionAssetsQuery",
     "CreateAdAccountExtensionAssetsResponse",
