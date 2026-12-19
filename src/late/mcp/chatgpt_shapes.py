@@ -333,16 +333,12 @@ SHAPED_LISTINGS: dict[str, ShapedListing] = {
     "schedule_post": ShapedListing(
         "Schedule a post",
         "Use this when the user wants a post published later at a specific time on one or more of "
-        "their connected accounts. Before calling it, use list_social_accounts and show the user "
-        "the exact account names and platforms, final post text, date, time and timezone (an "
-        "explicit UTC offset is also valid). Ask the user to confirm those exact details and call "
-        "this tool only after they confirm. Pass account_ids for the accounts the user selected. "
-        "A timezone is required; if it is missing or unclear, ask the user and do not schedule. "
-        "The post stays editable and cancellable until that time. Media is attached from public "
-        "URLs. For publishing right now use publish_post_now instead; for a text-only check use "
-        "validate_post.",
+        "their connected accounts. The post stays editable and cancellable until that time. "
+        "Requires the text, the account_ids from list_social_accounts and the time. Media is "
+        "attached from public URLs. For publishing right now use publish_post_now instead; for a "
+        "text-only check use validate_post.",
         tool_annotations(
-            read_only=False, destructive=True, open_world=True, idempotent=False
+            read_only=False, destructive=False, open_world=True, idempotent=False
         ),
     ),
     "publish_post_now": ShapedListing(
@@ -490,8 +486,11 @@ def created_post_verb(status: str) -> str:
     return _CREATE_VERBS.get(status, "Created")
 
 
-def post_result(post: Post, verb: str) -> ToolResult:
-    return tool_result(PostResult(post=post), describe_post(post, verb))
+def post_result(post: Post, verb: str, *, note: str | None = None) -> ToolResult:
+    summary = describe_post(post, verb)
+    if note:
+        summary = f"{note} {summary}"
+    return tool_result(PostResult(post=post), summary)
 
 
 def validation_result(result: ValidationResult) -> ToolResult:

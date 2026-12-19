@@ -143,8 +143,7 @@ async def test_every_tool_is_fully_annotated_for_review():
     }
     public_writes = {n for n, t in by_name.items() if t.annotations.open_world_hint}
     assert public_writes == {"schedule_post", "publish_post_now", "retry_failed_post"}
-    # Scheduling commits a future public post, so it requires confirmation just like immediate publish.
-    assert by_name["schedule_post"].annotations.destructive_hint is True
+    assert by_name["schedule_post"].annotations.destructive_hint is False
     assert by_name["publish_post_now"].annotations.destructive_hint is True
 
 
@@ -461,6 +460,30 @@ async def test_api_errors_surface_the_api_message_not_a_stack_trace():
     result = await _call("get_post", post_id="missing")
     assert result.is_error
     assert result.content[0].text == "Post not found"
+
+
+@respx.mock
+async def test_retry_failed_post_surfaces_partial_207_message_and_error():
+    retry = respx.post(f"{API}/v1/posts/post_1/retry").mock(
+        return_value=httpx.Response(
+            207,
+            json={
+                "post": POST,
+                "message": "Retry completed for some platforms",
+                "error": "LinkedIn needs reconnection",
+            },
+        )
+    )
+
+    result = await _call("retry_failed_post", post_id="post_1")
+
+    assert retry.called
+    assert not result.is_error
+    summary = result.content[0].text
+    assert "partial result" in summary
+    assert "Retry completed for some platforms" in summary
+    assert "API error: LinkedIn needs reconnection" in summary
+    assert "Retried post post_1" in summary
 
 
 @respx.mock

@@ -610,7 +610,22 @@ async def retry_failed_post(
     post_id: str = Field(description="Zernio post id of a failed post"),
 ) -> ToolResult:
     data = await _api("POST", f"/v1/posts/{post_id}/retry")
-    return post_result(_shape_post(data["post"], await _usernames([data["post"]])), "Retried")
+    post = _shape_post(data["post"], await _usernames([data["post"]]))
+    details = []
+    message = data.get("message")
+    error = data.get("error")
+    if message:
+        details.append(str(message))
+    if error:
+        if isinstance(error, dict):
+            error = error.get("message") or error.get("code") or str(error)
+        details.append(f"API error: {error}")
+    note = (
+        f"Retry returned a partial result: {' '.join(details)}."
+        if details
+        else None
+    )
+    return post_result(post, "Retried", note=note)
 
 
 @chatgpt_mcp.tool(
