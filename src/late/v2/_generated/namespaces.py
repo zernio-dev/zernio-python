@@ -1979,6 +1979,7 @@ class TrackingNamespace:
     def create_tracking_custom_conversion(
         self,
         *,
+        query: t.CreateTrackingCustomConversionQuery | None = None,
         body: t.CreateTrackingCustomConversionBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateTrackingCustomConversionResponse:
@@ -1986,6 +1987,7 @@ class TrackingNamespace:
             "t.CreateTrackingCustomConversionResponse",
             self._transport.send(
                 operation_id="createTrackingCustomConversion",
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -1994,6 +1996,7 @@ class TrackingNamespace:
     async def acreate_tracking_custom_conversion(
         self,
         *,
+        query: t.CreateTrackingCustomConversionQuery | None = None,
         body: t.CreateTrackingCustomConversionBody,
         **options: Unpack[CallOptions],
     ) -> t.CreateTrackingCustomConversionResponse:
@@ -2001,6 +2004,7 @@ class TrackingNamespace:
             "t.CreateTrackingCustomConversionResponse",
             await self._transport.asend(
                 operation_id="createTrackingCustomConversion",
+                query=query,
                 body=body,
                 options=options,
             ),
@@ -2084,12 +2088,15 @@ class TrackingNamespace:
         custom_conversion_id: str,
         query: t.DeleteTrackingCustomConversionQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteTrackingCustomConversion",
-            path={"customConversionId": custom_conversion_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteTrackingCustomConversionResponse:
+        return cast(
+            "t.DeleteTrackingCustomConversionResponse",
+            self._transport.send(
+                operation_id="deleteTrackingCustomConversion",
+                path={"customConversionId": custom_conversion_id},
+                query=query,
+                options=options,
+            ),
         )
 
     async def adelete_tracking_custom_conversion(
@@ -2098,12 +2105,15 @@ class TrackingNamespace:
         custom_conversion_id: str,
         query: t.DeleteTrackingCustomConversionQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteTrackingCustomConversion",
-            path={"customConversionId": custom_conversion_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteTrackingCustomConversionResponse:
+        return cast(
+            "t.DeleteTrackingCustomConversionResponse",
+            await self._transport.asend(
+                operation_id="deleteTrackingCustomConversion",
+                path={"customConversionId": custom_conversion_id},
+                query=query,
+                options=options,
+            ),
         )
 
     def list_tracking_tags(
@@ -12070,22 +12080,30 @@ class AdsNamespace:
         )
 
     def create_ad_account(
-        self, *, body: t.CreateAdAccountBody, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.CreateAdAccountQuery | None = None,
+        body: t.CreateAdAccountBody,
+        **options: Unpack[CallOptions],
     ) -> t.CreateAdAccountResponse:
         return cast(
             "t.CreateAdAccountResponse",
             self._transport.send(
-                operation_id="createAdAccount", body=body, options=options
+                operation_id="createAdAccount", query=query, body=body, options=options
             ),
         )
 
     async def acreate_ad_account(
-        self, *, body: t.CreateAdAccountBody, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.CreateAdAccountQuery | None = None,
+        body: t.CreateAdAccountBody,
+        **options: Unpack[CallOptions],
     ) -> t.CreateAdAccountResponse:
         return cast(
             "t.CreateAdAccountResponse",
             await self._transport.asend(
-                operation_id="createAdAccount", body=body, options=options
+                operation_id="createAdAccount", query=query, body=body, options=options
             ),
         )
 
@@ -13420,12 +13438,15 @@ class AdsNamespace:
         prediction_id: str,
         query: t.DeleteAdAccountRfPredictionQuery | None = None,
         **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteAdAccountRfPrediction",
-            path={"adAccountId": ad_account_id, "predictionId": prediction_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteAdAccountRfPredictionResponse:
+        return cast(
+            "t.DeleteAdAccountRfPredictionResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountRfPrediction",
+                path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+                query=query,
+                options=options,
+            ),
         )
 
     async def adelete_ad_account_rf_prediction(
@@ -13435,12 +13456,15 @@ class AdsNamespace:
         prediction_id: str,
         query: t.DeleteAdAccountRfPredictionQuery | None = None,
         **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteAdAccountRfPrediction",
-            path={"adAccountId": ad_account_id, "predictionId": prediction_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteAdAccountRfPredictionResponse:
+        return cast(
+            "t.DeleteAdAccountRfPredictionResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountRfPrediction",
+                path={"adAccountId": ad_account_id, "predictionId": prediction_id},
+                query=query,
+                options=options,
+            ),
         )
 
     def create_ad_account_rf_reservation(
@@ -14161,12 +14185,15 @@ class AdsNamespace:
         catalog_id: str,
         query: t.DeleteCatalogQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteCatalog",
-            path={"catalogId": catalog_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteCatalogResponse:
+        return cast(
+            "t.DeleteCatalogResponse",
+            self._transport.send(
+                operation_id="deleteCatalog",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
         )
 
     async def adelete_catalog(
@@ -14175,12 +14202,15 @@ class AdsNamespace:
         catalog_id: str,
         query: t.DeleteCatalogQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteCatalog",
-            path={"catalogId": catalog_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteCatalogResponse:
+        return cast(
+            "t.DeleteCatalogResponse",
+            await self._transport.asend(
+                operation_id="deleteCatalog",
+                path={"catalogId": catalog_id},
+                query=query,
+                options=options,
+            ),
         )
 
     def list_catalog_products(
@@ -14372,12 +14402,15 @@ class AdsNamespace:
         product_id: str,
         query: t.DeleteCatalogProductQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteCatalogProduct",
-            path={"catalogId": catalog_id, "productId": product_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteCatalogProductResponse:
+        return cast(
+            "t.DeleteCatalogProductResponse",
+            self._transport.send(
+                operation_id="deleteCatalogProduct",
+                path={"catalogId": catalog_id, "productId": product_id},
+                query=query,
+                options=options,
+            ),
         )
 
     async def adelete_catalog_product(
@@ -14387,12 +14420,15 @@ class AdsNamespace:
         product_id: str,
         query: t.DeleteCatalogProductQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteCatalogProduct",
-            path={"catalogId": catalog_id, "productId": product_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteCatalogProductResponse:
+        return cast(
+            "t.DeleteCatalogProductResponse",
+            await self._transport.asend(
+                operation_id="deleteCatalogProduct",
+                path={"catalogId": catalog_id, "productId": product_id},
+                query=query,
+                options=options,
+            ),
         )
 
     def list_catalog_product_sets(
@@ -14736,12 +14772,15 @@ class AdsNamespace:
         product_set_id: str,
         query: t.DeleteCatalogProductSetQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="deleteCatalogProductSet",
-            path={"catalogId": catalog_id, "productSetId": product_set_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteCatalogProductSetResponse:
+        return cast(
+            "t.DeleteCatalogProductSetResponse",
+            self._transport.send(
+                operation_id="deleteCatalogProductSet",
+                path={"catalogId": catalog_id, "productSetId": product_set_id},
+                query=query,
+                options=options,
+            ),
         )
 
     async def adelete_catalog_product_set(
@@ -14751,12 +14790,15 @@ class AdsNamespace:
         product_set_id: str,
         query: t.DeleteCatalogProductSetQuery,
         **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deleteCatalogProductSet",
-            path={"catalogId": catalog_id, "productSetId": product_set_id},
-            query=query,
-            options=options,
+    ) -> t.DeleteCatalogProductSetResponse:
+        return cast(
+            "t.DeleteCatalogProductSetResponse",
+            await self._transport.asend(
+                operation_id="deleteCatalogProductSet",
+                path={"catalogId": catalog_id, "productSetId": product_set_id},
+                query=query,
+                options=options,
+            ),
         )
 
     def list_ad_account_images(

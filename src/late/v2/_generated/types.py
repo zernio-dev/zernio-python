@@ -5644,6 +5644,12 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "bid_strategy",
             "shared_budget",
             "ad_account",
+            "catalog",
+            "catalog_product",
+            "catalog_feed",
+            "product_set",
+            "rf_prediction",
+            "custom_conversion",
         ]
     ]
     id: Required[str | None]
@@ -5667,6 +5673,7 @@ class AdChangeSummary(TypedDict, total=False):
     platform: Required[str]
     target: Required[AdChangeSummaryTargetOption1 | None]
     creates: Required[bool]
+    changedSinceCheck: Required[bool]
     job: Required[PostTrackingCompletedWebhookDataObjectOption1Option2 | None]
     result: Required[JsonValue]
     error: Required[AdChangeSummaryErrorOption1 | None]
@@ -6814,6 +6821,12 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "bid_strategy",
             "shared_budget",
             "ad_account",
+            "catalog",
+            "catalog_product",
+            "catalog_feed",
+            "product_set",
+            "rf_prediction",
+            "custom_conversion",
         ]
     ]
     id: Required[str | None]
@@ -6856,6 +6869,7 @@ class AdChange(TypedDict, total=False):
     platform: Required[str]
     target: Required[AdChangeTargetOption1 | None]
     creates: Required[bool]
+    changedSinceCheck: Required[bool]
     job: Required[AdChangeJobOption1 | None]
     result: Required[JsonValue]
     error: Required[ConnectionWarning | None]
@@ -9166,6 +9180,7 @@ class AdChangeSummaryOutput(TypedDict, total=False):
     platform: Required[str]
     target: Required[AdChangeTargetOption1 | None]
     creates: Required[bool]
+    changedSinceCheck: Required[bool]
     job: Required[AdChangeJobOption1 | None]
     result: Required[JsonValue]
     error: Required[ConnectionWarning | None]
@@ -25788,7 +25803,7 @@ class CreateAdAccountBodyOption2(TypedDict, total=False):
     timeZone: Required[str]
 
 
-class CreateAdAccountResponse(TypedDict, total=False):
+class CreateAdAccountResponseOption1(TypedDict, total=False):
     platform: Literal["google"]
     adAccountId: str
     businessId: str
@@ -26692,6 +26707,7 @@ class ListAccountCatalogsResponse(TypedDict, total=False):
 
 class CreateCatalogQuery(TypedDict, total=False):
     catalogAccountId: str
+    stage: Literal["true", "false"]
 
 
 class CreateCatalogBody(TypedDict, total=False):
@@ -26722,6 +26738,12 @@ class CreateCatalogBody(TypedDict, total=False):
 class GetCatalogQuery(TypedDict, total=False):
     accountId: Required[str]
     catalogAccountId: str
+
+
+class DeleteCatalogQuery(TypedDict, total=False):
+    accountId: Required[str]
+    catalogAccountId: str
+    stage: Literal["true", "false"]
 
 
 class ListCatalogProductsQuery(TypedDict, total=False):
@@ -26827,7 +26849,7 @@ class CreateCatalogProductSetBody(TypedDict, total=False):
     filter: Required[dict[str, JsonValue]]
 
 
-class CreateCatalogProductSetResponse(TypedDict, total=False):
+class CreateCatalogProductSetResponseOption1(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
     productCount: Required[float]
@@ -30876,6 +30898,10 @@ class GetWhatsAppBlockedUserResponse(TypedDict, total=False):
     waId: Required[str]
     blocked: Required[bool]
     syncedAt: Required[str | None]
+
+
+class GetWhatsAppCommerceSettingsQuery(TypedDict, total=False):
+    catalogAccountId: str
 
 
 class GetWhatsAppCommerceSettingsResponse(TypedDict, total=False):
@@ -37954,7 +37980,7 @@ class CreateTrackingCustomConversionBody(TypedDict, total=False):
     defaultConversionValue: float
 
 
-class CreateTrackingCustomConversionResponse(TypedDict, total=False):
+class CreateTrackingCustomConversionResponseOption1(TypedDict, total=False):
     id: Required[str]
     adAccountId: Required[str]
     name: Required[str | None]
@@ -39356,7 +39382,9 @@ GetManagedAdBudgetResponse: TypeAlias = ManagedAdBudget
 GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
 UpdateAdUrlTagsResponse: TypeAlias = GetAdUrlTagsResponse | AdChange
 ListAdAccountsItem: TypeAlias = ListAdAccountsResponseDataItem
+CreateAdAccountQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreateAdAccountBody: TypeAlias = CreateAdAccountBodyOption1 | CreateAdAccountBodyOption2
+CreateAdAccountResponse: TypeAlias = CreateAdAccountResponseOption1 | AdChange
 ListAdAccountAdsItem: TypeAlias = ListAdAccountAdsResponseDataItem
 CreateAdAccountAdBody: TypeAlias = AdAccountAdRequest
 CreateAdAccountAdResponse: TypeAlias = AdCreateJob | AdChange
@@ -39404,13 +39432,14 @@ CreateAdAccountSupplyForecastResponse: TypeAlias = (
     CreateAdAccountReachEstimateResponseOption1
     | CreateAdAccountSupplyForecastResponseOption2
 )
-CreateAdAccountRfPredictionQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateAdAccountRfPredictionResponse: TypeAlias = AdAccountRfPrediction
+CreateAdAccountRfPredictionQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountRfPredictionResponse: TypeAlias = AdAccountRfPrediction | AdChange
 GetAdAccountRfPredictionQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountRfPredictionResponse: TypeAlias = AdAccountRfPrediction
-DeleteAdAccountRfPredictionQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateAdAccountRfReservationQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateAdAccountRfReservationResponse: TypeAlias = AdAccountRfReservation
+DeleteAdAccountRfPredictionQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountRfPredictionResponse: TypeAlias = AdChange
+CreateAdAccountRfReservationQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountRfReservationResponse: TypeAlias = AdAccountRfReservation | AdChange
 CreateAdAccountPreviewQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAccountInstagramPostsItem: TypeAlias = ListAccountInstagramPostsResponseDataItem
 AllowPostBoostResponse: TypeAlias = ListPostBoostAccessResponseDataItem
@@ -39421,22 +39450,26 @@ CreatePartnershipPermissionResponse: TypeAlias = (
     ListPartnershipPermissionsResponseDataItem | AdChange
 )
 ListAdAccountInstagramIdentitiesQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateCatalogResponse: TypeAlias = MetaCatalog
+CreateCatalogResponse: TypeAlias = MetaCatalog | AdChange
 GetCatalogResponse: TypeAlias = MetaCatalog
-DeleteCatalogQuery: TypeAlias = GetCatalogQuery
+DeleteCatalogResponse: TypeAlias = AdChange
 ListCatalogProductsItem: TypeAlias = MetaCatalogProduct
-CreateCatalogProductQuery: TypeAlias = GetCatalogQuery
-CreateCatalogProductResponse: TypeAlias = MetaCatalogProduct
+CreateCatalogProductQuery: TypeAlias = DeleteCatalogQuery
+CreateCatalogProductResponse: TypeAlias = MetaCatalogProduct | AdChange
 GetCatalogProductQuery: TypeAlias = GetCatalogQuery
 GetCatalogProductResponse: TypeAlias = MetaCatalogProduct
-UpdateCatalogProductQuery: TypeAlias = GetCatalogQuery
-UpdateCatalogProductResponse: TypeAlias = MetaCatalogProduct
-DeleteCatalogProductQuery: TypeAlias = GetCatalogQuery
+UpdateCatalogProductQuery: TypeAlias = DeleteCatalogQuery
+UpdateCatalogProductResponse: TypeAlias = MetaCatalogProduct | AdChange
+DeleteCatalogProductQuery: TypeAlias = DeleteCatalogQuery
+DeleteCatalogProductResponse: TypeAlias = AdChange
 ListCatalogProductSetsQuery: TypeAlias = GetCatalogQuery
-CreateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
+CreateCatalogProductSetQuery: TypeAlias = DeleteCatalogQuery
+CreateCatalogProductSetResponse: TypeAlias = (
+    CreateCatalogProductSetResponseOption1 | AdChange
+)
 ListCatalogFeedsQuery: TypeAlias = GetCatalogQuery
-CreateCatalogFeedQuery: TypeAlias = GetCatalogQuery
-CreateCatalogFeedResponse: TypeAlias = MetaProductFeed
+CreateCatalogFeedQuery: TypeAlias = DeleteCatalogQuery
+CreateCatalogFeedResponse: TypeAlias = MetaProductFeed | AdChange
 GetCatalogBatchQuery: TypeAlias = GetCatalogQuery
 GetCatalogBatchResponse: TypeAlias = MetaCatalogBatch
 CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
@@ -39444,9 +39477,12 @@ ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
 CreateCatalogFeedUploadBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
 CreateCatalogFeedUploadResponse: TypeAlias = AdChangeJobOption1
-UpdateCatalogProductSetQuery: TypeAlias = GetCatalogQuery
-UpdateCatalogProductSetResponse: TypeAlias = CreateCatalogProductSetResponse
-DeleteCatalogProductSetQuery: TypeAlias = GetCatalogQuery
+UpdateCatalogProductSetQuery: TypeAlias = DeleteCatalogQuery
+UpdateCatalogProductSetResponse: TypeAlias = (
+    CreateCatalogProductSetResponseOption1 | AdChange
+)
+DeleteCatalogProductSetQuery: TypeAlias = DeleteCatalogQuery
+DeleteCatalogProductSetResponse: TypeAlias = AdChange
 ListAdAccountImagesResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountImagesItem: TypeAlias = JsonValue
 CreateAdAccountImageQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -39667,7 +39703,7 @@ GetConnectionMetaCampaignResponse: TypeAlias = ConnectionMetaCampaign
 GetConnectionMetaAdSetQuery: TypeAlias = GetConnectionMetaCampaignQuery
 GetConnectionMetaAdSetResponse: TypeAlias = ConnectionMetaAdSet
 ValidateAdAccountBody: TypeAlias = CreateAdAccountBodyOption2
-ValidateAdAccountResponse: TypeAlias = CreateAdAccountResponse
+ValidateAdAccountResponse: TypeAlias = CreateAdAccountResponseOption1
 ListBusinessesQuery: TypeAlias = ListOAuthAppsQuery
 ListBusinessesItem: TypeAlias = ListBusinessesResponseDataItem
 AssignPageUserQuery: TypeAlias = UpdateAdUrlTagsQuery
@@ -40003,11 +40039,10 @@ ListWhatsAppFlowResponsesItem: TypeAlias = WhatsAppFlowResponse
 ListWhatsAppBlockedUsersQuery: TypeAlias = ListOAuthAppsQuery
 ListWhatsAppBlockedUsersItem: TypeAlias = ListWhatsAppBlockedUsersResponseDataItem
 UnblockWhatsAppUsersBody: TypeAlias = BlockWhatsAppUsersBody
-GetWhatsAppCommerceSettingsQuery: TypeAlias = CreateCatalogQuery
 UpdateWhatsAppCommerceSettingsResponse: TypeAlias = GetWhatsAppCommerceSettingsResponse
-ListWhatsAppCatalogsQuery: TypeAlias = CreateCatalogQuery
+ListWhatsAppCatalogsQuery: TypeAlias = GetWhatsAppCommerceSettingsQuery
 LinkWhatsAppCatalogResponse: TypeAlias = ListWhatsAppCatalogsResponse
-UnlinkWhatsAppCatalogQuery: TypeAlias = CreateCatalogQuery
+UnlinkWhatsAppCatalogQuery: TypeAlias = GetWhatsAppCommerceSettingsQuery
 UnlinkWhatsAppCatalogResponse: TypeAlias = DeletedResource
 ListWhatsAppAccountEventsQuery: TypeAlias = ListOAuthAppsQuery
 ListWhatsAppAccountEventsItem: TypeAlias = ListWhatsAppAccountEventsResponseDataItem
@@ -40624,15 +40659,20 @@ ListTrackingCustomConversionsQuery: TypeAlias = ListTrackingGoalsQuery
 ListTrackingCustomConversionsItem: TypeAlias = (
     ListTrackingCustomConversionsResponseDataItem
 )
+CreateTrackingCustomConversionQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreateTrackingCustomConversionResponse: TypeAlias = (
+    CreateTrackingCustomConversionResponseOption1 | AdChange
+)
 GetTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
 GetTrackingCustomConversionResponse: TypeAlias = (
     ListTrackingCustomConversionsResponseDataItem
 )
-UpdateTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
+UpdateTrackingCustomConversionQuery: TypeAlias = UpdateTrackingDestinationQuery
 UpdateTrackingCustomConversionResponse: TypeAlias = (
-    ListTrackingCustomConversionsResponseDataItem
+    ListTrackingCustomConversionsResponseDataItem | AdChange
 )
-DeleteTrackingCustomConversionQuery: TypeAlias = GetTrackingDestinationQuery
+DeleteTrackingCustomConversionQuery: TypeAlias = UpdateTrackingDestinationQuery
+DeleteTrackingCustomConversionResponse: TypeAlias = AdChange
 ListTrackingTagsItem: TypeAlias = ListTrackingTagsResponseDataItem
 CreateTrackingTagResponse: TypeAlias = ListTrackingTagsResponseDataItem
 GetTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
@@ -41842,12 +41882,14 @@ __all__ = [
     "CreateAdAccountPreviewQuery",
     "CreateAdAccountPreviewResponse",
     "CreateAdAccountPreviewResponsePreviewsItem",
+    "CreateAdAccountQuery",
     "CreateAdAccountReachEstimateBody",
     "CreateAdAccountReachEstimateQuery",
     "CreateAdAccountReachEstimateResponse",
     "CreateAdAccountReachEstimateResponseOption1",
     "CreateAdAccountReachEstimateResponseOption2",
     "CreateAdAccountResponse",
+    "CreateAdAccountResponseOption1",
     "CreateAdAccountRfPredictionBody",
     "CreateAdAccountRfPredictionQuery",
     "CreateAdAccountRfPredictionResponse",
@@ -42042,6 +42084,7 @@ __all__ = [
     "CreateCatalogProductSetBody",
     "CreateCatalogProductSetQuery",
     "CreateCatalogProductSetResponse",
+    "CreateCatalogProductSetResponseOption1",
     "CreateCatalogQuery",
     "CreateCatalogResponse",
     "CreateCollaborationInviteResponseBody",
@@ -42386,7 +42429,9 @@ __all__ = [
     "CreateTrackingConversionActionQuery",
     "CreateTrackingConversionActionResponse",
     "CreateTrackingCustomConversionBody",
+    "CreateTrackingCustomConversionQuery",
     "CreateTrackingCustomConversionResponse",
+    "CreateTrackingCustomConversionResponseOption1",
     "CreateTrackingCustomGoalBody",
     "CreateTrackingCustomGoalQuery",
     "CreateTrackingCustomGoalResponse",
@@ -42604,6 +42649,7 @@ __all__ = [
     "DeleteAdAccountNegativeKeywordListQuery",
     "DeleteAdAccountNegativeKeywordListResponse",
     "DeleteAdAccountRfPredictionQuery",
+    "DeleteAdAccountRfPredictionResponse",
     "DeleteAdAccountUserInvitationApprovalQuery",
     "DeleteAdAccountUserInvitationApprovalResponse",
     "DeleteAdAccountUserInvitationQuery",
@@ -42650,8 +42696,11 @@ __all__ = [
     "DeleteCampaignQuery",
     "DeleteCampaignResponse",
     "DeleteCatalogProductQuery",
+    "DeleteCatalogProductResponse",
     "DeleteCatalogProductSetQuery",
+    "DeleteCatalogProductSetResponse",
     "DeleteCatalogQuery",
+    "DeleteCatalogResponse",
     "DeleteCollectionMetafieldsBody",
     "DeleteCollectionMetafieldsResponse",
     "DeleteCollectionResponse",
@@ -42729,6 +42778,7 @@ __all__ = [
     "DeleteTrackingConversionActionQuery",
     "DeleteTrackingConversionActionResponse",
     "DeleteTrackingCustomConversionQuery",
+    "DeleteTrackingCustomConversionResponse",
     "DeleteTrackingCustomGoalQuery",
     "DeleteTrackingCustomGoalResponse",
     "DeleteTrackingDestinationQuery",
