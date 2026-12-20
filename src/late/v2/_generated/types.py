@@ -20874,6 +20874,9 @@ class TiktokPostLegErrorOption1(TypedDict, total=False):
 class TiktokPostLegPlatformErrorOption1(TypedDict, total=False):
     code: Required[float | None]
     subcode: Required[float | None]
+    reason: str | None
+    publishId: str | None
+    requestId: str | None
     message: Required[str | None]
 
 
