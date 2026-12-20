@@ -20890,13 +20890,24 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=False,
         )
     )
-    def api_keys_list_api_keys() -> str:
+    def api_keys_list_api_keys(
+        status: Literal["active", "revoked", "all"] | None = None,
+        include_revoked: bool = False,
+    ) -> str:
         """List keys
 
-        Returns API keys with a preview only, not the full key value. For a regular team member this is their own keys; for the team owner this is every team member's keys, each carrying a `createdBy` field."""
+        Returns API keys with a preview only, not the full key value. By default revoked keys are omitted; pass `includeRevoked=true`, `status=revoked`, or `status=all` to include them.
+
+        For a regular team member this is their own keys; for the team owner this is every team member's keys, each carrying a `createdBy` field.
+
+        Args:
+            status: Filter keys by status. When omitted, returns all non-revoked keys unless includeRevoked is true. Takes precedence over includeRevoked.
+            include_revoked: When true, includes revoked keys alongside active keys. Ignored when status is set."""
         client = _get_client()
         try:
-            response = client.api_keys.list_api_keys()
+            response = client.api_keys.list_api_keys(
+                status=status, include_revoked=include_revoked
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -20982,16 +20993,21 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def api_keys_delete_api_key(key_id: str) -> str:
+    def api_keys_delete_api_key(key_id: str, revoke_only: bool = False) -> str:
         """Delete key
 
-        Permanently revokes and deletes an API key. The team owner can revoke any team member's key; a non-owner member can only revoke their own.
+        Permanently deletes an API key (active or already revoked). Deleting an active key revokes it immediately before removing it. Pass `revokeOnly=true` to revoke an active key while keeping its revocation record.
+
+        The team owner can delete any team member's key; a non-owner member can only delete their own. Keys outside the caller's team return 404.
 
         Args:
-            key_id: (required)"""
+            key_id: (required)
+            revoke_only: When true, revokes an active key and keeps its revocation record instead of deleting the key permanently."""
         client = _get_client()
         try:
-            response = client.api_keys.delete_api_key(key_id=key_id)
+            response = client.api_keys.delete_api_key(
+                key_id=key_id, revoke_only=revoke_only
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e

@@ -41638,22 +41638,36 @@ class ApiKeysNamespace:
         )
 
     def delete_api_key(
-        self, *, key_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        key_id: str,
+        query: t.DeleteApiKeyQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteApiKeyResponse:
         return cast(
             "t.DeleteApiKeyResponse",
             self._transport.send(
-                operation_id="deleteApiKey", path={"keyId": key_id}, options=options
+                operation_id="deleteApiKey",
+                path={"keyId": key_id},
+                query=query,
+                options=options,
             ),
         )
 
     async def adelete_api_key(
-        self, *, key_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        key_id: str,
+        query: t.DeleteApiKeyQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.DeleteApiKeyResponse:
         return cast(
             "t.DeleteApiKeyResponse",
             await self._transport.asend(
-                operation_id="deleteApiKey", path={"keyId": key_id}, options=options
+                operation_id="deleteApiKey",
+                path={"keyId": key_id},
+                query=query,
+                options=options,
             ),
         )
 

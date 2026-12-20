@@ -103,9 +103,17 @@ class ApiKeysResource:
         """Verify credential"""
         return self._client._get("/v1/auth/verify")
 
-    def list_api_keys(self) -> dict[str, Any]:
+    def list_api_keys(
+        self, *, status: str | None = None, include_revoked: bool | None = False
+    ) -> dict[str, Any]:
         """List keys"""
-        return self._client._get("/v1/api-keys")
+        params = self._build_query(
+            {
+                "status": status,
+                "includeRevoked": include_revoked,
+            }
+        )
+        return self._client._get("/v1/api-keys", params=params)
 
     def create_api_key(
         self,
@@ -132,17 +140,32 @@ class ApiKeysResource:
         )
         return self._client._post("/v1/api-keys", data=payload)
 
-    def delete_api_key(self, key_id: str) -> dict[str, Any]:
+    def delete_api_key(
+        self, key_id: str, *, revoke_only: bool | None = False
+    ) -> dict[str, Any]:
         """Delete key"""
-        return self._client._delete(f"/v1/api-keys/{key_id}")
+        params = self._build_query(
+            {
+                "revokeOnly": revoke_only,
+            }
+        )
+        return self._client._delete(f"/v1/api-keys/{key_id}", params=params)
 
     async def averify_credential(self) -> dict[str, Any]:
         """Verify credential (async)"""
         return await self._client._aget("/v1/auth/verify")
 
-    async def alist_api_keys(self) -> dict[str, Any]:
+    async def alist_api_keys(
+        self, *, status: str | None = None, include_revoked: bool | None = False
+    ) -> dict[str, Any]:
         """List keys (async)"""
-        return await self._client._aget("/v1/api-keys")
+        params = self._build_query(
+            {
+                "status": status,
+                "includeRevoked": include_revoked,
+            }
+        )
+        return await self._client._aget("/v1/api-keys", params=params)
 
     async def acreate_api_key(
         self,
@@ -169,6 +192,13 @@ class ApiKeysResource:
         )
         return await self._client._apost("/v1/api-keys", data=payload)
 
-    async def adelete_api_key(self, key_id: str) -> dict[str, Any]:
+    async def adelete_api_key(
+        self, key_id: str, *, revoke_only: bool | None = False
+    ) -> dict[str, Any]:
         """Delete key (async)"""
-        return await self._client._adelete(f"/v1/api-keys/{key_id}")
+        params = self._build_query(
+            {
+                "revokeOnly": revoke_only,
+            }
+        )
+        return await self._client._adelete(f"/v1/api-keys/{key_id}", params=params)

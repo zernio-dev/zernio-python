@@ -17695,6 +17695,11 @@ class ApiKey(TypedDict, total=False):
     expiresAt: Required[str | None]
     createdAt: Required[str | None]
     createdBy: Required[ApiKeyCreatedByOption1 | None]
+    revokedReason: Required[
+        Literal["user", "left", "removed", "admin", "security"] | None
+    ]
+    revokedAt: Required[str | None]
+    revokedBy: Required[DefaultDestination | None]
 
 
 class CreatedApiKey(TypedDict, total=False):
@@ -17713,6 +17718,11 @@ class CreatedApiKey(TypedDict, total=False):
     expiresAt: Required[str | None]
     createdAt: Required[str | None]
     createdBy: Required[ApiKeyCreatedByOption1 | None]
+    revokedReason: Required[
+        Literal["user", "left", "removed", "admin", "security"] | None
+    ]
+    revokedAt: Required[str | None]
+    revokedBy: Required[DefaultDestination | None]
     key: Required[str]
 
 
@@ -36041,6 +36051,7 @@ class ListApiKeysQuery(TypedDict, total=False):
     cursor: str
     workspaceId: str
     userId: str
+    status: Literal["active", "revoked", "all"]
 
 
 class ListApiKeysResponse(TypedDict, total=False):
@@ -36075,6 +36086,10 @@ class CreateApiKeyBody(TypedDict, total=False):
         ]
     ]
     workspaceId: str
+
+
+class DeleteApiKeyQuery(TypedDict, total=False):
+    revokeOnly: bool
 
 
 class GetUsageQuery(TypedDict, total=False):
@@ -42666,6 +42681,7 @@ __all__ = [
     "DeleteAdSetQuery",
     "DeleteAdSetResponse",
     "DeleteAiProviderResponse",
+    "DeleteApiKeyQuery",
     "DeleteApiKeyResponse",
     "DeleteAssetGroupQuery",
     "DeleteAssetGroupResponse",
