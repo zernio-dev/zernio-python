@@ -863,6 +863,61 @@ class _AccountTarget:
     displayName: str = ""
 
 
+def _raw_platform_str(value: Any) -> str:
+    """Return a platform value as its raw string without strict enum validation."""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if hasattr(value, "value"):
+        return str(value.value)
+    return str(value)
+
+
+def _list_accounts(
+    client: Late,
+    *,
+    profile_id: str | None = None,
+    platform: str | None = None,
+    search: str | None = None,
+    limit: int | None = None,
+    cursor: str | None = None,
+) -> tuple[list[_AccountTarget], str | None]:
+    """Read a page from GET /v1/accounts without strict platform-enum validation.
+
+    The API can return accounts on platforms added after this SDK's generated
+    SocialAccount enum was built. Reading the raw JSON keeps unknown platforms
+    with their raw platform string instead of failing the whole list.
+    """
+    params = client.accounts._build_params(
+        profile_id=profile_id,
+        platform=platform,
+        search=search,
+        limit=limit,
+        cursor=cursor,
+    )
+    data = client._get("/v1/accounts", params=params or None)
+    raw_accounts = data.get("accounts") if isinstance(data, dict) else None
+    accounts: list[_AccountTarget] = []
+    if isinstance(raw_accounts, list):
+        for item in raw_accounts:
+            if not isinstance(item, dict):
+                continue
+            accounts.append(
+                _AccountTarget(
+                    field_id=str(item.get("_id") or ""),
+                    platform=_raw_platform_str(item.get("platform")),
+                    username=str(item.get("username") or ""),
+                    displayName=str(item.get("displayName") or ""),
+                )
+            )
+    pagination = data.get("pagination") if isinstance(data, dict) else None
+    next_cursor = (
+        pagination.get("nextCursor") if isinstance(pagination, dict) else None
+    )
+    return accounts, next_cursor
+
+
 def _next_cursor(response: Any) -> str | None:
     return getattr(response.pagination, "nextCursor", None)
 
@@ -895,8 +950,8 @@ def _connect_hint(platforms: list[str], profile_id: str = "") -> str:
 def _no_account_message(client: Late, platform: str, profile_id: str) -> str:
     if not profile_id:
         return f"No {platform} account connected. {_connect_hint([platform])}"
-    pool = client.accounts.list(profile_id=profile_id, limit=_ACCOUNTS_PAGE_SIZE).accounts or []
-    available = sorted({_platform_str(a.platform) for a in pool if a.platform})
+    pool, _ = _list_accounts(client, profile_id=profile_id, limit=_ACCOUNTS_PAGE_SIZE)
+    available = sorted({a.platform for a in pool if a.platform})
     return (
         f"No {platform} account in profile {profile_id}. "
         f"Available platforms: {', '.join(available) or '(none)'}. "
@@ -942,12 +997,12 @@ def _resolve_account(
     if account_id:
         return _AccountTarget(field_id=account_id, platform=platform_l)
 
-    response = client.accounts.list(
+    matching, next_cursor = _list_accounts(
+        client,
         profile_id=profile_id or None,
         platform=platform_l,
         limit=_ACCOUNT_CANDIDATES_SHOWN,
     )
-    matching = response.accounts or []
 
     if not matching:
         if platform_l not in _POSTING_PLATFORMS:
@@ -967,7 +1022,7 @@ def _resolve_account(
         truncated = (
             f"\nThese are only the first {len(matching)}. Call accounts_list with "
             f"platform={platform_l} and search or profile_id to find the right one."
-            if _next_cursor(response)
+            if next_cursor
             else ""
         )
         raise ValueError(
@@ -992,26 +1047,25 @@ def accounts_list(
     cursor: str = "",
 ) -> str:
     client = _get_client()
-    response = client.accounts.list(
+    accounts, next_cursor = _list_accounts(
+        client,
         profile_id=profile_id or None,
         platform=platform.lower() or None,
         search=search.strip() or None,
         limit=max(1, min(limit, _ACCOUNTS_MAX_PAGE_SIZE)),
         cursor=cursor or None,
     )
-    accounts = response.accounts or []
 
     if not accounts:
         if platform or profile_id or search or cursor:
             return "No accounts match these filters."
         return f"No accounts connected. {_connect_hint([])}"
 
-    next_cursor = _next_cursor(response)
     heading = "Showing" if next_cursor or cursor else "Found"
     lines = [f"{heading} {len(accounts)} connected account(s):\n"]
     for acc in accounts:
         username = acc.username or acc.displayName or acc.field_id
-        lines.append(f"- {_platform_str(acc.platform)}: {username} (ID: {acc.field_id})")
+        lines.append(f"- {acc.platform}: {username} (ID: {acc.field_id})")
 
     if next_cursor:
         lines.append(
@@ -1080,8 +1134,9 @@ def accounts_get(platform: str = "", account_id: str = "") -> str:
     if account_id:
         return _account_by_id(client, account_id, platform_l)
 
-    response = client.accounts.list(platform=platform_l, limit=_ACCOUNT_CANDIDATES_SHOWN)
-    matching = response.accounts or []
+    matching, next_cursor = _list_accounts(
+        client, platform=platform_l, limit=_ACCOUNT_CANDIDATES_SHOWN
+    )
     if not matching:
         if platform_l not in _POSTING_PLATFORMS:
             return (
@@ -1091,7 +1146,7 @@ def accounts_get(platform: str = "", account_id: str = "") -> str:
         return f"No {platform_l} account connected. {_connect_hint([platform_l])}"
     if len(matching) > 1:
         listing = "; ".join(f"{a.field_id} ({_account_name(a)})" for a in matching)
-        if _next_cursor(response):
+        if next_cursor:
             return (
                 f"More than {len(matching)} {platform_l} accounts; the first {len(matching)}: "
                 f"{listing}. Narrow with accounts_list (platform={platform_l}, search or "
@@ -1102,7 +1157,7 @@ def accounts_get(platform: str = "", account_id: str = "") -> str:
             f"Call accounts_get with account_id set to one of them."
         )
     acc = matching[0]
-    return _account_details(_platform_str(acc.platform), acc.username or "", acc.field_id)
+    return _account_details(acc.platform, acc.username or "", acc.field_id)
 
 
 # ============================================================================
