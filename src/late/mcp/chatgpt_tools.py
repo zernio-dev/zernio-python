@@ -13,6 +13,8 @@ import inspect
 import re
 from typing import TYPE_CHECKING, Any
 
+from fastmcp.tools import Tool
+
 from late.mcp.generated_tools import TOOL_OAUTH_SCOPES, register_generated_tools
 
 if TYPE_CHECKING:
@@ -223,25 +225,482 @@ DESCRIPTION_LEADS = {
         "message or call that person, or update the workflow's webhooks and CRM, "
         "so confirm with the user before calling."
     ),
-    "ad_campaigns_create_standalone_ad": (
-        "Spends the user's ad budget: anything the call does not create PAUSED "
-        "(status, or campaign_status / ad_set_status / ad_status) goes live and "
-        "starts spending once the platform approves it. Confirm the ad account, "
-        "budget, schedule, targeting and creative with the user before calling; "
-        "validate_only (Meta, TikTok, ChatGPT ads, Google Performance Max and "
-        "Demand Gen) checks it first without creating anything."
-    ),
-    "ad_campaigns_update_ad_campaign_status": (
-        "Resuming restarts spending the user's ad budget and pausing stops "
-        "delivery (Trade Desk: pause only). Confirm the campaign and the new "
-        "status with the user before calling."
-    ),
     "accounts_delete_account": (
         "Disconnects the social account: its analytics history is deleted at once, "
         "and after a 1-hour grace window the account and its scheduled posts are "
         "removed for good (reconnecting it at zernio.com within that hour restores "
         "them). Confirm the account with the user before calling."
     ),
+}
+
+# Full factual descriptions for generated tools whose OpenAPI reference text
+# carries imperative instructions, unexposed REST paths, or truncated parameter
+# walls that trigger OpenAI continuous-review holds.
+DESCRIPTION_OVERRIDES = {
+    "ad_campaigns_update_ad_campaign_status": (
+        "Pause or resume a campaign\n\n"
+        "Pauses or resumes an existing ad campaign on the user's connected ad "
+        "account without changing the individual on/off switches of its ad sets "
+        "or ads. Resuming restarts ad budget spend and live delivery; pausing "
+        "stops delivery. On The Trade Desk, only pausing is supported and pauses "
+        "all enabled ad groups in the campaign.\n\n"
+        "When stage is true, the change is staged in Zernio without modifying "
+        "the ad network (supported on Meta, Google, TikTok, X, Snapchat, and "
+        "Reddit). Repeating a request with the same idempotency_key within 24 "
+        "hours returns the original result instead of repeating the update."
+    ),
+    "ad_campaigns_create_standalone_ad": (
+        "Create standalone ad\n\n"
+        "Creates a paid ad on the user's connected ad account with user-supplied "
+        "creative, budget, schedule, and targeting, either creating a new "
+        "campaign and ad set or attaching the ad to an existing campaign or ad "
+        "set.\n\n"
+        "Side effects: creates billable ad entities on the external ad network "
+        "and spends the user's ad budget once approved unless created in PAUSED "
+        "status via status, campaign_status, ad_set_status, or ad_status. Google "
+        "Performance Max, Google Demand Gen, and The Trade Desk campaigns are "
+        "created paused by default.\n\n"
+        "Preview and retry behavior: when validate_only is true, the request is "
+        "validated without creating ad entities (supported on Meta, TikTok, "
+        "OpenAI, and Google Performance Max and Demand Gen). When stage is true, "
+        "the creation is staged in Zernio without writing to the ad network "
+        "(supported on Meta and Google). Identical calls within 24 hours, or "
+        "retries sharing an idempotency_key, return the original result rather "
+        "than creating a duplicate ad."
+    ),
+}
+
+# Factual, non-imperative parameter descriptions applied to inputSchema for the
+# overridden tools so OpenAPI reference imperatives and REST paths do not leak
+# into the schema reviewed by OpenAI.
+PARAM_DESCRIPTION_OVERRIDES: dict[str, dict[str, str]] = {
+    "ad_campaigns_update_ad_campaign_status": {
+        "campaign_id": "Platform campaign ID (required).",
+        "status": (
+            "Target campaign status: active to resume delivery or paused to "
+            "stop delivery (required)."
+        ),
+        "platform": "Ad platform where the campaign runs (required).",
+        "account_id": (
+            "Optional Zernio Meta Ads or Facebook connection ID for updating an "
+            "unsynced Meta Ads Manager campaign by numeric Meta ID; ignored when "
+            "Zernio already tracks the campaign."
+        ),
+        "stage": (
+            "Optional boolean. When true, stages the status change in Zernio "
+            "without writing to the ad network (supported on Meta, Google, "
+            "TikTok, X, Snapchat, and Reddit; unsupported with an unsynced Meta "
+            "account_id)."
+        ),
+        "idempotency_key": (
+            "Optional client-generated deduplication key (up to 255 characters). "
+            "Repeating a request with the same key within 24 hours returns the "
+            "original result instead of repeating the status change."
+        ),
+    },
+    "ad_campaigns_create_standalone_ad": {
+        "account_id": "Zernio ad account connection ID (required).",
+        "ad_account_id": "Platform ad account ID (required).",
+        "stage": (
+            "Optional boolean. When true, stages the creation in Zernio without "
+            "writing to the ad network (Meta and Google only)."
+        ),
+        "name": (
+            "Optional base name for the created ad; defaults to a UTC timestamp "
+            "name when omitted."
+        ),
+        "campaign_name": (
+            "Optional exact campaign name for Meta, Reddit, Google, and Apple "
+            "Ads; ignored when joining an existing campaign or ad set."
+        ),
+        "ad_set_name": (
+            "Optional exact ad set or ad group name for Meta, Reddit, Google, "
+            "and Apple Ads."
+        ),
+        "ad_name": "Optional Meta ad name overriding the base name.",
+        "tracking": (
+            "Optional conversion tracking configuration such as a Meta or Reddit "
+            "pixel ID and URL parameters."
+        ),
+        "goal": (
+            "Optional campaign objective (for example traffic, conversions, or "
+            "lead_generation); inferred when omitted."
+        ),
+        "smart_targeting": (
+            "Optional TikTok Smart Targeting configuration for ad group delivery."
+        ),
+        "optimization_goal": "Optional platform-specific ad set optimization goal.",
+        "billing_event": (
+            "Optional Meta ad set billing event; defaults to IMPRESSIONS."
+        ),
+        "buying_type": (
+            "Meta buying type: AUCTION (default) or RESERVED for Reach and "
+            "Frequency campaigns."
+        ),
+        "rf_prediction_id": (
+            "Optional Meta Reach and Frequency prediction ID for RESERVED "
+            "buying_type campaigns."
+        ),
+        "promotion": "Reserved optional object for Meta promotion metadata.",
+        "creative_features": (
+            "Optional Meta creative enhancement features applied to new creatives."
+        ),
+        "catalog_format": (
+            "Optional Meta catalog template creative format for catalog ads."
+        ),
+        "catalog_intro_cards": (
+            "Optional Meta static intro cards displayed before catalog carousel items."
+        ),
+        "message_extensions": (
+            "Optional Meta messaging add-ons attached to new creatives."
+        ),
+        "multi_advertiser": (
+            "Optional Meta multi-advertiser placement preference (OPT_IN or OPT_OUT)."
+        ),
+        "ai_disclosure": (
+            "Optional Meta disclosure indicating whether ad media was created "
+            "or edited with AI (OPT_IN or OPT_OUT)."
+        ),
+        "website_only": (
+            "Optional Meta boolean restricting creative links to website "
+            "destinations only."
+        ),
+        "allow_comments": (
+            "Optional Reddit boolean controlling whether comments are enabled "
+            "on the ad post; defaults to true."
+        ),
+        "retry_on_server_error": (
+            "Optional Meta boolean controlling automatic retry on transient "
+            "upstream server errors."
+        ),
+        "validate_only": (
+            "Optional boolean. When true, validates the request without creating "
+            "ad entities (Meta, TikTok, OpenAI, and Google Performance Max and "
+            "Demand Gen)."
+        ),
+        "budget_amount": (
+            "Optional budget amount in whole currency units (for example 50 for "
+            "$50.00), not minor units."
+        ),
+        "budget_type": (
+            "Optional budget cadence: daily (default when budget_amount is "
+            "provided) or lifetime."
+        ),
+        "status": (
+            "Optional initial publish state for created entities: ACTIVE or "
+            "PAUSED. Defaults to ACTIVE on most platforms; Google Performance "
+            "Max, Demand Gen, and The Trade Desk default to PAUSED."
+        ),
+        "campaign_status": (
+            "Optional initial status (ACTIVE or PAUSED) for the new campaign "
+            "alone, overriding status."
+        ),
+        "ad_set_status": (
+            "Optional initial status (ACTIVE or PAUSED) for the new ad set or "
+            "ad group alone, overriding status."
+        ),
+        "ad_status": (
+            "Optional initial status (ACTIVE or PAUSED) for the new ad alone, "
+            "overriding status."
+        ),
+        "budget_level": (
+            "Optional Meta budget level selecting adset or campaign budget."
+        ),
+        "currency": (
+            "Optional ISO 4217 currency code for Meta; resolved from the ad "
+            "account when omitted."
+        ),
+        "headline": "Optional primary ad headline text.",
+        "long_headline": (
+            "Optional long headline for Google Display or secondary description "
+            "for LinkedIn traffic ads."
+        ),
+        "body": "Optional primary ad body copy.",
+        "description": "Optional Meta link description shown below the headline.",
+        "bodies": (
+            "Optional Meta Multiple Text Options list of 1 to 5 primary text "
+            "variations."
+        ),
+        "headlines": (
+            "Optional Meta Multiple Text Options headline variations paired "
+            "with bodies."
+        ),
+        "descriptions": (
+            "Optional Meta Multiple Text Options link description variations "
+            "paired with bodies and headlines."
+        ),
+        "call_to_action": "Optional call-to-action button label.",
+        "link_url": "Optional destination landing page URL for the ad.",
+        "call_to_action_link": (
+            "Optional Meta map destination URL for GET_DIRECTIONS buttons."
+        ),
+        "lead_gen_form_id": (
+            "Optional lead generation form ID attached to lead_generation ads."
+        ),
+        "image_url": (
+            "Optional public image URL for single-image creatives; mutually "
+            "exclusive with video."
+        ),
+        "images": (
+            "Optional landscape and square image assets for Google Responsive "
+            "Display Ads."
+        ),
+        "video": (
+            "Optional video asset configuration for single-video ads on Meta, "
+            "LinkedIn, and Reddit; mutually exclusive with image_url."
+        ),
+        "creatives": (
+            "Optional Meta multi-creative list creating multiple ads under one "
+            "new campaign and ad set."
+        ),
+        "ad_set_id": (
+            "Optional existing ad set ID to attach a single new ad to without "
+            "creating a new campaign or ad set."
+        ),
+        "existing_campaign_id": (
+            "Optional existing campaign ID under which new ad sets and ads are created."
+        ),
+        "phone_number": (
+            "Optional business display phone number in E.164 format for Meta "
+            "click-to-call ads attached to an existing ad set."
+        ),
+        "existing_creative_id": (
+            "Optional existing Meta ad creative ID reused instead of building a "
+            "new creative."
+        ),
+        "business_name": (
+            "Optional business name displayed on Google Responsive Display Ads."
+        ),
+        "board_id": "Optional Pinterest board ID for the ad pin.",
+        "organization_id": (
+            "Optional LinkedIn Company Page organization ID authoring the "
+            "sponsored content."
+        ),
+        "targeting": "Optional nested audience targeting specification object.",
+        "countries": (
+            "Optional list of ISO 3166-1 alpha-2 country codes; defaults to "
+            "['US'] when no other geographic targeting is provided."
+        ),
+        "country_groups": (
+            "Optional Meta continent or trade-bloc geographic targeting codes."
+        ),
+        "cities": (
+            "Optional city-level geographic targeting entries for Meta, Google, "
+            "and TikTok."
+        ),
+        "regions": (
+            "Optional state or province geographic targeting entries for Meta, "
+            "Google, and TikTok."
+        ),
+        "age_min": "Optional minimum audience age for ad targeting.",
+        "age_max": "Optional maximum audience age for ad targeting.",
+        "interests": ("Optional interest targeting entities from ad targeting search."),
+        "zips": "Optional postal or ZIP code geographic targeting entries.",
+        "metros": (
+            "Optional metro-area (DMA) geographic targeting entries for Meta "
+            "and TikTok."
+        ),
+        "custom_locations": (
+            "Optional Meta point-radius (latitude/longitude) geographic "
+            "targeting areas."
+        ),
+        "behaviors": (
+            "Optional audience behavior targeting entities for Meta, TikTok, "
+            "and LinkedIn."
+        ),
+        "work_positions": "Optional Meta job-title audience targeting entities.",
+        "work_employers": "Optional Meta employer audience targeting entities.",
+        "work_industries": "Optional Meta industry audience targeting entities.",
+        "income_tier": (
+            "Optional household-income targeting tier for Meta, TikTok, and Google."
+        ),
+        "languages": (
+            "Optional list of target audience language codes (for example "
+            "['en', 'es'])."
+        ),
+        "placements": (
+            "Optional Meta manual ad placement settings; automatic placements "
+            "are used when omitted."
+        ),
+        "saved_targeting_id": (
+            "Optional ID of a saved targeting audience stored in Zernio."
+        ),
+        "meta_saved_audience_id": (
+            "Optional ID of an existing Meta Ads Manager saved audience."
+        ),
+        "raw_targeting": (
+            "Optional Meta-native targeting specification object for advanced "
+            "Meta ad set targeting."
+        ),
+        "special_ad_categories": (
+            "Optional regulatory special ad category declarations (such as "
+            "housing, employment, or credit) required by ad platforms."
+        ),
+        "special_ad_category_country": (
+            "Optional list of two-letter ISO country codes to which Meta "
+            "special_ad_categories apply."
+        ),
+        "regional_regulated_categories": (
+            "Optional Meta regional regulatory compliance categories required "
+            "for certain countries."
+        ),
+        "regional_regulation_identities": (
+            "Optional Meta verified beneficiary and payer identity IDs for "
+            "regional_regulated_categories."
+        ),
+        "end_date": (
+            "Optional ISO 8601 end timestamp; defaults to 7 days after start "
+            "for lifetime budgets."
+        ),
+        "start_date": (
+            "Optional ISO 8601 start timestamp; delivery begins upon approval "
+            "when omitted."
+        ),
+        "page_id": (
+            "Optional Meta Facebook Page ID the ad runs as; defaults to the "
+            "connected Page."
+        ),
+        "instagram_account_id": (
+            "Optional Instagram Business Account ID the Meta ad is delivered as."
+        ),
+        "dynamic_creative": (
+            "Optional Meta Dynamic Creative asset pool configuration."
+        ),
+        "carousel_cards": "Optional list of carousel card creatives.",
+        "optimize_card_order": (
+            "Optional Meta boolean enabling automatic carousel card ordering "
+            "when carousel_cards are provided."
+        ),
+        "default_locale": (
+            "Optional Meta default copy locale (for example en or pt_BR) used "
+            "with translations."
+        ),
+        "translations": (
+            "Optional Meta multi-language ad copy and media translations."
+        ),
+        "placement_assets": (
+            "Optional Meta per-placement image or video asset assignments."
+        ),
+        "audience_id": "Optional custom audience ID for ad targeting.",
+        "campaign_type": (
+            "Optional Google campaign type (display, search, pmax, or "
+            "demand_gen); defaults to display on new campaigns."
+        ),
+        "location_targeting_type": (
+            "Optional Google campaign location matching mode (presence or "
+            "presence_or_interest)."
+        ),
+        "asset_group": ("Optional Google Performance Max asset group configuration."),
+        "merchant_center": (
+            "Optional Google Merchant Center link for Performance Max campaigns."
+        ),
+        "demand_gen": "Optional Google Demand Gen ad group and creative settings.",
+        "keywords": (
+            "Optional search keyword targeting entries for Google Search, "
+            "Microsoft Ads, Amazon, and Apple Ads."
+        ),
+        "negative_keywords": (
+            "Optional ad-group negative keywords for Google Search, Microsoft "
+            "Ads, Amazon, and Apple Ads."
+        ),
+        "campaign_negative_keywords": (
+            "Optional campaign-level negative keywords for Google Search, "
+            "Microsoft Ads, Amazon, and Apple Ads."
+        ),
+        "additional_headlines": (
+            "Optional extra headline assets for Google Responsive Search Ads."
+        ),
+        "additional_descriptions": (
+            "Optional extra description assets for Google Responsive Search Ads."
+        ),
+        "sitelinks": ("Optional Google Search campaign-level sitelink extensions."),
+        "callouts": (
+            "Optional Google Search short callout text extensions (max 25 "
+            "characters each)."
+        ),
+        "structured_snippets": (
+            "Optional Google Search structured snippet extensions."
+        ),
+        "call_assets": (
+            "Optional Google Search business call extension phone numbers."
+        ),
+        "advantage_audience": (
+            "Optional Meta Advantage audience toggle (false/0 disabled, "
+            "true/1 enabled)."
+        ),
+        "attribution_spec": (
+            "Optional Meta ad set conversion attribution window specification."
+        ),
+        "gender": ("Audience gender targeting: all (default), male, or female."),
+        "bid_strategy": (
+            "Optional legacy bid strategy field; platform_specific_data is "
+            "preferred for new configurations."
+        ),
+        "bid_amount": (
+            "Optional legacy bid cap amount; platform_specific_data is "
+            "preferred for new configurations."
+        ),
+        "roas_average_floor": (
+            "Optional legacy minimum ROAS target; platform_specific_data is "
+            "preferred for new configurations."
+        ),
+        "portfolio_bid_strategy_id": (
+            "Optional existing Google Search or Display portfolio bid strategy ID."
+        ),
+        "target_impression_share": (
+            "Optional Google Search target impression share bidding settings."
+        ),
+        "manual_cpc": ("Optional manual cost-per-click bidding settings with maxCpc."),
+        "network_settings": (
+            "Optional Google Search network partner distribution settings for "
+            "new campaigns."
+        ),
+        "value_rule_set_id": ("Optional Meta value rule set ID for bid adjustments."),
+        "value_rules_applied": ("Optional Meta boolean enabling applied value rules."),
+        "platform_specific_data": (
+            "Optional platform-specific configuration fields matched to the "
+            "account's ad platform."
+        ),
+        "dsa_beneficiary": (
+            "Optional legal entity benefiting from the ad, for EU Digital "
+            "Services Act advertiser disclosure."
+        ),
+        "dsa_payor": (
+            "Optional legal entity paying for the ad, for EU Digital Services "
+            "Act advertiser disclosure."
+        ),
+        "brand_identity": ("Optional TikTok synthetic brand identity configuration."),
+        "identity_id": "Optional advertiser identity profile ID.",
+        "identity_type": (
+            "Optional TikTok identity attribution type (TT_USER, "
+            "CUSTOMIZED_USER, or BC_AUTH_TT)."
+        ),
+        "smart_plus": (
+            "Optional TikTok Upgraded Smart+ automated campaign configuration."
+        ),
+        "user_os": (
+            "Optional Meta audience targeting filter for mobile operating systems."
+        ),
+        "user_device": (
+            "Optional Meta audience targeting filter for mobile device models."
+        ),
+        "is_skadnetwork_attribution": (
+            "Optional immutable Meta flag marking an iOS 14+ SKAdNetwork app "
+            "promotion campaign."
+        ),
+        "campaign_attribution": (
+            "Optional Meta ad set attribution model (SKADNETWORK or AEM)."
+        ),
+        "promoted_object": (
+            "Optional promoted object metadata such as a Meta Pixel ID or app "
+            "identifier."
+        ),
+        "idempotency_key": (
+            "Optional client-generated deduplication key (up to 255 characters). "
+            "Repeating a request with the same key within 24 hours returns the "
+            "original result instead of creating a duplicate ad."
+        ),
+    },
 }
 
 
@@ -342,13 +801,33 @@ class _ListedToolsOnly:
                     "x-oauth-scopes; regenerate from a spec that has them"
                 )
             meta = {"securitySchemes": [{"type": "oauth2", "scopes": scopes}]}
-            description = _with_lead(
+            description = DESCRIPTION_OVERRIDES.get(fn.__name__) or _with_lead(
                 fn.__name__, concise_description(fn.__doc__ or fn.__name__)
             )
             annotations = _hints_for(fn.__name__, kwargs.pop("annotations"))
-            self._server.tool(
-                meta=meta, description=description, annotations=annotations, **kwargs
-            )(fn)
+            param_overrides = PARAM_DESCRIPTION_OVERRIDES.get(fn.__name__)
+            if param_overrides is not None:
+                tool = Tool.from_function(
+                    fn,
+                    meta=meta,
+                    description=description,
+                    annotations=annotations,
+                    run_in_thread=True,
+                    **kwargs,
+                )
+                for param_name, schema in tool.parameters.get("properties", {}).items():
+                    if param_name in param_overrides:
+                        schema["description"] = param_overrides[param_name]
+                    else:
+                        schema.pop("description", None)
+                self._server.add_tool(tool)
+            else:
+                self._server.tool(
+                    meta=meta,
+                    description=description,
+                    annotations=annotations,
+                    **kwargs,
+                )(fn)
             return fn
 
         return register

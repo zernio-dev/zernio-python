@@ -9,6 +9,7 @@ before a scope existed must be asked to re-link rather than fail.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -22,6 +23,8 @@ from late.mcp.chatgpt_server import CHATGPT_SCOPES, chatgpt_mcp
 from late.mcp.chatgpt_tools import (
     CHATGPT_GENERATED_TOOLS,
     DESCRIPTION_LEADS,
+    DESCRIPTION_OVERRIDES,
+    PARAM_DESCRIPTION_OVERRIDES,
     WAVE_1,
     WAVE_2,
     WRITE_EFFECTS,
@@ -263,7 +266,9 @@ async def test_a_link_without_the_tools_scope_is_asked_to_relink(monkeypatch):
     text = result.content[0].text
     # One line, the problem and the fix: every area the link lacks, inbox first.
     assert text.startswith(
-        "This connection can't use inbox and messages. " + RELINK + " inbox and messages"
+        "This connection can't use inbox and messages. "
+        + RELINK
+        + " inbox and messages"
     )
     assert "ads" in text and "\n" not in text
     assert "messaging:read" not in text
@@ -472,3 +477,111 @@ async def test_a_card_gate_402_hands_the_dashboard_link():
 
     assert result.is_error
     assert f"Give the user this link: {dashboard_url}" in result.content[0].text
+
+
+_IMPERATIVE_MODEL_INSTRUCTIONS = re.compile(
+    r"\b("
+    r"confirm\b[^.\n]*\bbefore calling|"
+    r"send true\b|"
+    r"apply it with\b|"
+    r"retry with\b|"
+    r"use a new key\b|"
+    r"pass an?\b|"
+    r"omit for\b|"
+    r"skip for\b|"
+    r"deprecated:\s*send\b|"
+    r"create one via\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected_params"),
+    [
+        (
+            "ad_campaigns_update_ad_campaign_status",
+            (
+                "campaign_id",
+                "status",
+                "platform",
+                "account_id",
+                "stage",
+                "idempotency_key",
+            ),
+        ),
+        (
+            "ad_campaigns_create_standalone_ad",
+            (
+                "account_id",
+                "ad_account_id",
+                "budget_amount",
+                "status",
+                "stage",
+                "validate_only",
+                "phone_number",
+                "dsa_beneficiary",
+                "idempotency_key",
+            ),
+        ),
+    ],
+)
+async def test_ad_write_tools_use_factual_non_imperative_descriptions_and_schemas(
+    name: str, expected_params: tuple[str, ...]
+):
+    assert DESCRIPTION_OVERRIDES.keys() <= set(CHATGPT_GENERATED_TOOLS)
+    assert PARAM_DESCRIPTION_OVERRIDES.keys() <= set(CHATGPT_GENERATED_TOOLS)
+
+    tool = (await _listed())[name]
+    hints = tool["annotations"]
+    assert hints["readOnlyHint"] is False
+    assert hints["destructiveHint"] is True
+    assert hints["openWorldHint"] is True
+
+    description = tool["description"]
+    assert not _IMPERATIVE_MODEL_INSTRUCTIONS.search(description), description
+    assert "/v1/" not in description, description
+    assert "..." not in description, description
+    assert "ad budget" in description
+
+    properties = tool["inputSchema"]["properties"]
+    for param in expected_params:
+        param_desc = properties[param].get("description", "")
+        assert param_desc, f"{name}.{param} missing description"
+    for param_name, schema in properties.items():
+        param_desc = schema.get("description", "")
+        assert not _IMPERATIVE_MODEL_INSTRUCTIONS.search(param_desc), (
+            f"{name}.{param_name}: {param_desc}"
+        )
+        assert "/v1/" not in param_desc, f"{name}.{param_name}: {param_desc}"
+        assert "..." not in param_desc, f"{name}.{param_name}: {param_desc}"
+
+
+async def test_overridden_ad_write_tools_still_call_the_api():
+    with respx.mock:
+        respx.put("https://api.test.com/v1/ads/campaigns/camp_1/status").mock(
+            return_value=httpx.Response(200, json={"status": "paused"})
+        )
+        respx.post("https://api.test.com/v1/ads/create").mock(
+            return_value=httpx.Response(200, json={"ad": {"id": "ad_1"}})
+        )
+        async with Client(chatgpt_mcp) as client:
+            status_result = await client.call_tool(
+                "ad_campaigns_update_ad_campaign_status",
+                {"campaign_id": "camp_1", "status": "paused", "platform": "facebook"},
+                raise_on_error=False,
+            )
+            create_result = await client.call_tool(
+                "ad_campaigns_create_standalone_ad",
+                {
+                    "account_id": "acc_1",
+                    "ad_account_id": "act_1",
+                    "validate_only": True,
+                },
+                raise_on_error=False,
+            )
+
+    assert not status_result.is_error
+    assert "paused" in status_result.content[0].text
+    assert not create_result.is_error
+    assert "ad_1" in create_result.content[0].text
