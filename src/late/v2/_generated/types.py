@@ -5661,11 +5661,27 @@ class AdChangeSummaryErrorOption1(TypedDict, total=False):
     message: Required[str]
 
 
+class AdChangeSummaryApprovalOption1(TypedDict, total=False):
+    requestedAt: Required[str]
+    reviewedBy: Required[str | None]
+    reviewedAt: Required[str | None]
+
+
 class AdChangeSummary(TypedDict, total=False):
     id: Required[str]
     object: Required[Literal["ad_change"]]
     operation: Required[str]
-    status: Required[Literal["staged", "confirming", "confirmed", "failed", "expired"]]
+    status: Required[
+        Literal[
+            "staged",
+            "pending_approval",
+            "confirming",
+            "confirmed",
+            "failed",
+            "rejected",
+            "expired",
+        ]
+    ]
     stale: Required[bool]
     adAccountId: Required[str | None]
     accountId: Required[str | None]
@@ -5679,6 +5695,7 @@ class AdChangeSummary(TypedDict, total=False):
     error: Required[AdChangeSummaryErrorOption1 | None]
     createdBy: Required[str]
     confirmedBy: Required[str | None]
+    approval: Required[AdChangeSummaryApprovalOption1 | None]
     createdAt: Required[str]
     expiresAt: Required[str]
     claimedAt: Required[str | None]
@@ -5698,6 +5715,36 @@ class AdChangeConfirmedWebhook(TypedDict, total=False):
 class AdChangeFailedWebhook(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_change.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdChangeStagedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class AdChangeApprovalRequestedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_change.approval_requested"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdChangeStagedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class AdChangeApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_change.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdChangeStagedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class AdChangeRejectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_change.rejected"]]
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[AdChangeStagedWebhookData]
@@ -6837,6 +6884,12 @@ class AdChangeJobOption1(TypedDict, total=False):
     id: Required[str]
 
 
+class AdChangeApprovalOption1(TypedDict, total=False):
+    requestedAt: Required[str]
+    reviewedBy: Required[str | None]
+    reviewedAt: Required[str | None]
+
+
 class AdChangeInput(TypedDict, total=False):
     params: Required[dict[str, str]]
     query: Required[dict[str, str | list[str]]]
@@ -6861,7 +6914,17 @@ class AdChange(TypedDict, total=False):
     id: Required[str]
     object: Required[Literal["ad_change"]]
     operation: Required[str]
-    status: Required[Literal["staged", "confirming", "confirmed", "failed", "expired"]]
+    status: Required[
+        Literal[
+            "staged",
+            "pending_approval",
+            "confirming",
+            "confirmed",
+            "failed",
+            "rejected",
+            "expired",
+        ]
+    ]
     stale: Required[bool]
     adAccountId: Required[str | None]
     accountId: Required[str | None]
@@ -6875,6 +6938,7 @@ class AdChange(TypedDict, total=False):
     error: Required[ConnectionWarning | None]
     createdBy: Required[str]
     confirmedBy: Required[str | None]
+    approval: Required[AdChangeApprovalOption1 | None]
     createdAt: Required[str]
     expiresAt: Required[str]
     claimedAt: Required[str | None]
@@ -9172,7 +9236,17 @@ class AdChangeSummaryOutput(TypedDict, total=False):
     id: Required[str]
     object: Required[Literal["ad_change"]]
     operation: Required[str]
-    status: Required[Literal["staged", "confirming", "confirmed", "failed", "expired"]]
+    status: Required[
+        Literal[
+            "staged",
+            "pending_approval",
+            "confirming",
+            "confirmed",
+            "failed",
+            "rejected",
+            "expired",
+        ]
+    ]
     stale: Required[bool]
     adAccountId: Required[str | None]
     accountId: Required[str | None]
@@ -9186,6 +9260,7 @@ class AdChangeSummaryOutput(TypedDict, total=False):
     error: Required[ConnectionWarning | None]
     createdBy: Required[str]
     confirmedBy: Required[str | None]
+    approval: Required[AdChangeApprovalOption1 | None]
     createdAt: Required[str]
     expiresAt: Required[str]
     claimedAt: Required[str | None]
@@ -18439,6 +18514,12 @@ class Workspace(TypedDict, total=False):
 class WorkspaceInboxSync(TypedDict, total=False):
     workspaceId: Required[str]
     enabled: Required[bool]
+
+
+class WorkspaceAdChangeApprovalUpdate(TypedDict, total=False):
+    workspaceId: Required[str]
+    enabled: Required[bool]
+    heldChanges: Required[float]
 
 
 class PostMediaItemInput(TypedDict, total=False):
@@ -28775,7 +28856,15 @@ class ListAdChangesQuery(TypedDict, total=False):
     accountId: str
     platform: str
     operation: str
-    status: Literal["staged", "confirming", "confirmed", "failed", "expired"]
+    status: Literal[
+        "staged",
+        "pending_approval",
+        "confirming",
+        "confirmed",
+        "failed",
+        "rejected",
+        "expired",
+    ]
     createdBy: str
 
 
@@ -28794,6 +28883,10 @@ class UpdateAdChangeBody(TypedDict, total=False):
 
 class RestageAdChangeBody(TypedDict, total=False):
     acknowledge: bool
+
+
+class ApproveAdChangeBody(TypedDict, total=False):
+    requestedAt: Required[str]
 
 
 class GetCampaignQuery(TypedDict, total=False):
@@ -35221,6 +35314,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_change.staged",
                 "ad_change.confirmed",
                 "ad_change.failed",
+                "ad_change.approval_requested",
+                "ad_change.approved",
+                "ad_change.rejected",
                 "conversation.referred",
                 "conversion.delivery_failed",
                 "conversion.delivered",
@@ -35451,6 +35547,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_change.staged",
             "ad_change.confirmed",
             "ad_change.failed",
+            "ad_change.approval_requested",
+            "ad_change.approved",
+            "ad_change.rejected",
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
@@ -35676,6 +35775,9 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "ad_change.staged",
         "ad_change.confirmed",
         "ad_change.failed",
+        "ad_change.approval_requested",
+        "ad_change.approved",
+        "ad_change.rejected",
         "conversation.referred",
         "conversion.delivery_failed",
         "conversion.delivered",
@@ -38919,6 +39021,7 @@ RcsSuggestion: TypeAlias = (
 ConversationReference: TypeAlias = AdChangeJobOption1
 ConversationLabel: TypeAlias = ErrorErrorDetailsOption11BusinessesItem
 LogExportLink: TypeAlias = SmsRegistrationLink
+WorkspaceAdChangeApproval: TypeAlias = WorkspaceInboxSync
 DestinationScheduledFor: TypeAlias = str
 WhatsAppPlatformOptions: TypeAlias = dict[str, JsonValue]
 FinishedJob: TypeAlias = (
@@ -39805,6 +39908,10 @@ ConfirmAdChangeResponse: TypeAlias = (
     | CampaignStatusChangeJob
 )
 RestageAdChangeResponse: TypeAlias = AdChange
+RequestAdChangeApprovalResponse: TypeAlias = AdChange
+ApproveAdChangeResponse: TypeAlias = AdChange
+RejectAdChangeBody: TypeAlias = ApproveAdChangeBody
+RejectAdChangeResponse: TypeAlias = AdChange
 GetCampaignResponse: TypeAlias = Campaign
 UpdateCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignResponse: TypeAlias = Campaign | AdChange
@@ -40511,6 +40618,9 @@ DeleteWorkspaceResponse: TypeAlias = Workspace
 GetWorkspaceInboxSyncResponse: TypeAlias = WorkspaceInboxSync
 UpdateWorkspaceInboxSyncBody: TypeAlias = UpdateBusinessAgentSettingsBodyRollout
 UpdateWorkspaceInboxSyncResponse: TypeAlias = WorkspaceInboxSync
+GetWorkspaceAdChangeApprovalResponse: TypeAlias = WorkspaceAdChangeApproval
+UpdateWorkspaceAdChangeApprovalBody: TypeAlias = UpdateBusinessAgentSettingsBodyRollout
+UpdateWorkspaceAdChangeApprovalResponse: TypeAlias = WorkspaceAdChangeApprovalUpdate
 ListPostsItem: TypeAlias = Post
 CreatePostResponse: TypeAlias = Post
 ValidatePostResponse: TypeAlias = PostValidation
@@ -40950,6 +41060,9 @@ __all__ = [
     "AdAudienceRequestOption9",
     "AdBoostJob",
     "AdChange",
+    "AdChangeApprovalOption1",
+    "AdChangeApprovalRequestedWebhook",
+    "AdChangeApprovedWebhook",
     "AdChangeConfirmationsJob",
     "AdChangeConfirmationsJobErrorsItem",
     "AdChangeConfirmationsJobErrorsItemDetails",
@@ -40961,10 +41074,12 @@ __all__ = [
     "AdChangeInput",
     "AdChangeJobOption1",
     "AdChangePreviewOption1",
+    "AdChangeRejectedWebhook",
     "AdChangeStagedWebhook",
     "AdChangeStagedWebhookData",
     "AdChangeStagedWebhookDataObjectOption2",
     "AdChangeSummary",
+    "AdChangeSummaryApprovalOption1",
     "AdChangeSummaryErrorOption1",
     "AdChangeSummaryOutput",
     "AdChangeSummaryTargetOption1",
@@ -41122,6 +41237,8 @@ __all__ = [
     "ApplyAdAccountRecommendationsQuery",
     "ApplyAdAccountRecommendationsResponse",
     "ApplyAdAccountRecommendationsResponseOption1",
+    "ApproveAdChangeBody",
+    "ApproveAdChangeResponse",
     "ApproveAutomationApprovalBody",
     "ApproveAutomationApprovalResponse",
     "ApproveCreatorCampaignDraftResponse",
@@ -43676,6 +43793,7 @@ __all__ = [
     "GetWhatsAppPricingAnalyticsResponse",
     "GetWhatsAppSdkConfigResponse",
     "GetWhatsAppTemplateResponse",
+    "GetWorkspaceAdChangeApprovalResponse",
     "GetWorkspaceInboxSyncResponse",
     "GetWorkspaceResponse",
     "GetXPricingResponse",
@@ -45095,6 +45213,8 @@ __all__ = [
     "RegisterWhatsAppNumberBody",
     "RegisterWhatsAppNumberResponse",
     "ReinstateCreatorCampaignParticipantResponse",
+    "RejectAdChangeBody",
+    "RejectAdChangeResponse",
     "RejectAutomationApprovalBody",
     "RejectAutomationApprovalResponse",
     "RejectCreatorCampaignDraftBody",
@@ -45147,6 +45267,7 @@ __all__ = [
     "ReplaceStoreMenuResponse",
     "ReplyToEmailMessageBody",
     "ReplyToEmailMessageResponse",
+    "RequestAdChangeApprovalResponse",
     "RequestCreatorCampaignDraftRevisionBody",
     "RequestCreatorCampaignDraftRevisionBodyCommentsItem",
     "RequestCreatorCampaignDraftRevisionResponse",
@@ -45976,6 +46097,8 @@ __all__ = [
     "UpdateWhatsAppGroupResponse",
     "UpdateWhatsAppTemplateBody",
     "UpdateWhatsAppTemplateResponse",
+    "UpdateWorkspaceAdChangeApprovalBody",
+    "UpdateWorkspaceAdChangeApprovalResponse",
     "UpdateWorkspaceBody",
     "UpdateWorkspaceInboxSyncBody",
     "UpdateWorkspaceInboxSyncResponse",
@@ -46171,6 +46294,8 @@ __all__ = [
     "WorkflowRunStartedWebhook",
     "WorkflowRunStartedWebhookData",
     "Workspace",
+    "WorkspaceAdChangeApproval",
+    "WorkspaceAdChangeApprovalUpdate",
     "WorkspaceBilling",
     "WorkspaceInboxSync",
     "XBookmark",

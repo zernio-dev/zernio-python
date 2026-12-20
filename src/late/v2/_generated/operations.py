@@ -1561,6 +1561,15 @@ OPERATIONS: dict[str, OperationSpec] = {
     "restageAdChange": OperationSpec(
         method="POST", path="/ads/changes/{changeId}/restage"
     ),
+    "requestAdChangeApproval": OperationSpec(
+        method="POST", path="/ads/changes/{changeId}/request-approval"
+    ),
+    "approveAdChange": OperationSpec(
+        method="POST", path="/ads/changes/{changeId}/approve"
+    ),
+    "rejectAdChange": OperationSpec(
+        method="POST", path="/ads/changes/{changeId}/reject"
+    ),
     "getCampaign": OperationSpec(method="GET", path="/campaigns/{campaignId}"),
     "updateCampaign": OperationSpec(method="PATCH", path="/campaigns/{campaignId}"),
     "deleteCampaign": OperationSpec(method="DELETE", path="/campaigns/{campaignId}"),
@@ -3516,6 +3525,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateWorkspaceInboxSync": OperationSpec(
         method="PATCH", path="/workspaces/{workspaceId}/inbox-sync"
+    ),
+    "getWorkspaceAdChangeApproval": OperationSpec(
+        method="GET", path="/workspaces/{workspaceId}/ad-change-approval"
+    ),
+    "updateWorkspaceAdChangeApproval": OperationSpec(
+        method="PATCH", path="/workspaces/{workspaceId}/ad-change-approval"
     ),
     "listPosts": OperationSpec(method="GET", path="/posts", cursor="query"),
     "createPost": OperationSpec(

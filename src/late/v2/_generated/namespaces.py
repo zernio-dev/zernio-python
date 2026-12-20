@@ -20901,6 +20901,98 @@ class AdsNamespace:
             ),
         )
 
+    def request_ad_change_approval(
+        self, *, change_id: str, **options: Unpack[CallOptions]
+    ) -> t.RequestAdChangeApprovalResponse:
+        return cast(
+            "t.RequestAdChangeApprovalResponse",
+            self._transport.send(
+                operation_id="requestAdChangeApproval",
+                path={"changeId": change_id},
+                options=options,
+            ),
+        )
+
+    async def arequest_ad_change_approval(
+        self, *, change_id: str, **options: Unpack[CallOptions]
+    ) -> t.RequestAdChangeApprovalResponse:
+        return cast(
+            "t.RequestAdChangeApprovalResponse",
+            await self._transport.asend(
+                operation_id="requestAdChangeApproval",
+                path={"changeId": change_id},
+                options=options,
+            ),
+        )
+
+    def approve_ad_change(
+        self,
+        *,
+        change_id: str,
+        body: t.ApproveAdChangeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ApproveAdChangeResponse:
+        return cast(
+            "t.ApproveAdChangeResponse",
+            self._transport.send(
+                operation_id="approveAdChange",
+                path={"changeId": change_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aapprove_ad_change(
+        self,
+        *,
+        change_id: str,
+        body: t.ApproveAdChangeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ApproveAdChangeResponse:
+        return cast(
+            "t.ApproveAdChangeResponse",
+            await self._transport.asend(
+                operation_id="approveAdChange",
+                path={"changeId": change_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def reject_ad_change(
+        self,
+        *,
+        change_id: str,
+        body: t.RejectAdChangeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.RejectAdChangeResponse:
+        return cast(
+            "t.RejectAdChangeResponse",
+            self._transport.send(
+                operation_id="rejectAdChange",
+                path={"changeId": change_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def areject_ad_change(
+        self,
+        *,
+        change_id: str,
+        body: t.RejectAdChangeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.RejectAdChangeResponse:
+        return cast(
+            "t.RejectAdChangeResponse",
+            await self._transport.asend(
+                operation_id="rejectAdChange",
+                path={"changeId": change_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_campaign(
         self,
         *,
@@ -42667,6 +42759,64 @@ class WorkspacesNamespace:
             "t.UpdateWorkspaceInboxSyncResponse",
             await self._transport.asend(
                 operation_id="updateWorkspaceInboxSync",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_workspace_ad_change_approval(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceAdChangeApprovalResponse:
+        return cast(
+            "t.GetWorkspaceAdChangeApprovalResponse",
+            self._transport.send(
+                operation_id="getWorkspaceAdChangeApproval",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    async def aget_workspace_ad_change_approval(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceAdChangeApprovalResponse:
+        return cast(
+            "t.GetWorkspaceAdChangeApprovalResponse",
+            await self._transport.asend(
+                operation_id="getWorkspaceAdChangeApproval",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    def update_workspace_ad_change_approval(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceAdChangeApprovalBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceAdChangeApprovalResponse:
+        return cast(
+            "t.UpdateWorkspaceAdChangeApprovalResponse",
+            self._transport.send(
+                operation_id="updateWorkspaceAdChangeApproval",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_workspace_ad_change_approval(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceAdChangeApprovalBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceAdChangeApprovalResponse:
+        return cast(
+            "t.UpdateWorkspaceAdChangeApprovalResponse",
+            await self._transport.asend(
+                operation_id="updateWorkspaceAdChangeApproval",
                 path={"workspaceId": workspace_id},
                 body=body,
                 options=options,
