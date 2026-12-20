@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261219.172856"
+  version: "1.20261220.142416"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -21760,7 +21760,7 @@ components:
         _id: { type: string }
         platform:
           type: string
-          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, appleads, amazonads, gohighlevel]
+          enum: [tiktok, instagram, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, dv360ads, sms, phone, rcs, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, kit, customendpoint, impact, awin, google, microsoft, imap, hubspot, salesforce, webflow, webhook, googleanalytics, imessage, tiktokshop, microsoftads, line, wechat, googletagmanager, stripe, paddle, chargebee, revenuecat, googlesearchconsole, campaignmanager360, tradedeskads, tradedeskdsp, appleads, amazonads, gohighlevel]
         profileId:
           oneOf:
             - type: string
@@ -40945,6 +40945,7 @@ paths:
               - google
               - microsoft
               - openai
+              - applovin
           description: Only the metrics, sorts, includes and groupBy values this platform has. Every entity is still listed.
       responses:
         '200':
@@ -56078,7 +56079,7 @@ paths:
           description: Filter by platform
           schema:
             type: string
-            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, customendpoint, impact, awin, hubspot, salesforce, gohighlevel, webflow, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, campaignmanager360, tradedeskads, tradedeskdsp, appleads, amazonads]
+            enum: [facebook, instagram, linkedin, twitter, tiktok, youtube, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, whatsapp, shopify, wordpress, wix, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, dv360ads, sms, phone, rcs, imessage, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, kit, customendpoint, impact, awin, hubspot, salesforce, gohighlevel, webflow, webhook, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, revenuecat, campaignmanager360, tradedeskads, tradedeskdsp, appleads, amazonads, google, microsoft, imap]
         - name: status
           in: query
           description: Filter by health status
@@ -78306,7 +78307,7 @@ paths:
           description: Filter by platform
           schema:
             type: string
-            enum: [tiktok, instagram, whatsapp, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, all]
+            enum: [tiktok, instagram, whatsapp, facebook, youtube, linkedin, twitter, threads, pinterest, reddit, bluesky, googlebusiness, telegram, snapchat, discord, slack, shopify, wordpress, wix, webflow, webhook, linkedinads, metaads, pinterestads, tiktokads, xads, googleads, openaiads, redditads, microsoftads, dv360ads, sms, phone, rcs, imessage, whopads, applovinads, snapchatads, taboolaads, outbrainads, criteoads, spotifyads, quoraads, nextdoorads, adrollads, klaviyo, attentive, mailchimp, kit, customendpoint, impact, awin, hubspot, salesforce, gohighlevel, googleanalytics, line, wechat, googletagmanager, googlesearchconsole, stripe, paddle, chargebee, revenuecat, campaignmanager360, tradedeskads, tradedeskdsp, appleads, amazonads, google, microsoft, imap, all]
         - name: action
           in: query
           description: Filter by action (e.g., post.published, message.sent, message.media_download_failed, account.connected, webhook.delivered)
