@@ -22598,6 +22598,7 @@ class TrackingAdAccount(TypedDict, total=False):
     error: str
     deliveryProblem: str
     rules: Required[list[TrackingAdAccountRulesItem]]
+    profileId: str
 
 
 class TrackingAdAccountLink(TypedDict, total=False):
@@ -37336,6 +37337,11 @@ class ListTrackingSiteAdClicksResponse(TypedDict, total=False):
     data: Required[list[TrackingSiteAdClicks]]
 
 
+class ListTrackingAdAccountsQuery(TypedDict, total=False):
+    profileId: Required[str]
+    scope: Literal["profile", "otherProfiles"]
+
+
 class ListTrackingAdAccountsResponse(TypedDict, total=False):
     data: Required[list[TrackingAdAccount]]
 
@@ -40742,7 +40748,6 @@ CreateTrackingSiteInstallRetryResponse: TypeAlias = TrackingSite
 CreateTrackingSiteInstallEmailResponse: TypeAlias = (
     SendBrandedCallingEmailVerificationResponse
 )
-ListTrackingAdAccountsQuery: TypeAlias = GetTrackingEventQuery
 CreateTrackingAdAccountLinkResponse: TypeAlias = TrackingAdAccountLink
 ListTrackingLinksItem: TypeAlias = TrackingLink
 CreateTrackingLinkResponse: TypeAlias = TrackingLink
