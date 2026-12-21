@@ -6953,6 +6953,7 @@ class AdChange(TypedDict, total=False):
     expiresAt: Required[str]
     claimedAt: Required[str | None]
     finishedAt: Required[str | None]
+    editedBy: Required[str | None]
     input: Required[AdChangeInput]
     preview: Required[AdChangePreviewOption1 | None]
     diff: Required[list[AdChangeDiffOption1Item] | None]
