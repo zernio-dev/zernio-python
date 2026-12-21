@@ -20940,6 +20940,7 @@ class Post(TypedDict, total=False):
     contentNotRetained: Required[bool]
     profileId: Required[str | None]
     createdBy: Required[str]
+    creator: PostCreator | None
     queueId: Required[str | None]
     fromQueue: Required[bool]
     queuedFromProfile: Required[str | None]
@@ -20977,6 +20978,13 @@ class Post(TypedDict, total=False):
     updatedAt: Required[str]
     metadata: dict[str, JsonValue]
     warnings: list[str]
+
+
+class PostCreator(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    email: str
+    image: Required[str | None]
 
 
 class PostMediaItem(TypedDict, total=False):
@@ -45117,6 +45125,7 @@ __all__ = [
     "PostBulkValidationJob",
     "PostCancelledWebhook",
     "PostCommentSettings",
+    "PostCreator",
     "PostDeleteFilters",
     "PostDeleteJobRequest",
     "PostEditJob",
