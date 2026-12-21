@@ -19500,6 +19500,7 @@ class PostDeleteJobRequest(TypedDict, total=False):
     type: Required[Literal["delete"]]
     postIds: list[str]
     filters: PostDeleteFilters
+    limit: int
 
 
 class PostDeleteFilters(TypedDict, total=False):
