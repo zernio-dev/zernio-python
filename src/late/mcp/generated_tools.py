@@ -7131,7 +7131,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Apply for ad accounts by Zernio
 
-        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance, with a fee on media spend (`feeBps`).
+        Applies for ad accounts by Zernio: Meta and Google ad accounts Zernio opens and pays for, funded from your balance. Media spend is passed through at the amount the platforms bill, with no Zernio spend fee.
 
         One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
@@ -7139,7 +7139,7 @@ def register_generated_tools(mcp, _get_client):
 
         The contact email must be on the website's domain to approve automatically. A clean application (tax id confirmed, contact email proven, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
-        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat ...
+        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. ...
 
         Platforms: meta, google
 
@@ -7160,7 +7160,7 @@ def register_generated_tools(mcp, _get_client):
             brand_name: The brand or trading name the ads and the website show, when it differs from the legal name.
             applying_for: `own` for your own business, `client` when you apply for a client's business (an agency or freelancer).
             client_note: Required with `applyingFor: client`: how you work with that client, in a sentence.
-            accept_fee: Must be true: accepts the Zernio fee on media spend. (required)
+            accept_fee: Must be true to confirm that ad spend is charged to your balance at the amount the ad platforms bill. (required)
             switch_billing: True to switch a per-seat workspace to usage-based billing in the same request."""
         client = _get_client()
         try:
