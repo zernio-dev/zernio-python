@@ -5752,6 +5752,16 @@ class AdChangeRejectedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class AdChangeExpiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["ad_change.expired"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[AdChangeStagedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class CampaignCreatedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign"]]
@@ -35332,6 +35342,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_change.approval_requested",
                 "ad_change.approved",
                 "ad_change.rejected",
+                "ad_change.expired",
                 "conversation.referred",
                 "conversion.delivery_failed",
                 "conversion.delivered",
@@ -35565,6 +35576,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_change.approval_requested",
             "ad_change.approved",
             "ad_change.rejected",
+            "ad_change.expired",
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
@@ -35793,6 +35805,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "ad_change.approval_requested",
         "ad_change.approved",
         "ad_change.rejected",
+        "ad_change.expired",
         "conversation.referred",
         "conversion.delivery_failed",
         "conversion.delivered",
@@ -41087,6 +41100,7 @@ __all__ = [
     "AdChangeConfirmationsJobResultOption1DataItem",
     "AdChangeConfirmedWebhook",
     "AdChangeDiffOption1Item",
+    "AdChangeExpiredWebhook",
     "AdChangeFailedWebhook",
     "AdChangeInput",
     "AdChangeJobOption1",

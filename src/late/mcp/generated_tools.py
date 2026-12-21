@@ -15342,7 +15342,9 @@ def register_generated_tools(mcp, _get_client):
 
         Every other write listed under `request.operation` stages as its request. Send `stage: true` in its body, or `?stage=true` on a write without a body. The answer is `202` with the change.
 
-        A staged change does not expire. A confirmed or failed change stays readable for 7 days, a failed create for 30 days. Disconnecting the connection of a staged change deletes it.
+        A staged change expires 30 days after it was staged, and at once when its connection is disconnected, the member who staged it leaves or deletes their account, or the workspace is deleted. It is then no longer readable.
+
+        A confirmed or failed change stays readable for 7 days, a failed create for 30 days.
 
         Platforms: meta, google
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261221.93606"
+  version: "1.20261221.122223"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -697,7 +697,7 @@ tags:
       Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
   - name: Ad Changes
     description: |
-      Staged ad changes. Send a supported ad write with `stage: true` and it is validated and stored instead of applied. Read the change to see its before/after diff, confirm it to apply it, or discard it. A staged change does not expire.
+      Staged ad changes. Send a supported ad write with `stage: true` and it is validated and stored instead of applied. Read the change to see its before/after diff, confirm it to apply it, or discard it. A staged change expires 30 days after it was staged.
 
       Ads access is included on usage-based plans; on a legacy plan, switch to usage-based billing.
 
@@ -105944,7 +105944,9 @@ paths:
 
         Every other write listed under `request.operation` stages as its request. Send `stage: true` in its body, or `?stage=true` on a write without a body. The answer is `202` with the change.
 
-        A staged change does not expire. A confirmed or failed change stays readable for 7 days, a failed create for 30 days. Disconnecting the connection of a staged change deletes it.
+        A staged change expires 30 days after it was staged, and at once when its connection is disconnected, the member who staged it leaves or deletes their account, or the workspace is deleted. It is then no longer readable.
+
+        A confirmed or failed change stays readable for 7 days, a failed create for 30 days.
       security:
         - bearerAuth: []
       responses:
