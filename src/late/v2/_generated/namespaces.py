@@ -13678,45 +13678,75 @@ class AdsNamespace:
         )
 
     def create_partnership_ad_code(
-        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        query: t.CreatePartnershipAdCodeQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreatePartnershipAdCodeResponse:
         return cast(
             "t.CreatePartnershipAdCodeResponse",
             self._transport.send(
                 operation_id="createPartnershipAdCode",
                 path={"accountId": account_id, "mediaId": media_id},
+                query=query,
                 options=options,
             ),
         )
 
     async def acreate_partnership_ad_code(
-        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        query: t.CreatePartnershipAdCodeQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.CreatePartnershipAdCodeResponse:
         return cast(
             "t.CreatePartnershipAdCodeResponse",
             await self._transport.asend(
                 operation_id="createPartnershipAdCode",
                 path={"accountId": account_id, "mediaId": media_id},
+                query=query,
                 options=options,
             ),
         )
 
     def delete_partnership_ad_code(
-        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        self._transport.send(
-            operation_id="deletePartnershipAdCode",
-            path={"accountId": account_id, "mediaId": media_id},
-            options=options,
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        query: t.DeletePartnershipAdCodeQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeletePartnershipAdCodeResponse:
+        return cast(
+            "t.DeletePartnershipAdCodeResponse",
+            self._transport.send(
+                operation_id="deletePartnershipAdCode",
+                path={"accountId": account_id, "mediaId": media_id},
+                query=query,
+                options=options,
+            ),
         )
 
     async def adelete_partnership_ad_code(
-        self, *, account_id: str, media_id: str, **options: Unpack[CallOptions]
-    ) -> None:
-        await self._transport.asend(
-            operation_id="deletePartnershipAdCode",
-            path={"accountId": account_id, "mediaId": media_id},
-            options=options,
+        self,
+        *,
+        account_id: str,
+        media_id: str,
+        query: t.DeletePartnershipAdCodeQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeletePartnershipAdCodeResponse:
+        return cast(
+            "t.DeletePartnershipAdCodeResponse",
+            await self._transport.asend(
+                operation_id="deletePartnershipAdCode",
+                path={"accountId": account_id, "mediaId": media_id},
+                query=query,
+                options=options,
+            ),
         )
 
     def create_tik_tok_spark_code(
@@ -13785,6 +13815,7 @@ class AdsNamespace:
         account_id: str,
         media_id: str,
         brand_username: str,
+        query: t.AllowPostBoostQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.AllowPostBoostResponse:
         return cast(
@@ -13796,6 +13827,7 @@ class AdsNamespace:
                     "mediaId": media_id,
                     "brandUsername": brand_username,
                 },
+                query=query,
                 options=options,
             ),
         )
@@ -13806,6 +13838,7 @@ class AdsNamespace:
         account_id: str,
         media_id: str,
         brand_username: str,
+        query: t.AllowPostBoostQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.AllowPostBoostResponse:
         return cast(
@@ -13817,6 +13850,7 @@ class AdsNamespace:
                     "mediaId": media_id,
                     "brandUsername": brand_username,
                 },
+                query=query,
                 options=options,
             ),
         )
@@ -13827,16 +13861,21 @@ class AdsNamespace:
         account_id: str,
         media_id: str,
         brand_username: str,
+        query: t.RemovePostBoostAccessQuery | None = None,
         **options: Unpack[CallOptions],
-    ) -> None:
-        self._transport.send(
-            operation_id="removePostBoostAccess",
-            path={
-                "accountId": account_id,
-                "mediaId": media_id,
-                "brandUsername": brand_username,
-            },
-            options=options,
+    ) -> t.RemovePostBoostAccessResponse:
+        return cast(
+            "t.RemovePostBoostAccessResponse",
+            self._transport.send(
+                operation_id="removePostBoostAccess",
+                path={
+                    "accountId": account_id,
+                    "mediaId": media_id,
+                    "brandUsername": brand_username,
+                },
+                query=query,
+                options=options,
+            ),
         )
 
     async def aremove_post_boost_access(
@@ -13845,16 +13884,21 @@ class AdsNamespace:
         account_id: str,
         media_id: str,
         brand_username: str,
+        query: t.RemovePostBoostAccessQuery | None = None,
         **options: Unpack[CallOptions],
-    ) -> None:
-        await self._transport.asend(
-            operation_id="removePostBoostAccess",
-            path={
-                "accountId": account_id,
-                "mediaId": media_id,
-                "brandUsername": brand_username,
-            },
-            options=options,
+    ) -> t.RemovePostBoostAccessResponse:
+        return cast(
+            "t.RemovePostBoostAccessResponse",
+            await self._transport.asend(
+                operation_id="removePostBoostAccess",
+                path={
+                    "accountId": account_id,
+                    "mediaId": media_id,
+                    "brandUsername": brand_username,
+                },
+                query=query,
+                options=options,
+            ),
         )
 
     def check_approved_creators(
@@ -13892,45 +13936,75 @@ class AdsNamespace:
         )
 
     def approve_creator(
-        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        username: str,
+        query: t.ApproveCreatorQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ApproveCreatorResponse:
         return cast(
             "t.ApproveCreatorResponse",
             self._transport.send(
                 operation_id="approveCreator",
                 path={"accountId": account_id, "username": username},
+                query=query,
                 options=options,
             ),
         )
 
     async def aapprove_creator(
-        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
+        self,
+        *,
+        account_id: str,
+        username: str,
+        query: t.ApproveCreatorQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.ApproveCreatorResponse:
         return cast(
             "t.ApproveCreatorResponse",
             await self._transport.asend(
                 operation_id="approveCreator",
                 path={"accountId": account_id, "username": username},
+                query=query,
                 options=options,
             ),
         )
 
     def remove_approved_creator(
-        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
-    ) -> None:
-        self._transport.send(
-            operation_id="removeApprovedCreator",
-            path={"accountId": account_id, "username": username},
-            options=options,
+        self,
+        *,
+        account_id: str,
+        username: str,
+        query: t.RemoveApprovedCreatorQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveApprovedCreatorResponse:
+        return cast(
+            "t.RemoveApprovedCreatorResponse",
+            self._transport.send(
+                operation_id="removeApprovedCreator",
+                path={"accountId": account_id, "username": username},
+                query=query,
+                options=options,
+            ),
         )
 
     async def aremove_approved_creator(
-        self, *, account_id: str, username: str, **options: Unpack[CallOptions]
-    ) -> None:
-        await self._transport.asend(
-            operation_id="removeApprovedCreator",
-            path={"accountId": account_id, "username": username},
-            options=options,
+        self,
+        *,
+        account_id: str,
+        username: str,
+        query: t.RemoveApprovedCreatorQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.RemoveApprovedCreatorResponse:
+        return cast(
+            "t.RemoveApprovedCreatorResponse",
+            await self._transport.asend(
+                operation_id="removeApprovedCreator",
+                path={"accountId": account_id, "username": username},
+                query=query,
+                options=options,
+            ),
         )
 
     def list_partnership_permissions(

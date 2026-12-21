@@ -7218,6 +7218,17 @@ class MetaCatalogBatch2(TypedDict, total=False):
     errors: Required[list[MetaCatalogBatch2ErrorsItem]]
 
 
+class MetaCatalogProductBatchAccepted(TypedDict, total=False):
+    object: Required[Literal["catalog_product_batch"]]
+    handles: Required[list[str]]
+    statusUrl: Required[str]
+
+
+class MetaFeedUploadAccepted(TypedDict, total=False):
+    object: Required[Literal["feed_upload"]]
+    id: Required[str]
+
+
 class AdVideoUploadJobResultOption1(TypedDict, total=False):
     platformVideoId: Required[str]
     thumbnailUrl: Required[str | None]
@@ -26707,7 +26718,7 @@ class ListPartnershipContentResponse(TypedDict, total=False):
     data: Required[list[PartnershipContent]]
 
 
-class CreatePartnershipAdCodeResponse(TypedDict, total=False):
+class CreatePartnershipAdCodeResponseOption1(TypedDict, total=False):
     mediaId: Required[str]
     adCode: Required[str]
 
@@ -27005,11 +27016,6 @@ class CreateCatalogProductOperationsBodyRequestsItem(TypedDict, total=False):
 
 class CreateCatalogProductOperationsBody(TypedDict, total=False):
     requests: Required[list[CreateCatalogProductOperationsBodyRequestsItem]]
-
-
-class CreateCatalogProductOperationsResponse(TypedDict, total=False):
-    handles: Required[list[str]]
-    statusUrl: Required[str]
 
 
 class ListCatalogFeedUploadsResponse(TypedDict, total=False):
@@ -39614,8 +39620,20 @@ CreateAdAccountRfReservationQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountRfReservationResponse: TypeAlias = AdAccountRfReservation | AdChange
 CreateAdAccountPreviewQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAccountInstagramPostsItem: TypeAlias = ListAccountInstagramPostsResponseDataItem
-AllowPostBoostResponse: TypeAlias = ListPostBoostAccessResponseDataItem
-ApproveCreatorResponse: TypeAlias = CheckApprovedCreatorsResponseDataItem
+CreatePartnershipAdCodeQuery: TypeAlias = UpdateAdUrlTagsQuery
+CreatePartnershipAdCodeResponse: TypeAlias = (
+    CreatePartnershipAdCodeResponseOption1 | AdChange
+)
+DeletePartnershipAdCodeQuery: TypeAlias = UpdateAdUrlTagsQuery
+DeletePartnershipAdCodeResponse: TypeAlias = AdChange
+AllowPostBoostQuery: TypeAlias = UpdateAdUrlTagsQuery
+AllowPostBoostResponse: TypeAlias = ListPostBoostAccessResponseDataItem | AdChange
+RemovePostBoostAccessQuery: TypeAlias = UpdateAdUrlTagsQuery
+RemovePostBoostAccessResponse: TypeAlias = AdChange
+ApproveCreatorQuery: TypeAlias = UpdateAdUrlTagsQuery
+ApproveCreatorResponse: TypeAlias = CheckApprovedCreatorsResponseDataItem | AdChange
+RemoveApprovedCreatorQuery: TypeAlias = UpdateAdUrlTagsQuery
+RemoveApprovedCreatorResponse: TypeAlias = AdChange
 ListPartnershipPermissionsItem: TypeAlias = ListPartnershipPermissionsResponseDataItem
 CreatePartnershipPermissionQuery: TypeAlias = UpdateAdUrlTagsQuery
 CreatePartnershipPermissionResponse: TypeAlias = (
@@ -39644,11 +39662,14 @@ CreateCatalogFeedQuery: TypeAlias = DeleteCatalogQuery
 CreateCatalogFeedResponse: TypeAlias = MetaProductFeed | AdChange
 GetCatalogBatchQuery: TypeAlias = GetCatalogQuery
 GetCatalogBatchResponse: TypeAlias = MetaCatalogBatch
-CreateCatalogProductOperationsQuery: TypeAlias = GetCatalogQuery
+CreateCatalogProductOperationsQuery: TypeAlias = DeleteCatalogQuery
+CreateCatalogProductOperationsResponse: TypeAlias = (
+    MetaCatalogProductBatchAccepted | AdChange
+)
 ListCatalogFeedUploadsQuery: TypeAlias = GetCatalogQuery
-CreateCatalogFeedUploadQuery: TypeAlias = GetCatalogQuery
+CreateCatalogFeedUploadQuery: TypeAlias = DeleteCatalogQuery
 CreateCatalogFeedUploadBody: TypeAlias = AdAccountAdRequestCreativesItemAudioOption1
-CreateCatalogFeedUploadResponse: TypeAlias = AdChangeJobOption1
+CreateCatalogFeedUploadResponse: TypeAlias = MetaFeedUploadAccepted | AdChange
 UpdateCatalogProductSetQuery: TypeAlias = DeleteCatalogQuery
 UpdateCatalogProductSetResponse: TypeAlias = (
     CreateCatalogProductSetResponseOption1 | AdChange
@@ -39854,9 +39875,9 @@ CreateAdAccountBillingSetupQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountBillingSetupResponse: TypeAlias = GoogleAdsBillingSetup | AdChange
 ValidateAdAccountAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountAdBody: TypeAlias = AdAccountAdRequest
-CreateAdAccountCreativeTestQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountCreativeTestQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountCreativeTestBody: TypeAlias = AdAccountCreativeTestRequest
-CreateAdAccountCreativeTestResponse: TypeAlias = CreativeTestJob
+CreateAdAccountCreativeTestResponse: TypeAlias = CreativeTestJob | AdChange
 GetAdAccountCreativeTestQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountCreativeTestResponse: TypeAlias = AdAccountCreativeTest
 CreateAdAccountBoostQuery: TypeAlias = CreateAdAccountAdQuery
@@ -39954,6 +39975,7 @@ ConfirmAdChangeResponse: TypeAlias = (
     | AdBoostJob
     | AdMessagingJob
     | AdVideoUploadJob
+    | CreativeTestJob
     | AdCopyJob
     | AdSetCopyJob
     | CampaignCopyJob
@@ -41262,6 +41284,7 @@ __all__ = [
     "AiProviderKey",
     "AiProviders",
     "AiProvidersProviders",
+    "AllowPostBoostQuery",
     "AllowPostBoostResponse",
     "AnalyticsOffAccount",
     "AnalyticsSyncedWebhook",
@@ -41298,6 +41321,7 @@ __all__ = [
     "ApproveCreatorCampaignParticipantResponse",
     "ApproveCreatorCampaignSampleResponse",
     "ApproveCreatorCampaignSubmissionResponse",
+    "ApproveCreatorQuery",
     "ApproveCreatorResponse",
     "ApproveTeamJoinRequestBody",
     "ApproveTeamJoinRequestResponse",
@@ -42500,7 +42524,9 @@ __all__ = [
     "CreateOAuthAppBody",
     "CreateOAuthAppCheckResponse",
     "CreateOAuthAppResponse",
+    "CreatePartnershipAdCodeQuery",
     "CreatePartnershipAdCodeResponse",
+    "CreatePartnershipAdCodeResponseOption1",
     "CreatePartnershipPermissionBody",
     "CreatePartnershipPermissionQuery",
     "CreatePartnershipPermissionResponse",
@@ -42943,6 +42969,8 @@ __all__ = [
     "DeleteMessageResponse",
     "DeleteOAuthAppQuery",
     "DeleteOAuthAppResponse",
+    "DeletePartnershipAdCodeQuery",
+    "DeletePartnershipAdCodeResponse",
     "DeletePaymentMethodResponse",
     "DeletePostPinQuery",
     "DeletePostPinResponse",
@@ -44940,7 +44968,9 @@ __all__ = [
     "MetaCatalogBatch2",
     "MetaCatalogBatch2ErrorsItem",
     "MetaCatalogProduct",
+    "MetaCatalogProductBatchAccepted",
     "MetaFeedUpload",
+    "MetaFeedUploadAccepted",
     "MetaProductFeed",
     "MetaProductFeedScheduleOption1",
     "MetaProductSet",
@@ -45284,6 +45314,8 @@ __all__ = [
     "ReleasePhoneNumberResponse",
     "RemoveAdAccountUserQuery",
     "RemoveAdAccountUserResponse",
+    "RemoveApprovedCreatorQuery",
+    "RemoveApprovedCreatorResponse",
     "RemoveAudienceUsersBody",
     "RemoveAudienceUsersResponse",
     "RemoveBrandedCallingIdentityNumbersQuery",
@@ -45298,6 +45330,8 @@ __all__ = [
     "RemoveImessageSandboxContactResponse",
     "RemovePageUserQuery",
     "RemovePageUserResponse",
+    "RemovePostBoostAccessQuery",
+    "RemovePostBoostAccessResponse",
     "RemoveProductImagesBody",
     "RemoveProductImagesResponse",
     "RemoveRcsTestDeviceResponse",
