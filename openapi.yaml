@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261221.83350"
+  version: "1.20261221.93606"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -232,8 +232,8 @@ x-documentation:
     - `reaction.received` - A participant added or removed an emoji reaction on a message (WhatsApp, Telegram, Slack, Instagram, Facebook Messenger, TikTok)
     - `referral.received` - Someone opened an existing Instagram/Messenger thread through an ig.me/m.me `ref` link or a returning Messenger ad click; carries Meta's referral object (a referral that rides an inbound message arrives on `message.received` under `metadata.referral` instead)
     - `comment.received` - New comment received on a post (Instagram, Facebook, Threads, YouTube, LinkedIn, Bluesky, Reddit, TikTok). X/Twitter does NOT fire this event
-    - `comment.updated` - A comment was edited, hidden or unhidden (Facebook, TikTok Business). `comment.change` is `edited` (Facebook only), `hidden` or `unhidden`, and `comment.isHidden` says whether it is hidden. After an edit `comment.text` is the new text.
-    - `comment.deleted` - A comment was deleted (Facebook, TikTok Business). Carries the comment and post ids, no text.
+    - `comment.updated` - A comment was edited, hidden or unhidden (Facebook, TikTok Business; Instagram and YouTube when made through Zernio). `comment.change` is `edited` (Facebook only), `hidden` or `unhidden`, and `comment.isHidden` says whether it is hidden. After an edit `comment.text` is the new text.
+    - `comment.deleted` - A comment was deleted (Facebook, TikTok Business; Instagram and YouTube when made through Zernio). Carries the comment and post ids, no text.
     - `mention.received` - Your account was mentioned in a post, caption or comment (Instagram, Facebook, LinkedIn)
     - `review.new` - New review posted on a connected account (Google Business Profile, Facebook Pages)
     - `review.updated` - A Google Business Profile reviewer edited their review text or rating, or a reply was added, edited or removed. A reply posted through `POST /v1/inbox/reviews/{reviewId}/reply` fires immediately, and the periodic check reports it again with the full review payload, so expect a second delivery. A reply removed through the API, or written or removed in Google's own interface, is reported by the periodic check: for replies written in Google, usually within 6 hours for reviews updated in the last 30 days and usually within about 7 days for older ones. Only teams with a webhook subscribed to `review.updated` are checked. A removed reply fires with `hasReply: false`. On Facebook Pages it fires when the reviewer edits their review and when anyone adds, edits or removes a comment on it, with the review read live from the Page and the whole thread in `replies`; a reply sent through the API may be followed by a second delivery.
@@ -12176,7 +12176,7 @@ components:
           description: 'UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.'
     WebhookPayloadCommentUpdated:
       type: object
-      description: 'Webhook payload for comment.updated events: a comment was edited, hidden or unhidden (Facebook and TikTok).'
+      description: 'Webhook payload for comment.updated events: a comment was edited, hidden or unhidden (Facebook and TikTok; Instagram and YouTube when made through Zernio).'
       required: [id, event, comment, post, account, timestamp]
       properties:
         id:
@@ -12282,7 +12282,7 @@ components:
           description: 'UTC time at which Zernio generated this event (set once when the event payload is built, before delivery is queued). Retries and redeliveries keep the original value, so it reflects the event, not the delivery attempt.'
     WebhookPayloadCommentDeleted:
       type: object
-      description: 'Webhook payload for comment.deleted events: a comment was deleted (Facebook and TikTok). Carries no text or author.'
+      description: 'Webhook payload for comment.deleted events: a comment was deleted (Facebook and TikTok; Instagram and YouTube when made through Zernio). Carries no text or author.'
       required: [id, event, comment, post, account, timestamp]
       properties:
         id:
@@ -34744,7 +34744,9 @@ webhooks:
 
         ### Platform notes
 
-        Delivered for Facebook (edits, hides and unhides) and TikTok (hides and unhides only: TikTok comments cannot be edited). Instagram, YouTube, Threads and LinkedIn send no such signal.
+        Delivered for Facebook (edits, hides and unhides) and TikTok (hides and unhides only: TikTok comments cannot be edited). Threads and LinkedIn send no such signal.
+
+        Instagram and YouTube send hides and unhides only when they are made through Zernio (API, dashboard, comment automations); changes made in the Instagram or YouTube app are not detected. A YouTube moderation of `rejected` or `heldForReview` reads as hidden, and `published` as unhidden.
 
         ### Payload notes
 
@@ -34803,7 +34805,7 @@ webhooks:
 
         ### Platform notes
 
-        Delivered for Facebook and TikTok. `comment` identifies the comment and its post; it carries no text or author.
+        Delivered for Facebook and TikTok. Instagram and YouTube send it only when the delete is made through Zernio; a delete made in the Instagram or YouTube app is not detected. `comment` identifies the comment and its post; it carries no text or author.
       tags: [Webhook Events]
       requestBody:
         required: true
