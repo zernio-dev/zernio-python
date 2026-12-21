@@ -7228,6 +7228,7 @@ class AdVideo(TypedDict, total=False):
     processingProgress: Required[float | None]
     error: Required[str | None]
     thumbnailUrl: Required[str | None]
+    source: Required[str | None]
 
 
 class ManagedAdReviewPendingChangeOption1(TypedDict, total=False):
