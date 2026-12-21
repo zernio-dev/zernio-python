@@ -15464,6 +15464,22 @@ class Conversation(TypedDict, total=False):
     unreadCount: float
     adAttribution: JsonValue
     referral: ConversationReferralOutput | None
+    metadata: dict[str, str]
+    humanHandoff: ConversationHumanHandoff
+    isGroup: Literal[True]
+    contactBlocked: bool
+
+
+class ConversationHumanHandoffAgentOption1(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    assignedAt: Required[str]
+
+
+class ConversationHumanHandoff(TypedDict, total=False):
+    status: Required[Literal["escalated", "human"]]
+    escalatedAt: Required[str | None]
+    agent: Required[ConversationHumanHandoffAgentOption1 | None]
 
 
 class ConversationParticipantMatch(TypedDict, total=False):
@@ -41912,6 +41928,8 @@ __all__ = [
     "ConversationControlChangedWebhookDataControl",
     "ConversationDetail",
     "ConversationDetailParticipantsItem",
+    "ConversationHumanHandoff",
+    "ConversationHumanHandoffAgentOption1",
     "ConversationLabel",
     "ConversationLabelChange",
     "ConversationParticipantMatch",
