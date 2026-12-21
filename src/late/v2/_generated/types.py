@@ -21033,6 +21033,8 @@ class TiktokPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21060,6 +21062,8 @@ class InstagramPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21115,6 +21119,8 @@ class FacebookPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21163,6 +21169,8 @@ class YoutubePostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21190,6 +21198,8 @@ class LinkedinPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21217,6 +21227,8 @@ class TwitterPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21244,6 +21256,8 @@ class ThreadsPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21271,6 +21285,8 @@ class PinterestPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21298,6 +21314,8 @@ class RedditPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21325,6 +21343,8 @@ class BlueskyPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21352,6 +21372,8 @@ class GooglebusinessPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21379,6 +21401,8 @@ class TelegramPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21406,6 +21430,8 @@ class SnapchatPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21433,6 +21459,8 @@ class WhatsappPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21460,6 +21488,8 @@ class DiscordPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
@@ -21487,6 +21517,8 @@ class SlackPostLeg(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
     username: str | None
+    displayName: str | None
+    profilePicture: str | None
     profileId: Required[str | None]
     status: Required[
         Literal[
