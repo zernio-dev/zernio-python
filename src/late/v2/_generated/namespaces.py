@@ -37339,7 +37339,10 @@ class ConversationsNamespace:
         )
 
     def search_conversations(
-        self, *, query: t.SearchConversationsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.SearchConversationsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.SearchConversationsResponse:
         return cast(
             "t.SearchConversationsResponse",
@@ -37349,7 +37352,10 @@ class ConversationsNamespace:
         )
 
     async def asearch_conversations(
-        self, *, query: t.SearchConversationsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.SearchConversationsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.SearchConversationsResponse:
         return cast(
             "t.SearchConversationsResponse",
@@ -37359,7 +37365,10 @@ class ConversationsNamespace:
         )
 
     def search_conversations_all(
-        self, *, query: t.SearchConversationsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.SearchConversationsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> Iterator[t.SearchConversationsItem]:
         return cast(
             "Iterator[t.SearchConversationsItem]",
@@ -37369,7 +37378,10 @@ class ConversationsNamespace:
         )
 
     def asearch_conversations_all(
-        self, *, query: t.SearchConversationsQuery, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.SearchConversationsQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> AsyncIterator[t.SearchConversationsItem]:
         return cast(
             "AsyncIterator[t.SearchConversationsItem]",

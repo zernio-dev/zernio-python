@@ -4694,6 +4694,7 @@ class AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail(
 
 class AdAccountAdRequestPlatformSpecificDataOption1(TypedDict, total=False):
     appId: str
+    targetCostPerInstall: float
     frenchBusiness: bool
     invoiceDetail: AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail
     defaultBid: float
@@ -15510,6 +15511,15 @@ class ConversationParticipantMatch(TypedDict, total=False):
     contentNotRetained: Literal[True]
     lastMessageAt: Required[str | None]
     emailSubject: Required[str | None]
+    matchCount: float
+    matches: list[ConversationMatchedMessage]
+
+
+class ConversationMatchedMessage(TypedDict, total=False):
+    id: Required[str]
+    direction: Required[Literal["incoming", "outgoing"]]
+    message: Required[str | None]
+    createdAt: Required[str]
 
 
 class PurgedConversations(TypedDict, total=False):
@@ -34231,7 +34241,8 @@ class ListConversationsResponse(TypedDict, total=False):
 class SearchConversationsQuery(TypedDict, total=False):
     limit: int
     cursor: str
-    participant: Required[str]
+    participant: str
+    query: str
     accountId: str
     profileId: str
     platform: Literal[
@@ -34269,6 +34280,7 @@ class SearchConversationsResponseMeta(TypedDict, total=False):
     accountsSearched: Required[float]
     accountsSkipped: Required[list[SearchConversationsResponseMetaAccountsSkippedItem]]
     failedAccounts: Required[list[SearchConversationsResponseMetaFailedAccountsItem]]
+    contentNotRetained: Required[bool]
 
 
 class SearchConversationsResponse(TypedDict, total=False):
@@ -41957,6 +41969,7 @@ __all__ = [
     "ConversationHumanHandoffAgentOption1",
     "ConversationLabel",
     "ConversationLabelChange",
+    "ConversationMatchedMessage",
     "ConversationParticipantMatch",
     "ConversationReference",
     "ConversationReferral",

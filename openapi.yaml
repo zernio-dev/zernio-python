@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261221.194410"
+  version: "1.20261221.194819"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -19038,11 +19038,11 @@ components:
     AppleAdsPlatformData:
       type: object
       additionalProperties: false
-      description: "Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId`, `frenchBusiness` and `invoiceDetail` belong to a new campaign and are refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group."
-      required: [defaultBid]
+      description: "Apple Ads options in platformSpecificData on POST /v1/ads/create. `appId`, `targetCostPerInstall`, `frenchBusiness` and `invoiceDetail` belong to a new campaign and are refused with `existingCampaignId`, whose campaign keeps its own; the other fields set the new ad group."
       properties:
         appId: { type: string, pattern: '^[0-9]+$', example: '6449012345', description: "The App Store id of the app: the digits after `id` in its App Store URL. Required for a new campaign." }
-        defaultBid: { type: number, exclusiveMinimum: 0, example: 1.5, description: "The ad group's max cost per tap (CPT), in the ad account currency." }
+        defaultBid: { type: number, exclusiveMinimum: 0, example: 1.5, description: "The ad group's max cost per tap (CPT), in the ad account currency. Required, except in a campaign that bids automatically, which refuses it." }
+        targetCostPerInstall: { type: number, exclusiveMinimum: 0, example: 3, description: "Makes a new campaign bid automatically (Apple's Maximize Conversions): the average cost per install Apple aims for, in the ad account currency. A goal, not a cap.\n\nThe campaign starts with one ad group whose searches Apple picks, so `defaultBid`, `searchMatch`, `devices`, `customerType`, `keywords` and targeting are refused with it; add your own keywords in another ad group with `existingCampaignId`." }
         searchMatch: { type: boolean, description: "Lets Apple match the ad group to searches from the app's metadata. Off when omitted." }
         devices: { type: array, minItems: 1, items: { type: string, enum: [IPHONE, IPAD] }, description: "The devices the ad group shows on." }
         customerType: { type: string, enum: [all, new, returning], description: "Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did)." }
