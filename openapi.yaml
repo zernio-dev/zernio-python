@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261221.73325"
+  version: "1.20261221.83350"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -142,7 +142,7 @@ x-documentation:
     | Bluesky | Yes | - | Partial | Yes |
     | Threads | Yes | - | Yes | Yes |
     | Google Business Profile | Yes | - | - | Yes |
-    | Telegram | Yes | - | - | - |
+    | Telegram | Yes | - | - | Groups/Channels |
     | Snapchat | Yes | - | - | - |
 
     > **Snapchat Note:** Snapchat is a closed beta with no public release date. Connecting a Snapchat account is gated behind approval and returns 403 `PLATFORM_BETA_RESTRICTED` until then.
@@ -152,6 +152,8 @@ x-documentation:
     > **Google Business Profile Analytics Note:** Per-post analytics for Google Business Profile are deprecated by Google with no replacement, so Google Business Profile posts always report `syncStatus: "unavailable"` with an explanatory `errorMessage`. Location-level metrics (impressions, clicks, calls, directions, bookings) are available via the dedicated `/v1/analytics/googlebusiness/performance` endpoint.
 
     > **TikTok Inbox Note:** Comment management (read, reply, hide, pin, like, delete) needs an account connected through the TikTok for Business app, which is what every new TikTok connection now uses. It does not require the TikTok account itself to be a Business Account. An account connected earlier through the TikTok developer app returns 400 `PLATFORM_LIMITATION` on the comment routes until it is reconnected. TikTok direct messages are not generally available: on top of the same connection they need TikTok's Advanced Access tier (the TikTok account linked to a TikTok for Business account or a Business Center) or a Verified Business Account, signed up outside the EEA, Switzerland and the UK, plus TikTok messaging approval for the calling app, and TikTok reports every one of those as a misleading "access token is invalid". Do not treat that as an expired token.
+
+    > **Telegram Inbox Note:** Telegram uses Zernio's shared bot (`@LateScheduleBot`) and connects channels or groups only. Inbox messages, edits, reactions and replies cover connected channels and groups. Private 1:1 DMs to the bot are not stored, and custom bots are not supported.
 
     ## Rate Limits
 
@@ -14748,7 +14750,7 @@ components:
     WebhookPayloadConversationStarted:
       type: object
       description: |
-        Fired once when a new conversation begins, in either direction: the first time an account and a contact exchange a message on any DM platform (Instagram, Messenger/Facebook, Telegram, WhatsApp, X, Reddit, Bluesky, SMS, TikTok). One subscription covers every DM platform.
+        Fired once when a new conversation begins, in either direction: the first time an account and a contact exchange a message on any DM platform (Instagram, Messenger/Facebook, Telegram connected channels and groups, WhatsApp, X, Reddit, Bluesky, SMS, TikTok). One subscription covers every DM platform.
 
         **Ad attribution**: `conversation.metadata` (the referral as Meta sent it) and `conversation.adAttribution` (the ad, campaign and ad set from your synced ads) are filled only when the message that created the conversation carried Meta's referral.
 
@@ -33503,6 +33505,8 @@ webhooks:
         ### Platform notes
 
         New email from Google, Microsoft and IMAP mailboxes arrives as this event.
+
+        On Telegram, only messages in a connected channel or group arrive here. Private 1:1 DMs sent to Zernio's shared bot are not stored.
       tags: [Webhook Events]
       requestBody:
         required: true
@@ -33667,7 +33671,7 @@ webhooks:
 
         ### When it fires
 
-        Once per conversation, the first time it appears. Covers Instagram, Messenger, WhatsApp, Telegram, X, Reddit, Bluesky, TikTok, SMS, RCS, iMessage, Slack, LINE, WeChat and email.
+        Once per conversation, the first time it appears. Covers Instagram, Messenger, WhatsApp, Telegram (connected channels and groups), X, Reddit, Bluesky, TikTok, SMS, RCS, iMessage, Slack, LINE, WeChat and email.
 
         ### When it does not fire
 
@@ -81105,7 +81109,11 @@ paths:
       description: |
         Fetch conversations (DMs) from all connected messaging accounts in a single API call. Supports filtering by profile and platform. Results are aggregated and deduplicated.
 
-        Supported platforms: Facebook, Instagram, X, Bluesky, Reddit, Telegram, WhatsApp, iMessage, SMS, LINE and WeChat.
+        Supported platforms: Facebook, Instagram, X, Bluesky, Reddit, Telegram (connected channels and groups only), WhatsApp, iMessage, SMS, LINE and WeChat.
+
+        ### Telegram limitation
+
+        Telegram uses Zernio's shared bot (`@LateScheduleBot`) and connects channels or groups only. Only messages in connected channels and groups appear in the inbox; private 1:1 DMs to the bot are not stored, and custom bots are not supported.
 
         ### X limitation
 
