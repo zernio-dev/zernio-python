@@ -28877,6 +28877,15 @@ class CreateAdChangeConfirmationsBody(TypedDict, total=False):
     ids: Required[list[str]]
 
 
+class CreateAdChangeDiscardsResponseDataItem(TypedDict, total=False):
+    id: Required[str]
+    outcome: Required[Literal["discarded", "not_staged", "not_found"]]
+
+
+class CreateAdChangeDiscardsResponse(TypedDict, total=False):
+    data: Required[list[CreateAdChangeDiscardsResponseDataItem]]
+
+
 class UpdateAdChangeBody(TypedDict, total=False):
     body: Required[dict[str, JsonValue]]
 
@@ -28887,6 +28896,10 @@ class RestageAdChangeBody(TypedDict, total=False):
 
 class ApproveAdChangeBody(TypedDict, total=False):
     requestedAt: Required[str]
+
+
+class ResolveAdChangeBody(TypedDict, total=False):
+    resolution: Required[Literal["applied", "not_applied"]]
 
 
 class GetCampaignQuery(TypedDict, total=False):
@@ -39894,6 +39907,7 @@ UpdateTargetingPresetResponse: TypeAlias = TargetingPreset
 RemoveAudienceUsersBody: TypeAlias = AddAudienceUsersBody
 ListAdChangesItem: TypeAlias = AdChangeSummaryOutput
 CreateAdChangeConfirmationsResponse: TypeAlias = AdChangeConfirmationsJob
+CreateAdChangeDiscardsBody: TypeAlias = CreateAdChangeConfirmationsBody
 GetAdChangeResponse: TypeAlias = AdChange
 UpdateAdChangeResponse: TypeAlias = AdChange
 ConfirmAdChangeResponse: TypeAlias = (
@@ -39912,6 +39926,7 @@ RequestAdChangeApprovalResponse: TypeAlias = AdChange
 ApproveAdChangeResponse: TypeAlias = AdChange
 RejectAdChangeBody: TypeAlias = ApproveAdChangeBody
 RejectAdChangeResponse: TypeAlias = AdChange
+ResolveAdChangeResponse: TypeAlias = AdChange
 GetCampaignResponse: TypeAlias = Campaign
 UpdateCampaignQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignResponse: TypeAlias = Campaign | AdChange
@@ -42055,6 +42070,9 @@ __all__ = [
     "CreateAdAccountVideoResponse",
     "CreateAdChangeConfirmationsBody",
     "CreateAdChangeConfirmationsResponse",
+    "CreateAdChangeDiscardsBody",
+    "CreateAdChangeDiscardsResponse",
+    "CreateAdChangeDiscardsResponseDataItem",
     "CreateAdCopyBody",
     "CreateAdCopyQuery",
     "CreateAdCopyResponse",
@@ -45288,6 +45306,8 @@ __all__ = [
     "ResendTeamInvitationResponse",
     "ResentInvitation",
     "ReserveImessageAvailableNumberResponse",
+    "ResolveAdChangeBody",
+    "ResolveAdChangeResponse",
     "RespondToPhoneNumberRemediationBody",
     "RespondToPhoneNumberRemediationBodyAddress",
     "RespondToPhoneNumberRemediationBodyDocumentsItem",

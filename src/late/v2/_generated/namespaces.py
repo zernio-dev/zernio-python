@@ -20771,6 +20771,26 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_change_discards(
+        self, *, body: t.CreateAdChangeDiscardsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateAdChangeDiscardsResponse:
+        return cast(
+            "t.CreateAdChangeDiscardsResponse",
+            self._transport.send(
+                operation_id="createAdChangeDiscards", body=body, options=options
+            ),
+        )
+
+    async def acreate_ad_change_discards(
+        self, *, body: t.CreateAdChangeDiscardsBody, **options: Unpack[CallOptions]
+    ) -> t.CreateAdChangeDiscardsResponse:
+        return cast(
+            "t.CreateAdChangeDiscardsResponse",
+            await self._transport.asend(
+                operation_id="createAdChangeDiscards", body=body, options=options
+            ),
+        )
+
     def get_ad_change(
         self, *, change_id: str, **options: Unpack[CallOptions]
     ) -> t.GetAdChangeResponse:
@@ -20987,6 +21007,40 @@ class AdsNamespace:
             "t.RejectAdChangeResponse",
             await self._transport.asend(
                 operation_id="rejectAdChange",
+                path={"changeId": change_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def resolve_ad_change(
+        self,
+        *,
+        change_id: str,
+        body: t.ResolveAdChangeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ResolveAdChangeResponse:
+        return cast(
+            "t.ResolveAdChangeResponse",
+            self._transport.send(
+                operation_id="resolveAdChange",
+                path={"changeId": change_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aresolve_ad_change(
+        self,
+        *,
+        change_id: str,
+        body: t.ResolveAdChangeBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ResolveAdChangeResponse:
+        return cast(
+            "t.ResolveAdChangeResponse",
+            await self._transport.asend(
+                operation_id="resolveAdChange",
                 path={"changeId": change_id},
                 body=body,
                 options=options,
