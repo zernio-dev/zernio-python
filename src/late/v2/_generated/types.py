@@ -2296,6 +2296,9 @@ class AccountHealth(TypedDict, total=False):
     tokenExpiresAt: Required[str | None]
     tokenExpiresIn: Required[str | None]
     tokenNeedsRefresh: Required[bool]
+    tokenRefresh: Required[
+        Literal["supported", "failing", "not_needed", "not_supported"]
+    ]
     issues: Required[list[str]]
     messagingRestriction: Required[AccountMessagingRestrictionOption1 | None]
     publishingRestriction: Required[AccountHealthPublishingRestrictionOption1 | None]
