@@ -14856,6 +14856,7 @@ Call = TypedDict(
         "contactName": "str | None",
         "contentNotRetained": "Literal[True]",
         "conversationId": "Required[str | None]",
+        "forwardedFrom": "Required[str | None]",
         "forwardTo": "Required[str | None]",
         "greeting": "Required[str | None]",
         "isVoicemail": "Required[bool | None]",
@@ -29628,6 +29629,7 @@ class UpdateCampaignBody(TypedDict, total=False):
     finalUrlSuffix: str
     name: str
     platformSpecificData: dict[str, JsonValue]
+    aiMax: bool
     status: Literal["active", "paused"]
 
 
