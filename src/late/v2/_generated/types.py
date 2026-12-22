@@ -2599,10 +2599,16 @@ class ExternalPostsSyncJobResultOption1PostOption1(TypedDict, total=False):
     platformPostUrl: Required[str | None]
 
 
+class ExternalPostsSyncJobResultOption1Warning(TypedDict, total=False):
+    code: Required[Literal["personal_account_not_supported"]]
+    message: Required[str]
+
+
 class ExternalPostsSyncJobResultOption1(TypedDict, total=False):
     synced: Required[ExternalPostsSyncJobResultOption1Synced]
     found: Required[bool | None]
     post: Required[ExternalPostsSyncJobResultOption1PostOption1 | None]
+    warning: ExternalPostsSyncJobResultOption1Warning
 
 
 class ExternalPostsSyncJob(TypedDict, total=False):
@@ -19791,10 +19797,16 @@ class FinishedExternalPostsSyncJobResultOption1PostOption1(TypedDict, total=Fals
     platformPostUrl: Required[str | None]
 
 
+class FinishedExternalPostsSyncJobResultOption1Warning(TypedDict, total=False):
+    code: Required[Literal["personal_account_not_supported"]]
+    message: Required[str]
+
+
 class FinishedExternalPostsSyncJobResultOption1(TypedDict, total=False):
     synced: Required[FinishedExternalPostsSyncJobResultOption1Synced]
     found: Required[bool | None]
     post: Required[FinishedExternalPostsSyncJobResultOption1PostOption1 | None]
+    warning: FinishedExternalPostsSyncJobResultOption1Warning
 
 
 class FinishedExternalPostsSyncJobErrorsItemDetails(TypedDict, total=False):
@@ -43322,6 +43334,7 @@ __all__ = [
     "ExternalPostsSyncJobResultOption1",
     "ExternalPostsSyncJobResultOption1PostOption1",
     "ExternalPostsSyncJobResultOption1Synced",
+    "ExternalPostsSyncJobResultOption1Warning",
     "FacebookAlbum",
     "FacebookBlockedUser",
     "FacebookDestination",
@@ -43423,6 +43436,7 @@ __all__ = [
     "FinishedExternalPostsSyncJobResultOption1",
     "FinishedExternalPostsSyncJobResultOption1PostOption1",
     "FinishedExternalPostsSyncJobResultOption1Synced",
+    "FinishedExternalPostsSyncJobResultOption1Warning",
     "FinishedJob",
     "FinishedLogExportJob",
     "FinishedLogExportJobResultOption1",
