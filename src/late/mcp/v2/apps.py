@@ -90,6 +90,26 @@ _INBOX_LISTS = {
     "listConversations": "Conversations are not available for {platform}.",
     "listCommentedPosts": "Post comments are not available for {platform}.",
 }
+_ANALYTICS_PLATFORMS = frozenset(
+    {
+        "tiktok",
+        "instagram",
+        "facebook",
+        "youtube",
+        "linkedin",
+        "twitter",
+        "threads",
+        "pinterest",
+        "reddit",
+        "bluesky",
+        "googlebusiness",
+        "telegram",
+        "snapchat",
+        "whatsapp",
+        "discord",
+        "slack",
+    }
+)
 
 APP_TOOLS = [
     "zernio_open_app",
@@ -416,7 +436,9 @@ class _MetricAccounts:
 
 
 async def _metric_accounts(api: V2Api, *, platform: str) -> _MetricAccounts:
-    with_metrics = _platform_enum(api.spec, "getAccountMetrics")
+    with_metrics = (
+        _platform_enum(api.spec, "getAccountMetrics") or _ANALYTICS_PLATFORMS
+    )
     ids: list[str] = []
     listed = 0
     cursor = None

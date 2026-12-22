@@ -753,7 +753,7 @@ async def test_send_message_on_whatsapp_sends_once_after_reading_the_conversatio
 async def test_update_campaign_lists_the_status_only():
     schema = await _listed("update_campaign")
 
-    assert sorted(schema["properties"]) == ["body", "campaignId", "stage"]
+    assert sorted(schema["properties"]) == ["body", "campaignId", "idempotencyKey", "stage"]
     assert schema["properties"]["body"]["properties"] == {
         "status": {"type": "string", "enum": ["active", "paused"]}
     }

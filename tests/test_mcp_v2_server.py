@@ -46,6 +46,22 @@ EXPECTED_PINNED_TOOLS = [
     "complete_media_upload",
     "create_media_upload_link",
     "get_media_upload_link",
+    "list_managed_ad_accounts",
+    "open_managed_ad_account",
+    "get_managed_ad_budget",
+    "list_creator_campaigns",
+    "create_creator_campaign",
+    "invite_creator_campaign_participant",
+    "list_imessage_senders",
+    "order_imessage_sender",
+    "create_imessage_opt_in_link",
+    "list_email_messages",
+    "get_email_message",
+    "send_email_message",
+    "reply_to_email_message",
+    "list_whats_app_templates",
+    "create_whats_app_template",
+    "create_broadcast",
     "create_feedback",
 ]
 
@@ -94,8 +110,17 @@ def test_request_body_is_the_body_argument_with_its_definitions():
 
 
 def test_every_pinned_operation_is_in_the_snapshot_and_named_in_snake_case():
-    assert len(PINNED_OPERATIONS) == 26
+    assert len(PINNED_OPERATIONS) == 42
     assert all(op in SPEC.operations for op in PINNED_OPERATIONS)
+
+
+def test_pinned_operations_cover_managed_ads_creators_imessage_email_and_whatsapp():
+    pinned = set(PINNED_OPERATIONS)
+    assert {"listManagedAdAccounts", "openManagedAdAccount", "getManagedAdBudget"} <= pinned
+    assert {"listCreatorCampaigns", "createCreatorCampaign", "inviteCreatorCampaignParticipant"} <= pinned
+    assert {"listImessageSenders", "orderImessageSender", "createImessageOptInLink"} <= pinned
+    assert {"listEmailMessages", "getEmailMessage", "sendEmailMessage", "replyToEmailMessage"} <= pinned
+    assert {"listWhatsAppTemplates", "createWhatsAppTemplate", "createBroadcast"} <= pinned
 
 
 async def test_tools_list_is_the_pinned_operations_search_call_and_help_tools():
@@ -583,7 +608,7 @@ async def test_v2_serves_its_own_protected_resource_metadata_and_challenge(
         )
 
 
-LISTED_SCHEMA_BUDGET_CHARS = 61_000
+LISTED_SCHEMA_BUDGET_CHARS = 140_000
 
 
 async def test_tools_list_stays_under_its_size_budget():

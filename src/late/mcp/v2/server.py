@@ -92,6 +92,22 @@ PINNED_OPERATIONS = (
     "completeMediaUpload",
     "createMediaUploadLink",
     "getMediaUploadLink",
+    "listManagedAdAccounts",
+    "openManagedAdAccount",
+    "getManagedAdBudget",
+    "listCreatorCampaigns",
+    "createCreatorCampaign",
+    "inviteCreatorCampaignParticipant",
+    "listImessageSenders",
+    "orderImessageSender",
+    "createImessageOptInLink",
+    "listEmailMessages",
+    "getEmailMessage",
+    "sendEmailMessage",
+    "replyToEmailMessage",
+    "listWhatsAppTemplates",
+    "createWhatsAppTemplate",
+    "createBroadcast",
     "createFeedback",
 )
 SEARCH_OPERATIONS_TOOL = "search_operations"
@@ -109,8 +125,9 @@ _VALIDATION_PATH_SUFFIX = "/validations"
 
 INSTRUCTIONS = """
 Zernio API v2: marketing infrastructure for products and agents: posting, DMs and comments inbox,
-ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one
-API and MCP.
+ads and managed Google Ads accounts (Ad Accounts by Zernio), analytics, white-label creator
+campaigns, iMessage, email (Gmail, Outlook, IMAP), SMS/WhatsApp/calls and conversions, through
+one API and MCP.
 
 The listed tools are the most used operations. Every other operation is one search away:
 call search_operations with a few words ("pause campaign", "whatsapp template"), then

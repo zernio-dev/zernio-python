@@ -10,12 +10,13 @@ if TYPE_CHECKING:
 OVERVIEW = """\
 # Zernio API v2
 
-Zernio publishes and schedules posts on 16 platforms (TikTok, Instagram,
-WhatsApp, Facebook, YouTube, LinkedIn, X/Twitter, Threads, Reddit, Pinterest,
-Bluesky, Google Business, Telegram, Snapchat, Discord, Slack), runs a unified
-inbox (WhatsApp Cloud API, Instagram DMs, Messenger, Telegram, X DMs), reads
-cross-platform analytics and runs ads on 7 ad networks. This server calls API v2
-at https://api.zernio.com/v2 with your bearer.
+Zernio publishes and schedules posts across 18 social and messaging platforms,
+runs a unified inbox (WhatsApp Cloud API, iMessage, Instagram DMs, Messenger,
+Telegram, X DMs, LINE, WeChat, and comments), reads and sends Gmail, Outlook
+and IMAP email, runs white-label creator campaigns, reads cross-platform
+analytics, and manages ads across 13 ad networks plus managed Google Ads
+accounts (Ad Accounts by Zernio). This server calls API v2 at
+https://api.zernio.com/v2 with your bearer.
 
 ## Tools
 
@@ -23,7 +24,15 @@ at https://api.zernio.com/v2 with your bearer.
   in snake_case: list_accounts, list_profiles, list_posts, get_post,
   create_post, delete_post, list_conversations, list_conversation_messages,
   send_message, list_post_comments, create_comment_reply, get_post_metrics,
-  get_account_metrics, create_media_upload, complete_media_upload, get_job.
+  get_account_metrics, create_media_upload, complete_media_upload, get_job,
+  managed ad accounts (list_managed_ad_accounts, open_managed_ad_account,
+  get_managed_ad_budget), creator campaigns (list_creator_campaigns,
+  create_creator_campaign, invite_creator_campaign_participant), iMessage
+  senders (list_imessage_senders, order_imessage_sender,
+  create_imessage_opt_in_link), email (list_email_messages, get_email_message,
+  send_email_message, reply_to_email_message), WhatsApp templates and
+  broadcasts (list_whats_app_templates, create_whats_app_template,
+  create_broadcast), and create_feedback.
 - Every other operation: search_operations with a few words, then
   call_operation with the operationId and its arguments (path and query
   parameters by name, `body` for the JSON request body).
