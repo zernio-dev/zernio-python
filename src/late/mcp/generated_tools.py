@@ -46524,7 +46524,9 @@ def register_generated_tools(mcp, _get_client):
         hosts this catalog on graph.facebook.com only, so accounts connected
         with classic Instagram Login receive a 400
         (`instagram_audio_requires_facebook_login`) and must be reconnected
-        choosing the Facebook option.
+        through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         Args:
             account_id: The ID of the Instagram account (required)
@@ -46595,8 +46597,10 @@ def register_generated_tools(mcp, _get_client):
         serves business discovery on graph.facebook.com only, so accounts
         connected with classic Instagram Login receive a 400
         (`instagram_business_discovery_requires_facebook_login`) and must be
-        reconnected choosing the Facebook option. Any one such account can look
+        reconnected through Facebook Login. Any one such account can look
         up any public Business or Creator handle.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         `likeCount` is null when the owner hides like counts.
 
@@ -46637,20 +46641,16 @@ def register_generated_tools(mcp, _get_client):
         serves hashtag search on graph.facebook.com only, so accounts
         connected with classic Instagram Login receive a 400
         (`instagram_hashtag_search_requires_facebook_login`) and must be
-        reconnected choosing the Facebook option.
+        reconnected through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         **Weekly limit:** Meta lets one Instagram account search at most 30
         unique hashtags in a rolling 7 days.
 
         - Searching a hashtag again inside the window does not count twice.
         - `recentlySearchedCount` shows how much of the budget is used.
-        - Past the limit the request answers 429
-          `instagram_hashtag_search_limit_reached` until older searches leave
-          the window.
-        - Another connected account has its own budget.
-
-        `recentMedia` only holds media published in the last 24 hours. Meta
-        returns ...
+        - Past the limit the request answers 429 ...
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
@@ -46687,7 +46687,9 @@ def register_generated_tools(mcp, _get_client):
         serves this edge on graph.facebook.com only, so accounts connected with
         classic Instagram Login receive a 400
         (`instagram_collaborators_require_facebook_login`) and must be
-        reconnected choosing the Facebook option.
+        reconnected through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         Meta returns at most 5 collaborators and only those who allow
         collaborator tagging. A post without collaborators returns an empty list.
@@ -46725,7 +46727,9 @@ def register_generated_tools(mcp, _get_client):
 
         The Instagram account must be connected via **Facebook Login**. Meta documents the live_media edge on graph.facebook.com only.
 
-        Accounts connected with classic Instagram Login receive a 400 (`instagram_live_media_requires_facebook_login`) and must be reconnected choosing the Facebook option.
+        Accounts connected with classic Instagram Login receive a 400 (`instagram_live_media_requires_facebook_login`) and must be reconnected through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)"""
@@ -46761,7 +46765,9 @@ def register_generated_tools(mcp, _get_client):
         does not give Instagram Login access to tagging, so accounts connected
         with classic Instagram Login receive a 400
         (`instagram_tagged_media_requires_facebook_login`) and must be
-        reconnected choosing the Facebook option.
+        reconnected through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
@@ -46860,7 +46866,9 @@ def register_generated_tools(mcp, _get_client):
         serves mentions on graph.facebook.com only, so accounts connected with
         classic Instagram Login receive a 400
         (`instagram_mentions_require_facebook_login`) and must be reconnected
-        choosing the Facebook option.
+        through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
@@ -46895,7 +46903,9 @@ def register_generated_tools(mcp, _get_client):
 
         The Instagram account must be connected via **Facebook Login**. Meta serves mentions on graph.facebook.com only.
 
-        Accounts connected with classic Instagram Login receive a 400 (`instagram_mentions_require_facebook_login`) and must be reconnected choosing the Facebook option.
+        Accounts connected with classic Instagram Login receive a 400 (`instagram_mentions_require_facebook_login`) and must be reconnected through Facebook Login.
+
+        To reconnect, call `GET /v1/connect/instagram` with `loginMethod=facebook_login` and `reconnectAccountId`, or use \"Switch to Facebook Login\" in the account's menu on the dashboard's Connections.
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)

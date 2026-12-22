@@ -5156,8 +5156,11 @@ class AdAccountBoostRequestTargeting(TypedDict, total=False):
     skills: list[str]
     placements: AdAccountAdRequestTargetingPlacements
     cities: list[AdAccountAdRequestCitiesItem]
+    customLocations: list[AdAccountAdRequestCustomLocationsItem]
     gender: Literal["all", "male", "female"]
     interests: list[JsonValue]
+    audienceInclude: list[str]
+    audienceExclude: list[str]
 
 
 class AdAccountBoostRequestTracking(TypedDict, total=False):
