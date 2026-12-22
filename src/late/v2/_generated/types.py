@@ -37571,6 +37571,8 @@ class GetTrackingEventResponseDeliveriesItem(TypedDict, total=False):
     valueSent: Required[float | None]
     currencySent: Required[str | None]
     eventNameSent: Required[str | None]
+    sentPayload: Required[dict[str, JsonValue] | None]
+    platformReply: Required[dict[str, JsonValue] | None]
 
 
 class GetTrackingEventResponseTouchesItem(TypedDict, total=False):

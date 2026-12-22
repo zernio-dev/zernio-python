@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.140401"
+  version: "1.20261222.140920"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -132219,6 +132219,8 @@ paths:
                         valueSent: { type: [number, "null"], description: 'The value this destination got, after its forwarding rule''s `eventValues` or `valueOverride`. Null when it got none, and on sends before 2026-11-24.' }
                         currencySent: { type: [string, "null"], description: 'The currency sent with `valueSent`.' }
                         eventNameSent: { type: [string, "null"], description: 'The event name this destination got when its forwarding rule''s `eventNameMap` renamed the event. Null when it got the name the event arrived with, and on sends logged before Zernio recorded it.' }
+                        sentPayload: { type: [object, "null"], additionalProperties: true, description: 'What this destination got for the event, without personal data: identifiers show as present, hashes and click ids as their first 8 characters, and fields Zernio does not know to be safe as `[redacted]`. Long lists and texts are shortened. Null when not sent, and on older sends.' }
+                        platformReply: { type: [object, "null"], additionalProperties: true, description: 'What the platform answered to that send, when it says more than accepted or refused (Meta, Google Ads, Campaign Manager 360, TikTok, Pinterest, Snapchat): counts, codes, statuses and trace ids, with its messages as `[redacted]`. Null otherwise.' }
                   touches:
                     type: array
                     description: 'The touches the event is split across, oldest first: website visits (an ad click, search, a tagged link), the first and latest visits HubSpot recorded for a deal, earlier lead forms or sales, and a Shopify buyer''s post-purchase survey answer. Empty when the event counts whole for its own campaign.'
