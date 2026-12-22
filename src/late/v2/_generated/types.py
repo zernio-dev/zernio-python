@@ -17273,6 +17273,7 @@ class CreatorPortalPayoutEntry(TypedDict, total=False):
 class CreatorPortalPayoutOnboarding(TypedDict, total=False):
     url: Required[str]
     clientSecret: Required[str]
+    publishableKey: Required[str | None]
 
 
 class CreatorPortalPayoutLogin(TypedDict, total=False):
