@@ -16392,6 +16392,7 @@ class CreatorCampaign(TypedDict, total=False):
 
 class CreatorCampaignInviteLink(TypedDict, total=False):
     inviteUrl: Required[str]
+    inviteToken: Required[str]
 
 
 class CreatorCampaignAdjustment(TypedDict, total=False):
@@ -16462,6 +16463,7 @@ class CreatorCampaignInvitedParticipant(TypedDict, total=False):
     submissionCounts: Required[dict[str, float]]
     payout: Required[CreatorCampaignParticipantPayout]
     inviteUrl: Required[str]
+    participantToken: Required[str]
 
 
 class CreatorCampaignParticipantTokenRotation(TypedDict, total=False):
@@ -17927,6 +17929,45 @@ class ContentRetention(TypedDict, total=False):
     profileIds: Required[list[str]]
 
 
+class NotificationSettingsPreferences(TypedDict, total=False):
+    postFailures: Required[bool]
+    accountIssues: Required[bool]
+    paymentAlerts: Required[bool]
+    usageAlerts: Required[bool]
+    marketingEmails: Required[bool]
+    creatorCampaigns: Required[bool]
+    adNotifications: Required[bool]
+    postApprovals: Required[bool]
+
+
+class NotificationSettingsChannelOption1(TypedDict, total=False):
+    type: Required[str]
+    accountId: Required[str]
+    channelId: str
+    problem: Required[str | None]
+
+
+class NotificationSettingsChannelsItemTarget(TypedDict, total=False):
+    label: Required[str]
+    placeholder: Required[str]
+
+
+class NotificationSettingsChannelsItem(TypedDict, total=False):
+    kind: Required[str]
+    label: Required[str]
+    platform: Required[str]
+    accountNoun: Required[str]
+    target: NotificationSettingsChannelsItemTarget
+    connect: Literal["oauth", "telegram-code"]
+
+
+class NotificationSettings(TypedDict, total=False):
+    preferences: Required[NotificationSettingsPreferences]
+    alertEmail: Required[str | None]
+    channel: Required[NotificationSettingsChannelOption1 | None]
+    channels: Required[list[NotificationSettingsChannelsItem]]
+
+
 class ApiKeyCreatedByOption1(TypedDict, total=False):
     id: Required[str]
     email: Required[str | None]
@@ -18698,6 +18739,39 @@ class WorkspaceAdChangeApprovalUpdate(TypedDict, total=False):
     workspaceId: Required[str]
     enabled: Required[bool]
     heldChanges: Required[float]
+
+
+class WorkspaceNotificationSettingsPreferences(TypedDict, total=False):
+    postFailures: Required[bool]
+    accountIssues: Required[bool]
+    paymentAlerts: Required[bool]
+    usageAlerts: Required[bool]
+    creatorCampaigns: Required[bool]
+    adNotifications: Required[bool]
+    postApprovals: Required[bool]
+
+
+class WorkspaceNotificationSettings(TypedDict, total=False):
+    workspaceId: Required[str]
+    name: Required[str]
+    personal: Required[bool]
+    role: Required[str]
+    preferences: Required[WorkspaceNotificationSettingsPreferences]
+    overridden: Required[
+        list[
+            Literal[
+                "postFailures",
+                "accountIssues",
+                "paymentAlerts",
+                "usageAlerts",
+                "creatorCampaigns",
+                "adNotifications",
+                "postApprovals",
+            ]
+        ]
+    ]
+    channel: Required[NotificationSettingsChannelOption1 | None]
+    channelSource: Required[Literal["own", "off", "person"]]
 
 
 class PostMediaItemInput(TypedDict, total=False):
@@ -36428,6 +36502,25 @@ class UpdateContentRetentionBody(TypedDict, total=False):
     mode: Required[Literal["standard", "none"]]
 
 
+class UpdateNotificationSettingsBodyChannelOption1(TypedDict, total=False):
+    type: Required[str]
+    accountId: Required[str]
+    channelId: str
+
+
+class UpdateNotificationSettingsBody(TypedDict, total=False):
+    postFailures: bool
+    accountIssues: bool
+    paymentAlerts: bool
+    usageAlerts: bool
+    marketingEmails: bool
+    creatorCampaigns: bool
+    adNotifications: bool
+    postApprovals: bool
+    alertEmail: str | None
+    channel: UpdateNotificationSettingsBodyChannelOption1 | None
+
+
 class ListApiKeysQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -36668,6 +36761,17 @@ class ListWorkspacesResponse(TypedDict, total=False):
 class DeleteWorkspaceQuery(TypedDict, total=False):
     moveBalanceTo: str
     forfeitBalance: bool
+
+
+class UpdateWorkspaceNotificationSettingsBody(TypedDict, total=False):
+    postFailures: bool | None
+    accountIssues: bool | None
+    paymentAlerts: bool | None
+    usageAlerts: bool | None
+    creatorCampaigns: bool | None
+    adNotifications: bool | None
+    postApprovals: bool | None
+    channel: UpdateNotificationSettingsBodyChannelOption1 | Literal["inherit"] | None
 
 
 class ListPostsQuery(TypedDict, total=False):
@@ -40882,6 +40986,8 @@ DeclineTeamJoinRequestQuery: TypeAlias = CancelTeamInvitationQuery
 DeclineTeamJoinRequestResponse: TypeAlias = DecidedJoinRequest
 GetContentRetentionResponse: TypeAlias = ContentRetention
 UpdateContentRetentionResponse: TypeAlias = ContentRetention
+GetNotificationSettingsResponse: TypeAlias = NotificationSettings
+UpdateNotificationSettingsResponse: TypeAlias = NotificationSettings
 ListApiKeysItem: TypeAlias = ApiKey
 CreateApiKeyResponse: TypeAlias = CreatedApiKey
 GetApiKeyResponse: TypeAlias = ApiKey
@@ -40934,6 +41040,8 @@ UpdateWorkspaceInboxSyncResponse: TypeAlias = WorkspaceInboxSync
 GetWorkspaceAdChangeApprovalResponse: TypeAlias = WorkspaceAdChangeApproval
 UpdateWorkspaceAdChangeApprovalBody: TypeAlias = UpdateBusinessAgentSettingsBodyRollout
 UpdateWorkspaceAdChangeApprovalResponse: TypeAlias = WorkspaceAdChangeApprovalUpdate
+GetWorkspaceNotificationSettingsResponse: TypeAlias = WorkspaceNotificationSettings
+UpdateWorkspaceNotificationSettingsResponse: TypeAlias = WorkspaceNotificationSettings
 ListPostsItem: TypeAlias = Post
 CreatePostResponse: TypeAlias = Post
 ValidatePostResponse: TypeAlias = PostValidation
@@ -43971,6 +44079,7 @@ __all__ = [
     "GetMetricsCatalogQuery",
     "GetMetricsCatalogResponse",
     "GetNextQueueSlotResponse",
+    "GetNotificationSettingsResponse",
     "GetOAuthAppResponse",
     "GetOrganizationLookupQuery",
     "GetOrganizationLookupResponse",
@@ -44139,6 +44248,7 @@ __all__ = [
     "GetWhatsAppTemplateResponse",
     "GetWorkspaceAdChangeApprovalResponse",
     "GetWorkspaceInboxSyncResponse",
+    "GetWorkspaceNotificationSettingsResponse",
     "GetWorkspaceResponse",
     "GetXPricingResponse",
     "GetXTweetResponse",
@@ -45257,6 +45367,11 @@ __all__ = [
     "NotificationSentWebhook",
     "NotificationSentWebhookData",
     "NotificationSentWebhookDataObjectOption2",
+    "NotificationSettings",
+    "NotificationSettingsChannelOption1",
+    "NotificationSettingsChannelsItem",
+    "NotificationSettingsChannelsItemTarget",
+    "NotificationSettingsPreferences",
     "OAuthApp",
     "OAuthAppSlackEventsOption1",
     "OAuthAppWebhookOption1",
@@ -46368,6 +46483,9 @@ __all__ = [
     "UpdateMessagingProfileBodyMenuOption1Item",
     "UpdateMessagingProfileBodyMenuOption1ItemButtonsItem",
     "UpdateMessagingProfileResponse",
+    "UpdateNotificationSettingsBody",
+    "UpdateNotificationSettingsBodyChannelOption1",
+    "UpdateNotificationSettingsResponse",
     "UpdateOAuthAppBody",
     "UpdateOAuthAppResponse",
     "UpdatePageImagesBody",
@@ -46463,6 +46581,8 @@ __all__ = [
     "UpdateWorkspaceBody",
     "UpdateWorkspaceInboxSyncBody",
     "UpdateWorkspaceInboxSyncResponse",
+    "UpdateWorkspaceNotificationSettingsBody",
+    "UpdateWorkspaceNotificationSettingsResponse",
     "UpdateWorkspaceResponse",
     "UpdatedConversation",
     "UpdatedMessage",
@@ -46659,6 +46779,8 @@ __all__ = [
     "WorkspaceAdChangeApprovalUpdate",
     "WorkspaceBilling",
     "WorkspaceInboxSync",
+    "WorkspaceNotificationSettings",
+    "WorkspaceNotificationSettingsPreferences",
     "XBookmark",
     "XFollow",
     "XPricing",

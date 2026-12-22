@@ -3451,6 +3451,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "getContentRetention": OperationSpec(method="GET", path="/content-retention"),
     "updateContentRetention": OperationSpec(method="PATCH", path="/content-retention"),
+    "getNotificationSettings": OperationSpec(
+        method="GET", path="/notification-settings"
+    ),
+    "updateNotificationSettings": OperationSpec(
+        method="PATCH", path="/notification-settings"
+    ),
     "listApiKeys": OperationSpec(method="GET", path="/api-keys", cursor="query"),
     "createApiKey": OperationSpec(method="POST", path="/api-keys"),
     "getApiKey": OperationSpec(method="GET", path="/api-keys/{keyId}"),
@@ -3546,6 +3552,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateWorkspaceAdChangeApproval": OperationSpec(
         method="PATCH", path="/workspaces/{workspaceId}/ad-change-approval"
+    ),
+    "getWorkspaceNotificationSettings": OperationSpec(
+        method="GET", path="/workspaces/{workspaceId}/notification-settings"
+    ),
+    "updateWorkspaceNotificationSettings": OperationSpec(
+        method="PATCH", path="/workspaces/{workspaceId}/notification-settings"
     ),
     "listPosts": OperationSpec(method="GET", path="/posts", cursor="query"),
     "createPost": OperationSpec(

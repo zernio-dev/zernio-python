@@ -41845,6 +41845,51 @@ class TeamNamespace:
         )
 
 
+class NotificationsNamespace:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def get_notification_settings(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetNotificationSettingsResponse:
+        return cast(
+            "t.GetNotificationSettingsResponse",
+            self._transport.send(
+                operation_id="getNotificationSettings", options=options
+            ),
+        )
+
+    async def aget_notification_settings(
+        self, **options: Unpack[CallOptions]
+    ) -> t.GetNotificationSettingsResponse:
+        return cast(
+            "t.GetNotificationSettingsResponse",
+            await self._transport.asend(
+                operation_id="getNotificationSettings", options=options
+            ),
+        )
+
+    def update_notification_settings(
+        self, *, body: t.UpdateNotificationSettingsBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateNotificationSettingsResponse:
+        return cast(
+            "t.UpdateNotificationSettingsResponse",
+            self._transport.send(
+                operation_id="updateNotificationSettings", body=body, options=options
+            ),
+        )
+
+    async def aupdate_notification_settings(
+        self, *, body: t.UpdateNotificationSettingsBody, **options: Unpack[CallOptions]
+    ) -> t.UpdateNotificationSettingsResponse:
+        return cast(
+            "t.UpdateNotificationSettingsResponse",
+            await self._transport.asend(
+                operation_id="updateNotificationSettings", body=body, options=options
+            ),
+        )
+
+
 class ApiKeysNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
@@ -43023,6 +43068,64 @@ class WorkspacesNamespace:
             ),
         )
 
+    def get_workspace_notification_settings(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceNotificationSettingsResponse:
+        return cast(
+            "t.GetWorkspaceNotificationSettingsResponse",
+            self._transport.send(
+                operation_id="getWorkspaceNotificationSettings",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    async def aget_workspace_notification_settings(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceNotificationSettingsResponse:
+        return cast(
+            "t.GetWorkspaceNotificationSettingsResponse",
+            await self._transport.asend(
+                operation_id="getWorkspaceNotificationSettings",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    def update_workspace_notification_settings(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceNotificationSettingsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceNotificationSettingsResponse:
+        return cast(
+            "t.UpdateWorkspaceNotificationSettingsResponse",
+            self._transport.send(
+                operation_id="updateWorkspaceNotificationSettings",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_workspace_notification_settings(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceNotificationSettingsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceNotificationSettingsResponse:
+        return cast(
+            "t.UpdateWorkspaceNotificationSettingsResponse",
+            await self._transport.asend(
+                operation_id="updateWorkspaceNotificationSettings",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
 
 class JobsNamespace:
     def __init__(self, transport: Transport) -> None:
@@ -43793,6 +43896,7 @@ class V2Namespaces:
         self.logs = LogsNamespace(transport)
         self.auth = AuthNamespace(transport)
         self.team = TeamNamespace(transport)
+        self.notifications = NotificationsNamespace(transport)
         self.api_keys = ApiKeysNamespace(transport)
         self.usage_and_billing = UsageAndBillingNamespace(transport)
         self.feedback = FeedbackNamespace(transport)
