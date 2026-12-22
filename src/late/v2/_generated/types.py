@@ -16918,7 +16918,9 @@ class Payee(TypedDict, total=False):
     payeeType: Required[Literal["creator", "vendor"]]
     payeeRef: Required[str]
     country: Required[str]
-    onboardingStatus: Required[Literal["pending", "complete", "restricted"]]
+    onboardingStatus: Required[
+        Literal["pending", "complete", "restricted", "superseded"]
+    ]
     detailsSubmitted: Required[bool]
     payoutsEnabled: Required[bool]
     createdAt: Required[str]
