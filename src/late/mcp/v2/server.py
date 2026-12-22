@@ -92,8 +92,11 @@ PINNED_OPERATIONS = (
     "completeMediaUpload",
     "createMediaUploadLink",
     "getMediaUploadLink",
+    "listManagedBusinesses",
+    "createManagedBusiness",
     "listManagedAdAccounts",
     "openManagedAdAccount",
+    "getManagedAdAccount",
     "getManagedAdBudget",
     "listCreatorCampaigns",
     "createCreatorCampaign",
@@ -158,6 +161,18 @@ profile can also save its own brand payout card for creator payouts only (setupP
 in embedded Stripe Elements or hosted mode, getProfilePayoutCard, deleteProfilePayoutCard), kept
 separate from workspace billing cards. Call docs_search for "Add creator campaigns to your product"
 for the full walkthrough.
+
+Managed ad accounts (Ad Accounts by Zernio): apply once per advertiser business with
+create_managed_business, then check list_managed_businesses for its status
+(awaiting_email_verification: confirm the 6-digit code via confirmManagedBusinessEmail; pending:
+wait or answer infoRequest via answerManagedBusinessInfoRequest; approved; rejected). Open an
+account for that business with open_managed_ad_account (returns 201 state: open with
+account.accountId for standard ads tools, or 202 state: requested with waitingFor: enrollment,
+capacity or provisioning). Check account status with get_managed_ad_account or
+list_managed_ad_accounts, and check balance and runway with get_managed_ad_budget. Use
+search_operations("managed") for spend statements, ad reviews, capabilities, Google verification
+uploads, and account controls (pause, resume, keep, close, monthly spend cap). Call docs_search
+for "Ad accounts by Zernio" for the full guide.
 
 docs_search answers from the Zernio docs; support_ask is a paid diagnosis that needs an API
 key. When a call fails in a way that looks like a Zernio bug, or Zernio lacks something you
