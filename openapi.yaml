@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.125434"
+  version: "1.20261222.131818"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -13744,8 +13744,8 @@ components:
                       (`originalType: "unsupported_type"`).
                   unavailableReason:
                     type: string
-                    enum: [platform_access]
-                    description: 'Set when the media has no `url` because the platform refuses Zernio its download (TikTok without Advanced Access for direct message media).'
+                    enum: [platform_access, processing, download_failed]
+                    description: 'Set when the media has no `url`: `platform_access` (TikTok without Advanced Access for direct message media), `processing` (still downloading; read the message again within about half an hour for its `url`) or `download_failed` (the download gave up).'
                   url:
                     type: string
                     description: |
@@ -82466,8 +82466,8 @@ paths:
                                 description: 'Direct media link. On Instagram and Facebook this is a signed Meta CDN url that EXPIRES: use it now, do not store it. Persist `refreshUrl` instead.'
                               unavailableReason:
                                 type: string
-                                enum: [platform_access]
-                                description: 'Set when the media has no `url` because the platform refuses Zernio its download: `platform_access` on TikTok when the account lacks TikTok''s Advanced Access for direct message media. Show a placeholder.'
+                                enum: [platform_access, processing, download_failed]
+                                description: 'Set when the media has no `url`: `platform_access` (the TikTok account lacks Advanced Access for direct message media), `processing` (a large TikTok image or video is still downloading; read the conversation again within about half an hour for its `url`) or `download_failed` (the download gave up). Show a placeholder.'
                               refreshUrl:
                                 type: [string, "null"]
                                 description: |

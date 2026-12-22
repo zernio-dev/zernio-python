@@ -35472,6 +35472,7 @@ class StartCreatorPortalConnectionBody(TypedDict, total=False):
     windowUrl: str
     returnUrl: str
     welcome: bool
+    oauthAppId: str
     hostedSelection: bool
 
 
