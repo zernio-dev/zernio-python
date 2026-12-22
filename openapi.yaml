@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261221.194819"
+  version: "1.20261222.14413"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -106223,7 +106223,9 @@ paths:
 
         A change is applied at most once. Confirming a change that is already `confirmed` returns its stored result again. A change that failed answers `409` `change_not_staged`: stage a new one.
 
-        A refusal before anything is written leaves the change `staged`, so the confirm can be sent again: `403` `ads_allowance_exceeded`, or on a one-field change a `429` from Zernio's own limits. Any other failed write ends the change as `failed`.
+        A refusal before anything is written leaves the change `staged`, so the confirm can be sent again: `403` `ads_allowance_exceeded`, a `429` from Zernio's own limits, or a read that got no answer.
+
+        A write that was sent and got no answer ends the change as `failed` with `change_outcome_unknown`: check the object on the ad network before you stage it again. Any other failed write ends the change as `failed` with its error.
 
         ### Creates
 
@@ -106265,7 +106267,7 @@ paths:
         '429':
           x-summary: 'A rate limit refused the write: retry after the Retry-After delay if the change is still staged.'
           description: |-
-            Code `rate_limited`. A refusal by Zernio's own limit (`details.reason` on Meta, `details.budgetScope` on Google) on a change of one field wrote nothing and leaves the change `staged`. Any other `429`, including one from the ad network, ends the change as `failed`.
+            Code `rate_limited`. A refusal by Zernio's own limit (`details.reason` on Meta, `details.budgetScope` on Google) before any write was sent leaves the change `staged`. Any other `429`, including one from the ad network, ends the change as `failed`.
 
             Also sent when the request is over this API key's own request limit (see `ApiKeyRateLimited`): the body is then `ApiKeyRateLimitError`, with `Retry-After` and `X-RateLimit-*` headers.
           content:
@@ -106281,7 +106283,7 @@ paths:
 
             - `change_target_changed`: the object changed on the ad network after the change was staged. `details.current` carries its current values.
             - `change_not_staged`: the change has already failed.
-            - `change_outcome_unknown`: another confirm of this change is running, or one started and never recorded how it ended. Read the change, and check the object on the ad network before staging a new one.
+            - `change_outcome_unknown`: a write was sent and nothing confirmed how it ended, or another confirm of this change is running or never recorded its end. Do not retry: read the change, and check the object on the ad network before staging a new one.
             - `change_partly_applied`: a write on a list was sent and some items failed. The change ends as `failed`, and `details` holds the result of each item.
             - `invalid_resource_state`: the change was edited while this confirm started. Nothing was sent and it is still staged. Read it and confirm again.
           content:
@@ -134900,6 +134902,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required, or the token lacks the ads permissions.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
     post:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
@@ -134955,6 +134958,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required, or the token lacks the ads permissions.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access.", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
 
   /v1/accounts/{accountId}/conversion-destinations:
     get:
@@ -136547,6 +136551,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required, or the token lacks the ads permissions.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the targeted ad account is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nFix: add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection), or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
     post:
       x-resource-group: "accounts"
       x-oauth-scopes: ["accounts:write"]
@@ -136593,6 +136598,7 @@ paths:
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
         '403': { x-summary: "Ads access, a permission or the account selection is missing: enable access, grant it, or add the ad account to the selection.", description: "Ads access required, or the token lacks the ads permissions.\n\nAlso returned with code `ad_account_not_selected` when the connection has selected ad accounts and the ad account this request targets is not among them. `details` carries `accountId`, `adAccountId` and `selectedAdAccountIds`.\n\nTo fix it, add the ad account to the selection (GET /v1/connect/{platform}/ads with adAccountIds, which replaces the selection) or use a connection that has it selected.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '502': { $ref: '#/components/responses/UpstreamFailure' }
 
   /v1/accounts/{accountId}/business-agent:
     get:
