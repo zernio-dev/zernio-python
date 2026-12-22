@@ -10122,6 +10122,7 @@ class AutomationRunStartedByOption1(TypedDict, total=False):
 class AutomationRunCommentPlatformErrorOption1(TypedDict, total=False):
     code: float
     subcode: float
+    fbtraceId: str
 
 
 class AutomationRunComment(TypedDict, total=False):
@@ -11279,6 +11280,7 @@ class AutomationRunDetailStartedByOption1(TypedDict, total=False):
 class AutomationRunDetailCommentPlatformErrorOption1(TypedDict, total=False):
     code: float
     subcode: float
+    fbtraceId: str
 
 
 class AutomationRunDetailComment(TypedDict, total=False):
@@ -15926,6 +15928,40 @@ class CampaignParticipantRemovedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class CampaignParticipantAccountConnectedWebhookDataAccount(TypedDict, total=False):
+    id: Required[str]
+    platform: Required[str]
+    username: Required[str | None]
+
+
+class CampaignParticipantAccountConnectedWebhookData(TypedDict, total=False):
+    account: Required[CampaignParticipantAccountConnectedWebhookDataAccount]
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignParticipantAccountConnectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.account_connected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantAccountConnectedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CampaignParticipantAccountDisconnectedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.account_disconnected"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantAccountConnectedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class CampaignParticipantPayoutUpdatedWebhook(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_participant.payout_updated"]]
@@ -15995,6 +16031,24 @@ class CampaignSubmissionRejectedWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[CampaignSubmissionReceivedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CampaignSubmissionSparkCodeUpdatedWebhookData(TypedDict, total=False):
+    hasSparkCode: Required[bool]
+    object: Required[
+        CreatorCampaignSubmission | CampaignSubmissionReceivedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignSubmissionSparkCodeUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_submission.spark_code_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignSubmissionSparkCodeUpdatedWebhookData]
     dataTruncated: Literal[True]
     test: Literal[True]
 
@@ -16359,6 +16413,10 @@ class CreatorCampaignAutoPayoutOption1(TypedDict, total=False):
     cadence: Required[Literal["weekly", "daily", "biweekly"]]
 
 
+class CreatorCampaignNotifications(TypedDict, total=False):
+    creatorEmails: Required[bool]
+
+
 class CreatorCampaignPayTerms(TypedDict, total=False):
     state: Required[Literal["open", "increase_only", "locked"]]
     reason: Required[Literal["closed", "started", "earned", "joined"] | None]
@@ -16405,6 +16463,7 @@ class CreatorCampaign(TypedDict, total=False):
     hostedJoinPage: Required[bool]
     operatorEmails: Required[bool]
     creatorPortalUrl: Required[str | None]
+    notifications: Required[CreatorCampaignNotifications]
     updatedAt: Required[str]
     participantCount: float
     inactiveParticipantCount: float
@@ -34940,6 +34999,10 @@ class CreateCreatorCampaignBodyAutoPayoutOption1(TypedDict, total=False):
     cadence: Required[Literal["weekly", "daily", "biweekly"]]
 
 
+class CreateCreatorCampaignBodyNotificationsOption1(TypedDict, total=False):
+    creatorEmails: bool
+
+
 class CreateCreatorCampaignBody(TypedDict, total=False):
     profileId: Required[str]
     name: Required[str]
@@ -34985,6 +35048,7 @@ class CreateCreatorCampaignBody(TypedDict, total=False):
     hostedJoinPage: bool
     creatorPortalUrl: str | None
     operatorEmails: bool
+    notifications: CreateCreatorCampaignBodyNotificationsOption1 | None
 
 
 class UpdateCreatorCampaignBodyCaps(TypedDict, total=False):
@@ -35039,6 +35103,7 @@ class UpdateCreatorCampaignBody(TypedDict, total=False):
     hostedJoinPage: bool
     creatorPortalUrl: str | None
     operatorEmails: bool
+    notifications: CreateCreatorCampaignBodyNotificationsOption1 | None
 
 
 class RaiseCreatorCampaignBudgetBody(TypedDict, total=False):
@@ -35686,6 +35751,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "conversion.delivery_failed",
                 "conversion.delivered",
                 "campaign_participant.payout_updated",
+                "campaign_participant.account_connected",
+                "campaign_participant.account_disconnected",
+                "campaign_submission.spark_code_updated",
                 "campaign_payout_batch.paying",
                 "campaign_payout_batch.paid",
                 "campaign_payout_batch.partially_failed",
@@ -35927,6 +35995,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversion.delivery_failed",
             "conversion.delivered",
             "campaign_participant.payout_updated",
+            "campaign_participant.account_connected",
+            "campaign_participant.account_disconnected",
+            "campaign_submission.spark_code_updated",
             "campaign_payout_batch.paying",
             "campaign_payout_batch.paid",
             "campaign_payout_batch.partially_failed",
@@ -36163,6 +36234,9 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "conversion.delivery_failed",
         "conversion.delivered",
         "campaign_participant.payout_updated",
+        "campaign_participant.account_connected",
+        "campaign_participant.account_disconnected",
+        "campaign_submission.spark_code_updated",
         "campaign_payout_batch.paying",
         "campaign_payout_batch.paid",
         "campaign_payout_batch.partially_failed",
@@ -42150,6 +42224,10 @@ __all__ = [
     "CampaignManagerStandardReportOption2Meta",
     "CampaignNegativeKeywordListsChanged",
     "CampaignNegativeKeywordsChange",
+    "CampaignParticipantAccountConnectedWebhook",
+    "CampaignParticipantAccountConnectedWebhookData",
+    "CampaignParticipantAccountConnectedWebhookDataAccount",
+    "CampaignParticipantAccountDisconnectedWebhook",
     "CampaignParticipantApprovedWebhook",
     "CampaignParticipantDeniedWebhook",
     "CampaignParticipantJoinedWebhook",
@@ -42202,6 +42280,8 @@ __all__ = [
     "CampaignSubmissionReceivedWebhookData",
     "CampaignSubmissionReceivedWebhookDataObjectOption2",
     "CampaignSubmissionRejectedWebhook",
+    "CampaignSubmissionSparkCodeUpdatedWebhook",
+    "CampaignSubmissionSparkCodeUpdatedWebhookData",
     "CampaignTargeting",
     "CampaignTargetingDevicesItem",
     "CampaignTargetingLanguagesItem",
@@ -42827,6 +42907,7 @@ __all__ = [
     "CreateCreatorCampaignBodyEconomicsOption4",
     "CreateCreatorCampaignBodyEconomicsOption5",
     "CreateCreatorCampaignBodyEconomicsOption6",
+    "CreateCreatorCampaignBodyNotificationsOption1",
     "CreateCreatorCampaignInviteLinkResponse",
     "CreateCreatorCampaignResponse",
     "CreateCreatorPortalDraftBody",
@@ -43194,6 +43275,7 @@ __all__ = [
     "CreatorCampaignMetricsTotalsOrders",
     "CreatorCampaignMetricsTotalsSpend",
     "CreatorCampaignMetricsTotalsViews",
+    "CreatorCampaignNotifications",
     "CreatorCampaignOrder",
     "CreatorCampaignParticipant",
     "CreatorCampaignParticipantAccountsItem",
