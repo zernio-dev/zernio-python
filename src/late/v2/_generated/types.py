@@ -4955,6 +4955,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     leadGenFormId: str
     creatives: list[AdAccountAdRequestCreativesItem]
     fundingInstrumentId: str
+    destinationType: Literal["FACEBOOK_PAGE", "INSTAGRAM_PROFILE"]
 
 
 class LeadFormRequestOption1QuestionsItemOptionsItem(TypedDict, total=False):
@@ -15805,6 +15806,29 @@ class CreatorCampaignClosedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class CreatorCampaignAutoPayoutFailedWebhookDataAutoPayout(TypedDict, total=False):
+    reason: Required[str]
+    batchId: Required[str | None]
+
+
+class CreatorCampaignAutoPayoutFailedWebhookData(TypedDict, total=False):
+    autoPayout: Required[CreatorCampaignAutoPayoutFailedWebhookDataAutoPayout]
+    object: Required[
+        CreatorCampaign | CreatorCampaignBudgetExhaustedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CreatorCampaignAutoPayoutFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["creator_campaign.auto_payout_failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CreatorCampaignAutoPayoutFailedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class CampaignParticipantJoinedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_participant"]]
@@ -16086,6 +16110,67 @@ class CampaignPayoutFailedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class CampaignPayoutBatchPayingWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["payout_batch"]]
+    campaignId: Required[str | None]
+
+
+class CampaignPayoutBatchPayingWebhookData(TypedDict, total=False):
+    object: Required[PayoutBatch | CampaignPayoutBatchPayingWebhookDataObjectOption2]
+    legId: str
+
+
+class CampaignPayoutBatchPayingWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout_batch.paying"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutBatchPayingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CampaignPayoutBatchPaidWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout_batch.paid"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutBatchPayingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CampaignPayoutBatchPartiallyFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout_batch.partially_failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutBatchPayingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CampaignPayoutBatchFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout_batch.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutBatchPayingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CampaignPayoutBatchExpiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_payout_batch.expired"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignPayoutBatchPayingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class CampaignSampleRequestedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_sample"]]
@@ -16292,6 +16377,7 @@ class CreatorCampaign(TypedDict, total=False):
     autoPayout: Required[CreatorCampaignAutoPayoutOption1 | None]
     creatorReturnOrigins: Required[list[str]]
     hostedJoinPage: Required[bool]
+    operatorEmails: Required[bool]
     creatorPortalUrl: Required[str | None]
     updatedAt: Required[str]
     participantCount: float
@@ -34772,6 +34858,7 @@ class CreateCreatorCampaignBody(TypedDict, total=False):
     creatorReturnOrigins: list[str]
     hostedJoinPage: bool
     creatorPortalUrl: str | None
+    operatorEmails: bool
 
 
 class UpdateCreatorCampaignBodyCaps(TypedDict, total=False):
@@ -34825,6 +34912,7 @@ class UpdateCreatorCampaignBody(TypedDict, total=False):
     creatorReturnOrigins: list[str]
     hostedJoinPage: bool
     creatorPortalUrl: str | None
+    operatorEmails: bool
 
 
 class RaiseCreatorCampaignBudgetBody(TypedDict, total=False):
@@ -35466,6 +35554,12 @@ class CreateWebhookBody(TypedDict, total=False):
                 "conversation.referred",
                 "conversion.delivery_failed",
                 "conversion.delivered",
+                "campaign_payout_batch.paying",
+                "campaign_payout_batch.paid",
+                "campaign_payout_batch.partially_failed",
+                "campaign_payout_batch.failed",
+                "campaign_payout_batch.expired",
+                "creator_campaign.auto_payout_failed",
             ]
         ]
     ]
@@ -35700,6 +35794,12 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
+            "campaign_payout_batch.paying",
+            "campaign_payout_batch.paid",
+            "campaign_payout_batch.partially_failed",
+            "campaign_payout_batch.failed",
+            "campaign_payout_batch.expired",
+            "creator_campaign.auto_payout_failed",
         ]
     ]
     isActive: bool
@@ -35929,6 +36029,12 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "conversation.referred",
         "conversion.delivery_failed",
         "conversion.delivered",
+        "campaign_payout_batch.paying",
+        "campaign_payout_batch.paid",
+        "campaign_payout_batch.partially_failed",
+        "campaign_payout_batch.failed",
+        "campaign_payout_batch.expired",
+        "creator_campaign.auto_payout_failed",
     ]
 
 
@@ -41868,6 +41974,13 @@ __all__ = [
     "CampaignParticipantRemovedWebhook",
     "CampaignParticipantRemovedWebhookData",
     "CampaignParticipantSuspendedWebhook",
+    "CampaignPayoutBatchExpiredWebhook",
+    "CampaignPayoutBatchFailedWebhook",
+    "CampaignPayoutBatchPaidWebhook",
+    "CampaignPayoutBatchPartiallyFailedWebhook",
+    "CampaignPayoutBatchPayingWebhook",
+    "CampaignPayoutBatchPayingWebhookData",
+    "CampaignPayoutBatchPayingWebhookDataObjectOption2",
     "CampaignPayoutFailedWebhook",
     "CampaignPayoutFailedWebhookData",
     "CampaignPayoutFailedWebhookDataPayout",
@@ -42867,6 +42980,9 @@ __all__ = [
     "CreatorCampaign",
     "CreatorCampaignAdLaunch",
     "CreatorCampaignAdjustment",
+    "CreatorCampaignAutoPayoutFailedWebhook",
+    "CreatorCampaignAutoPayoutFailedWebhookData",
+    "CreatorCampaignAutoPayoutFailedWebhookDataAutoPayout",
     "CreatorCampaignAutoPayoutOption1",
     "CreatorCampaignBrandingOption1",
     "CreatorCampaignBudgetExhaustedWebhook",
