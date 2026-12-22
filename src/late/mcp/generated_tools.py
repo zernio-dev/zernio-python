@@ -45652,7 +45652,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             sender_id: (required)
             display_name
-            contact: Object with keys: firstName (string, required); lastName (string); photoUrl (string) - Square image
+            contact: Object with keys: firstName (string, required); lastName (string); photoUrl (string) - Square image. The filename in the URL can have at most 64 characters.
             call_forwarding_number: E.164 number (leading +) that calls to this sender ring through to, in the same country as the sender. null turns forwarding off."""
         client = _get_client()
         try:

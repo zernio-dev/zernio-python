@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.145925"
+  version: "1.20261222.151244"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -89931,7 +89931,7 @@ paths:
                   properties:
                     firstName: { type: string, maxLength: 64 }
                     lastName: { type: string, maxLength: 64 }
-                    photoUrl: { type: string, format: uri, description: Square image }
+                    photoUrl: { type: string, format: uri, description: 'Square image. The filename in the URL can have at most 64 characters.' }
                 callForwardingNumber:
                   type: [string, "null"]
                   pattern: '^\+[1-9]\d{6,14}$'
@@ -89948,7 +89948,7 @@ paths:
                   success: { type: boolean }
                   sender: { $ref: '#/components/schemas/ImessageSenderLifecycle' }
         '400':
-          description: 'Invalid body, a callForwardingNumber outside the sender''s country (code: invalid_field_value), or call forwarding set on an email sender, a sender registered from your own provider account, or a canceled sender (code: imessage_call_forwarding_unavailable).'
+          description: 'Invalid body, a callForwardingNumber outside the sender''s country or settings the iMessage provider refuses, such as a contact photo (code: invalid_field_value), or call forwarding set on an email sender, a sender registered from your own provider account, or a canceled sender (code: imessage_call_forwarding_unavailable).'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }

@@ -24314,6 +24314,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     expectedPlatformUserId: str
     expectedUsername: str
     welcome: bool
@@ -24371,6 +24372,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     fromAccountId: str
 
 
@@ -24399,6 +24401,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     expectedPlatformUserId: str
     expectedUsername: str
     welcome: bool
@@ -24438,6 +24441,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     expectedPlatformUserId: str
     expectedUsername: str
     welcome: bool
@@ -24475,6 +24479,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     expectedPlatformUserId: str
     expectedUsername: str
     welcome: bool
@@ -24539,6 +24544,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     expectedPlatformUserId: str
     expectedUsername: str
     welcome: bool
@@ -24576,6 +24582,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     ]
     oauthAppId: str
     hostedSelection: bool
+    singleSelection: bool
     fromAccountId: str
     purpose: Literal["notifications"]
 
