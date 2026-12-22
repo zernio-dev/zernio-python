@@ -586,6 +586,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST",
         path="/accounts/{accountId}/collaboration-invites/{mediaId}/responses",
     ),
+    "listCollaborativeMedia": OperationSpec(
+        method="GET", path="/accounts/{accountId}/collaborative-media", cursor="query"
+    ),
     "createLocationSearch": OperationSpec(
         method="POST", path="/accounts/{accountId}/location-searches"
     ),

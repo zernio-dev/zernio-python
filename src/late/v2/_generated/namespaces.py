@@ -6948,6 +6948,74 @@ class AccountsNamespace:
             ),
         )
 
+    def list_collaborative_media(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborativeMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCollaborativeMediaResponse:
+        return cast(
+            "t.ListCollaborativeMediaResponse",
+            self._transport.send(
+                operation_id="listCollaborativeMedia",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_collaborative_media(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborativeMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCollaborativeMediaResponse:
+        return cast(
+            "t.ListCollaborativeMediaResponse",
+            await self._transport.asend(
+                operation_id="listCollaborativeMedia",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_collaborative_media_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborativeMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListCollaborativeMediaItem]:
+        return cast(
+            "Iterator[t.ListCollaborativeMediaItem]",
+            self._transport.paginate(
+                operation_id="listCollaborativeMedia",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_collaborative_media_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListCollaborativeMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListCollaborativeMediaItem]:
+        return cast(
+            "AsyncIterator[t.ListCollaborativeMediaItem]",
+            self._transport.apaginate(
+                operation_id="listCollaborativeMedia",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def create_location_search(
         self,
         *,

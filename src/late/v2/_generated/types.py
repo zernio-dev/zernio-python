@@ -3920,6 +3920,20 @@ class InstagramCollaborationInviteResponse(TypedDict, total=False):
     action: Required[Literal["accept", "decline"]]
 
 
+class InstagramCollaborativeMedia(TypedDict, total=False):
+    id: Required[str]
+    username: Required[str | None]
+    caption: Required[str | None]
+    mediaType: Required[str | None]
+    mediaProductType: Required[str | None]
+    mediaUrl: Required[str | None]
+    thumbnailUrl: Required[str | None]
+    permalink: Required[str | None]
+    timestamp: Required[str | None]
+    likeCount: Required[float | None]
+    commentsCount: Required[float | None]
+
+
 class GoogleLocationSearchGoogleLocationsItem(TypedDict, total=False):
     name: Required[str]
     location: Required[dict[str, JsonValue]]
@@ -25697,6 +25711,11 @@ class CreateCollaborationInviteResponseBody(TypedDict, total=False):
     action: Required[Literal["accept", "decline"]]
 
 
+class ListCollaborativeMediaResponse(TypedDict, total=False):
+    data: Required[list[InstagramCollaborativeMedia]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class CreateLocationSearchBody(TypedDict, total=False):
     query: str
     location: dict[str, JsonValue]
@@ -40332,6 +40351,8 @@ ListCollaborationInvitesItem: TypeAlias = InstagramCollaborationInvite
 CreateCollaborationInviteResponseResponse: TypeAlias = (
     InstagramCollaborationInviteResponse
 )
+ListCollaborativeMediaQuery: TypeAlias = ListOAuthAppsQuery
+ListCollaborativeMediaItem: TypeAlias = InstagramCollaborativeMedia
 CreateLocationSearchResponse: TypeAlias = GoogleLocationSearch
 GetHashtagResponse: TypeAlias = InstagramHashtagResearch
 ListAccountAlbumsQuery: TypeAlias = ListOAuthAppsQuery
@@ -44905,6 +44926,7 @@ __all__ = [
     "InsightMetricRow",
     "InstagramCollaborationInvite",
     "InstagramCollaborationInviteResponse",
+    "InstagramCollaborativeMedia",
     "InstagramCollaborator",
     "InstagramDestination",
     "InstagramDestinationToCheck",
@@ -45296,6 +45318,9 @@ __all__ = [
     "ListCollaborationInvitesItem",
     "ListCollaborationInvitesQuery",
     "ListCollaborationInvitesResponse",
+    "ListCollaborativeMediaItem",
+    "ListCollaborativeMediaQuery",
+    "ListCollaborativeMediaResponse",
     "ListCollectionMetafieldsResponse",
     "ListCollectionsItem",
     "ListCollectionsQuery",
