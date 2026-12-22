@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.163336"
+  version: "1.20261222.164546"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -7998,7 +7998,7 @@ components:
                 items: { type: string }
         warnings:
           type: array
-          description: "Top-level advisory warnings, e.g. `rows_exceed_advisory_limit:500`, `unknown_columns:<a,b,c>`, `facebook_first_video_only:<rows>` (comma-separated unrecognized CSV column names), or `not_added_to_caption:<columns>` (the `hashtags` and/or `mentions` column is filled: stored on the post, not added to the caption). Empty when none."
+          description: "Top-level advisory warnings, e.g. `rows_exceed_advisory_limit:500`, `unknown_columns:<a,b,c>` (comma-separated unrecognized CSV column names), `facebook_first_video_only:<rows>` or `facebook_story_first_item_only:<rows>` (row numbers whose Facebook post publishes only its first video or Story item), or `not_added_to_caption:<columns>` (the `hashtags` and/or `mentions` column is filled: stored on the post, not added to the caption). Empty when none."
           items: { type: string }
         rateLimitedAccounts:
           type: array
@@ -19046,6 +19046,7 @@ components:
         searchMatch: { type: boolean, description: "Lets Apple match the ad group to searches from the app's metadata. Off when omitted." }
         devices: { type: array, minItems: 1, items: { type: string, enum: [IPHONE, IPAD] }, description: "The devices the ad group shows on." }
         customerType: { type: string, enum: [all, new, returning], description: "Who the new ad group reaches: `all` (the default), `new` (people who never downloaded the campaign's app) or `returning` (people who already did)." }
+        productPageId: { type: string, pattern: '^[A-Za-z0-9-]{1,64}$', example: '133fc807-d4d5-4c77-92ae-1d6ffdf0c7dc', description: "A custom product page of the campaign's app, by its App Store Connect id: the ad opens it instead of the default App Store page. The page must be visible. Refused in a new campaign with `targetCostPerInstall`. Required with `adSetId`, which adds this ad to an existing ad group." }
         frenchBusiness: { type: boolean, description: "The new campaign's Sapin Law answer: `true` when the advertiser is a French business, `false` when not, unanswered when omitted. Apple may limit or pause delivery in France while it is unanswered, and takes it only at creation (change it later in Apple Ads)." }
         invoiceDetail: { $ref: '#/components/schemas/AppleAdsInvoiceDetail' }
     AppleAdsCampaignPlatformData:
@@ -53610,7 +53611,7 @@ paths:
 
         - Any other column is not read. It does not error, but it is reported in the response's `warnings` array as `unknown_columns:<a,b,c>` (see BulkUploadResult), so a misnamed or unsupported column is never silently dropped.
         - The `hashtags` and `mentions` columns are stored on the post but not added to the caption. Put them in `post_content` (or a `custom_content_<platform>` column). A filled column adds `not_added_to_caption:<columns>` to `warnings`.
-        - Facebook takes one video per post. Rows whose Facebook post has several videos publish the first one, and are listed in `warnings` as `facebook_first_video_only:<rows>`.
+        - Facebook takes one video per post. Rows whose Facebook post has several videos publish the first one, and are listed in `warnings` as `facebook_first_video_only:<rows>`. A Facebook Story takes one photo or video: rows with more are listed as `facebook_story_first_item_only:<rows>`.
 
         ### Timezone
 
@@ -125046,7 +125047,9 @@ paths:
 
                     To build N full ads sharing one ad set, create the first ad via the normal shape, then attach the rest one call each.
 
-                    **Platforms.** Supported on Meta (facebook, instagram), Google Ads, TikTok, LinkedIn and Reddit Ads.
+                    **Platforms.** Supported on Meta (facebook, instagram), Google Ads, TikTok, LinkedIn, Reddit Ads and Apple Ads.
+
+                    - Apple Ads: `adSetId` is the ad group ID, and the ad opens a custom product page, so `platformSpecificData.productPageId` is required and every other field of the ad group or its campaign returns 400. The ad group then stops showing the app's default product page.
 
                     - TikTok: `adSetId` is the ad group ID; the new ad inherits the ad group's bid, budget and targeting. For an ad group of an Upgraded Smart+ campaign, also send `smartPlus: true` (see `smartPlus`).
                     - LinkedIn: `adSetId` is the LinkedIn Campaign ID (numeric). We attach a new Creative to that Campaign, so its `platformSpecificData` bidding, targeting, budget and schedule are inherited (passing those fields returns 400).

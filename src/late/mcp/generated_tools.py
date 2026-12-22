@@ -14573,7 +14573,9 @@ def register_generated_tools(mcp, _get_client):
 
         To build N full ads sharing one ad set, create the first ad via the normal shape, then attach the rest one call each.
 
-        **Platforms.** Supported on Meta (facebook, instagram), Google Ads, TikTok, LinkedIn and Reddit Ads.
+        **Platforms.** Supported on Meta (facebook, instagram), Google Ads, TikTok, LinkedIn, Reddit Ads and Apple Ads.
+
+        - Apple Ads: `adSetId` is the ad group ID, and the ad opens a custom product page, so `platformSpecificData.productPageId` is required and every other field of the ad group or its campaign returns 400. The ad group then stops showing the app's default product page.
 
         - TikTok: `adSetId` is the ad group ID; the new ad inherits the ad group's bid, budget and targeting. For an ad group of an Upgraded Smart+ campaign, also send `smartPlus: true` (see `smartPlus`).
         - LinkedIn: `adSetId` is the LinkedIn Campaign ID (numeric). We attach a new Creative to that Campaign, so its `platformSpecificData` bidding, targeting, budget and schedule are inherited (passing those fields returns 400).

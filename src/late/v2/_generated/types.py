@@ -4723,6 +4723,7 @@ class AdAccountAdRequestPlatformSpecificDataOption1(TypedDict, total=False):
     searchMatch: bool
     devices: list[Literal["IPHONE", "IPAD"]]
     customerType: Literal["all", "new", "returning"]
+    productPageId: str
 
 
 class AdAccountAdRequestBrandIdentity(TypedDict, total=False):
