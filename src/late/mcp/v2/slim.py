@@ -27,6 +27,10 @@ DEFAULT_LIMITS: Mapping[str, int] = {
     "getPostMetrics": 20,
     "getAccountMetrics": 25,
     "getJobResult": 25,
+    "listManagedAdAccounts": 20,
+    "listCreatorCampaigns": 20,
+    "listEmailMessages": 20,
+    "listWhatsAppTemplates": 25,
 }
 
 _VIEW_DESCRIPTION = (

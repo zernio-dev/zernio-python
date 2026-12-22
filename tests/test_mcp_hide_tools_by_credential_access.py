@@ -387,9 +387,14 @@ def _v2(groups: dict[str, str] | None = V2_GROUPS, *, key_only_pinned: bool = Fa
     raw = copy.deepcopy(read_snapshot())
     for item in raw["paths"].values():
         for operation in item.values():
-            if isinstance(operation, dict) and operation.get("operationId") in (groups or {}):
+            if not isinstance(operation, dict):
+                continue
+            if groups is None:
+                operation.pop("x-resource-group", None)
+                operation.pop("x-resource-group-any-of", None)
+            elif operation.get("operationId") in groups:
                 operation["x-resource-group"] = groups[operation["operationId"]]
-            if key_only_pinned and isinstance(operation, dict) and operation.get("operationId") == "createPost":
+            if key_only_pinned and operation.get("operationId") == "createPost":
                 operation["x-api-key-only"] = True
     raw["paths"]["/billing/usage-switch"] = {"post": copy.deepcopy(KEY_ONLY_OPERATION)}
     spec = index_spec(raw, source="snapshot+groups")
@@ -496,7 +501,7 @@ def test_v2_spec_reads_every_group_of_an_any_of_operation():
     spec, _ = _v2_any_of()
     assert spec.operations["listAutomations"].resource_groups == ("accounts", "messages", "ads")
     assert spec.operations["pauseAutomation"].resource_groups == ("accounts", "messages")
-    assert spec.operations["listPosts"].resource_groups == ()
+    assert spec.operations["listPosts"].resource_groups == ("publishing",)
 
 
 @pytest.mark.parametrize(
