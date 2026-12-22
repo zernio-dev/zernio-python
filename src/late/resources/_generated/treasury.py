@@ -276,12 +276,18 @@ class TreasuryResource:
         return self._client._get("/v1/billing/payment-methods")
 
     def create_payment_method_setup_link(
-        self, *, make_default: bool | None = True
+        self,
+        *,
+        make_default: bool | None = True,
+        success_url: str | None = None,
+        cancel_url: str | None = None,
     ) -> dict[str, Any]:
         """Get a link to add a card"""
         payload = self._build_body(
             {
                 "makeDefault": make_default,
+                "successUrl": success_url,
+                "cancelUrl": cancel_url,
             }
         )
         return self._client._post(
@@ -471,12 +477,18 @@ class TreasuryResource:
         return await self._client._aget("/v1/billing/payment-methods")
 
     async def acreate_payment_method_setup_link(
-        self, *, make_default: bool | None = True
+        self,
+        *,
+        make_default: bool | None = True,
+        success_url: str | None = None,
+        cancel_url: str | None = None,
     ) -> dict[str, Any]:
         """Get a link to add a card (async)"""
         payload = self._build_body(
             {
                 "makeDefault": make_default,
+                "successUrl": success_url,
+                "cancelUrl": cancel_url,
             }
         )
         return await self._client._apost(

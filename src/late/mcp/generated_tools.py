@@ -59742,28 +59742,34 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=True,
         )
     )
-    def treasury_create_payment_method_setup_link(make_default: bool = True) -> str:
+    def treasury_create_payment_method_setup_link(
+        make_default: bool = True,
+        success_url: str | None = None,
+        cancel_url: str | None = None,
+    ) -> str:
         """Get a link to add a card
 
         Opens a Stripe-hosted page where a person saves a card on the billing owner's account. Charges nothing. Hand `url` to the person: an agent or script must never fill in a card form itself, and Stripe may ask a person on that page to prove they are human.
 
         - The link is valid until `expiresAt` (about 30 minutes).
-        - After saving, Stripe sends the person to the Billing page of the dashboard. They need not sign in there.
+        - After saving, Stripe sends the person to `successUrl` (or the Billing page of the dashboard by default), and to `cancelUrl` (or the Billing page) if they cancel. They need not sign in there.
         - Zernio saves the card within seconds of the save, whether or not the person comes back.
         - The card becomes the default unless `makeDefault` is false. A card that pays a bill already owed always becomes the default.
 
         Read where the link stands with `GET /v1/billing/payment-methods/setup-link/{sessionId}`, then see the card in `GET /v1/billing/payment-methods`.
 
-        A workspace paid from its payer's own wallet saves the card on that wallet, next to the payer's other cards, and leaves the wallet's default card as it is.
-
-        An account that owes the $10 card check ...
+        A workspace paid from its payer's own wallet saves the card on that wallet, next to the payer's other cards, and leaves the ...
 
         Args:
-            make_default: Make the new card the default one. False keeps the current default and saves the new card as a backup."""
+            make_default: Make the new card the default one. False keeps the current default and saves the new card as a backup.
+            success_url: HTTPS URL where Stripe sends the person after saving a card. Defaults to the Zernio Billing page. Supports Stripe's `{CHECKOUT_SESSION_ID}` placeholder.
+            cancel_url: HTTPS URL where Stripe sends the person if they cancel without saving a card. Defaults to the Zernio Billing page."""
         client = _get_client()
         try:
             response = client.treasury.create_payment_method_setup_link(
-                make_default=make_default
+                make_default=make_default,
+                success_url=success_url,
+                cancel_url=cancel_url,
             )
             return _format_response(response)
         except Exception as e:

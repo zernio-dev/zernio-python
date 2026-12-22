@@ -36388,6 +36388,8 @@ class ListBillingInvoicesResponse(TypedDict, total=False):
 
 class CreatePaymentMethodSetupLinkBody(TypedDict, total=False):
     makeDefault: bool
+    successUrl: str
+    cancelUrl: str
 
 
 class UpdateBillingDetailsBodyAddress(TypedDict, total=False):

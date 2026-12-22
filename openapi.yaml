@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.102855"
+  version: "1.20261222.104108"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -7860,9 +7860,10 @@ components:
             - `priority` is `low` | `medium` | `high`.
             - Saves `{ id, contactId, dueAt }` to `vars[saveAs]` (default `crmTask`).
 
-            **ai**: `{ provider: anthropic|openai|google|mistral|groq|openrouter, model, preset: smart|tools|cheap, systemPrompt, userPromptTemplate, includeHistory, historyWindow, saveAs, temperature, maxTokens, outputType: text|json, tools:[{ name, description, parameters }] }`. Set `provider` + `model` for BYOK (uses your stored API key); omit `provider` for the legacy Telnyx path. Edges: `'success'`, `'tool:<name>'` (model picked a tool), `'error'`.
+            **ai**: `{ provider: anthropic|openai|google|mistral|groq|openrouter, model, preset: smart|tools|cheap, systemPrompt, userPromptTemplate, includeHistory, historyWindow, showTyping, saveAs, temperature, maxTokens, outputType: text|json, tools:[{ name, description, parameters }] }`. Set `provider` + `model` for BYOK (uses your stored API key); omit `provider` for the legacy Telnyx path. Edges: `'success'`, `'tool:<name>'` (model picked a tool), `'error'`.
 
             - `includeHistory: true` sends the last `historyWindow` (1 to 50, default 10) messages of the run's conversation before the prompt, incoming as `user` and outgoing as `assistant`. A run with no conversation (`api_call` trigger) sends none.
+            - `showTyping: true` shows the typing indicator in the run's conversation once, before the model call, on Facebook, Instagram, WhatsApp, Telegram, iMessage and LINE. It is best effort: a run with no conversation, another platform, or a failed indicator still runs the step.
             - `temperature` is 0 to 2 (default 0.3) and `maxTokens` at most 4000 (default 1500).
 
             **agent**: `{ provider, model, instructions, allowedTools:[lookup_order|add_tag|remove_tag|set_field|handoff_to_human], writableFields:[string], maxTurns:int (1-20, default 6), timeoutMinutes:int (max 43200, default 1440), outputSchema:[{ name, type: string|number|boolean, description, required }], handoffPolicy: end_run|follow_edge, conversion:{ eventName: QualifiedLead|Schedule, whenField, idField }, saveAs }`. An AI agent that holds a conversation with the contact using your stored provider key (BYOK, as `ai`).
@@ -51086,7 +51087,7 @@ paths:
         Opens a Stripe-hosted page where a person saves a card on the billing owner's account. Charges nothing. Hand `url` to the person: an agent or script must never fill in a card form itself, and Stripe may ask a person on that page to prove they are human.
 
         - The link is valid until `expiresAt` (about 30 minutes).
-        - After saving, Stripe sends the person to the Billing page of the dashboard. They need not sign in there.
+        - After saving, Stripe sends the person to `successUrl` (or the Billing page of the dashboard by default), and to `cancelUrl` (or the Billing page) if they cancel. They need not sign in there.
         - Zernio saves the card within seconds of the save, whether or not the person comes back.
         - The card becomes the default unless `makeDefault` is false. A card that pays a bill already owed always becomes the default.
 
@@ -51113,6 +51114,8 @@ paths:
               additionalProperties: false
               properties:
                 makeDefault: { type: boolean, default: true, description: 'Make the new card the default one. False keeps the current default and saves the new card as a backup.' }
+                successUrl: { type: string, format: uri, maxLength: 2048, description: 'HTTPS URL where Stripe sends the person after saving a card. Defaults to the Zernio Billing page. Supports Stripe''s `{CHECKOUT_SESSION_ID}` placeholder.' }
+                cancelUrl: { type: string, format: uri, maxLength: 2048, description: 'HTTPS URL where Stripe sends the person if they cancel without saving a card. Defaults to the Zernio Billing page.' }
       responses:
         '201':
           description: The link to hand to a person
