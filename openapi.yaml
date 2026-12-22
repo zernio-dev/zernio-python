@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.163006"
+  version: "1.20261222.163336"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -69402,7 +69402,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Meta refused because the connecting user lacks business management permission or is not an admin of the owning portfolio: reconnect the account.", description: "Meta refused: the connecting user lacks business_management or is not an admin of the owning portfolio. Reconnect the account.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Meta refused the connecting user: get the admin role on the owning portfolio, reconnect and select the portfolio if business management was not granted for it, or reconnect if the Meta token expired.", description: "Meta refused the connecting user:\n\n- Not an admin of the owning portfolio: an admin of that portfolio must give them the role. Reconnecting does not change it.\n- `business_management` not granted for this portfolio: reconnect and select the portfolio on the Meta screen.\n- The Meta token expired or was invalidated: reconnect the account.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/AccountUnavailable' }
         '409': { $ref: '#/components/responses/AccountParked' }
         '422': { description: "No Facebook Page is linked (Instagram Login account, or no Page selected)." }
@@ -69484,7 +69484,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
-        '403': { x-summary: "Meta refused because the connecting user lacks business management permission or is not an admin of the owning portfolio: reconnect the account.", description: "Meta refused: the connecting user lacks business_management or is not an admin of the owning portfolio. Reconnect the account.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
+        '403': { x-summary: "Meta refused the connecting user: get the admin role on the owning portfolio, reconnect and select the portfolio if business management was not granted for it, or reconnect if the Meta token expired.", description: "Meta refused the connecting user:\n\n- Not an admin of the owning portfolio: an admin of that portfolio must give them the role. Reconnecting does not change it.\n- `business_management` not granted for this portfolio: reconnect and select the portfolio on the Meta screen.\n- The Meta token expired or was invalidated: reconnect the account.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { description: "Account not found, or Meta could not load the partner business." }
         '409': { $ref: '#/components/responses/AccountParked' }
         '422': { description: "The Page is not owned by a business portfolio, or no Page is linked to the account." }
