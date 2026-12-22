@@ -16457,6 +16457,7 @@ class CreatorCampaign(TypedDict, total=False):
     sampleProducts: Required[list[CreatorCampaignSampleProductsItem]]
     sampleContentDueDays: Required[float]
     landingUrl: Required[str | None]
+    utmSource: Required[str | None]
     codeDiscountPercent: Required[float | None]
     autoPayout: Required[CreatorCampaignAutoPayoutOption1 | None]
     creatorReturnOrigins: Required[list[str]]
@@ -35047,6 +35048,7 @@ class CreateCreatorCampaignBody(TypedDict, total=False):
     creatorReturnOrigins: list[str]
     hostedJoinPage: bool
     creatorPortalUrl: str | None
+    utmSource: str | None
     operatorEmails: bool
     notifications: CreateCreatorCampaignBodyNotificationsOption1 | None
 
@@ -35102,6 +35104,7 @@ class UpdateCreatorCampaignBody(TypedDict, total=False):
     creatorReturnOrigins: list[str]
     hostedJoinPage: bool
     creatorPortalUrl: str | None
+    utmSource: str | None
     operatorEmails: bool
     notifications: CreateCreatorCampaignBodyNotificationsOption1 | None
 
