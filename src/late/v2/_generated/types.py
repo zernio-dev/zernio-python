@@ -1142,7 +1142,20 @@ class ErrorErrorDetailsOption8(TypedDict, total=False):
 
 
 class ErrorErrorDetailsOption9CreatedObjectsItem(TypedDict, total=False):
-    type: Required[Literal["campaign", "adset", "creative", "ad", "video", "image"]]
+    type: Required[
+        Literal[
+            "campaign",
+            "adset",
+            "creative",
+            "ad",
+            "video",
+            "image",
+            "catalog",
+            "product",
+            "product_feed",
+            "product_set",
+        ]
+    ]
     id: Required[str]
     cleanup: Required[Literal["deleted", "left_behind", "kept"]]
 
@@ -6981,12 +6994,18 @@ class AdCreateJobResultOption1(TypedDict, total=False):
     managedReview: AdCreateJobResultOption1ManagedReview
 
 
+class AdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
+    type: Required[Literal["campaign", "adset", "creative", "ad", "video", "image"]]
+    id: Required[str]
+    cleanup: Required[Literal["deleted", "left_behind", "kept"]]
+
+
 class AdCreateJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
     stage: Literal[
         "media", "campaign", "adset", "creative", "ad", "activation", "other"
     ]
-    createdObjects: list[ErrorErrorDetailsOption9CreatedObjectsItem]
+    createdObjects: list[AdCreateJobErrorsItemDetailsCreatedObjectsItem]
 
 
 class AdCreateJobErrorsItem(TypedDict, total=False):
@@ -41216,6 +41235,7 @@ __all__ = [
     "AdCreateJob",
     "AdCreateJobErrorsItem",
     "AdCreateJobErrorsItemDetails",
+    "AdCreateJobErrorsItemDetailsCreatedObjectsItem",
     "AdCreateJobResultOption1",
     "AdCreateJobResultOption1AdsItem",
     "AdCreateJobResultOption1ManagedReview",
