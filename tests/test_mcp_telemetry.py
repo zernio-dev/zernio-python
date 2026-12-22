@@ -98,7 +98,9 @@ def sentry_events(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("SENTRY_DSN", "https://key@o1.ingest.example.invalid/1")
     assert init_sentry() is True
     yield captured[0]
-    real_init(dsn=None)
+    # Pass dsn="" (not None): while SENTRY_DSN is still in the env before
+    # monkeypatch teardown, dsn=None would re-initialize a real HttpTransport.
+    real_init(dsn="")
 
 
 @pytest.mark.parametrize(

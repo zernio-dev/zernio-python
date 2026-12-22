@@ -114,7 +114,9 @@ def sentry_events(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("SENTRY_DSN", "https://key@o1.ingest.example.invalid/1")
     assert telemetry.init_sentry() is True
     yield transport.events
-    real_init(dsn=None)
+    # Pass dsn="" (not None): while SENTRY_DSN is still in the env before
+    # monkeypatch teardown, dsn=None would re-initialize a real HttpTransport.
+    real_init(dsn="")
 
 
 async def test_the_mcp_tool_returns_the_error_to_the_agent_without_a_sentry_issue(
