@@ -7723,6 +7723,12 @@ class AppleLowVolumeSearchTermRow(TypedDict, total=False):
     tapInstalls: Required[float | None]
 
 
+class AppleProductPage(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    visible: Required[bool]
+
+
 class LocalServicesLeadContactOption1(TypedDict, total=False):
     consumerName: Required[str | None]
     email: Required[str | None]
@@ -28138,6 +28144,18 @@ class ListAdAccountAppleLowVolumeSearchTermsResponse(TypedDict, total=False):
     pagination: Required[ProfileLookupOption1Pagination]
 
 
+class ListAdAccountAppleProductPagesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    appId: Required[str]
+
+
+class ListAdAccountAppleProductPagesResponse(TypedDict, total=False):
+    data: Required[list[AppleProductPage]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class ListAdAccountLocalServicesLeadsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -40431,6 +40449,7 @@ ListAdAccountSearchTermsItem: TypeAlias = AdSearchTerm
 ListAdAccountAppleImpressionShareItem: TypeAlias = AppleImpressionShareRow
 ListAdAccountAppleSearchTermPopularityItem: TypeAlias = AppleSearchTermPopularityRow
 ListAdAccountAppleLowVolumeSearchTermsItem: TypeAlias = AppleLowVolumeSearchTermRow
+ListAdAccountAppleProductPagesItem: TypeAlias = AppleProductPage
 ListAdAccountLocalServicesLeadsItem: TypeAlias = LocalServicesLead
 ListAdAccountLocalServicesLeadConversationsQuery: TypeAlias = (
     ValidateAdAccountCreativeQuery
@@ -41961,6 +41980,7 @@ __all__ = [
     "AppealSmsRegistrationResponse",
     "AppleImpressionShareRow",
     "AppleLowVolumeSearchTermRow",
+    "AppleProductPage",
     "AppleSearchTermPopularityRow",
     "ApplyAdAccountRecommendationsBody",
     "ApplyAdAccountRecommendationsBodyRecommendationsItem",
@@ -44830,6 +44850,9 @@ __all__ = [
     "ListAdAccountAppleLowVolumeSearchTermsItem",
     "ListAdAccountAppleLowVolumeSearchTermsQuery",
     "ListAdAccountAppleLowVolumeSearchTermsResponse",
+    "ListAdAccountAppleProductPagesItem",
+    "ListAdAccountAppleProductPagesQuery",
+    "ListAdAccountAppleProductPagesResponse",
     "ListAdAccountAppleSearchTermPopularityItem",
     "ListAdAccountAppleSearchTermPopularityQuery",
     "ListAdAccountAppleSearchTermPopularityResponse",

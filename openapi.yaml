@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.164546"
+  version: "1.20261222.173658"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -92137,6 +92137,7 @@ paths:
                     businessRegistrationNumber: { type: string }
                     businessRegistrationType: { type: string, description: "e.g. EIN (US), Companies House (UK), ABN (AU)." }
                     businessRegistrationCountry: { type: string, description: ISO 3166-1 alpha-2. }
+                    entityType: { type: string, enum: [PRIVATE_PROFIT, PUBLIC_PROFIT, NON_PROFIT, GOVERNMENT, SOLE_PROPRIETOR], description: 'Type of organisation. The toll-free registry refuses a request without it, so leaving it out answers 400.' }
       responses:
         '402': { $ref: '#/components/responses/BalanceRequired' }
         '200':

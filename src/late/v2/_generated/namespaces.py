@@ -17689,6 +17689,74 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_apple_product_pages(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleProductPagesQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleProductPagesResponse:
+        return cast(
+            "t.ListAdAccountAppleProductPagesResponse",
+            self._transport.send(
+                operation_id="listAdAccountAppleProductPages",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_apple_product_pages(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleProductPagesQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleProductPagesResponse:
+        return cast(
+            "t.ListAdAccountAppleProductPagesResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAppleProductPages",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_product_pages_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleProductPagesQuery,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountAppleProductPagesItem]:
+        return cast(
+            "Iterator[t.ListAdAccountAppleProductPagesItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountAppleProductPages",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_apple_product_pages_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleProductPagesQuery,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountAppleProductPagesItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountAppleProductPagesItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountAppleProductPages",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_local_services_leads(
         self,
         *,
