@@ -52348,7 +52348,8 @@ def register_generated_tools(mcp, _get_client):
             Args:
                 profile_id: Profile for the number, which may already hold other numbers. Without it the number goes to the default profile. The response's `profileId` carries the assignment.
          (required)
-                country: ISO 3166-1 alpha-2 country for the number (default US). International numbers require usage-based billing. Tier 3/4 countries return 202 { status: "kyc_required", kycUrl }. The customer must complete KYC at that URL before the number is ordered. See GET /v1/phone-numbers/countries.
+                country: ISO 3166-1 alpha-2 country for the number (default US). International numbers require usage-based billing. Tier 3/4 countries return 202 { status: "kyc_required", kycUrl }. See GET /v1/phone-numbers/countries.
+        The number is ordered once KYC is submitted: send it with POST /v1/phone-numbers/kyc, or give your customer a hosted form link from POST /v1/phone-numbers/kyc/share.
                 number_type: Which of the country's offered number types to order (see `types[]` on GET /v1/phone-numbers/countries). Omitted = the country's default type, always the WhatsApp-safe choice.
 
         Capabilities, price and KYC requirements are per (country, type):
@@ -65661,29 +65662,30 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Purchase phone number
 
-        Deprecated alias of `/v1/phone-numbers/purchase`; same contract. New integrations should use that path.
+            Deprecated alias of `/v1/phone-numbers/purchase`; same contract. New integrations should use that path.
 
-        Requires usage-based billing (the Usage plan). The maximum number of phone numbers is determined by the user's plan.
+            Requires usage-based billing (the Usage plan). The maximum number of phone numbers is determined by the user's plan.
 
-        ### Payment-first purchase
+            ### Payment-first purchase
 
-        The system provisions a number and auto-assigns it, unless you pass `phoneNumber` to buy one exact number from `GET /v1/phone-numbers/available`.
+            The system provisions a number and auto-assigns it, unless you pass `phoneNumber` to buy one exact number from `GET /v1/phone-numbers/available`.
 
-        With usage-based billing active and a payment method on file, the number provisions inline and bills per month on your usage-based invoice (there is no checkout redirect).
+            With usage-based billing active and a payment method on file, the number provisions inline and bills per month on your usage-based invoice (there is no checkout redirect).
 
-        - No payment method on file returns `402 PAYMENT_REQUIRED`.
-        - A regulated country returns `202` with `status: \"kyc_required\"` and a `kycUrl`.
+            - No payment method on file returns `402 PAYMENT_REQUIRED`.
+            - A regulated country returns `202` with `status: \"kyc_required\"` and a `kycUrl`.
 
-        ### Price
+            ### Price
 
-        The monthly price is the one `GET /v1/phone-numbers/countries` quotes for that country and `numberType` at the time of purchase. It is stamped on the number: later rate-card changes never move a number you already own.
+            The monthly price is the one `GET /v1/phone-numbers/countries` quotes for that country and `numberType` at the time of purchase. It is stamped on the number: later rate-card changes never move a number you already own.
 
-        Args:
-            profile_id: Profile to associate the number with (required)
-            country: ISO 3166-1 alpha-2 country for the number (default US). International numbers require usage-based billing. Tier 3/4 countries return 202 { status: "kyc_required", kycUrl }. The customer must complete KYC at that URL before the number is ordered. See GET /v1/whatsapp/phone-numbers/countries.
-            phone_number: One exact number to buy, in E.164, taken from GET /v1/phone-numbers/available. Fails with 409 code PHONE_NUMBER_UNAVAILABLE when it is no longer available.
-            purchase_intent_id: Optional idempotency key. Send the same value when retrying a purchase: if a number was already bought under this key, the API returns { status: "already_purchased", numberId, phoneNumber } instead of provisioning a second number. Generate a fresh key for each genuinely new purchase.
-            allow_multiple: Any second purchase within 10 minutes of a previous one is rejected with 409 code PURCHASE_VELOCITY as duplicate protection. Pass true to confirm the additional purchase is intentional (e.g. bulk provisioning)."""
+            Args:
+                profile_id: Profile to associate the number with (required)
+                country: ISO 3166-1 alpha-2 country for the number (default US). International numbers require usage-based billing. Tier 3/4 countries return 202 { status: "kyc_required", kycUrl }. See GET /v1/whatsapp/phone-numbers/countries.
+        The number is ordered once KYC is submitted: send it with POST /v1/phone-numbers/kyc, or give your customer a hosted form link from POST /v1/phone-numbers/kyc/share.
+                phone_number: One exact number to buy, in E.164, taken from GET /v1/phone-numbers/available. Fails with 409 code PHONE_NUMBER_UNAVAILABLE when it is no longer available.
+                purchase_intent_id: Optional idempotency key. Send the same value when retrying a purchase: if a number was already bought under this key, the API returns { status: "already_purchased", numberId, phoneNumber } instead of provisioning a second number. Generate a fresh key for each genuinely new purchase.
+                allow_multiple: Any second purchase within 10 minutes of a previous one is rejected with 409 code PURCHASE_VELOCITY as duplicate protection. Pass true to confirm the additional purchase is intentional (e.g. bulk provisioning)."""
         client = _get_client()
         try:
             response = client.whatsapp_phone_numbers.purchase_whats_app_phone_number(

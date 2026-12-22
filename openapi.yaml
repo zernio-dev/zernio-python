@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.173658"
+  version: "1.20261222.174816"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -94316,9 +94316,12 @@ paths:
                   description: >
                     ISO 3166-1 alpha-2 country for the number (default US).
                     International numbers require usage-based billing. Tier 3/4
-                    countries return 202 { status: "kyc_required", kycUrl }.
-                    The customer must complete KYC at that URL before the number
-                    is ordered. See GET /v1/phone-numbers/countries.
+                    countries return 202 { status: "kyc_required", kycUrl }. See
+                    GET /v1/phone-numbers/countries.
+
+                    The number is ordered once KYC is submitted: send it with
+                    POST /v1/phone-numbers/kyc, or give your customer a hosted
+                    form link from POST /v1/phone-numbers/kyc/share.
                   default: US
                 numberType:
                   type: string
@@ -94500,7 +94503,7 @@ paths:
                   country: { type: string }
                   numberType: { type: string, description: The type that will be ordered after KYC approval. }
                   purchaseIntentId: { type: string, description: 'Echo of the purchaseIntentId you sent. Pass it to the KYC submission (or the KYC share link) so the resulting numbers and their whatsapp.number.* webhooks carry it.' }
-                  kycUrl: { type: string }
+                  kycUrl: { type: string, description: "Relative API path of the KYC form spec, for your server: it needs your API key and returns JSON. Never send it to your customer.\n\nFor a link they can open, call POST /v1/phone-numbers/kyc/share. Types marked `fulfilment: request` in GET /v1/phone-numbers/countries have no hosted link." }
         '402': { x-summary: "A payment method is required because the usage-based account has no card on file: add a card, then retry.", description: "No card on file (usage-based account): code PAYMENT_REQUIRED, add a card, then retry. Balance billing: code insufficient_balance (balance at $0, or below the number's first month while auto top-up cannot refill it) or usage_limit_reached; add funds at `funding_url` (`required_cents` is what the balance must hold), then retry.\n\nAlso 402 `PAYMENT_REQUIRED` (with `billingUrl`) while the account is paused, and 402 `workspace_billing_required` on a write by an API key or OAuth token while its workspace has no billing set up." }
         '422': { x-summary: "International numbers require usage-based billing, and legacy Stripe users are limited to the US: switch to usage-based billing.", description: 'International numbers require usage-based billing (legacy Stripe users are US-only). Response body code: USAGE_BILLING_REQUIRED.' }
 
@@ -94950,9 +94953,12 @@ paths:
                   description: >
                     ISO 3166-1 alpha-2 country for the number (default US).
                     International numbers require usage-based billing. Tier 3/4
-                    countries return 202 { status: "kyc_required", kycUrl }.
-                    The customer must complete KYC at that URL before the number
-                    is ordered. See GET /v1/whatsapp/phone-numbers/countries.
+                    countries return 202 { status: "kyc_required", kycUrl }. See
+                    GET /v1/whatsapp/phone-numbers/countries.
+
+                    The number is ordered once KYC is submitted: send it with
+                    POST /v1/phone-numbers/kyc, or give your customer a hosted
+                    form link from POST /v1/phone-numbers/kyc/share.
                   default: US
                 phoneNumber:
                   type: string
@@ -95061,7 +95067,7 @@ paths:
                   country: { type: string }
                   numberType: { type: string, description: The type that will be ordered after KYC approval. }
                   purchaseIntentId: { type: string, description: 'Echo of the purchaseIntentId you sent. Pass it to the KYC submission (or the KYC share link) so the resulting numbers and their whatsapp.number.* webhooks carry it.' }
-                  kycUrl: { type: string }
+                  kycUrl: { type: string, description: "Relative API path of the KYC form spec, for your server: it needs your API key and returns JSON. Never send it to your customer.\n\nFor a link they can open, call POST /v1/phone-numbers/kyc/share. Types marked `fulfilment: request` in GET /v1/phone-numbers/countries have no hosted link." }
         '402': { x-summary: "A payment method is required because the usage-based account has no card on file: add a card, then retry.", description: "No card on file (usage-based account): code PAYMENT_REQUIRED, add a card, then retry. Balance billing: code insufficient_balance (balance at $0, or below the numbers' first month while auto top-up cannot refill it) or usage_limit_reached; add funds at `funding_url` (`required_cents` is what the balance must hold), then retry.\n\nAlso 402 `PAYMENT_REQUIRED` (with `billingUrl`) while the account is paused, and 402 `workspace_billing_required` on a write by an API key or OAuth token while its workspace has no billing set up." }
         '422': { x-summary: "International numbers require usage-based billing, and legacy Stripe users are limited to the US: switch to usage-based billing.", description: 'International numbers require usage-based billing (legacy Stripe users are US-only). Response body code: USAGE_BILLING_REQUIRED.' }
 
