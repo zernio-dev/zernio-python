@@ -16917,6 +16917,7 @@ class PayoutBatchItemsItem(TypedDict, total=False):
 class PayoutBatch(TypedDict, total=False):
     id: Required[str]
     campaignId: Required[str | None]
+    topupId: Required[str | None]
     status: Required[str]
     method: Required[Literal["card"]]
     amountCents: Required[float]
@@ -16932,6 +16933,8 @@ class PayoutBatch(TypedDict, total=False):
 class CardPayment(TypedDict, total=False):
     status: Required[Literal["succeeded", "processing", "requires_action"]]
     clientSecret: Required[str | None]
+    hostedUrl: Required[str | None]
+    publishableKey: Required[str | None]
 
 
 class PayoutBatchPreview(TypedDict, total=False):
