@@ -136,8 +136,11 @@ as media (a read right after the create can answer 404 once: retry). Read the fi
 
 Creator campaigns (white-label): isolate each end user with one profile (createProfile with
 externalId) and pass profileId on creator campaign operations. Set hostedJoinPage: false,
-creatorPortalUrl and creatorReturnOrigins to host the creator experience in your own UI; call
-docs_search for "Add creator campaigns to your product" for the full walkthrough.
+creatorPortalUrl and creatorReturnOrigins to host the creator experience in your own UI. Each
+profile can also save its own brand payout card for creator payouts only (setupProfilePayoutCard
+in embedded Stripe Elements or hosted mode, getProfilePayoutCard, deleteProfilePayoutCard), kept
+separate from workspace billing cards. Call docs_search for "Add creator campaigns to your product"
+for the full walkthrough.
 
 docs_search answers from the Zernio docs; support_ask is a paid diagnosis that needs an API
 key. When a call fails in a way that looks like a Zernio bug, or Zernio lacks something you
