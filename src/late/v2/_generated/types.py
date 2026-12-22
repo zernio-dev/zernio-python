@@ -34610,9 +34610,15 @@ class CreateBroadcastBodySegmentFilters(TypedDict, total=False):
     customFields: dict[str, JsonValue]
 
 
+class CreateBroadcastBodyRecipientsPersonalizedItem(TypedDict, total=False):
+    phone: Required[str]
+    variables: Required[dict[str, str]]
+
+
 class CreateBroadcastBodyRecipients(TypedDict, total=False):
     contactIds: list[str]
     phones: list[str]
+    personalized: list[CreateBroadcastBodyRecipientsPersonalizedItem]
 
 
 class CreateBroadcastBody(TypedDict, total=False):
@@ -43091,6 +43097,7 @@ __all__ = [
     "CreateBroadcastBodyMessage",
     "CreateBroadcastBodyMessageAttachmentsItem",
     "CreateBroadcastBodyRecipients",
+    "CreateBroadcastBodyRecipientsPersonalizedItem",
     "CreateBroadcastBodySegmentFilters",
     "CreateBroadcastBodyTemplate",
     "CreateBroadcastBodyTemplateVariableMappingValue",
