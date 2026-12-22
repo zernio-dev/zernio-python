@@ -38546,6 +38546,26 @@ def register_generated_tools(mcp, _get_client):
         site_ids: list[str] | None = None,
         web_event_names: list[str] | None = None,
         event_values: dict[str, Any] | None = None,
+        excluded_user_fields: list[
+            Literal[
+                "email",
+                "phone",
+                "externalId",
+                "firstName",
+                "lastName",
+                "city",
+                "state",
+                "zip",
+                "country",
+                "dob",
+                "gender",
+                "companyName",
+                "title",
+                "ipAddress",
+                "userAgent",
+            ]
+        ]
+        | None = None,
     ) -> str:
         """Send a profile's conversions to an ad account
 
@@ -38566,7 +38586,8 @@ def register_generated_tools(mcp, _get_client):
             sources: Event sources to forward; null or left out forwards every source.
             site_ids: Tracking sites of the profile whose events to forward; null or left out forwards every website.
             web_event_names: Page events from the website forwarded besides conversions, such as `PageView`. Left out keeps the rule's current ones (or the replaced rule's); null forwards none.
-            event_values"""
+            event_values
+            excluded_user_fields: The `user` fields this destination never gets. Left out keeps what the rule (or the replaced rule) already keeps back; null sends every field again."""
         client = _get_client()
         try:
             response = client.conversions.link_tracking_site_ad_account(
@@ -38581,6 +38602,7 @@ def register_generated_tools(mcp, _get_client):
                 site_ids=site_ids,
                 web_event_names=web_event_names,
                 event_values=event_values,
+                excluded_user_fields=excluded_user_fields,
             )
             return _format_response(response)
         except Exception as e:

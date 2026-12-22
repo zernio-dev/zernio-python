@@ -22748,6 +22748,28 @@ class ForwardingRule(TypedDict, total=False):
     eventValues: Required[dict[str, ForwardingRuleEventValuesOption1Value] | None]
     agentPolicy: Required[Literal["send", "rename", "only", "exclude"]]
     agentEventName: Required[str | None]
+    excludedUserFields: Required[
+        list[
+            Literal[
+                "email",
+                "phone",
+                "externalId",
+                "firstName",
+                "lastName",
+                "city",
+                "state",
+                "zip",
+                "country",
+                "dob",
+                "gender",
+                "companyName",
+                "title",
+                "ipAddress",
+                "userAgent",
+            ]
+        ]
+        | None
+    ]
     createdAt: Required[str]
     apiSecretVerified: bool
     trackingTagProblem: str
@@ -22969,6 +22991,28 @@ class TrackingAdAccountRulesItem(TypedDict, total=False):
     ]
     agentPolicy: Required[Literal["send", "rename", "only", "exclude"]]
     agentEventName: Required[str | None]
+    excludedUserFields: Required[
+        list[
+            Literal[
+                "email",
+                "phone",
+                "externalId",
+                "firstName",
+                "lastName",
+                "city",
+                "state",
+                "zip",
+                "country",
+                "dob",
+                "gender",
+                "companyName",
+                "title",
+                "ipAddress",
+                "userAgent",
+            ]
+        ]
+        | None
+    ]
     eventNameMap: Required[dict[str, str] | None]
     valueCondition: Required[ForwardingRuleValueConditionOption1 | None]
     valueOverride: Required[ForwardingRuleValueOverride]
@@ -37698,6 +37742,25 @@ class CreateForwardingRuleBody(TypedDict, total=False):
     ]
     agentPolicy: Literal["send", "rename", "only", "exclude"]
     agentEventName: str
+    excludedUserFields: list[
+        Literal[
+            "email",
+            "phone",
+            "externalId",
+            "firstName",
+            "lastName",
+            "city",
+            "state",
+            "zip",
+            "country",
+            "dob",
+            "gender",
+            "companyName",
+            "title",
+            "ipAddress",
+            "userAgent",
+        ]
+    ]
     apiSecret: str
 
 
@@ -37721,6 +37784,28 @@ class UpdateForwardingRuleBody(TypedDict, total=False):
     )
     agentPolicy: Literal["send", "rename", "only", "exclude"] | None
     agentEventName: str | None
+    excludedUserFields: (
+        list[
+            Literal[
+                "email",
+                "phone",
+                "externalId",
+                "firstName",
+                "lastName",
+                "city",
+                "state",
+                "zip",
+                "country",
+                "dob",
+                "gender",
+                "companyName",
+                "title",
+                "ipAddress",
+                "userAgent",
+            ]
+        ]
+        | None
+    )
 
 
 class ListTrackingSitesQuery(TypedDict, total=False):
@@ -37868,6 +37953,28 @@ class CreateTrackingAdAccountLinkBody(TypedDict, total=False):
     )
     agentPolicy: Literal["send", "rename", "only", "exclude"]
     agentEventName: str | None
+    excludedUserFields: (
+        list[
+            Literal[
+                "email",
+                "phone",
+                "externalId",
+                "firstName",
+                "lastName",
+                "city",
+                "state",
+                "zip",
+                "country",
+                "dob",
+                "gender",
+                "companyName",
+                "title",
+                "ipAddress",
+                "userAgent",
+            ]
+        ]
+        | None
+    )
     newDestination: bool
 
 

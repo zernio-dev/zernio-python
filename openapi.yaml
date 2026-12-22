@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.131818"
+  version: "1.20261222.140401"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -29201,6 +29201,14 @@ components:
           type: [string, "null"]
           description: 'The name a `rename` policy sends agent conversions under, `{event}` standing for the event name; null means `{event}_agent`.'
         createdAt: { type: string, format: date-time }
+    ForwardingRuleExcludedUserFields:
+      type: array
+      maxItems: 15
+      items: { type: string, enum: [email, phone, externalId, firstName, lastName, city, state, zip, country, dob, gender, companyName, title, ipAddress, userAgent] }
+      description: |-
+        The event's `user` fields this destination never gets, such as `email`. The event is stored, and sent to other rules, with them.
+
+        Fewer fields mean fewer matches, and a platform refuses an event left with nothing it can match. Click ids, the page URL, and fields you put in `platformData` are sent as they are.
     ForwardingRuleAgentPolicy:
       type: string
       enum: [send, rename, only, exclude]
@@ -133584,6 +133592,11 @@ paths:
                                 oneOf:
                                   - $ref: '#/components/schemas/ForwardingRuleEventValues'
                                   - type: "null"
+                              excludedUserFields:
+                                oneOf:
+                                  - $ref: '#/components/schemas/ForwardingRuleExcludedUserFields'
+                                  - type: "null"
+                                description: 'The `user` fields this destination never gets; null sends them all.'
                               eventNameMap: { type: [object, "null"], additionalProperties: { type: string }, description: 'Renames: the event name as received, mapped to the name the destination gets. Null renames nothing.' }
                               valueCondition:
                                 oneOf:
@@ -133658,6 +133671,11 @@ paths:
                   oneOf:
                     - $ref: '#/components/schemas/ForwardingRuleEventValues'
                     - type: "null"
+                excludedUserFields:
+                  oneOf:
+                    - $ref: '#/components/schemas/ForwardingRuleExcludedUserFields'
+                    - type: "null"
+                  description: 'The `user` fields this destination never gets. Left out keeps what the rule (or the replaced rule) already keeps back; null sends every field again.'
             example:
               profileId: '6650a1b2c3d4e5f6a7b8c9d0'
               accountId: '6650a1b2c3d4e5f6a7b8c9d1'

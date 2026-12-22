@@ -862,6 +862,7 @@ class ConversionsResource:
         site_ids: Any | None = None,
         web_event_names: Any | None = None,
         event_values: Any | None = None,
+        excluded_user_fields: Any | None = None,
     ) -> dict[str, Any]:
         """Send a profile's conversions to an ad account"""
         payload = self._build_body(
@@ -877,6 +878,7 @@ class ConversionsResource:
                 "siteIds": site_ids,
                 "webEventNames": web_event_names,
                 "eventValues": event_values,
+                "excludedUserFields": excluded_user_fields,
             }
         )
         return self._client._post("/v1/tracking-sites/ad-accounts/link", data=payload)
@@ -2069,6 +2071,7 @@ class ConversionsResource:
         site_ids: Any | None = None,
         web_event_names: Any | None = None,
         event_values: Any | None = None,
+        excluded_user_fields: Any | None = None,
     ) -> dict[str, Any]:
         """Send a profile's conversions to an ad account (async)"""
         payload = self._build_body(
@@ -2084,6 +2087,7 @@ class ConversionsResource:
                 "siteIds": site_ids,
                 "webEventNames": web_event_names,
                 "eventValues": event_values,
+                "excludedUserFields": excluded_user_fields,
             }
         )
         return await self._client._apost(
