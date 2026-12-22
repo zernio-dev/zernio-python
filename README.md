@@ -133,7 +133,7 @@ for account in data["accounts"]:
 
 ### Embed White-Label Creator Campaigns
 
-Run creator and clipping campaigns inside your own product, isolated per end user via `profile_id`, with no hosted Zernio pages:
+Run creator and clipping campaigns inside your own product, isolated per end user via `profile_id`, with no hosted Zernio pages. Each profile can save its own brand payout card for creator payouts (`POST /v2/profiles/{profileId}/payout-card/setup`, embedded Stripe Elements or hosted link) without affecting workspace billing:
 
 ```python
 campaign = client.creator_campaigns.create_creator_campaign(
