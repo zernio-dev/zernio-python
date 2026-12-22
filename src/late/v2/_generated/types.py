@@ -15910,6 +15910,16 @@ class CampaignParticipantRemovedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class CampaignParticipantPayoutUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.payout_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantJoinedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class CampaignSubmissionReceivedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_submission"]]
@@ -35651,6 +35661,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "conversation.referred",
                 "conversion.delivery_failed",
                 "conversion.delivered",
+                "campaign_participant.payout_updated",
                 "campaign_payout_batch.paying",
                 "campaign_payout_batch.paid",
                 "campaign_payout_batch.partially_failed",
@@ -35891,6 +35902,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "conversation.referred",
             "conversion.delivery_failed",
             "conversion.delivered",
+            "campaign_participant.payout_updated",
             "campaign_payout_batch.paying",
             "campaign_payout_batch.paid",
             "campaign_payout_batch.partially_failed",
@@ -36126,6 +36138,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "conversation.referred",
         "conversion.delivery_failed",
         "conversion.delivered",
+        "campaign_participant.payout_updated",
         "campaign_payout_batch.paying",
         "campaign_payout_batch.paid",
         "campaign_payout_batch.partially_failed",
@@ -42114,6 +42127,7 @@ __all__ = [
     "CampaignParticipantJoinedWebhook",
     "CampaignParticipantJoinedWebhookData",
     "CampaignParticipantJoinedWebhookDataObjectOption2",
+    "CampaignParticipantPayoutUpdatedWebhook",
     "CampaignParticipantPendingWebhook",
     "CampaignParticipantRemovedWebhook",
     "CampaignParticipantRemovedWebhookData",
