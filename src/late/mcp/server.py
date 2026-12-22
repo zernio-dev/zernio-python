@@ -584,7 +584,7 @@ _search_transform = _AnnotatedBM25SearchTransform(
 mcp = FastMCP(
     "Zernio",
     instructions="""
-We provide marketing infrastructure for products and agents: posting, DMs and comments inbox,
+Zernio is marketing infrastructure for agents and products: posting, DMs and comments inbox,
 ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.
 
 Available tools are prefixed by resource:
