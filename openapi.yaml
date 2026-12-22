@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.151244"
+  version: "1.20261222.153400"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -2045,6 +2045,7 @@ components:
         - **TikTok ads:** limits per app and per endpoint (per second, minute and day), answering overage with code 40100 or code 40002 `OVER_QPS_LIMIT`. Both return 429 `rate_limited` with `platform: tiktok` and `Retry-After: 10`. Space out bulk reads (e.g. one ad at a time per advertiser) instead of retrying at once.
         - **Inbox comment writes:** a platform `429` on a reply, edit, hide, unhide, pin, unpin, like, unlike or YouTube moderation (such as TikTok's on pins) returns 429 `rate_limited` with `Retry-After` (the platform's value when sent, else the platform default).
         - **Meta and Threads comment writes:** Meta's rate-limit codes (4, 17, 32, 613, 80000-80014 and Threads 80016) return the same 429, even when Meta answers HTTP 400 or 403.
+        - **YouTube comments and likes:** YouTube refuses a spent daily quota with a 403. Reading one post's comments, replies, deletes, moderation and video likes return it as 429 `rate_limited` with `platform: youtube`, `details.quotaExhausted: true`, `details.resetsAt` and `Retry-After` counting down to midnight Pacific.
 
         **TikTok Smart+ review read** (`GET /v1/ads/{adId}/tiktok-smart-plus-review`) has its own stricter TikTok quota. After an overage, Zernio answers 429 for that advertiser and connection without calling TikTok for about 60 seconds, then 120, up to 240 while TikTok keeps refusing, each with up to 10% random jitter.
 
@@ -8483,7 +8484,7 @@ components:
             - `privateReplyOutcome: "unknown"` on a 502: Meta answered a server error and the reply may have been delivered.
             - `privateReplyOutcome: "not_sent"` on a 429: Instagram's rate limit refused the reply, so retry later.
 
-            **Google quota 429.** On a Google Ads or YouTube Analytics 429, `quotaExhausted: true` marks the failure as Google's own quota, not a Zernio rate limit, so you can keep calling other platforms instead of backing off everywhere. When Google names the scope, `quotaScope` is also set:
+            **Google quota 429.** On a Google Ads, YouTube Data API or YouTube Analytics 429, `quotaExhausted: true` marks the failure as Google's own quota, not a Zernio rate limit, so you can keep calling other platforms instead of backing off everywhere. When Google names the scope, `quotaScope` is also set:
 
             - `DEVELOPER`: the shared budget (the developer token for Google Ads, the Google Cloud project for YouTube Analytics). Every account on Zernio is affected and there is nothing to change on your side.
             - `ACCOUNT`: your own ad account (Google Ads only).
@@ -8562,7 +8563,7 @@ components:
                 parentId: { type: string, description: 'Where to look for it: the ad set for an ad, the campaign for an ad set, the ad account otherwise.' }
             quotaExhausted:
               type: boolean
-              description: 'Google Ads and YouTube Analytics 429 only. True when the upstream Google quota is spent rather than a Zernio limit.'
+              description: 'Google Ads, YouTube Data API and YouTube Analytics 429 only. True when the upstream Google quota is spent rather than a Zernio limit.'
             quotaScope:
               type: string
               enum: [DEVELOPER, ACCOUNT]
@@ -86513,7 +86514,7 @@ paths:
             LinkedIn only: the account already holds a reaction on this target, either of a different type or one LinkedIn does not let this account read (code invalid_resource_state); remove it before creating another.
 
             `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
     delete:
       x-resource-group: "messages"
       x-oauth-scopes: ["messaging:write"]
@@ -86570,7 +86571,7 @@ paths:
         '404':
           description: Account or post not found
         '409': { $ref: '#/components/responses/AccountParked' }
-        '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
+        '429': { $ref: '#/components/responses/RateLimited' }
 
   /v1/inbox/comments/{postId}/{commentId}/private-reply:
     post:
@@ -92105,13 +92106,13 @@ paths:
                 resubmitRequestId: { type: string, description: "Resubmit a registration that was returned for changes. Updates it in place instead of creating a new one." }
                 tollFree:
                   type: object
-                  description: Required for toll_free.
+                  description: Required for toll_free. Text fields take up to 500 characters.
                   required: [businessName, corporateWebsite, phoneNumbers, useCase, useCaseSummary, productionMessageContent, optInWorkflow, optInWorkflowImageUrls, messageVolume, additionalInformation, businessAddr1, businessCity, businessState, businessZip, businessContactFirstName, businessContactLastName, businessContactEmail, businessContactPhone, businessRegistrationNumber, businessRegistrationType, businessRegistrationCountry]
                   properties:
                     businessName: { type: string }
                     corporateWebsite: { type: string, format: uri }
                     phoneNumbers: { type: array, minItems: 1, items: { type: string } }
-                    useCase: { type: string }
+                    useCase: { type: string, description: 'Toll-free use case category, such as 2FA, Order Notifications, Appointments, General Marketing or Mixed. Any other value answers 400 with the full list.' }
                     useCaseSummary: { type: string }
                     productionMessageContent: { type: string }
                     optInWorkflow: { type: string, maxLength: 500, description: How recipients opt in to your messages. }

@@ -13431,6 +13431,47 @@ class CommerceOrderRefundedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class CommerceCustomerEmailMarketingUpdatedWebhookDataObjectOption2(
+    TypedDict, total=False
+):
+    id: Required[str]
+    type: Required[Literal["customer"]]
+    accountId: Required[str]
+
+
+class CommerceCustomerEmailMarketingUpdatedWebhookData(TypedDict, total=False):
+    object: Required[
+        CommerceCustomerEvent
+        | CommerceCustomerEmailMarketingUpdatedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CommerceCustomerEmailMarketingUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["commerce.customer.email_marketing_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CommerceCustomerEmailMarketingUpdatedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class CommerceCustomerEventEmailMarketing(TypedDict, total=False):
+    state: Required[
+        Literal["invalid", "not_subscribed", "pending", "subscribed", "unsubscribed"]
+    ]
+    optInLevel: Required[Literal["confirmed_opt_in", "single_opt_in", "unknown"] | None]
+    updatedAt: Required[str | None]
+
+
+class CommerceCustomerEvent(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    platform: Required[Literal["shopify"]]
+    emailMarketing: Required[CommerceCustomerEventEmailMarketing]
+
+
 class Store(TypedDict, total=False):
     accountId: Required[str]
     platform: Required[Literal["shopify", "woocommerce"]]
@@ -14183,6 +14224,14 @@ class OrderCancelJob(TypedDict, total=False):
     errors: Required[list[AccountDisconnectJobErrorsItem]]
 
 
+class StoreCustomerEmailMarketingOption1(TypedDict, total=False):
+    state: Required[
+        Literal["invalid", "not_subscribed", "pending", "subscribed", "unsubscribed"]
+    ]
+    optInLevel: Required[Literal["confirmed_opt_in", "single_opt_in", "unknown"] | None]
+    updatedAt: Required[str | None]
+
+
 class StoreCustomer(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str]
@@ -14198,6 +14247,7 @@ class StoreCustomer(TypedDict, total=False):
     createdAt: Required[str]
     updatedAt: Required[str]
     defaultAddress: Required[StoreAddress | None]
+    emailMarketing: Required[StoreCustomerEmailMarketingOption1 | None]
 
 
 class StoreDraftOrderLineItemsItem(TypedDict, total=False):
@@ -35818,6 +35868,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "ad_change.rejected",
                 "ad_change.expired",
                 "conversation.referred",
+                "commerce.customer.email_marketing_updated",
                 "conversion.delivery_failed",
                 "conversion.delivered",
                 "campaign_participant.payout_updated",
@@ -36062,6 +36113,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "ad_change.rejected",
             "ad_change.expired",
             "conversation.referred",
+            "commerce.customer.email_marketing_updated",
             "conversion.delivery_failed",
             "conversion.delivered",
             "campaign_participant.payout_updated",
@@ -36301,6 +36353,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "ad_change.rejected",
         "ad_change.expired",
         "conversation.referred",
+        "commerce.customer.email_marketing_updated",
         "conversion.delivery_failed",
         "conversion.delivered",
         "campaign_participant.payout_updated",
@@ -42498,6 +42551,11 @@ __all__ = [
     "CommentUpdatedWebhookDataObjectOption2",
     "CommentUpdatedWebhookDataPost",
     "CommentedPost",
+    "CommerceCustomerEmailMarketingUpdatedWebhook",
+    "CommerceCustomerEmailMarketingUpdatedWebhookData",
+    "CommerceCustomerEmailMarketingUpdatedWebhookDataObjectOption2",
+    "CommerceCustomerEvent",
+    "CommerceCustomerEventEmailMarketing",
     "CommerceOrderCreatedWebhook",
     "CommerceOrderCreatedWebhookData",
     "CommerceOrderCreatedWebhookDataObjectOption2",
@@ -46254,6 +46312,7 @@ __all__ = [
     "Store",
     "StoreAddress",
     "StoreCustomer",
+    "StoreCustomerEmailMarketingOption1",
     "StoreDiscount",
     "StoreDiscountAppliesToOption1Option1",
     "StoreDiscountAppliesToOption1Option2",
