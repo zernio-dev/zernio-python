@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.121731"
+  version: "1.20261222.125434"
   description: |
-    Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
-    analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
+    Marketing infrastructure for products and agents: posting, DMs and comments inbox,
+    ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
+    through one API and MCP.
 
     API reference for Zernio. Authenticate with a Bearer API key, or with an
     OAuth 2.1 access token when your app acts on another Zernio user's workspace
@@ -50,7 +51,7 @@ info:
     Connect Shopify, WordPress and Wix as blog accounts to list sites and manage
     articles, drafts, featured images, tags, authors, and native scheduling.
 
-    Key features: Unified posting and messaging across 18 platforms, ads management on 13 ad networks (via /v1/ads), aggregated analytics, unified inbox (DMs, comments, reviews), webhooks, OAuth connect, queue scheduling, and white-label support for agencies managing unlimited accounts.
+    Key features: Unified posting and messaging across 18 platforms, ads management on 13 ad networks (via /v1/ads), white-label creator campaigns per end-user profile (via /v1/creator-campaigns), aggregated analytics, unified inbox (DMs, comments, reviews), webhooks, OAuth connect, queue scheduling, and white-label support for agencies managing unlimited accounts.
 
     Supported posting platforms: X, Instagram, WhatsApp, Facebook, LinkedIn, TikTok, YouTube, Pinterest, Bluesky, Threads, Google Business Profile, Telegram, Snapchat, Discord, Slack. Supported ad platforms: Meta Ads, Google Ads, TikTok Ads, LinkedIn Ads, Pinterest Ads, X Ads, OpenAI Ads, Reddit Ads, Microsoft Ads, Amazon Ads, The Trade Desk, Snapchat Ads, Apple Ads. AppLovin is not available yet: AppLovin has not given Zernio access to its Campaign Management API, so its connect answers 403 `platform_not_available_yet`. Organic Snapchat posting is a closed beta with no public release date: its connections are gated behind approval and return 403 `PLATFORM_BETA_RESTRICTED` until then (Snapchat Ads is not affected). Organic Reddit is temporarily unavailable: Reddit has blocked third-party apps from its API, so Reddit posting, messages, analytics and the Reddit endpoints return 503 `PLATFORM_DISABLED` until Reddit restores access. Your Reddit accounts stay connected. Reddit Ads is not affected.
   x-category: Social
@@ -397,17 +398,15 @@ tags:
     description: "Read-only access to double-entry ledger balances and entries for your team. Every operation belongs to the `money` resource group."
   - name: Creator Campaigns
     description: |
-      Pay creators for verified performance. A campaign sets the economics (CPM, per post or pool), a budget and the platforms. Creators join through an invite link, connect their accounts read-only and submit their posts.
+      Build white-label creator, clipping and UGC campaigns into your own product per end-user profile. Set economics (CPM, per post, pool, retainer, commission or ad results), a budget and platforms.
 
-      Zernio tracks each post through a tracking window, scores its authenticity, accrues earnings in a ledger and flags anything suspicious, never rejecting on its own. You review submissions, approve or reject them, and settle what is payable from your own rails.
-
-      Or pay creators through Zernio with one card payment per payout batch (never from your balance).
+      We track each post through its tracking window, score authenticity, accrue earnings in a ledger and flag anomalies without auto-rejecting. Review submissions and settle on your own rails or pay creators in one card batch.
 
       Amounts are USD cents. Earnings move through four states per participant: accruing (earned, not approved), owed (approved, on hold for `holdDays`), payable and settled.
 
-      Webhooks: `campaign_submission.*`, `creator_campaign.*`, `campaign_payout.*`, `campaign_participant.*`, `campaign_draft.*` and `campaign_sample.*`.
+      Webhooks (`creator_campaigns` resource group): `campaign_submission.*`, `creator_campaign.*`, `campaign_payout.*`, `campaign_participant.*`, `campaign_draft.*` and `campaign_sample.*`, routed by profile `externalId`.
 
-      Creator campaigns run on usage-based billing; every operation answers 403 `feature_not_available` for a workspace not on it. Every operation belongs to the `creator_campaigns` resource group.
+      Requires usage-based billing; other workspaces get 403 `feature_not_available`. Guide: https://docs.zernio.com/guides/creator-campaigns-in-your-product.
   - name: Treasury
     description: |
       Fund a balance by card, then transfer money to payees (creators, ad accounts) through Zernio. The dashboard calls this your Balance. Requires usage-based billing. Every operation belongs to the `money` resource group.
@@ -416,14 +415,13 @@ tags:
       - Reading the team's balance, added funds, transfers and payees needs a full-access key or a signed-in session; a profile-scoped key answers 403.
   - name: Creator Portal
     description: |
-      The pages a creator uses behind a campaign link: read the campaign, join, connect accounts, submit posts and set up payouts.
+      Public endpoints powering your own white-label creator UI: read the campaign, join, connect accounts read-only, upload drafts, submit posts, request samples and onboard for payouts.
 
-      **Auth:** no API key. The `token` in the path (an open invite token or a participant token) is the only credential, so treat a participant token like a password.
+      **Auth:** no API key. The `token` in the path (open invite token or participant token) is the credential, so treat a participant token like a password.
 
-      - An invalid, unknown or expired token always answers the same 404.
-      - Write operations are rate limited per token and IP address (429).
+      - Unknown or expired tokens always answer 404. Write operations are rate limited per token and IP (429).
 
-      Build your own creator experience on these, or send creators to the Zernio-hosted page at `https://zernio.com/join/{token}`.
+      Build your own creator pages with `hostedJoinPage: false`, or use our hosted page at `https://zernio.com/join/{token}`.
   - name: Posts
     description: |
       Create, schedule, list, update, and delete posts across all connected accounts.

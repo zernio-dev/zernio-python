@@ -3328,6 +3328,13 @@ OPERATIONS: dict[str, OperationSpec] = {
     "startCreatorPortalConnection": OperationSpec(
         method="POST", path="/creator-portal/{token}/connections"
     ),
+    "getCreatorPortalConnection": OperationSpec(
+        method="GET", path="/creator-portal/{token}/connections/{connectionId}"
+    ),
+    "completeCreatorPortalConnection": OperationSpec(
+        method="POST",
+        path="/creator-portal/{token}/connections/{connectionId}/complete",
+    ),
     "removeCreatorPortalAccount": OperationSpec(
         method="DELETE", path="/creator-portal/{token}/accounts/{accountId}"
     ),

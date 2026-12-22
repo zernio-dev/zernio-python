@@ -40500,6 +40500,66 @@ class CreatorPortalNamespace:
             ),
         )
 
+    def get_creator_portal_connection(
+        self, *, token: str, connection_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCreatorPortalConnectionResponse:
+        return cast(
+            "t.GetCreatorPortalConnectionResponse",
+            self._transport.send(
+                operation_id="getCreatorPortalConnection",
+                path={"token": token, "connectionId": connection_id},
+                options=options,
+            ),
+        )
+
+    async def aget_creator_portal_connection(
+        self, *, token: str, connection_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCreatorPortalConnectionResponse:
+        return cast(
+            "t.GetCreatorPortalConnectionResponse",
+            await self._transport.asend(
+                operation_id="getCreatorPortalConnection",
+                path={"token": token, "connectionId": connection_id},
+                options=options,
+            ),
+        )
+
+    def complete_creator_portal_connection(
+        self,
+        *,
+        token: str,
+        connection_id: str,
+        body: t.CompleteCreatorPortalConnectionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CompleteCreatorPortalConnectionResponse:
+        return cast(
+            "t.CompleteCreatorPortalConnectionResponse",
+            self._transport.send(
+                operation_id="completeCreatorPortalConnection",
+                path={"token": token, "connectionId": connection_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acomplete_creator_portal_connection(
+        self,
+        *,
+        token: str,
+        connection_id: str,
+        body: t.CompleteCreatorPortalConnectionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CompleteCreatorPortalConnectionResponse:
+        return cast(
+            "t.CompleteCreatorPortalConnectionResponse",
+            await self._transport.asend(
+                operation_id="completeCreatorPortalConnection",
+                path={"token": token, "connectionId": connection_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def remove_creator_portal_account(
         self, *, token: str, account_id: str, **options: Unpack[CallOptions]
     ) -> t.RemoveCreatorPortalAccountResponse:

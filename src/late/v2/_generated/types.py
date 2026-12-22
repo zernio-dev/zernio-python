@@ -11235,6 +11235,22 @@ class AutomationDryRunDecision(TypedDict, total=False):
     matched: Required[list[JsonValue]]
     plannedSteps: Required[list[JsonValue]]
     nextRunAt: str | None
+    simulation: AutomationDryRunSimulation
+
+
+class AutomationDryRunSimulationStoppedAtOption1(TypedDict, total=False):
+    nodeId: Required[str]
+    type: Required[str]
+    reason: Required[str]
+
+
+class AutomationDryRunSimulation(TypedDict, total=False):
+    status: Required[Literal["completed", "exited", "waiting", "stopped"]]
+    steps: Required[list[JsonValue]]
+    variables: Required[dict[str, JsonValue]]
+    repliesUsed: Required[float]
+    waitingAt: Required[str | None]
+    stoppedAt: Required[AutomationDryRunSimulationStoppedAtOption1 | None]
 
 
 class AutomationDryRunSample(TypedDict, total=False):
@@ -17264,6 +17280,8 @@ class CreatorPortalJoin(TypedDict, total=False):
 
 class CreatorPortalConnection(TypedDict, total=False):
     authUrl: Required[str]
+    connectionId: str
+    status: Literal["awaiting_authorization"]
 
 
 class CreatorPortalSparkCode(TypedDict, total=False):
@@ -30585,6 +30603,7 @@ class ApproveAutomationApprovalBody(TypedDict, total=False):
 class CreateAutomationDryRunBody(TypedDict, total=False):
     event: dict[str, JsonValue]
     subjectId: str
+    replies: list[DiscordPlatformOptionsPollQuestion]
 
 
 class CreateAutomationDryRunResponse(TypedDict, total=False):
@@ -35388,6 +35407,11 @@ class StartCreatorPortalConnectionBody(TypedDict, total=False):
     windowUrl: str
     returnUrl: str
     welcome: bool
+    hostedSelection: bool
+
+
+class CompleteCreatorPortalConnectionBody(TypedDict, total=False):
+    optionIds: Required[list[str]]
 
 
 class CreateCreatorPortalSubmissionBody(TypedDict, total=False):
@@ -40954,6 +40978,8 @@ CreateCreatorPortalLinkRecoveryResponse: TypeAlias = CreatorPortalLinkRecovery
 GetCreatorPortalResponse: TypeAlias = CreatorPortal
 JoinCreatorCampaignResponse: TypeAlias = CreatorPortalJoin
 StartCreatorPortalConnectionResponse: TypeAlias = CreatorPortalConnection
+GetCreatorPortalConnectionResponse: TypeAlias = Connection
+CompleteCreatorPortalConnectionResponse: TypeAlias = Connection
 RemoveCreatorPortalAccountResponse: TypeAlias = DeletedResource
 CreateCreatorPortalSubmissionResponse: TypeAlias = CreatorPortalSubmission
 UpdateCreatorPortalSubmissionResponse: TypeAlias = CreatorPortalSparkCode
@@ -41762,6 +41788,8 @@ __all__ = [
     "AutomationDraftPreviewSubjectsItemWouldRunItem",
     "AutomationDryRunDecision",
     "AutomationDryRunSample",
+    "AutomationDryRunSimulation",
+    "AutomationDryRunSimulationStoppedAtOption1",
     "AutomationEnrollments",
     "AutomationGraph",
     "AutomationGraphEdgesItem",
@@ -42268,6 +42296,8 @@ __all__ = [
     "CommerceProductUpdatedWebhook",
     "CompleteConnectionBody",
     "CompleteConnectionResponse",
+    "CompleteCreatorPortalConnectionBody",
+    "CompleteCreatorPortalConnectionResponse",
     "CompleteGoogleBusinessVerificationBody",
     "CompleteGoogleBusinessVerificationResponse",
     "CompleteMediaUploadResponse",
@@ -43994,6 +44024,7 @@ __all__ = [
     "GetCreatorCampaignResponse",
     "GetCreatorCampaignSampleResponse",
     "GetCreatorCampaignSubmissionResponse",
+    "GetCreatorPortalConnectionResponse",
     "GetCreatorPortalResponse",
     "GetCrmContactQuery",
     "GetCrmContactResponse",
