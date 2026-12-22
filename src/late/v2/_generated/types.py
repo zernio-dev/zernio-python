@@ -38449,7 +38449,8 @@ class CreateTrackingConversionActionBody(TypedDict, total=False):
     adAccountId: Required[str]
     connectionId: str
     name: Required[str]
-    type: Required[Literal["WEBPAGE", "UPLOAD_CLICKS"]]
+    type: Required[Literal["WEBPAGE", "UPLOAD_CLICKS", "AD_CALL"]]
+    phoneCallDurationSeconds: int
     category: Literal[
         "DEFAULT",
         "PAGE_VIEW",
