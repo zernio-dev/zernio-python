@@ -4956,6 +4956,9 @@ class AdAccountAdRequest(TypedDict, total=False):
     creatives: list[AdAccountAdRequestCreativesItem]
     fundingInstrumentId: str
     destinationType: Literal["FACEBOOK_PAGE", "INSTAGRAM_PROFILE"]
+    authorizationCategory: Literal[
+        "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
+    ]
 
 
 class LeadFormRequestOption1QuestionsItemOptionsItem(TypedDict, total=False):
@@ -5094,6 +5097,9 @@ class CreativeRequest(TypedDict, total=False):
     multiAdvertiser: Literal["OPT_IN", "OPT_OUT"]
     aiDisclosure: Literal["OPT_IN", "OPT_OUT"]
     instagramAccountId: str
+    authorizationCategory: Literal[
+        "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
+    ]
 
 
 class AdAccountCreativeTestRequestCreativesItem(TypedDict, total=False):
@@ -5263,6 +5269,9 @@ class AdAccountBoostRequest(TypedDict, total=False):
     adSetStatus: Literal["ACTIVE", "PAUSED"]
     adStatus: Literal["ACTIVE", "PAUSED"]
     fundingInstrumentId: str
+    authorizationCategory: Literal[
+        "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
+    ]
 
 
 class AdAccountMessagingAdRequestWelcomeMessageQuickRepliesItem(TypedDict, total=False):
@@ -5423,6 +5432,9 @@ class AdAccountMessagingAdRequest(TypedDict, total=False):
     dsaPayor: str
     regionalRegulatedCategories: list[str]
     regionalRegulationIdentities: dict[str, str | float]
+    authorizationCategory: Literal[
+        "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
+    ]
     instagramAccountId: str
 
 
@@ -29936,6 +29948,9 @@ class UpdateAdBodyCreative(TypedDict, total=False):
     caption: str
     platformPostId: str
     sparkAuthCode: str
+    authorizationCategory: Literal[
+        "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
+    ]
 
 
 class UpdateAdBody(TypedDict, total=False):
