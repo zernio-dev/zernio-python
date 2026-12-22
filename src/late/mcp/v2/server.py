@@ -162,17 +162,20 @@ in embedded Stripe Elements or hosted mode, getProfilePayoutCard, deleteProfileP
 separate from workspace billing cards. Call docs_search for "Add creator campaigns to your product"
 for the full walkthrough.
 
-Managed ad accounts (Ad Accounts by Zernio): apply once per advertiser business with
-create_managed_business, then check list_managed_businesses for its status
-(awaiting_email_verification: confirm the 6-digit code via confirmManagedBusinessEmail; pending:
-wait or answer infoRequest via answerManagedBusinessInfoRequest; approved; rejected). Open an
-account for that business with open_managed_ad_account (returns 201 state: open with
-account.accountId for standard ads tools, or 202 state: requested with waitingFor: enrollment,
-capacity or provisioning). Check account status with get_managed_ad_account or
-list_managed_ad_accounts, and check balance and runway with get_managed_ad_budget. Use
-search_operations("managed") for spend statements, ad reviews, capabilities, Google verification
-uploads, and account controls (pause, resume, keep, close, monthly spend cap). Call docs_search
-for "Ad accounts by Zernio" for the full guide.
+Managed ad accounts (Ad Accounts by Zernio): onboard each advertiser business once with
+create_managed_business (requires only legalName, website and vatId; country and industry are
+inferred, contactEmail is optional, and there is no client email verification code or upfront
+document requirement), then check list_managed_businesses for status (pending, approved or
+rejected; answer any open infoRequest via answerManagedBusinessInfoRequest). Open an account
+with open_managed_ad_account (returns 201 state: open with account.accountId and auto-created
+pixel/conversion tracking, or 202 state: requested with waitingFor: enrollment, capacity or
+provisioning). Spend has no Zernio fee and no Zernio spend caps (bounded only by your funded
+balance and any optional per-account monthly cap you set). Check account status with
+get_managed_ad_account or list_managed_ad_accounts, and balance/runway with
+get_managed_ad_budget. Use search_operations("managed") for spend statements, ad reviews,
+capabilities, Google verification uploads (only if Google asks), and account controls (pause,
+resume, keep, close, optional monthly spend cap). Call docs_search for "Ad accounts by Zernio"
+for the full guide.
 
 docs_search answers from the Zernio docs; support_ask is a paid diagnosis that needs an API
 key. When a call fails in a way that looks like a Zernio bug, or Zernio lacks something you
