@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.213633"
+  version: "1.20261222.214412"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -158,7 +158,7 @@ x-documentation:
 
     ## Rate Limits
 
-    API request throughput is rate-limited per minute on a sliding window. Limits scale with your team's total connected accounts:
+    API request throughput is rate-limited per minute on a sliding window. Limits scale with your team's total connected accounts (including active ad accounts by Zernio):
 
     - **0 to 2 accounts** (free tier): 60 req/min
     - **3 to 1,000 accounts**: 600 req/min
