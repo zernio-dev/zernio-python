@@ -639,10 +639,11 @@ setup is verified once every destination reports sent in test mode or no
 test mode.
 
 CREATOR CAMPAIGNS (WHITE-LABEL PLATFORMS):
-Isolate each end user with one profile (profiles_create with externalId) and pass
-profileId on creator_campaigns_* calls. Set hostedJoinPage=false, creatorPortalUrl
-and creatorReturnOrigins to run the creator portal inside your own UI, and call
-docs_search for "creator-campaigns-in-your-product" for the full walkthrough.
+Isolate each end user with one profile (profiles_create_profile with external_id)
+and pass profile_id on creator_campaigns_* calls. Set hosted_join_page=false,
+creator_portal_url and creator_return_origins to run the creator portal inside
+your own UI, and call docs_search for "Add creator campaigns to your product"
+for the full walkthrough.
 
 FINDING TOOLS:
 Most tools are not listed up front. Call search_tools with what you want to
