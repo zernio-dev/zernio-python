@@ -25511,16 +25511,10 @@ def register_generated_tools(mcp, _get_client):
         - `teams` is rejected with 400.
         - `recurrence` accepts any RRULE Google Calendar supports.
 
-        ### Recurrence
+        ### Zoom meetings
 
-        `recurrence` takes one RRULE line with FREQ, INTERVAL, COUNT, UNTIL, BYDAY and BYSETPOS. Other parts are rejected with 400 (`param: recurrence`).
-
-        ### Reminders
-
-        Each `reminders.overrides` entry is `{ method, minutes }`, with `method` `popup` (default) or `email`.
-
-        - Google takes up to 5 overrides of either method.
-        - Outlook keeps one popup reminder, the first override. An `email` override answers 400 `reminder_method_unsupported`.
+        - `conferencing: zoom` (or `{ \"provider\": \"zoom\", \"zoomAccountId\": \"...\" }`) works on both Google Calendar and Outlook timed events after a Zoom account is connected (`GET /v1/connect/zoom` or `https://zernio.com/connect/zoom`).
+        - Moving or renaming an event makes a best-effort Zoom update; deleting it makes a best-effort Zoom delete request. If Zoom's API call fails, the calendar event still saves or deletes, and the meeting can remain stale ...
 
         Args:
             account_id: (required)

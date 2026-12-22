@@ -6272,10 +6272,30 @@ class ManagedAdsAccountReadyWebhook(TypedDict, total=False):
 
 class ManagedAdsAccountPausedWebhookData(TypedDict, total=False):
     pauseReason: Required[
-        Literal["balance", "cap", "guard", "policy", "customer", "suspended"]
+        Literal[
+            "balance",
+            "cap",
+            "instant_ramp",
+            "fleet_limit",
+            "guard",
+            "policy",
+            "customer",
+            "suspended",
+        ]
     ]
     pauseReasons: Required[
-        list[Literal["balance", "cap", "guard", "policy", "customer", "suspended"]]
+        list[
+            Literal[
+                "balance",
+                "cap",
+                "instant_ramp",
+                "fleet_limit",
+                "guard",
+                "policy",
+                "customer",
+                "suspended",
+            ]
+        ]
     ]
     object: Required[
         ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
@@ -6295,7 +6315,16 @@ class ManagedAdsAccountPausedWebhook(TypedDict, total=False):
 
 class ManagedAdsAccountResumedWebhookData(TypedDict, total=False):
     resumedFrom: Required[
-        Literal["balance", "cap", "guard", "policy", "customer", "suspended"]
+        Literal[
+            "balance",
+            "cap",
+            "instant_ramp",
+            "fleet_limit",
+            "guard",
+            "policy",
+            "customer",
+            "suspended",
+        ]
     ]
     object: Required[
         ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
@@ -6769,6 +6798,8 @@ class ManagedAdBudgetAccountsItemPauseOption1(TypedDict, total=False):
         Literal[
             "budget",
             "monthly_limit",
+            "fleet_limit",
+            "instant_ramp",
             "charge_failed",
             "policy",
             "paused_by_you",

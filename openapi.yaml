@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.214412"
+  version: "1.20261222.220111"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -249,7 +249,7 @@ x-documentation:
     - `managed_ads.application.rejected` - An application for ad accounts by Zernio is rejected, with the reason.
     - `managed_ads.account.opened` - Google or Meta created an ad account Zernio owns for the business.
     - `managed_ads.account.ready` - An ad account by Zernio can run ads: connected, billing set up, nothing waiting on verification.
-    - `managed_ads.account.paused` - An ad account by Zernio stopped delivering; `pauseReason` is `balance`, `cap`, `guard`, `policy`, `customer` or `suspended`.
+    - `managed_ads.account.paused` - An ad account by Zernio stopped delivering; `pauseReason` is `balance`, `cap`, `instant_ramp`, `fleet_limit`, `guard`, `policy`, `customer` or `suspended`.
     - `managed_ads.account.resumed` - A paused ad account by Zernio delivers again.
     - `managed_ads.verification.action_needed` - Google needs the end business to verify (`verification.actionUrl`) or upload documents.
     - `managed_ads.verification.verified` - Google verified the advertiser of an ad account by Zernio.
@@ -12535,9 +12535,9 @@ components:
             name: { type: string }
             status: { type: string, description: 'The ad account''s status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`.' }
             currency: { type: string }
-        pauseReason: { type: string, enum: [balance, cap, guard, policy, customer, suspended], description: 'managed_ads.account.paused only.' }
-        pauseReasons: { type: array, items: { type: string, enum: [balance, cap, guard, policy, customer, suspended] }, description: 'managed_ads.account.paused only: every reason that applied.' }
-        resumedFrom: { type: string, enum: [balance, cap, guard, policy, customer, suspended], description: 'managed_ads.account.resumed only.' }
+        pauseReason: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.paused only.' }
+        pauseReasons: { type: array, items: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended] }, description: 'managed_ads.account.paused only: every reason that applied.' }
+        resumedFrom: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.resumed only.' }
         verification:
           type: object
           description: 'managed_ads.verification.* only.'
@@ -12613,9 +12613,9 @@ components:
             name: { type: string }
             status: { type: string, description: 'The ad account''s status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`.' }
             currency: { type: string }
-        pauseReason: { type: string, enum: [balance, cap, guard, policy, customer, suspended], description: 'managed_ads.account.paused only.' }
-        pauseReasons: { type: array, items: { type: string, enum: [balance, cap, guard, policy, customer, suspended] }, description: 'managed_ads.account.paused only: every reason that applied.' }
-        resumedFrom: { type: string, enum: [balance, cap, guard, policy, customer, suspended], description: 'managed_ads.account.resumed only.' }
+        pauseReason: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.paused only.' }
+        pauseReasons: { type: array, items: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended] }, description: 'managed_ads.account.paused only: every reason that applied.' }
+        resumedFrom: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.resumed only.' }
         verification:
           type: object
           description: 'managed_ads.verification.* only.'
@@ -35785,8 +35785,10 @@ webhooks:
         An ad account by Zernio stopped delivering. `pauseReason` says why:
 
         - `balance`: the ads balance reached the run line
-        - `cap`: the monthly spend cap
-        - `guard`: another Zernio spend limit
+        - `cap`: the account reached its own monthly spend cap
+        - `instant_ramp`: a newly approved account reached its daily spend ramp limit for today
+        - `fleet_limit`: Zernio's monthly platform spend limit was reached
+        - `guard`: another Zernio spend guard stop, such as spend Zernio could not charge
         - `policy`: Zernio paused it over a policy review
         - `customer`: the business paused it
         - `suspended`: the network disabled it
@@ -80093,6 +80095,12 @@ paths:
         - `teams` is rejected with 400.
         - `recurrence` accepts any RRULE Google Calendar supports.
 
+        ### Zoom meetings
+
+        - `conferencing: zoom` (or `{ "provider": "zoom", "zoomAccountId": "..." }`) works on both Google Calendar and Outlook timed events after a Zoom account is connected (`GET /v1/connect/zoom` or `https://zernio.com/connect/zoom`).
+        - Moving or renaming an event makes a best-effort Zoom update; deleting it makes a best-effort Zoom delete request. If Zoom's API call fails, the calendar event still saves or deletes, and the meeting can remain stale or active.
+        - All-day events cannot carry a Zoom meeting.
+
         ### Recurrence
 
         `recurrence` takes one RRULE line with FREQ, INTERVAL, COUNT, UNTIL, BYDAY and BYSETPOS. Other parts are rejected with 400 (`param: recurrence`).
@@ -122759,7 +122767,7 @@ paths:
                                   type: [object, "null"]
                                   description: 'Why the account is not delivering, with the sentence to show. Null while it may deliver.'
                                   properties:
-                                    reason: { type: string, enum: [budget, monthly_limit, charge_failed, policy, paused_by_you, paused_by_api, suspended, verification_deadline, verification_failed] }
+                                    reason: { type: string, enum: [budget, monthly_limit, fleet_limit, instant_ramp, charge_failed, policy, paused_by_you, paused_by_api, suspended, verification_deadline, verification_failed] }
                                     message: { type: string }
                                 monthlyCapCents: { type: [integer, "null"], description: 'Your own monthly cap on the account, in cents. Null when none.' }
                                 spendMonthCents: { type: integer, description: 'The account''s media spend charged this calendar month (UTC), in cents.' }
