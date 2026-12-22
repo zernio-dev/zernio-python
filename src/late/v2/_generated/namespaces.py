@@ -38787,6 +38787,30 @@ class CreatorsNamespace:
             ),
         )
 
+    def rotate_creator_campaign_participant_token(
+        self, *, campaign_id: str, participant_id: str, **options: Unpack[CallOptions]
+    ) -> t.RotateCreatorCampaignParticipantTokenResponse:
+        return cast(
+            "t.RotateCreatorCampaignParticipantTokenResponse",
+            self._transport.send(
+                operation_id="rotateCreatorCampaignParticipantToken",
+                path={"campaignId": campaign_id, "participantId": participant_id},
+                options=options,
+            ),
+        )
+
+    async def arotate_creator_campaign_participant_token(
+        self, *, campaign_id: str, participant_id: str, **options: Unpack[CallOptions]
+    ) -> t.RotateCreatorCampaignParticipantTokenResponse:
+        return cast(
+            "t.RotateCreatorCampaignParticipantTokenResponse",
+            await self._transport.asend(
+                operation_id="rotateCreatorCampaignParticipantToken",
+                path={"campaignId": campaign_id, "participantId": participant_id},
+                options=options,
+            ),
+        )
+
     def move_creator_campaign_participant(
         self,
         *,

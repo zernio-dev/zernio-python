@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.104436"
+  version: "1.20261222.121731"
   description: |
     Marketing infrastructure for agents: posting, DMs and comments inbox, ads,
     analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
@@ -97306,6 +97306,7 @@ paths:
                             uri: { type: string }
                             username: { type: string }
                         numbersAttached: { type: integer }
+                        outboundStatus: { type: [string, "null"], enum: [active, paused_billing, disabled, null], description: 'Whether the trunk can place outbound calls. paused_billing: billing is stopped on the paying account (empty balance, overdue payment or account hold); outbound resumes once that is cleared. disabled: switched off by Zernio support. Null when it could not be read. Inbound calls ring in every state.' }
                         createdAt: { type: [string, "null"], format: date-time }
                   enabled: { type: boolean, description: 'Whether this team can create SIP trunks. Managing existing trunks always works.' }
         '401': { $ref: '#/components/responses/Unauthorized' }

@@ -3160,6 +3160,11 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/creator-campaigns/{campaignId}/participants/{participantId}/resend-invite",
         idempotency_required=True,
     ),
+    "rotateCreatorCampaignParticipantToken": OperationSpec(
+        method="POST",
+        path="/creator-campaigns/{campaignId}/participants/{participantId}/rotate-token",
+        idempotency_required=True,
+    ),
     "moveCreatorCampaignParticipant": OperationSpec(
         method="POST",
         path="/creator-campaigns/{campaignId}/participants/{participantId}/move",

@@ -16464,6 +16464,12 @@ class CreatorCampaignInvitedParticipant(TypedDict, total=False):
     inviteUrl: Required[str]
 
 
+class CreatorCampaignParticipantTokenRotation(TypedDict, total=False):
+    participantId: Required[str]
+    participantToken: Required[str]
+    inviteUrl: Required[str]
+
+
 class CreatorCampaignParticipantMoveSubmissions(TypedDict, total=False):
     moved: Required[float]
     rejected: Required[float]
@@ -31877,6 +31883,7 @@ class ListSipTrunksResponseDataItem(TypedDict, total=False):
     termination: Required[ListSipTrunksResponseDataItemTermination]
     numbersAttached: Required[float]
     createdAt: Required[str | None]
+    outboundStatus: Required[Literal["active", "paused_billing", "disabled"] | None]
 
 
 class ListSipTrunksResponse(TypedDict, total=False):
@@ -40769,6 +40776,9 @@ SuspendCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipan
 ReinstateCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 RemoveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 ResendCreatorCampaignInviteResponse: TypeAlias = CreatorCampaignParticipant
+RotateCreatorCampaignParticipantTokenResponse: TypeAlias = (
+    CreatorCampaignParticipantTokenRotation
+)
 MoveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipantMove
 SettleCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignSettlement
 ListCreatorCampaignSubmissionsItem: TypeAlias = CreatorCampaignSubmission
@@ -43040,6 +43050,7 @@ __all__ = [
     "CreatorCampaignParticipantMove",
     "CreatorCampaignParticipantMoveSubmissions",
     "CreatorCampaignParticipantPayout",
+    "CreatorCampaignParticipantTokenRotation",
     "CreatorCampaignPayTerms",
     "CreatorCampaignReferralCode",
     "CreatorCampaignSample",
@@ -45669,6 +45680,7 @@ __all__ = [
     "ReviewThreadCommentAuthor",
     "ReviewUpdatedWebhook",
     "RevokedConnectedApp",
+    "RotateCreatorCampaignParticipantTokenResponse",
     "RotateSipTrunkCredentialsResponse",
     "RotateTrackingLinkPostbackTokenResponse",
     "RotateTrackingSiteKeyResponse",
