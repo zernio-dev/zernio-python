@@ -3612,6 +3612,15 @@ OPERATIONS: dict[str, OperationSpec] = {
         idempotency_required=True,
         job=True,
     ),
+    "setupProfilePayoutCard": OperationSpec(
+        method="POST", path="/profiles/{profileId}/payout-card/setup"
+    ),
+    "getProfilePayoutCard": OperationSpec(
+        method="GET", path="/profiles/{profileId}/payout-card"
+    ),
+    "deleteProfilePayoutCard": OperationSpec(
+        method="DELETE", path="/profiles/{profileId}/payout-card"
+    ),
     "getProfileWorkspaceMoveOptions": OperationSpec(
         method="GET", path="/profiles/{profileId}/workspace-move-options"
     ),

@@ -43314,6 +43314,82 @@ class ProfilesNamespace:
             ),
         )
 
+    def setup_profile_payout_card(
+        self,
+        *,
+        profile_id: str,
+        body: t.SetupProfilePayoutCardBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SetupProfilePayoutCardResponse:
+        return cast(
+            "t.SetupProfilePayoutCardResponse",
+            self._transport.send(
+                operation_id="setupProfilePayoutCard",
+                path={"profileId": profile_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def asetup_profile_payout_card(
+        self,
+        *,
+        profile_id: str,
+        body: t.SetupProfilePayoutCardBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SetupProfilePayoutCardResponse:
+        return cast(
+            "t.SetupProfilePayoutCardResponse",
+            await self._transport.asend(
+                operation_id="setupProfilePayoutCard",
+                path={"profileId": profile_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_profile_payout_card(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetProfilePayoutCardResponse:
+        return cast(
+            "t.GetProfilePayoutCardResponse",
+            self._transport.send(
+                operation_id="getProfilePayoutCard",
+                path={"profileId": profile_id},
+                options=options,
+            ),
+        )
+
+    async def aget_profile_payout_card(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetProfilePayoutCardResponse:
+        return cast(
+            "t.GetProfilePayoutCardResponse",
+            await self._transport.asend(
+                operation_id="getProfilePayoutCard",
+                path={"profileId": profile_id},
+                options=options,
+            ),
+        )
+
+    def delete_profile_payout_card(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteProfilePayoutCard",
+            path={"profileId": profile_id},
+            options=options,
+        )
+
+    async def adelete_profile_payout_card(
+        self, *, profile_id: str, **options: Unpack[CallOptions]
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteProfilePayoutCard",
+            path={"profileId": profile_id},
+            options=options,
+        )
+
     def get_profile_workspace_move_options(
         self, *, profile_id: str, **options: Unpack[CallOptions]
     ) -> t.GetProfileWorkspaceMoveOptionsResponse:

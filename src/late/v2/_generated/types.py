@@ -22251,6 +22251,18 @@ class Profile(TypedDict, total=False):
     updatedAt: Required[str]
 
 
+class EmbeddedPayoutCardSetup(TypedDict, total=False):
+    clientSecret: Required[str]
+    publishableKey: Required[str]
+
+
+class ProfilePayoutCard(TypedDict, total=False):
+    brand: Required[str]
+    last4: Required[str]
+    expMonth: Required[int]
+    expYear: Required[int]
+
+
 class ProfileMoveOptionsMoving(TypedDict, total=False):
     accounts: Required[int]
     scheduledPosts: Required[int]
@@ -36968,6 +36980,12 @@ class UpdateProfileBody(TypedDict, total=False):
     maxForwardedMinutesPerDay: int | None
 
 
+class SetupProfilePayoutCardBody(TypedDict, total=False):
+    mode: Required[Literal["embedded", "hosted"]]
+    successUrl: str
+    cancelUrl: str
+
+
 class CreateProfileWorkspaceMoveBody(TypedDict, total=False):
     workspaceId: Required[str]
 
@@ -39393,6 +39411,7 @@ Job: TypeAlias = (
     | CreativeTestJob
 )
 MediaValidation: TypeAlias = MediaValidationOption1 | MediaValidationOption2
+HostedPayoutCardSetup: TypeAlias = SmsRegistrationLink
 ProfileMoveRefusal: TypeAlias = ConnectionWarning
 ConversionDelivery: TypeAlias = AdChangeJobOption1
 TrackingSiteDnsSetup: TypeAlias = (
@@ -40956,6 +40975,7 @@ CreateProfileResponse: TypeAlias = Profile
 GetProfileResponse: TypeAlias = Profile
 UpdateProfileResponse: TypeAlias = Profile
 DeleteProfileResponse: TypeAlias = ProfileDeleteJob
+GetProfilePayoutCardResponse: TypeAlias = ProfilePayoutCard | None
 GetProfileWorkspaceMoveOptionsResponse: TypeAlias = ProfileMoveOptions
 CreateProfileWorkspaceMoveResponse: TypeAlias = ProfileMove
 ListQueuesQuery: TypeAlias = ListOAuthAppsQuery
@@ -41114,6 +41134,8 @@ GetTrackingTagInstallQuery: TypeAlias = GetTrackingDestinationQuery
 GetTrackingTagInstallResponse: TypeAlias = InstallTrackingTagResponse
 RemoveTrackingTagInstallQuery: TypeAlias = GetTrackingDestinationQuery
 RemoveTrackingTagInstallResponse: TypeAlias = InstallTrackingTagResponse
+ProfilePayoutCardSetup: TypeAlias = EmbeddedPayoutCardSetup | HostedPayoutCardSetup
+SetupProfilePayoutCardResponse: TypeAlias = ProfilePayoutCardSetup
 
 __all__ = [
     "Account",
@@ -43356,6 +43378,7 @@ __all__ = [
     "EmailedInvitations",
     "EmailedInvitationsResultsItem",
     "EmailedInvitationsSummary",
+    "EmbeddedPayoutCardSetup",
     "EnablePhoneNumberSmsResponse",
     "EnablePhoneNumberSmsResponseRegistrationOptionsOption1",
     "EnablePhoneNumberSmsResponseRegistrationOptionsOption1RejectedOption1",
@@ -43988,6 +44011,7 @@ __all__ = [
     "GetProfileLookupItem",
     "GetProfileLookupQuery",
     "GetProfileLookupResponse",
+    "GetProfilePayoutCardResponse",
     "GetProfileResponse",
     "GetProfileWorkspaceMoveOptionsResponse",
     "GetPublishingLimitsQuery",
@@ -44187,6 +44211,7 @@ __all__ = [
     "HidePostResponse",
     "HostSmsOptInProofBody",
     "HostSmsOptInProofResponse",
+    "HostedPayoutCardSetup",
     "HubSpotContactProperties",
     "HubSpotContactProperty",
     "HubSpotContactPropertyOptionsItem",
@@ -45428,6 +45453,8 @@ __all__ = [
     "ProfileMoveOptionsDropping",
     "ProfileMoveOptionsMoving",
     "ProfileMoveRefusal",
+    "ProfilePayoutCard",
+    "ProfilePayoutCardSetup",
     "ProfileUsage",
     "PublishJob",
     "PublishJobErrorsItem",
@@ -45761,6 +45788,8 @@ __all__ = [
     "SetUpFunnelTrackingResponse",
     "SettleCreatorCampaignParticipantBody",
     "SettleCreatorCampaignParticipantResponse",
+    "SetupProfilePayoutCardBody",
+    "SetupProfilePayoutCardResponse",
     "ShareTrackingTagBody",
     "ShareTrackingTagQuery",
     "SharedWhatsAppSandbox",
