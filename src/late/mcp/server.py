@@ -584,8 +584,8 @@ _search_transform = _AnnotatedBM25SearchTransform(
 mcp = FastMCP(
     "Zernio",
     instructions="""
-Zernio is marketing infrastructure for agents: posting, DMs and comments inbox,
-ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
+Zernio is marketing infrastructure for agents and products: posting, DMs and comments inbox,
+ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.
 
 Available tools are prefixed by resource:
 - accounts_* : Manage connected social media accounts
@@ -595,6 +595,7 @@ Available tools are prefixed by resource:
 - messages_*, comments_* : The inbox: DMs and comments across platforms
 - ad_*       : Ad accounts, campaigns, creatives, audiences and insights
 - analytics_* : Post, account and ads analytics
+- creator_campaigns_*, creator_portal_*, treasury_* : White-label creator and clipping campaigns, review queues, ledgers and payouts
 - whatsapp_*, sms_*, calls_*, phone_numbers_* : WhatsApp, SMS, calls and numbers
 - conversions_* : Conversion tracking and server-side events
 - email_*    : Read, send, schedule, forward and track mail in connected
@@ -636,6 +637,13 @@ same conversion. Then always call conversions_send_test_event with the
 profile_id (test_code is optional): it is the required final step, and the
 setup is verified once every destination reports sent in test mode or no
 test mode.
+
+CREATOR CAMPAIGNS (WHITE-LABEL PLATFORMS):
+Isolate each end user with one profile (profiles_create_profile with external_id)
+and pass profile_id on creator_campaigns_* calls. Set hosted_join_page=false,
+creator_portal_url and creator_return_origins to run the creator portal inside
+your own UI, and call docs_search for "Add creator campaigns to your product"
+for the full walkthrough.
 
 FINDING TOOLS:
 Most tools are not listed up front. Call search_tools with what you want to

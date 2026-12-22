@@ -108,8 +108,9 @@ _IDEMPOTENT_METHODS = frozenset({"GET", "PUT", "DELETE"})
 _VALIDATION_PATH_SUFFIX = "/validations"
 
 INSTRUCTIONS = """
-Zernio API v2, marketing infrastructure for agents: posting, DMs and comments inbox, ads,
-analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
+Zernio API v2: marketing infrastructure for products and agents: posting, DMs and comments inbox,
+ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one
+API and MCP.
 
 The listed tools are the most used operations. Every other operation is one search away:
 call search_operations with a few words ("pause campaign", "whatsapp template"), then
@@ -132,6 +133,11 @@ under skipped for a platform without a test mode.
 To attach a file you cannot upload yourself, call create_media_upload_link and give the person
 its uploadUrl; read get_media_upload_link until its status is completed, then use the files' url
 as media (a read right after the create can answer 404 once: retry). Read the files before expiresAt: the link is deleted soon after.
+
+Creator campaigns (white-label): isolate each end user with one profile (createProfile with
+externalId) and pass profileId on creator campaign operations. Set hostedJoinPage: false,
+creatorPortalUrl and creatorReturnOrigins to host the creator experience in your own UI; call
+docs_search for "Add creator campaigns to your product" for the full walkthrough.
 
 docs_search answers from the Zernio docs; support_ask is a paid diagnosis that needs an API
 key. When a call fails in a way that looks like a Zernio bug, or Zernio lacks something you
