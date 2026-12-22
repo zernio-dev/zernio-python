@@ -16,7 +16,7 @@
   <strong>Marketing infrastructure for agents.</strong>
 </p>
 
-The official Python SDK for the [Zernio API](https://zernio.com). Zernio is marketing infrastructure for agents: posting, DMs and comments inbox, ads, analytics, SMS/WhatsApp/calls and conversions, through one API and MCP.
+The official Python SDK for the [Zernio API](https://zernio.com). We provide marketing infrastructure for products and agents: posting, DMs and comments inbox, ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions, through one API and MCP.
 
 ## Installation
 
@@ -130,6 +130,26 @@ data = client.accounts.list()
 for account in data["accounts"]:
     print(f"{account['platform']}: @{account['username']}")
 ```
+
+### Embed White-Label Creator Campaigns
+
+Run creator and clipping campaigns inside your own product, isolated per end user via `profile_id`, with no hosted Zernio pages:
+
+```python
+campaign = client.creator_campaigns.create_creator_campaign(
+    profile_id="prof_xxx",
+    name="Spring launch clips",
+    brand_name="Acme",
+    platforms=["tiktok", "instagram"],
+    settlement="external",
+    hosted_join_page=False,
+    creator_return_origins=["https://app.example.com"],
+    creator_portal_url="https://app.example.com/creators",
+    economics={"type": "cpm", "ratePer1kCents": 100, "minViewsToEarn": 1000, "budgetCents": 100000},
+)
+```
+
+See [Add creator campaigns to your product](https://docs.zernio.com/guides/creator-campaigns-in-your-product) for the full headless walkthrough.
 
 ### Async Support
 
