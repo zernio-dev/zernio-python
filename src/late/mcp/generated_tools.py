@@ -1441,7 +1441,11 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """List posts published on the platform
 
-        Returns the most recent posts that exist on the platform for a connected account, newest first, read live from the platform API. This covers everything on the account, including posts that were never created through Zernio.
+        Returns the most recent posts that exist on the platform for a connected account, newest first, read live from the platform API. This covers everything on the account, including posts that were never created through Zernio. LinkedIn personal profiles are the exception: their list is always empty.
+
+        ### LinkedIn personal profiles
+
+        The list is always empty, even for posts published through Zernio: LinkedIn restricts `r_member_social`, so personal profiles have no listing API. To get the metrics of a post published outside Zernio, import it via `POST /v1/posts/sync-external` with `url` or `postId`. Organization pages list their posts.
 
         ### Pagination
 
@@ -1451,10 +1455,7 @@ def register_generated_tools(mcp, _get_client):
 
         On X:
 
-        - Every page, the first one included, is a separate X read billed through your X API usage. You control the cost by choosing whether to fetch the next page.
-        - A page reads `limit` tweets. X reads at least 5 per request, so a `limit` below 5 is billed as 5 tweets. A tweet read again on the same UTC day is not billed twice.
-        - A page can hold fewer than `limit` posts, because replies and reposts are left out.
-        - X serves only the newest 800 tweets of a timeline, so ...
+        - Every page, the first one included, is a separate ...
 
         Platforms: facebook, instagram, twitter, bluesky, threads, youtube, linkedin, reddit, tiktok, pinterest
 
