@@ -38607,6 +38607,42 @@ class CreatorsNamespace:
             ),
         )
 
+    def update_creator_campaign_participant(
+        self,
+        *,
+        campaign_id: str,
+        participant_id: str,
+        body: t.UpdateCreatorCampaignParticipantBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCreatorCampaignParticipantResponse:
+        return cast(
+            "t.UpdateCreatorCampaignParticipantResponse",
+            self._transport.send(
+                operation_id="updateCreatorCampaignParticipant",
+                path={"campaignId": campaign_id, "participantId": participant_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_creator_campaign_participant(
+        self,
+        *,
+        campaign_id: str,
+        participant_id: str,
+        body: t.UpdateCreatorCampaignParticipantBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCreatorCampaignParticipantResponse:
+        return cast(
+            "t.UpdateCreatorCampaignParticipantResponse",
+            await self._transport.asend(
+                operation_id="updateCreatorCampaignParticipant",
+                path={"campaignId": campaign_id, "participantId": participant_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def approve_creator_campaign_participant(
         self, *, campaign_id: str, participant_id: str, **options: Unpack[CallOptions]
     ) -> t.ApproveCreatorCampaignParticipantResponse:

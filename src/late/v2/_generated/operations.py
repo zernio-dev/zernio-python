@@ -3131,6 +3131,10 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET",
         path="/creator-campaigns/{campaignId}/participants/{participantId}",
     ),
+    "updateCreatorCampaignParticipant": OperationSpec(
+        method="PATCH",
+        path="/creator-campaigns/{campaignId}/participants/{participantId}",
+    ),
     "approveCreatorCampaignParticipant": OperationSpec(
         method="POST",
         path="/creator-campaigns/{campaignId}/participants/{participantId}/approve",

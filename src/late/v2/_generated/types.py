@@ -34854,6 +34854,10 @@ class InviteCreatorCampaignParticipantBody(TypedDict, total=False):
     email: str
 
 
+class UpdateCreatorCampaignParticipantBody(TypedDict, total=False):
+    paidOutside: Required[bool]
+
+
 class MoveCreatorCampaignParticipantBody(TypedDict, total=False):
     targetCampaignId: Required[str]
 
@@ -35188,6 +35192,7 @@ class StartCreatorPortalConnectionBody(TypedDict, total=False):
     platform: Required[str]
     windowUrl: str
     returnUrl: str
+    welcome: bool
 
 
 class CreateCreatorPortalSubmissionBody(TypedDict, total=False):
@@ -40628,6 +40633,7 @@ CreateCreatorCampaignAdjustmentResponse: TypeAlias = CreatorCampaignAdjustment
 ListCreatorCampaignParticipantsItem: TypeAlias = CreatorCampaignParticipant
 InviteCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignInvitedParticipant
 GetCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
+UpdateCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 ApproveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 DenyCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 SuspendCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
@@ -46132,6 +46138,8 @@ __all__ = [
     "UpdateCreativeResponse",
     "UpdateCreatorCampaignBody",
     "UpdateCreatorCampaignBodyCaps",
+    "UpdateCreatorCampaignParticipantBody",
+    "UpdateCreatorCampaignParticipantResponse",
     "UpdateCreatorCampaignResponse",
     "UpdateCreatorPortalSubmissionBody",
     "UpdateCreatorPortalSubmissionResponse",
