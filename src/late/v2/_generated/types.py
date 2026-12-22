@@ -26738,6 +26738,7 @@ class GetAdPreviewsResponsePreviewsItem(TypedDict, total=False):
     format: Required[str]
     html: Required[str | None]
     url: str
+    expiresAt: str
 
 
 class GetAdPreviewsResponse(TypedDict, total=False):
