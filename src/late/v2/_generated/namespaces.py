@@ -22996,6 +22996,66 @@ class MetricsNamespace:
             ),
         )
 
+    def list_creative_assets(
+        self, *, query: t.ListCreativeAssetsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListCreativeAssetsResponse:
+        return cast(
+            "t.ListCreativeAssetsResponse",
+            self._transport.send(
+                operation_id="listCreativeAssets", query=query, options=options
+            ),
+        )
+
+    async def alist_creative_assets(
+        self, *, query: t.ListCreativeAssetsQuery, **options: Unpack[CallOptions]
+    ) -> t.ListCreativeAssetsResponse:
+        return cast(
+            "t.ListCreativeAssetsResponse",
+            await self._transport.asend(
+                operation_id="listCreativeAssets", query=query, options=options
+            ),
+        )
+
+    def list_landing_pages(
+        self, *, query: t.ListLandingPagesQuery, **options: Unpack[CallOptions]
+    ) -> t.ListLandingPagesResponse:
+        return cast(
+            "t.ListLandingPagesResponse",
+            self._transport.send(
+                operation_id="listLandingPages", query=query, options=options
+            ),
+        )
+
+    async def alist_landing_pages(
+        self, *, query: t.ListLandingPagesQuery, **options: Unpack[CallOptions]
+    ) -> t.ListLandingPagesResponse:
+        return cast(
+            "t.ListLandingPagesResponse",
+            await self._transport.asend(
+                operation_id="listLandingPages", query=query, options=options
+            ),
+        )
+
+    def list_landing_pages_all(
+        self, *, query: t.ListLandingPagesQuery, **options: Unpack[CallOptions]
+    ) -> Iterator[t.ListLandingPagesItem]:
+        return cast(
+            "Iterator[t.ListLandingPagesItem]",
+            self._transport.paginate(
+                operation_id="listLandingPages", query=query, options=options
+            ),
+        )
+
+    def alist_landing_pages_all(
+        self, *, query: t.ListLandingPagesQuery, **options: Unpack[CallOptions]
+    ) -> AsyncIterator[t.ListLandingPagesItem]:
+        return cast(
+            "AsyncIterator[t.ListLandingPagesItem]",
+            self._transport.apaginate(
+                operation_id="listLandingPages", query=query, options=options
+            ),
+        )
+
     def list_conversion_action_days(
         self, *, query: t.ListConversionActionDaysQuery, **options: Unpack[CallOptions]
     ) -> t.ListConversionActionDaysResponse:
@@ -29909,6 +29969,40 @@ class PhoneNumbersNamespace:
             await self._transport.asend(
                 operation_id="deleteSipTrunk",
                 path={"sipTrunkId": sip_trunk_id},
+                options=options,
+            ),
+        )
+
+    def list_sip_trunk_carrier_calls(
+        self,
+        *,
+        sip_trunk_id: str,
+        query: t.ListSipTrunkCarrierCallsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListSipTrunkCarrierCallsResponse:
+        return cast(
+            "t.ListSipTrunkCarrierCallsResponse",
+            self._transport.send(
+                operation_id="listSipTrunkCarrierCalls",
+                path={"sipTrunkId": sip_trunk_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_sip_trunk_carrier_calls(
+        self,
+        *,
+        sip_trunk_id: str,
+        query: t.ListSipTrunkCarrierCallsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListSipTrunkCarrierCallsResponse:
+        return cast(
+            "t.ListSipTrunkCarrierCallsResponse",
+            await self._transport.asend(
+                operation_id="listSipTrunkCarrierCalls",
+                path={"sipTrunkId": sip_trunk_id},
+                query=query,
                 options=options,
             ),
         )

@@ -1474,6 +1474,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listConversionGoalDays": OperationSpec(
         method="GET", path="/metrics/ad-accounts/conversion-goals", cursor="query"
     ),
+    "listCreativeAssets": OperationSpec(
+        method="GET", path="/metrics/ad-accounts/creative-assets"
+    ),
+    "listLandingPages": OperationSpec(
+        method="GET", path="/metrics/ad-accounts/landing-pages", cursor="query"
+    ),
     "listConversionActionDays": OperationSpec(
         method="GET", path="/metrics/ad-accounts/conversion-actions", cursor="query"
     ),
@@ -2294,6 +2300,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "deleteSipTrunk": OperationSpec(
         method="DELETE", path="/phone-numbers/sip-trunks/{sipTrunkId}"
+    ),
+    "listSipTrunkCarrierCalls": OperationSpec(
+        method="GET", path="/phone-numbers/sip-trunks/{sipTrunkId}/carrier-calls"
     ),
     "rotateSipTrunkCredentials": OperationSpec(
         method="POST", path="/phone-numbers/sip-trunks/{sipTrunkId}/credentials"

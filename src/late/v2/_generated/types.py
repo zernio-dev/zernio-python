@@ -8320,6 +8320,36 @@ class ConversionGoalDay(TypedDict, total=False):
     allRevenue: Required[float]
 
 
+class CreativeAssetMetrics(TypedDict, total=False):
+    id: Required[str | None]
+    type: Required[
+        Literal["image", "video", "headline", "description", "body", "other"]
+    ]
+    platformType: Required[str]
+    text: Required[str | None]
+    url: Required[str | None]
+    spend: Required[float]
+    impressions: Required[float]
+    clicks: Required[float]
+    conversions: Required[float]
+    purchaseValue: Required[float]
+
+
+class LandingPagePerformance(TypedDict, total=False):
+    url: Required[str]
+    adCount: Required[float | None]
+    spend: Required[float]
+    impressions: Required[float]
+    clicks: Required[float]
+    conversions: Required[float]
+    purchaseValue: Required[float]
+    ctr: Required[float]
+    cpc: Required[float]
+    cpm: Required[float]
+    costPerConversion: Required[float]
+    roas: Required[float]
+
+
 class ConversionActionDay(TypedDict, total=False):
     date: Required[str]
     campaignId: Required[str]
@@ -9053,6 +9083,7 @@ class AdSetLiveStatus(TypedDict, total=False):
     optimizationGoal: Required[str | None]
     billingEvent: Required[str | None]
     adSetId: Required[str]
+    bidTooLow: Required[bool | None]
     platformStatus: Required[str | None]
     budget: Required[AdSetListItemBudgetOption1 | None]
     nativeSettings: Required[dict[str, JsonValue] | None]
@@ -12493,6 +12524,22 @@ class PhoneNumberClaim(TypedDict, total=False):
     country: Required[PhoneNumberClaimCountry]
     type: Required[dict[str, JsonValue]]
     area: Required[PhoneNumberClaimAreaOption1 | None]
+
+
+SipTrunkCarrierCall = TypedDict(
+    "SipTrunkCarrierCall",
+    {
+        "id": "Required[str]",
+        "direction": 'Required[Literal["inbound", "outbound"] | None]',
+        "from": "Required[str | None]",
+        "to": "Required[str | None]",
+        "startedAt": "Required[str | None]",
+        "answeredAt": "Required[str | None]",
+        "endedAt": "Required[str | None]",
+        "hangupCause": "Required[str | None]",
+    },
+    total=False,
+)
 
 
 class StockWatch(TypedDict, total=False):
@@ -16031,6 +16078,31 @@ class CampaignParticipantAccountDisconnectedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class CampaignParticipantInviteEmailUpdatedWebhookDataInviteEmail(
+    TypedDict, total=False
+):
+    status: Required[Literal["sent", "skipped", "failed"]]
+    reason: str
+
+
+class CampaignParticipantInviteEmailUpdatedWebhookData(TypedDict, total=False):
+    inviteEmail: Required[CampaignParticipantInviteEmailUpdatedWebhookDataInviteEmail]
+    object: Required[
+        CreatorCampaignParticipant | CampaignParticipantJoinedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class CampaignParticipantInviteEmailUpdatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["campaign_participant.invite_email_updated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[CampaignParticipantInviteEmailUpdatedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class CampaignParticipantPayoutUpdatedWebhook(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["campaign_participant.payout_updated"]]
@@ -16619,6 +16691,29 @@ class CreatorCampaignInvitedParticipant(TypedDict, total=False):
     payout: Required[CreatorCampaignParticipantPayout]
     inviteUrl: Required[str]
     participantToken: Required[str]
+    inviteEmail: Required[CreatorCampaignInviteEmail]
+
+
+class CreatorCampaignInviteEmail(TypedDict, total=False):
+    status: Required[Literal["sent", "queued", "skipped", "failed"]]
+    reason: str
+
+
+class CreatorCampaignResentInviteParticipant(TypedDict, total=False):
+    id: Required[str]
+    campaignId: Required[str]
+    creator: Required[CreatorCampaignParticipantCreator]
+    status: Required[
+        Literal["invited", "pending", "active", "suspended", "removed", "denied"]
+    ]
+    paidOutside: Required[bool]
+    joinedAt: Required[str | None]
+    accounts: Required[list[CreatorCampaignParticipantAccountsItem]]
+    balances: Required[CreatorCampaignParticipantBalances]
+    flags: Required[list[JsonValue]]
+    submissionCounts: Required[dict[str, float]]
+    payout: Required[CreatorCampaignParticipantPayout]
+    inviteEmail: Required[CreatorCampaignInviteEmail]
 
 
 class CreatorCampaignParticipantTokenRotation(TypedDict, total=False):
@@ -21557,7 +21652,24 @@ class YoutubePostLeg(TypedDict, total=False):
     hold: TiktokPostLegHold
     deferral: Required[TiktokPostLegDeferralOption1 | None]
     platform: Required[Literal["youtube"]]
-    platformOptions: YouTubePlatformOptions
+    platformOptions: YouTubePlatformOptionsOutput
+
+
+class YouTubePlatformOptionsOutput(TypedDict, total=False):
+    title: str
+    visibility: Literal["public", "private", "unlisted"]
+    madeForKids: bool
+    firstComment: str
+    containsSyntheticMedia: bool
+    notifySubscribers: bool
+    categoryId: str
+    playlistId: str
+    tags: list[str]
+    thumbnailUrl: str
+    defaultLanguage: str
+    defaultAudioLanguage: str
+    localizations: dict[str, YouTubeVideoEditOptionsLocalizationsValue]
+    playlistWarning: str
 
 
 class LinkedinPostLeg(TypedDict, total=False):
@@ -22035,6 +22147,7 @@ class PublishJob(TypedDict, total=False):
     result: Required[PublishJobResultOption1 | None]
     errors: Required[list[PublishJobErrorsItem]]
     heldUntil: Required[list[PublishJobHeldUntilItem]]
+    warnings: list[str]
 
 
 class PostUnpublishJobResultOption1(TypedDict, total=False):
@@ -29134,6 +29247,66 @@ class ListConversionGoalDaysResponse(TypedDict, total=False):
     meta: Required[ListConversionGoalDaysResponseMeta]
 
 
+class ListCreativeAssetsQuery(TypedDict, total=False):
+    adAccountId: Required[str]
+    connectionId: str
+    fromDate: Required[str]
+    toDate: Required[str]
+    campaignId: str
+    type: str
+    limit: int
+
+
+class ListCreativeAssetsResponseMeta(TypedDict, total=False):
+    fromDate: Required[str]
+    toDate: Required[str]
+    currency: Required[str | None]
+    totalAssets: Required[float]
+    truncated: Required[bool]
+
+
+class ListCreativeAssetsResponse(TypedDict, total=False):
+    data: Required[list[CreativeAssetMetrics]]
+    meta: Required[ListCreativeAssetsResponseMeta]
+
+
+class ListLandingPagesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    adAccountId: Required[str]
+    connectionId: str
+    fromDate: Required[str]
+    toDate: Required[str]
+
+
+class ListLandingPagesResponseMetaUnassignedItem(TypedDict, total=False):
+    reason: Required[Literal["multiple_urls", "no_url", "urls_not_synced"]]
+    adCount: Required[float | None]
+    spend: Required[float]
+    impressions: Required[float]
+    clicks: Required[float]
+    conversions: Required[float]
+    purchaseValue: Required[float]
+
+
+class ListLandingPagesResponseMeta(TypedDict, total=False):
+    fromDate: Required[str]
+    toDate: Required[str]
+    currency: Required[str | None]
+    source: Required[Literal["platform_report", "grouped_from_ads"]]
+    unassigned: Required[list[ListLandingPagesResponseMetaUnassignedItem]]
+    truncated: Required[bool]
+    backfillPending: Required[bool]
+    stale: Required[bool]
+    staleSince: Required[str | None]
+
+
+class ListLandingPagesResponse(TypedDict, total=False):
+    data: Required[list[LandingPagePerformance]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListLandingPagesResponseMeta]
+
+
 class ListConversionActionDaysResponseMeta(TypedDict, total=False):
     fromDate: Required[str]
     toDate: Required[str]
@@ -32229,6 +32402,14 @@ class GetSipTrunkResponse(TypedDict, total=False):
 class DeleteSipTrunkResponse(TypedDict, total=False):
     deleted: Required[Literal[True]]
     detachedNumbers: Required[list[str]]
+
+
+class ListSipTrunkCarrierCallsQuery(TypedDict, total=False):
+    direction: Literal["inbound", "outbound"]
+
+
+class ListSipTrunkCarrierCallsResponse(TypedDict, total=False):
+    data: Required[list[SipTrunkCarrierCall]]
 
 
 class RotateSipTrunkCredentialsResponse(TypedDict, total=False):
@@ -35894,6 +36075,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_participant.payout_updated",
                 "campaign_participant.account_connected",
                 "campaign_participant.account_disconnected",
+                "campaign_participant.invite_email_updated",
                 "campaign_submission.spark_code_updated",
                 "campaign_payout_batch.paying",
                 "campaign_payout_batch.paid",
@@ -36139,6 +36321,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_participant.payout_updated",
             "campaign_participant.account_connected",
             "campaign_participant.account_disconnected",
+            "campaign_participant.invite_email_updated",
             "campaign_submission.spark_code_updated",
             "campaign_payout_batch.paying",
             "campaign_payout_batch.paid",
@@ -36379,6 +36562,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "campaign_participant.payout_updated",
         "campaign_participant.account_connected",
         "campaign_participant.account_disconnected",
+        "campaign_participant.invite_email_updated",
         "campaign_submission.spark_code_updated",
         "campaign_payout_batch.paying",
         "campaign_payout_batch.paid",
@@ -40584,6 +40768,7 @@ ListFormLeadsItem: TypeAlias = Lead
 GetCampaignMetricsItem: TypeAlias = GetCampaignMetricsResponseDataItem
 GetAdSetMetricsItem: TypeAlias = GetAdSetMetricsResponseDataItem
 ListConversionGoalDaysItem: TypeAlias = ConversionGoalDay
+ListLandingPagesItem: TypeAlias = LandingPagePerformance
 ListConversionActionDaysQuery: TypeAlias = ListConversionGoalDaysQuery
 ListConversionActionDaysItem: TypeAlias = ConversionActionDay
 QueryMetaAdsResponse: TypeAlias = PlatformQueryPage
@@ -41200,7 +41385,7 @@ DenyCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 SuspendCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 ReinstateCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
 RemoveCreatorCampaignParticipantResponse: TypeAlias = CreatorCampaignParticipant
-ResendCreatorCampaignInviteResponse: TypeAlias = CreatorCampaignParticipant
+ResendCreatorCampaignInviteResponse: TypeAlias = CreatorCampaignResentInviteParticipant
 RotateCreatorCampaignParticipantTokenResponse: TypeAlias = (
     CreatorCampaignParticipantTokenRotation
 )
@@ -42441,6 +42626,9 @@ __all__ = [
     "CampaignParticipantAccountDisconnectedWebhook",
     "CampaignParticipantApprovedWebhook",
     "CampaignParticipantDeniedWebhook",
+    "CampaignParticipantInviteEmailUpdatedWebhook",
+    "CampaignParticipantInviteEmailUpdatedWebhookData",
+    "CampaignParticipantInviteEmailUpdatedWebhookDataInviteEmail",
     "CampaignParticipantJoinedWebhook",
     "CampaignParticipantJoinedWebhookData",
     "CampaignParticipantJoinedWebhookDataObjectOption2",
@@ -43454,6 +43642,7 @@ __all__ = [
     "CreatedContactChannelOption1",
     "CreatedVerification",
     "CreatedWebhook",
+    "CreativeAssetMetrics",
     "CreativeRequest",
     "CreativeRequestCarouselCardsItem",
     "CreativeTestJob",
@@ -43478,6 +43667,7 @@ __all__ = [
     "CreatorCampaignDraft",
     "CreatorCampaignDraftCommentsItem",
     "CreatorCampaignDraftVersionsItem",
+    "CreatorCampaignInviteEmail",
     "CreatorCampaignInviteLink",
     "CreatorCampaignInvitedParticipant",
     "CreatorCampaignMetricsParticipant",
@@ -43503,6 +43693,7 @@ __all__ = [
     "CreatorCampaignParticipantTokenRotation",
     "CreatorCampaignPayTerms",
     "CreatorCampaignReferralCode",
+    "CreatorCampaignResentInviteParticipant",
     "CreatorCampaignSample",
     "CreatorCampaignSampleProductsItem",
     "CreatorCampaignSampleProductsItemVariantsItem",
@@ -44744,6 +44935,7 @@ __all__ = [
     "JsonValue",
     "KeepManagedAdAccountQuery",
     "KeepManagedAdAccountResponse",
+    "LandingPagePerformance",
     "LaunchCreatorCampaignAdsBody",
     "LaunchCreatorCampaignAdsResponse",
     "Lead",
@@ -45156,6 +45348,9 @@ __all__ = [
     "ListConversionsQuery",
     "ListConversionsResponse",
     "ListConversionsResponseDataItem",
+    "ListCreativeAssetsQuery",
+    "ListCreativeAssetsResponse",
+    "ListCreativeAssetsResponseMeta",
     "ListCreatorCampaignAdLaunchesItem",
     "ListCreatorCampaignAdLaunchesQuery",
     "ListCreatorCampaignAdLaunchesResponse",
@@ -45259,6 +45454,11 @@ __all__ = [
     "ListImessageSandboxContactsResponse",
     "ListImessageSendersQuery",
     "ListImessageSendersResponse",
+    "ListLandingPagesItem",
+    "ListLandingPagesQuery",
+    "ListLandingPagesResponse",
+    "ListLandingPagesResponseMeta",
+    "ListLandingPagesResponseMetaUnassignedItem",
     "ListLeadsItem",
     "ListLeadsQuery",
     "ListLeadsResponse",
@@ -45362,6 +45562,8 @@ __all__ = [
     "ListScheduledEmailMessagesResponse",
     "ListSearchConsoleSitemapsQuery",
     "ListSearchConsoleSitemapsResponse",
+    "ListSipTrunkCarrierCallsQuery",
+    "ListSipTrunkCarrierCallsResponse",
     "ListSipTrunksResponse",
     "ListSipTrunksResponseDataItem",
     "ListSipTrunksResponseDataItemTermination",
@@ -46271,6 +46473,7 @@ __all__ = [
     "SharedWhatsAppSandboxOption1Template",
     "ShipCreatorCampaignSampleBody",
     "ShipCreatorCampaignSampleResponse",
+    "SipTrunkCarrierCall",
     "SlackDestination",
     "SlackDestinationToCheck",
     "SlackPlatformOptions",
@@ -47138,6 +47341,7 @@ __all__ = [
     "XTweet",
     "XTweetAuthor",
     "YouTubePlatformOptions",
+    "YouTubePlatformOptionsOutput",
     "YouTubePostEditOptions",
     "YouTubeVideoEdit",
     "YouTubeVideoEditJob",

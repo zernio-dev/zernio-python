@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.174816"
+  version: "1.20261222.185106"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -17231,7 +17231,7 @@ components:
           description: |
             Present and true only when this Instagram reel was launched as a Trial through Zernio (created with platformSpecificData.trialParams). Use it to segment trial reels in analytics.
 
-            Instagram's Graph API exposes no readable trial field, so this reflects creation-time intent only: the reel STARTED as a trial, not whether or when it graduated.
+            Instagram's Graph API exposes no readable trial field, so this records what was requested at creation, not whether Instagram still shows the reel as a trial or when it graduated.
         trialGraduationStrategy:
           type: string
           enum: [MANUAL, SS_PERFORMANCE]
@@ -17853,10 +17853,11 @@ components:
           type: boolean
           default: false
           description: |
-            When true, Facebook shows its AI-disclosure label on the video. Set it in platformSpecificData on the facebook entry, e.g. `{"contentType": "reel", "isAiGenerated": true}`.
+            When true, Facebook shows its AI-disclosure label on the post. Set it in platformSpecificData on the facebook entry, e.g. `{"contentType": "reel", "isAiGenerated": true}`.
 
             - Forwarded as is_ai_generated on feed videos, Reels and video Stories.
-            - Photo and text posts and photo Stories publish without the label, with a warning: Meta has no such parameter for them.
+            - Text, photo and carousel posts are labeled by an edit right after publishing. If Meta refuses it, the post stays published without the label.
+            - Photo Stories and photos added to an album (albumId) publish without the label, with a warning.
         pageId:
           type: string
           description: Target Facebook Page ID for multi-page posting. If omitted, uses the default page. Use GET /v1/accounts/{id}/facebook-page to list pages.
@@ -17997,12 +17998,12 @@ components:
           description: Optional first comment to add after the post is created (not applied to Stories)
         trialParams:
           type: object
-          description: Trial Reels configuration. Trial reels are shared to non-followers first and can later be graduated to regular reels manually or automatically based on performance. Only applies to Reels.
+          description: Publishes a trial reel, shared to non-followers first, when graduationStrategy is set. Without graduationStrategy the reel is published as a regular reel. Only applies to Reels. Works with Instagram Login and Facebook Login, on accounts with 200 or more followers.
           properties:
             graduationStrategy:
               type: string
               enum: [MANUAL, SS_PERFORMANCE]
-              description: "MANUAL (graduate from Instagram app) or SS_PERFORMANCE (auto-graduate if performs well with non-followers)"
+              description: "Needed for a trial: without it the reel is published as a regular reel, with no error. MANUAL (graduate from Instagram app) or SS_PERFORMANCE (Instagram graduates it automatically if it performs well, which shares it with followers without any action from you)"
         userTags:
           type: array
           description: |
@@ -19357,6 +19358,10 @@ components:
         playlistId:
           type: string
           description: "Optional YouTube playlist ID to add the video to after upload (e.g. 'PLxxxxxxxxxxxxx'). Use GET /v1/accounts/{id}/youtube-playlists to list available playlists. Works for both immediate and scheduled uploads. Quota cost: 50 YouTube API units per call."
+        playlistWarning:
+          type: string
+          readOnly: true
+          description: 'Set when the video published but the playlist add failed: while Zernio retries, then with the final reason if it gives up. Cleared once the video is added.'
         defaultLanguage:
           type: string
           description: "Language of the title and description (BCP-47, e.g. ko)."
@@ -23232,6 +23237,11 @@ components:
           description: 'One entry per platform of the post, in `post.platforms[]` order.'
           items:
             $ref: '#/components/schemas/PostRetryPlatformResult'
+        warnings:
+          type: array
+          items:
+            type: string
+          description: 'What a retried platform leaves out, such as every video after the first on Facebook. Absent when there is nothing to say.'
         post:
           $ref: '#/components/schemas/Post'
     # Profiles Responses
