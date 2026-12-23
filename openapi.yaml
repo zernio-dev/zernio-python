@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.75704"
+  version: "1.20261223.84454"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -82609,7 +82609,7 @@ paths:
                               unavailableReason:
                                 type: string
                                 enum: [platform_access, processing, download_failed]
-                                description: 'Set when the media has no `url`: `platform_access` (TikTok refuses to share it), `processing` (a large TikTok image or video is still downloading; read the conversation again within about half an hour for its `url`) or `download_failed` (the download gave up). Show a placeholder.'
+                                description: 'Set when the media has no `url`: `platform_access` (TikTok refuses to share it), `processing` (a TikTok image or video is still downloading; read the conversation again within about half an hour for its `url`) or `download_failed` (the download gave up). Show a placeholder.'
                               refreshUrl:
                                 type: [string, "null"]
                                 description: |
