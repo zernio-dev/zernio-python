@@ -6220,9 +6220,20 @@ class ManagedAdsApplicationNeedsInfoWebhookData(TypedDict, total=False):
             "application_under_review",
             "contact_email_verification_required",
             "review_question_pending",
+            "application_needs_funding",
+            "dns_proof_requested",
         ]
     ]
-    needs: Required[list[Literal["confirm_contact_email", "answer_review_question"]]]
+    needs: Required[
+        list[
+            Literal[
+                "confirm_contact_email",
+                "answer_review_question",
+                "add_funds",
+                "publish_dns_record",
+            ]
+        ]
+    ]
     object: Required[
         ManagedBusiness | ManagedAdsApplicationSubmittedWebhookDataObjectOption2
     ]
