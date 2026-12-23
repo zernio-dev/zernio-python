@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.111027"
+  version: "1.20261223.113827"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -13366,7 +13366,7 @@ components:
         id: { type: string, description: "The platform's conversation id, equal to `conversation.platformConversationId` on inbox webhooks (whose `conversation.id` is Zernio's internal id). Both are accepted by the conversation endpoints." }
         platform:
           type: string
-          enum: [instagram, facebook, telegram, whatsapp, twitter, reddit, bluesky, sms, rcs, slack, tiktok, imessage, line, wechat]
+          enum: [instagram, facebook, telegram, whatsapp, twitter, reddit, bluesky, sms, rcs, slack, tiktok, imessage, line, wechat, googlechat]
         platformConversationId: { type: string, description: 'Same value as `id`.' }
         participantId: { type: string, description: "Contact's platform identifier (IGSID, PSID, wa_id, etc.)" }
         participantName: { type: string }
@@ -13707,7 +13707,7 @@ components:
               description: Internal conversation ID
             platform:
               type: string
-              enum: [instagram, facebook, telegram, whatsapp, sms, rcs, twitter, bluesky, reddit, slack, tiktok, imessage, line, wechat]
+              enum: [instagram, facebook, telegram, whatsapp, sms, rcs, twitter, bluesky, reddit, slack, tiktok, imessage, line, wechat, googlechat]
             platformMessageId:
               type: string
               description: Platform's message ID
@@ -14273,7 +14273,7 @@ components:
               description: Internal conversation ID
             platform:
               type: string
-              enum: [instagram, facebook, telegram, whatsapp, twitter, reddit, bluesky, slack, tiktok, imessage, line, wechat]
+              enum: [instagram, facebook, telegram, whatsapp, twitter, reddit, bluesky, slack, tiktok, imessage, line, wechat, googlechat]
               description: 'Every platform whose outgoing messages Zernio observes. sms is absent on purpose: its carrier receipts update delivery status and never raise message.sent.'
             platformMessageId:
               type: string
@@ -81324,7 +81324,7 @@ paths:
           description: Filter by profile ID
         - name: platform
           in: query
-          schema: { type: string, enum: [facebook, instagram, twitter, bluesky, reddit, telegram, whatsapp, imessage, sms, line, wechat] }
+          schema: { type: string, enum: [facebook, instagram, twitter, bluesky, reddit, telegram, whatsapp, imessage, sms, line, wechat, googlechat] }
           description: Filter by platform
         - name: updatedSince
           in: query
@@ -82047,7 +82047,7 @@ paths:
           description: Count only accounts in this profile
         - name: platform
           in: query
-          schema: { type: string, enum: [facebook, instagram, twitter, bluesky, reddit, telegram, whatsapp, sms, rcs, slack, tiktok, imessage, line, wechat, google, microsoft, imap] }
+          schema: { type: string, enum: [facebook, instagram, twitter, bluesky, reddit, telegram, whatsapp, sms, rcs, slack, tiktok, imessage, line, wechat, googlechat, google, microsoft, imap] }
           description: Count only accounts on this platform
         - name: accountId
           in: query
@@ -82140,7 +82140,7 @@ paths:
           description: Filter by profile ID
         - name: platform
           in: query
-          schema: { type: string, enum: [facebook, instagram, telegram, whatsapp, sms, rcs, slack, imessage, line, wechat] }
+          schema: { type: string, enum: [facebook, instagram, telegram, whatsapp, sms, rcs, slack, imessage, line, wechat, googlechat] }
           description: Filter by platform (searchable platforms only)
         - name: accountId
           in: query

@@ -48431,6 +48431,7 @@ def register_generated_tools(mcp, _get_client):
             "sms",
             "line",
             "wechat",
+            "googlechat",
         ]
         | None = None,
         updated_since: str | None = None,
@@ -48648,6 +48649,7 @@ def register_generated_tools(mcp, _get_client):
             "imessage",
             "line",
             "wechat",
+            "googlechat",
             "google",
             "microsoft",
             "imap",
@@ -48712,6 +48714,7 @@ def register_generated_tools(mcp, _get_client):
             "imessage",
             "line",
             "wechat",
+            "googlechat",
         ]
         | None = None,
         account_id: str | None = None,
