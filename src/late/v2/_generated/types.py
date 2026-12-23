@@ -31003,6 +31003,7 @@ class QuerySearchConsoleBody(TypedDict, total=False):
     dataState: Literal["final", "all", "hourly_all"]
     limit: int
     cursor: str
+    scope: Literal["overall", "generativeAi"]
 
 
 class CreateSearchConsoleUrlInspectionBody(TypedDict, total=False):
