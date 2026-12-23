@@ -8053,9 +8053,11 @@ class ManagedAdReview(TypedDict, total=False):
     ]
     message: Required[str]
     expectedBy: Required[str | None]
+    canEdit: Required[bool]
     requestedStatus: Required[Literal["active", "paused"] | None]
     createdAt: Required[str]
     decidedAt: Required[str | None]
+    disputedAt: Required[str | None]
     pendingChange: Required[ManagedAdReviewPendingChangeOption1 | None]
 
 
@@ -8136,25 +8138,6 @@ class ManagedAdReviewRecheckJob(TypedDict, total=False):
     type: Required[Literal["managed_ad_review_recheck"]]
     result: Required[ManagedAdReviewRecheckJobResultOption1 | None]
     errors: Required[list[AccountDisconnectJobErrorsItem]]
-
-
-class DisputedManagedAdReview(TypedDict, total=False):
-    adId: Required[str]
-    name: Required[str | None]
-    platform: Required[str]
-    managedAdAccountId: Required[str]
-    status: Required[Literal["pending", "approved", "rejected", "paused"]]
-    reason: Required[str | None]
-    stage: Required[
-        Literal["checking", "staff_review", "passed", "not_passed", "paused"]
-    ]
-    message: Required[str]
-    expectedBy: Required[str | None]
-    requestedStatus: Required[Literal["active", "paused"] | None]
-    createdAt: Required[str]
-    decidedAt: Required[str | None]
-    pendingChange: Required[ManagedAdReviewPendingChangeOption1 | None]
-    disputedAt: Required[str | None]
 
 
 class ManagedAdAccountStopDeliveryStartedJobResultOption1(TypedDict, total=False):
@@ -41344,6 +41327,7 @@ OpenedManagedAdAccount: TypeAlias = (
     OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2
 )
 MetaCatalogBatch: TypeAlias = MetaCatalogBatch2 | None
+DisputedManagedAdReview: TypeAlias = ManagedAdReview
 ManagedAdAccountConversions: TypeAlias = (
     OpenedManagedAdAccountOption1ConversionsOption1
     | OpenedManagedAdAccountOption1ConversionsOption2

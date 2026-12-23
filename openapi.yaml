@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.180647"
+  version: "1.20261223.181018"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -123152,8 +123152,10 @@ paths:
                             name: { type: [string, "null"], description: 'The ad''s name.' }
                             platform: { type: string, enum: [metaads, googleads] }
                             managedAdAccountId: { type: string }
+                            canEdit: { type: boolean, description: 'Whether customer edits to reviewed fields are allowed on this ad.' }
                             createdAt: { type: string, format: date-time }
                             decidedAt: { type: [string, "null"], format: date-time }
+                            disputedAt: { type: [string, "null"], format: date-time, description: 'When the customer asked a person to review a rejection. Null otherwise.' }
                             requestedStatus: { type: [string, "null"], enum: [active, paused, null], description: 'What the create asked for: `active` switches the ad on when the Zernio check passes; `paused` ("Create as paused") leaves it off. Null on older reviews.' }
                             pendingChange:
                               type: [object, "null"]
