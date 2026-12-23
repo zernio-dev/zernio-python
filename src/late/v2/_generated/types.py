@@ -24858,19 +24858,19 @@ class ListConnectionOrganizationUsersResponse(TypedDict, total=False):
 
 class CreateConnectionBodyOption1(TypedDict, total=False):
     platform: Required[Literal["openaiads"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
 
 
 class CreateConnectionBodyOption2(TypedDict, total=False):
     platform: Required[Literal["whopads"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
 
 
 class CreateConnectionBodyOption3(TypedDict, total=False):
     platform: Required[Literal["awin"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
     advertiserId: Required[str]
     name: str
@@ -24878,28 +24878,28 @@ class CreateConnectionBodyOption3(TypedDict, total=False):
 
 class CreateConnectionBodyOption4(TypedDict, total=False):
     platform: Required[Literal["klaviyo"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption5(TypedDict, total=False):
     platform: Required[Literal["mailchimp"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption6(TypedDict, total=False):
     platform: Required[Literal["kit"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption7(TypedDict, total=False):
     platform: Required[Literal["customendpoint"]]
-    profileId: Required[str]
+    profileId: str
     url: Required[str]
     headers: dict[str, str]
     signingSecret: Required[str]
@@ -24908,7 +24908,7 @@ class CreateConnectionBodyOption7(TypedDict, total=False):
 
 class CreateConnectionBodyOption8(TypedDict, total=False):
     platform: Required[Literal["webhook"]]
-    profileId: Required[str]
+    profileId: str
     url: Required[str]
     headers: dict[str, str]
     signingSecret: Required[str]
@@ -24917,7 +24917,7 @@ class CreateConnectionBodyOption8(TypedDict, total=False):
 
 class CreateConnectionBodyOption9(TypedDict, total=False):
     platform: Required[Literal["impact"]]
-    profileId: Required[str]
+    profileId: str
     accountSid: Required[str]
     authToken: Required[str]
     programId: Required[str]
@@ -24927,14 +24927,14 @@ class CreateConnectionBodyOption9(TypedDict, total=False):
 
 class CreateConnectionBodyOption10(TypedDict, total=False):
     platform: Required[Literal["attentive"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption11(TypedDict, total=False):
     platform: Required[Literal["tradedeskads"]]
-    profileId: Required[str]
+    profileId: str
     advertiserId: Required[str]
     trackerId: Required[str]
     name: str
@@ -24942,7 +24942,7 @@ class CreateConnectionBodyOption11(TypedDict, total=False):
 
 class CreateConnectionBodyOption12(TypedDict, total=False):
     platform: Required[Literal["tradedeskdsp"]]
-    profileId: Required[str]
+    profileId: str
     partnerId: Required[str]
     apiToken: Required[str]
     adAccountIds: list[str]
@@ -24951,21 +24951,21 @@ class CreateConnectionBodyOption12(TypedDict, total=False):
 
 class CreateConnectionBodyOption13(TypedDict, total=False):
     platform: Required[Literal["outbrainads"]]
-    profileId: Required[str]
+    profileId: str
     outbrainMarketerId: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption14(TypedDict, total=False):
     platform: Required[Literal["criteoads"]]
-    profileId: Required[str]
+    profileId: str
     criteoPartnerId: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption15(TypedDict, total=False):
     platform: Required[Literal["spotifyads"]]
-    profileId: Required[str]
+    profileId: str
     accessToken: Required[str]
     spotifyConnectionId: Required[str]
     name: str
@@ -24973,7 +24973,7 @@ class CreateConnectionBodyOption15(TypedDict, total=False):
 
 class CreateConnectionBodyOption16(TypedDict, total=False):
     platform: Required[Literal["quoraads"]]
-    profileId: Required[str]
+    profileId: str
     accessToken: Required[str]
     quoraAccountId: Required[str]
     name: str
@@ -24981,7 +24981,7 @@ class CreateConnectionBodyOption16(TypedDict, total=False):
 
 class CreateConnectionBodyOption17(TypedDict, total=False):
     platform: Required[Literal["nextdoorads"]]
-    profileId: Required[str]
+    profileId: str
     accessToken: Required[str]
     nextdoorPixelId: Required[str]
     name: str
@@ -24989,7 +24989,7 @@ class CreateConnectionBodyOption17(TypedDict, total=False):
 
 class CreateConnectionBodyOption18(TypedDict, total=False):
     platform: Required[Literal["adrollads"]]
-    profileId: Required[str]
+    profileId: str
     accessToken: Required[str]
     advertisableEid: Required[str]
     pixelEid: Required[str]
@@ -24998,7 +24998,7 @@ class CreateConnectionBodyOption18(TypedDict, total=False):
 
 class CreateConnectionBodyOption19(TypedDict, total=False):
     platform: Required[Literal["taboolaads"]]
-    profileId: Required[str]
+    profileId: str
     taboolaAccountId: Required[str]
     clientId: str
     clientSecret: str
@@ -25007,14 +25007,14 @@ class CreateConnectionBodyOption19(TypedDict, total=False):
 
 class CreateConnectionBodyOption20(TypedDict, total=False):
     platform: Required[Literal["line"]]
-    profileId: Required[str]
+    profileId: str
     channelId: Required[str]
     channelSecret: Required[str]
 
 
 class CreateConnectionBodyOption21(TypedDict, total=False):
     platform: Required[Literal["applovinads"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: str
     eventKey: str
     campaignApiKey: str
@@ -25026,14 +25026,14 @@ class CreateConnectionBodyOption21(TypedDict, total=False):
 
 class CreateConnectionBodyOption22(TypedDict, total=False):
     platform: Required[Literal["paddle"]]
-    profileId: Required[str]
+    profileId: str
     apiKey: Required[str]
     name: str
 
 
 class CreateConnectionBodyOption23(TypedDict, total=False):
     platform: Required[Literal["chargebee"]]
-    profileId: Required[str]
+    profileId: str
     site: Required[str]
     apiKey: Required[str]
     name: str
@@ -25052,7 +25052,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
             "pinterest",
         ]
     ]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25088,7 +25088,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
 
 class CreateConnectionBodyOption25(TypedDict, total=False):
     platform: Required[Literal["bluesky"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     identifier: str
     appPassword: str
@@ -25103,14 +25103,14 @@ class CreateConnectionBodyOption25(TypedDict, total=False):
 
 class CreateConnectionBodyOption26(TypedDict, total=False):
     platform: Required[Literal["telegram"]]
-    profileId: Required[str]
+    profileId: str
     chatId: str
     purpose: Literal["notifications"]
 
 
 class CreateConnectionBodyOption27(TypedDict, total=False):
     platform: Required[Literal["discord"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25139,7 +25139,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
 
 class CreateConnectionBodyOption28(TypedDict, total=False):
     platform: Required[Literal["googlebusiness"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25179,7 +25179,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
 
 class CreateConnectionBodyOption29(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25217,7 +25217,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
 
 class CreateConnectionBodyOption30(TypedDict, total=False):
     platform: Required[Literal["google", "microsoft"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25257,7 +25257,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
 
 class CreateConnectionBodyOption31(TypedDict, total=False):
     platform: Required[Literal["whatsapp"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     phoneHandoff: bool
@@ -25282,7 +25282,7 @@ class CreateConnectionBodyOption31(TypedDict, total=False):
 
 class CreateConnectionBodyOption32(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25320,7 +25320,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
 
 class CreateConnectionBodyOption33(TypedDict, total=False):
     platform: Required[Literal["slack"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     scopes: list[
@@ -25363,7 +25363,7 @@ class CreateConnectionBodyOption34(TypedDict, total=False):
             "gohighlevel",
         ]
     ]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     region: Literal["NA", "EU", "FE"]
@@ -25379,7 +25379,7 @@ class CreateConnectionBodyOption34(TypedDict, total=False):
 
 class CreateConnectionBodyOption35(TypedDict, total=False):
     platform: Required[Literal["wordpress"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     siteUrl: str
@@ -25389,7 +25389,7 @@ class CreateConnectionBodyOption35(TypedDict, total=False):
 
 class CreateConnectionBodyOption36(TypedDict, total=False):
     platform: Required[Literal["webflow"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     siteToken: str
@@ -25397,7 +25397,7 @@ class CreateConnectionBodyOption36(TypedDict, total=False):
 
 class CreateConnectionBodyOption37(TypedDict, total=False):
     platform: Required[Literal["shopify"]]
-    profileId: Required[str]
+    profileId: str
     shop: Required[str]
     accessToken: str
     redirectUrl: str
@@ -25405,7 +25405,7 @@ class CreateConnectionBodyOption37(TypedDict, total=False):
 
 class CreateConnectionBodyOption38(TypedDict, total=False):
     platform: Required[Literal["wechat"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     loginMethod: Literal["qr_code"]
     redirectUrl: str
@@ -25416,7 +25416,7 @@ class CreateConnectionBodyOption38(TypedDict, total=False):
 
 class CreateConnectionBodyOption39(TypedDict, total=False):
     platform: Required[Literal["email"]]
-    profileId: Required[str]
+    profileId: str
     reconnectAccountId: str
     redirectUrl: str
     email: str
@@ -25425,7 +25425,7 @@ class CreateConnectionBodyOption39(TypedDict, total=False):
 
 class CreateConnectionBodyOption40(TypedDict, total=False):
     platform: Required[Literal["linkedinads", "pinterestads"]]
-    profileId: Required[str]
+    profileId: str
     accountId: str
     adAccountIds: list[str]
     reconnectAccountId: str
@@ -25443,7 +25443,7 @@ class CreateConnectionBodyOption40(TypedDict, total=False):
 
 class CreateConnectionBodyOption41(TypedDict, total=False):
     platform: Required[Literal["metaads"]]
-    profileId: Required[str]
+    profileId: str
     accountId: str
     adAccountIds: list[str]
     reconnectAccountId: str
@@ -25466,7 +25466,7 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
 
 class CreateConnectionBodyOption42(TypedDict, total=False):
     platform: Required[Literal["tiktokads"]]
-    profileId: Required[str]
+    profileId: str
     redirectUrl: str
     welcome: bool
     brandName: str
@@ -25482,7 +25482,7 @@ class CreateConnectionBodyOption42(TypedDict, total=False):
 
 class CreateConnectionBodyOption43(TypedDict, total=False):
     platform: Required[Literal["xads"]]
-    profileId: Required[str]
+    profileId: str
     redirectUrl: str
     welcome: bool
     brandName: str
@@ -25498,7 +25498,7 @@ class CreateConnectionBodyOption43(TypedDict, total=False):
 
 class CreateConnectionBodyOption44(TypedDict, total=False):
     platform: Required[Literal["googleads"]]
-    profileId: Required[str]
+    profileId: str
     redirectUrl: str
     welcome: bool
     brandName: str
@@ -25513,7 +25513,7 @@ class CreateConnectionBodyOption44(TypedDict, total=False):
 
 class CreateConnectionBodyOption45(TypedDict, total=False):
     platform: Required[Literal["redditads"]]
-    profileId: Required[str]
+    profileId: str
     redirectUrl: str
     welcome: bool
     brandName: str
@@ -25527,7 +25527,7 @@ class CreateConnectionBodyOption45(TypedDict, total=False):
 
 class CreateConnectionBodyOption46(TypedDict, total=False):
     platform: Required[Literal["microsoftads"]]
-    profileId: Required[str]
+    profileId: str
     redirectUrl: str
     welcome: bool
     brandName: str
@@ -25543,7 +25543,7 @@ class CreateConnectionBodyOption46(TypedDict, total=False):
 
 class CreateConnectionBodyOption47(TypedDict, total=False):
     platform: Required[Literal["snapchatads"]]
-    profileId: Required[str]
+    profileId: str
     redirectUrl: str
     welcome: bool
     brandName: str
