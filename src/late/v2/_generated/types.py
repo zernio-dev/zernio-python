@@ -1321,6 +1321,8 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     unhealthySince: str | None
     providerError: ErrorErrorDetailsOption12ProviderErrorOption1 | None
     reason: str | None
+    accountStatus: str | None
+    retryable: bool
     since: str
     lastFailedAt: str
     requiredGroup: str
