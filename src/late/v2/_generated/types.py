@@ -14263,6 +14263,24 @@ class CatalogSyncRunJob(TypedDict, total=False):
     errors: Required[list[AccountDisconnectJobErrorsItem]]
 
 
+class StoreOrderDiscountApplicationsOption1ItemValueOption2(TypedDict, total=False):
+    type: Required[Literal["fixed_amount"]]
+    amount: Required[StoreMoney]
+
+
+class StoreOrderDiscountApplicationsOption1Item(TypedDict, total=False):
+    index: Required[float]
+    title: Required[str]
+    method: Required[Literal["code", "automatic", "manual", "script"]]
+    value: Required[
+        StoreDiscountValueOption1Option1
+        | StoreOrderDiscountApplicationsOption1ItemValueOption2
+    ]
+    allocationMethod: Required[Literal["across", "each", "one"]]
+    targetSelection: Required[Literal["all", "entitled", "explicit"]]
+    targetType: Required[Literal["line_item", "shipping_line"]]
+
+
 class StoreOrderCustomerOption1(TypedDict, total=False):
     id: Required[str | None]
     email: Required[str | None]
@@ -14295,6 +14313,12 @@ class StoreOrderAttribution(TypedDict, total=False):
     customAttributes: Required[list[AdAccountAdRequestTrackingUrlTagsItem]]
 
 
+class StoreOrderLineItemsItemDiscountAllocationsOption1Item(TypedDict, total=False):
+    discountApplicationIndex: Required[float]
+    title: Required[str]
+    amount: Required[StoreMoney]
+
+
 class StoreOrderLineItemsItemTaxLinesItem(TypedDict, total=False):
     title: Required[str]
     ratePercent: Required[float | None]
@@ -14313,6 +14337,9 @@ class StoreOrderLineItemsItem(TypedDict, total=False):
     unitPrice: Required[StoreMoney]
     subtotal: Required[StoreMoney]
     discountTotal: Required[StoreMoney]
+    discountAllocations: Required[
+        list[StoreOrderLineItemsItemDiscountAllocationsOption1Item] | None
+    ]
     total: Required[StoreMoney]
     taxLines: Required[list[StoreOrderLineItemsItemTaxLinesItem]]
 
@@ -14322,6 +14349,9 @@ class StoreOrderShippingLinesItem(TypedDict, total=False):
     title: Required[str]
     amount: Required[StoreMoney]
     discountTotal: Required[StoreMoney]
+    discountAllocations: Required[
+        list[StoreOrderLineItemsItemDiscountAllocationsOption1Item] | None
+    ]
     taxLines: Required[list[StoreOrderLineItemsItemTaxLinesItem]]
 
 
@@ -14411,6 +14441,9 @@ class StoreOrder(TypedDict, total=False):
     total: Required[StoreMoney]
     refundedTotal: Required[StoreMoney]
     discountCodes: Required[list[str]]
+    discountApplications: Required[
+        list[StoreOrderDiscountApplicationsOption1Item] | None
+    ]
     paymentMethods: Required[list[str]]
     customer: Required[StoreOrderCustomerOption1 | None]
     billingAddress: Required[StoreAddress | None]
@@ -46979,10 +47012,13 @@ __all__ = [
     "StoreOrderAttributionFirstVisitOption1",
     "StoreOrderAttributionFirstVisitOption1UtmOption1",
     "StoreOrderCustomerOption1",
+    "StoreOrderDiscountApplicationsOption1Item",
+    "StoreOrderDiscountApplicationsOption1ItemValueOption2",
     "StoreOrderEditPreview",
     "StoreOrderEditPreviewLineItemsItem",
     "StoreOrderFulfillmentsItem",
     "StoreOrderLineItemsItem",
+    "StoreOrderLineItemsItemDiscountAllocationsOption1Item",
     "StoreOrderLineItemsItemTaxLinesItem",
     "StoreOrderRefund",
     "StoreOrderRefundsItem",
