@@ -31879,13 +31879,19 @@ class ListAutomationRunsQuery(TypedDict, total=False):
         "live", "paused", "completed", "exited", "failed", "running", "waiting"
     ]
     since: str
+    endedSince: str
     checks: Literal["acted", "all"]
     include: str
+
+
+class ListAutomationRunsResponseMeta(TypedDict, total=False):
+    nextEndedSince: Required[str | None]
 
 
 class ListAutomationRunsResponse(TypedDict, total=False):
     data: Required[list[AutomationRunOutput]]
     pagination: Required[ListAccountsResponsePagination]
+    meta: ListAutomationRunsResponseMeta
 
 
 class ListAutomationRunEventsResponse(TypedDict, total=False):
@@ -46179,6 +46185,7 @@ __all__ = [
     "ListAutomationRunsItem",
     "ListAutomationRunsQuery",
     "ListAutomationRunsResponse",
+    "ListAutomationRunsResponseMeta",
     "ListAutomationTemplatesItem",
     "ListAutomationTemplatesQuery",
     "ListAutomationTemplatesResponse",
