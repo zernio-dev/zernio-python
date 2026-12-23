@@ -724,7 +724,9 @@ POSTS_LIST_FAILED = ToolDef(
 POSTS_RETRY_ALL_FAILED = ToolDef(
     name="posts_retry_all_failed",
     summary="Retry all failed posts.",
-    description="Retry all failed posts at once.",
+    description="""Retry all failed posts at once, up to 50 per call.
+
+This also resends posts whose error says they may already be live, which can publish them twice. Call posts_list_failed with limit=50 first. If any error says that, tell the user which posts, and retry the others one by one with posts_retry.""",
     params=[],
 )
 
