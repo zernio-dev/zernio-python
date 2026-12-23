@@ -12973,6 +12973,61 @@ class WhatsappNumberReleasedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ImessageSenderSuspendedWebhookDataObjectOption1(TypedDict, total=False):
+    id: Required[str]
+    kind: Required[Literal["phone", "email"]]
+    region: Required[str | None]
+    handle: Required[str | None]
+    displayName: Required[str | None]
+    profileId: Required[str]
+    accountId: Required[str | None]
+    status: Required[Literal["active", "suspended"]]
+
+
+class ImessageSenderSuspendedWebhookDataObjectOption2(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["imessage_sender"]]
+
+
+class ImessageSenderSuspendedWebhookData(TypedDict, total=False):
+    reason: Required[
+        Literal["provider_suspended", "payment_failed", "subscription_ended"]
+    ]
+    object: Required[
+        ImessageSenderSuspendedWebhookDataObjectOption1
+        | ImessageSenderSuspendedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ImessageSenderSuspendedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["imessage.sender.suspended"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ImessageSenderSuspendedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ImessageSenderReactivatedWebhookData(TypedDict, total=False):
+    object: Required[
+        ImessageSenderSuspendedWebhookDataObjectOption1
+        | ImessageSenderSuspendedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ImessageSenderReactivatedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["imessage.sender.reactivated"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ImessageSenderReactivatedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class DiscordMemberUser(TypedDict, total=False):
     id: Required[str]
     username: str
@@ -37469,6 +37524,8 @@ class CreateWebhookBody(TypedDict, total=False):
                 "managed_ads.account.suspended",
                 "managed_ads.account.replacement_opened",
                 "managed_ads.account.replacement_live",
+                "imessage.sender.suspended",
+                "imessage.sender.reactivated",
             ]
         ]
     ]
@@ -37730,6 +37787,8 @@ class UpdateWebhookBody(TypedDict, total=False):
             "managed_ads.account.suspended",
             "managed_ads.account.replacement_opened",
             "managed_ads.account.replacement_live",
+            "imessage.sender.suspended",
+            "imessage.sender.reactivated",
         ]
     ]
     isActive: bool
@@ -37986,6 +38045,8 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "managed_ads.account.suspended",
         "managed_ads.account.replacement_opened",
         "managed_ads.account.replacement_live",
+        "imessage.sender.suspended",
+        "imessage.sender.reactivated",
     ]
 
 
@@ -46363,6 +46424,12 @@ __all__ = [
     "ImessageSender",
     "ImessageSenderDetail",
     "ImessageSenderDetailHealthOption1",
+    "ImessageSenderReactivatedWebhook",
+    "ImessageSenderReactivatedWebhookData",
+    "ImessageSenderSuspendedWebhook",
+    "ImessageSenderSuspendedWebhookData",
+    "ImessageSenderSuspendedWebhookDataObjectOption1",
+    "ImessageSenderSuspendedWebhookDataObjectOption2",
     "ImportEmailSignaturesBody",
     "ImportEmailSignaturesResponse",
     "InboundBrowserSession",
