@@ -7232,6 +7232,7 @@ def register_generated_tools(mcp, _get_client):
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
         sector_licence_document_key: str | None = None,
+        replace_on_suspension: bool | None = None,
     ) -> str:
         """Add verification details to the application
 
@@ -7254,7 +7255,8 @@ def register_generated_tools(mcp, _get_client):
             registered_address
             registration_document_key: The `documentKey` of an uploaded company registration document.
             representative_id_document_key: The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative.
-            sector_licence_document_key: The `documentKey` of an uploaded sector licence or network certification for regulated verticals (pharma, online gambling, financial products, political ads). Await Zernio staff approval before launching ads."""
+            sector_licence_document_key: The `documentKey` of an uploaded sector licence or network certification for regulated verticals (pharma, online gambling, financial products, political ads). Await Zernio staff approval before launching ads.
+            replace_on_suspension: Whether a Meta or Google account closed for inactivity should be replaced automatically."""
         client = _get_client()
         try:
             response = client.ad_accounts.update_managed_ads_enrollment(
@@ -7263,6 +7265,7 @@ def register_generated_tools(mcp, _get_client):
                 registration_document_key=registration_document_key,
                 representative_id_document_key=representative_id_document_key,
                 sector_licence_document_key=sector_licence_document_key,
+                replace_on_suspension=replace_on_suspension,
             )
             return _format_response(response)
         except Exception as e:

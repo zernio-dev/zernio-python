@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.201133"
+  version: "1.20261223.202326"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -31572,7 +31572,7 @@ components:
     ManagedAdsEnrollment:
       type: object
       description: 'One business''s application for ad accounts by Zernio (Zernio-managed ad accounts), as the applicant sees it. A workspace (an agency, or a platform for its customers) holds one per business.'
-      required: [id, status, entityType, legalName, website, industry, vatId, country, currency, contactName, contactEmail, contactEmailVerified, contactEmailVerificationSentAt, contactEmailVerificationExpiresAt, contactPhone, registeredAddress, registrationDocumentUploaded, representativeIdUploaded, feeBps, feeAcceptedAt, decisionReason, decidedAt, createdAt]
+      required: [id, status, entityType, legalName, website, industry, vatId, country, currency, contactName, contactEmail, contactEmailVerified, contactEmailVerificationSentAt, contactEmailVerificationExpiresAt, contactPhone, registeredAddress, registrationDocumentUploaded, representativeIdUploaded, replaceOnSuspension, feeBps, feeAcceptedAt, decisionReason, decidedAt, createdAt]
       properties:
         id: { type: string }
         status:
@@ -31599,6 +31599,7 @@ components:
         representativeIdUploaded: { type: boolean, description: 'Whether the photo ID of the business''s authorized representative is on file.' }
         brandName: { type: [string, "null"], description: 'The brand or trading name the ads show, when it differs from the legal name. Null when not given.' }
         applyingFor: { type: [string, "null"], enum: [own, client, null], description: '`own`: the applicant''s own business; `client`: an agency or freelancer applying for a client''s business. Null on applications made before it was asked.' }
+        replaceOnSuspension: { type: boolean, description: 'Whether a Meta or Google account closed for inactivity should be replaced automatically.' }
         clientNote: { type: [string, "null"], description: 'With `applyingFor: client`: how the applicant works with that client.' }
         infoRequest:
           type: [object, "null"]
@@ -122494,6 +122495,7 @@ paths:
                 registrationDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded company registration document.' }
                 representativeIdDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative.' }
                 sectorLicenceDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded sector licence or network certification for regulated verticals (pharma, online gambling, financial products, political ads). Await Zernio staff approval before launching ads.' }
+                replaceOnSuspension: { type: boolean, description: 'Whether a Meta or Google account closed for inactivity should be replaced automatically.' }
       responses:
         '200':
           description: The updated application
@@ -123427,6 +123429,7 @@ paths:
                                 currency: { type: string, description: 'Account billing currency (`USD`, `EUR`, or `GBP`).' }
                                 platformAdAccountId: { type: [string, "null"] }
                                 status: { $ref: '#/components/schemas/ManagedAdAccountStatus' }
+                                replacementStatus: { type: [string, "null"], enum: [opening, migrating, cloning, live, blocked, failed, null], description: 'Progress of an automatic replacement for this account, when one was started.' }
                                 pause:
                                   type: [object, "null"]
                                   description: 'Why the account is not delivering, with the sentence to show. Null while it may deliver.'

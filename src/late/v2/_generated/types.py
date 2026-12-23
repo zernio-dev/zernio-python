@@ -7491,6 +7491,9 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
     currency: Required[str]
     platformAdAccountId: Required[str | None]
     status: Required[str]
+    replacementStatus: (
+        Literal["opening", "migrating", "cloning", "live", "blocked", "failed"] | None
+    )
     pause: Required[ManagedAdBudgetAccountsItemPauseOption1 | None]
     monthlyCapCents: Required[int | None]
     spendMonthCents: Required[int]

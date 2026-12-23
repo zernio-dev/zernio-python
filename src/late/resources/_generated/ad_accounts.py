@@ -1765,6 +1765,7 @@ class AdAccountsResource:
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
         sector_licence_document_key: str | None = None,
+        replace_on_suspension: bool | None = None,
     ) -> dict[str, Any]:
         """Add verification details to the application"""
         payload = self._build_body(
@@ -1774,6 +1775,7 @@ class AdAccountsResource:
                 "registrationDocumentKey": registration_document_key,
                 "representativeIdDocumentKey": representative_id_document_key,
                 "sectorLicenceDocumentKey": sector_licence_document_key,
+                "replaceOnSuspension": replace_on_suspension,
             }
         )
         return self._client._patch("/v1/ads/managed/enrollment", data=payload)
@@ -3743,6 +3745,7 @@ class AdAccountsResource:
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
         sector_licence_document_key: str | None = None,
+        replace_on_suspension: bool | None = None,
     ) -> dict[str, Any]:
         """Add verification details to the application (async)"""
         payload = self._build_body(
@@ -3752,6 +3755,7 @@ class AdAccountsResource:
                 "registrationDocumentKey": registration_document_key,
                 "representativeIdDocumentKey": representative_id_document_key,
                 "sectorLicenceDocumentKey": sector_licence_document_key,
+                "replaceOnSuspension": replace_on_suspension,
             }
         )
         return await self._client._apatch("/v1/ads/managed/enrollment", data=payload)
