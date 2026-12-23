@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.120629"
+  version: "1.20261223.122609"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -249,10 +249,17 @@ x-documentation:
     - `managed_ads.application.rejected` - An application for ad accounts by Zernio is rejected, with the reason.
     - `managed_ads.account.opened` - Google or Meta created an ad account Zernio owns for the business.
     - `managed_ads.account.ready` - An ad account by Zernio can run ads: connected, billing set up, nothing waiting on verification.
+    - `managed_ads.account.failed` - An ad account by Zernio could not be created at the network (`failureReason: provisioning_failed`).
     - `managed_ads.account.paused` - An ad account by Zernio stopped delivering; `pauseReason` is `balance`, `cap`, `instant_ramp`, `fleet_limit`, `guard`, `policy`, `customer` or `suspended`.
     - `managed_ads.account.resumed` - A paused ad account by Zernio delivers again.
+    - `managed_ads.account.unused_warned` - An ad account by Zernio with no campaigns and no spend for 60 days will close on `closesUnusedAt` unless used or kept.
+    - `managed_ads.account.settling` - An ad account by Zernio began settling before closing.
+    - `managed_ads.account.closed` - An ad account by Zernio closed, with `settled`, `finalSpendCents`, and `finalFeeCents`.
+    - `managed_ads.account.budget_downsized` - Google daily campaign budgets were lowered to fit the ads balance (`dailyBudgetLimit`).
     - `managed_ads.verification.action_needed` - Google needs the end business to verify (`verification.actionUrl`) or upload documents.
+    - `managed_ads.verification.in_review` - Google is reviewing the advertiser verification for an ad account by Zernio.
     - `managed_ads.verification.verified` - Google verified the advertiser of an ad account by Zernio.
+    - `managed_ads.verification.failed` - Google did not accept the advertiser verification for an ad account by Zernio.
     - `managed_ads.balance.low` - The ads balance for ad accounts by Zernio is low or critical, with the run line and auto top-up.
     - `managed_ads.ad.review` - Zernio's review of an ad moved to `held`, `approved` or `rejected`, with the policy reason.
     - `lead.received` - New lead from a Meta, TikTok, Google Ads or LinkedIn lead form, a tracked website form or `POST /v1/leads` (`lead.platform` names the source). `lead.fields` is the question-key → answer map; `lead.formId`/`lead.adId` give provenance.
@@ -856,7 +863,7 @@ tags:
       - Calls: `call.received`, `call.ended`, `call.failed`, `call.permission_request`, `call.transcript_segment`, `call.recording_ready`
       - Engagement and leads: `comment.received`, `comment.updated`, `comment.deleted`, `mention.received`, `review.new`, `review.updated`, `review.deleted`, `review.restored`, `lead.received`
       - Ads: `ad.status_changed`, `ad.created`, `ad.updated`, `campaign.created`, `campaign.updated`, `ad_set.created`, `ad_set.updated`, `ad.review.approved`, `ad.review.rejected`, `ad.delivery_issue`, `campaign.budget.depleted`, `ad_account.status_changed`, `campaign.status_changed`, `ad.video.processed`, `ad_rule.triggered`, `tracking_site.ready`, `tracking_site.status_changed`
-      - Ad accounts by Zernio: `managed_ads.application.submitted`, `managed_ads.application.needs_info`, `managed_ads.application.approved`, `managed_ads.application.rejected`, `managed_ads.account.opened`, `managed_ads.account.ready`, `managed_ads.account.paused`, `managed_ads.account.resumed`, `managed_ads.verification.action_needed`, `managed_ads.verification.verified`, `managed_ads.balance.low`, `managed_ads.ad.review`
+      - Ad accounts by Zernio: `managed_ads.application.submitted`, `managed_ads.application.needs_info`, `managed_ads.application.approved`, `managed_ads.application.rejected`, `managed_ads.account.opened`, `managed_ads.account.ready`, `managed_ads.account.failed`, `managed_ads.account.paused`, `managed_ads.account.resumed`, `managed_ads.account.unused_warned`, `managed_ads.account.settling`, `managed_ads.account.closed`, `managed_ads.account.budget_downsized`, `managed_ads.verification.action_needed`, `managed_ads.verification.in_review`, `managed_ads.verification.verified`, `managed_ads.verification.failed`, `managed_ads.balance.low`, `managed_ads.ad.review`
       - WhatsApp: `whatsapp.template.status_updated`, `whatsapp.template.category_updated`, `whatsapp.account.name_status_updated`, `whatsapp.account.quality_updated`, `whatsapp.account.health_updated`, `whatsapp.account.status_updated`, `whatsapp.account.alert_received`, `whatsapp.contact.identity_changed`, `whatsapp.automatic_event`
       - WhatsApp numbers: `whatsapp.number.activated`, `whatsapp.number.declined`, `whatsapp.number.action_required`, `whatsapp.number.verification_required`, `whatsapp.number.suspended`, `whatsapp.number.reactivated`, `whatsapp.number.released`, `whatsapp.number.kyc_submitted`
       - Telephony: `phone_number.stock_available`, `verification.approved`, `verification.failed`, `sms.registration.action_required`, `sms.registration.status_updated`, `branded_calling.identity.status_updated`, `branded_calling.identity.action_required`, `branded_calling.number.status_updated`, `rcs.agent.status_updated`
@@ -9608,7 +9615,7 @@ components:
           type: array
           items:
             type: string
-            enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, comment.updated, comment.deleted, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.health_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, account.rate_limited, account.privacy_request, calendar.event.created, calendar.event.updated, calendar.event.deleted, email.sent, email.opened, email.link_clicked, email.thread_replied, email.send_failed, email.bounced, email.updated, email.deleted, file.created, file.updated, file.deleted, file.picked, contact.updated, contact.deleted, balance.low, balance.empty, balance.charged, balance.auto_recharge.failed, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
+            enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, comment.updated, comment.deleted, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.failed, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.account.unused_warned, managed_ads.account.settling, managed_ads.account.closed, managed_ads.account.budget_downsized, managed_ads.verification.action_needed, managed_ads.verification.in_review, managed_ads.verification.verified, managed_ads.verification.failed, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.health_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, account.rate_limited, account.privacy_request, calendar.event.created, calendar.event.updated, calendar.event.deleted, email.sent, email.opened, email.link_clicked, email.thread_replied, email.send_failed, email.bounced, email.updated, email.deleted, file.created, file.updated, file.deleted, file.picked, contact.updated, contact.deleted, balance.low, balance.empty, balance.charged, balance.auto_recharge.failed, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
           description: Events subscribed to
         isActive:
           type: boolean
@@ -12524,7 +12531,7 @@ components:
           description: 'Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.'
         event:
           type: string
-          enum: [managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review]
+          enum: [managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.failed, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.account.unused_warned, managed_ads.account.settling, managed_ads.account.closed, managed_ads.account.budget_downsized, managed_ads.verification.action_needed, managed_ads.verification.in_review, managed_ads.verification.verified, managed_ads.verification.failed, managed_ads.balance.low, managed_ads.ad.review]
         workspaceId: { type: string }
         enrollmentId: { type: [string, 'null'], description: 'The business''s application (enrollment) for ad accounts by Zernio. A workspace can hold several businesses.' }
         managedAdAccountId: { type: [string, 'null'], description: 'The ad account by Zernio. Null for application and balance events.' }
@@ -12546,8 +12553,21 @@ components:
           description: 'managed_ads.account.* only.'
           properties:
             name: { type: string }
-            status: { type: string, description: 'The ad account''s status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`.' }
+            status: { type: string, description: 'The ad account''s status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`, `settling`, `closed`, `failed`.' }
             currency: { type: string }
+        failureReason: { type: string, enum: [provisioning_failed], description: 'managed_ads.account.failed only: customer-safe reason code for why the account could not be opened.' }
+        closesUnusedAt: { type: string, format: date-time, description: 'managed_ads.account.unused_warned only: when Zernio closes the account if no campaign starts and Keep is not used.' }
+        closeReason: { type: [string, 'null'], enum: [customer, unused, application_rejected, null], description: 'managed_ads.account.settling and managed_ads.account.closed only.' }
+        settlingSince: { type: [string, 'null'], format: date-time, description: 'managed_ads.account.settling only: when settling started.' }
+        settled: { type: boolean, description: 'managed_ads.account.closed only: true once final settlement ran; false when an unopened request closed directly.' }
+        finalSpendCents: { type: [integer, 'null'], description: 'managed_ads.account.closed only: final media spend charged on the account in US cents.' }
+        finalFeeCents: { type: [integer, 'null'], description: 'managed_ads.account.closed only: final Zernio fee charged on the account in US cents.' }
+        dailyBudgetLimit:
+          type: object
+          description: 'managed_ads.account.budget_downsized only: combined live Google daily budgets in the account''s currency cents.'
+          properties:
+            appliedCents: { type: integer }
+            requestedCents: { type: integer }
         pauseReason: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.paused only.' }
         pauseReasons: { type: array, items: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended] }, description: 'managed_ads.account.paused only: every reason that applied.' }
         resumedFrom: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.resumed only.' }
@@ -12555,7 +12575,7 @@ components:
           type: object
           description: 'managed_ads.verification.* only.'
           properties:
-            state: { type: string, enum: [action_needed, verified] }
+            state: { type: string, enum: [action_needed, in_review, verified, failed] }
             action: { type: [string, 'null'], enum: [verify_with_google, upload_documents, null] }
             actionUrl: { type: [string, 'null'], description: 'Where the end business acts: Google''s verification link, or the Zernio dashboard page to upload documents.' }
             documents: { type: array, items: { type: string, enum: [registration_document, representative_id] } }
@@ -12602,7 +12622,7 @@ components:
           description: 'Always true when present: only a sample sent by POST /v1/webhooks/test with an event carries it. Real deliveries never do.'
         event:
           type: string
-          enum: [managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review]
+          enum: [managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.failed, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.account.unused_warned, managed_ads.account.settling, managed_ads.account.closed, managed_ads.account.budget_downsized, managed_ads.verification.action_needed, managed_ads.verification.in_review, managed_ads.verification.verified, managed_ads.verification.failed, managed_ads.balance.low, managed_ads.ad.review]
         workspaceId: { type: string }
         enrollmentId: { type: [string, 'null'], description: 'The business''s application (enrollment) for ad accounts by Zernio. A workspace can hold several businesses.' }
         managedAdAccountId: { type: [string, 'null'], description: 'The ad account by Zernio. Null for application and balance events.' }
@@ -12624,8 +12644,21 @@ components:
           description: 'managed_ads.account.* only.'
           properties:
             name: { type: string }
-            status: { type: string, description: 'The ad account''s status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`.' }
+            status: { type: string, description: 'The ad account''s status after the change: `active`, `paused_budget`, `paused_policy`, `paused_customer`, `suspended`, `settling`, `closed`, `failed`.' }
             currency: { type: string }
+        failureReason: { type: string, enum: [provisioning_failed], description: 'managed_ads.account.failed only: customer-safe reason code for why the account could not be opened.' }
+        closesUnusedAt: { type: string, format: date-time, description: 'managed_ads.account.unused_warned only: when Zernio closes the account if no campaign starts and Keep is not used.' }
+        closeReason: { type: [string, 'null'], enum: [customer, unused, application_rejected, null], description: 'managed_ads.account.settling and managed_ads.account.closed only.' }
+        settlingSince: { type: [string, 'null'], format: date-time, description: 'managed_ads.account.settling only: when settling started.' }
+        settled: { type: boolean, description: 'managed_ads.account.closed only: true once final settlement ran; false when an unopened request closed directly.' }
+        finalSpendCents: { type: [integer, 'null'], description: 'managed_ads.account.closed only: final media spend charged on the account in US cents.' }
+        finalFeeCents: { type: [integer, 'null'], description: 'managed_ads.account.closed only: final Zernio fee charged on the account in US cents.' }
+        dailyBudgetLimit:
+          type: object
+          description: 'managed_ads.account.budget_downsized only: combined live Google daily budgets in the account''s currency cents.'
+          properties:
+            appliedCents: { type: integer }
+            requestedCents: { type: integer }
         pauseReason: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.paused only.' }
         pauseReasons: { type: array, items: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended] }, description: 'managed_ads.account.paused only: every reason that applied.' }
         resumedFrom: { type: string, enum: [balance, cap, instant_ramp, fleet_limit, guard, policy, customer, suspended], description: 'managed_ads.account.resumed only.' }
@@ -12633,7 +12666,7 @@ components:
           type: object
           description: 'managed_ads.verification.* only.'
           properties:
-            state: { type: string, enum: [action_needed, verified] }
+            state: { type: string, enum: [action_needed, in_review, verified, failed] }
             action: { type: [string, 'null'], enum: [verify_with_google, upload_documents, null] }
             actionUrl: { type: [string, 'null'], description: 'Where the end business acts: Google''s verification link, or the Zernio dashboard page to upload documents.' }
             documents: { type: array, items: { type: string, enum: [registration_document, representative_id] } }
@@ -35621,6 +35654,7 @@ webhooks:
                 platformAdAccountId: null
                 accountId: null
                 profileId: null
+                reasonCode: application_submitted
                 reason: Acme Coffee Ltd applied for ad accounts by Zernio. Zernio is checking the application.
                 application:
                   status: pending
@@ -35661,7 +35695,8 @@ webhooks:
                 platformAdAccountId: null
                 accountId: null
                 profileId: null
-                reason: 'Please confirm how your brand name relates to the legal entity on file.'
+                reasonCode: review_question_pending
+                reason: 'The review needs one more detail: Please confirm how your brand name relates to the legal entity on file. The application is decided once it is answered.'
                 application:
                   status: pending
                   legalName: Acme Coffee Ltd
@@ -35701,6 +35736,7 @@ webhooks:
                 platformAdAccountId: null
                 accountId: null
                 profileId: null
+                reasonCode: application_approved
                 reason: Acme Coffee Ltd is approved for ad accounts by Zernio. Requested ad accounts open now.
                 application:
                   status: approved
@@ -35741,6 +35777,7 @@ webhooks:
                 platformAdAccountId: null
                 accountId: null
                 profileId: null
+                reasonCode: application_rejected
                 reason: The website does not show the business named in the application.
                 application:
                   status: rejected
@@ -35781,6 +35818,7 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_opened_awaiting_billing
                 reason: Google created the ad account. It can run ads once its billing is set up.
                 account:
                   name: Acme Coffee Ltd
@@ -35822,11 +35860,55 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_ready
                 reason: 'The ad account is ready: billing is set up and nothing waits on verification. Ads can run.'
                 account:
                   name: Acme Coffee Ltd
                   status: active
                   currency: USD
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.account.failed:
+    post:
+      operationId: onManagedAdsAccountFailed
+      summary: Ad account failed event
+      description: |
+        An ad account by Zernio could not be created at the network (`status: failed`). `failureReason` carries the customer-safe reason code (`provisioning_failed`).
+
+        ### When it fires
+
+        Once per ad account, when provisioning marks the account failed.
+
+        ### Deduplication
+
+        The event `id` follows the ad account. Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.account.failed
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: null
+                accountId: null
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_provisioning_failed
+                reason: Zernio could not open this Google ad account. Zernio is looking into it and will email you if anything is needed.
+                account:
+                  name: Acme Coffee Ltd
+                  status: failed
+                  currency: USD
+                failureReason: provisioning_failed
                 profiles:
                   - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
       responses:
@@ -35874,6 +35956,7 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: paused_balance
                 reason: 'Ads are paused: the balance is under what the next hours of spend need. Add funds and they switch back on.'
                 account:
                   name: Acme Coffee Ltd
@@ -35918,12 +36001,191 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: resumed_balance
                 reason: 'Ads are running again: the balance covers them.'
                 account:
                   name: Acme Coffee Ltd
                   status: active
                   currency: USD
                 resumedFrom: balance
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.account.unused_warned:
+    post:
+      operationId: onManagedAdsAccountUnusedWarned
+      summary: Ad account unused warning event
+      description: |
+        An ad account by Zernio has had no campaigns and no spend for 60 days and is scheduled to close on `closesUnusedAt` (7 days later) unless a campaign launches or `POST /v1/ads/accounts/{accountId}/keep` is called.
+
+        ### When it fires
+
+        Once when the 60-day idle warning is recorded on the account.
+
+        ### Deduplication
+
+        The event `id` follows the ad account and warning timestamp. Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.account.unused_warned
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: '1234567890'
+                accountId: 507f1f77bcf86cd799439011
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_unused_warned
+                reason: 'This ad account has had no campaigns and no spend, so Zernio closes it on 2026-02-14. Launch a campaign or keep it to stop this.'
+                account:
+                  name: Acme Coffee Ltd
+                  status: active
+                  currency: USD
+                closesUnusedAt: '2026-02-14T10:00:00.000Z'
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.account.settling:
+    post:
+      operationId: onManagedAdsAccountSettling
+      summary: Ad account settling event
+      description: |
+        An ad account by Zernio began closing (`status: settling`). Running campaigns are paused while late-reported spend settles before final close.
+
+        ### When it fires
+
+        Once per ad account when it enters `settling` (customer close or unused close).
+
+        ### Deduplication
+
+        The event `id` follows the ad account. Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.account.settling
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: '1234567890'
+                accountId: 507f1f77bcf86cd799439011
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_settling
+                reason: Ads are stopping and the ad account is settling before it closes.
+                account:
+                  name: Acme Coffee Ltd
+                  status: settling
+                  currency: USD
+                closeReason: customer
+                settlingSince: '2026-01-15T10:00:00.000Z'
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.account.closed:
+    post:
+      operationId: onManagedAdsAccountClosed
+      summary: Ad account closed event
+      description: |
+        An ad account by Zernio closed (`status: closed`). For accounts that opened at the network, `settled` is `true` and `finalSpendCents` and `finalFeeCents` carry the final settled totals in US cents. For unopened requests closed directly, `settled` is `false` and totals are `0`.
+
+        ### When it fires
+
+        Once per ad account when it transitions to `closed`.
+
+        ### Deduplication
+
+        The event `id` follows the ad account. Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.account.closed
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: '1234567890'
+                accountId: 507f1f77bcf86cd799439011
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_closed
+                reason: This ad account is closed and final spend has been settled. Anything you did not spend stays in your balance.
+                account:
+                  name: Acme Coffee Ltd
+                  status: closed
+                  currency: USD
+                closeReason: customer
+                settled: true
+                finalSpendCents: 14500
+                finalFeeCents: 0
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.account.budget_downsized:
+    post:
+      operationId: onManagedAdsAccountBudgetDownsized
+      summary: Ad account Google daily budget downsized event
+      description: |
+        Zernio lowered one or more live Google campaign daily budgets on the ad account so combined exposure fits the workspace ads balance. `dailyBudgetLimit.appliedCents` is the combined daily amount now active on Google against `dailyBudgetLimit.requestedCents`.
+
+        ### When it fires
+
+        When spend sync lowers a Google campaign budget on the account below its requested daily amount.
+
+        ### Deduplication
+
+        The event `id` follows the ad account and downsize episode (stable across retries within an episode; a new episode after budgets return to the requested amounts gets a fresh `id`). Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.account.budget_downsized
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: '1234567890'
+                accountId: 507f1f77bcf86cd799439011
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: account_budget_downsized
+                reason: Google daily campaign budgets were lowered to fit the current ads balance. Add funds to restore your requested daily budgets.
+                account:
+                  name: Acme Coffee Ltd
+                  status: active
+                  currency: USD
+                dailyBudgetLimit:
+                  appliedCents: 2500
+                  requestedCents: 5000
                 profiles:
                   - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
       responses:
@@ -35960,11 +36222,56 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: verification_identity_required
                 reason: Google asks the business owner to verify their identity. Open the link and follow Google's steps before the deadline, or Google pauses the account.
                 verification:
                   state: action_needed
                   action: verify_with_google
                   actionUrl: https://ads.google.com/aw/verification/client?ocid=1234567890
+                  documents: []
+                  deadline: '2026-02-14T10:00:00.000Z'
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.verification.in_review:
+    post:
+      operationId: onManagedAdsVerificationInReview
+      summary: Verification in review event
+      description: |
+        Google received the advertiser verification submission for an ad account by Zernio and is reviewing it.
+
+        ### When it fires
+
+        When Zernio observes Google's verification state move to `in_review`.
+
+        ### Deduplication
+
+        The event `id` follows the ad account and the read timestamp. Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.verification.in_review
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: '1234567890'
+                accountId: 507f1f77bcf86cd799439011
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: verification_in_review
+                reason: Google is reviewing the advertiser verification for this ad account.
+                verification:
+                  state: in_review
+                  action: null
+                  actionUrl: null
                   documents: []
                   deadline: '2026-02-14T10:00:00.000Z'
                 profiles:
@@ -36003,6 +36310,7 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: verification_verified
                 reason: Google verified the advertiser of this ad account.
                 verification:
                   state: verified
@@ -36010,6 +36318,50 @@ webhooks:
                   actionUrl: null
                   documents: []
                   deadline: null
+                profiles:
+                  - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
+      responses:
+        '200':
+          description: Webhook received successfully
+  managed_ads.verification.failed:
+    post:
+      operationId: onManagedAdsVerificationFailed
+      summary: Verification failed event
+      description: |
+        Google did not accept the advertiser verification submission for an ad account by Zernio (`verification.state: failed`).
+
+        ### When it fires
+
+        When Zernio observes Google's verification state move to `failed`.
+
+        ### Deduplication
+
+        The event `id` follows the ad account and the read timestamp. Deduplicate on it.
+      tags: [Webhook Events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookPayloadManagedAds' }
+            example:
+                id: 00000000-0000-4000-8000-000000000000
+                event: managed_ads.verification.failed
+                timestamp: '2026-01-15T10:00:00Z'
+                workspaceId: 6720f1c2a9b3c4d5e6f70901
+                enrollmentId: 6720f1c2a9b3c4d5e6f70902
+                managedAdAccountId: 6720f1c2a9b3c4d5e6f70903
+                platform: googleads
+                platformAdAccountId: '1234567890'
+                accountId: 507f1f77bcf86cd799439011
+                profileId: 507f1f77bcf86cd799439012
+                reasonCode: verification_failed
+                reason: Google did not accept the advertiser verification for this ad account. Zernio is reviewing what Google needs next.
+                verification:
+                  state: failed
+                  action: null
+                  actionUrl: null
+                  documents: []
+                  deadline: '2026-02-14T10:00:00.000Z'
                 profiles:
                   - {id: 507f1f77bcf86cd799439012, externalId: cus_8f3a2}
       responses:
@@ -36046,6 +36398,7 @@ webhooks:
                 platformAdAccountId: null
                 accountId: null
                 profileId: null
+                reasonCode: balance_low
                 reason: The ads balance lasts about 1.5 days at the current pace. Add funds before it reaches the run line, where ads pause.
                 balance:
                   level: low
@@ -36089,6 +36442,7 @@ webhooks:
                 platformAdAccountId: '1234567890'
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
+                reasonCode: ad_review_rejected
                 reason: 'The ad was rejected: Misleading claims (https://support.google.com/adspolicy/answer/6020955): "guaranteed results" promises an outcome the product cannot ensure.'
                 ad:
                   id: 507f1f77bcf86cd799439026
@@ -77216,7 +77570,7 @@ paths:
                   minItems: 1
                   items:
                     type: string
-                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, comment.updated, comment.deleted, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.health_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, balance.auto_recharge.failed, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
+                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, comment.updated, comment.deleted, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.failed, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.account.unused_warned, managed_ads.account.settling, managed_ads.account.closed, managed_ads.account.budget_downsized, managed_ads.verification.action_needed, managed_ads.verification.in_review, managed_ads.verification.verified, managed_ads.verification.failed, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.health_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, balance.auto_recharge.failed, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
                   description: Events to subscribe to (at least one required)
                 isActive:
                   type: boolean
@@ -77388,7 +77742,7 @@ paths:
                   minItems: 1
                   items:
                     type: string
-                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, comment.updated, comment.deleted, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.verification.action_needed, managed_ads.verification.verified, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.health_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, balance.auto_recharge.failed, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
+                    enum: [post.scheduled, post.pending_approval, post.published, post.failed, post.partial, post.cancelled, post.recycled, post.platform.published, post.platform.failed, post.platform.deleted, post.tiktok.url_resolved, post.external.created, post.external.updated, post.external.deleted, blog.article.published, blog.article.failed, account.connected, account.disconnected, account.permissions_changed, account.ads.initial_sync_completed, account.ads.sync_failed, account.ads.sync_recovered, account.restricted, account.recovered, analytics.synced, post.tracking_completed, post.authenticity_changed, message.received, conversation.started, conversation.control_changed, call.received, call.ended, call.failed, call.permission_request, call.transcript_segment, call.recording_ready, message.sent, message.edited, message.deleted, message.delivered, message.read, message.played, message.held, message.failed, reaction.received, referral.received, comment.received, comment.updated, comment.deleted, mention.received, review.new, review.updated, review.deleted, review.restored, lead.received, conversion.received, tracking_site.ready, tracking_site.status_changed, ad.status_changed, ad.created, ad.updated, campaign.created, campaign.updated, ad_set.created, ad_set.updated, ad.review.approved, ad.review.rejected, ad.delivery_issue, campaign.budget.depleted, ad_account.status_changed, campaign.status_changed, ad.video.processed, ad_rule.triggered, managed_ads.application.submitted, managed_ads.application.needs_info, managed_ads.application.approved, managed_ads.application.rejected, managed_ads.account.opened, managed_ads.account.ready, managed_ads.account.failed, managed_ads.account.paused, managed_ads.account.resumed, managed_ads.account.unused_warned, managed_ads.account.settling, managed_ads.account.closed, managed_ads.account.budget_downsized, managed_ads.verification.action_needed, managed_ads.verification.in_review, managed_ads.verification.verified, managed_ads.verification.failed, managed_ads.balance.low, managed_ads.ad.review, automation.check.completed, automation.action.applied, automation.action.failed, automation.action.unknown, automation.alert.opened, automation.alert.escalated, automation.alert.resolved, whatsapp.template.status_updated, whatsapp.template.category_updated, whatsapp.account.name_status_updated, whatsapp.account.quality_updated, whatsapp.account.health_updated, whatsapp.account.status_updated, whatsapp.account.alert_received, whatsapp.contact.identity_changed, whatsapp.automatic_event, whatsapp.number.activated, whatsapp.number.declined, whatsapp.number.action_required, whatsapp.number.verification_required, whatsapp.number.suspended, whatsapp.number.reactivated, whatsapp.number.released, whatsapp.number.kyc_submitted, phone_number.stock_available, verification.approved, verification.failed, api.changelog.published, sms.registration.action_required, sms.registration.status_updated, branded_calling.identity.status_updated, branded_calling.identity.action_required, branded_calling.number.status_updated, rcs.agent.status_updated, commerce.product.created, commerce.product.updated, commerce.product.deleted, commerce.order.created, commerce.order.updated, commerce.order.refunded, contact.tag_added, contact.tag_removed, contact.field_changed, sequence.enrolled, sequence.exited, workflow.run.started, workflow.run.completed, workflow.run.failed, support.run.completed, support.run.failed, campaign_submission.received, campaign_submission.flagged, campaign_submission.pending_review, campaign_submission.approved, campaign_submission.rejected, creator_campaign.budget_exhausted, creator_campaign.closed, campaign_payout.payable, campaign_payout.settled, campaign_payout.failed, campaign_participant.joined, campaign_participant.suspended, campaign_participant.removed, balance.low, balance.empty, balance.charged, balance.auto_recharge.failed, billing.publishing_blocked, billing.publishing_unblocked, campaign_participant.pending, campaign_participant.approved, campaign_participant.denied, campaign_draft.submitted, campaign_draft.approved, campaign_draft.revision_requested, campaign_draft.rejected, campaign_sample.requested, campaign_sample.approved, campaign_sample.shipped, campaign_sample.declined, notification.sent]
                   description: Events to subscribe to. Must contain at least one event if provided.
                 isActive:
                   type: boolean
@@ -77882,10 +78236,17 @@ paths:
                     - managed_ads.application.rejected
                     - managed_ads.account.opened
                     - managed_ads.account.ready
+                    - managed_ads.account.failed
                     - managed_ads.account.paused
                     - managed_ads.account.resumed
+                    - managed_ads.account.unused_warned
+                    - managed_ads.account.settling
+                    - managed_ads.account.closed
+                    - managed_ads.account.budget_downsized
                     - managed_ads.verification.action_needed
+                    - managed_ads.verification.in_review
                     - managed_ads.verification.verified
+                    - managed_ads.verification.failed
                     - managed_ads.balance.low
                     - managed_ads.ad.review
                     - whatsapp.template.status_updated

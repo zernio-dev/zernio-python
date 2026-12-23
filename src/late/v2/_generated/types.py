@@ -6305,6 +6305,25 @@ class ManagedAdsAccountReadyWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsAccountFailedWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["account_provisioning_failed"]]
+    failureReason: Required[Literal["provisioning_failed"]]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountFailedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class ManagedAdsAccountPausedWebhookData(TypedDict, total=False):
     reasonCode: Required[
         Literal[
@@ -6397,6 +6416,95 @@ class ManagedAdsAccountResumedWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[ManagedAdsAccountResumedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsAccountUnusedWarnedWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["account_unused_warned"]]
+    closesUnusedAt: Required[str]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountUnusedWarnedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.unused_warned"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountUnusedWarnedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsAccountSettlingWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["account_settling"]]
+    closeReason: Required[Literal["customer", "unused", "application_rejected"] | None]
+    settlingSince: Required[str | None]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountSettlingWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.settling"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountSettlingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsAccountClosedWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["account_closed"]]
+    closeReason: Required[Literal["customer", "unused", "application_rejected"] | None]
+    settled: Required[bool]
+    finalSpendCents: Required[int | None]
+    finalFeeCents: Required[int | None]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountClosedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.closed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountClosedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsAccountBudgetDownsizedWebhookDataDailyBudgetLimit(
+    TypedDict, total=False
+):
+    appliedCents: Required[int]
+    requestedCents: Required[int]
+
+
+class ManagedAdsAccountBudgetDownsizedWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["account_budget_downsized"]]
+    dailyBudgetLimit: Required[
+        ManagedAdsAccountBudgetDownsizedWebhookDataDailyBudgetLimit
+    ]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountBudgetDownsizedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.budget_downsized"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountBudgetDownsizedWebhookData]
     dataTruncated: Literal[True]
     test: Literal[True]
 
@@ -6499,6 +6607,25 @@ class ManagedAdsVerificationActionNeededWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsVerificationInReviewWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["verification_in_review"]]
+    verification: Required[ManagedAdsVerificationActionNeededWebhookDataVerification]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsVerificationInReviewWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.verification.in_review"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsVerificationInReviewWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class ManagedAdsVerificationVerifiedWebhookData(TypedDict, total=False):
     reasonCode: Required[Literal["verification_verified"]]
     verification: Required[ManagedAdsVerificationActionNeededWebhookDataVerification]
@@ -6514,6 +6641,25 @@ class ManagedAdsVerificationVerifiedWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[ManagedAdsVerificationVerifiedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsVerificationFailedWebhookData(TypedDict, total=False):
+    reasonCode: Required[Literal["verification_failed"]]
+    verification: Required[ManagedAdsVerificationActionNeededWebhookDataVerification]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsVerificationFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.verification.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsVerificationFailedWebhookData]
     dataTruncated: Literal[True]
     test: Literal[True]
 
@@ -27062,7 +27208,9 @@ class CreateManagedAdsOnboardingBody(TypedDict, total=False):
     taxCertificateKey: str
     companyNumber: str
     replaceOnSuspension: bool
-    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
+    platform: Required[
+        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+    ]
     timeZone: Required[str]
     name: str
     alertEmail: str
@@ -36750,10 +36898,17 @@ class CreateWebhookBody(TypedDict, total=False):
                 "managed_ads.application.rejected",
                 "managed_ads.account.opened",
                 "managed_ads.account.ready",
+                "managed_ads.account.failed",
                 "managed_ads.account.paused",
                 "managed_ads.account.resumed",
+                "managed_ads.account.unused_warned",
+                "managed_ads.account.settling",
+                "managed_ads.account.closed",
+                "managed_ads.account.budget_downsized",
                 "managed_ads.verification.action_needed",
+                "managed_ads.verification.in_review",
                 "managed_ads.verification.verified",
+                "managed_ads.verification.failed",
                 "managed_ads.balance.low",
                 "managed_ads.ad.review",
                 "sms.registration.action_required",
@@ -37004,10 +37159,17 @@ class UpdateWebhookBody(TypedDict, total=False):
             "managed_ads.application.rejected",
             "managed_ads.account.opened",
             "managed_ads.account.ready",
+            "managed_ads.account.failed",
             "managed_ads.account.paused",
             "managed_ads.account.resumed",
+            "managed_ads.account.unused_warned",
+            "managed_ads.account.settling",
+            "managed_ads.account.closed",
+            "managed_ads.account.budget_downsized",
             "managed_ads.verification.action_needed",
+            "managed_ads.verification.in_review",
             "managed_ads.verification.verified",
+            "managed_ads.verification.failed",
             "managed_ads.balance.low",
             "managed_ads.ad.review",
             "sms.registration.action_required",
@@ -37253,10 +37415,17 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "managed_ads.application.rejected",
         "managed_ads.account.opened",
         "managed_ads.account.ready",
+        "managed_ads.account.failed",
         "managed_ads.account.paused",
         "managed_ads.account.resumed",
+        "managed_ads.account.unused_warned",
+        "managed_ads.account.settling",
+        "managed_ads.account.closed",
+        "managed_ads.account.budget_downsized",
         "managed_ads.verification.action_needed",
+        "managed_ads.verification.in_review",
         "managed_ads.verification.verified",
+        "managed_ads.verification.failed",
         "managed_ads.balance.low",
         "managed_ads.ad.review",
         "sms.registration.action_required",
@@ -46559,6 +46728,13 @@ __all__ = [
     "ManagedAdSpendStatementAccountsItem",
     "ManagedAdSpendStatementAccountsItemDaysItem",
     "ManagedAdSpendStatementBusinessesItem",
+    "ManagedAdsAccountBudgetDownsizedWebhook",
+    "ManagedAdsAccountBudgetDownsizedWebhookData",
+    "ManagedAdsAccountBudgetDownsizedWebhookDataDailyBudgetLimit",
+    "ManagedAdsAccountClosedWebhook",
+    "ManagedAdsAccountClosedWebhookData",
+    "ManagedAdsAccountFailedWebhook",
+    "ManagedAdsAccountFailedWebhookData",
     "ManagedAdsAccountOpenedWebhook",
     "ManagedAdsAccountOpenedWebhookData",
     "ManagedAdsAccountOpenedWebhookDataObjectOption2",
@@ -46573,8 +46749,12 @@ __all__ = [
     "ManagedAdsAccountReplacementOpenedWebhookData",
     "ManagedAdsAccountResumedWebhook",
     "ManagedAdsAccountResumedWebhookData",
+    "ManagedAdsAccountSettlingWebhook",
+    "ManagedAdsAccountSettlingWebhookData",
     "ManagedAdsAccountSuspendedWebhook",
     "ManagedAdsAccountSuspendedWebhookData",
+    "ManagedAdsAccountUnusedWarnedWebhook",
+    "ManagedAdsAccountUnusedWarnedWebhookData",
     "ManagedAdsAdReviewWebhook",
     "ManagedAdsAdReviewWebhookData",
     "ManagedAdsAdReviewWebhookDataReview",
@@ -46613,6 +46793,10 @@ __all__ = [
     "ManagedAdsVerificationActionNeededWebhook",
     "ManagedAdsVerificationActionNeededWebhookData",
     "ManagedAdsVerificationActionNeededWebhookDataVerification",
+    "ManagedAdsVerificationFailedWebhook",
+    "ManagedAdsVerificationFailedWebhookData",
+    "ManagedAdsVerificationInReviewWebhook",
+    "ManagedAdsVerificationInReviewWebhookData",
     "ManagedAdsVerificationVerifiedWebhook",
     "ManagedAdsVerificationVerifiedWebhookData",
     "ManagedAppAuthorization",
