@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.160751"
+  version: "1.20261223.172013"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -60713,9 +60713,9 @@ paths:
 
         ### Scopes
 
-        Requested scopes are `read_content`, `write_content`, `read_products` and `write_products` (content and products only; no customer or order data).
+        Every install requests `read_content`, `write_content`, `read_products`, `write_products`, `write_pixels` and `read_customer_events`. The last two are only used by tracking pixels: connecting a store installs none, and an installed pixel receives storefront and checkout events. Reading customers and orders through the API needs separate optional scopes that the merchant approves later.
 
-        Connecting the same profile to a store again refreshes the stored token in place. This is how a store connected under the older content-only grant picks up product access.
+        Connecting the same profile to a store again refreshes the stored token in place. This is how a store connected under an older grant picks up the product scopes (added 16 September 2026) or the pixel scopes (added 28 September 2026).
       security:
         - bearerAuth: []
       parameters:

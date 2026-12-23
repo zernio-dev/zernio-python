@@ -31156,9 +31156,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Scopes
 
-        Requested scopes are `read_content`, `write_content`, `read_products` and `write_products` (content and products only; no customer or order data).
-
-        Connecting the same profile to a store ...
+        Every install requests `read_content`, `write_content`, `read_products`, `write_products`, `write_pixels` and `read_customer_events`. The last two are only used by tracking pixels: ...
 
         Args:
             profile_id: Your Zernio profile ID (get from /v1/profiles). (required)
