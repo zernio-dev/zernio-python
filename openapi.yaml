@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.145416"
+  version: "1.20261223.150438"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -56700,7 +56700,7 @@ paths:
                           additionalProperties: { type: string, enum: [granted, missing, not_requested] }
                           description: 'Present when the account connected with `scopes` or through your own OAuth app: each permission area the platform splits, as granted, missing or not_requested. An area never requested does not make the account unhealthy.'
                         tokenValid: { type: boolean }
-                        tokenExpiresAt: { type: string, format: date-time }
+                        tokenExpiresAt: { type: string, format: date-time, description: 'When the stored access token expires. Zernio renews most tokens itself, so a near or past date alone does not mean the account must be reconnected: read `needsReconnect`.' }
                         needsReconnect: { type: boolean, description: 'True when the token is expired or revoked, permissions are missing, the account is inactive, or the platform rejected its stored credentials (the same flag the account listing reports as needsReconnection).' }
                         issues: { type: array, items: { type: string } }
                         ownerUserId:
@@ -57125,9 +57125,9 @@ paths:
                     type: object
                     properties:
                       valid: { type: boolean, description: Whether the token is valid }
-                      expiresAt: { type: string, format: date-time }
-                      expiresIn: { type: string, description: Human-readable time until expiry }
-                      needsRefresh: { type: boolean, description: Whether token expires within 24 hours }
+                      expiresAt: { type: string, format: date-time, description: 'When the stored access token expires. Zernio renews most tokens itself, so a near or past date alone does not mean the account must be reconnected: read `valid` and `issues`.' }
+                      expiresIn: { type: string, description: 'Human-readable time until expiry, such as `3 days`, or `Never expires`, `Auto-refreshes` (Zernio renews a short-lived token itself), `No expiry` or `Uses the parent account''s token`. Absent when `valid` is false.' }
+                      needsRefresh: { type: boolean, description: 'Whether the token has expired or is close to it, within a margin that depends on the platform. It does not mean the account must be reconnected.' }
                   permissions:
                     type: object
                     properties:

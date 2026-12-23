@@ -7180,7 +7180,14 @@ class OpenedManagedAdAccountOption1Account(TypedDict, total=False):
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
     platform: Required[
-        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+        Literal[
+            "metaads",
+            "googleads",
+            "microsoftads",
+            "linkedinads",
+            "pinterestads",
+            "snapchatads",
+        ]
     ]
     adAccountId: Required[str | None]
     name: Required[str]
@@ -7276,7 +7283,14 @@ class ManagedAdAccountResource(TypedDict, total=False):
     accountId: Required[str | None]
     profileId: Required[str | None]
     platform: Required[
-        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+        Literal[
+            "metaads",
+            "googleads",
+            "microsoftads",
+            "linkedinads",
+            "pinterestads",
+            "snapchatads",
+        ]
     ]
     name: Required[str]
     currency: Required[str]
@@ -7413,7 +7427,14 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
     accountId: Required[str | None]
     profileId: Required[str | None]
     platform: Required[
-        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+        Literal[
+            "metaads",
+            "googleads",
+            "microsoftads",
+            "linkedinads",
+            "pinterestads",
+            "snapchatads",
+        ]
     ]
     name: Required[str]
     currency: Required[str]
@@ -8118,7 +8139,14 @@ class ManagedAdAccount(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str | None]
     platform: Required[
-        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+        Literal[
+            "metaads",
+            "googleads",
+            "microsoftads",
+            "linkedinads",
+            "pinterestads",
+            "snapchatads",
+        ]
     ]
     platformAdAccountId: Required[str | None]
     status: Required[
@@ -27399,7 +27427,14 @@ class ListManagedAdAccountsResponse(TypedDict, total=False):
 
 class OpenManagedAdAccountBody(TypedDict, total=False):
     platform: Required[
-        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+        Literal[
+            "metaads",
+            "googleads",
+            "microsoftads",
+            "linkedinads",
+            "pinterestads",
+            "snapchatads",
+        ]
     ]
     profileId: str
     timeZone: str
@@ -27457,7 +27492,14 @@ class CreateManagedAdsOnboardingBody(TypedDict, total=False):
     companyNumber: str
     replaceOnSuspension: bool
     platform: Required[
-        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+        Literal[
+            "metaads",
+            "googleads",
+            "microsoftads",
+            "linkedinads",
+            "pinterestads",
+            "snapchatads",
+        ]
     ]
     timeZone: Required[str]
     name: str
