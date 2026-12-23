@@ -10453,7 +10453,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Fields and errors
 
-        - `fields` is a raw-passthrough override; unknown fields return Meta's 400 verbatim.
+        - `fields` is a raw-passthrough override; an unknown field returns Meta's 400 message, followed by what to change.
         - A campaign the resolved connection cannot see comes back as Meta's own 400, not a 404.
 
         Platforms: meta
@@ -11498,7 +11498,7 @@ def register_generated_tools(mcp, _get_client):
         - dayparting (`adset_schedule`, `pacing_type`)
         - targeting
 
-        `fields` is a raw-passthrough override; unknown fields return Meta's 400 verbatim.
+        `fields` is a raw-passthrough override; an unknown field returns Meta's 400 message, followed by what to change.
 
         Platforms: meta
 

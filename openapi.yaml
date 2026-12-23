@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.203954"
+  version: "1.20261223.211347"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -108596,7 +108596,7 @@ paths:
 
         ### Fields and errors
 
-        - `fields` is a raw-passthrough override; unknown fields return Meta's 400 verbatim.
+        - `fields` is a raw-passthrough override; an unknown field returns Meta's 400 message, followed by what to change.
         - A campaign the resolved connection cannot see comes back as Meta's own 400, not a 404.
       security:
         - bearerAuth: []
@@ -110358,7 +110358,7 @@ paths:
         - dayparting (`adset_schedule`, `pacing_type`)
         - targeting
 
-        `fields` is a raw-passthrough override; unknown fields return Meta's 400 verbatim.
+        `fields` is a raw-passthrough override; an unknown field returns Meta's 400 message, followed by what to change.
       security:
         - bearerAuth: []
       parameters:
