@@ -26651,6 +26651,7 @@ class CreateManagedBusinessBody(TypedDict, total=False):
     acceptFee: Required[Literal[True]]
     profileId: str
     taxCertificateKey: str
+    companyNumber: str
     replaceOnSuspension: bool
 
 
