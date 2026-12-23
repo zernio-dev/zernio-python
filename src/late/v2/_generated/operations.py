@@ -1344,6 +1344,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteAdAccountLabelAssignments": OperationSpec(
         method="DELETE", path="/ad-accounts/{adAccountId}/labels/{labelId}/assignments"
     ),
+    "listAdAccountExclusions": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/exclusions", cursor="query"
+    ),
+    "updateAdAccountExclusions": OperationSpec(
+        method="PATCH", path="/ad-accounts/{adAccountId}/exclusions"
+    ),
     "listAdAccountSeasonalityAdjustments": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/seasonality-adjustments",

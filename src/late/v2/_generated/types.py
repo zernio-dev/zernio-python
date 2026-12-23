@@ -5138,6 +5138,69 @@ class CreativeRequest(TypedDict, total=False):
     ]
 
 
+class GoogleAdsExclusionInputOption1(TypedDict, total=False):
+    type: Required[Literal["website"]]
+    value: Required[str]
+
+
+class GoogleAdsExclusionInputOption2(TypedDict, total=False):
+    type: Required[Literal["app"]]
+    value: Required[str]
+
+
+class GoogleAdsExclusionInputOption3(TypedDict, total=False):
+    type: Required[Literal["app_category"]]
+    value: Required[str]
+
+
+class GoogleAdsExclusionInputOption4(TypedDict, total=False):
+    type: Required[Literal["youtube_channel"]]
+    value: Required[str]
+
+
+class GoogleAdsExclusionInputOption5(TypedDict, total=False):
+    type: Required[Literal["youtube_video"]]
+    value: Required[str]
+
+
+class GoogleAdsExclusionInputOption6(TypedDict, total=False):
+    type: Required[Literal["ip_address"]]
+    value: Required[str]
+
+
+class GoogleAdsExclusionInputOption7(TypedDict, total=False):
+    type: Required[Literal["content_label"]]
+    value: Required[
+        Literal[
+            "sexually_suggestive",
+            "below_the_fold",
+            "parked_domain",
+            "juvenile",
+            "profanity",
+            "tragedy",
+            "video",
+            "video_rating_dv_g",
+            "video_rating_dv_pg",
+            "video_rating_dv_t",
+            "video_rating_dv_ma",
+            "video_not_yet_rated",
+            "embedded_video",
+            "live_streaming_video",
+            "social_issues",
+            "brand_suitability_content_for_families",
+            "brand_suitability_games_fighting",
+            "brand_suitability_games_mature",
+            "brand_suitability_health_sensitive",
+            "brand_suitability_health_source_undetermined",
+            "brand_suitability_news_recent",
+            "brand_suitability_news_sensitive",
+            "brand_suitability_news_source_not_featured",
+            "brand_suitability_politics",
+            "brand_suitability_religion",
+        ]
+    ]
+
+
 class GoogleAdsConversionValueRuleInput(TypedDict, total=False):
     operation: Required[Literal["MULTIPLY", "ADD"]]
     value: Required[float]
@@ -5718,69 +5781,6 @@ class AdSetCreateRequest(TypedDict, total=False):
     contextHints: list[str]
     campaignId: Required[str]
     connectionId: str
-
-
-class GoogleAdsExclusionInputOption1(TypedDict, total=False):
-    type: Required[Literal["website"]]
-    value: Required[str]
-
-
-class GoogleAdsExclusionInputOption2(TypedDict, total=False):
-    type: Required[Literal["app"]]
-    value: Required[str]
-
-
-class GoogleAdsExclusionInputOption3(TypedDict, total=False):
-    type: Required[Literal["app_category"]]
-    value: Required[str]
-
-
-class GoogleAdsExclusionInputOption4(TypedDict, total=False):
-    type: Required[Literal["youtube_channel"]]
-    value: Required[str]
-
-
-class GoogleAdsExclusionInputOption5(TypedDict, total=False):
-    type: Required[Literal["youtube_video"]]
-    value: Required[str]
-
-
-class GoogleAdsExclusionInputOption6(TypedDict, total=False):
-    type: Required[Literal["ip_address"]]
-    value: Required[str]
-
-
-class GoogleAdsExclusionInputOption7(TypedDict, total=False):
-    type: Required[Literal["content_label"]]
-    value: Required[
-        Literal[
-            "sexually_suggestive",
-            "below_the_fold",
-            "parked_domain",
-            "juvenile",
-            "profanity",
-            "tragedy",
-            "video",
-            "video_rating_dv_g",
-            "video_rating_dv_pg",
-            "video_rating_dv_t",
-            "video_rating_dv_ma",
-            "video_not_yet_rated",
-            "embedded_video",
-            "live_streaming_video",
-            "social_issues",
-            "brand_suitability_content_for_families",
-            "brand_suitability_games_fighting",
-            "brand_suitability_games_mature",
-            "brand_suitability_health_sensitive",
-            "brand_suitability_health_source_undetermined",
-            "brand_suitability_news_recent",
-            "brand_suitability_news_sensitive",
-            "brand_suitability_news_source_not_featured",
-            "brand_suitability_politics",
-            "brand_suitability_religion",
-        ]
-    ]
 
 
 class AdChangeStagedWebhookDataObjectOption2(TypedDict, total=False):
@@ -8846,6 +8846,34 @@ class AdLabelOption2(TypedDict, total=False):
     updatedTime: Required[str | None]
 
 
+class GoogleAdsExclusion(TypedDict, total=False):
+    criterionId: Required[str]
+    type: Required[
+        Literal[
+            "website",
+            "app",
+            "app_category",
+            "youtube_channel",
+            "youtube_video",
+            "ip_address",
+            "content_label",
+        ]
+    ]
+    value: Required[str]
+
+
+class GoogleAdsExclusionsChangedManagedReview(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["pending"]]
+    message: Required[str]
+
+
+class GoogleAdsExclusionsChanged(TypedDict, total=False):
+    created: Required[float]
+    removed: Required[float]
+    managedReview: GoogleAdsExclusionsChangedManagedReview
+
+
 class GoogleAdsSeasonalityAdjustment(TypedDict, total=False):
     id: Required[str]
     resourceName: Required[str]
@@ -9691,12 +9719,6 @@ class CampaignTargeting(TypedDict, total=False):
     syncedAt: str
 
 
-class ChangedCampaignTargetingManagedReview(TypedDict, total=False):
-    id: Required[str]
-    status: Required[Literal["pending"]]
-    message: Required[str]
-
-
 class ChangedCampaignTargeting(TypedDict, total=False):
     campaignId: Required[str]
     devices: Required[list[CampaignTargetingDevicesItem]]
@@ -9713,7 +9735,7 @@ class ChangedCampaignTargeting(TypedDict, total=False):
     stale: Required[bool]
     syncedAt: str
     adGroupId: Required[str | None]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class AssetGroupAssetsItemPolicySummaryPolicyTopicsItem(TypedDict, total=False):
@@ -9802,7 +9824,7 @@ class AssetGroupUpdated(TypedDict, total=False):
     assetGroupId: Required[str]
     updated: Required[list[str]]
     validateOnly: Required[bool]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class AssetGroupAssetsEdited(TypedDict, total=False):
@@ -9810,7 +9832,7 @@ class AssetGroupAssetsEdited(TypedDict, total=False):
     linked: Required[float]
     unlinked: Required[float]
     validateOnly: Required[bool]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class AssetGroupListingGroupFiltersReplaced(TypedDict, total=False):
@@ -9896,7 +9918,7 @@ class AdSetAssetsAttached(TypedDict, total=False):
     structuredSnippetAssetResourceNames: Required[list[str]]
     callAssetResourceNames: Required[list[str]]
     imageAssetResourceNames: Required[list[str]]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class CampaignAdScheduleScheduleItem(TypedDict, total=False):
@@ -9979,28 +10001,6 @@ class CampaignBidding(TypedDict, total=False):
     cachedAt: Required[str | None]
     stale: Required[bool]
     syncedAt: str
-
-
-class GoogleAdsExclusion(TypedDict, total=False):
-    criterionId: Required[str]
-    type: Required[
-        Literal[
-            "website",
-            "app",
-            "app_category",
-            "youtube_channel",
-            "youtube_video",
-            "ip_address",
-            "content_label",
-        ]
-    ]
-    value: Required[str]
-
-
-class GoogleAdsExclusionsChanged(TypedDict, total=False):
-    created: Required[float]
-    removed: Required[float]
-    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class CampaignConversionGoalsGoalsItem(TypedDict, total=False):
@@ -10125,7 +10125,7 @@ class CampaignAssetsAttached(TypedDict, total=False):
     businessNameAssetResourceName: str
     businessLogoAssetResourceName: str
     warnings: list[str]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class CampaignNegativeKeywordsChange(TypedDict, total=False):
@@ -10196,7 +10196,7 @@ class ChangedAdSet(TypedDict, total=False):
     updatedAt: Required[str]
     syncedAt: Required[str | None]
     platformFields: dict[str, JsonValue]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class AdSetLiveStatus(TypedDict, total=False):
@@ -10301,7 +10301,7 @@ class ChangedAdSetAudiences(TypedDict, total=False):
     cachedAt: Required[str | None]
     stale: Required[bool]
     syncedAt: str
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class AdIssuesInfoOption1Item(TypedDict, total=False):
@@ -29770,7 +29770,7 @@ class CreateAdAccountKeywordsBody(TypedDict, total=False):
 
 
 class CreateAdAccountKeywordsResponseOption1Meta(TypedDict, total=False):
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class CreateAdAccountKeywordsResponseOption1(TypedDict, total=False):
@@ -30038,7 +30038,7 @@ class UpdateAdAccountExtensionAssetsBody(TypedDict, total=False):
 
 class UpdateAdAccountExtensionAssetsResponseOption1(TypedDict, total=False):
     updated: Required[float]
-    managedReview: ChangedCampaignTargetingManagedReview
+    managedReview: GoogleAdsExclusionsChangedManagedReview
 
 
 class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
@@ -30089,6 +30089,17 @@ class DeleteAdAccountLabelAssignmentsQuery(TypedDict, total=False):
 class DeleteAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
     detached: Required[float]
     unchanged: Required[float]
+
+
+class ListAdAccountExclusionsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsExclusion]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class UpdateAdAccountExclusionsBody(TypedDict, total=False):
+    add: list[GoogleAdsExclusionInput]
+    remove: list[GoogleAdsExclusionInput]
 
 
 class ListAdAccountSeasonalityAdjustmentsResponse(TypedDict, total=False):
@@ -31541,17 +31552,6 @@ class UpdateCampaignLocationBidAdjustmentsBodyLocationsItem(TypedDict, total=Fal
 
 class UpdateCampaignLocationBidAdjustmentsBody(TypedDict, total=False):
     locations: Required[list[UpdateCampaignLocationBidAdjustmentsBodyLocationsItem]]
-
-
-class ListCampaignExclusionsResponse(TypedDict, total=False):
-    data: Required[list[GoogleAdsExclusion]]
-    pagination: Required[ProfileLookupOption1Pagination]
-    meta: Required[ListAdAccountRecommendationsResponseMeta]
-
-
-class UpdateCampaignExclusionsBody(TypedDict, total=False):
-    add: list[GoogleAdsExclusionInput]
-    remove: list[GoogleAdsExclusionInput]
 
 
 class ListCampaignNegativeKeywordListsResponse(TypedDict, total=False):
@@ -41850,6 +41850,15 @@ GoogleStructuredSnippetHeader: TypeAlias = Literal[
 ]
 LeadFormRequest: TypeAlias = LeadFormRequestOption1 | LeadFormRequestOption2
 TargetingSpec: TypeAlias = AdAccountAdRequestTargeting
+GoogleAdsExclusionInput: TypeAlias = (
+    GoogleAdsExclusionInputOption1
+    | GoogleAdsExclusionInputOption2
+    | GoogleAdsExclusionInputOption3
+    | GoogleAdsExclusionInputOption4
+    | GoogleAdsExclusionInputOption5
+    | GoogleAdsExclusionInputOption6
+    | GoogleAdsExclusionInputOption7
+)
 AdAudienceRequest: TypeAlias = (
     AdAudienceRequestOption1
     | AdAudienceRequestOption2
@@ -41860,15 +41869,6 @@ AdAudienceRequest: TypeAlias = (
     | AdAudienceRequestOption7
     | AdAudienceRequestOption8
     | AdAudienceRequestOption9
-)
-GoogleAdsExclusionInput: TypeAlias = (
-    GoogleAdsExclusionInputOption1
-    | GoogleAdsExclusionInputOption2
-    | GoogleAdsExclusionInputOption3
-    | GoogleAdsExclusionInputOption4
-    | GoogleAdsExclusionInputOption5
-    | GoogleAdsExclusionInputOption6
-    | GoogleAdsExclusionInputOption7
 )
 ManagedGoogleVerification: TypeAlias = (
     ManagedGoogleVerificationOption1
@@ -42710,6 +42710,10 @@ DeleteAdAccountLabelAssignmentsBody: TypeAlias = CreateAdAccountLabelAssignments
 DeleteAdAccountLabelAssignmentsResponse: TypeAlias = (
     DeleteAdAccountLabelAssignmentsResponseOption1 | AdChange
 )
+ListAdAccountExclusionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountExclusionsItem: TypeAlias = GoogleAdsExclusion
+UpdateAdAccountExclusionsQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountExclusionsResponse: TypeAlias = GoogleAdsExclusionsChanged | AdChange
 ListAdAccountSeasonalityAdjustmentsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountSeasonalityAdjustmentsItem: TypeAlias = GoogleAdsSeasonalityAdjustment
 CreateAdAccountSeasonalityAdjustmentQuery: TypeAlias = CreateAdAccountAdQuery
@@ -42952,8 +42956,10 @@ UpdateCampaignLocationBidAdjustmentsResponse: TypeAlias = (
 )
 GetCampaignBiddingResponse: TypeAlias = CampaignBidding
 ListCampaignExclusionsQuery: TypeAlias = ListOAuthAppsQuery
+ListCampaignExclusionsResponse: TypeAlias = ListAdAccountExclusionsResponse
 ListCampaignExclusionsItem: TypeAlias = GoogleAdsExclusion
 UpdateCampaignExclusionsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignExclusionsBody: TypeAlias = UpdateAdAccountExclusionsBody
 UpdateCampaignExclusionsResponse: TypeAlias = GoogleAdsExclusionsChanged | AdChange
 UpdateCampaignNegativeKeywordListsQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignNegativeKeywordListsResponse: TypeAlias = (
@@ -44839,7 +44845,6 @@ __all__ = [
     "ChangedAdSet",
     "ChangedAdSetAudiences",
     "ChangedCampaignTargeting",
-    "ChangedCampaignTargetingManagedReview",
     "ChangedComment",
     "ChangedTeamMemberRole",
     "CheckApprovedCreatorsQuery",
@@ -47001,6 +47006,7 @@ __all__ = [
     "GoogleAdsExclusionInputOption6",
     "GoogleAdsExclusionInputOption7",
     "GoogleAdsExclusionsChanged",
+    "GoogleAdsExclusionsChangedManagedReview",
     "GoogleAdsExperiment",
     "GoogleAdsExperimentArmsItem",
     "GoogleAdsExperimentMetric",
@@ -47277,6 +47283,9 @@ __all__ = [
     "ListAdAccountDataExclusionsResponse",
     "ListAdAccountDsaRecommendationsQuery",
     "ListAdAccountDsaRecommendationsResponse",
+    "ListAdAccountExclusionsItem",
+    "ListAdAccountExclusionsQuery",
+    "ListAdAccountExclusionsResponse",
     "ListAdAccountExperimentsItem",
     "ListAdAccountExperimentsQuery",
     "ListAdAccountExperimentsResponse",
@@ -49076,6 +49085,9 @@ __all__ = [
     "UpdateAdAccountDataExclusionBody",
     "UpdateAdAccountDataExclusionQuery",
     "UpdateAdAccountDataExclusionResponse",
+    "UpdateAdAccountExclusionsBody",
+    "UpdateAdAccountExclusionsQuery",
+    "UpdateAdAccountExclusionsResponse",
     "UpdateAdAccountExtensionAssetsBody",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItem",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset",

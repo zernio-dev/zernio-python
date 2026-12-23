@@ -18733,6 +18733,112 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_exclusions(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExclusionsResponse:
+        return cast(
+            "t.ListAdAccountExclusionsResponse",
+            self._transport.send(
+                operation_id="listAdAccountExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_exclusions(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExclusionsResponse:
+        return cast(
+            "t.ListAdAccountExclusionsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_exclusions_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountExclusionsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountExclusionsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_exclusions_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountExclusionsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountExclusionsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_exclusions(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.UpdateAdAccountExclusionsQuery | None = None,
+        body: t.UpdateAdAccountExclusionsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountExclusionsResponse:
+        return cast(
+            "t.UpdateAdAccountExclusionsResponse",
+            self._transport.send(
+                operation_id="updateAdAccountExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_exclusions(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.UpdateAdAccountExclusionsQuery | None = None,
+        body: t.UpdateAdAccountExclusionsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountExclusionsResponse:
+        return cast(
+            "t.UpdateAdAccountExclusionsResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_ad_account_seasonality_adjustments(
         self,
         *,
