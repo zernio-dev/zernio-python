@@ -4798,6 +4798,15 @@ class AdAccountAdRequestCreativesItem(TypedDict, total=False):
     )
 
 
+class AdAccountAdRequestAppCampaign(TypedDict, total=False):
+    appId: Required[str]
+    appStore: Required[Literal["google_play", "apple_app_store"]]
+    headlines: Required[list[str]]
+    descriptions: Required[list[str]]
+    imageUrls: list[str]
+    youtubeVideoIds: list[str]
+
+
 class AdAccountAdRequestShopping(TypedDict, total=False):
     merchantId: Required[str]
     feedLabel: str
@@ -4935,7 +4944,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     optimizeCardOrder: bool
     audienceId: str
     devices: list[Literal["MOBILE", "DESKTOP", "TABLET", "CONNECTED_TV"]]
-    campaignType: Literal["display", "search", "pmax", "demand_gen", "shopping"]
+    campaignType: Literal["display", "search", "pmax", "demand_gen", "app", "shopping"]
     locationTargetingType: Literal["presence", "presence_or_interest"]
     assetGroup: AdAccountAdRequestAssetGroup
     merchantCenter: AdAccountAdRequestMerchantCenter
@@ -4994,6 +5003,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     authorizationCategory: Literal[
         "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
     ]
+    appCampaign: AdAccountAdRequestAppCampaign
     shopping: AdAccountAdRequestShopping
 
 
@@ -43999,6 +44009,7 @@ __all__ = [
     "AdAccountAdRequest",
     "AdAccountAdRequestAdditionalDescriptionsItemOption2",
     "AdAccountAdRequestAdditionalHeadlinesItemOption2",
+    "AdAccountAdRequestAppCampaign",
     "AdAccountAdRequestAssetGroup",
     "AdAccountAdRequestAssetGroupImages",
     "AdAccountAdRequestAttributionSpecItem",
