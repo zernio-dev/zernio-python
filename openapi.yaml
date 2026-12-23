@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.34442"
+  version: "1.20261223.50451"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -244,7 +244,7 @@ x-documentation:
     - `tracking_site.ready` - A tracked website's tag is confirmed on it: by its store or Tag Manager install, or by its first real visit for a pasted line. `trackingSite` is the site as `GET /v1/tracking-sites/{siteId}` returns it.
     - `tracking_site.status_changed` - A tracked website's `trackingStatus` changed: its tag was seen, or an ad account was linked or unlinked. `previousTrackingStatus` is the status it had before.
     - `managed_ads.application.submitted` - A business applied for ad accounts by Zernio.
-    - `managed_ads.application.needs_info` - An application waits on the business (`application.needs`), today the code emailed to its contact address.
+    - `managed_ads.application.needs_info` - An application waits on the business (`application.needs`), such as a review question to answer via `POST /v1/ads/managed/enrollment/info-answer`.
     - `managed_ads.application.approved` - An application for ad accounts by Zernio is approved.
     - `managed_ads.application.rejected` - An application for ad accounts by Zernio is rejected, with the reason.
     - `managed_ads.account.opened` - Google or Meta created an ad account Zernio owns for the business.
@@ -8441,7 +8441,7 @@ components:
 
             **Meta ads refusals.** The ones customers hit most come back with their own `code` instead of `platform_api_error`, the field to fix in `param`, and an English `details.hint` saying how to fix it. `details.fix` ({ label, url }) links the Meta page that resolves it, when there is one.
 
-            The code is picked from Meta's numeric `code` and `error_subcode` (and Meta's English developer `message` for the carousel case below), never from `error_user_msg`, so it is the same whatever language Meta wrote `error_user_msg` in. Branch on `code` and show `details.hint`.
+            The code is picked from Meta's numeric `code` and `error_subcode` (and Meta's English developer `message` for the carousel case, the missing permissions and the creative feature names below), never from `error_user_msg`, so it is the same whatever language Meta wrote `error_user_msg` in. Branch on `code` and show `details.hint`.
 
             The error `message` starts with that English hint. When the rest of it was only Meta's own wording, written in the ad account's language, it is dropped; a next step Zernio wrote stays after the hint. Meta's error stays whole in `platformError`.
 
@@ -8458,11 +8458,13 @@ components:
             - `meta_ad_consent_required`: the Page or Instagram owner chose Meta without ads or less personalized ads (subcode 3858231, 3858412).
             - `instagram_account_restricted`: Meta restricted the Instagram account the ad runs as (subcode 2207070).
             - `insufficient_permissions`: the ad account cannot use the Instagram account, or the Facebook user has no advertiser permission on the Page (subcode 1815199, 1815202, 1885499, 1341012, and the Advertise permission case below).
+            - `insufficient_permissions` (code 200 naming the permission): the login lacks `ads_management`, `ads_read` or `pages_manage_ads`. `details.hint` says which login to reconnect. Reads such as ad account finance and activity answer `invalid_field_value` with the same hint.
             - `whatsapp_number_not_linked`: the WhatsApp number is no longer linked to the Page (subcode 2446880, 1487246), or the Page has no WhatsApp Business account linked (subcode 2446886) or no verified WhatsApp Business number (subcode 2446125, also returned when pausing an existing click-to-WhatsApp ad; pause its ad set instead).
             - `invalid_targeting`: Meta refused the audience or a placement (subcode 1487079, 1870247, 2909035, 1870189, 1870188, 1487756, 1487843, 2490562); on `POST /v1/ads/create` only, also when the audience is too narrow to deliver (subcode 2446395), or a placement needs another one alongside it (subcode 2490392, 1815698, on `placements`).
             - `post_not_boostable`: Meta does not allow the post to be promoted (subcode 2446187, 2875030, 1487472), or the boosted Instagram carousel has more than 10 items, which a Meta carousel ad cannot hold.
             - `budget_too_low`: the budget or the campaign spend cap is below Meta's minimum, which `platformError.error_user_msg` states (subcode 1885272, and 2446307 on `platformSpecificData.spendCap`).
             - `invalid_field_value` on `imageUrl`: Meta could not download an image of the ad, which `platformError.error_user_msg` names; send a public https URL that serves the image without a login or redirect (subcode 3858258).
+            - `invalid_field_value` on `creativeFeatures`: Meta has no creative feature with that name; `details.hint` names it and links the names Meta accepts (code 100 naming `creative_features_spec`). On `PUT /v1/ads/{adId}` the code stays `platform_api_error`, because the ad's current creative can carry the name.
             - `invalid_field_value` on `startDate`: an ad set that already started cannot change its start time (subcode 1487057).
             - `invalid_field_value` on `platformSpecificData`: a published ad set cannot change its pixel, conversion event or optimization; create a new ad set with `POST /v1/ads/ad-sets` (subcode 3260011).
             - `invalid_field_value` on `callToAction`: the button is not allowed for the objective in a dynamic creative ad set (subcode 1885396).
@@ -25028,6 +25030,10 @@ components:
       description: |
         Meta Advantage+ creative enhancements. Map snake_case feature names to OPT_IN or OPT_OUT; Meta validates supported keys. On creation Zernio sends only the keys you name, so Meta's default applies to the rest; on PUT /v1/ads/{adId} omitted keys keep the creative's current value. Send OPT_OUT to switch an enhancement off.
 
+        An unknown name is a 400 when creating (`invalid_field_value` on `creativeFeatures`) and when editing (`platform_api_error`). The list inside Meta's own message is incomplete: the [creative enhancements guide](https://docs.zernio.com/platforms/meta-ads/creatives#advantage-creative-enhancements) has the names Meta accepts.
+
+        `music` is not one of them (send `music_generation` or `audio`), nor is `translate_text` (`text_translation`).
+
         auto_promotion_tag is an Advantage+ enhancement, not the Ads Manager Promotion setting. The deprecated standard_enhancements bundle (subcode 3858504) is a 400 before any Meta call. So is multi_advertiser: set multi-advertiser ads with the top-level multiAdvertiser field when creating an ad or a standalone creative.
       example: { auto_promotion_tag: OPT_IN }
     MetaPromotion:
@@ -31485,8 +31491,8 @@ components:
         contactName: { type: string }
         contactEmail: { type: [string, "null"], description: 'Contact email for the application, defaulting to the workspace email when omitted; null when neither is available.' }
         contactEmailVerified: { type: boolean }
-        contactEmailVerificationSentAt: { type: [string, "null"], description: 'When the latest confirmation code was sent (ISO 8601). Null once the email is confirmed.' }
-        contactEmailVerificationExpiresAt: { type: [string, "null"], description: 'When the latest confirmation code expires (ISO 8601). Null once the email is confirmed.' }
+        contactEmailVerificationSentAt: { type: [string, "null"], description: 'Legacy field; always null for new enrollments (no email verification code is sent).' }
+        contactEmailVerificationExpiresAt: { type: [string, "null"], description: 'Legacy field; always null for new enrollments (no email verification code is sent).' }
         contactPhone: { type: [string, "null"] }
         registeredAddress: { type: [string, "null"], description: 'The registered address. Null when none was sent; the workspace''s billing address stands in.' }
         registrationDocumentUploaded: { type: boolean, description: 'Whether the company registration document is on file.' }
@@ -35617,15 +35623,15 @@ webhooks:
       operationId: onManagedAdsApplicationNeedsInfo
       summary: Application needs info event
       description: |
-        An application waits on the business: `application.needs` lists what. `confirm_contact_email`: type the 6-digit code Zernio emailed to the contact address. `answer_review_question`: the review asks one more detail (`reason` is the question); answer it with `POST /v1/ads/managed/enrollment/info-answer`.
+        An application waits on the business: `application.needs` lists what (`answer_review_question`: answer `reason` with `POST /v1/ads/managed/enrollment/info-answer`). Email verification codes are retired: `confirm_contact_email` is a legacy value no longer emitted, and verify/resend endpoints are deprecated no-ops that never send a code.
 
         ### When it fires
 
-        When the application is submitted or its contact email changed and the code was sent. A new code (a changed email) fires again. Each event comes from the one place its state changes, and is sent once per state.
+        When Zernio's review asks the business for more information. Each event comes from the one place its state changes, and is sent once per state.
 
         ### Deduplication
 
-        The event `id` follows the application and the code it waits on. Deduplicate on it.
+        The event `id` follows the application and the request it waits on. Deduplicate on it.
       tags: [Webhook Events]
       requestBody:
         required: true
@@ -35643,11 +35649,11 @@ webhooks:
                 platformAdAccountId: null
                 accountId: null
                 profileId: null
-                reason: 'Confirm the contact email: type the 6-digit code Zernio emailed to it. The application is checked once it is confirmed.'
+                reason: 'Please confirm how your brand name relates to the legal entity on file.'
                 application:
-                  status: awaiting_email_verification
+                  status: pending
                   legalName: Acme Coffee Ltd
-                  needs: [confirm_contact_email]
+                  needs: [answer_review_question]
                   decidedAt: null
       responses:
         '200':
@@ -59623,7 +59629,9 @@ paths:
       x-platforms: [meta, google]
       summary: Open an ad account by Zernio
       description: |
-        "Create an ad account with Zernio": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your balance. USD only. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+        "Create an ad account with Zernio": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your USD balance. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+
+        Accounts default to `USD`. Workspaces enabled for multi-currency can also open `EUR` or `GBP` accounts (immutable after creation, settled against your USD balance at 0% pass-through using the locked daily ECB reference rate).
 
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
@@ -59657,16 +59665,17 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [profileId, timeZone]
               properties:
-                profileId: { type: string, description: 'The profile to open the account in.' }
-                timeZone: { type: string, maxLength: 64, description: 'IANA time zone of the account, for example `Europe/Madrid`. Days of spend are counted in it.' }
-                enrollmentId: { type: string, description: 'The business the account is for: the `id` of one of the workspace''s applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when the workspace has one business.' }
+                profileId: { type: string, description: 'Optional: the profile to open the account in. Defaults to the business''s linked profile, or creates one for the enrollment when missing.' }
+                timeZone: { type: string, maxLength: 64, description: 'Optional: IANA time zone of the account, for example `Europe/Madrid`. Derived from the business''s country and registered address when omitted.' }
+                currency: { type: string, enum: [USD, EUR, GBP], default: USD, description: 'ISO 4217 account currency (`USD`, `EUR`, or `GBP`). Immutable after creation. `EUR` and `GBP` require multi-currency enablement on the workspace and settle against your USD balance at 0% pass-through daily ECB reference rates.' }
+                enrollmentId: { type: string, description: 'The business the account is for: the `id` of one of the workspace''s applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when it can be resolved from the workspace, `profileId`, `website` or `customerLegalName`.' }
+                website: { type: string, format: uri, maxLength: 300, description: 'Optional: resolves the business by website domain when `enrollmentId` is omitted.' }
                 customerLegalName: { type: string, maxLength: 200, description: 'The legal name of the business the ads are for. Without `enrollmentId`, it picks the business whose legal name matches exactly (case, punctuation and legal suffix aside). Required before the workspace has applied.' }
                 name: { type: string, maxLength: 100, description: 'The account''s name.' }
                 endAdvertiserId: { type: string, pattern: '^[1-9]\d*$', description: 'Meta: the numeric id of your Facebook Page the ads are for.' }
                 dsaPayor: { type: string, maxLength: 200, description: 'Meta: who pays for the ads, as the EU Digital Services Act asks.' }
-                alertEmail: { type: string, format: email, description: 'Where account alerts are emailed.' }
+                alertEmail: { type: string, format: email, description: 'Where account alerts are emailed. Defaults to the workspace billing email when omitted.' }
       responses:
         '201':
           description: The account is open
@@ -122911,7 +122920,7 @@ paths:
                         type: [object, "null"]
                         description: 'The application. Null before applying.'
                         properties:
-                          status: { type: string, enum: [awaiting_email_verification, pending, approved, rejected], description: '`awaiting_email_verification` until the code emailed to the contact email is confirmed, as `GET /v1/ads/managed/enrollment` says.' }
+                          status: { type: string, enum: [awaiting_email_verification, pending, approved, rejected], description: '`approved` when the checks passed, `pending` while Zernio reviews it, or `rejected` with `reason`. `awaiting_email_verification` is a legacy status only; no email verification code is sent or required.' }
                           reason: { type: [string, "null"] }
                           legalName: { type: string }
                           feeAcceptedAt: { type: string, format: date-time }
@@ -123035,7 +123044,7 @@ paths:
                   currency: { type: string, enum: [usd, eur] }
                   from: { type: string, format: date-time }
                   to: { type: string, format: date-time }
-                  feeBps: { type: integer, description: 'The Zernio fee on media spend, in basis points.' }
+                  feeBps: { type: integer, description: 'The Zernio fee on media spend, in basis points. Current managed ad spend has no platform fee.' }
                   spendCents: { type: integer, description: 'Media spend charged in the period.' }
                   feeCents: { type: integer, description: 'Zernio fee charged in the period.' }
                   accounts:

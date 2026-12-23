@@ -26738,9 +26738,11 @@ class ListManagedAdAccountsResponse(TypedDict, total=False):
 
 class OpenManagedAdAccountBody(TypedDict, total=False):
     platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
-    profileId: Required[str]
-    timeZone: Required[str]
+    profileId: str
+    timeZone: str
+    currency: Literal["USD", "EUR", "GBP"]
     enrollmentId: str
+    website: str
     customerLegalName: str
     name: str
     endAdvertiserId: str

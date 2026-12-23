@@ -3340,9 +3340,11 @@ def register_generated_tools(mcp, _get_client):
     )
     def ad_accounts_create_zernio_managed_ad_account(
         platform: Literal["metaads", "googleads"],
-        profile_id: str,
-        time_zone: str,
+        profile_id: str | None = None,
+        time_zone: str | None = None,
+        currency: Literal["USD", "EUR", "GBP"] = "USD",
         enrollment_id: str | None = None,
+        website: str | None = None,
         customer_legal_name: str | None = None,
         name: str | None = None,
         end_advertiser_id: str | None = None,
@@ -3352,29 +3354,29 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Open an ad account by Zernio
 
-        \"Create an ad account with Zernio\": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your balance. USD only. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+        \"Create an ad account with Zernio\": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your USD balance. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+
+        Accounts default to `USD`. Workspaces enabled for multi-currency can also open `EUR` or `GBP` accounts (immutable after creation, settled against your USD balance at 0% pass-through using the locked daily ECB reference rate).
 
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
-        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the business's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
-
-        On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
-
-        A ...
+        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the business's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its ...
 
         Platforms (the platform parameter takes): metaads, googleads
 
         Args:
             platform: (required)
-            profile_id: The profile to open the account in. (required)
-            time_zone: IANA time zone of the account, for example `Europe/Madrid`. Days of spend are counted in it. (required)
-            enrollment_id: The business the account is for: the `id` of one of the workspace's applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when the workspace has one business.
+            profile_id: Optional: the profile to open the account in. Defaults to the business's linked profile, or creates one for the enrollment when missing.
+            time_zone: Optional: IANA time zone of the account, for example `Europe/Madrid`. Derived from the business's country and registered address when omitted.
+            currency: ISO 4217 account currency (`USD`, `EUR`, or `GBP`). Immutable after creation. `EUR` and `GBP` require multi-currency enablement on the workspace and settle against your USD balance at 0% pass-through daily ECB reference rates.
+            enrollment_id: The business the account is for: the `id` of one of the workspace's applications (`GET /v1/ads/managed/enrollment`, `enrollments`). Optional when it can be resolved from the workspace, `profileId`, `website` or `customerLegalName`.
+            website: Optional: resolves the business by website domain when `enrollmentId` is omitted.
             customer_legal_name: The legal name of the business the ads are for. Without `enrollmentId`, it picks the business whose legal name matches exactly (case, punctuation and legal suffix aside). Required before the workspace has applied.
             name: The account's name.
             end_advertiser_id: Meta: the numeric id of your Facebook Page the ads are for.
             dsa_payor: Meta: who pays for the ads, as the EU Digital Services Act asks.
-            alert_email: Where account alerts are emailed.
+            alert_email: Where account alerts are emailed. Defaults to the workspace billing email when omitted.
             idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
         client = _get_client()
         try:
@@ -3382,7 +3384,9 @@ def register_generated_tools(mcp, _get_client):
                 platform=platform,
                 profile_id=profile_id,
                 time_zone=time_zone,
+                currency=currency,
                 enrollment_id=enrollment_id,
+                website=website,
                 customer_legal_name=customer_legal_name,
                 name=name,
                 end_advertiser_id=end_advertiser_id,
