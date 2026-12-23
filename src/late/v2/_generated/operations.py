@@ -3587,6 +3587,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateWorkspaceAdChangeApproval": OperationSpec(
         method="PATCH", path="/workspaces/{workspaceId}/ad-change-approval"
     ),
+    "getWorkspaceManagedAdsWhiteLabel": OperationSpec(
+        method="GET", path="/workspaces/{workspaceId}/managed-ads-white-label"
+    ),
+    "updateWorkspaceManagedAdsWhiteLabel": OperationSpec(
+        method="PATCH", path="/workspaces/{workspaceId}/managed-ads-white-label"
+    ),
     "getWorkspaceNotificationSettings": OperationSpec(
         method="GET", path="/workspaces/{workspaceId}/notification-settings"
     ),

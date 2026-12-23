@@ -43424,6 +43424,64 @@ class WorkspacesNamespace:
             ),
         )
 
+    def get_workspace_managed_ads_white_label(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceManagedAdsWhiteLabelResponse:
+        return cast(
+            "t.GetWorkspaceManagedAdsWhiteLabelResponse",
+            self._transport.send(
+                operation_id="getWorkspaceManagedAdsWhiteLabel",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    async def aget_workspace_managed_ads_white_label(
+        self, *, workspace_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetWorkspaceManagedAdsWhiteLabelResponse:
+        return cast(
+            "t.GetWorkspaceManagedAdsWhiteLabelResponse",
+            await self._transport.asend(
+                operation_id="getWorkspaceManagedAdsWhiteLabel",
+                path={"workspaceId": workspace_id},
+                options=options,
+            ),
+        )
+
+    def update_workspace_managed_ads_white_label(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceManagedAdsWhiteLabelBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceManagedAdsWhiteLabelResponse:
+        return cast(
+            "t.UpdateWorkspaceManagedAdsWhiteLabelResponse",
+            self._transport.send(
+                operation_id="updateWorkspaceManagedAdsWhiteLabel",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_workspace_managed_ads_white_label(
+        self,
+        *,
+        workspace_id: str,
+        body: t.UpdateWorkspaceManagedAdsWhiteLabelBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateWorkspaceManagedAdsWhiteLabelResponse:
+        return cast(
+            "t.UpdateWorkspaceManagedAdsWhiteLabelResponse",
+            await self._transport.asend(
+                operation_id="updateWorkspaceManagedAdsWhiteLabel",
+                path={"workspaceId": workspace_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_workspace_notification_settings(
         self, *, workspace_id: str, **options: Unpack[CallOptions]
     ) -> t.GetWorkspaceNotificationSettingsResponse:
