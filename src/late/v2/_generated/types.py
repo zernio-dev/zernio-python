@@ -4798,6 +4798,13 @@ class AdAccountAdRequestCreativesItem(TypedDict, total=False):
     )
 
 
+class AdAccountAdRequestShopping(TypedDict, total=False):
+    merchantId: Required[str]
+    feedLabel: str
+    priority: Literal["low", "medium", "high"]
+    localProducts: bool
+
+
 class AdAccountAdRequest(TypedDict, total=False):
     countries: list[str]
     countryGroups: list[
@@ -4928,7 +4935,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     optimizeCardOrder: bool
     audienceId: str
     devices: list[Literal["MOBILE", "DESKTOP", "TABLET", "CONNECTED_TV"]]
-    campaignType: Literal["display", "search", "pmax", "demand_gen"]
+    campaignType: Literal["display", "search", "pmax", "demand_gen", "shopping"]
     locationTargetingType: Literal["presence", "presence_or_interest"]
     assetGroup: AdAccountAdRequestAssetGroup
     merchantCenter: AdAccountAdRequestMerchantCenter
@@ -4987,6 +4994,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     authorizationCategory: Literal[
         "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
     ]
+    shopping: AdAccountAdRequestShopping
 
 
 class LeadFormRequestOption1QuestionsItemOptionsItem(TypedDict, total=False):
@@ -5464,6 +5472,37 @@ class AdAccountMessagingAdRequest(TypedDict, total=False):
         "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
     ]
     instagramAccountId: str
+
+
+class AdAccountYoutubeAdRequest(TypedDict, total=False):
+    youtubeVideoId: Required[str]
+    linkUrl: Required[str]
+    businessName: Required[str]
+    logoUrl: Required[str]
+    headlines: Required[list[str]]
+    longHeadlines: list[str]
+    descriptions: Required[list[str]]
+    budgetAmount: Required[float]
+    name: str
+    placements: list[Literal["youtube_in_stream", "youtube_in_feed", "youtube_shorts"]]
+    countries: list[str]
+    regions: list[AdAccountAdRequestRegionsItem]
+    cities: list[AdAccountAdRequestRegionsItem]
+    zips: list[AdAccountAdRequestZipsItem]
+    metros: list[AdAccountAdRequestZipsItem]
+    languages: list[str]
+    locationTargetingType: Literal["presence", "presence_or_interest"]
+    audience: AdAccountAdRequestDemandGenAudience
+    startDate: str
+    endDate: str
+    bidStrategy: Literal[
+        "LOWEST_COST_WITHOUT_CAP",
+        "LOWEST_COST_WITH_BID_CAP",
+        "COST_CAP",
+        "LOWEST_COST_WITH_MIN_ROAS",
+    ]
+    bidAmount: float
+    roasAverageFloor: float
 
 
 class AdAccountCampaignRequest(TypedDict, total=False):
@@ -42679,6 +42718,9 @@ CreateAdAccountMessagingAdResponse: TypeAlias = AdMessagingJob | AdChange
 ValidateAdAccountMessagingAdQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ValidateAdAccountMessagingAdBody: TypeAlias = AdAccountMessagingAdRequest
 ValidateAdAccountMessagingAdResponse: TypeAlias = ValidateAdAccountCreativeResponse
+CreateAdAccountYoutubeAdQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountYoutubeAdBody: TypeAlias = AdAccountYoutubeAdRequest
+CreateAdAccountYoutubeAdResponse: TypeAlias = AdCreateJob | AdChange
 GetConnectionMetaCampaignResponse: TypeAlias = ConnectionMetaCampaign
 GetConnectionMetaAdSetQuery: TypeAlias = GetConnectionMetaCampaignQuery
 GetConnectionMetaAdSetResponse: TypeAlias = ConnectionMetaAdSet
@@ -43890,6 +43932,7 @@ __all__ = [
     "AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail",
     "AdAccountAdRequestPromotedObject",
     "AdAccountAdRequestRegionsItem",
+    "AdAccountAdRequestShopping",
     "AdAccountAdRequestSitelinksItem",
     "AdAccountAdRequestSmartTargeting",
     "AdAccountAdRequestStructuredSnippetsItem",
@@ -43930,6 +43973,7 @@ __all__ = [
     "AdAccountStatusChangedWebhook",
     "AdAccountStatusChangedWebhookData",
     "AdAccountStatusChangedWebhookDataObjectOption2",
+    "AdAccountYoutubeAdRequest",
     "AdAlert",
     "AdAlertEntity",
     "AdAudience",
@@ -45004,6 +45048,9 @@ __all__ = [
     "CreateAdAccountVideoBody",
     "CreateAdAccountVideoQuery",
     "CreateAdAccountVideoResponse",
+    "CreateAdAccountYoutubeAdBody",
+    "CreateAdAccountYoutubeAdQuery",
+    "CreateAdAccountYoutubeAdResponse",
     "CreateAdChangeConfirmationsBody",
     "CreateAdChangeConfirmationsResponse",
     "CreateAdChangeDiscardsBody",

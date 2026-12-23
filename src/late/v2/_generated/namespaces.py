@@ -20127,6 +20127,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_youtube_ad(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountYoutubeAdQuery | None = None,
+        body: t.CreateAdAccountYoutubeAdBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountYoutubeAdResponse:
+        return cast(
+            "t.CreateAdAccountYoutubeAdResponse",
+            self._transport.send(
+                operation_id="createAdAccountYoutubeAd",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_youtube_ad(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountYoutubeAdQuery | None = None,
+        body: t.CreateAdAccountYoutubeAdBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountYoutubeAdResponse:
+        return cast(
+            "t.CreateAdAccountYoutubeAdResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountYoutubeAd",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_connection_ad_accounts(
         self,
         *,

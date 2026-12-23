@@ -1479,6 +1479,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "validateAdAccountMessagingAd": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/messaging-ads/validations"
     ),
+    "createAdAccountYoutubeAd": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/youtube-ads",
+        idempotency_required=True,
+        job=True,
+    ),
     "listConnectionAdAccounts": OperationSpec(
         method="GET", path="/accounts/{accountId}/ad-accounts"
     ),
