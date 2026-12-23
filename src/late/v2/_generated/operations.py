@@ -1710,6 +1710,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getCampaignBidding": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/bidding"
     ),
+    "listCampaignExclusions": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/exclusions", cursor="query"
+    ),
+    "updateCampaignExclusions": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/exclusions"
+    ),
     "listCampaignNegativeKeywordLists": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/negative-keyword-lists"
     ),

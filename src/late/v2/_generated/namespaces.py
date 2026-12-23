@@ -22667,6 +22667,112 @@ class AdsNamespace:
             ),
         )
 
+    def list_campaign_exclusions(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCampaignExclusionsResponse:
+        return cast(
+            "t.ListCampaignExclusionsResponse",
+            self._transport.send(
+                operation_id="listCampaignExclusions",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_campaign_exclusions(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListCampaignExclusionsResponse:
+        return cast(
+            "t.ListCampaignExclusionsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignExclusions",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_campaign_exclusions_all(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListCampaignExclusionsItem]:
+        return cast(
+            "Iterator[t.ListCampaignExclusionsItem]",
+            self._transport.paginate(
+                operation_id="listCampaignExclusions",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_campaign_exclusions_all(
+        self,
+        *,
+        campaign_id: str,
+        query: t.ListCampaignExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListCampaignExclusionsItem]:
+        return cast(
+            "AsyncIterator[t.ListCampaignExclusionsItem]",
+            self._transport.apaginate(
+                operation_id="listCampaignExclusions",
+                path={"campaignId": campaign_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_campaign_exclusions(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignExclusionsQuery | None = None,
+        body: t.UpdateCampaignExclusionsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignExclusionsResponse:
+        return cast(
+            "t.UpdateCampaignExclusionsResponse",
+            self._transport.send(
+                operation_id="updateCampaignExclusions",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_exclusions(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignExclusionsQuery | None = None,
+        body: t.UpdateCampaignExclusionsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignExclusionsResponse:
+        return cast(
+            "t.UpdateCampaignExclusionsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignExclusions",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_campaign_negative_keyword_lists(
         self, *, campaign_id: str, **options: Unpack[CallOptions]
     ) -> t.ListCampaignNegativeKeywordListsResponse:
