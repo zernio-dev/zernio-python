@@ -6954,6 +6954,7 @@ class ManagedAdAccountResource(TypedDict, total=False):
     profileId: Required[str | None]
     platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
     name: Required[str]
+    currency: Required[str]
     platformAdAccountId: Required[str | None]
     status: Required[str]
     createdAt: Required[str]
@@ -7036,11 +7037,13 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
     profileId: Required[str | None]
     platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
     name: Required[str]
+    currency: Required[str]
     platformAdAccountId: Required[str | None]
     status: Required[str]
     pause: Required[ManagedAdBudgetAccountsItemPauseOption1 | None]
     monthlyCapCents: Required[int | None]
     spendMonthCents: Required[int]
+    nativeSpendMonthCents: int
     resumedAt: Required[str | None]
     createdAt: Required[str]
     conversions: Required[
@@ -7109,6 +7112,10 @@ class ManagedAdSpendStatementAccountsItemDaysItem(TypedDict, total=False):
     feeCents: Required[int]
     final: Required[bool]
     heldSpendCents: int
+    accountCurrency: str
+    nativeSpendCents: int
+    fxRate: float
+    fxRateDate: str
 
 
 class ManagedAdSpendStatementAccountsItem(TypedDict, total=False):
@@ -7116,6 +7123,8 @@ class ManagedAdSpendStatementAccountsItem(TypedDict, total=False):
     enrollmentId: Required[str | None]
     spendCents: Required[int]
     feeCents: Required[int]
+    accountCurrency: str
+    nativeSpendCents: int
     days: Required[list[ManagedAdSpendStatementAccountsItemDaysItem]]
 
 

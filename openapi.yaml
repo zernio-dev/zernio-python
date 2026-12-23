@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.72802"
+  version: "1.20261223.75704"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -122941,7 +122941,7 @@ paths:
                         items:
                           allOf:
                             - type: object
-                              required: [id, accountId, profileId, platform, name, platformAdAccountId, status, pause, monthlyCapCents, spendMonthCents, resumedAt, createdAt, conversions, transition]
+                              required: [id, accountId, profileId, platform, name, currency, platformAdAccountId, status, pause, monthlyCapCents, spendMonthCents, resumedAt, createdAt, conversions, transition]
                               properties:
                                 id: { type: string, description: 'The ad account by Zernio''s id (`managedAdAccountId`).' }
                                 enrollmentId: { type: [string, "null"], description: 'The business (application) the account was opened for.' }
@@ -122949,6 +122949,7 @@ paths:
                                 profileId: { type: [string, "null"] }
                                 platform: { type: string, enum: [metaads, googleads] }
                                 name: { type: string }
+                                currency: { type: string, description: 'Account billing currency (`USD`, `EUR`, or `GBP`).' }
                                 platformAdAccountId: { type: [string, "null"] }
                                 status: { $ref: '#/components/schemas/ManagedAdAccountStatus' }
                                 pause:
@@ -122957,8 +122958,9 @@ paths:
                                   properties:
                                     reason: { type: string, enum: [budget, monthly_limit, fleet_limit, instant_ramp, charge_failed, policy, paused_by_you, paused_by_api, suspended, verification_deadline, verification_failed] }
                                     message: { type: string }
-                                monthlyCapCents: { type: [integer, "null"], description: 'Your own monthly cap on the account, in cents. Null when none.' }
-                                spendMonthCents: { type: integer, description: 'The account''s media spend charged this calendar month (UTC), in cents.' }
+                                monthlyCapCents: { type: [integer, "null"], description: 'Your own monthly cap on the account, in USD cents. Null when none.' }
+                                spendMonthCents: { type: integer, description: 'The account''s media spend charged this calendar month (UTC), in USD cents.' }
+                                nativeSpendMonthCents: { type: integer, description: 'Non-USD accounts only: media spend charged this calendar month in the account''s native currency cents.' }
                                 resumedAt: { type: [string, "null"], format: date-time, description: 'When Zernio last switched the account''s campaigns back on after a pause.' }
                                 dailyBudgetLimit:
                                   type: [object, "null"]
@@ -123003,6 +123005,8 @@ paths:
       summary: Get the ad spend statement
       description: |
         What ad accounts by Zernio charged to your balance over `[from, to)`, media spend and the Zernio fee itemized apart, per account and per day.
+
+        Non-USD accounts (`EUR`, `GBP`) settle against your USD balance at 0% pass-through using the daily European Central Bank (ECB) reference rate locked on each day's first charge, and include `accountCurrency`, `nativeSpendCents`, `fxRate`, and `fxRateDate`.
 
         A day is `final` once the networks' late reporting is in; until then a true-up may still adjust it. Not a tax invoice: VAT was invoiced on the top-ups that funded the balance.
 
@@ -123068,6 +123072,8 @@ paths:
                         enrollmentId: { type: [string, "null"], description: 'The business the account was opened for.' }
                         spendCents: { type: integer }
                         feeCents: { type: integer }
+                        accountCurrency: { type: string, description: 'Non-USD accounts only: ISO 4217 currency of the ad account (`EUR` or `GBP`).' }
+                        nativeSpendCents: { type: integer, description: 'Non-USD accounts only: total media spend in the period in the account''s native currency cents.' }
                         days:
                           type: array
                           items:
@@ -123079,6 +123085,10 @@ paths:
                               feeCents: { type: integer }
                               final: { type: boolean, description: 'True once the charge will not move; false while a true-up may still adjust it.' }
                               heldSpendCents: { type: integer, description: 'Google: spend Google served above what can be billed so far. Cost above 2x the daily budget is never charged; other excess may be charged later in the month.' }
+                              accountCurrency: { type: string, description: 'Non-USD accounts only: ISO 4217 currency of the ad account (`EUR` or `GBP`).' }
+                              nativeSpendCents: { type: integer, description: 'Non-USD accounts only: cumulative day spend in the account''s native currency cents.' }
+                              fxRate: { type: number, description: 'Non-USD accounts only: locked daily ECB reference rate (USD per 1 unit of `accountCurrency`, 0% pass-through).' }
+                              fxRateDate: { type: string, format: date, description: 'Non-USD accounts only: ECB publication date in force on the day.' }
                   businesses:
                     type: array
                     description: 'The same charges added up per business (application): one balance pays for every business of the workspace.'
