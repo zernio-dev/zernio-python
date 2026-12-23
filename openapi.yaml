@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.33222"
+  version: "1.20261223.34442"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -31472,7 +31472,7 @@ components:
         status:
           type: string
           enum: [awaiting_email_verification, pending, approved, rejected]
-          description: '`awaiting_email_verification` until the code emailed to `contactEmail` is confirmed (`POST /v1/ads/managed/enrollment/verify-email`). Then `approved` when the checks passed, or `pending` while Zernio reviews it. `rejected` gives `decisionReason`.'
+          description: '`approved` when the checks passed, `pending` while Zernio reviews it, or `rejected` with `decisionReason`. `awaiting_email_verification` is a legacy status only.'
         review: { type: [string, "null"], enum: [automatic, person, null], description: 'While pending: `automatic` (the automatic check, usually a few minutes) or `person` (a person at Zernio, usually within a business day: for example a contact email at a public provider). Null once decided.' }
         entityType: { type: string, enum: [business, individual], description: 'Who applied: a business, or a person (a sole trader, for example).' }
         verifiesWithGoogle: { type: boolean, description: 'True when the applicant verifies their own identity at Google through a client link Zernio shares: an individual, or a sole trader who applied as a business. False otherwise: Zernio sets up the payments profile.' }
@@ -31483,7 +31483,7 @@ components:
         country: { type: string, description: 'Two-letter country code.' }
         currency: { type: string, description: 'Always `USD` for now.' }
         contactName: { type: string }
-        contactEmail: { type: string }
+        contactEmail: { type: [string, "null"], description: 'Contact email for the application, defaulting to the workspace email when omitted; null when neither is available.' }
         contactEmailVerified: { type: boolean }
         contactEmailVerificationSentAt: { type: [string, "null"], description: 'When the latest confirmation code was sent (ISO 8601). Null once the email is confirmed.' }
         contactEmailVerificationExpiresAt: { type: [string, "null"], description: 'When the latest confirmation code expires (ISO 8601). Null once the email is confirmed.' }
@@ -121855,21 +121855,19 @@ paths:
 
         One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
-        Unless the contact email is your own verified login, a 6-digit code is emailed to `contactEmail` and the application waits (`status: awaiting_email_verification`) until you send it to `POST /v1/ads/managed/enrollment/verify-email`.
-
-        The contact email must be on the website's domain to approve automatically. A clean application (tax id confirmed, contact email proven, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
+        No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
         Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
-        - A business (`entityType: business`, the default) sends its tax id (`vatId`). It can attach its registration document (`registrationDocumentKey`, uploaded with `POST /v1/ads/managed/enrollment/document`) for Google's advertiser verification.
-        - A person (`entityType: individual`, a sole trader for example) sends their full legal name as `legalName` and may leave `vatId` out (the application then waits for review). They send no document: Google verifies the person through a link Zernio shares later (`googleVerifications`).
+        - Only `legalName`, `website`, and `vatId` (tax ID) are required.
+        - When omitted, `entityType`, `country`, `industry`, `contactName`, and `contactEmail` are derived automatically from the VAT ID, website, and workspace.
+        - Consent is implied under the Terms of Service; documents are requested later via PATCH only if Google advertiser verification asks.
 
         ### Errors
 
-        - 400 `missing_required_field` on `vatId`: a business sends its VAT ID or EIN.
-        - 400 `missing_required_field` on `clientNote`: `applyingFor: client` needs a sentence on how you work with that client.
-        - 400 `invalid_field_value` on `industry`: a restricted industry (crypto, gambling, finance, health, weight loss, political, dating, adult, weapons, tobacco). Connect your own ad account instead.
-        - 400 `invalid_field_value` on `registrationDocumentKey`: sent with `entityType: individual`, or not an upload of this workspace that is in place (a PDF, JPEG or PNG of at most 10 MB).
+        - 400 `missing_required_field` on `vatId`: a tax ID (VAT ID or EIN) is required.
+        - 400 `missing_required_field` on `country`: `country` was omitted and could not be inferred from `vatId`, address, website ccTLD or workspace billing.
+        - 400 `invalid_field_value` on `country`: sanctioned/blocked country (Cuba, Iran, North Korea, Russia).
         - 402 `payment_method_required`: `switchBilling` needs a card first. Nothing changed; `details.switch` and `details.pricing` say so.
         - 409 `invalid_resource_state` (`details.reason: enrollment_exists`, with `details.enrollmentId`): the same business (same tax id, else same legal name and country) already applied or is approved.
         - 409 `invalid_resource_state` (`details.reason: application_not_approved`, with `details.enrollmentId`): rejected before. In a workspace with an approved business, only re-applying for a rejected business fails here; other businesses apply independently. Re-applications go through support.
@@ -121882,28 +121880,28 @@ paths:
           application/json:
             schema:
               type: object
-              required: [legalName, website, industry, country, contactName, contactEmail, acceptFee]
+              required: [legalName, website, vatId]
               properties:
-                entityType: { type: string, enum: [business, individual], default: business, description: 'Who applies: a `business`, or an `individual` (a sole trader, for example).' }
+                entityType: { type: string, enum: [business, individual], description: 'Optional: inferred from `legalName` and `contactName` when omitted (`business` by default).' }
                 profileId: { type: string, description: 'A profile of the workspace to link the business to (404 when it is not one).' }
                 legalName: { type: string, minLength: 2, maxLength: 200, description: 'The business''s registered name, or the person''s full legal name with `entityType: individual`.' }
                 website: { type: string, format: uri, maxLength: 300, description: 'The business''s website (http or https).' }
                 industry:
                   type: string
                   enum: [ecommerce, software, agency, professional_services, education, hospitality, local_services, media, real_estate, nonprofit, other, crypto, gambling, finance, health, weight_loss, political, dating, adult, weapons, tobacco]
-                  description: 'The business''s industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them.'
-                vatId: { type: string, minLength: 4, maxLength: 40, description: 'An EU VAT number (checked with VIES), or the business''s tax id elsewhere. Required of a business; optional with `entityType: individual`, where an application without it waits for review.' }
-                country: { type: string, minLength: 2, maxLength: 2, description: 'Two-letter country code of the business.' }
+                  description: 'Optional: inferred from the website when omitted. Network-certified verticals (`crypto`, `gambling`, `finance`, `health`) require Meta or Google advertiser certification before ad launch.'
+                vatId: { type: string, minLength: 4, maxLength: 40, description: 'Required: the business''s VAT ID, EIN, or national tax ID.' }
+                country: { type: string, minLength: 2, maxLength: 2, description: 'Optional: two-letter country code of the business. Derived from `vatId` prefix, address, website ccTLD or workspace billing when omitted.' }
                 currency: { type: string, enum: [USD], description: 'Only USD for now (the default).' }
-                contactName: { type: string, minLength: 2, maxLength: 120 }
-                contactEmail: { type: string, format: email, maxLength: 254, description: 'An address on the website''s domain. A code to confirm it is emailed to it.' }
-                contactPhone: { type: string, maxLength: 40 }
-                registeredAddress: { type: string, minLength: 10, maxLength: 500, description: 'The registered address. Defaults to the workspace''s billing address.' }
-                registrationDocumentKey: { type: string, maxLength: 200, description: 'A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`. A document of another kind, or issued in another country than `country`, is refused (400) unless it could not be read clearly.' }
+                contactName: { type: string, minLength: 2, maxLength: 120, description: 'Optional: defaults to the workspace owner''s name when omitted.' }
+                contactEmail: { type: string, format: email, maxLength: 254, description: 'Optional: defaults to the platform workspace''s own email when omitted.' }
+                contactPhone: { type: string, maxLength: 40, deprecated: true, description: 'Deprecated: optional and ignored. Phone numbers are not collected for enrollment.' }
+                registeredAddress: { type: string, minLength: 10, maxLength: 500, description: 'Optional: registered address. Defaults to the workspace''s billing address.' }
+                registrationDocumentKey: { type: string, maxLength: 200, deprecated: true, description: 'Deprecated: optional. Documents are requested later via PATCH only if Google advertiser verification asks.' }
                 brandName: { type: string, maxLength: 120, description: 'The brand or trading name the ads and the website show, when it differs from the legal name.' }
-                applyingFor: { type: string, enum: [own, client], description: '`own` for your own business, `client` when you apply for a client''s business (an agency or freelancer).' }
-                clientNote: { type: string, minLength: 10, maxLength: 500, description: 'Required with `applyingFor: client`: how you work with that client, in a sentence.' }
-                acceptFee: { type: boolean, description: 'Must be true to confirm that ad spend is charged to your balance at the amount the ad platforms bill.' }
+                applyingFor: { type: string, enum: [own, client], description: '`own` for your own business, `client` when you apply for a client''s business (an agency or platform).' }
+                clientNote: { type: string, minLength: 1, maxLength: 500, description: 'Optional: note on how an agency or platform works with the client (never required).' }
+                acceptFee: { type: boolean, deprecated: true, description: 'Deprecated: optional and ignored. Consent to pass-through ad spend billing is implied under the Terms of Service.' }
                 switchBilling: { type: boolean, description: 'True to switch a per-seat workspace to usage-based billing in the same request.' }
       responses:
         '201':
@@ -122002,6 +122000,7 @@ paths:
                 registeredAddress: { type: string, minLength: 10, maxLength: 500 }
                 registrationDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded company registration document.' }
                 representativeIdDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative.' }
+                sectorLicenceDocumentKey: { type: string, maxLength: 200, description: 'The `documentKey` of an uploaded sector licence or network certification for regulated verticals (pharma, online gambling, financial products, political ads). Await Zernio staff approval before launching ads.' }
       responses:
         '200':
           description: The updated application
@@ -122037,41 +122036,34 @@ paths:
     post:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
+      deprecated: true
       operationId: verifyManagedAdsContactEmail
       tags: [Ad Accounts]
       x-platforms: [meta, google]
-      summary: Confirm the application's contact email
+      summary: Deprecated no-op; email verification codes are no longer required
       description: |
-        Confirms the application's contact email with the 6-digit code emailed to it. A clean application is approved in the same call; otherwise it waits for Zernio's review (`pending`).
-
-        ### Errors
-
-        - 400 `invalid_field_value` on `code`: the code is wrong or expired. Ask for a new one with `POST /v1/ads/managed/enrollment/resend-verification`.
-        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-        - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
-        - 429 `too_many_attempts`: too many wrong codes. Ask for a new one.
+        Deprecated compatibility no-op. Email verification codes are no longer required or verified; accepts and ignores any body, mutates nothing, and returns `{ deprecated: true, sent: false, message }`.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
               type: object
-              required: [code]
-              properties:
-                code: { type: string, pattern: '^\d{6}$', description: 'The 6 digits from the confirmation email.' }
-                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
+              additionalProperties: true
       responses:
         '200':
-          description: The application, with the email confirmed
+          description: Deprecated no-op response (nothing verified)
           content:
             application/json:
               schema:
                 type: object
-                required: [enrollment]
+                required: [deprecated, sent, message]
                 properties:
-                  enrollment: { $ref: '#/components/schemas/ManagedAdsEnrollment' }
+                  deprecated: { type: boolean, description: 'Always true; email verification codes are no longer required.' }
+                  sent: { type: boolean, description: 'Always false; no email verification code is sent.' }
+                  message: { type: string, description: 'Explains that no email verification code is required and nothing was verified.' }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -122088,15 +122080,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: 'Code `invalid_resource_state`: no contact email is waiting to be confirmed.'
+          description: 'Compatibility response; email verification codes are no longer required.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429':
           description: |-
-            Code `too_many_attempts`: too many wrong codes. Ask for a new one.
-
-            Also sent when the request is over this API key's own request limit (see `ApiKeyRateLimited`): the body is then `ApiKeyRateLimitError`, with `Retry-After` and `X-RateLimit-*` headers.
+            Sent when the request is over this API key's own request limit (see `ApiKeyRateLimited`): the body is then `ApiKeyRateLimitError`, with `Retry-After` and `X-RateLimit-*` headers.
           content:
             application/json:
               schema:
@@ -122107,38 +122097,34 @@ paths:
     post:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
+      deprecated: true
       operationId: resendManagedAdsVerification
       tags: [Ad Accounts]
       x-platforms: [meta, google]
-      summary: Resend the contact email code
+      summary: Deprecated no-op; email verification codes are no longer sent
       requestBody:
         required: false
         content:
           application/json:
             schema:
               type: object
-              properties:
-                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
+              additionalProperties: true
       description: |
-        Sends a new confirmation code to the application's contact email. The previous code stops working.
-
-        ### Errors
-
-        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-        - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
-        - 429 `rate_limited`: once a minute, and at most 5 emails per application (then contact support).
+        Deprecated compatibility no-op. Email verification codes are no longer required or sent; accepts and ignores any body, mutates nothing, and returns `{ deprecated: true, sent: false, message }`.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
       responses:
         '200':
-          description: The application, with the new code's send and expiry times
+          description: Deprecated no-op response (no email sent)
           content:
             application/json:
               schema:
                 type: object
-                required: [enrollment]
+                required: [deprecated, sent, message]
                 properties:
-                  enrollment: { $ref: '#/components/schemas/ManagedAdsEnrollment' }
+                  deprecated: { type: boolean, description: 'Always true; email verification codes are no longer required.' }
+                  sent: { type: boolean, description: 'Always false; no email verification code is sent.' }
+                  message: { type: string, description: 'Explains that no email verification code is required and nothing was sent.' }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -122155,15 +122141,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: 'Code `invalid_resource_state`: no contact email is waiting to be confirmed.'
+          description: 'Compatibility response; email verification codes are no longer required.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '429':
           description: |-
-            Code `rate_limited`: wait a minute, or the 5 emails per application are used up.
-
-            Also sent when the request is over this API key's own request limit (see `ApiKeyRateLimited`): the body is then `ApiKeyRateLimitError`, with `Retry-After` and `X-RateLimit-*` headers.
+            Sent when the request is over this API key's own request limit (see `ApiKeyRateLimited`): the body is then `ApiKeyRateLimitError`, with `Retry-After` and `X-RateLimit-*` headers.
           content:
             application/json:
               schema:
@@ -122174,21 +122158,18 @@ paths:
     post:
       x-resource-group: "ads"
       x-oauth-scopes: ["ads:write"]
+      deprecated: true
       operationId: changeManagedAdsContactEmail
       tags: [Ad Accounts]
       x-platforms: [meta, google]
-      summary: Change the application's contact email
+      summary: Deprecated; update a pending application's contact email without sending a code
       description: |
-        Changes the contact email of an application still waiting for its email to be confirmed, and sends a new code to it.
-
-        The new email must be on the website's domain, or be your own verified login (which confirms it at once). Shares the resend limit: once a minute, 5 emails per application.
+        Deprecated. Updates the contact email on a pending application without sending any verification code or changing approval status.
 
         ### Errors
 
-        - 400 `invalid_field_value` on `contactEmail`: not on the website's domain, or already the contact email (ask for a new code instead).
         - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-        - 409 `invalid_resource_state`: the application is not waiting for its email to be confirmed.
-        - 429 `rate_limited`: wait a minute, or the 5 emails are used up.
+        - 409 `invalid_resource_state`: the application is no longer pending.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
       requestBody:
@@ -122200,10 +122181,10 @@ paths:
               required: [contactEmail]
               properties:
                 contactEmail: { type: string, format: email, maxLength: 254 }
-                enrollmentId: { type: string, description: 'Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
+                enrollmentId: { type: string, description: 'Which business to update (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.' }
       responses:
         '200':
-          description: The application with the new contact email
+          description: The application with the updated contact email (no code sent)
           content:
             application/json:
               schema:
@@ -122211,6 +122192,9 @@ paths:
                 required: [enrollment]
                 properties:
                   enrollment: { $ref: '#/components/schemas/ManagedAdsEnrollment' }
+                  deprecated: { type: boolean, description: 'Always true; email verification codes are no longer required.' }
+                  sent: { type: boolean, description: 'Always false; no email verification code is sent.' }
+                  message: { type: string, description: 'Explains that the contact email was updated and no email verification code was sent.' }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':

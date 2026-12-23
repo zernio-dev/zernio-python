@@ -6720,7 +6720,7 @@ class ManagedBusiness(TypedDict, total=False):
     country: Required[str]
     currency: Required[str]
     contactName: Required[str]
-    contactEmail: Required[str]
+    contactEmail: Required[str | None]
     contactEmailVerified: Required[bool]
     contactEmailVerificationSentAt: Required[str | None]
     contactEmailVerificationExpiresAt: Required[str | None]
@@ -6768,6 +6768,12 @@ class ManagedGoogleVerificationOption3(TypedDict, total=False):
     display: Required[Literal["documents_needed"]]
     needs: Required[list[Literal["representative_id", "registration_document"]]]
     deadline: Required[str | None]
+
+
+class DeprecatedEmailVerificationNoOp(TypedDict, total=False):
+    deprecated: Required[bool]
+    sent: Required[bool]
+    message: Required[str]
 
 
 class ManagedRegistryPrefillWebsiteOption1(TypedDict, total=False):
@@ -26647,44 +26653,42 @@ class CreateManagedBusinessBody(TypedDict, total=False):
     entityType: Literal["business", "individual"]
     legalName: Required[str]
     website: Required[str]
-    industry: Required[
-        Literal[
-            "ecommerce",
-            "software",
-            "agency",
-            "professional_services",
-            "education",
-            "hospitality",
-            "local_services",
-            "media",
-            "real_estate",
-            "nonprofit",
-            "other",
-            "crypto",
-            "gambling",
-            "finance",
-            "health",
-            "weight_loss",
-            "political",
-            "dating",
-            "adult",
-            "weapons",
-            "tobacco",
-        ]
+    industry: Literal[
+        "ecommerce",
+        "software",
+        "agency",
+        "professional_services",
+        "education",
+        "hospitality",
+        "local_services",
+        "media",
+        "real_estate",
+        "nonprofit",
+        "other",
+        "crypto",
+        "gambling",
+        "finance",
+        "health",
+        "weight_loss",
+        "political",
+        "dating",
+        "adult",
+        "weapons",
+        "tobacco",
     ]
-    vatId: str
-    country: Required[str]
+    vatId: Required[str]
+    country: str
     currency: Literal["USD"]
-    contactName: Required[str]
-    contactEmail: Required[str]
+    contactName: str
+    contactEmail: str
     contactPhone: str
     registeredAddress: str
     registrationDocumentKey: str
     brandName: str
     applyingFor: Literal["own", "client"]
     clientNote: str
-    acceptFee: Required[Literal[True]]
     profileId: str
+    acceptFee: bool
     taxCertificateKey: str
     companyNumber: str
     replaceOnSuspension: bool
@@ -26695,11 +26699,8 @@ class UpdateManagedBusinessBody(TypedDict, total=False):
     registeredAddress: str
     registrationDocumentKey: str
     representativeIdDocumentKey: str
+    sectorLicenceDocumentKey: str
     replaceOnSuspension: bool
-
-
-class ConfirmManagedBusinessEmailBody(TypedDict, total=False):
-    code: Required[str]
 
 
 class ChangeManagedBusinessContactEmailBody(TypedDict, total=False):
@@ -31836,11 +31837,19 @@ class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSe
     ]
 
 
+class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode(
+    TypedDict, total=False
+):
+    code: Required[str]
+
+
 class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2(
     TypedDict, total=False
 ):
     type: Required[Literal["pix_dynamic_code"]]
-    pix_dynamic_code: Required[ConfirmManagedBusinessEmailBody]
+    pix_dynamic_code: Required[
+        CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode
+    ]
 
 
 class CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption3(
@@ -40794,8 +40803,8 @@ ListManagedBusinessesItem: TypeAlias = ManagedBusiness
 CreateManagedBusinessResponse: TypeAlias = ManagedBusiness
 GetManagedBusinessResponse: TypeAlias = ManagedBusiness
 UpdateManagedBusinessResponse: TypeAlias = ManagedBusiness
-ConfirmManagedBusinessEmailResponse: TypeAlias = ManagedBusiness
-ResendManagedBusinessEmailCodeResponse: TypeAlias = ManagedBusiness
+ConfirmManagedBusinessEmailResponse: TypeAlias = DeprecatedEmailVerificationNoOp
+ResendManagedBusinessEmailCodeResponse: TypeAlias = DeprecatedEmailVerificationNoOp
 ChangeManagedBusinessContactEmailResponse: TypeAlias = ManagedBusiness
 AnswerManagedBusinessInfoRequestResponse: TypeAlias = ManagedBusiness
 LookupManagedAdsRegistryResponse: TypeAlias = ManagedRegistryPrefill
@@ -41510,9 +41519,9 @@ ClearWhatsAppConversationalAutomationResponse: TypeAlias = (
 EnableWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
 UpdateWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
 DisableWhatsAppCallingResponse: TypeAlias = GetWhatsAppCallingResponse
-VerifyWhatsAppCallerIdBody: TypeAlias = ConfirmManagedBusinessEmailBody
+VerifyWhatsAppCallerIdBody: TypeAlias = CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode
 VerifyWhatsAppCallerIdResponse: TypeAlias = StartWhatsAppCallerIdVerificationResponse
-VerifyWhatsAppVerificationCodeBody: TypeAlias = ConfirmManagedBusinessEmailBody
+VerifyWhatsAppVerificationCodeBody: TypeAlias = CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode
 ListWhatsAppGroupsQuery: TypeAlias = ListOAuthAppsQuery
 ListWhatsAppGroupsItem: TypeAlias = ListWhatsAppGroupsResponseDataItem
 UpdateWhatsAppGroupResponse: TypeAlias = GetWhatsAppGroupResponse
@@ -41545,7 +41554,7 @@ CreateBrandedCallingIdentityResponse: TypeAlias = BrandedCallingIdentity
 GetBrandedCallingIdentityResponse: TypeAlias = BrandedCallingIdentity
 UpdateBrandedCallingIdentityResponse: TypeAlias = BrandedCallingIdentity
 DeleteBrandedCallingIdentityResponse: TypeAlias = DeleteBusinessAgentFaqResponse
-VerifyBrandedCallingEmailBody: TypeAlias = ConfirmManagedBusinessEmailBody
+VerifyBrandedCallingEmailBody: TypeAlias = CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode
 VerifyBrandedCallingEmailResponse: TypeAlias = BrandedCallingIdentity
 AddBrandedCallingIdentityNumbersResponse: TypeAlias = (
     ListBrandedCallingIdentityNumbersResponse
@@ -41943,7 +41952,7 @@ CreateSupportRunResponse: TypeAlias = StartedSupportRunJob
 GetSupportRunResponse: TypeAlias = SupportRun
 CreateVerificationResponse: TypeAlias = CreatedVerification
 GetVerificationResponse: TypeAlias = Verification
-CreateVerificationCheckBody: TypeAlias = ConfirmManagedBusinessEmailBody
+CreateVerificationCheckBody: TypeAlias = CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode
 CreateVerificationCheckResponse: TypeAlias = VerificationCheck
 ListWorkspacesQuery: TypeAlias = ListOAuthAppsQuery
 ListWorkspacesItem: TypeAlias = Workspace
@@ -43206,7 +43215,6 @@ __all__ = [
     "CompletedMediaUpload",
     "ConfirmAdChangeResponse",
     "ConfirmBalanceTopUpResponse",
-    "ConfirmManagedBusinessEmailBody",
     "ConfirmManagedBusinessEmailResponse",
     "ConfirmPayoutBatchResponse",
     "ConnectImapMailboxBody",
@@ -44038,6 +44046,7 @@ __all__ = [
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1",
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption1Boleto",
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2",
+    "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption2PixDynamicCode",
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption3",
     "CreateWhatsAppTemplateBodyComponentsItemOption4ButtonsItemOption9PaymentSettingOption4",
     "CreateWhatsAppTemplateBodyComponentsItemOption5",
@@ -44339,6 +44348,7 @@ __all__ = [
     "DeletedResource",
     "DeletedReview",
     "DenyCreatorCampaignParticipantResponse",
+    "DeprecatedEmailVerificationNoOp",
     "DestinationBoard",
     "DestinationChannel",
     "DestinationConversionEvent",

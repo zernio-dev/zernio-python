@@ -1710,22 +1710,22 @@ class AdAccountsResource:
         self,
         legal_name: str,
         website: str,
-        industry: str,
-        country: str,
-        contact_name: str,
-        contact_email: str,
-        accept_fee: bool,
+        vat_id: str,
         *,
-        entity_type: str | None = "business",
+        entity_type: str | None = None,
         profile_id: str | None = None,
-        vat_id: str | None = None,
+        industry: str | None = None,
+        country: str | None = None,
         currency: str | None = None,
+        contact_name: str | None = None,
+        contact_email: str | None = None,
         contact_phone: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         brand_name: str | None = None,
         applying_for: str | None = None,
         client_note: str | None = None,
+        accept_fee: bool | None = None,
         switch_billing: bool | None = None,
     ) -> dict[str, Any]:
         """Apply for ad accounts by Zernio"""
@@ -1760,6 +1760,7 @@ class AdAccountsResource:
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
+        sector_licence_document_key: str | None = None,
     ) -> dict[str, Any]:
         """Add verification details to the application"""
         payload = self._build_body(
@@ -1768,41 +1769,23 @@ class AdAccountsResource:
                 "registeredAddress": registered_address,
                 "registrationDocumentKey": registration_document_key,
                 "representativeIdDocumentKey": representative_id_document_key,
+                "sectorLicenceDocumentKey": sector_licence_document_key,
             }
         )
         return self._client._patch("/v1/ads/managed/enrollment", data=payload)
 
-    def verify_managed_ads_contact_email(
-        self, code: str, *, enrollment_id: str | None = None
-    ) -> dict[str, Any]:
-        """Confirm the application's contact email"""
-        payload = self._build_body(
-            {
-                "code": code,
-                "enrollmentId": enrollment_id,
-            }
-        )
-        return self._client._post(
-            "/v1/ads/managed/enrollment/verify-email", data=payload
-        )
+    def verify_managed_ads_contact_email(self) -> dict[str, Any]:
+        """Deprecated no-op; email verification codes are no longer required"""
+        return self._client._post("/v1/ads/managed/enrollment/verify-email")
 
-    def resend_managed_ads_verification(
-        self, *, enrollment_id: str | None = None
-    ) -> dict[str, Any]:
-        """Resend the contact email code"""
-        payload = self._build_body(
-            {
-                "enrollmentId": enrollment_id,
-            }
-        )
-        return self._client._post(
-            "/v1/ads/managed/enrollment/resend-verification", data=payload
-        )
+    def resend_managed_ads_verification(self) -> dict[str, Any]:
+        """Deprecated no-op; email verification codes are no longer sent"""
+        return self._client._post("/v1/ads/managed/enrollment/resend-verification")
 
     def change_managed_ads_contact_email(
         self, contact_email: str, *, enrollment_id: str | None = None
     ) -> dict[str, Any]:
-        """Change the application's contact email"""
+        """Deprecated; update a pending application's contact email without sending a code"""
         payload = self._build_body(
             {
                 "contactEmail": contact_email,
@@ -3701,22 +3684,22 @@ class AdAccountsResource:
         self,
         legal_name: str,
         website: str,
-        industry: str,
-        country: str,
-        contact_name: str,
-        contact_email: str,
-        accept_fee: bool,
+        vat_id: str,
         *,
-        entity_type: str | None = "business",
+        entity_type: str | None = None,
         profile_id: str | None = None,
-        vat_id: str | None = None,
+        industry: str | None = None,
+        country: str | None = None,
         currency: str | None = None,
+        contact_name: str | None = None,
+        contact_email: str | None = None,
         contact_phone: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         brand_name: str | None = None,
         applying_for: str | None = None,
         client_note: str | None = None,
+        accept_fee: bool | None = None,
         switch_billing: bool | None = None,
     ) -> dict[str, Any]:
         """Apply for ad accounts by Zernio (async)"""
@@ -3751,6 +3734,7 @@ class AdAccountsResource:
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
+        sector_licence_document_key: str | None = None,
     ) -> dict[str, Any]:
         """Add verification details to the application (async)"""
         payload = self._build_body(
@@ -3759,41 +3743,25 @@ class AdAccountsResource:
                 "registeredAddress": registered_address,
                 "registrationDocumentKey": registration_document_key,
                 "representativeIdDocumentKey": representative_id_document_key,
+                "sectorLicenceDocumentKey": sector_licence_document_key,
             }
         )
         return await self._client._apatch("/v1/ads/managed/enrollment", data=payload)
 
-    async def averify_managed_ads_contact_email(
-        self, code: str, *, enrollment_id: str | None = None
-    ) -> dict[str, Any]:
-        """Confirm the application's contact email (async)"""
-        payload = self._build_body(
-            {
-                "code": code,
-                "enrollmentId": enrollment_id,
-            }
-        )
-        return await self._client._apost(
-            "/v1/ads/managed/enrollment/verify-email", data=payload
-        )
+    async def averify_managed_ads_contact_email(self) -> dict[str, Any]:
+        """Deprecated no-op; email verification codes are no longer required (async)"""
+        return await self._client._apost("/v1/ads/managed/enrollment/verify-email")
 
-    async def aresend_managed_ads_verification(
-        self, *, enrollment_id: str | None = None
-    ) -> dict[str, Any]:
-        """Resend the contact email code (async)"""
-        payload = self._build_body(
-            {
-                "enrollmentId": enrollment_id,
-            }
-        )
+    async def aresend_managed_ads_verification(self) -> dict[str, Any]:
+        """Deprecated no-op; email verification codes are no longer sent (async)"""
         return await self._client._apost(
-            "/v1/ads/managed/enrollment/resend-verification", data=payload
+            "/v1/ads/managed/enrollment/resend-verification"
         )
 
     async def achange_managed_ads_contact_email(
         self, contact_email: str, *, enrollment_id: str | None = None
     ) -> dict[str, Any]:
-        """Change the application's contact email (async)"""
+        """Deprecated; update a pending application's contact email without sending a code (async)"""
         payload = self._build_body(
             {
                 "contactEmail": contact_email,

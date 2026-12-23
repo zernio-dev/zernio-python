@@ -7116,6 +7116,9 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_create_managed_ads_enrollment(
         legal_name: str,
         website: str,
+        vat_id: str,
+        entity_type: Literal["business", "individual"] | None = None,
+        profile_id: str | None = None,
         industry: Literal[
             "ecommerce",
             "software",
@@ -7138,21 +7141,19 @@ def register_generated_tools(mcp, _get_client):
             "adult",
             "weapons",
             "tobacco",
-        ],
-        country: str,
-        contact_name: str,
-        contact_email: str,
-        accept_fee: bool,
-        entity_type: Literal["business", "individual"] = "business",
-        profile_id: str | None = None,
-        vat_id: str | None = None,
+        ]
+        | None = None,
+        country: str | None = None,
         currency: Literal["USD"] | None = None,
+        contact_name: str | None = None,
+        contact_email: str | None = None,
         contact_phone: str | None = None,
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         brand_name: str | None = None,
         applying_for: Literal["own", "client"] | None = None,
         client_note: str | None = None,
+        accept_fee: bool | None = None,
         switch_billing: bool | None = None,
     ) -> str:
         """Apply for ad accounts by Zernio
@@ -7161,32 +7162,33 @@ def register_generated_tools(mcp, _get_client):
 
         One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
-        Unless the contact email is your own verified login, a 6-digit code is emailed to `contactEmail` and the application waits (`status: awaiting_email_verification`) until you send it to `POST /v1/ads/managed/enrollment/verify-email`.
+        No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
-        The contact email must be on the website's domain to approve automatically. A clean application (tax id confirmed, contact email proven, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
+        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
-        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. ...
+        - Only `legalName`, `website`, and `vatId` (tax ID) are required.
+        - When omitted, `entityType`, ...
 
         Platforms: meta, google
 
         Args:
-            entity_type: Who applies: a `business`, or an `individual` (a sole trader, for example).
+            entity_type: Optional: inferred from `legalName` and `contactName` when omitted (`business` by default).
             profile_id: A profile of the workspace to link the business to (404 when it is not one).
             legal_name: The business's registered name, or the person's full legal name with `entityType: individual`. (required)
             website: The business's website (http or https). (required)
-            industry: The business's industry. `crypto`, `gambling`, `finance`, `health`, `weight_loss`, `political`, `dating`, `adult`, `weapons` and `tobacco` are refused (400): Meta and Google restrict them. (required)
-            vat_id: An EU VAT number (checked with VIES), or the business's tax id elsewhere. Required of a business; optional with `entityType: individual`, where an application without it waits for review.
-            country: Two-letter country code of the business. (required)
+            industry: Optional: inferred from the website when omitted. Network-certified verticals (`crypto`, `gambling`, `finance`, `health`) require Meta or Google advertiser certification before ad launch.
+            vat_id: Required: the business's VAT ID, EIN, or national tax ID. (required)
+            country: Optional: two-letter country code of the business. Derived from `vatId` prefix, address, website ccTLD or workspace billing when omitted.
             currency: Only USD for now (the default).
-            contact_name: (required)
-            contact_email: An address on the website's domain. A code to confirm it is emailed to it. (required)
-            contact_phone
-            registered_address: The registered address. Defaults to the workspace's billing address.
-            registration_document_key: A business only: the `documentKey` of its company registration document, uploaded with `POST /v1/ads/managed/enrollment/document`. A document of another kind, or issued in another country than `country`, is refused (400) unless it could not be read clearly.
+            contact_name: Optional: defaults to the workspace owner's name when omitted.
+            contact_email: Optional: defaults to the platform workspace's own email when omitted.
+            contact_phone: Deprecated: optional and ignored. Phone numbers are not collected for enrollment.
+            registered_address: Optional: registered address. Defaults to the workspace's billing address.
+            registration_document_key: Deprecated: optional. Documents are requested later via PATCH only if Google advertiser verification asks.
             brand_name: The brand or trading name the ads and the website show, when it differs from the legal name.
-            applying_for: `own` for your own business, `client` when you apply for a client's business (an agency or freelancer).
-            client_note: Required with `applyingFor: client`: how you work with that client, in a sentence.
-            accept_fee: Must be true to confirm that ad spend is charged to your balance at the amount the ad platforms bill. (required)
+            applying_for: `own` for your own business, `client` when you apply for a client's business (an agency or platform).
+            client_note: Optional: note on how an agency or platform works with the client (never required).
+            accept_fee: Deprecated: optional and ignored. Consent to pass-through ad spend billing is implied under the Terms of Service.
             switch_billing: True to switch a per-seat workspace to usage-based billing in the same request."""
         client = _get_client()
         try:
@@ -7227,6 +7229,7 @@ def register_generated_tools(mcp, _get_client):
         registered_address: str | None = None,
         registration_document_key: str | None = None,
         representative_id_document_key: str | None = None,
+        sector_licence_document_key: str | None = None,
     ) -> str:
         """Add verification details to the application
 
@@ -7248,7 +7251,8 @@ def register_generated_tools(mcp, _get_client):
             enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one.
             registered_address
             registration_document_key: The `documentKey` of an uploaded company registration document.
-            representative_id_document_key: The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative."""
+            representative_id_document_key: The `documentKey` of an uploaded photo ID (passport, ID card or driving licence) of the authorized representative.
+            sector_licence_document_key: The `documentKey` of an uploaded sector licence or network certification for regulated verticals (pharma, online gambling, financial products, political ads). Await Zernio staff approval before launching ads."""
         client = _get_client()
         try:
             response = client.ad_accounts.update_managed_ads_enrollment(
@@ -7256,6 +7260,7 @@ def register_generated_tools(mcp, _get_client):
                 registered_address=registered_address,
                 registration_document_key=registration_document_key,
                 representative_id_document_key=representative_id_document_key,
+                sector_licence_document_key=sector_licence_document_key,
             )
             return _format_response(response)
         except Exception as e:
@@ -7263,81 +7268,53 @@ def register_generated_tools(mcp, _get_client):
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Confirm the application's contact email",
+            title="Deprecated no-op; email verification codes are no longer required",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
         )
     )
-    def ad_accounts_verify_managed_ads_contact_email(
-        code: str, enrollment_id: str | None = None
-    ) -> str:
-        """Confirm the application's contact email
+    def ad_accounts_verify_managed_ads_contact_email() -> str:
+        """Deprecated no-op; email verification codes are no longer required
 
-        Confirms the application's contact email with the 6-digit code emailed to it. A clean application is approved in the same call; otherwise it waits for Zernio's review (`pending`).
-
-        ### Errors
-
-        - 400 `invalid_field_value` on `code`: the code is wrong or expired. Ask for a new one with `POST /v1/ads/managed/enrollment/resend-verification`.
-        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-        - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
-        - 429 `too_many_attempts`: too many wrong codes. Ask for a new one.
+        Deprecated compatibility no-op. Email verification codes are no longer required or verified; accepts and ignores any body, mutates nothing, and returns `{ deprecated: true, sent: false, message }`.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
-        Platforms: meta, google
-
-        Args:
-            code: The 6 digits from the confirmation email. (required)
-            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
+        Platforms: meta, google"""
         client = _get_client()
         try:
-            response = client.ad_accounts.verify_managed_ads_contact_email(
-                code=code, enrollment_id=enrollment_id
-            )
+            response = client.ad_accounts.verify_managed_ads_contact_email()
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Resend the contact email code",
+            title="Deprecated no-op; email verification codes are no longer sent",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
         )
     )
-    def ad_accounts_resend_managed_ads_verification(
-        enrollment_id: str | None = None,
-    ) -> str:
-        """Resend the contact email code
+    def ad_accounts_resend_managed_ads_verification() -> str:
+        """Deprecated no-op; email verification codes are no longer sent
 
-        Sends a new confirmation code to the application's contact email. The previous code stops working.
-
-        ### Errors
-
-        - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-        - 409 `invalid_resource_state`: no contact email is waiting to be confirmed.
-        - 429 `rate_limited`: once a minute, and at most 5 emails per application (then contact support).
+        Deprecated compatibility no-op. Email verification codes are no longer required or sent; accepts and ignores any body, mutates nothing, and returns `{ deprecated: true, sent: false, message }`.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
-        Platforms: meta, google
-
-        Args:
-            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
+        Platforms: meta, google"""
         client = _get_client()
         try:
-            response = client.ad_accounts.resend_managed_ads_verification(
-                enrollment_id=enrollment_id
-            )
+            response = client.ad_accounts.resend_managed_ads_verification()
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
 
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Change the application's contact email",
+            title="Deprecated; update a pending application's contact email without sending a code",
             readOnlyHint=False,
             destructiveHint=True,
             openWorldHint=True,
@@ -7346,18 +7323,14 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_change_managed_ads_contact_email(
         contact_email: str, enrollment_id: str | None = None
     ) -> str:
-        """Change the application's contact email
+        """Deprecated; update a pending application's contact email without sending a code
 
-        Changes the contact email of an application still waiting for its email to be confirmed, and sends a new code to it.
-
-        The new email must be on the website's domain, or be your own verified login (which confirms it at once). Shares the resend limit: once a minute, 5 emails per application.
+        Deprecated. Updates the contact email on a pending application without sending any verification code or changing approval status.
 
         ### Errors
 
-        - 400 `invalid_field_value` on `contactEmail`: not on the website's domain, or already the contact email (ask for a new code instead).
         - 400 `missing_required_field` on `enrollmentId` (`details.reason: enrollment_required`): several businesses qualify; send `enrollmentId`. `details.enrollments` lists them.
-        - 409 `invalid_resource_state`: the application is not waiting for its email to be confirmed.
-        - 429 `rate_limited`: wait a minute, or the 5 emails are used up.
+        - 409 `invalid_resource_state`: the application is no longer pending.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
 
@@ -7365,7 +7338,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             contact_email: (required)
-            enrollment_id: Which business, when several wait (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
+            enrollment_id: Which business to update (the `id` from `GET /v1/ads/managed/enrollment`, `enrollments`). Optional with one."""
         client = _get_client()
         try:
             response = client.ad_accounts.change_managed_ads_contact_email(

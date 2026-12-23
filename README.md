@@ -821,7 +821,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.assign_ad_account_user()` | Assign a user to an ad account |
 | `ad_accounts.assign_page_user()` | Assign a user to a Page |
 | `ad_accounts.attach_ad_label()` | Attach a Google Ads label |
-| `ad_accounts.change_managed_ads_contact_email()` | Change the application's contact email |
+| `ad_accounts.change_managed_ads_contact_email()` | Deprecated; update a pending application's contact email without sending a code |
 | `ad_accounts.check_managed_ad_account_page()` | Re-check the Page step now |
 | `ad_accounts.check_managed_merchant_center()` | Check the Merchant Center website now |
 | `ad_accounts.close_managed_ad_account()` | Close an ad account by Zernio |
@@ -846,14 +846,14 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 | `ad_accounts.remove_page_user()` | Remove a user from a Page |
 | `ad_accounts.replace_ad_negative_keyword_list_keywords()` | Replace negative list keywords |
 | `ad_accounts.reply_to_ad_comment()` | Reply to an ad comment |
-| `ad_accounts.resend_managed_ads_verification()` | Resend the contact email code |
+| `ad_accounts.resend_managed_ads_verification()` | Deprecated no-op; email verification codes are no longer sent |
 | `ad_accounts.resume_managed_ad_account()` | Resume an ad account by Zernio |
 | `ad_accounts.revoke_ad_account_user_invitation()` | Revoke a user access invitation |
 | `ad_accounts.set_managed_ad_account_monthly_cap()` | Set the monthly cap of an ad account by Zernio |
 | `ad_accounts.set_up_ad_account_billing()` | Set up ad account billing (monthly invoicing) |
 | `ad_accounts.start_managed_merchant_center()` | Set up Merchant Center for a Google ad account by Zernio |
 | `ad_accounts.stop_managed_ad_account_spend()` | Stop all ad spend on an ad account by Zernio |
-| `ad_accounts.verify_managed_ads_contact_email()` | Confirm the application's contact email |
+| `ad_accounts.verify_managed_ads_contact_email()` | Deprecated no-op; email verification codes are no longer required |
 | `ad_accounts.withdraw_ad_account_user_invitation_approval()` | Withdraw an invitation awaiting multi-party approval |
 
 ### Ad Audiences

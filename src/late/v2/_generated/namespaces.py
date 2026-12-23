@@ -11704,35 +11704,25 @@ class AdsNamespace:
         )
 
     def confirm_managed_business_email(
-        self,
-        *,
-        enrollment_id: str,
-        body: t.ConfirmManagedBusinessEmailBody,
-        **options: Unpack[CallOptions],
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
     ) -> t.ConfirmManagedBusinessEmailResponse:
         return cast(
             "t.ConfirmManagedBusinessEmailResponse",
             self._transport.send(
                 operation_id="confirmManagedBusinessEmail",
                 path={"enrollmentId": enrollment_id},
-                body=body,
                 options=options,
             ),
         )
 
     async def aconfirm_managed_business_email(
-        self,
-        *,
-        enrollment_id: str,
-        body: t.ConfirmManagedBusinessEmailBody,
-        **options: Unpack[CallOptions],
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
     ) -> t.ConfirmManagedBusinessEmailResponse:
         return cast(
             "t.ConfirmManagedBusinessEmailResponse",
             await self._transport.asend(
                 operation_id="confirmManagedBusinessEmail",
                 path={"enrollmentId": enrollment_id},
-                body=body,
                 options=options,
             ),
         )
