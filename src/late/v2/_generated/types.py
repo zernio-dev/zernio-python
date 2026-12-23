@@ -1334,6 +1334,7 @@ class ErrorErrorDetailsOption12(TypedDict, total=False):
     enrollments: list[ErrorErrorDetailsOption12EnrollmentsItem]
     fundingUrl: str
     requiredCents: float
+    minTopupCents: int
     planName: str
     current: float
     requiredScope: str
