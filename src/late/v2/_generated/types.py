@@ -16432,6 +16432,7 @@ class Message(TypedDict, total=False):
         ]
         | None
     )
+    deliveryChannel: str
     deliveredAt: str
     readAt: str
     sentAt: str
@@ -16978,6 +16979,7 @@ class MessageOutput(TypedDict, total=False):
         ]
         | None
     )
+    deliveryChannel: str
     deliveredAt: str
     readAt: str
     sentAt: str
@@ -36359,6 +36361,11 @@ class CreateConversationReadResponse(TypedDict, total=False):
     receiptSent: Required[bool]
 
 
+class CreateTypingIndicatorQuery(TypedDict, total=False):
+    accountId: str
+    durationSeconds: int
+
+
 class CreateThreadControlChangeBody(TypedDict, total=False):
     action: Required[Literal["release", "take", "pass", "request"]]
     target: Literal["ai_agent"]
@@ -42824,7 +42831,6 @@ GetMessengerContactQuery: TypeAlias = ListEmailSignaturesQuery
 GetMessengerContactResponse: TypeAlias = MessengerContact
 ListConversationMessagesItem: TypeAlias = MessageOutput
 CreateConversationReadQuery: TypeAlias = ListEmailSignaturesQuery
-CreateTypingIndicatorQuery: TypeAlias = ListEmailSignaturesQuery
 CreateTypingIndicatorResponse: TypeAlias = TypingIndicator
 CreateThreadControlChangeQuery: TypeAlias = ListEmailSignaturesQuery
 CreateThreadControlChangeResponse: TypeAlias = ThreadControlChange
