@@ -11994,20 +11994,28 @@ class AdsNamespace:
         )
 
     def get_managed_ad_budget(
-        self, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetManagedAdBudgetQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetManagedAdBudgetResponse:
         return cast(
             "t.GetManagedAdBudgetResponse",
-            self._transport.send(operation_id="getManagedAdBudget", options=options),
+            self._transport.send(
+                operation_id="getManagedAdBudget", query=query, options=options
+            ),
         )
 
     async def aget_managed_ad_budget(
-        self, **options: Unpack[CallOptions]
+        self,
+        *,
+        query: t.GetManagedAdBudgetQuery | None = None,
+        **options: Unpack[CallOptions],
     ) -> t.GetManagedAdBudgetResponse:
         return cast(
             "t.GetManagedAdBudgetResponse",
             await self._transport.asend(
-                operation_id="getManagedAdBudget", options=options
+                operation_id="getManagedAdBudget", query=query, options=options
             ),
         )
 
@@ -15387,6 +15395,30 @@ class AdsNamespace:
                 operation_id="startManagedAdAccountPageShare",
                 path={"managedAdAccountId": managed_ad_account_id},
                 body=body,
+                options=options,
+            ),
+        )
+
+    def cancel_managed_ad_account_page_share(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CancelManagedAdAccountPageShareResponse:
+        return cast(
+            "t.CancelManagedAdAccountPageShareResponse",
+            self._transport.send(
+                operation_id="cancelManagedAdAccountPageShare",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def acancel_managed_ad_account_page_share(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CancelManagedAdAccountPageShareResponse:
+        return cast(
+            "t.CancelManagedAdAccountPageShareResponse",
+            await self._transport.asend(
+                operation_id="cancelManagedAdAccountPageShare",
+                path={"managedAdAccountId": managed_ad_account_id},
                 options=options,
             ),
         )

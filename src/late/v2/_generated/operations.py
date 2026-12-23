@@ -1059,6 +1059,9 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/ads/managed-accounts/{managedAdAccountId}/page",
         idempotency_required=True,
     ),
+    "cancelManagedAdAccountPageShare": OperationSpec(
+        method="DELETE", path="/ads/managed-accounts/{managedAdAccountId}/page"
+    ),
     "getManagedAdAccountMerchantCenter": OperationSpec(
         method="GET", path="/ads/managed-accounts/{managedAdAccountId}/merchant-center"
     ),

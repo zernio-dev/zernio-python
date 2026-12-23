@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261222.233613"
+  version: "1.20261223.5714"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -14901,7 +14901,7 @@ components:
         from: { type: string, description: "Caller number (E.164)." }
         to: { type: string, description: "Callee number (E.164)." }
         forwardTo: { type: [string, "null"], description: "Destination the call was routed to (tel:/sip:/wss:), snapshotted at routing time." }
-        greeting: { type: [string, "null"], description: "Outbound PSTN only. Message spoken to the callee on answer, before the bridge." }
+        greeting: { type: [string, "null"], description: "Outbound PSTN only. Message spoken to the callee on answer." }
         status: { type: string, enum: [ringing, answered, ended, failed] }
         isVoicemail: { type: boolean, description: True when an inbound call went to voicemail. }
         amd: { type: boolean, description: Outbound answering-machine detection was requested for this call. }
@@ -59638,8 +59638,8 @@ paths:
         - 404 on `enrollmentId`: no such business in the workspace.
         - 409 `invalid_resource_state`: the business's application was rejected.
         - 404: the profile is not found, or the network is not offered.
-        - 409 `usage_billing_required`: the workspace pays per seat; ad accounts by Zernio are paid from the usage balance.
-        - 409: the profile has no workspace yet, or the workspace has no billing set up.
+        - 409 `usage_billing_required`: the workspace has a conflicting subscription (for example an active per-seat or Shopify plan); `details.action` explains the required next step. Workspaces without a conflicting subscription are switched automatically.
+        - 402 `workspace_billing_required`: the workspace has no billing account yet and the owner's free tier is already used on another workspace (free-tier workspaces are auto-provisioned).
 
         Answers 404 unless ad accounts by Zernio are enabled for the profile's workspace and the network (`platform`) is offered. Needs an owner or billing admin of the profile's workspace with access to every profile, through a full-access key or a signed-in session.
       parameters:
@@ -121747,6 +121747,36 @@ paths:
         - `googleVerifications`: one entry per Google ad account by Zernio. `display: documents_needed` lists the documents to upload (`needs`) before `deadline`; upload them with `POST /v1/ads/managed/enrollment/document`, then attach them with `PATCH /v1/ads/managed/enrollment`. `display: verify_with_google`: once Zernio shares Google's verification link (usually for an individual), verify at `link` before `deadline`.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
+      parameters:
+        - name: enrollmentId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only this business (enrollmentId).'
+        - name: accountId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only the business owning this account (matches managedAdAccountId or the connected ads accountId).'
+        - name: profileId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only businesses linked to this profile.'
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [awaiting_email_verification, pending, approved, rejected] }
+          description: 'Only businesses with this application status.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Opaque cursor from the previous response''s pagination.nextCursor.'
       responses:
         '200':
           description: The application and the verification follow-ups
@@ -121787,6 +121817,14 @@ paths:
                     type: object
                     properties:
                       registeredAddress: { type: [string, "null"], description: 'The workspace''s billing address, to suggest as the registered address. Null when there is none.' }
+                  pagination:
+                    type: object
+                    required: [nextCursor, hasMore]
+                    properties:
+                      nextCursor: { type: [string, "null"], description: 'Opaque cursor to pass as `cursor` for the next page, or null when no more records remain.' }
+                      hasMore: { type: boolean, description: 'True when more records follow this page.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
@@ -121828,7 +121866,7 @@ paths:
         - 402 `payment_method_required`: `switchBilling` needs a card first. Nothing changed; `details.switch` and `details.pricing` say so.
         - 409 `invalid_resource_state` (`details.reason: enrollment_exists`, with `details.enrollmentId`): the same business (same tax id, else same legal name and country) already applied or is approved.
         - 409 `invalid_resource_state` (`details.reason: application_not_approved`, with `details.enrollmentId`): rejected before. In a workspace with an approved business, only re-applying for a rejected business fails here; other businesses apply independently. Re-applications go through support.
-        - 409 `usage_billing_required`: the workspace pays per seat and `switchBilling` was not sent. `details.pricing` compares the plan with usage-based billing.
+        - 409 `usage_billing_required`: the workspace has a conflicting subscription (for example an active per-seat or Shopify plan) and `switchBilling` was not sent. Workspaces without a conflicting subscription are switched to usage-based billing automatically. `details.action` explains the required next step and `details.pricing` compares the plan with usage-based billing.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs an owner or billing admin with access to every profile, through a full-access key or a signed-in session.
       requestBody:
@@ -122587,10 +122625,30 @@ paths:
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and a role that manages the workspace's billing.
       parameters:
+        - name: accountId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only reviews for this account (matches managedAdAccountId or the connected ads accountId).'
+        - name: enrollmentId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only reviews for accounts belonging to this business (enrollmentId).'
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [pending, approved, rejected, paused] }
+          description: 'Only reviews with this status.'
         - name: limit
           in: query
           required: false
           schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Opaque cursor from the previous response''s pagination.nextCursor.'
       responses:
         '200':
           description: The reviews
@@ -122621,6 +122679,12 @@ paths:
                                 status: { type: string, enum: [pending, rejected] }
                                 reason: { type: [string, "null"] }
                                 submittedAt: { type: string, format: date-time }
+                  pagination:
+                    type: object
+                    required: [nextCursor, hasMore]
+                    properties:
+                      nextCursor: { type: [string, "null"], description: 'Opaque cursor to pass as `cursor` for the next page, or null when no more records remain.' }
+                      hasMore: { type: boolean, description: 'True when more records follow this page.' }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -122778,6 +122842,36 @@ paths:
         `accounts` lists only accounts in profiles you can see; the totals are the workspace's. A workspace with no billing set up yet answers `state: not_enrolled` with no accounts.
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
+      parameters:
+        - name: enrollmentId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only accounts belonging to this business (enrollmentId).'
+        - name: accountId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only this account (matches managedAdAccountId or the connected ads accountId).'
+        - name: profileId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only accounts in this profile.'
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/ManagedAdAccountStatus' }
+          description: 'Only accounts with this lifecycle status.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Opaque cursor from the previous response''s pagination.nextCursor.'
       responses:
         '200':
           description: The ad budget
@@ -122869,6 +122963,14 @@ paths:
                                     - type: "null"
                                 transition: { type: [string, "null"], enum: [switching_on, switching_off, null], description: 'Zernio is switching the account back on (`switching_on`: paused for the balance, now above `resumesAboveCents`) or off (`switching_off`: while its pause call runs). Set until the network confirms, a minute at most; read the budget again until it is null.' }
                             - $ref: '#/components/schemas/ManagedAdAccountState'
+                      pagination:
+                        type: object
+                        required: [nextCursor, hasMore]
+                        properties:
+                          nextCursor: { type: [string, "null"], description: 'Opaque cursor to pass as `cursor` for the next page, or null when no more records remain.' }
+                          hasMore: { type: boolean, description: 'True when more records follow this page.' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
@@ -122911,6 +123013,25 @@ paths:
           in: query
           required: false
           schema: { type: string, enum: [usd, eur], default: usd }
+        - name: enrollmentId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only charges for accounts belonging to this business (enrollmentId).'
+        - name: accountId
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Only charges for this account (matches managedAdAccountId or the connected ads accountId).'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+          description: 'Opaque cursor from the previous response''s pagination.nextCursor.'
       responses:
         '200':
           description: The statement
@@ -122962,6 +123083,12 @@ paths:
                   owedCurrency: { type: string, enum: [usd], description: 'Only with `currency: usd`.' }
                   owedCents: { type: integer, description: 'Only with `currency: usd`: what the balance is below zero now.' }
                   owedExplanation: { type: [string, "null"], description: 'Only with `currency: usd`: the sentence to show while something is owed.' }
+                  pagination:
+                    type: object
+                    required: [nextCursor, hasMore]
+                    properties:
+                      nextCursor: { type: [string, "null"], description: 'Opaque cursor to pass as `cursor` for the next page, or null when no more records remain.' }
+                      hasMore: { type: boolean, description: 'True when more records follow this page.' }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -123294,7 +123421,7 @@ paths:
       x-platforms: [meta, google]
       summary: Close an ad account by Zernio
       description: |
-        Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes (`state: closed`) and leaves your profile. Works on a running, paused or suspended account.
+        Closes an ad account by Zernio and stops ads immediately. Late network spend is charged during about 72 hours of settling; then the account closes and leaves your profile. An account that never spent and never held a campaign closes right away. Works on running, paused or suspended accounts.
 
         Unspent money stays in your balance. Repeating it answers the account as it stands; it cannot be undone.
 

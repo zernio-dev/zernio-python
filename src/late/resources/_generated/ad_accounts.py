@@ -1683,9 +1683,28 @@ class AdAccountsResource:
         )
         return self._client._patch("/v1/ads/accounts", data=payload)
 
-    def get_managed_ads_enrollment(self) -> dict[str, Any]:
+    def get_managed_ads_enrollment(
+        self,
+        *,
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        profile_id: str | None = None,
+        status: str | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
         """Get the application for ad accounts by Zernio"""
-        return self._client._get("/v1/ads/managed/enrollment")
+        params = self._build_query(
+            {
+                "enrollmentId": enrollment_id,
+                "accountId": account_id,
+                "profileId": profile_id,
+                "status": status,
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return self._client._get("/v1/ads/managed/enrollment", params=params)
 
     def create_managed_ads_enrollment(
         self,
@@ -1857,11 +1876,23 @@ class AdAccountsResource:
         )
         return self._client._get("/v1/ads/managed/app-authorization", params=params)
 
-    def list_managed_ad_reviews(self, *, limit: int | None = 50) -> dict[str, Any]:
+    def list_managed_ad_reviews(
+        self,
+        *,
+        account_id: str | None = None,
+        enrollment_id: str | None = None,
+        status: str | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
         """List the Zernio check of ads"""
         params = self._build_query(
             {
+                "accountId": account_id,
+                "enrollmentId": enrollment_id,
+                "status": status,
                 "limit": limit,
+                "cursor": cursor,
             }
         )
         return self._client._get("/v1/ads/managed/reviews", params=params)
@@ -1883,12 +1914,39 @@ class AdAccountsResource:
         """Ask for a recheck of a paused ad"""
         return self._client._post(f"/v1/ads/managed/reviews/{ad_id}/recheck")
 
-    def get_ad_budget(self) -> dict[str, Any]:
+    def get_ad_budget(
+        self,
+        *,
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        profile_id: str | None = None,
+        status: Any | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
         """Get the ad budget of ad accounts by Zernio"""
-        return self._client._get("/v1/ads/budget")
+        params = self._build_query(
+            {
+                "enrollmentId": enrollment_id,
+                "accountId": account_id,
+                "profileId": profile_id,
+                "status": status,
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return self._client._get("/v1/ads/budget", params=params)
 
     def get_ad_spend_statement(
-        self, from_: datetime | str, to: datetime | str, *, currency: str | None = "usd"
+        self,
+        from_: datetime | str,
+        to: datetime | str,
+        *,
+        currency: str | None = "usd",
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
     ) -> dict[str, Any]:
         """Get the ad spend statement"""
         params = self._build_query(
@@ -1896,6 +1954,10 @@ class AdAccountsResource:
                 "from": from_,
                 "to": to,
                 "currency": currency,
+                "enrollmentId": enrollment_id,
+                "accountId": account_id,
+                "limit": limit,
+                "cursor": cursor,
             }
         )
         return self._client._get("/v1/ads/spend-statement", params=params)
@@ -3612,9 +3674,28 @@ class AdAccountsResource:
         )
         return await self._client._apatch("/v1/ads/accounts", data=payload)
 
-    async def aget_managed_ads_enrollment(self) -> dict[str, Any]:
+    async def aget_managed_ads_enrollment(
+        self,
+        *,
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        profile_id: str | None = None,
+        status: str | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
         """Get the application for ad accounts by Zernio (async)"""
-        return await self._client._aget("/v1/ads/managed/enrollment")
+        params = self._build_query(
+            {
+                "enrollmentId": enrollment_id,
+                "accountId": account_id,
+                "profileId": profile_id,
+                "status": status,
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return await self._client._aget("/v1/ads/managed/enrollment", params=params)
 
     async def acreate_managed_ads_enrollment(
         self,
@@ -3795,12 +3876,22 @@ class AdAccountsResource:
         )
 
     async def alist_managed_ad_reviews(
-        self, *, limit: int | None = 50
+        self,
+        *,
+        account_id: str | None = None,
+        enrollment_id: str | None = None,
+        status: str | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
     ) -> dict[str, Any]:
         """List the Zernio check of ads (async)"""
         params = self._build_query(
             {
+                "accountId": account_id,
+                "enrollmentId": enrollment_id,
+                "status": status,
                 "limit": limit,
+                "cursor": cursor,
             }
         )
         return await self._client._aget("/v1/ads/managed/reviews", params=params)
@@ -3822,12 +3913,39 @@ class AdAccountsResource:
         """Ask for a recheck of a paused ad (async)"""
         return await self._client._apost(f"/v1/ads/managed/reviews/{ad_id}/recheck")
 
-    async def aget_ad_budget(self) -> dict[str, Any]:
+    async def aget_ad_budget(
+        self,
+        *,
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        profile_id: str | None = None,
+        status: Any | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
+    ) -> dict[str, Any]:
         """Get the ad budget of ad accounts by Zernio (async)"""
-        return await self._client._aget("/v1/ads/budget")
+        params = self._build_query(
+            {
+                "enrollmentId": enrollment_id,
+                "accountId": account_id,
+                "profileId": profile_id,
+                "status": status,
+                "limit": limit,
+                "cursor": cursor,
+            }
+        )
+        return await self._client._aget("/v1/ads/budget", params=params)
 
     async def aget_ad_spend_statement(
-        self, from_: datetime | str, to: datetime | str, *, currency: str | None = "usd"
+        self,
+        from_: datetime | str,
+        to: datetime | str,
+        *,
+        currency: str | None = "usd",
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        limit: int | None = 50,
+        cursor: str | None = None,
     ) -> dict[str, Any]:
         """Get the ad spend statement (async)"""
         params = self._build_query(
@@ -3835,6 +3953,10 @@ class AdAccountsResource:
                 "from": from_,
                 "to": to,
                 "currency": currency,
+                "enrollmentId": enrollment_id,
+                "accountId": account_id,
+                "limit": limit,
+                "cursor": cursor,
             }
         )
         return await self._client._aget("/v1/ads/spend-statement", params=params)

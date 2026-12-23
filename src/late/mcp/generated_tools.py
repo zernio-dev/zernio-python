@@ -7061,7 +7061,17 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=False,
         )
     )
-    def ad_accounts_get_managed_ads_enrollment() -> str:
+    def ad_accounts_get_managed_ads_enrollment(
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        profile_id: str | None = None,
+        status: Literal[
+            "awaiting_email_verification", "pending", "approved", "rejected"
+        ]
+        | None = None,
+        limit: int = 50,
+        cursor: str | None = None,
+    ) -> str:
         """Get the application for ad accounts by Zernio
 
         The workspace's application for ad accounts by Zernio (Zernio-managed ad accounts, paid from your balance), what Google's advertiser verification still asks for on its Google accounts, and the billing address to suggest as the registered address.
@@ -7072,10 +7082,25 @@ def register_generated_tools(mcp, _get_client):
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a ...
 
-        Platforms: meta, google"""
+        Platforms: meta, google
+
+        Args:
+            enrollment_id: Only this business (enrollmentId).
+            account_id: Only the business owning this account (matches managedAdAccountId or the connected ads accountId).
+            profile_id: Only businesses linked to this profile.
+            status: Only businesses with this application status.
+            limit
+            cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
-            response = client.ad_accounts.get_managed_ads_enrollment()
+            response = client.ad_accounts.get_managed_ads_enrollment(
+                enrollment_id=enrollment_id,
+                account_id=account_id,
+                profile_id=profile_id,
+                status=status,
+                limit=limit,
+                cursor=cursor,
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -7566,7 +7591,13 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=False,
         )
     )
-    def ad_accounts_list_managed_ad_reviews(limit: int = 50) -> str:
+    def ad_accounts_list_managed_ad_reviews(
+        account_id: str | None = None,
+        enrollment_id: str | None = None,
+        status: Literal["pending", "approved", "rejected", "paused"] | None = None,
+        limit: int = 50,
+        cursor: str | None = None,
+    ) -> str:
         """List the Zernio check of ads
 
         The Zernio check of each ad on the workspace's ad accounts by Zernio, newest first: where it stands (`stage`), the sentence to show (`message`) and, for an edit of a live ad, the edit's own check (`pendingChange`).
@@ -7578,10 +7609,20 @@ def register_generated_tools(mcp, _get_client):
         Platforms: meta, google
 
         Args:
-            limit"""
+            account_id: Only reviews for this account (matches managedAdAccountId or the connected ads accountId).
+            enrollment_id: Only reviews for accounts belonging to this business (enrollmentId).
+            status: Only reviews with this status.
+            limit
+            cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
-            response = client.ad_accounts.list_managed_ad_reviews(limit=limit)
+            response = client.ad_accounts.list_managed_ad_reviews(
+                account_id=account_id,
+                enrollment_id=enrollment_id,
+                status=status,
+                limit=limit,
+                cursor=cursor,
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -7662,7 +7703,26 @@ def register_generated_tools(mcp, _get_client):
             openWorldHint=False,
         )
     )
-    def ad_accounts_get_ad_budget() -> str:
+    def ad_accounts_get_ad_budget(
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        profile_id: str | None = None,
+        status: Literal[
+            "requested",
+            "provisioning",
+            "active",
+            "paused_budget",
+            "paused_policy",
+            "paused_customer",
+            "suspended",
+            "settling",
+            "closed",
+            "failed",
+        ]
+        | None = None,
+        limit: int = 50,
+        cursor: str | None = None,
+    ) -> str:
         """Get the ad budget of ad accounts by Zernio
 
         Your balance seen from ads: what ad accounts by Zernio spent today and this month, the Zernio fee, the days of spend the balance still covers, and each account with where it stands.
@@ -7673,10 +7733,25 @@ def register_generated_tools(mcp, _get_client):
 
         Answers 404 unless ad accounts by Zernio are enabled for your workspace. Needs a full-access key or a signed-in session (a profile-scoped key answers 403), and the workspace's owner, an admin or a billing admin.
 
-        Platforms: meta, google"""
+        Platforms: meta, google
+
+        Args:
+            enrollment_id: Only accounts belonging to this business (enrollmentId).
+            account_id: Only this account (matches managedAdAccountId or the connected ads accountId).
+            profile_id: Only accounts in this profile.
+            status: Only accounts with this lifecycle status.
+            limit
+            cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
-            response = client.ad_accounts.get_ad_budget()
+            response = client.ad_accounts.get_ad_budget(
+                enrollment_id=enrollment_id,
+                account_id=account_id,
+                profile_id=profile_id,
+                status=status,
+                limit=limit,
+                cursor=cursor,
+            )
             return _format_response(response)
         except Exception as e:
             raise ToolError(f"Error: {e}") from e
@@ -7690,7 +7765,13 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def ad_accounts_get_ad_spend_statement(
-        from_: str, to: str, currency: Literal["usd", "eur"] = "usd"
+        from_: str,
+        to: str,
+        currency: Literal["usd", "eur"] = "usd",
+        enrollment_id: str | None = None,
+        account_id: str | None = None,
+        limit: int = 50,
+        cursor: str | None = None,
     ) -> str:
         """Get the ad spend statement
 
@@ -7707,11 +7788,21 @@ def register_generated_tools(mcp, _get_client):
         Args:
             from_: Start, included (ISO 8601). (required)
             to: End, excluded (ISO 8601). After `from`. (required)
-            currency"""
+            currency
+            enrollment_id: Only charges for accounts belonging to this business (enrollmentId).
+            account_id: Only charges for this account (matches managedAdAccountId or the connected ads accountId).
+            limit
+            cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
             response = client.ad_accounts.get_ad_spend_statement(
-                from_=from_, to=to, currency=currency
+                from_=from_,
+                to=to,
+                currency=currency,
+                enrollment_id=enrollment_id,
+                account_id=account_id,
+                limit=limit,
+                cursor=cursor,
             )
             return _format_response(response)
         except Exception as e:
@@ -7908,7 +7999,7 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_close_managed_ad_account(account_id: str) -> str:
         """Close an ad account by Zernio
 
-        Closes an ad account by Zernio: ads stop now, spend the network reports late is charged for about 72 hours (`state: settling`, `settlesAt`), then the account closes (`state: closed`) and leaves your profile. Works on a running, paused or suspended account.
+        Closes an ad account by Zernio and stops ads immediately. Late network spend is charged during about 72 hours of settling; then the account closes and leaves your profile. An account that never spent and never held a campaign closes right away. Works on running, paused or suspended accounts.
 
         Unspent money stays in your balance. Repeating it answers the account as it stands; it cannot be undone.
 

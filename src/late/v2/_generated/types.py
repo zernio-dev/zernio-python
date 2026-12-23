@@ -6985,6 +6985,7 @@ class ManagedAdBudget(TypedDict, total=False):
     liveDailyBudgetCents: Required[int]
     enrollment: Required[ManagedAdBudgetEnrollmentOption1 | None]
     accounts: Required[list[ManagedAdBudgetAccountsItem]]
+    pagination: ProfileLookupOption1Pagination
 
 
 class ManagedAdSpendStatementAccountsItemDaysItem(TypedDict, total=False):
@@ -7025,6 +7026,7 @@ ManagedAdSpendStatement = TypedDict(
         "owedCurrency": 'Literal["usd"]',
         "owedCents": "int",
         "owedExplanation": "str | None",
+        "pagination": "ProfileLookupOption1Pagination",
     },
     total=False,
 )
@@ -17429,6 +17431,29 @@ class BalanceTopUpPayment(TypedDict, total=False):
     taxLabel: Required[str | None]
     reverseCharge: Required[bool]
     feeIsExact: Required[bool]
+    bankTransfer: BalanceTopUpBankTransfer
+
+
+class BalanceTopUpBankTransferExchangeRate(TypedDict, total=False):
+    usdPerEur: Required[float]
+    rateDate: Required[str]
+
+
+class BalanceTopUpBankTransferFinancialAddressesItem(TypedDict, total=False):
+    type: Required[str]
+
+
+class BalanceTopUpBankTransfer(TypedDict, total=False):
+    type: Required[Literal["us_bank_transfer", "eu_bank_transfer"]]
+    currency: Required[Literal["usd", "eur"]]
+    amountCents: Required[float]
+    taxCents: Required[float]
+    amountDueCents: Required[float]
+    invoiceId: Required[str]
+    invoiceUrl: Required[str | None]
+    reference: Required[str]
+    exchangeRate: BalanceTopUpBankTransferExchangeRate
+    financialAddresses: Required[list[BalanceTopUpBankTransferFinancialAddressesItem]]
 
 
 class Payee(TypedDict, total=False):
@@ -26465,7 +26490,10 @@ class ListGoogleBusinessCategoryAttributeMetadataQuery(TypedDict, total=False):
 class ListManagedBusinessesQuery(TypedDict, total=False):
     limit: int
     cursor: str
+    enrollmentId: str
+    accountId: str
     profileId: str
+    status: Literal["awaiting_email_verification", "pending", "approved", "rejected"]
     include: str
 
 
@@ -26577,12 +26605,36 @@ class OpenManagedAdAccountBody(TypedDict, total=False):
     alertEmail: str
 
 
+class GetManagedAdBudgetQuery(TypedDict, total=False):
+    enrollmentId: str
+    accountId: str
+    profileId: str
+    status: Literal[
+        "requested",
+        "provisioning",
+        "active",
+        "paused_budget",
+        "paused_policy",
+        "paused_customer",
+        "suspended",
+        "settling",
+        "closed",
+        "failed",
+    ]
+    limit: int
+    cursor: str
+
+
 GetManagedAdSpendStatementQuery = TypedDict(
     "GetManagedAdSpendStatementQuery",
     {
         "from": "Required[str]",
         "to": "Required[str]",
         "currency": 'Literal["usd", "eur"]',
+        "enrollmentId": "str",
+        "accountId": "str",
+        "limit": "int",
+        "cursor": "str",
     },
     total=False,
 )
@@ -27838,6 +27890,14 @@ class GetAdMediaResponse(TypedDict, total=False):
     creative: Required[GetAdMediaResponseCreative]
 
 
+class ListManagedAdReviewsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    accountId: str
+    enrollmentId: str
+    status: Literal["pending", "approved", "rejected", "paused"]
+
+
 class ListManagedAdReviewsResponse(TypedDict, total=False):
     data: Required[list[ManagedAdReview]]
     pagination: Required[ProfileLookupOption1Pagination]
@@ -27845,6 +27905,7 @@ class ListManagedAdReviewsResponse(TypedDict, total=False):
 
 class StartManagedAdAccountPageShareBody(TypedDict, total=False):
     pageId: str
+    direct: bool
 
 
 class StartManagedAdAccountMerchantCenterBody(TypedDict, total=False):
@@ -34894,6 +34955,7 @@ EstimateCallQuery = TypedDict(
 class DialFromBrowserSessionBody(TypedDict, total=False):
     to: Required[str]
     fromNumber: str
+    greeting: str
     recordOverride: bool
     ringTimeoutSeconds: int
 
@@ -35925,6 +35987,7 @@ class CreateBalanceTopUpBody(TypedDict, total=False):
     amountCents: Required[int]
     method: Required[Literal["card", "bank_transfer"]]
     paymentMethodId: str
+    bankTransferType: Literal["us_bank_transfer", "eu_bank_transfer"]
 
 
 class ListPayeesResponse(TypedDict, total=False):
@@ -35940,6 +36003,7 @@ class CreateBalanceHostedTopUpBody(TypedDict, total=False):
 
 class PreviewBalanceTopUpBody(TypedDict, total=False):
     amountCents: Required[int]
+    method: Literal["card", "bank_transfer"]
 
 
 class UpdateBalanceAutoRechargeBody(TypedDict, total=False):
@@ -40719,11 +40783,13 @@ GetAdAccountVideoResponse: TypeAlias = AdVideo
 DeleteAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountVideoResponse: TypeAlias = AdChange
 GetAdMediaQuery: TypeAlias = ListEmailSignaturesQuery
-ListManagedAdReviewsQuery: TypeAlias = ListOAuthAppsQuery
 ListManagedAdReviewsItem: TypeAlias = ManagedAdReview
 GetManagedAdsCapabilitiesResponse: TypeAlias = ManagedAdsCapabilities
 GetManagedAdAccountPageResponse: TypeAlias = ManagedAdAccountPage
 StartManagedAdAccountPageShareResponse: TypeAlias = ManagedAdAccountPageConnection
+CancelManagedAdAccountPageShareResponse: TypeAlias = (
+    OpenedManagedAdAccountOption1AccountPageConnection
+)
 GetManagedAdAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
 GetAdAccountAppAuthorizationQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountAppAuthorizationResponse: TypeAlias = ManagedAppAuthorization
@@ -42590,6 +42656,9 @@ __all__ = [
     "BalancePendingReleasesItem",
     "BalanceRecentCreditRechargesItem",
     "BalanceTopUp",
+    "BalanceTopUpBankTransfer",
+    "BalanceTopUpBankTransferExchangeRate",
+    "BalanceTopUpBankTransferFinancialAddressesItem",
     "BalanceTopUpInvoice",
     "BalanceTopUpPayment",
     "BalanceTopUpPayoutBatchOption1",
@@ -42884,6 +42953,7 @@ __all__ = [
     "CancelBalanceTopUpResponse",
     "CancelBroadcastResponse",
     "CancelImessageSenderResponse",
+    "CancelManagedAdAccountPageShareResponse",
     "CancelPayoutBatchResponse",
     "CancelPhoneNumberPortInResponse",
     "CancelScheduledEmailMessageQuery",
@@ -44792,6 +44862,7 @@ __all__ = [
     "GetManagedAdAccountMerchantCenterResponse",
     "GetManagedAdAccountPageResponse",
     "GetManagedAdAccountResponse",
+    "GetManagedAdBudgetQuery",
     "GetManagedAdBudgetResponse",
     "GetManagedAdSpendStatementQuery",
     "GetManagedAdSpendStatementResponse",
