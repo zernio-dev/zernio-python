@@ -7035,7 +7035,7 @@ class ManagedGoogleVerificationOption3(TypedDict, total=False):
     deadline: Required[str | None]
 
 
-class ManagedBusinessCreateResult(TypedDict, total=False):
+class ManagedBusinessCreateResponse(TypedDict, total=False):
     id: Required[str]
     status: Required[
         Literal["pending", "approved", "rejected", "awaiting_email_verification"]
@@ -7070,6 +7070,7 @@ class ManagedBusinessCreateResult(TypedDict, total=False):
     decidedAt: Required[str | None]
     createdAt: Required[str]
     warnings: list[ManagedBusinessWarning]
+    nextAction: ManagedFundingNextAction
 
 
 class ManagedBusinessWarning(TypedDict, total=False):
@@ -7078,6 +7079,12 @@ class ManagedBusinessWarning(TypedDict, total=False):
     ]
     code: Required[str]
     message: Required[str]
+
+
+class ManagedFundingNextAction(TypedDict, total=False):
+    type: Required[Literal["fund_account"]]
+    url: Required[str]
+    reason: Required[str]
 
 
 class DeprecatedEmailVerificationNoOp(TypedDict, total=False):
@@ -41670,7 +41677,7 @@ ListGoogleBusinessCategoryAttributeMetadataItem: TypeAlias = (
     GoogleBusinessAttributeMetadata
 )
 ListManagedBusinessesItem: TypeAlias = ManagedBusiness
-CreateManagedBusinessResponse: TypeAlias = ManagedBusinessCreateResult
+CreateManagedBusinessResponse: TypeAlias = ManagedBusinessCreateResponse
 GetManagedBusinessResponse: TypeAlias = ManagedBusiness
 UpdateManagedBusinessResponse: TypeAlias = ManagedBusiness
 ConfirmManagedBusinessEmailResponse: TypeAlias = DeprecatedEmailVerificationNoOp
@@ -47193,10 +47200,11 @@ __all__ = [
     "ManagedAdsVerificationVerifiedWebhookData",
     "ManagedAppAuthorization",
     "ManagedBusiness",
-    "ManagedBusinessCreateResult",
+    "ManagedBusinessCreateResponse",
     "ManagedBusinessInfoRequestOption1",
     "ManagedBusinessWarning",
     "ManagedDocumentUpload",
+    "ManagedFundingNextAction",
     "ManagedGoogleVerification",
     "ManagedGoogleVerificationOption1",
     "ManagedGoogleVerificationOption2",

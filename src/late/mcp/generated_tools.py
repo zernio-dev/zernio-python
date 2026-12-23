@@ -7167,10 +7167,9 @@ def register_generated_tools(mcp, _get_client):
 
         No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
-        Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
+        In the dashboard, unfunded workspaces add a first top-up or save a card for auto-recharge on the final step (skipped for already-funded owners and internal-billing workspaces).
 
-        - Only `legalName`, `website`, and `vatId` (tax ID) are required.
-        - A tax ID with a known country ...
+        Unfunded workspaces can still create an enrollment through the API. Its `201` response includes `next_action` with a hosted link for a first top-up. The owner can follow it to ...
 
         Platforms: meta, google
 
@@ -7874,7 +7873,7 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_resume_managed_ad_account(account_id: str) -> str:
         """Resume an ad account by Zernio
 
-        Ends your pause of an ad account by Zernio (`canResume`): the campaigns that were running when you paused it switch back on within about 30 minutes, once the balance allows. An account that is running or paused for its budget (balance or spend limit) is returned as it stands.
+        Ends your pause of an ad account by Zernio (`canResume`): the campaigns that were running when you paused it switch back on immediately in the background, once the balance allows. An account that is running or paused for its budget (balance or spend limit) is returned as it stands.
 
         ### Errors
 

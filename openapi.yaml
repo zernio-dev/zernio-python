@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.145038"
+  version: "1.20261223.145416"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -122313,6 +122313,10 @@ paths:
 
         No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
 
+        In the dashboard, unfunded workspaces add a first top-up or save a card for auto-recharge on the final step (skipped for already-funded owners and internal-billing workspaces).
+
+        Unfunded workspaces can still create an enrollment through the API. Its `201` response includes `next_action` with a hosted link for a first top-up. The owner can follow it to fund the balance before approval opens the account.
+
         Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
         - Only `legalName`, `website`, and `vatId` (tax ID) are required.
@@ -122391,6 +122395,22 @@ paths:
                       migratesAt: { type: [string, "null"] }
                       switchUrl: { type: string }
                       pricing: { type: [object, "null"], additionalProperties: true, description: 'The plan paid today compared with usage-based billing. Null when it cannot be read.' }
+                  next_action:
+                    type: object
+                    description: 'Returned when funding is needed before the approved account can open. Omitted for already-funded owners, internal-billing workspaces, and rejected applications. The one-day link is bound to the enrollment and billing owner; one top-up is accepted, with same-payment retries safe.'
+                    required: [type, url, reason]
+                    properties:
+                      type:
+                        type: string
+                        enum: [fund_account]
+                        description: 'Action needed so the ad account opens straight away on approval.'
+                      url:
+                        type: string
+                        format: uri
+                        description: 'Hosted Zernio Billing funding link. Expires after 24 hours, is bound to this enrollment and billing owner, and accepts one top-up attempt.'
+                      reason:
+                        type: string
+                        description: 'Plain-English explanation of why funding is needed and the refund-if-not-approved guarantee.'
         '202':
           description: 'With `switchBilling: true`: the switch to usage-based billing is scheduled (`scheduled`, at `migratesAt`) or being set up (`pending`). The application was not stored: apply again once billing is active.'
           content:
@@ -123713,7 +123733,7 @@ paths:
       x-platforms: [meta, google]
       summary: Resume an ad account by Zernio
       description: |
-        Ends your pause of an ad account by Zernio (`canResume`): the campaigns that were running when you paused it switch back on within about 30 minutes, once the balance allows. An account that is running or paused for its budget (balance or spend limit) is returned as it stands.
+        Ends your pause of an ad account by Zernio (`canResume`): the campaigns that were running when you paused it switch back on immediately in the background, once the balance allows. An account that is running or paused for its budget (balance or spend limit) is returned as it stands.
 
         ### Errors
 
