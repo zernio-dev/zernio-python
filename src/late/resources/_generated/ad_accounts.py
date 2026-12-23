@@ -1868,6 +1868,7 @@ class AdAccountsResource:
     def list_managed_ad_reviews(
         self,
         *,
+        ad_id: str | None = None,
         account_id: str | None = None,
         enrollment_id: str | None = None,
         status: str | None = None,
@@ -1877,6 +1878,7 @@ class AdAccountsResource:
         """List the Zernio check of ads"""
         params = self._build_query(
             {
+                "adId": ad_id,
                 "accountId": account_id,
                 "enrollmentId": enrollment_id,
                 "status": status,
@@ -3858,6 +3860,7 @@ class AdAccountsResource:
     async def alist_managed_ad_reviews(
         self,
         *,
+        ad_id: str | None = None,
         account_id: str | None = None,
         enrollment_id: str | None = None,
         status: str | None = None,
@@ -3867,6 +3870,7 @@ class AdAccountsResource:
         """List the Zernio check of ads (async)"""
         params = self._build_query(
             {
+                "adId": ad_id,
                 "accountId": account_id,
                 "enrollmentId": enrollment_id,
                 "status": status,

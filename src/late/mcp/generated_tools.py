@@ -7570,6 +7570,7 @@ def register_generated_tools(mcp, _get_client):
         )
     )
     def ad_accounts_list_managed_ad_reviews(
+        ad_id: str | None = None,
         account_id: str | None = None,
         enrollment_id: str | None = None,
         status: Literal["pending", "approved", "rejected", "paused"] | None = None,
@@ -7587,6 +7588,7 @@ def register_generated_tools(mcp, _get_client):
         Platforms: meta, google
 
         Args:
+            ad_id: Only the review for this ad (adId).
             account_id: Only reviews for this account (matches managedAdAccountId or the connected ads accountId).
             enrollment_id: Only reviews for accounts belonging to this business (enrollmentId).
             status: Only reviews with this status.
@@ -7595,6 +7597,7 @@ def register_generated_tools(mcp, _get_client):
         client = _get_client()
         try:
             response = client.ad_accounts.list_managed_ad_reviews(
+                ad_id=ad_id,
                 account_id=account_id,
                 enrollment_id=enrollment_id,
                 status=status,
@@ -45728,6 +45731,7 @@ def register_generated_tools(mcp, _get_client):
         display_name: str | None = None,
         contact: dict[str, Any] | None = None,
         call_forwarding_number: str | None = None,
+        auto_presence: Literal["off", "read", "typing"] | None = None,
     ) -> str:
         """Update an iMessage sender
 
@@ -45736,12 +45740,14 @@ def register_generated_tools(mcp, _get_client):
         - Display name, used in the inbox and API responses.
         - Contact card (vCard) recipients see when they save the sender. It is also what a contactCard send shares.
         - Call forwarding number. Available on phone senders ordered through Zernio (`callForwardingAvailable: true`); it must be in the same country as the sender.
+        - What contacts see as soon as their message arrives (`autoPresence`): nothing, \"Read\" or a typing indicator. Your own inbox still shows the message as unread.
 
         Args:
             sender_id: (required)
             display_name
             contact: Object with keys: firstName (string, required); lastName (string); photoUrl (string) - Square image. The filename in the URL can have at most 64 characters.
-            call_forwarding_number: E.164 number (leading +) that calls to this sender ring through to, in the same country as the sender. null turns forwarding off."""
+            call_forwarding_number: E.164 number (leading +) that calls to this sender ring through to, in the same country as the sender. null turns forwarding off.
+            auto_presence: What a contact sees as soon as their message arrives: off (nothing), read, or typing, which also marks the conversation read."""
         client = _get_client()
         try:
             response = client.imessage.update_imessage_sender(
@@ -45749,6 +45755,7 @@ def register_generated_tools(mcp, _get_client):
                 display_name=display_name,
                 contact=contact,
                 call_forwarding_number=call_forwarding_number,
+                auto_presence=auto_presence,
             )
             return _format_response(response)
         except Exception as e:

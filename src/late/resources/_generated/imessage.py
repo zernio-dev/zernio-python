@@ -175,6 +175,7 @@ class ImessageResource:
         display_name: str | None = None,
         contact: dict[str, Any] | None = None,
         call_forwarding_number: Any | None = None,
+        auto_presence: str | None = None,
     ) -> dict[str, Any]:
         """Update an iMessage sender"""
         payload = self._build_body(
@@ -182,6 +183,7 @@ class ImessageResource:
                 "displayName": display_name,
                 "contact": contact,
                 "callForwardingNumber": call_forwarding_number,
+                "autoPresence": auto_presence,
             }
         )
         return self._client._patch(f"/v1/imessage/senders/{sender_id}", data=payload)
@@ -438,6 +440,7 @@ class ImessageResource:
         display_name: str | None = None,
         contact: dict[str, Any] | None = None,
         call_forwarding_number: Any | None = None,
+        auto_presence: str | None = None,
     ) -> dict[str, Any]:
         """Update an iMessage sender (async)"""
         payload = self._build_body(
@@ -445,6 +448,7 @@ class ImessageResource:
                 "displayName": display_name,
                 "contact": contact,
                 "callForwardingNumber": call_forwarding_number,
+                "autoPresence": auto_presence,
             }
         )
         return await self._client._apatch(

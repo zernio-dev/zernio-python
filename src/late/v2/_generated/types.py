@@ -13906,6 +13906,7 @@ class ImessageSender(TypedDict, total=False):
     senderVerified: Required[bool]
     callForwardingAvailable: Required[bool]
     callForwardingNumber: Required[str | None]
+    autoPresence: Required[Literal["off", "read", "typing"]]
     createdAt: Required[str | None]
 
 
@@ -13940,6 +13941,7 @@ class ImessageSenderDetail(TypedDict, total=False):
     senderVerified: Required[bool]
     callForwardingAvailable: Required[bool]
     callForwardingNumber: Required[str | None]
+    autoPresence: Required[Literal["off", "read", "typing"]]
     createdAt: Required[str | None]
     health: Required[ImessageSenderDetailHealthOption1 | None]
     imessageLink: Required[str | None]
@@ -29078,6 +29080,7 @@ class GetAdMediaResponse(TypedDict, total=False):
 class ListManagedAdReviewsQuery(TypedDict, total=False):
     limit: int
     cursor: str
+    adId: str
     accountId: str
     enrollmentId: str
     status: Literal["pending", "approved", "rejected", "paused"]
@@ -34992,6 +34995,7 @@ class UpdateImessageSenderBody(TypedDict, total=False):
     displayName: str
     contact: OrderImessageSenderBodyContact
     callForwardingNumber: str | None
+    autoPresence: Literal["off", "read", "typing"]
 
 
 class CreateImessageOptInLinkBody(TypedDict, total=False):
