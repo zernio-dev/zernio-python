@@ -18951,6 +18951,224 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_data_exclusions(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountDataExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountDataExclusionsResponse:
+        return cast(
+            "t.ListAdAccountDataExclusionsResponse",
+            self._transport.send(
+                operation_id="listAdAccountDataExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_data_exclusions(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountDataExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountDataExclusionsResponse:
+        return cast(
+            "t.ListAdAccountDataExclusionsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountDataExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_data_exclusions_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountDataExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountDataExclusionsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountDataExclusionsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountDataExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_data_exclusions_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountDataExclusionsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountDataExclusionsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountDataExclusionsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountDataExclusions",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountDataExclusionQuery | None = None,
+        body: t.CreateAdAccountDataExclusionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountDataExclusionResponse:
+        return cast(
+            "t.CreateAdAccountDataExclusionResponse",
+            self._transport.send(
+                operation_id="createAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountDataExclusionQuery | None = None,
+        body: t.CreateAdAccountDataExclusionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountDataExclusionResponse:
+        return cast(
+            "t.CreateAdAccountDataExclusionResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        exclusion_id: str,
+        query: t.GetAdAccountDataExclusionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountDataExclusionResponse:
+        return cast(
+            "t.GetAdAccountDataExclusionResponse",
+            self._transport.send(
+                operation_id="getAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id, "exclusionId": exclusion_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        exclusion_id: str,
+        query: t.GetAdAccountDataExclusionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountDataExclusionResponse:
+        return cast(
+            "t.GetAdAccountDataExclusionResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id, "exclusionId": exclusion_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        exclusion_id: str,
+        query: t.UpdateAdAccountDataExclusionQuery | None = None,
+        body: t.UpdateAdAccountDataExclusionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountDataExclusionResponse:
+        return cast(
+            "t.UpdateAdAccountDataExclusionResponse",
+            self._transport.send(
+                operation_id="updateAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id, "exclusionId": exclusion_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        exclusion_id: str,
+        query: t.UpdateAdAccountDataExclusionQuery | None = None,
+        body: t.UpdateAdAccountDataExclusionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountDataExclusionResponse:
+        return cast(
+            "t.UpdateAdAccountDataExclusionResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id, "exclusionId": exclusion_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        exclusion_id: str,
+        query: t.DeleteAdAccountDataExclusionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountDataExclusionResponse:
+        return cast(
+            "t.DeleteAdAccountDataExclusionResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id, "exclusionId": exclusion_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_data_exclusion(
+        self,
+        *,
+        ad_account_id: str,
+        exclusion_id: str,
+        query: t.DeleteAdAccountDataExclusionQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountDataExclusionResponse:
+        return cast(
+            "t.DeleteAdAccountDataExclusionResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountDataExclusion",
+                path={"adAccountId": ad_account_id, "exclusionId": exclusion_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_negative_keyword_lists(
         self,
         *,

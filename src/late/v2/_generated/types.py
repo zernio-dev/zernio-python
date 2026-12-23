@@ -5711,6 +5711,7 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "bid_strategy",
             "shared_budget",
             "seasonality_adjustment",
+            "data_exclusion",
             "ad_account",
             "catalog",
             "catalog_product",
@@ -7671,6 +7672,7 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "bid_strategy",
             "shared_budget",
             "seasonality_adjustment",
+            "data_exclusion",
             "ad_account",
             "catalog",
             "catalog_product",
@@ -8736,7 +8738,21 @@ class GoogleAdsSeasonalityAdjustment(TypedDict, total=False):
     scope: Required[str]
     startTime: Required[str]
     endTime: Required[str]
+    devices: Required[list[str]]
+    campaignTypes: Required[list[str]]
+    platformCampaignIds: Required[list[str]]
     conversionRateModifier: Required[float]
+
+
+class GoogleAdsDataExclusion(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    description: Required[str | None]
+    status: Required[str]
+    scope: Required[str]
+    startTime: Required[str]
+    endTime: Required[str]
     devices: Required[list[str]]
     campaignTypes: Required[list[str]]
     platformCampaignIds: Required[list[str]]
@@ -29906,11 +29922,11 @@ class ListAdAccountSeasonalityAdjustmentsResponse(TypedDict, total=False):
 class CreateAdAccountSeasonalityAdjustmentBody(TypedDict, total=False):
     name: Required[str]
     description: str
-    startTime: Required[str]
     endTime: Required[str]
-    conversionRateModifier: Required[float]
     devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
     platformCampaignIds: list[str]
+    startTime: Required[str]
+    conversionRateModifier: Required[float]
     campaignTypes: list[
         Literal[
             "SEARCH",
@@ -29926,11 +29942,11 @@ class CreateAdAccountSeasonalityAdjustmentBody(TypedDict, total=False):
 class UpdateAdAccountSeasonalityAdjustmentBody(TypedDict, total=False):
     name: str
     description: str
-    startTime: str
     endTime: str
-    conversionRateModifier: float
     devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
     platformCampaignIds: list[str]
+    startTime: str
+    conversionRateModifier: float
     campaignTypes: list[
         Literal[
             "SEARCH",
@@ -29941,6 +29957,32 @@ class UpdateAdAccountSeasonalityAdjustmentBody(TypedDict, total=False):
             "MULTI_CHANNEL",
         ]
     ]
+
+
+class ListAdAccountDataExclusionsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsDataExclusion]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class CreateAdAccountDataExclusionBody(TypedDict, total=False):
+    name: Required[str]
+    description: str
+    endTime: Required[str]
+    devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
+    platformCampaignIds: list[str]
+    startTime: Required[str]
+    campaignTypes: list[Literal["SEARCH", "DISPLAY", "SHOPPING"]]
+
+
+class UpdateAdAccountDataExclusionBody(TypedDict, total=False):
+    name: str
+    description: str
+    endTime: str
+    devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
+    platformCampaignIds: list[str]
+    startTime: str
+    campaignTypes: list[Literal["SEARCH", "DISPLAY", "SHOPPING"]]
 
 
 class ListAdAccountNegativeKeywordListsResponse(TypedDict, total=False):
@@ -42460,6 +42502,18 @@ UpdateAdAccountSeasonalityAdjustmentResponse: TypeAlias = (
 )
 DeleteAdAccountSeasonalityAdjustmentQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountSeasonalityAdjustmentResponse: TypeAlias = AdChange
+ListAdAccountDataExclusionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountDataExclusionsItem: TypeAlias = GoogleAdsDataExclusion
+CreateAdAccountDataExclusionQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountDataExclusionResponse: TypeAlias = (
+    CreateAdAccountBidStrategyResponseOption1 | AdChange
+)
+GetAdAccountDataExclusionQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountDataExclusionResponse: TypeAlias = GoogleAdsDataExclusion
+UpdateAdAccountDataExclusionQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountDataExclusionResponse: TypeAlias = GoogleAdsDataExclusion | AdChange
+DeleteAdAccountDataExclusionQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountDataExclusionResponse: TypeAlias = AdChange
 ListAdAccountNegativeKeywordListsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountNegativeKeywordListsItem: TypeAlias = GoogleNegativeKeywordList
 CreateAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
@@ -44752,6 +44806,9 @@ __all__ = [
     "CreateAdAccountCreativeTestBody",
     "CreateAdAccountCreativeTestQuery",
     "CreateAdAccountCreativeTestResponse",
+    "CreateAdAccountDataExclusionBody",
+    "CreateAdAccountDataExclusionQuery",
+    "CreateAdAccountDataExclusionResponse",
     "CreateAdAccountExtensionAssetsBody",
     "CreateAdAccountExtensionAssetsBodyOption1",
     "CreateAdAccountExtensionAssetsBodyOption2",
@@ -45580,6 +45637,8 @@ __all__ = [
     "DeleteAccountGroupResponse",
     "DeleteAccountQuery",
     "DeleteAccountResponse",
+    "DeleteAdAccountDataExclusionQuery",
+    "DeleteAdAccountDataExclusionResponse",
     "DeleteAdAccountExtensionAssetQuery",
     "DeleteAdAccountExtensionAssetResponse",
     "DeleteAdAccountLabelAssignmentsBody",
@@ -46179,6 +46238,8 @@ __all__ = [
     "GetAdAccountBillingResponse",
     "GetAdAccountCreativeTestQuery",
     "GetAdAccountCreativeTestResponse",
+    "GetAdAccountDataExclusionQuery",
+    "GetAdAccountDataExclusionResponse",
     "GetAdAccountDsaDefaultsQuery",
     "GetAdAccountDsaDefaultsResponse",
     "GetAdAccountExperimentQuery",
@@ -46663,6 +46724,7 @@ __all__ = [
     "GoogleAdsBillingPendingBudgetProposalsItem",
     "GoogleAdsBillingSetup",
     "GoogleAdsConversionActionName",
+    "GoogleAdsDataExclusion",
     "GoogleAdsExperiment",
     "GoogleAdsExperimentArmsItem",
     "GoogleAdsExperimentMetric",
@@ -46931,6 +46993,9 @@ __all__ = [
     "ListAdAccountCreativesItem",
     "ListAdAccountCreativesQuery",
     "ListAdAccountCreativesResponse",
+    "ListAdAccountDataExclusionsItem",
+    "ListAdAccountDataExclusionsQuery",
+    "ListAdAccountDataExclusionsResponse",
     "ListAdAccountDsaRecommendationsQuery",
     "ListAdAccountDsaRecommendationsResponse",
     "ListAdAccountExperimentsItem",
@@ -48723,6 +48788,9 @@ __all__ = [
     "UpdateAdAccountBidStrategyQuery",
     "UpdateAdAccountBidStrategyResponse",
     "UpdateAdAccountBody",
+    "UpdateAdAccountDataExclusionBody",
+    "UpdateAdAccountDataExclusionQuery",
+    "UpdateAdAccountDataExclusionResponse",
     "UpdateAdAccountExtensionAssetsBody",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItem",
     "UpdateAdAccountExtensionAssetsBodyUpdatesItemCalloutAsset",
