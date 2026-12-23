@@ -1237,6 +1237,12 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/ad-accounts/{adAccountId}/conversion-actions",
         cursor="query",
     ),
+    "listAdAccountExperiments": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/experiments", cursor="query"
+    ),
+    "getAdAccountExperiment": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/experiments/{experimentId}"
+    ),
     "getAdAccount": OperationSpec(method="GET", path="/ad-accounts/{adAccountId}"),
     "updateAdAccount": OperationSpec(method="PATCH", path="/ad-accounts/{adAccountId}"),
     "createAdAccountFinanceRefresh": OperationSpec(
@@ -1266,6 +1272,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "readKeywordHistoricalMetrics": OperationSpec(
         method="POST", path="/ad-accounts/{adAccountId}/keyword-historical-metrics"
+    ),
+    "forecastKeywords": OperationSpec(
+        method="POST", path="/ad-accounts/{adAccountId}/keyword-forecasts"
     ),
     "listAdAccountSearchTerms": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/search-terms", cursor="query"

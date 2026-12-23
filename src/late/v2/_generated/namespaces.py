@@ -17219,6 +17219,110 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_experiments(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExperimentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExperimentsResponse:
+        return cast(
+            "t.ListAdAccountExperimentsResponse",
+            self._transport.send(
+                operation_id="listAdAccountExperiments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_experiments(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExperimentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExperimentsResponse:
+        return cast(
+            "t.ListAdAccountExperimentsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountExperiments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_experiments_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExperimentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountExperimentsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountExperimentsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountExperiments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_experiments_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountExperimentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountExperimentsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountExperimentsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountExperiments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.GetAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountExperimentResponse:
+        return cast(
+            "t.GetAdAccountExperimentResponse",
+            self._transport.send(
+                operation_id="getAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.GetAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountExperimentResponse:
+        return cast(
+            "t.GetAdAccountExperimentResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def get_ad_account(
         self, *, ad_account_id: str, **options: Unpack[CallOptions]
     ) -> t.GetAdAccountResponse:
@@ -17626,6 +17730,44 @@ class AdsNamespace:
             "t.ReadKeywordHistoricalMetricsResponse",
             await self._transport.asend(
                 operation_id="readKeywordHistoricalMetrics",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def forecast_keywords(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ForecastKeywordsQuery | None = None,
+        body: t.ForecastKeywordsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ForecastKeywordsResponse:
+        return cast(
+            "t.ForecastKeywordsResponse",
+            self._transport.send(
+                operation_id="forecastKeywords",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aforecast_keywords(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ForecastKeywordsQuery | None = None,
+        body: t.ForecastKeywordsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ForecastKeywordsResponse:
+        return cast(
+            "t.ForecastKeywordsResponse",
+            await self._transport.asend(
+                operation_id="forecastKeywords",
                 path={"adAccountId": ad_account_id},
                 query=query,
                 body=body,

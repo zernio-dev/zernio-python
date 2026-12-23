@@ -8400,6 +8400,66 @@ class GoogleAdsSharedBudget(TypedDict, total=False):
     campaignCount: Required[float]
 
 
+class GoogleAdsExperimentArmsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    control: Required[bool]
+    trafficPercent: Required[float]
+    platformCampaignId: Required[str | None]
+    draftPlatformCampaignId: Required[str | None]
+
+
+class GoogleAdsExperiment(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    description: Required[str | None]
+    type: Required[str]
+    status: Required[str]
+    applyStatus: Required[str | None]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    syncEnabled: Required[bool]
+    arms: Required[list[GoogleAdsExperimentArmsItem]]
+
+
+class GoogleAdsExperimentWithResultsResultsOption1(TypedDict, total=False):
+    currency: Required[str]
+    impressions: Required[GoogleAdsExperimentMetric]
+    clicks: Required[GoogleAdsExperimentMetric]
+    cost: Required[GoogleAdsExperimentMetric]
+    conversions: Required[GoogleAdsExperimentMetric]
+    costPerConversion: Required[GoogleAdsExperimentMetric]
+    conversionsValue: Required[GoogleAdsExperimentMetric]
+    conversionsValuePerCost: Required[GoogleAdsExperimentMetric]
+
+
+class GoogleAdsExperimentWithResults(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    description: Required[str | None]
+    type: Required[str]
+    status: Required[str]
+    applyStatus: Required[str | None]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    syncEnabled: Required[bool]
+    arms: Required[list[GoogleAdsExperimentArmsItem]]
+    results: Required[GoogleAdsExperimentWithResultsResultsOption1 | None]
+
+
+class GoogleAdsExperimentMetricDifferenceOption1(TypedDict, total=False):
+    value: Required[float]
+    unit: Required[Literal["ratio", "count"]]
+    marginOfError: Required[float | None]
+    pValue: Required[float | None]
+
+
+class GoogleAdsExperimentMetric(TypedDict, total=False):
+    treatment: Required[float]
+    control: Required[float]
+    difference: Required[GoogleAdsExperimentMetricDifferenceOption1 | None]
+
+
 class AdAccount(TypedDict, total=False):
     id: Required[str]
     platform: Required[str]
@@ -9453,6 +9513,12 @@ class CampaignTargeting(TypedDict, total=False):
     syncedAt: str
 
 
+class ChangedCampaignTargetingManagedReview(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["pending"]]
+    message: Required[str]
+
+
 class ChangedCampaignTargeting(TypedDict, total=False):
     campaignId: Required[str]
     devices: Required[list[CampaignTargetingDevicesItem]]
@@ -9469,6 +9535,7 @@ class ChangedCampaignTargeting(TypedDict, total=False):
     stale: Required[bool]
     syncedAt: str
     adGroupId: Required[str | None]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class AssetGroupAssetsItemPolicySummaryPolicyTopicsItem(TypedDict, total=False):
@@ -9557,6 +9624,7 @@ class AssetGroupUpdated(TypedDict, total=False):
     assetGroupId: Required[str]
     updated: Required[list[str]]
     validateOnly: Required[bool]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class AssetGroupAssetsEdited(TypedDict, total=False):
@@ -9564,6 +9632,7 @@ class AssetGroupAssetsEdited(TypedDict, total=False):
     linked: Required[float]
     unlinked: Required[float]
     validateOnly: Required[bool]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class AssetGroupListingGroupFiltersReplaced(TypedDict, total=False):
@@ -9649,6 +9718,7 @@ class AdSetAssetsAttached(TypedDict, total=False):
     structuredSnippetAssetResourceNames: Required[list[str]]
     callAssetResourceNames: Required[list[str]]
     imageAssetResourceNames: Required[list[str]]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class CampaignAdScheduleScheduleItem(TypedDict, total=False):
@@ -9841,6 +9911,7 @@ class CampaignAssetsAttached(TypedDict, total=False):
     businessNameAssetResourceName: str
     businessLogoAssetResourceName: str
     warnings: list[str]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class CampaignNegativeKeywordsChange(TypedDict, total=False):
@@ -9879,6 +9950,39 @@ class AdSet(TypedDict, total=False):
     updatedAt: Required[str]
     syncedAt: Required[str | None]
     platformFields: dict[str, JsonValue]
+
+
+class ChangedAdSet(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    platform: Required[str]
+    platformAdSetId: Required[str]
+    platformCampaignId: Required[str | None]
+    platformAdAccountId: Required[str]
+    accountId: Required[str | None]
+    status: Required[str | None]
+    platformStatus: Required[str | None]
+    objective: Required[str | None]
+    optimizationGoal: Required[str | None]
+    billingEvent: Required[str | None]
+    bidStrategy: Required[str | None]
+    bidAmount: Required[float | None]
+    budget: Required[AdSetListItemBudgetOption1 | None]
+    schedule: Required[AdAccountBoostRequestSchedule | None]
+    targeting: Required[JsonValue]
+    learning: Required[AdSetListItemLearningOption1 | None]
+    destinationType: Required[str | None]
+    attributionSpec: Required[list[AdSetListItemAttributionSpecItem]]
+    regionalRegulatedCategories: Required[list[str] | None]
+    regionalRegulationIdentities: Required[dict[str, str] | None]
+    currency: Required[str | None]
+    origin: Required[Literal["zernio", "external"]]
+    platformCreatedAt: Required[str | None]
+    createdAt: Required[str]
+    updatedAt: Required[str]
+    syncedAt: Required[str | None]
+    platformFields: dict[str, JsonValue]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class AdSetLiveStatus(TypedDict, total=False):
@@ -9969,6 +10073,21 @@ class AdSetAudiences(TypedDict, total=False):
     cachedAt: Required[str | None]
     stale: Required[bool]
     syncedAt: str
+
+
+class ChangedAdSetAudiences(TypedDict, total=False):
+    adSetId: Required[str]
+    adGroupId: Required[str]
+    campaignId: Required[str]
+    channelType: Required[str]
+    storage: Required[Literal["audience", "user_list_criteria"]]
+    audienceInclude: Required[list[str]]
+    audienceExclude: Required[list[str]]
+    audience: Required[AdSetAudiencesAudienceOption1 | None]
+    cachedAt: Required[str | None]
+    stale: Required[bool]
+    syncedAt: str
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class AdIssuesInfoOption1Item(TypedDict, total=False):
@@ -29315,6 +29434,11 @@ class ListAdAccountConversionActionsResponse(TypedDict, total=False):
     pagination: Required[ProfileLookupOption1Pagination]
 
 
+class ListAdAccountExperimentsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsExperiment]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class UpdateAdAccountBody(TypedDict, total=False):
     defaultDsaBeneficiary: str
     defaultDsaPayor: str
@@ -29428,8 +29552,13 @@ class CreateAdAccountKeywordsBody(TypedDict, total=False):
     negative: bool
 
 
+class CreateAdAccountKeywordsResponseOption1Meta(TypedDict, total=False):
+    managedReview: ChangedCampaignTargetingManagedReview
+
+
 class CreateAdAccountKeywordsResponseOption1(TypedDict, total=False):
     data: Required[list[AdKeyword]]
+    meta: CreateAdAccountKeywordsResponseOption1Meta
 
 
 class GenerateKeywordIdeasBody(TypedDict, total=False):
@@ -29465,6 +29594,46 @@ class ReadKeywordHistoricalMetricsBody(TypedDict, total=False):
 class ReadKeywordHistoricalMetricsResponse(TypedDict, total=False):
     data: Required[list[dict[str, JsonValue]]]
     aggregateMetricResults: Required[JsonValue]
+
+
+class ForecastKeywordsBodyBiddingOption1(TypedDict, total=False):
+    strategy: Required[Literal["MANUAL_CPC"]]
+    maxCpc: Required[float]
+    dailyBudget: float
+
+
+class ForecastKeywordsBodyBiddingOption2(TypedDict, total=False):
+    strategy: Required[Literal["MAXIMIZE_CLICKS"]]
+    dailyBudget: Required[float]
+    maxCpc: float
+
+
+class ForecastKeywordsBodyBiddingOption3(TypedDict, total=False):
+    strategy: Required[Literal["MAXIMIZE_CONVERSIONS"]]
+    dailyBudget: Required[float]
+
+
+class ForecastKeywordsBody(TypedDict, total=False):
+    keywords: Required[list[str | AdAccountAdRequestKeywordsItemOption2]]
+    bidding: Required[
+        ForecastKeywordsBodyBiddingOption1
+        | ForecastKeywordsBodyBiddingOption2
+        | ForecastKeywordsBodyBiddingOption3
+    ]
+    countries: list[str]
+    languageConstantId: str
+    startDate: str
+    endDate: str
+    currency: str
+
+
+class ForecastKeywordsResponse(TypedDict, total=False):
+    currency: Required[str | None]
+    clicks: Required[float | None]
+    conversions: Required[float | None]
+    cost: Required[float | None]
+    averageCpc: Required[float | None]
+    averageCpa: Required[float | None]
 
 
 class ListAdAccountSearchTermsQuery(TypedDict, total=False):
@@ -29620,6 +29789,7 @@ class CreateAdAccountExtensionAssetsBodyOption4(TypedDict, total=False):
 
 class CreateAdAccountExtensionAssetsResponseOption1(TypedDict, total=False):
     data: Required[list[GoogleAccountExtensionAssetAdded]]
+    meta: CreateAdAccountKeywordsResponseOption1Meta
 
 
 class UpdateAdAccountExtensionAssetsBodyUpdatesItemSitelinkAsset(
@@ -29651,6 +29821,7 @@ class UpdateAdAccountExtensionAssetsBody(TypedDict, total=False):
 
 class UpdateAdAccountExtensionAssetsResponseOption1(TypedDict, total=False):
     updated: Required[float]
+    managedReview: ChangedCampaignTargetingManagedReview
 
 
 class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
@@ -42134,6 +42305,10 @@ CreateAdAccountSharedBudgetResponse: TypeAlias = (
 )
 ListAdAccountConversionActionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountConversionActionsItem: TypeAlias = GoogleAdsConversionActionName
+ListAdAccountExperimentsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountExperimentsItem: TypeAlias = GoogleAdsExperiment
+GetAdAccountExperimentQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountExperimentResponse: TypeAlias = GoogleAdsExperimentWithResults
 GetAdAccountResponse: TypeAlias = AdAccount
 UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
@@ -42153,6 +42328,7 @@ CreateAdAccountKeywordsResponse: TypeAlias = (
 )
 GenerateKeywordIdeasQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ReadKeywordHistoricalMetricsQuery: TypeAlias = ValidateAdAccountCreativeQuery
+ForecastKeywordsQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountSearchTermsItem: TypeAlias = AdSearchTerm
 ListAdAccountAppleImpressionShareItem: TypeAlias = AppleImpressionShareRow
 ListAdAccountAppleSearchTermPopularityItem: TypeAlias = AppleSearchTermPopularityRow
@@ -42425,7 +42601,7 @@ UpdateCampaignNegativeKeywordsResponse: TypeAlias = (
 GetAdSetQuery: TypeAlias = GetCampaignQuery
 GetAdSetResponse: TypeAlias = AdSet
 UpdateAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
-UpdateAdSetResponse: TypeAlias = AdSet | AdChange
+UpdateAdSetResponse: TypeAlias = ChangedAdSet | AdChange
 DeleteAdSetQuery: TypeAlias = UpdateAdUrlTagsQuery
 DeleteAdSetResponse: TypeAlias = AdChange
 GetAdSetLiveStatusResponse: TypeAlias = AdSetLiveStatus
@@ -42434,7 +42610,7 @@ GetAdSetAdResultsResponse: TypeAlias = AdSetAdResults
 ValidateAdSetUpdateResponse: TypeAlias = AdSetValidation
 GetAdSetAudiencesResponse: TypeAlias = AdSetAudiences
 UpdateAdSetAudiencesQuery: TypeAlias = UpdateAdUrlTagsQuery
-UpdateAdSetAudiencesResponse: TypeAlias = AdSetAudiences | AdChange
+UpdateAdSetAudiencesResponse: TypeAlias = ChangedAdSetAudiences | AdChange
 GetAdResponse: TypeAlias = Ad | AdDarkPostAnswer
 UpdateAdQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateAdResponse: TypeAlias = Ad | AdChange
@@ -44270,7 +44446,10 @@ __all__ = [
     "ChangeProductInventoryResponse",
     "ChangeTeamMemberRoleBody",
     "ChangeTeamMemberRoleResponse",
+    "ChangedAdSet",
+    "ChangedAdSetAudiences",
     "ChangedCampaignTargeting",
+    "ChangedCampaignTargetingManagedReview",
     "ChangedComment",
     "ChangedTeamMemberRole",
     "CheckApprovedCreatorsQuery",
@@ -44513,6 +44692,7 @@ __all__ = [
     "CreateAdAccountKeywordsQuery",
     "CreateAdAccountKeywordsResponse",
     "CreateAdAccountKeywordsResponseOption1",
+    "CreateAdAccountKeywordsResponseOption1Meta",
     "CreateAdAccountLabelAssignmentsBody",
     "CreateAdAccountLabelAssignmentsQuery",
     "CreateAdAccountLabelAssignmentsResponse",
@@ -45863,6 +46043,12 @@ __all__ = [
     "FloodlightAdvertiser",
     "FollowXUserBody",
     "FollowXUserResponse",
+    "ForecastKeywordsBody",
+    "ForecastKeywordsBodyBiddingOption1",
+    "ForecastKeywordsBodyBiddingOption2",
+    "ForecastKeywordsBodyBiddingOption3",
+    "ForecastKeywordsQuery",
+    "ForecastKeywordsResponse",
     "ForwardEmailMessageBody",
     "ForwardEmailMessageResponse",
     "ForwardingRule",
@@ -45906,6 +46092,8 @@ __all__ = [
     "GetAdAccountCreativeTestResponse",
     "GetAdAccountDsaDefaultsQuery",
     "GetAdAccountDsaDefaultsResponse",
+    "GetAdAccountExperimentQuery",
+    "GetAdAccountExperimentResponse",
     "GetAdAccountHealthQuery",
     "GetAdAccountHealthResponse",
     "GetAdAccountHealthResponseBlockersItem",
@@ -46384,6 +46572,12 @@ __all__ = [
     "GoogleAdsBillingPendingBudgetProposalsItem",
     "GoogleAdsBillingSetup",
     "GoogleAdsConversionActionName",
+    "GoogleAdsExperiment",
+    "GoogleAdsExperimentArmsItem",
+    "GoogleAdsExperimentMetric",
+    "GoogleAdsExperimentMetricDifferenceOption1",
+    "GoogleAdsExperimentWithResults",
+    "GoogleAdsExperimentWithResultsResultsOption1",
     "GoogleAdsRecommendation",
     "GoogleAdsRecommendationImpactOption1",
     "GoogleAdsRecommendationImpactOption1Base",
@@ -46647,6 +46841,9 @@ __all__ = [
     "ListAdAccountCreativesResponse",
     "ListAdAccountDsaRecommendationsQuery",
     "ListAdAccountDsaRecommendationsResponse",
+    "ListAdAccountExperimentsItem",
+    "ListAdAccountExperimentsQuery",
+    "ListAdAccountExperimentsResponse",
     "ListAdAccountExtensionAssetsItem",
     "ListAdAccountExtensionAssetsQuery",
     "ListAdAccountExtensionAssetsResponse",
