@@ -785,6 +785,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "openManagedAdAccount": OperationSpec(
         method="POST", path="/ads/managed-ad-accounts", idempotency_required=True
     ),
+    "createManagedAdsOnboarding": OperationSpec(
+        method="POST", path="/ads/managed-onboardings", idempotency_required=True
+    ),
     "getManagedAdAccount": OperationSpec(
         method="GET", path="/ads/managed-ad-accounts/{managedAdAccountId}"
     ),

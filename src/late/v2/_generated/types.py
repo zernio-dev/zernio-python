@@ -6707,7 +6707,7 @@ class ManagedBusinessInfoRequestOption1(TypedDict, total=False):
 class ManagedBusiness(TypedDict, total=False):
     id: Required[str]
     status: Required[
-        Literal["awaiting_email_verification", "pending", "approved", "rejected"]
+        Literal["pending", "approved", "rejected", "awaiting_email_verification"]
     ]
     review: Required[Literal["automatic", "person"] | None]
     profileId: Required[str | None]
@@ -6974,15 +6974,54 @@ class ManagedAdAccountResource(TypedDict, total=False):
     canResume: Required[bool]
 
 
+class ManagedAdsOnboardingEnrollment(TypedDict, total=False):
+    id: Required[str]
+    status: Required[
+        Literal["awaiting_email_verification", "pending", "approved", "rejected"]
+    ]
+    review: Required[Literal["automatic", "person"] | None]
+    profileId: Required[str | None]
+    entityType: Required[Literal["business", "individual"]]
+    verifiesWithGoogle: Required[bool]
+    legalName: Required[str]
+    website: Required[str]
+    industry: Required[str]
+    vatId: Required[str]
+    country: Required[str]
+    currency: Required[str]
+    contactName: Required[str]
+    contactEmail: Required[str | None]
+    contactEmailVerified: Required[bool]
+    contactEmailVerificationSentAt: Required[str | None]
+    contactEmailVerificationExpiresAt: Required[str | None]
+    contactPhone: Required[str | None]
+    registeredAddress: Required[str | None]
+    registrationDocumentUploaded: Required[bool]
+    representativeIdUploaded: Required[bool]
+    brandName: Required[str | None]
+    applyingFor: Required[Literal["own", "client"] | None]
+    clientNote: Required[str | None]
+    replaceOnSuspension: Required[bool]
+    infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
+    feeBps: Required[int]
+    feeAcceptedAt: Required[str]
+    decisionReason: Required[str | None]
+    decidedAt: Required[str | None]
+    createdAt: Required[str]
+
+
+class ManagedAdsOnboarding(TypedDict, total=False):
+    enrollment: Required[ManagedAdsOnboardingEnrollment]
+    account: Required[OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2]
+
+
 class ManagedAdBudgetNegativeBreakdown(TypedDict, total=False):
     adSpendCents: Required[int]
     otherUsageCents: Required[int]
 
 
 class ManagedAdBudgetEnrollmentOption1(TypedDict, total=False):
-    status: Required[
-        Literal["awaiting_email_verification", "pending", "approved", "rejected"]
-    ]
+    status: Required[Literal["pending", "approved", "rejected"]]
     reason: Required[str | None]
     legalName: Required[str]
     feeAcceptedAt: Required[str]
@@ -26638,7 +26677,7 @@ class ListManagedBusinessesQuery(TypedDict, total=False):
     enrollmentId: str
     accountId: str
     profileId: str
-    status: Literal["awaiting_email_verification", "pending", "approved", "rejected"]
+    status: Literal["pending", "approved", "rejected", "awaiting_email_verification"]
     include: str
 
 
@@ -26748,6 +26787,57 @@ class OpenManagedAdAccountBody(TypedDict, total=False):
     endAdvertiserId: str
     dsaPayor: str
     alertEmail: str
+
+
+class CreateManagedAdsOnboardingBody(TypedDict, total=False):
+    entityType: Literal["business", "individual"]
+    legalName: Required[str]
+    website: Required[str]
+    industry: Literal[
+        "ecommerce",
+        "software",
+        "agency",
+        "professional_services",
+        "education",
+        "hospitality",
+        "local_services",
+        "media",
+        "real_estate",
+        "nonprofit",
+        "other",
+        "crypto",
+        "gambling",
+        "finance",
+        "health",
+        "weight_loss",
+        "political",
+        "dating",
+        "adult",
+        "weapons",
+        "tobacco",
+    ]
+    vatId: Required[str]
+    country: str
+    currency: Literal["USD"]
+    contactName: str
+    contactEmail: str
+    contactPhone: str
+    registeredAddress: str
+    registrationDocumentKey: str
+    brandName: str
+    applyingFor: Literal["own", "client"]
+    clientNote: str
+    profileId: Required[str]
+    acceptFee: bool
+    taxCertificateKey: str
+    companyNumber: str
+    replaceOnSuspension: bool
+    platform: Required[Literal["googleads", "metaads"]]
+    timeZone: Required[str]
+    name: str
+    alertEmail: str
+    endAdvertiserId: str
+    dsaPayor: str
 
 
 class GetManagedAdBudgetQuery(TypedDict, total=False):
@@ -40814,6 +40904,7 @@ CreateManagedAdsDocumentUploadResponse: TypeAlias = ManagedDocumentUpload
 AskManagedAdsOwnersResponse: TypeAlias = ManagedOwnerRequest
 ListManagedAdAccountsItem: TypeAlias = ManagedAdAccountResource
 OpenManagedAdAccountResponse: TypeAlias = OpenedManagedAdAccount
+CreateManagedAdsOnboardingResponse: TypeAlias = ManagedAdsOnboarding
 GetManagedAdAccountResponse: TypeAlias = ManagedAdAccountResource
 GetManagedAdBudgetResponse: TypeAlias = ManagedAdBudget
 GetManagedAdSpendStatementResponse: TypeAlias = ManagedAdSpendStatement
@@ -43821,6 +43912,8 @@ __all__ = [
     "CreateManagedAdReviewRecheckResponse",
     "CreateManagedAdsDocumentUploadBody",
     "CreateManagedAdsDocumentUploadResponse",
+    "CreateManagedAdsOnboardingBody",
+    "CreateManagedAdsOnboardingResponse",
     "CreateManagedBusinessBody",
     "CreateManagedBusinessResponse",
     "CreateMediaMentionReplyBody",
@@ -46252,6 +46345,8 @@ __all__ = [
     "ManagedAdsChangeReviewWebhookData",
     "ManagedAdsChangeReviewWebhookDataChange",
     "ManagedAdsChangeReviewWebhookDataReview",
+    "ManagedAdsOnboarding",
+    "ManagedAdsOnboardingEnrollment",
     "ManagedAdsPageApprovedWebhook",
     "ManagedAdsPageFailedWebhook",
     "ManagedAdsPagePendingWebhook",

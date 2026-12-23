@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.50451"
+  version: "1.20261223.51541"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -85368,6 +85368,8 @@ paths:
         ### Other platforms
 
         Only Instagram and Facebook media can be re-minted. On other platforms the stored url is returned as-is when it still resolves, and `404` otherwise.
+
+        A WhatsApp file that a contact sent resolves to `GET /v1/whatsapp/media/{mediaId}` on zernio.com, which needs the same API key in the `Authorization` header. A file you sent resolves to the address you gave us: never send your key to another host.
       tags: [Messages]
       security: [{ bearerAuth: [] }]
       parameters:

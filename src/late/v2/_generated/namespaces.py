@@ -11959,6 +11959,26 @@ class AdsNamespace:
             ),
         )
 
+    def create_managed_ads_onboarding(
+        self, *, body: t.CreateManagedAdsOnboardingBody, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAdsOnboardingResponse:
+        return cast(
+            "t.CreateManagedAdsOnboardingResponse",
+            self._transport.send(
+                operation_id="createManagedAdsOnboarding", body=body, options=options
+            ),
+        )
+
+    async def acreate_managed_ads_onboarding(
+        self, *, body: t.CreateManagedAdsOnboardingBody, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAdsOnboardingResponse:
+        return cast(
+            "t.CreateManagedAdsOnboardingResponse",
+            await self._transport.asend(
+                operation_id="createManagedAdsOnboarding", body=body, options=options
+            ),
+        )
+
     def get_managed_ad_account(
         self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
     ) -> t.GetManagedAdAccountResponse:
