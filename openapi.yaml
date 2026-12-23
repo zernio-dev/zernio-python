@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.62308"
+  version: "1.20261223.72802"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -8581,7 +8581,7 @@ components:
             budgetScope:
               type: string
               enum: [account, user]
-              description: "Zernio Google Ads burst-limit 429 only (never set alongside `quotaExhausted`). `account` is the limit of 15 requests per minute per connected Google Ads account; `user` is the ceiling of 120 requests per minute per Zernio user across all their Google Ads accounts. Both clear within a minute."
+              description: "Zernio Google Ads burst-limit 429 only (never with `quotaExhausted`). `account` is 15 req/min per Google Ads account; `user` is 120 req/min per user (or 15 per active ad account by Zernio when higher). Clears within a minute."
     CommentAutomationAudience:
       type: object
       description: |
