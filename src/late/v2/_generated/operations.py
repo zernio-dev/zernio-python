@@ -1082,6 +1082,10 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createManagedAdAccountPageCheck": OperationSpec(
         method="POST", path="/ads/managed-accounts/{managedAdAccountId}/page/checks"
     ),
+    "refreshManagedAdAccountPageInstagram": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/page/instagram-refreshes",
+    ),
     "createManagedAdAccountPagePortfolio": OperationSpec(
         method="POST",
         path="/ads/managed-accounts/{managedAdAccountId}/page/portfolios",

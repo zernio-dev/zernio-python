@@ -15567,6 +15567,30 @@ class AdsNamespace:
             ),
         )
 
+    def refresh_managed_ad_account_page_instagram(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.RefreshManagedAdAccountPageInstagramResponse:
+        return cast(
+            "t.RefreshManagedAdAccountPageInstagramResponse",
+            self._transport.send(
+                operation_id="refreshManagedAdAccountPageInstagram",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def arefresh_managed_ad_account_page_instagram(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.RefreshManagedAdAccountPageInstagramResponse:
+        return cast(
+            "t.RefreshManagedAdAccountPageInstagramResponse",
+            await self._transport.asend(
+                operation_id="refreshManagedAdAccountPageInstagram",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
     def create_managed_ad_account_page_portfolio(
         self,
         *,

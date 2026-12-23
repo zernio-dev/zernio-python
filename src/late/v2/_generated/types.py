@@ -6378,6 +6378,95 @@ class ManagedAdsVerificationVerifiedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsPagePendingWebhookDataPageNextActionOption1Option1(
+    TypedDict, total=False
+):
+    type: Required[Literal["reconnect_facebook"]]
+    accountId: Required[str]
+    connect: Required[str]
+
+
+class ManagedAdsPagePendingWebhookDataPageNextActionOption1Option2(
+    TypedDict, total=False
+):
+    type: Required[Literal["approve_in_business_settings"]]
+    url: Required[str]
+
+
+class ManagedAdsPagePendingWebhookDataPageNextActionOption1Option3(
+    TypedDict, total=False
+):
+    type: Required[Literal["add_page_to_business_portfolio"]]
+    url: Required[str]
+
+
+class ManagedAdsPagePendingWebhookDataPageNextActionOption1Option4(
+    TypedDict, total=False
+):
+    type: Required[Literal["create_business_portfolio"]]
+    request: Required[str]
+    consent: Required[str]
+    fallbackUrl: Required[str]
+
+
+class ManagedAdsPagePendingWebhookDataPage(TypedDict, total=False):
+    status: Required[Literal["pending", "approved", "failed"]]
+    pageId: Required[str]
+    instagramAccountId: Required[str | None]
+    waitingFor: Required[
+        Literal["facebook_permission", "business_settings_approval", "page_portfolio"]
+        | None
+    ]
+    nextAction: Required[
+        ManagedAdsPagePendingWebhookDataPageNextActionOption1Option1
+        | ManagedAdsPagePendingWebhookDataPageNextActionOption1Option2
+        | ManagedAdsPagePendingWebhookDataPageNextActionOption1Option3
+        | ManagedAdsPagePendingWebhookDataPageNextActionOption1Option4
+        | None
+    ]
+    failureReason: Required[str | None]
+    approvedAt: Required[str | None]
+    pickedAutomatically: Required[bool]
+
+
+class ManagedAdsPagePendingWebhookData(TypedDict, total=False):
+    page: Required[ManagedAdsPagePendingWebhookDataPage]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsPagePendingWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.page.pending"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsPagePendingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsPageApprovedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.page.approved"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsPagePendingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsPageFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.page.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsPagePendingWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class ManagedAdsAdReviewWebhookDataReview(TypedDict, total=False):
     status: Required[Literal["held", "approved", "rejected"]]
     reason: Required[str | None]
@@ -16563,6 +16652,33 @@ class BalanceEmptyWebhook(TypedDict, total=False):
     apiVersion: Required[Literal[2]]
     createdAt: Required[str]
     data: Required[BalanceEmptyWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class BalanceAutoRechargeFailedWebhookDataAutoRecharge(TypedDict, total=False):
+    attempt: Required[int]
+    failureKind: Required[Literal["declined", "no_card", "card_verification"]]
+    declineCode: Required[str | None]
+    reason: Required[str]
+    retryCount: Required[int]
+    nextRetryAt: Required[str | None]
+    disabled: Required[bool]
+
+
+class BalanceAutoRechargeFailedWebhookData(TypedDict, total=False):
+    autoRecharge: Required[BalanceAutoRechargeFailedWebhookDataAutoRecharge]
+    fundingUrl: Required[str]
+    object: Required[BalanceAlert | BalanceLowWebhookDataObjectOption2]
+    legId: str
+
+
+class BalanceAutoRechargeFailedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["balance.auto_recharge.failed"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[BalanceAutoRechargeFailedWebhookData]
     dataTruncated: Literal[True]
     test: Literal[True]
 
@@ -36077,6 +36193,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "balance.charged",
                 "balance.low",
                 "balance.empty",
+                "balance.auto_recharge.failed",
                 "billing.publishing_blocked",
                 "billing.publishing_unblocked",
                 "managed_ads.application.submitted",
@@ -36141,6 +36258,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_payout_batch.failed",
                 "campaign_payout_batch.expired",
                 "creator_campaign.auto_payout_failed",
+                "managed_ads.page.pending",
+                "managed_ads.page.approved",
+                "managed_ads.page.failed",
             ]
         ]
     ]
@@ -36323,6 +36443,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "balance.charged",
             "balance.low",
             "balance.empty",
+            "balance.auto_recharge.failed",
             "billing.publishing_blocked",
             "billing.publishing_unblocked",
             "managed_ads.application.submitted",
@@ -36387,6 +36508,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_payout_batch.failed",
             "campaign_payout_batch.expired",
             "creator_campaign.auto_payout_failed",
+            "managed_ads.page.pending",
+            "managed_ads.page.approved",
+            "managed_ads.page.failed",
         ]
     ]
     isActive: bool
@@ -36564,6 +36688,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "balance.charged",
         "balance.low",
         "balance.empty",
+        "balance.auto_recharge.failed",
         "billing.publishing_blocked",
         "billing.publishing_unblocked",
         "managed_ads.application.submitted",
@@ -36628,6 +36753,9 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "campaign_payout_batch.failed",
         "campaign_payout_batch.expired",
         "creator_campaign.auto_payout_failed",
+        "managed_ads.page.pending",
+        "managed_ads.page.approved",
+        "managed_ads.page.failed",
     ]
 
 
@@ -40602,6 +40730,9 @@ GetAdAccountAppAuthorizationResponse: TypeAlias = ManagedAppAuthorization
 CreateManagedAdReviewRecheckResponse: TypeAlias = ManagedAdReviewRecheckJob
 CreateManagedAdReviewDisputeResponse: TypeAlias = DisputedManagedAdReview
 CreateManagedAdAccountPageCheckResponse: TypeAlias = ManagedAdAccountPageConnection
+RefreshManagedAdAccountPageInstagramResponse: TypeAlias = (
+    OpenedManagedAdAccountOption1AccountPageConnection
+)
 CreateManagedAdAccountPagePortfolioResponse: TypeAlias = ManagedAdAccountPageConnection
 CreateManagedAdAccountMerchantCenterCheckResponse: TypeAlias = ManagedMerchantCenter
 PauseManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -42442,6 +42573,9 @@ __all__ = [
     "Balance",
     "BalanceAlert",
     "BalanceAutoRecharge",
+    "BalanceAutoRechargeFailedWebhook",
+    "BalanceAutoRechargeFailedWebhookData",
+    "BalanceAutoRechargeFailedWebhookDataAutoRecharge",
     "BalanceChargedWebhook",
     "BalanceChargedWebhookData",
     "BalanceChargedWebhookDataBalance",
@@ -45869,6 +46003,15 @@ __all__ = [
     "ManagedAdsCapabilities",
     "ManagedAdsCapabilitiesReservedBuying",
     "ManagedAdsCapabilitiesUnavailableCountriesItem",
+    "ManagedAdsPageApprovedWebhook",
+    "ManagedAdsPageFailedWebhook",
+    "ManagedAdsPagePendingWebhook",
+    "ManagedAdsPagePendingWebhookData",
+    "ManagedAdsPagePendingWebhookDataPage",
+    "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option1",
+    "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option2",
+    "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option3",
+    "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option4",
     "ManagedAdsVerificationActionNeededWebhook",
     "ManagedAdsVerificationActionNeededWebhookData",
     "ManagedAdsVerificationActionNeededWebhookDataVerification",
@@ -46286,6 +46429,7 @@ __all__ = [
     "RedditPostLeg",
     "ReferralReceivedWebhook",
     "ReferralReceivedWebhookData",
+    "RefreshManagedAdAccountPageInstagramResponse",
     "RegisterImessageSenderBody",
     "RegisterImessageSenderResponse",
     "RegisterWhatsAppNumberBody",
