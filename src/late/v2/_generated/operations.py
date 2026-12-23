@@ -764,6 +764,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateManagedBusiness": OperationSpec(
         method="PATCH", path="/ads/managed-businesses/{enrollmentId}"
     ),
+    "withdrawManagedBusiness": OperationSpec(
+        method="DELETE", path="/ads/managed-businesses/{enrollmentId}"
+    ),
     "confirmManagedBusinessEmail": OperationSpec(
         method="POST", path="/ads/managed-businesses/{enrollmentId}/verify-email"
     ),

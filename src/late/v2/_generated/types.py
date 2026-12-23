@@ -4632,6 +4632,11 @@ class AdAccountAdRequestDemandGenAudience(TypedDict, total=False):
     genders: list[Literal["male", "female", "undetermined"]]
 
 
+class AdAccountAdRequestDemandGenProducts(TypedDict, total=False):
+    merchantId: Required[str]
+    feedLabel: str
+
+
 class AdAccountAdRequestDemandGen(TypedDict, total=False):
     adGroupName: str
     finalUrl: Required[str]
@@ -4655,6 +4660,7 @@ class AdAccountAdRequestDemandGen(TypedDict, total=False):
     ]
     audience: AdAccountAdRequestDemandGenAudience
     audienceId: str
+    products: AdAccountAdRequestDemandGenProducts
     excludedUserLists: list[str]
 
 
@@ -7226,6 +7232,11 @@ class ManagedFundingNextAction(TypedDict, total=False):
     type: Required[Literal["fund_account"]]
     url: Required[str]
     reason: Required[str]
+
+
+class WithdrawnManagedBusiness(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["withdrawn"]]
 
 
 class DeprecatedEmailVerificationNoOp(TypedDict, total=False):
@@ -42420,6 +42431,7 @@ ListManagedBusinessesItem: TypeAlias = ManagedBusiness
 CreateManagedBusinessResponse: TypeAlias = ManagedBusinessCreateResponse
 GetManagedBusinessResponse: TypeAlias = ManagedBusiness
 UpdateManagedBusinessResponse: TypeAlias = ManagedBusiness
+WithdrawManagedBusinessResponse: TypeAlias = WithdrawnManagedBusiness
 ConfirmManagedBusinessEmailResponse: TypeAlias = DeprecatedEmailVerificationNoOp
 ResendManagedBusinessEmailCodeResponse: TypeAlias = DeprecatedEmailVerificationNoOp
 ChangeManagedBusinessContactEmailResponse: TypeAlias = ManagedBusiness
@@ -44031,6 +44043,7 @@ __all__ = [
     "AdAccountAdRequestDemandGenCarouselCardsItem",
     "AdAccountAdRequestDemandGenCarouselCardsItemImages",
     "AdAccountAdRequestDemandGenImages",
+    "AdAccountAdRequestDemandGenProducts",
     "AdAccountAdRequestDynamicCreative",
     "AdAccountAdRequestExcludedLocations",
     "AdAccountAdRequestImages",
@@ -49660,6 +49673,8 @@ __all__ = [
     "WhatsappNumberVerificationRequiredWebhook",
     "WhatsappNumberVerificationRequiredWebhookData",
     "WhatsappPostLeg",
+    "WithdrawManagedBusinessResponse",
+    "WithdrawnManagedBusiness",
     "WonDealsBackfillJob",
     "WonDealsBackfillJobResultOption1Option1",
     "WonDealsBackfillJobResultOption1Option2",

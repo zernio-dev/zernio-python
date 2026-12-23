@@ -11761,6 +11761,30 @@ class AdsNamespace:
             ),
         )
 
+    def withdraw_managed_business(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.WithdrawManagedBusinessResponse:
+        return cast(
+            "t.WithdrawManagedBusinessResponse",
+            self._transport.send(
+                operation_id="withdrawManagedBusiness",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
+    async def awithdraw_managed_business(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.WithdrawManagedBusinessResponse:
+        return cast(
+            "t.WithdrawManagedBusinessResponse",
+            await self._transport.asend(
+                operation_id="withdrawManagedBusiness",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
     def confirm_managed_business_email(
         self, *, enrollment_id: str, **options: Unpack[CallOptions]
     ) -> t.ConfirmManagedBusinessEmailResponse:
