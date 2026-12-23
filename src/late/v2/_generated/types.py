@@ -5710,6 +5710,7 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "negative_keyword_list",
             "bid_strategy",
             "shared_budget",
+            "seasonality_adjustment",
             "ad_account",
             "catalog",
             "catalog_product",
@@ -7669,6 +7670,7 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "negative_keyword_list",
             "bid_strategy",
             "shared_budget",
+            "seasonality_adjustment",
             "ad_account",
             "catalog",
             "catalog_product",
@@ -8723,6 +8725,21 @@ class AdLabelOption2(TypedDict, total=False):
     name: Required[str]
     createdTime: Required[str | None]
     updatedTime: Required[str | None]
+
+
+class GoogleAdsSeasonalityAdjustment(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    name: Required[str]
+    description: Required[str | None]
+    status: Required[str]
+    scope: Required[str]
+    startTime: Required[str]
+    endTime: Required[str]
+    conversionRateModifier: Required[float]
+    devices: Required[list[str]]
+    campaignTypes: Required[list[str]]
+    platformCampaignIds: Required[list[str]]
 
 
 class GoogleNegativeKeywordList(TypedDict, total=False):
@@ -29880,6 +29897,52 @@ class DeleteAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
     unchanged: Required[float]
 
 
+class ListAdAccountSeasonalityAdjustmentsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsSeasonalityAdjustment]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class CreateAdAccountSeasonalityAdjustmentBody(TypedDict, total=False):
+    name: Required[str]
+    description: str
+    startTime: Required[str]
+    endTime: Required[str]
+    conversionRateModifier: Required[float]
+    devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
+    platformCampaignIds: list[str]
+    campaignTypes: list[
+        Literal[
+            "SEARCH",
+            "DISPLAY",
+            "SHOPPING",
+            "PERFORMANCE_MAX",
+            "DEMAND_GEN",
+            "MULTI_CHANNEL",
+        ]
+    ]
+
+
+class UpdateAdAccountSeasonalityAdjustmentBody(TypedDict, total=False):
+    name: str
+    description: str
+    startTime: str
+    endTime: str
+    conversionRateModifier: float
+    devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
+    platformCampaignIds: list[str]
+    campaignTypes: list[
+        Literal[
+            "SEARCH",
+            "DISPLAY",
+            "SHOPPING",
+            "PERFORMANCE_MAX",
+            "DEMAND_GEN",
+            "MULTI_CHANNEL",
+        ]
+    ]
+
+
 class ListAdAccountNegativeKeywordListsResponse(TypedDict, total=False):
     data: Required[list[GoogleNegativeKeywordList]]
     pagination: Required[ProfileLookupOption1Pagination]
@@ -42383,6 +42446,20 @@ DeleteAdAccountLabelAssignmentsBody: TypeAlias = CreateAdAccountLabelAssignments
 DeleteAdAccountLabelAssignmentsResponse: TypeAlias = (
     DeleteAdAccountLabelAssignmentsResponseOption1 | AdChange
 )
+ListAdAccountSeasonalityAdjustmentsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountSeasonalityAdjustmentsItem: TypeAlias = GoogleAdsSeasonalityAdjustment
+CreateAdAccountSeasonalityAdjustmentQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountSeasonalityAdjustmentResponse: TypeAlias = (
+    CreateAdAccountBidStrategyResponseOption1 | AdChange
+)
+GetAdAccountSeasonalityAdjustmentQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountSeasonalityAdjustmentResponse: TypeAlias = GoogleAdsSeasonalityAdjustment
+UpdateAdAccountSeasonalityAdjustmentQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountSeasonalityAdjustmentResponse: TypeAlias = (
+    GoogleAdsSeasonalityAdjustment | AdChange
+)
+DeleteAdAccountSeasonalityAdjustmentQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountSeasonalityAdjustmentResponse: TypeAlias = AdChange
 ListAdAccountNegativeKeywordListsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountNegativeKeywordListsItem: TypeAlias = GoogleNegativeKeywordList
 CreateAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
@@ -44734,6 +44811,9 @@ __all__ = [
     "CreateAdAccountRfPredictionResponse",
     "CreateAdAccountRfReservationQuery",
     "CreateAdAccountRfReservationResponse",
+    "CreateAdAccountSeasonalityAdjustmentBody",
+    "CreateAdAccountSeasonalityAdjustmentQuery",
+    "CreateAdAccountSeasonalityAdjustmentResponse",
     "CreateAdAccountSharedBudgetBody",
     "CreateAdAccountSharedBudgetQuery",
     "CreateAdAccountSharedBudgetResponse",
@@ -45512,6 +45592,8 @@ __all__ = [
     "DeleteAdAccountNegativeKeywordListResponse",
     "DeleteAdAccountRfPredictionQuery",
     "DeleteAdAccountRfPredictionResponse",
+    "DeleteAdAccountSeasonalityAdjustmentQuery",
+    "DeleteAdAccountSeasonalityAdjustmentResponse",
     "DeleteAdAccountUserInvitationApprovalQuery",
     "DeleteAdAccountUserInvitationApprovalResponse",
     "DeleteAdAccountUserInvitationQuery",
@@ -46125,6 +46207,8 @@ __all__ = [
     "GetAdAccountRfPredictionResponse",
     "GetAdAccountSavedAudienceQuery",
     "GetAdAccountSavedAudienceResponse",
+    "GetAdAccountSeasonalityAdjustmentQuery",
+    "GetAdAccountSeasonalityAdjustmentResponse",
     "GetAdAccountValueRuleSetQuery",
     "GetAdAccountValueRuleSetResponse",
     "GetAdAccountVideoQuery",
@@ -46589,6 +46673,7 @@ __all__ = [
     "GoogleAdsRecommendationImpactOption1",
     "GoogleAdsRecommendationImpactOption1Base",
     "GoogleAdsRecommendationResult",
+    "GoogleAdsSeasonalityAdjustment",
     "GoogleAdsSharedBudget",
     "GoogleAnalyticsMetadata",
     "GoogleBusinessAttribute",
@@ -46899,6 +46984,9 @@ __all__ = [
     "ListAdAccountSearchTermsItem",
     "ListAdAccountSearchTermsQuery",
     "ListAdAccountSearchTermsResponse",
+    "ListAdAccountSeasonalityAdjustmentsItem",
+    "ListAdAccountSeasonalityAdjustmentsQuery",
+    "ListAdAccountSeasonalityAdjustmentsResponse",
     "ListAdAccountSharedBudgetsItem",
     "ListAdAccountSharedBudgetsQuery",
     "ListAdAccountSharedBudgetsResponse",
@@ -48659,6 +48747,9 @@ __all__ = [
     "UpdateAdAccountResponse",
     "UpdateAdAccountResponseOption1",
     "UpdateAdAccountResponseOption1UrlTracking",
+    "UpdateAdAccountSeasonalityAdjustmentBody",
+    "UpdateAdAccountSeasonalityAdjustmentQuery",
+    "UpdateAdAccountSeasonalityAdjustmentResponse",
     "UpdateAdAccountValueRuleSetBody",
     "UpdateAdAccountValueRuleSetQuery",
     "UpdateAdAccountValueRuleSetResponse",

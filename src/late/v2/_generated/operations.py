@@ -1344,6 +1344,28 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteAdAccountLabelAssignments": OperationSpec(
         method="DELETE", path="/ad-accounts/{adAccountId}/labels/{labelId}/assignments"
     ),
+    "listAdAccountSeasonalityAdjustments": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/seasonality-adjustments",
+        cursor="query",
+    ),
+    "createAdAccountSeasonalityAdjustment": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/seasonality-adjustments",
+        idempotency_required=True,
+    ),
+    "getAdAccountSeasonalityAdjustment": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/seasonality-adjustments/{adjustmentId}",
+    ),
+    "updateAdAccountSeasonalityAdjustment": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/seasonality-adjustments/{adjustmentId}",
+    ),
+    "deleteAdAccountSeasonalityAdjustment": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/seasonality-adjustments/{adjustmentId}",
+    ),
     "listAdAccountNegativeKeywordLists": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/negative-keyword-lists",

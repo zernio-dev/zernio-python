@@ -18733,6 +18733,224 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_seasonality_adjustments(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSeasonalityAdjustmentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountSeasonalityAdjustmentsResponse:
+        return cast(
+            "t.ListAdAccountSeasonalityAdjustmentsResponse",
+            self._transport.send(
+                operation_id="listAdAccountSeasonalityAdjustments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_seasonality_adjustments(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSeasonalityAdjustmentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountSeasonalityAdjustmentsResponse:
+        return cast(
+            "t.ListAdAccountSeasonalityAdjustmentsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountSeasonalityAdjustments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_seasonality_adjustments_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSeasonalityAdjustmentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountSeasonalityAdjustmentsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountSeasonalityAdjustmentsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountSeasonalityAdjustments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_seasonality_adjustments_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountSeasonalityAdjustmentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountSeasonalityAdjustmentsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountSeasonalityAdjustmentsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountSeasonalityAdjustments",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountSeasonalityAdjustmentQuery | None = None,
+        body: t.CreateAdAccountSeasonalityAdjustmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.CreateAdAccountSeasonalityAdjustmentResponse",
+            self._transport.send(
+                operation_id="createAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountSeasonalityAdjustmentQuery | None = None,
+        body: t.CreateAdAccountSeasonalityAdjustmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.CreateAdAccountSeasonalityAdjustmentResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        adjustment_id: str,
+        query: t.GetAdAccountSeasonalityAdjustmentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.GetAdAccountSeasonalityAdjustmentResponse",
+            self._transport.send(
+                operation_id="getAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id, "adjustmentId": adjustment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        adjustment_id: str,
+        query: t.GetAdAccountSeasonalityAdjustmentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.GetAdAccountSeasonalityAdjustmentResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id, "adjustmentId": adjustment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        adjustment_id: str,
+        query: t.UpdateAdAccountSeasonalityAdjustmentQuery | None = None,
+        body: t.UpdateAdAccountSeasonalityAdjustmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.UpdateAdAccountSeasonalityAdjustmentResponse",
+            self._transport.send(
+                operation_id="updateAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id, "adjustmentId": adjustment_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        adjustment_id: str,
+        query: t.UpdateAdAccountSeasonalityAdjustmentQuery | None = None,
+        body: t.UpdateAdAccountSeasonalityAdjustmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.UpdateAdAccountSeasonalityAdjustmentResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id, "adjustmentId": adjustment_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        adjustment_id: str,
+        query: t.DeleteAdAccountSeasonalityAdjustmentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.DeleteAdAccountSeasonalityAdjustmentResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id, "adjustmentId": adjustment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_seasonality_adjustment(
+        self,
+        *,
+        ad_account_id: str,
+        adjustment_id: str,
+        query: t.DeleteAdAccountSeasonalityAdjustmentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountSeasonalityAdjustmentResponse:
+        return cast(
+            "t.DeleteAdAccountSeasonalityAdjustmentResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountSeasonalityAdjustment",
+                path={"adAccountId": ad_account_id, "adjustmentId": adjustment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_negative_keyword_lists(
         self,
         *,
