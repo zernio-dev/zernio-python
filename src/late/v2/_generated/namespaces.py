@@ -33217,6 +33217,180 @@ class CommerceNamespace:
             ),
         )
 
+    def search_store_products(
+        self,
+        *,
+        account_id: str,
+        body: t.SearchStoreProductsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SearchStoreProductsResponse:
+        return cast(
+            "t.SearchStoreProductsResponse",
+            self._transport.send(
+                operation_id="searchStoreProducts",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def asearch_store_products(
+        self,
+        *,
+        account_id: str,
+        body: t.SearchStoreProductsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SearchStoreProductsResponse:
+        return cast(
+            "t.SearchStoreProductsResponse",
+            await self._transport.asend(
+                operation_id="searchStoreProducts",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_storefront_product(
+        self,
+        *,
+        account_id: str,
+        product_id: str,
+        query: t.GetStorefrontProductQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetStorefrontProductResponse:
+        return cast(
+            "t.GetStorefrontProductResponse",
+            self._transport.send(
+                operation_id="getStorefrontProduct",
+                path={"accountId": account_id, "productId": product_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_storefront_product(
+        self,
+        *,
+        account_id: str,
+        product_id: str,
+        query: t.GetStorefrontProductQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetStorefrontProductResponse:
+        return cast(
+            "t.GetStorefrontProductResponse",
+            await self._transport.asend(
+                operation_id="getStorefrontProduct",
+                path={"accountId": account_id, "productId": product_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_store_cart(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateStoreCartBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateStoreCartResponse:
+        return cast(
+            "t.CreateStoreCartResponse",
+            self._transport.send(
+                operation_id="createStoreCart",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_store_cart(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateStoreCartBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateStoreCartResponse:
+        return cast(
+            "t.CreateStoreCartResponse",
+            await self._transport.asend(
+                operation_id="createStoreCart",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_store_cart(
+        self,
+        *,
+        account_id: str,
+        cart_id: str,
+        body: t.UpdateStoreCartBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateStoreCartResponse:
+        return cast(
+            "t.UpdateStoreCartResponse",
+            self._transport.send(
+                operation_id="updateStoreCart",
+                path={"accountId": account_id, "cartId": cart_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_store_cart(
+        self,
+        *,
+        account_id: str,
+        cart_id: str,
+        body: t.UpdateStoreCartBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateStoreCartResponse:
+        return cast(
+            "t.UpdateStoreCartResponse",
+            await self._transport.asend(
+                operation_id="updateStoreCart",
+                path={"accountId": account_id, "cartId": cart_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_store_checkout(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateStoreCheckoutBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateStoreCheckoutResponse:
+        return cast(
+            "t.CreateStoreCheckoutResponse",
+            self._transport.send(
+                operation_id="createStoreCheckout",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_store_checkout(
+        self,
+        *,
+        account_id: str,
+        body: t.CreateStoreCheckoutBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateStoreCheckoutResponse:
+        return cast(
+            "t.CreateStoreCheckoutResponse",
+            await self._transport.asend(
+                operation_id="createStoreCheckout",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def create_product_operation(
         self,
         *,

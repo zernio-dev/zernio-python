@@ -2630,6 +2630,21 @@ OPERATIONS: dict[str, OperationSpec] = {
     "createProduct": OperationSpec(
         method="POST", path="/stores/{accountId}/products", idempotency_required=True
     ),
+    "searchStoreProducts": OperationSpec(
+        method="POST", path="/stores/{accountId}/products/search"
+    ),
+    "getStorefrontProduct": OperationSpec(
+        method="GET", path="/stores/{accountId}/catalog/products/{productId}"
+    ),
+    "createStoreCart": OperationSpec(
+        method="POST", path="/stores/{accountId}/carts", idempotency_required=True
+    ),
+    "updateStoreCart": OperationSpec(
+        method="PATCH", path="/stores/{accountId}/carts/{cartId}"
+    ),
+    "createStoreCheckout": OperationSpec(
+        method="POST", path="/stores/{accountId}/checkouts", idempotency_required=True
+    ),
     "createProductOperation": OperationSpec(
         method="POST",
         path="/stores/{accountId}/product-operations",

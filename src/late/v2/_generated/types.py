@@ -14416,6 +14416,109 @@ class StoreMoney(TypedDict, total=False):
     currency: Required[str]
 
 
+class StorefrontProductPriceRange(TypedDict, total=False):
+    min: Required[StoreMoney]
+    max: Required[StoreMoney]
+
+
+class StorefrontProductVariantsItem(TypedDict, total=False):
+    id: Required[str]
+    title: Required[str]
+    sku: Required[str | None]
+    price: Required[StoreMoney]
+    compareAtPrice: Required[StoreMoney | None]
+    availableForSale: Required[bool]
+    inventoryQuantity: Required[float | None]
+    options: Required[list[ProductVariantsItemOptionsItem]]
+    imageUrl: Required[str | None]
+    url: Required[str | None]
+    checkoutUrl: Required[str | None]
+
+
+class StorefrontProduct(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    platform: Required[Literal["shopify", "woocommerce"]]
+    source: Required[Literal["ucp", "adapter"]]
+    title: Required[str]
+    description: Required[str | None]
+    handle: Required[str | None]
+    vendor: Required[str | None]
+    productType: Required[str | None]
+    imageUrl: Required[str | None]
+    images: Required[list[BlogArticleImageOption1]]
+    url: Required[str | None]
+    priceRange: Required[StorefrontProductPriceRange]
+    availableForSale: Required[bool]
+    options: Required[list[ProductOptionsItem]]
+    variants: Required[list[StorefrontProductVariantsItem]]
+
+
+class StorefrontCartLinesItem(TypedDict, total=False):
+    id: Required[str]
+    variantId: Required[str]
+    productId: Required[str | None]
+    title: Required[str]
+    variantTitle: Required[str | None]
+    quantity: Required[int]
+    unitPrice: Required[StoreMoney]
+    totalPrice: Required[StoreMoney]
+    imageUrl: Required[str | None]
+
+
+class StorefrontCartTotalsLinesItem(TypedDict, total=False):
+    type: Required[str]
+    label: Required[str]
+    amount: Required[StoreMoney]
+
+
+class StorefrontCartTotals(TypedDict, total=False):
+    subtotal: Required[StoreMoney]
+    discount: Required[StoreMoney | None]
+    shipping: Required[StoreMoney | None]
+    tax: Required[StoreMoney | None]
+    total: Required[StoreMoney]
+    lines: Required[list[StorefrontCartTotalsLinesItem]]
+
+
+class StorefrontCartMessagesItem(TypedDict, total=False):
+    type: Required[Literal["info", "warning", "error"]]
+    code: Required[str | None]
+    text: Required[str]
+    presentation: Required[Literal["notice", "disclosure"] | None]
+    url: Required[str | None]
+    imageUrl: Required[str | None]
+    path: Required[str | None]
+
+
+class StorefrontCart(TypedDict, total=False):
+    id: Required[str]
+    accountId: Required[str]
+    platform: Required[Literal["shopify", "woocommerce"]]
+    source: Required[Literal["ucp", "adapter"]]
+    currency: Required[str]
+    lines: Required[list[StorefrontCartLinesItem]]
+    totals: Required[StorefrontCartTotals]
+    continueUrl: Required[str | None]
+    messages: Required[list[StorefrontCartMessagesItem]]
+
+
+class StorefrontCheckout(TypedDict, total=False):
+    id: Required[str]
+    cartId: Required[str]
+    accountId: Required[str]
+    platform: Required[Literal["shopify", "woocommerce"]]
+    source: Required[Literal["ucp", "adapter"]]
+    status: Required[
+        Literal["ready", "requires_escalation", "incomplete", "completed", "canceled"]
+    ]
+    checkoutUrl: Required[str]
+    currency: Required[str]
+    totals: Required[StorefrontCartTotals]
+    lines: Required[list[StorefrontCartLinesItem]]
+    messages: Required[list[StorefrontCartMessagesItem]]
+
+
 class ProductStateChangeJobResultOption1FailedItem(TypedDict, total=False):
     productId: Required[str]
     reason: Required[Literal["not_found", "platform_error"]]
@@ -34734,6 +34837,52 @@ class CreateProductBody(TypedDict, total=False):
     variants: Required[list[CreateProductBodyVariantsItem]]
 
 
+class SearchStoreProductsBodyContext(TypedDict, total=False):
+    country: str
+    currency: str
+    language: str
+    intent: str
+
+
+class SearchStoreProductsBody(TypedDict, total=False):
+    query: Required[str]
+    limit: int
+    context: SearchStoreProductsBodyContext
+
+
+class SearchStoreProductsResponseMeta(TypedDict, total=False):
+    accountId: Required[str]
+    platform: Required[Literal["shopify", "woocommerce"]]
+    source: Required[Literal["ucp", "adapter"]]
+    query: Required[str]
+
+
+class SearchStoreProductsResponse(TypedDict, total=False):
+    data: Required[list[StorefrontProduct]]
+    meta: Required[SearchStoreProductsResponseMeta]
+
+
+class GetStorefrontProductQuery(TypedDict, total=False):
+    country: str
+    currency: str
+    language: str
+
+
+class CreateStoreCartBodyLinesItem(TypedDict, total=False):
+    variantId: Required[str]
+    quantity: Required[int]
+    productId: str
+
+
+class CreateStoreCartBody(TypedDict, total=False):
+    lines: Required[list[CreateStoreCartBodyLinesItem]]
+    context: SearchStoreProductsBodyContext
+
+
+class CreateStoreCheckoutBody(TypedDict, total=False):
+    cartId: Required[str]
+
+
 class CreateProductOperationBodyOption1(TypedDict, total=False):
     kind: Required[Literal["state"]]
     productIds: Required[list[str]]
@@ -42191,6 +42340,11 @@ DeleteReviewReplyResponse: TypeAlias = Review
 GetStoreResponse: TypeAlias = Store
 ListProductsItem: TypeAlias = Product
 CreateProductResponse: TypeAlias = Product
+GetStorefrontProductResponse: TypeAlias = StorefrontProduct
+CreateStoreCartResponse: TypeAlias = StorefrontCart
+UpdateStoreCartBody: TypeAlias = CreateStoreCartBody
+UpdateStoreCartResponse: TypeAlias = StorefrontCart
+CreateStoreCheckoutResponse: TypeAlias = StorefrontCheckout
 CreateProductOperationBody: TypeAlias = (
     CreateProductOperationBodyOption1 | CreateProductOperationBodyOption2
 )
@@ -44483,8 +44637,13 @@ __all__ = [
     "CreateSmsSenderIdResponse",
     "CreateStockWatchBody",
     "CreateStockWatchResponse",
+    "CreateStoreCartBody",
+    "CreateStoreCartBodyLinesItem",
+    "CreateStoreCartResponse",
     "CreateStoreCatalogSyncBody",
     "CreateStoreCatalogSyncResponse",
+    "CreateStoreCheckoutBody",
+    "CreateStoreCheckoutResponse",
     "CreateStoreDiscountBody",
     "CreateStoreDiscountResponse",
     "CreateStoreDraftOrderBody",
@@ -45697,6 +45856,8 @@ __all__ = [
     "GetStoreOrderResponse",
     "GetStorePageResponse",
     "GetStoreResponse",
+    "GetStorefrontProductQuery",
+    "GetStorefrontProductResponse",
     "GetSupportRunResponse",
     "GetTargetingPresetResponse",
     "GetTrackingCustomConversionQuery",
@@ -47454,6 +47615,10 @@ __all__ = [
     "SearchPhoneNumbersResponseDataItem",
     "SearchPlacesQuery",
     "SearchPlacesResponse",
+    "SearchStoreProductsBody",
+    "SearchStoreProductsBodyContext",
+    "SearchStoreProductsResponse",
+    "SearchStoreProductsResponseMeta",
     "SearchXTweetsItem",
     "SearchXTweetsQuery",
     "SearchXTweetsResponse",
@@ -47634,6 +47799,15 @@ __all__ = [
     "StoreRefundPreviewLineItemsItem",
     "StoreRefundPreviewTransactionsItem",
     "StoredMention",
+    "StorefrontCart",
+    "StorefrontCartLinesItem",
+    "StorefrontCartMessagesItem",
+    "StorefrontCartTotals",
+    "StorefrontCartTotalsLinesItem",
+    "StorefrontCheckout",
+    "StorefrontProduct",
+    "StorefrontProductPriceRange",
+    "StorefrontProductVariantsItem",
     "SubmitPhoneNumberKycBody",
     "SubmitPhoneNumberKycBodyReviewAdvisoriesItem",
     "SubmitPhoneNumberKycResponse",
@@ -48115,6 +48289,8 @@ __all__ = [
     "UpdateResultsSettingsResponse",
     "UpdateSipTrunkBody",
     "UpdateSipTrunkResponse",
+    "UpdateStoreCartBody",
+    "UpdateStoreCartResponse",
     "UpdateStoreDiscountBody",
     "UpdateStoreDiscountResponse",
     "UpdateStoreMetaobjectBody",
