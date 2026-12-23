@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.51541"
+  version: "1.20261223.54314"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -6809,7 +6809,7 @@ components:
       description: |
         A Meta Lead Gen form as Graph returns it, in Meta's own snake_case. Read through GET /v1/ads/lead-forms/{formId}.
 
-        Every setting POST /v1/ads/lead-forms writes is present here, so you can diff a form against what was created and detect drift from edits made in Meta's form builder.
+        You can diff a form against what was created and detect drift from edits made in Meta's form builder. Meta does not return two create settings: SMS phone verification and the work email requirement.
 
         A compound field is omitted entirely when the form has no value for it, and `fields` narrows the selection.
       properties:
@@ -6822,6 +6822,13 @@ components:
         leads_count: { type: integer }
         organic_leads_count: { type: integer }
         expired_leads_count: { type: integer, description: 'Leads Meta has aged out of the retention window.' }
+        privacy_policy:
+          type: object
+          description: 'Only when `fields` asks for it by this name. The default answer has it inside `legal_content`.'
+          properties:
+            url: { type: string, format: uri }
+            link_text: { type: string }
+        custom_disclaimer: { type: object, description: 'Only when `fields` asks for it by this name. The default answer has it inside `legal_content`.' }
         privacy_policy_url: { type: string, format: uri }
         follow_up_action_url: { type: string, format: uri }
         follow_up_action_text: { type: string }
@@ -6847,7 +6854,7 @@ components:
               properties:
                 url: { type: string, format: uri }
                 link_text: { type: string }
-            custom_disclaimer: { type: object, description: 'Set in Meta form builder only; there is no create parameter for it.' }
+            custom_disclaimer: { type: object, description: 'The disclaimer set on create with `platformSpecificData.customDisclaimer`, or in the Meta form builder.' }
         context_card:
           type: object
           properties:
@@ -127137,10 +127144,11 @@ paths:
           in: query
           schema: { type: string, maxLength: 2000 }
           description: |
-            Meta only. A Graph field selection passed through verbatim to GET /{form-id}, replacing the default projection, so fields Meta adds later are reachable without an API change.
+            Meta only. A Graph field selection for GET /{form-id}, replacing the default projection, so fields Meta adds later are reachable without an API change.
 
             - Field names, commas and {} expansion only. Anything else (Graph field modifiers such as .limit(), or characters that could open another query parameter) is a 400.
-            - Unknown field names are rejected by Meta as a 400.
+            - `privacy_policy` and `custom_disclaimer` work as you named them on create: they are read from `legal_content` and returned under that name, unless `fields` also names `legal_content`.
+            - A name Meta cannot read is a 400 `invalid_field_value` on `fields`, saying what to use instead when there is a known name. `is_phone_sms_verify_enabled` and `should_enforce_work_email` can be set on create but never read.
             - Ownership of the form is verified before the selection runs, so this cannot reach any Page but the one accountId manages.
           example: 'name,thank_you_page{title,body,button_type,website_url}'
       responses:

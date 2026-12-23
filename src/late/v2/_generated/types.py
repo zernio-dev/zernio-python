@@ -6974,44 +6974,8 @@ class ManagedAdAccountResource(TypedDict, total=False):
     canResume: Required[bool]
 
 
-class ManagedAdsOnboardingEnrollment(TypedDict, total=False):
-    id: Required[str]
-    status: Required[
-        Literal["awaiting_email_verification", "pending", "approved", "rejected"]
-    ]
-    review: Required[Literal["automatic", "person"] | None]
-    profileId: Required[str | None]
-    entityType: Required[Literal["business", "individual"]]
-    verifiesWithGoogle: Required[bool]
-    legalName: Required[str]
-    website: Required[str]
-    industry: Required[str]
-    vatId: Required[str]
-    country: Required[str]
-    currency: Required[str]
-    contactName: Required[str]
-    contactEmail: Required[str | None]
-    contactEmailVerified: Required[bool]
-    contactEmailVerificationSentAt: Required[str | None]
-    contactEmailVerificationExpiresAt: Required[str | None]
-    contactPhone: Required[str | None]
-    registeredAddress: Required[str | None]
-    registrationDocumentUploaded: Required[bool]
-    representativeIdUploaded: Required[bool]
-    brandName: Required[str | None]
-    applyingFor: Required[Literal["own", "client"] | None]
-    clientNote: Required[str | None]
-    replaceOnSuspension: Required[bool]
-    infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
-    feeBps: Required[int]
-    feeAcceptedAt: Required[str]
-    decisionReason: Required[str | None]
-    decidedAt: Required[str | None]
-    createdAt: Required[str]
-
-
 class ManagedAdsOnboarding(TypedDict, total=False):
-    enrollment: Required[ManagedAdsOnboardingEnrollment]
+    enrollment: Required[ManagedBusiness]
     account: Required[OpenedManagedAdAccountOption1 | OpenedManagedAdAccountOption2]
 
 
@@ -46346,7 +46310,6 @@ __all__ = [
     "ManagedAdsChangeReviewWebhookDataChange",
     "ManagedAdsChangeReviewWebhookDataReview",
     "ManagedAdsOnboarding",
-    "ManagedAdsOnboardingEnrollment",
     "ManagedAdsPageApprovedWebhook",
     "ManagedAdsPageFailedWebhook",
     "ManagedAdsPagePendingWebhook",
