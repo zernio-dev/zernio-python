@@ -35,6 +35,52 @@ def _tool_call_sampler(rate: float) -> Callable[[dict[str, Any]], float]:
     return sample
 
 
+_MCP_SCRUB_DATA_PREFIXES = ("mcp.request.argument.",)
+_MCP_SCRUB_DATA_KEYS = frozenset(
+    {
+        "mcp.tool.result.content",
+        "mcp.prompt.result.message_content",
+        "mcp.prompt.result.message_role",
+        "http.query",
+        "http.fragment",
+    }
+)
+
+
+def _scrub_span_data(data: Any) -> None:
+    """Strip MCP tool/prompt payloads and HTTP query strings from span data."""
+    if not isinstance(data, dict):
+        return
+    for key in list(data):
+        if key.startswith(_MCP_SCRUB_DATA_PREFIXES) or key in _MCP_SCRUB_DATA_KEYS:
+            del data[key]
+
+
+def _scrub_sentry_event(
+    event: dict[str, Any], _hint: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Scrub MCP inputs/outputs and HTTP query strings from Sentry events.
+
+    Defense-in-depth alongside ``send_default_pii=False`` and disabling
+    ``MCPIntegration``: removes ``mcp.request.argument.*``, MCP result content
+    keys, and ``http.query``/``http.fragment`` from both root trace context
+    data and child spans while keeping error reports and trace metadata.
+    """
+    contexts = event.get("contexts")
+    if isinstance(contexts, dict):
+        trace = contexts.get("trace")
+        if isinstance(trace, dict):
+            _scrub_span_data(trace.get("data"))
+
+    spans = event.get("spans")
+    if isinstance(spans, list):
+        for span in spans:
+            if isinstance(span, dict):
+                _scrub_span_data(span.get("data"))
+
+    return event
+
+
 def init_sentry() -> bool:
     dsn = os.getenv("SENTRY_DSN")
     if not dsn:
@@ -47,7 +93,10 @@ def init_sentry() -> bool:
         environment=os.getenv("RAILWAY_ENVIRONMENT_NAME") or "production",
         traces_sampler=_tool_call_sampler(tool_call_sample_rate),
         send_default_pii=False,
+        include_local_variables=False,
         disabled_integrations=[MCPIntegration()],
+        before_send=_scrub_sentry_event,
+        before_send_transaction=_scrub_sentry_event,
     )
     return True
 
