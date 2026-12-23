@@ -25249,6 +25249,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
             "linkedin",
             "snapchat",
             "pinterest",
+            "googlechat",
         ]
     ]
     profileId: str
