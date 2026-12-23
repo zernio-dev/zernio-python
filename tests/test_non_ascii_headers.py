@@ -15,6 +15,8 @@ from sentry_sdk.transport import Transport
 
 from late import Late, LateValidationError
 from late.mcp import http_server, telemetry
+from late.mcp.v2 import execute
+from late.mcp.v2 import server as v2_server
 
 API = "https://api.test.com"
 ROMANIAN_KEY = "postare-ziua-de-maine-pentru-client-ț-1"
@@ -142,4 +144,49 @@ async def test_the_mcp_tool_returns_the_error_to_the_agent_without_a_sentry_issu
     assert text.startswith(f"Error: Idempotency-Key header value {PRINTABLE_ASCII}")
     assert "ascii' codec" not in text
     assert posts_route.call_count == 0
+    assert sentry_events == []
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "header", "param", "fix"),
+    [
+        (
+            "create_post",
+            {"body": {"content": "Salut"}, "idempotencyKey": ROMANIAN_KEY},
+            "Idempotency-Key",
+            "idempotencyKey",
+            "Use a plain ASCII key, e.g. a UUID.",
+        ),
+        (
+            "call_operation",
+            {
+                "operation_id": "getAutomationCatalog",
+                "arguments": {"ifNoneMatch": ROMANIAN_KEY},
+            },
+            "if-none-match",
+            "ifNoneMatch",
+            "Use a plain ASCII value.",
+        ),
+    ],
+)
+async def test_a_v2_tool_answers_an_unsendable_header_in_its_error_envelope(
+    monkeypatch, sentry_events, tool, arguments, header, param, fix
+) -> None:
+    monkeypatch.setattr(v2_server, "caller_bearer", lambda: "sk_test")
+
+    with respx.mock(assert_all_called=False) as router:
+        route = router.route(url__startswith=execute.DEFAULT_API_URL).mock(
+            return_value=httpx.Response(200, json={})
+        )
+        async with Client(http_server.v2_mcp) as mcp_client:
+            result = await mcp_client.call_tool(tool, arguments, raise_on_error=False)
+
+    assert result.is_error
+    envelope = result.structured_content
+    assert envelope["code"] == "invalid_arguments"
+    assert envelope["param"] == param
+    assert envelope["message"].startswith(f"{header} header value {PRINTABLE_ASCII}")
+    assert envelope["message"].endswith(f"{fix} Nothing was sent.")
+    assert ROMANIAN_KEY not in result.content[0].text
+    assert route.call_count == 0
     assert sentry_events == []

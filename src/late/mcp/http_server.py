@@ -83,6 +83,7 @@ from late.mcp.non_blocking_logging import (
 from late.mcp.server import mcp
 from late.mcp.telemetry import (
     init_sentry,
+    is_client_disconnect,
     log_tool_calls_to_stdout,
     quiet_routine_logs,
     ship_tool_calls_to_axiom,
@@ -100,20 +101,11 @@ _DISCONNECT_EXC_TYPES = (ClientDisconnect, anyio.ClosedResourceError, anyio.Brok
 _EMPTY_STREAM_EXCEPTION_MESSAGE = "Received exception from stream: "
 
 
-def _is_client_disconnect(exc: BaseException | None) -> bool:
-    if exc is None:
-        return False
-    subexceptions = getattr(exc, "exceptions", None)
-    if subexceptions:
-        return all(_is_client_disconnect(sub) for sub in subexceptions)
-    return isinstance(exc, _DISCONNECT_EXC_TYPES)
-
-
 class ClientDisconnectLogFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         exc = record.exc_info[1] if record.exc_info else None
         if exc is not None:
-            return not _is_client_disconnect(exc)
+            return not is_client_disconnect(exc, _DISCONNECT_EXC_TYPES)
         return record.getMessage() != _EMPTY_STREAM_EXCEPTION_MESSAGE
 
 

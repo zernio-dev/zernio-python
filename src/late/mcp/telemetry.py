@@ -9,6 +9,7 @@ from fastmcp.exceptions import FastMCPError, NotFoundError, ToolError
 from pydantic import ValidationError as PydanticValidationError
 from sentry_sdk.integrations.logging import ignore_logger
 from sentry_sdk.integrations.mcp import MCPIntegration
+from starlette.requests import ClientDisconnect
 
 from late.client.exceptions import LateError
 from late.mcp.axiom_sink import axiom_handler_from_env
@@ -81,6 +82,30 @@ def _scrub_sentry_event(
     return event
 
 
+def is_client_disconnect(
+    exc: BaseException | None,
+    disconnect_types: tuple[type[BaseException], ...] = (ClientDisconnect,),
+) -> bool:
+    """Whether exc is a disconnect, or a group made only of disconnects."""
+    if exc is None:
+        return False
+    subexceptions = getattr(exc, "exceptions", None)
+    if subexceptions:
+        return all(is_client_disconnect(sub, disconnect_types) for sub in subexceptions)
+    return isinstance(exc, disconnect_types)
+
+
+def _before_send(
+    event: dict[str, Any], hint: dict[str, Any] | None = None
+) -> dict[str, Any] | None:
+    # anyio's Closed/BrokenResourceError stay reported: the server closing its
+    # own streams too early raises them as well, not only a client leaving.
+    exc_info = (hint or {}).get("exc_info")
+    if exc_info and is_client_disconnect(exc_info[1]):
+        return None
+    return _scrub_sentry_event(event, hint)
+
+
 def init_sentry() -> bool:
     dsn = os.getenv("SENTRY_DSN")
     if not dsn:
@@ -95,7 +120,7 @@ def init_sentry() -> bool:
         send_default_pii=False,
         include_local_variables=False,
         disabled_integrations=[MCPIntegration()],
-        before_send=_scrub_sentry_event,
+        before_send=_before_send,
         before_send_transaction=_scrub_sentry_event,
     )
     return True

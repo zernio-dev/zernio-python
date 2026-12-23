@@ -7,6 +7,7 @@ from datetime import datetime
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Literal
 
+import anyio
 import httpx
 import pytest
 import respx
@@ -16,6 +17,10 @@ from fastmcp.exceptions import ToolError
 from fastmcp.server.auth import AccessToken
 from fastmcp.server.transforms.search import BM25SearchTransform
 from sentry_sdk.transport import Transport
+from starlette.applications import Starlette
+from starlette.requests import ClientDisconnect
+from starlette.routing import Route
+from starlette.testclient import TestClient
 
 from late.client.exceptions import LateAPIError, LateRateLimitError
 from late.mcp import telemetry, user_agent
@@ -34,6 +39,11 @@ from late.models import AccountsListResponse
 
 if TYPE_CHECKING:
     from sentry_sdk.envelope import Envelope
+
+try:
+    _ExceptionGroup = ExceptionGroup
+except NameError:
+    from exceptiongroup import ExceptionGroup as _ExceptionGroup
 
 
 def _server() -> FastMCP:
@@ -893,7 +903,7 @@ def test_init_sentry_disables_local_variables_and_registers_scrubbers(
     kwargs = calls[0]
     assert kwargs["send_default_pii"] is False
     assert kwargs["include_local_variables"] is False
-    assert kwargs["before_send"] is telemetry._scrub_sentry_event
+    assert kwargs["before_send"] is telemetry._before_send
     assert kwargs["before_send_transaction"] is telemetry._scrub_sentry_event
 
 
@@ -1011,3 +1021,68 @@ async def test_sentry_transactions_scrub_outbound_http_query_strings(
     assert http_spans[0]["data"]["url"] == "https://api.test.com/v1/posts"
     assert "http.query" not in http_spans[0]["data"]
     assert "SECRET_QUERY_TERM" not in json.dumps(transaction)
+
+
+def test_an_unhandled_client_disconnect_in_a_route_opens_no_sentry_issue(
+    sentry_events,
+) -> None:
+    async def leaves(_request):
+        raise ClientDisconnect
+
+    async def breaks(_request):
+        raise RuntimeError("boom")
+
+    app = Starlette(
+        routes=[
+            Route("/leaves", leaves, methods=["POST"]),
+            Route("/breaks", breaks, methods=["POST"]),
+        ]
+    )
+    client = TestClient(app, raise_server_exceptions=False)
+
+    client.post("/leaves")
+    assert sentry_events.payloads("event") == []
+
+    client.post("/breaks")
+    [issue] = sentry_events.payloads("event")
+    assert issue["exception"]["values"][-1]["type"] == "RuntimeError"
+
+
+def test_a_group_made_only_of_client_disconnects_opens_no_sentry_issue(
+    sentry_events,
+) -> None:
+    nested = _ExceptionGroup("inner", [ClientDisconnect()])
+
+    sentry_sdk.capture_exception(
+        _ExceptionGroup("outer", [ClientDisconnect(), nested])
+    )
+
+    assert sentry_events.payloads("event") == []
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        _ExceptionGroup("mixed", [ClientDisconnect(), ValueError("boom")]),
+        _ExceptionGroup("mixed", [ClientDisconnect(), anyio.ClosedResourceError()]),
+        anyio.ClosedResourceError(),
+        anyio.BrokenResourceError(),
+    ],
+)
+def test_errors_that_may_be_ours_still_reach_sentry(sentry_events, exc) -> None:
+    sentry_sdk.capture_exception(exc)
+
+    assert len(sentry_events.payloads("event")) == 1
+
+
+def test_reported_errors_are_still_scrubbed() -> None:
+    event = {
+        "contexts": {
+            "trace": {"data": {"http.query": "secret", "mcp.auth.wait_ms": 5}}
+        }
+    }
+    exc = ValueError("boom")
+
+    kept = telemetry._before_send(event, {"exc_info": (ValueError, exc, None)})
+
+    assert kept["contexts"]["trace"]["data"] == {"mcp.auth.wait_ms": 5}
