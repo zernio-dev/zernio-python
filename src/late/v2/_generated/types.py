@@ -6898,11 +6898,13 @@ class OpenedManagedAdAccountOption1ConversionsOption1(TypedDict, total=False):
     destinations: Required[
         list[OpenedManagedAdAccountOption1ConversionsOption1DestinationsItem]
     ]
+    pixelId: str
     missedEvents: list[OpenedManagedAdAccountOption1ConversionsOption1MissedEventsItem]
 
 
 class OpenedManagedAdAccountOption1ConversionsOption2(TypedDict, total=False):
     state: Required[Literal["needs_tag"]]
+    pixelId: str
 
 
 class OpenedManagedAdAccountOption1ConversionsOption3(TypedDict, total=False):
@@ -7007,6 +7009,10 @@ class ManagedAdBudgetAccountsItemConversionsOption1Option1(TypedDict, total=Fals
     ]
 
 
+class ManagedAdBudgetAccountsItemConversionsOption1Option2(TypedDict, total=False):
+    state: Required[Literal["needs_tag"]]
+
+
 class ManagedAdBudgetAccountsItemDailyBudgetLimitOption1(TypedDict, total=False):
     appliedCents: Required[int]
     requestedCents: Required[int]
@@ -7028,7 +7034,7 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
     createdAt: Required[str]
     conversions: Required[
         ManagedAdBudgetAccountsItemConversionsOption1Option1
-        | OpenedManagedAdAccountOption1ConversionsOption2
+        | ManagedAdBudgetAccountsItemConversionsOption1Option2
         | OpenedManagedAdAccountOption1ConversionsOption3
         | None
     ]
@@ -46149,6 +46155,7 @@ __all__ = [
     "ManagedAdBudget",
     "ManagedAdBudgetAccountsItem",
     "ManagedAdBudgetAccountsItemConversionsOption1Option1",
+    "ManagedAdBudgetAccountsItemConversionsOption1Option2",
     "ManagedAdBudgetAccountsItemDailyBudgetLimitOption1",
     "ManagedAdBudgetAccountsItemPauseOption1",
     "ManagedAdBudgetEnrollmentOption1",
