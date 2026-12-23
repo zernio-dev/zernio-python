@@ -6939,6 +6939,8 @@ def register_generated_tools(mcp, _get_client):
 
             Lists the ad accounts a connection can manage, such as Meta ad accounts, TikTok advertisers or Google Ads customers.
 
+            `accountId` is the id of one connection. A `profileId` is not accepted: `GET /v1/accounts?category=ads&profileId=...` lists the ads connections of a profile, and `_id` is the value to pass.
+
             Returns the platform ad accounts available for the given account (e.g. Meta ad accounts, TikTok advertiser IDs, Google Ads customer IDs).
 
             ### Meta
@@ -6952,16 +6954,12 @@ def register_generated_tools(mcp, _get_client):
             1. Zernio enumerates every advertiser under every Business Center the token can read (paginated server-side).
             2. It then chunks the lookup against TikTok's `/advertiser/info/` endpoint (which has a per-call cap of ≤100 IDs).
 
-            Solo advertisers without a BC fall back to the OAuth-time `advertiser_ids` list. The result is cached for 1h on the SocialAccount and lazy-refreshed on first call after expiry.
-
-            ### Google Ads
-
-            Responds `429` when Google's API quota is ...
+            Solo advertisers without a BC fall back to the ...
 
             Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, tradedesk, snapchat, apple
 
             Args:
-                account_id: Account ID (required)
+                account_id: Id of the connection (`_id` in `GET /v1/accounts`) (required)
                 ad_account_id: Filter response to a single platform ad account ID (e.g. `act_123` for Meta, advertiser_id for TikTok). Returns at most one item.
                 limit: Clamp the returned `accounts[]` length. Useful for typeahead pickers on agency tokens with hundreds of advertisers.
                 in_scope_only: `true` returns only the ad accounts this connection accepts as `adAccountId` on the other /v1/ads endpoints, i.e. those inside its ad-account selection (every item then has `selected: true`).
