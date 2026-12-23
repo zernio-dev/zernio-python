@@ -1739,6 +1739,7 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getInboxMetrics": OperationSpec(
         method="GET", path="/metrics/inbox", cursor="query"
     ),
+    "getAppMetrics": OperationSpec(method="GET", path="/metrics/apps"),
     "queryGoogleAnalytics": OperationSpec(
         method="POST", path="/metrics/platform-queries/google-analytics", cursor="body"
     ),

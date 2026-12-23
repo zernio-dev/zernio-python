@@ -10362,6 +10362,47 @@ class ResponseTimeBucket(TypedDict, total=False):
     upperSeconds: Required[int | None]
 
 
+class AppMetricsMrr(TypedDict, total=False):
+    current: Required[float]
+    previous: Required[float | None]
+
+
+class AppMetricsDaysItem(TypedDict, total=False):
+    date: Required[str]
+    mrr: Required[float]
+    revenue: Required[float]
+    activeSubscriptions: Required[float]
+    newTrials: Required[float]
+
+
+class AppMetricsChurnMonthsItem(TypedDict, total=False):
+    month: Required[str]
+    rate: Required[float]
+
+
+class AppMetricsAppStoreRevenueOption1(TypedDict, total=False):
+    appleAds: Required[float]
+    otherSources: Required[float]
+    unattributed: Required[float]
+
+
+class AppMetrics(TypedDict, total=False):
+    projectId: Required[str]
+    currency: Required[str]
+    fromDate: Required[str]
+    toDate: Required[str]
+    mrr: Required[AppMetricsMrr]
+    revenue: Required[AppMetricsMrr]
+    activeSubscriptions: Required[AppMetricsMrr]
+    newTrials: Required[AppMetricsMrr]
+    monthlyChurn: Required[AppMetricsMrr | None]
+    days: Required[list[AppMetricsDaysItem]]
+    churnMonths: Required[list[AppMetricsChurnMonthsItem]]
+    appStoreRevenue: Required[AppMetricsAppStoreRevenueOption1 | None]
+    readAt: Required[str]
+    stale: Required[bool]
+
+
 class GoogleAnalyticsMetadata(TypedDict, total=False):
     accountId: Required[str]
     propertyId: Required[str]
@@ -31608,6 +31649,16 @@ class GetInboxMetricsResponse(TypedDict, total=False):
     meta: Required[GetInboxMetricsResponseMeta]
 
 
+class GetAppMetricsQuery(TypedDict, total=False):
+    accountId: Required[str]
+    projectId: str
+    days: float
+
+
+class GetAppMetricsResponse(TypedDict, total=False):
+    data: Required[AppMetrics]
+
+
 class QueryGoogleAnalyticsBodyOption1DateRangesItem(TypedDict, total=False):
     startDate: Required[str]
     endDate: Required[str]
@@ -43512,6 +43563,11 @@ __all__ = [
     "ApiChangelogPublishedWebhookDataObjectOption2",
     "ApiKey",
     "ApiKeyCreatedByOption1",
+    "AppMetrics",
+    "AppMetricsAppStoreRevenueOption1",
+    "AppMetricsChurnMonthsItem",
+    "AppMetricsDaysItem",
+    "AppMetricsMrr",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
     "AppleImpressionShareRow",
@@ -45781,6 +45837,8 @@ __all__ = [
     "GetAdUrlTagsResponse",
     "GetAiProvidersResponse",
     "GetApiKeyResponse",
+    "GetAppMetricsQuery",
+    "GetAppMetricsResponse",
     "GetAssetGroupResponse",
     "GetAudienceResponse",
     "GetAudienceSyncResponse",

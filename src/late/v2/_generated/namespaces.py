@@ -23630,6 +23630,26 @@ class MetricsNamespace:
             ),
         )
 
+    def get_app_metrics(
+        self, *, query: t.GetAppMetricsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetAppMetricsResponse:
+        return cast(
+            "t.GetAppMetricsResponse",
+            self._transport.send(
+                operation_id="getAppMetrics", query=query, options=options
+            ),
+        )
+
+    async def aget_app_metrics(
+        self, *, query: t.GetAppMetricsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetAppMetricsResponse:
+        return cast(
+            "t.GetAppMetricsResponse",
+            await self._transport.asend(
+                operation_id="getAppMetrics", query=query, options=options
+            ),
+        )
+
     def query_google_analytics(
         self, *, body: t.QueryGoogleAnalyticsBody, **options: Unpack[CallOptions]
     ) -> t.QueryGoogleAnalyticsResponse:
