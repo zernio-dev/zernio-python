@@ -6968,6 +6968,7 @@ class ManagedBusinessInfoRequestOption1(TypedDict, total=False):
     requestedAt: Required[str | None]
     answer: Required[str | None]
     answeredAt: Required[str | None]
+    documentCount: int
 
 
 class ManagedBusiness(TypedDict, total=False):
@@ -8060,6 +8061,33 @@ class ManagedAdReview(TypedDict, total=False):
     decidedAt: Required[str | None]
     disputedAt: Required[str | None]
     pendingChange: Required[ManagedAdReviewPendingChangeOption1 | None]
+
+
+class ManagedAdChange(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["pending", "applied", "rejected", "failed"]]
+    reason: Required[str | None]
+    kind: Required[
+        Literal[
+            "ad_set_targeting",
+            "campaign_targeting",
+            "ad_group_audiences",
+            "ad_group_keywords",
+            "campaign_extensions_attach",
+            "ad_group_extensions_attach",
+            "extensions_update",
+            "account_assets_add",
+            "account_assets_update",
+            "asset_group_update",
+            "asset_group_assets",
+        ]
+    ]
+    targetId: Required[str]
+    name: Required[str | None]
+    platform: Required[str]
+    managedAdAccountId: Required[str]
+    createdAt: Required[str]
+    decidedAt: Required[str | None]
 
 
 class ManagedAdsCapabilitiesUnavailableCountriesItem(TypedDict, total=False):
@@ -42011,6 +42039,7 @@ DeleteAdAccountVideoQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountVideoResponse: TypeAlias = AdChange
 GetAdMediaQuery: TypeAlias = ListEmailSignaturesQuery
 ListManagedAdReviewsItem: TypeAlias = ManagedAdReview
+GetManagedAdChangeResponse: TypeAlias = ManagedAdChange
 GetManagedAdsCapabilitiesResponse: TypeAlias = ManagedAdsCapabilities
 GetManagedAdAccountPageResponse: TypeAlias = ManagedAdAccountPage
 StartManagedAdAccountPageShareResponse: TypeAlias = ManagedAdAccountPageConnection
@@ -46123,6 +46152,7 @@ __all__ = [
     "GetManagedAdAccountResponse",
     "GetManagedAdBudgetQuery",
     "GetManagedAdBudgetResponse",
+    "GetManagedAdChangeResponse",
     "GetManagedAdSpendStatementQuery",
     "GetManagedAdSpendStatementResponse",
     "GetManagedAdsCapabilitiesResponse",
@@ -47317,6 +47347,7 @@ __all__ = [
     "ManagedAdBudgetAccountsItemPauseOption1",
     "ManagedAdBudgetEnrollmentOption1",
     "ManagedAdBudgetNegativeBreakdown",
+    "ManagedAdChange",
     "ManagedAdReview",
     "ManagedAdReviewPendingChangeOption1",
     "ManagedAdReviewRecheckJob",

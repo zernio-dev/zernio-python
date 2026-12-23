@@ -15389,6 +15389,30 @@ class AdsNamespace:
             ),
         )
 
+    def get_managed_ad_change(
+        self, *, change_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdChangeResponse:
+        return cast(
+            "t.GetManagedAdChangeResponse",
+            self._transport.send(
+                operation_id="getManagedAdChange",
+                path={"changeId": change_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_ad_change(
+        self, *, change_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdChangeResponse:
+        return cast(
+            "t.GetManagedAdChangeResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdChange",
+                path={"changeId": change_id},
+                options=options,
+            ),
+        )
+
     def get_managed_ads_capabilities(
         self, **options: Unpack[CallOptions]
     ) -> t.GetManagedAdsCapabilitiesResponse:

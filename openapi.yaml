@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.181018"
+  version: "1.20261223.185314"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -31610,6 +31610,7 @@ components:
             requestedAt: { type: [string, "null"], format: date-time }
             answer: { type: [string, "null"], description: 'Your answer, once sent.' }
             answeredAt: { type: [string, "null"], format: date-time }
+            documentCount: { type: integer, minimum: 1, maximum: 3, description: 'Number of files attached to your answer (omitted when none).' }
         feeBps: { type: integer, description: 'The Zernio fee on media spend the applicant accepted, in basis points. Current managed ad spend has no platform fee.' }
         feeAcceptedAt: { type: string, format: date-time }
         decisionReason: { type: [string, "null"], description: 'Why the application was rejected. Null otherwise.' }

@@ -1057,6 +1057,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listManagedAdReviews": OperationSpec(
         method="GET", path="/ads/managed-reviews", cursor="query"
     ),
+    "getManagedAdChange": OperationSpec(
+        method="GET", path="/ads/managed-changes/{changeId}"
+    ),
     "getManagedAdsCapabilities": OperationSpec(
         method="GET", path="/ads/managed-capabilities"
     ),
