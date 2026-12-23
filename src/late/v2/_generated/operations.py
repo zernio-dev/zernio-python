@@ -2311,6 +2311,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getSipTrunk": OperationSpec(
         method="GET", path="/phone-numbers/sip-trunks/{sipTrunkId}"
     ),
+    "updateSipTrunk": OperationSpec(
+        method="PATCH", path="/phone-numbers/sip-trunks/{sipTrunkId}"
+    ),
     "deleteSipTrunk": OperationSpec(
         method="DELETE", path="/phone-numbers/sip-trunks/{sipTrunkId}"
     ),

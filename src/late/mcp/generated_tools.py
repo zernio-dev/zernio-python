@@ -17346,7 +17346,7 @@ def register_generated_tools(mcp, _get_client):
             Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit, microsoft, amazon, snapchat, apple
 
             Args:
-                ad_id: (required)
+                ad_id: The Zernio ad id (`_id` in `GET /v1/ads`). A platform's own ad id is refused: `GET /v1/ads?platformAdId=...` returns the ad with its `_id`. (required)
                 from_date: Start of date range (YYYY-MM-DD). Defaults to 90 days ago.
                 to_date: End of date range (YYYY-MM-DD). Defaults to today. Max 730-day range.
                 breakdowns: Comma-separated breakdown dimensions.

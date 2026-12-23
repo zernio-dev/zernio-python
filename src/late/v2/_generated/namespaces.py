@@ -30083,6 +30083,40 @@ class PhoneNumbersNamespace:
             ),
         )
 
+    def update_sip_trunk(
+        self,
+        *,
+        sip_trunk_id: str,
+        body: t.UpdateSipTrunkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateSipTrunkResponse:
+        return cast(
+            "t.UpdateSipTrunkResponse",
+            self._transport.send(
+                operation_id="updateSipTrunk",
+                path={"sipTrunkId": sip_trunk_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_sip_trunk(
+        self,
+        *,
+        sip_trunk_id: str,
+        body: t.UpdateSipTrunkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateSipTrunkResponse:
+        return cast(
+            "t.UpdateSipTrunkResponse",
+            await self._transport.asend(
+                operation_id="updateSipTrunk",
+                path={"sipTrunkId": sip_trunk_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def delete_sip_trunk(
         self, *, sip_trunk_id: str, **options: Unpack[CallOptions]
     ) -> t.DeleteSipTrunkResponse:

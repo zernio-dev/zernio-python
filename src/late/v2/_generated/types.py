@@ -6971,7 +6971,9 @@ class OpenedManagedAdAccountOption1Account(TypedDict, total=False):
     id: Required[str]
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
+    platform: Required[
+        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+    ]
     adAccountId: Required[str | None]
     name: Required[str]
     status: Required[
@@ -7065,7 +7067,9 @@ class ManagedAdAccountResource(TypedDict, total=False):
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
+    platform: Required[
+        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+    ]
     name: Required[str]
     currency: Required[str]
     platformAdAccountId: Required[str | None]
@@ -7200,7 +7204,9 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
     enrollmentId: Required[str | None]
     accountId: Required[str | None]
     profileId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
+    platform: Required[
+        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+    ]
     name: Required[str]
     currency: Required[str]
     platformAdAccountId: Required[str | None]
@@ -7903,7 +7909,9 @@ class ManagedAdAccountStopDeliveryStartedJob(TypedDict, total=False):
 class ManagedAdAccount(TypedDict, total=False):
     id: Required[str]
     accountId: Required[str | None]
-    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
+    platform: Required[
+        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+    ]
     platformAdAccountId: Required[str | None]
     status: Required[
         Literal[
@@ -26996,7 +27004,9 @@ class ListManagedAdAccountsResponse(TypedDict, total=False):
 
 
 class OpenManagedAdAccountBody(TypedDict, total=False):
-    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
+    platform: Required[
+        Literal["metaads", "googleads", "microsoftads", "linkedinads", "pinterestads"]
+    ]
     profileId: str
     timeZone: str
     currency: Literal["USD", "EUR", "GBP"]
@@ -33090,6 +33100,12 @@ class GetSipTrunkResponse(TypedDict, total=False):
     numbersAttached: Required[float]
     createdAt: Required[str | None]
     numbers: Required[list[GetSipTrunkResponseNumbersItem]]
+
+
+class UpdateSipTrunkBody(TypedDict, total=False):
+    sipHost: str
+    sipPort: int
+    transport: Literal["tls", "tcp", "udp"]
 
 
 class DeleteSipTrunkResponse(TypedDict, total=False):
@@ -41864,6 +41880,7 @@ RemoveWhatsAppGroupParticipantsResponse: TypeAlias = (
 )
 ListPhoneNumbersItem: TypeAlias = PhoneNumberWithEndUser
 GetPhoneNumberClaimResponse: TypeAlias = PhoneNumberClaim
+UpdateSipTrunkResponse: TypeAlias = GetSipTrunkResponse
 DeleteStockWatchResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 CreateBrandedCallingBusinessResponse: TypeAlias = (
     ListBrandedCallingBusinessesResponseDataItem
@@ -47857,6 +47874,8 @@ __all__ = [
     "UpdateResultsSettingsBody",
     "UpdateResultsSettingsBodyProfit",
     "UpdateResultsSettingsResponse",
+    "UpdateSipTrunkBody",
+    "UpdateSipTrunkResponse",
     "UpdateStoreDiscountBody",
     "UpdateStoreDiscountResponse",
     "UpdateStoreMetaobjectBody",
