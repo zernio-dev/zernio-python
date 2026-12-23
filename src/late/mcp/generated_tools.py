@@ -14497,6 +14497,7 @@ def register_generated_tools(mcp, _get_client):
         - Supported: a single image or existing video.id (each also with bodies[] / headlines[] Multiple Text Options), all-image placementAssets with per-rule copy and text pools, placementAssets with an existing video id in every slot and no thumbnails, or existingCreativeId.
         - Also supported: carouselCards whose cards are images or existing video.id videos, sent by URL with nothing uploaded.
         - Return 400: dynamicCreative, translations, carousel cards with video.url, placement videos by URL or with thumbnails, new video uploads, creatives[], adSetId, RESERVED buying.
+        - API v2 checks `creatives[]` and `adSetId`, on `api.zernio.com` with the same API key: `POST /v2/ad-accounts/{adAccountId}/ads/validations`. Send the same body without `accountId`, `adAccountId` and `validateOnly`.
         - Placement validation uses existing Instagram identities only. Existing campaign or creative nodes are marked skipped.
         - When Meta cannot dry-run the nested tree, the campaign and creative are validated alone and the adSet and ad nodes return unverified with the reason. This covers code 2, and two errors Meta returns but then creates normally (below).
         - Code 1 (unknown error) on an OFFSITE_CONVERSIONS ad set (some website-conversion ad sets), or an HTTP 500 one on any ad set with existingCampaignId. With existingCampaignId the ad set is validated alone in that campaign and only the ad returns unverified.
@@ -14512,7 +14513,7 @@ def register_generated_tools(mcp, _get_client):
         - Pixel and optimization event resolve on the advertiser, and the schedule and targeting build.
         - Not checked (marked `unverified` with the reason): the video (format, size, length, cover), the ad group as TikTok would create it (the budget minimum for the advertiser currency, location and audience ids, bid), a new campaign, and TikTok's review of the ad text, call to action and landing page.
         - A Brand Identity a real create would make from `brandIdentity` is not made: the `identity` node is `unverified`.
-        - Supported: the single standalone video ad. `smartPlus` and `adSetId` return 400.
+        - Supported: the single standalone video ad. `smartPlus` and `adSetId` return 400. API v2 checks `adSetId`, as on Meta.
                 budget_amount: Budget in WHOLE currency units (USD: 50 = $50.00), NOT cents. Meta's own Marketing API takes this number in minor units, an easy and expensive mix-up.
 
         Required on legacy, multi-creative and Performance Max shapes. Inherited on attach.
