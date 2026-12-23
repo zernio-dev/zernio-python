@@ -25787,6 +25787,7 @@ class CreateConnectionBodyOption34(TypedDict, total=False):
             "wix",
             "salesforce",
             "gohighlevel",
+            "revenuecat",
         ]
     ]
     profileId: str
