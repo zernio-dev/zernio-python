@@ -7049,7 +7049,11 @@ class OpenedManagedAdAccountOption2Enrollment(TypedDict, total=False):
 class OpenedManagedAdAccountOption2(TypedDict, total=False):
     state: Required[Literal["requested"]]
     account: Required[OpenedManagedAdAccountOption1Account]
-    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"]]
+    waitingFor: Required[
+        Literal[
+            "enrollment", "capacity", "provisioning", "funding", "ach_hold", "platform"
+        ]
+    ]
     takingLonger: Required[bool]
     message: Required[str]
     enrollment: Required[OpenedManagedAdAccountOption2Enrollment]
@@ -7072,12 +7076,20 @@ class ManagedAdAccountResource(TypedDict, total=False):
             "requested", "open", "failed", "paused", "suspended", "settling", "closed"
         ]
     ]
-    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"] | None]
+    waitingFor: Required[
+        Literal[
+            "enrollment", "capacity", "provisioning", "funding", "ach_hold", "platform"
+        ]
+        | None
+    ]
     reasonCode: Required[
         Literal[
             "awaiting_enrollment",
             "awaiting_enrollment_automatic_review",
             "awaiting_enrollment_manual_review",
+            "awaiting_funding",
+            "awaiting_ach_hold",
+            "platform_not_offered",
             "awaiting_capacity",
             "provisioning",
             "awaiting_billing",
@@ -7214,12 +7226,20 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
             "requested", "open", "failed", "paused", "suspended", "settling", "closed"
         ]
     ]
-    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"] | None]
+    waitingFor: Required[
+        Literal[
+            "enrollment", "capacity", "provisioning", "funding", "ach_hold", "platform"
+        ]
+        | None
+    ]
     reasonCode: Required[
         Literal[
             "awaiting_enrollment",
             "awaiting_enrollment_automatic_review",
             "awaiting_enrollment_manual_review",
+            "awaiting_funding",
+            "awaiting_ach_hold",
+            "platform_not_offered",
             "awaiting_capacity",
             "provisioning",
             "awaiting_billing",
@@ -7905,12 +7925,20 @@ class ManagedAdAccount(TypedDict, total=False):
             "requested", "open", "failed", "paused", "suspended", "settling", "closed"
         ]
     ]
-    waitingFor: Required[Literal["enrollment", "capacity", "provisioning"] | None]
+    waitingFor: Required[
+        Literal[
+            "enrollment", "capacity", "provisioning", "funding", "ach_hold", "platform"
+        ]
+        | None
+    ]
     reasonCode: Required[
         Literal[
             "awaiting_enrollment",
             "awaiting_enrollment_automatic_review",
             "awaiting_enrollment_manual_review",
+            "awaiting_funding",
+            "awaiting_ach_hold",
+            "platform_not_offered",
             "awaiting_capacity",
             "provisioning",
             "awaiting_billing",
@@ -12932,6 +12960,7 @@ class PhoneNumberWithEndUserPaymentHoldOption1(TypedDict, total=False):
 class PhoneNumberWithEndUser(TypedDict, total=False):
     id: Required[str]
     phoneNumber: Required[str]
+    label: Required[str | None]
     status: Required[
         Literal[
             "pending_payment",
@@ -13074,6 +13103,7 @@ class PhoneNumberRegulatory(TypedDict, total=False):
 class PhoneNumber(TypedDict, total=False):
     id: Required[str]
     phoneNumber: Required[str]
+    label: Required[str | None]
     status: Required[
         Literal[
             "pending_payment",
@@ -33591,6 +33621,7 @@ class CreatePhoneNumberKycLinkResponse(TypedDict, total=False):
 class UpdatePhoneNumberBody(TypedDict, total=False):
     profileId: str
     sipTrunkId: str | None
+    label: str | None
 
 
 class ReleasePhoneNumberResponse(TypedDict, total=False):
