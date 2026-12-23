@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 import httpx
 
-from late.client.base import _retry_after_seconds
+from late.client.base import _retry_after_seconds, _unsendable_header_message
 from late.client.exceptions import LateAPIError
 from late.mcp.auth import forget_rejected_token
 from late.mcp.middleware.rate_limit import wait_hint
@@ -24,7 +24,7 @@ from late.mcp.v2.input_schema import (
     IDEMPOTENCY_HEADER,
     argument_name,
 )
-from late.mcp.v2.structured import EnvelopeError
+from late.mcp.v2.structured import INVALID_ARGUMENTS, EnvelopeError
 
 if TYPE_CHECKING:
     from late.mcp.v2.slim import Shape
@@ -93,11 +93,15 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
         elif parameter["in"] == "query":
             params[parameter["name"]] = value
         elif parameter["in"] == "header":
-            headers[parameter["name"]] = str(value)
+            headers[parameter["name"]] = _sendable_header(
+                parameter["name"], str(value), argument=argument_name(parameter)
+            )
     idempotency_key = None
     if operation.needs_idempotency_key:
         idempotency_key = str(arguments.get(IDEMPOTENCY_ARGUMENT) or uuid.uuid4())
-        headers["Idempotency-Key"] = idempotency_key
+        headers["Idempotency-Key"] = _sendable_header(
+            "Idempotency-Key", idempotency_key, argument=IDEMPOTENCY_ARGUMENT
+        )
     return PreparedRequest(
         method=operation.method,
         path=path,
@@ -106,6 +110,19 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
         body=arguments.get(BODY_ARGUMENT),
         idempotency_key=idempotency_key,
     )
+
+
+def _sendable_header(name: str, value: str, *, argument: str) -> str:
+    problem = _unsendable_header_message(name, value)
+    if problem is not None:
+        raise EnvelopeError(
+            {
+                "code": INVALID_ARGUMENTS,
+                "message": f"{problem} Nothing was sent.",
+                "param": argument,
+            }
+        )
+    return value
 
 
 async def send(
