@@ -27407,7 +27407,7 @@ class CreateManagedBusinessBody(TypedDict, total=False):
         "weapons",
         "tobacco",
     ]
-    vatId: Required[str]
+    vatId: str
     country: str
     currency: Literal["USD"]
     contactName: str
@@ -27517,7 +27517,7 @@ class CreateManagedAdsOnboardingBody(TypedDict, total=False):
         "weapons",
         "tobacco",
     ]
-    vatId: Required[str]
+    vatId: str
     country: str
     currency: Literal["USD"]
     contactName: str
