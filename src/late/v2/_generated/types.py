@@ -6342,6 +6342,72 @@ class ManagedAdsAccountResumedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsAccountSuspendedWebhookData(TypedDict, total=False):
+    platformStatus: Required[str | None]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountSuspendedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.suspended"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountSuspendedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsAccountReplacementOpenedWebhookData(TypedDict, total=False):
+    sourceManagedAdAccountId: Required[str]
+    sourcePlatformAdAccountId: Required[str | None]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountReplacementOpenedWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.replacement_opened"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountReplacementOpenedWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
+class ManagedAdsAccountReplacementLiveWebhookDataMigration(TypedDict, total=False):
+    campaignsCloned: Required[int]
+    adSetsCloned: Required[int]
+    adsCloned: Required[int]
+    adsSubmittedForReview: Required[int]
+    pixelMoved: Required[bool]
+    conversionsMoved: Required[bool]
+
+
+class ManagedAdsAccountReplacementLiveWebhookData(TypedDict, total=False):
+    sourceManagedAdAccountId: Required[str]
+    sourcePlatformAdAccountId: Required[str | None]
+    migration: Required[ManagedAdsAccountReplacementLiveWebhookDataMigration]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsAccountReplacementLiveWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.account.replacement_live"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsAccountReplacementLiveWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class ManagedAdsVerificationActionNeededWebhookDataVerification(TypedDict, total=False):
     state: Required[Literal["action_needed", "in_review", "verified", "failed"]]
     action: Required[Literal["verify_with_google", "upload_documents"] | None]
@@ -6663,6 +6729,7 @@ class ManagedBusiness(TypedDict, total=False):
     brandName: Required[str | None]
     applyingFor: Required[Literal["own", "client"] | None]
     clientNote: Required[str | None]
+    replaceOnSuspension: Required[bool]
     infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
     feeBps: Required[int]
     feeAcceptedAt: Required[str]
@@ -26578,6 +26645,7 @@ class CreateManagedBusinessBody(TypedDict, total=False):
     acceptFee: Required[Literal[True]]
     profileId: str
     taxCertificateKey: str
+    replaceOnSuspension: bool
 
 
 class UpdateManagedBusinessBody(TypedDict, total=False):
@@ -26585,6 +26653,7 @@ class UpdateManagedBusinessBody(TypedDict, total=False):
     registeredAddress: str
     registrationDocumentKey: str
     representativeIdDocumentKey: str
+    replaceOnSuspension: bool
 
 
 class ConfirmManagedBusinessEmailBody(TypedDict, total=False):
@@ -36357,6 +36426,9 @@ class CreateWebhookBody(TypedDict, total=False):
                 "managed_ads.page.approved",
                 "managed_ads.page.failed",
                 "managed_ads.change.review",
+                "managed_ads.account.suspended",
+                "managed_ads.account.replacement_opened",
+                "managed_ads.account.replacement_live",
             ]
         ]
     ]
@@ -36608,6 +36680,9 @@ class UpdateWebhookBody(TypedDict, total=False):
             "managed_ads.page.approved",
             "managed_ads.page.failed",
             "managed_ads.change.review",
+            "managed_ads.account.suspended",
+            "managed_ads.account.replacement_opened",
+            "managed_ads.account.replacement_live",
         ]
     ]
     isActive: bool
@@ -36854,6 +36929,9 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "managed_ads.page.approved",
         "managed_ads.page.failed",
         "managed_ads.change.review",
+        "managed_ads.account.suspended",
+        "managed_ads.account.replacement_opened",
+        "managed_ads.account.replacement_live",
     ]
 
 
@@ -46089,8 +46167,15 @@ __all__ = [
     "ManagedAdsAccountPausedWebhook",
     "ManagedAdsAccountPausedWebhookData",
     "ManagedAdsAccountReadyWebhook",
+    "ManagedAdsAccountReplacementLiveWebhook",
+    "ManagedAdsAccountReplacementLiveWebhookData",
+    "ManagedAdsAccountReplacementLiveWebhookDataMigration",
+    "ManagedAdsAccountReplacementOpenedWebhook",
+    "ManagedAdsAccountReplacementOpenedWebhookData",
     "ManagedAdsAccountResumedWebhook",
     "ManagedAdsAccountResumedWebhookData",
+    "ManagedAdsAccountSuspendedWebhook",
+    "ManagedAdsAccountSuspendedWebhookData",
     "ManagedAdsAdReviewWebhook",
     "ManagedAdsAdReviewWebhookData",
     "ManagedAdsAdReviewWebhookDataReview",

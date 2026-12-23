@@ -7674,7 +7674,7 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_recheck_managed_ad_review(ad_id: str) -> str:
         """Ask for a recheck of a paused ad
 
-        \"Ask for a recheck\" on an ad Zernio paused, once what the pause named is fixed: the Zernio check runs again. A pass (`passed: true`) does not switch the ad on here: Zernio decides it on its next run (about 10 minutes) and the ad stays paused until then.
+        \"Ask for a recheck\" on an ad Zernio paused, once what the pause named is fixed: the Zernio check runs again. A pass (`passed: true`) does not switch the ad on in the response; Zernio starts reviewing it immediately and the ad stays paused until that decision completes.
 
         ### Errors
 
