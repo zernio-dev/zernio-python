@@ -7025,6 +7025,51 @@ class ManagedGoogleVerificationOption3(TypedDict, total=False):
     deadline: Required[str | None]
 
 
+class ManagedBusinessCreateResult(TypedDict, total=False):
+    id: Required[str]
+    status: Required[
+        Literal["pending", "approved", "rejected", "awaiting_email_verification"]
+    ]
+    review: Required[Literal["automatic", "person"] | None]
+    profileId: Required[str | None]
+    entityType: Required[Literal["business", "individual"]]
+    verifiesWithGoogle: Required[bool]
+    legalName: Required[str]
+    website: Required[str]
+    industry: Required[str]
+    vatId: Required[str]
+    country: Required[str]
+    currency: Required[str]
+    contactName: Required[str]
+    contactEmail: Required[str | None]
+    contactEmailVerified: Required[bool]
+    contactEmailVerificationSentAt: Required[str | None]
+    contactEmailVerificationExpiresAt: Required[str | None]
+    contactPhone: Required[str | None]
+    registeredAddress: Required[str | None]
+    registrationDocumentUploaded: Required[bool]
+    representativeIdUploaded: Required[bool]
+    brandName: Required[str | None]
+    applyingFor: Required[Literal["own", "client"] | None]
+    clientNote: Required[str | None]
+    replaceOnSuspension: Required[bool]
+    infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
+    feeBps: Required[int]
+    feeAcceptedAt: Required[str]
+    decisionReason: Required[str | None]
+    decidedAt: Required[str | None]
+    createdAt: Required[str]
+    warnings: list[ManagedBusinessWarning]
+
+
+class ManagedBusinessWarning(TypedDict, total=False):
+    field: Required[
+        Literal["vatId", "legalName", "website", "contactEmail", "industry", "country"]
+    ]
+    code: Required[str]
+    message: Required[str]
+
+
 class DeprecatedEmailVerificationNoOp(TypedDict, total=False):
     deprecated: Required[bool]
     sent: Required[bool]
@@ -41307,7 +41352,7 @@ ListGoogleBusinessCategoryAttributeMetadataItem: TypeAlias = (
     GoogleBusinessAttributeMetadata
 )
 ListManagedBusinessesItem: TypeAlias = ManagedBusiness
-CreateManagedBusinessResponse: TypeAlias = ManagedBusiness
+CreateManagedBusinessResponse: TypeAlias = ManagedBusinessCreateResult
 GetManagedBusinessResponse: TypeAlias = ManagedBusiness
 UpdateManagedBusinessResponse: TypeAlias = ManagedBusiness
 ConfirmManagedBusinessEmailResponse: TypeAlias = DeprecatedEmailVerificationNoOp
@@ -46801,7 +46846,9 @@ __all__ = [
     "ManagedAdsVerificationVerifiedWebhookData",
     "ManagedAppAuthorization",
     "ManagedBusiness",
+    "ManagedBusinessCreateResult",
     "ManagedBusinessInfoRequestOption1",
+    "ManagedBusinessWarning",
     "ManagedDocumentUpload",
     "ManagedGoogleVerification",
     "ManagedGoogleVerificationOption1",

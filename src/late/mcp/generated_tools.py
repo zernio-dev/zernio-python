@@ -7170,7 +7170,7 @@ def register_generated_tools(mcp, _get_client):
         Ad accounts by Zernio are paid from the usage balance, so the workspace must be on usage-based billing. Send `switchBilling: true` to switch a per-seat workspace in the same request, with the rules and permission of `POST /v1/billing/upgrade-to-metronome`.
 
         - Only `legalName`, `website`, and `vatId` (tax ID) are required.
-        - When omitted, `entityType`, ...
+        - A tax ID with a known country ...
 
         Platforms: meta, google
 
