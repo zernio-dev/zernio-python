@@ -33,6 +33,7 @@ import httpx
 import uvicorn
 from fastmcp import FastMCP
 from starlette.applications import Starlette
+from starlette.datastructures import MutableHeaders
 from starlette.requests import ClientDisconnect, Request
 from starlette.responses import (
     HTMLResponse,
@@ -42,7 +43,7 @@ from starlette.responses import (
     Response,
 )
 from starlette.routing import Route
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from late.mcp.auth import is_allowed_origin
 from late.mcp.chatgpt_server import chatgpt_mcp
@@ -420,13 +421,23 @@ _ORIGIN_GUARDED_PATHS = (
 )
 
 
+_CORS_ALLOW_METHODS = "GET, POST, DELETE, OPTIONS"
+_CORS_DEFAULT_ALLOW_HEADERS = (
+    "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID"
+)
+_CORS_EXPOSE_HEADERS = "WWW-Authenticate, Mcp-Session-Id"
+_CORS_MAX_AGE = "600"
+
+
 class OriginGuardMiddleware:
-    """DNS-rebinding protection, scoped to the transport endpoints.
+    """DNS-rebinding protection and CORS handling, scoped to the transport endpoints.
 
     Browsers attach an Origin header to cross-site requests; native MCP clients
     and server-to-server callers send none (and are allowed). Only the MCP
     transport endpoints are gated — /health, / and the OAuth discovery docs
-    stay public.
+    stay public. Allowed browser origins receive CORS headers (including
+    Access-Control-Expose-Headers for WWW-Authenticate and Mcp-Session-Id) and
+    204 preflight responses on OPTIONS.
 
     Implemented as a pure ASGI middleware (not BaseHTTPMiddleware) so it never
     buffers the Streamable HTTP response body.
@@ -442,10 +453,43 @@ class OriginGuardMiddleware:
             guarded = any(
                 path == g or path.startswith(g + "/") for g in _ORIGIN_GUARDED_PATHS
             )
-            if guarded and not is_allowed_origin(request):
-                response = JSONResponse({"error": "Origin not allowed"}, status_code=403)
-                await response(scope, receive, send)
-                return
+            if guarded:
+                origin = request.headers.get("Origin")
+                if origin:
+                    if not is_allowed_origin(request):
+                        response = JSONResponse({"error": "Origin not allowed"}, status_code=403)
+                        await response(scope, receive, send)
+                        return
+                    if request.method == "OPTIONS":
+                        requested_headers = (
+                            request.headers.get("Access-Control-Request-Headers") or ""
+                        ).strip()
+                        response = Response(
+                            status_code=204,
+                            headers={
+                                "Access-Control-Allow-Origin": origin,
+                                "Access-Control-Allow-Methods": _CORS_ALLOW_METHODS,
+                                "Access-Control-Allow-Headers": (
+                                    requested_headers or _CORS_DEFAULT_ALLOW_HEADERS
+                                ),
+                                "Access-Control-Expose-Headers": _CORS_EXPOSE_HEADERS,
+                                "Access-Control-Max-Age": _CORS_MAX_AGE,
+                                "Vary": "Origin, Access-Control-Request-Headers",
+                            },
+                        )
+                        await response(scope, receive, send)
+                        return
+
+                    async def send_with_cors(message: Message) -> None:
+                        if message["type"] == "http.response.start":
+                            headers = MutableHeaders(scope=message)
+                            headers["Access-Control-Allow-Origin"] = origin
+                            headers["Access-Control-Expose-Headers"] = _CORS_EXPOSE_HEADERS
+                            headers.add_vary_header("Origin")
+                        await send(message)
+
+                    await self.app(scope, receive, send_with_cors)
+                    return
         await self.app(scope, receive, send)
 
 

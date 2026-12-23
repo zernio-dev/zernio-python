@@ -34,6 +34,8 @@ _DEFAULT_ALLOWED_ORIGIN_SUFFIXES = (
     "anthropic.com",
     "chatgpt.com",
     "openai.com",
+    "shell.shopify.com",
+    "shell.app",
     "localhost",
     "127.0.0.1",
 )
