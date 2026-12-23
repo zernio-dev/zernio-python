@@ -5138,6 +5138,18 @@ class CreativeRequest(TypedDict, total=False):
     ]
 
 
+class GoogleAdsConversionValueRuleInput(TypedDict, total=False):
+    operation: Required[Literal["MULTIPLY", "ADD"]]
+    value: Required[float]
+    paused: bool
+    geoTargetIds: list[str]
+    excludedGeoTargetIds: list[str]
+    geoMatchType: Literal["ANY", "LOCATION_OF_PRESENCE"]
+    devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
+    userListIds: list[str]
+    userInterestIds: list[str]
+
+
 class AdAccountCreativeTestRequestCreativesItem(TypedDict, total=False):
     name: str | None
     creativeFeatures: dict[str, Literal["OPT_IN", "OPT_OUT"]]
@@ -5814,6 +5826,7 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "shared_budget",
             "seasonality_adjustment",
             "data_exclusion",
+            "conversion_value_rule_set",
             "ad_account",
             "catalog",
             "catalog_product",
@@ -7775,6 +7788,7 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "shared_budget",
             "seasonality_adjustment",
             "data_exclusion",
+            "conversion_value_rule_set",
             "ad_account",
             "catalog",
             "catalog_product",
@@ -8861,6 +8875,31 @@ class GoogleAdsDataExclusion(TypedDict, total=False):
     platformCampaignIds: Required[list[str]]
 
 
+class GoogleAdsConversionValueRuleSetRulesItem(TypedDict, total=False):
+    id: Required[str]
+    status: Required[str]
+    operation: Required[str]
+    value: Required[float]
+    geoTargetIds: Required[list[str]]
+    excludedGeoTargetIds: Required[list[str]]
+    geoMatchType: Required[str | None]
+    devices: Required[list[str]]
+    userListIds: Required[list[str]]
+    userInterestIds: Required[list[str]]
+
+
+class GoogleAdsConversionValueRuleSet(TypedDict, total=False):
+    id: Required[str]
+    resourceName: Required[str]
+    status: Required[str]
+    scope: Required[str]
+    platformCampaignId: Required[str | None]
+    inherited: Required[bool]
+    dimensions: Required[list[str]]
+    conversionActionCategories: Required[list[str]]
+    rules: Required[list[GoogleAdsConversionValueRuleSetRulesItem]]
+
+
 class GoogleNegativeKeywordList(TypedDict, total=False):
     id: Required[str]
     resourceName: Required[str]
@@ -9906,6 +9945,20 @@ class CampaignAdScheduleWritten(TypedDict, total=False):
     campaignId: Required[str]
     schedule: Required[list[CampaignAdScheduleScheduleItem]]
     servesAroundTheClock: Required[bool]
+
+
+class CampaignLocationBidAdjustmentsLocationsItem(TypedDict, total=False):
+    geoTargetId: Required[str]
+    name: Required[str | None]
+    canonicalName: Required[str | None]
+    type: Required[str | None]
+    countryCode: Required[str | None]
+    bidModifier: Required[float | None]
+
+
+class CampaignLocationBidAdjustments(TypedDict, total=False):
+    campaignId: Required[str]
+    locations: Required[list[CampaignLocationBidAdjustmentsLocationsItem]]
 
 
 class CampaignBiddingBidSpecOption1(TypedDict, total=False):
@@ -30110,6 +30163,21 @@ class UpdateAdAccountDataExclusionBody(TypedDict, total=False):
     campaignTypes: list[Literal["SEARCH", "DISPLAY", "SHOPPING"]]
 
 
+class ListAdAccountConversionValueRuleSetsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsConversionValueRuleSet]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class CreateAdAccountConversionValueRuleSetBody(TypedDict, total=False):
+    platformCampaignId: str
+    rules: Required[list[GoogleAdsConversionValueRuleInput]]
+
+
+class UpdateAdAccountConversionValueRuleSetBody(TypedDict, total=False):
+    rules: Required[list[GoogleAdsConversionValueRuleInput]]
+
+
 class ListAdAccountNegativeKeywordListsResponse(TypedDict, total=False):
     data: Required[list[GoogleNegativeKeywordList]]
     pagination: Required[ProfileLookupOption1Pagination]
@@ -31464,6 +31532,15 @@ class UpdateCampaignAdScheduleBodyScheduleItem(TypedDict, total=False):
 
 class UpdateCampaignAdScheduleBody(TypedDict, total=False):
     schedule: Required[list[UpdateCampaignAdScheduleBodyScheduleItem]]
+
+
+class UpdateCampaignLocationBidAdjustmentsBodyLocationsItem(TypedDict, total=False):
+    geoTargetId: Required[str]
+    bidModifier: Required[float | None]
+
+
+class UpdateCampaignLocationBidAdjustmentsBody(TypedDict, total=False):
+    locations: Required[list[UpdateCampaignLocationBidAdjustmentsBodyLocationsItem]]
 
 
 class ListCampaignExclusionsResponse(TypedDict, total=False):
@@ -42659,6 +42736,20 @@ UpdateAdAccountDataExclusionQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountDataExclusionResponse: TypeAlias = GoogleAdsDataExclusion | AdChange
 DeleteAdAccountDataExclusionQuery: TypeAlias = CreateAdAccountAdQuery
 DeleteAdAccountDataExclusionResponse: TypeAlias = AdChange
+ListAdAccountConversionValueRuleSetsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountConversionValueRuleSetsItem: TypeAlias = GoogleAdsConversionValueRuleSet
+CreateAdAccountConversionValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountConversionValueRuleSetResponse: TypeAlias = (
+    CreateAdAccountBidStrategyResponseOption1 | AdChange
+)
+GetAdAccountConversionValueRuleSetQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountConversionValueRuleSetResponse: TypeAlias = GoogleAdsConversionValueRuleSet
+UpdateAdAccountConversionValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountConversionValueRuleSetResponse: TypeAlias = (
+    GoogleAdsConversionValueRuleSet | AdChange
+)
+DeleteAdAccountConversionValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountConversionValueRuleSetResponse: TypeAlias = AdChange
 ListAdAccountNegativeKeywordListsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountNegativeKeywordListsItem: TypeAlias = GoogleNegativeKeywordList
 CreateAdAccountNegativeKeywordListQuery: TypeAlias = CreateAdAccountAdQuery
@@ -42854,6 +42945,11 @@ DeleteAdSetAssetsResponse: TypeAlias = AdChange
 GetCampaignAdScheduleResponse: TypeAlias = CampaignAdSchedule
 UpdateCampaignAdScheduleQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignAdScheduleResponse: TypeAlias = CampaignAdScheduleWritten | AdChange
+GetCampaignLocationBidAdjustmentsResponse: TypeAlias = CampaignLocationBidAdjustments
+UpdateCampaignLocationBidAdjustmentsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignLocationBidAdjustmentsResponse: TypeAlias = (
+    CampaignLocationBidAdjustments | AdChange
+)
 GetCampaignBiddingResponse: TypeAlias = CampaignBidding
 ListCampaignExclusionsQuery: TypeAlias = ListOAuthAppsQuery
 ListCampaignExclusionsItem: TypeAlias = GoogleAdsExclusion
@@ -44625,6 +44721,8 @@ __all__ = [
     "CampaignListItemDailyItem",
     "CampaignListItemMetrics",
     "CampaignLiveStatus",
+    "CampaignLocationBidAdjustments",
+    "CampaignLocationBidAdjustmentsLocationsItem",
     "CampaignManagerAd",
     "CampaignManagerAdCreativesItem",
     "CampaignManagerAdLandingPageOption1",
@@ -44954,6 +45052,9 @@ __all__ = [
     "CreateAdAccountCampaignBody",
     "CreateAdAccountCampaignQuery",
     "CreateAdAccountCampaignResponse",
+    "CreateAdAccountConversionValueRuleSetBody",
+    "CreateAdAccountConversionValueRuleSetQuery",
+    "CreateAdAccountConversionValueRuleSetResponse",
     "CreateAdAccountCreativeBody",
     "CreateAdAccountCreativeQuery",
     "CreateAdAccountCreativeResponse",
@@ -45794,6 +45895,8 @@ __all__ = [
     "DeleteAccountGroupResponse",
     "DeleteAccountQuery",
     "DeleteAccountResponse",
+    "DeleteAdAccountConversionValueRuleSetQuery",
+    "DeleteAdAccountConversionValueRuleSetResponse",
     "DeleteAdAccountDataExclusionQuery",
     "DeleteAdAccountDataExclusionResponse",
     "DeleteAdAccountExtensionAssetQuery",
@@ -46393,6 +46496,8 @@ __all__ = [
     "GetAdAccountAppAuthorizationResponse",
     "GetAdAccountBillingQuery",
     "GetAdAccountBillingResponse",
+    "GetAdAccountConversionValueRuleSetQuery",
+    "GetAdAccountConversionValueRuleSetResponse",
     "GetAdAccountCreativeTestQuery",
     "GetAdAccountCreativeTestResponse",
     "GetAdAccountDataExclusionQuery",
@@ -46524,6 +46629,7 @@ __all__ = [
     "GetCampaignBiddingResponse",
     "GetCampaignConversionGoalsResponse",
     "GetCampaignLiveStatusResponse",
+    "GetCampaignLocationBidAdjustmentsResponse",
     "GetCampaignManagerFloodlightReportQuery",
     "GetCampaignManagerFloodlightReportResponse",
     "GetCampaignManagerStandardReportQuery",
@@ -46881,6 +46987,9 @@ __all__ = [
     "GoogleAdsBillingPendingBudgetProposalsItem",
     "GoogleAdsBillingSetup",
     "GoogleAdsConversionActionName",
+    "GoogleAdsConversionValueRuleInput",
+    "GoogleAdsConversionValueRuleSet",
+    "GoogleAdsConversionValueRuleSetRulesItem",
     "GoogleAdsDataExclusion",
     "GoogleAdsExclusion",
     "GoogleAdsExclusionInput",
@@ -47157,6 +47266,9 @@ __all__ = [
     "ListAdAccountConversionActionsItem",
     "ListAdAccountConversionActionsQuery",
     "ListAdAccountConversionActionsResponse",
+    "ListAdAccountConversionValueRuleSetsItem",
+    "ListAdAccountConversionValueRuleSetsQuery",
+    "ListAdAccountConversionValueRuleSetsResponse",
     "ListAdAccountCreativesItem",
     "ListAdAccountCreativesQuery",
     "ListAdAccountCreativesResponse",
@@ -48958,6 +49070,9 @@ __all__ = [
     "UpdateAdAccountBidStrategyQuery",
     "UpdateAdAccountBidStrategyResponse",
     "UpdateAdAccountBody",
+    "UpdateAdAccountConversionValueRuleSetBody",
+    "UpdateAdAccountConversionValueRuleSetQuery",
+    "UpdateAdAccountConversionValueRuleSetResponse",
     "UpdateAdAccountDataExclusionBody",
     "UpdateAdAccountDataExclusionQuery",
     "UpdateAdAccountDataExclusionResponse",
@@ -49111,6 +49226,10 @@ __all__ = [
     "UpdateCampaignExclusionsBody",
     "UpdateCampaignExclusionsQuery",
     "UpdateCampaignExclusionsResponse",
+    "UpdateCampaignLocationBidAdjustmentsBody",
+    "UpdateCampaignLocationBidAdjustmentsBodyLocationsItem",
+    "UpdateCampaignLocationBidAdjustmentsQuery",
+    "UpdateCampaignLocationBidAdjustmentsResponse",
     "UpdateCampaignNegativeKeywordListsBody",
     "UpdateCampaignNegativeKeywordListsQuery",
     "UpdateCampaignNegativeKeywordListsResponse",

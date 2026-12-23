@@ -19169,6 +19169,224 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_conversion_value_rule_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountConversionValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountConversionValueRuleSetsResponse:
+        return cast(
+            "t.ListAdAccountConversionValueRuleSetsResponse",
+            self._transport.send(
+                operation_id="listAdAccountConversionValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_conversion_value_rule_sets(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountConversionValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountConversionValueRuleSetsResponse:
+        return cast(
+            "t.ListAdAccountConversionValueRuleSetsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountConversionValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_conversion_value_rule_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountConversionValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountConversionValueRuleSetsItem]:
+        return cast(
+            "Iterator[t.ListAdAccountConversionValueRuleSetsItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountConversionValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_conversion_value_rule_sets_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountConversionValueRuleSetsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountConversionValueRuleSetsItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountConversionValueRuleSetsItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountConversionValueRuleSets",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountConversionValueRuleSetQuery | None = None,
+        body: t.CreateAdAccountConversionValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.CreateAdAccountConversionValueRuleSetResponse",
+            self._transport.send(
+                operation_id="createAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountConversionValueRuleSetQuery | None = None,
+        body: t.CreateAdAccountConversionValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.CreateAdAccountConversionValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        rule_set_id: str,
+        query: t.GetAdAccountConversionValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.GetAdAccountConversionValueRuleSetResponse",
+            self._transport.send(
+                operation_id="getAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id, "ruleSetId": rule_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        rule_set_id: str,
+        query: t.GetAdAccountConversionValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.GetAdAccountConversionValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="getAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id, "ruleSetId": rule_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        rule_set_id: str,
+        query: t.UpdateAdAccountConversionValueRuleSetQuery | None = None,
+        body: t.UpdateAdAccountConversionValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.UpdateAdAccountConversionValueRuleSetResponse",
+            self._transport.send(
+                operation_id="updateAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id, "ruleSetId": rule_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        rule_set_id: str,
+        query: t.UpdateAdAccountConversionValueRuleSetQuery | None = None,
+        body: t.UpdateAdAccountConversionValueRuleSetBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.UpdateAdAccountConversionValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id, "ruleSetId": rule_set_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        rule_set_id: str,
+        query: t.DeleteAdAccountConversionValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.DeleteAdAccountConversionValueRuleSetResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id, "ruleSetId": rule_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_conversion_value_rule_set(
+        self,
+        *,
+        ad_account_id: str,
+        rule_set_id: str,
+        query: t.DeleteAdAccountConversionValueRuleSetQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountConversionValueRuleSetResponse:
+        return cast(
+            "t.DeleteAdAccountConversionValueRuleSetResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountConversionValueRuleSet",
+                path={"adAccountId": ad_account_id, "ruleSetId": rule_set_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_negative_keyword_lists(
         self,
         *,
@@ -22674,6 +22892,68 @@ class AdsNamespace:
             "t.UpdateCampaignAdScheduleResponse",
             await self._transport.asend(
                 operation_id="updateCampaignAdSchedule",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_campaign_location_bid_adjustments(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignLocationBidAdjustmentsResponse:
+        return cast(
+            "t.GetCampaignLocationBidAdjustmentsResponse",
+            self._transport.send(
+                operation_id="getCampaignLocationBidAdjustments",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_location_bid_adjustments(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignLocationBidAdjustmentsResponse:
+        return cast(
+            "t.GetCampaignLocationBidAdjustmentsResponse",
+            await self._transport.asend(
+                operation_id="getCampaignLocationBidAdjustments",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def update_campaign_location_bid_adjustments(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignLocationBidAdjustmentsQuery | None = None,
+        body: t.UpdateCampaignLocationBidAdjustmentsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignLocationBidAdjustmentsResponse:
+        return cast(
+            "t.UpdateCampaignLocationBidAdjustmentsResponse",
+            self._transport.send(
+                operation_id="updateCampaignLocationBidAdjustments",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_location_bid_adjustments(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignLocationBidAdjustmentsQuery | None = None,
+        body: t.UpdateCampaignLocationBidAdjustmentsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignLocationBidAdjustmentsResponse:
+        return cast(
+            "t.UpdateCampaignLocationBidAdjustmentsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignLocationBidAdjustments",
                 path={"campaignId": campaign_id},
                 query=query,
                 body=body,

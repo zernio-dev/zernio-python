@@ -1383,6 +1383,28 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteAdAccountDataExclusion": OperationSpec(
         method="DELETE", path="/ad-accounts/{adAccountId}/data-exclusions/{exclusionId}"
     ),
+    "listAdAccountConversionValueRuleSets": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/conversion-value-rule-sets",
+        cursor="query",
+    ),
+    "createAdAccountConversionValueRuleSet": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/conversion-value-rule-sets",
+        idempotency_required=True,
+    ),
+    "getAdAccountConversionValueRuleSet": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/conversion-value-rule-sets/{ruleSetId}",
+    ),
+    "updateAdAccountConversionValueRuleSet": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/conversion-value-rule-sets/{ruleSetId}",
+    ),
+    "deleteAdAccountConversionValueRuleSet": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/conversion-value-rule-sets/{ruleSetId}",
+    ),
     "listAdAccountNegativeKeywordLists": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/negative-keyword-lists",
@@ -1712,6 +1734,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "updateCampaignAdSchedule": OperationSpec(
         method="PATCH", path="/campaigns/{campaignId}/ad-schedule"
+    ),
+    "getCampaignLocationBidAdjustments": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/location-bid-adjustments"
+    ),
+    "updateCampaignLocationBidAdjustments": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/location-bid-adjustments"
     ),
     "getCampaignBidding": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/bidding"
