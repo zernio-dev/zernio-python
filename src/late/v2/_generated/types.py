@@ -27052,7 +27052,7 @@ class CreateManagedAdsOnboardingBody(TypedDict, total=False):
     taxCertificateKey: str
     companyNumber: str
     replaceOnSuspension: bool
-    platform: Required[Literal["googleads", "metaads"]]
+    platform: Required[Literal["metaads", "googleads", "microsoftads", "linkedinads"]]
     timeZone: Required[str]
     name: str
     alertEmail: str
