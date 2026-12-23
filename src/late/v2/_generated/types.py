@@ -3634,6 +3634,16 @@ class SlackWorkspaceMembers(TypedDict, total=False):
     data: Required[list[SlackWorkspaceMembersDataItem]]
 
 
+class GoogleChatSpacesDataItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    followed: Required[bool]
+
+
+class GoogleChatSpaces(TypedDict, total=False):
+    data: Required[list[GoogleChatSpacesDataItem]]
+
+
 class DestinationLocationValidation(TypedDict, total=False):
     valid: Required[Literal[True]]
     location: Required[dict[str, JsonValue]]
@@ -10608,6 +10618,16 @@ class AutomationGraphFieldOption1NodesItemOption4(TypedDict, total=False):
     config: Required[AutomationGraphFieldOption1NodesItemOption4Config]
 
 
+class AutomationGraphFieldOption1NodesItemOption5ConfigSendCheckoutOption1(
+    TypedDict, total=False
+):
+    storeAccountId: Required[str]
+    productId: Required[str]
+    variantId: str
+    quantity: int
+    buttonLabel: str
+
+
 class AutomationGraphFieldOption1NodesItemOption5Config(TypedDict, total=False):
     via: Required[Literal["trigger"]]
     text: Required[str]
@@ -10616,6 +10636,9 @@ class AutomationGraphFieldOption1NodesItemOption5Config(TypedDict, total=False):
     template: JsonValue
     quickReplies: JsonValue
     media: JsonValue
+    sendCheckout: (
+        AutomationGraphFieldOption1NodesItemOption5ConfigSendCheckoutOption1 | None
+    )
     linkTracking: bool
     clickTag: str | None
 
@@ -15802,6 +15825,14 @@ class CallEstimate(TypedDict, total=False):
     breakdown: Required[CallEstimateBreakdown]
 
 
+class CallToolDefinition(TypedDict, total=False):
+    name: Required[Literal["lookup_products", "send_checkout_link"]]
+    description: Required[str]
+    method: Required[Literal["POST"]]
+    pathTemplate: Required[str]
+    parameters: Required[dict[str, JsonValue]]
+
+
 class BrowserCallSession(TypedDict, total=False):
     token: Required[str]
     credentialId: Required[str]
@@ -15889,6 +15920,63 @@ class WhatsAppCallEstimate(TypedDict, total=False):
     perMinuteUsd: Required[float | None]
     breakdown: Required[WhatsAppCallEstimateBreakdown]
     rates: Required[WhatsAppCallEstimateRates]
+
+
+class CallProductLookupResultProductsItemVariantsItem(TypedDict, total=False):
+    id: Required[str]
+    title: Required[str]
+    sku: Required[str | None]
+    price: Required[str]
+    currency: Required[str]
+    available: Required[bool]
+    inventoryQuantity: Required[int | None]
+
+
+class CallProductLookupResultProductsItem(TypedDict, total=False):
+    id: Required[str]
+    title: Required[str]
+    description: Required[str | None]
+    handle: Required[str | None]
+    url: Required[str | None]
+    imageUrl: Required[str | None]
+    price: Required[str]
+    currency: Required[str]
+    available: Required[bool]
+    variants: Required[list[CallProductLookupResultProductsItemVariantsItem]]
+
+
+class CallProductLookupResult(TypedDict, total=False):
+    callId: Required[str]
+    storeAccountId: Required[str]
+    mode: Required[Literal["search", "get"]]
+    products: Required[list[CallProductLookupResultProductsItem]]
+    spokenSummary: Required[str]
+
+
+class CallCheckoutLinkResultTotals(TypedDict, total=False):
+    subtotal: Required[str | None]
+    tax: Required[str | None]
+    shipping: Required[str | None]
+    total: Required[str]
+
+
+class CallCheckoutLinkResultDelivery(TypedDict, total=False):
+    channel: Required[Literal["sms", "whatsapp"]]
+    to: Required[str]
+    accountId: Required[str]
+    messageId: Required[str | None]
+    conversationId: Required[str | None]
+
+
+class CallCheckoutLinkResult(TypedDict, total=False):
+    callId: Required[str]
+    storeAccountId: Required[str]
+    cartId: Required[str | None]
+    checkoutUrl: Required[str]
+    currency: Required[str]
+    totals: Required[CallCheckoutLinkResultTotals]
+    delivery: Required[CallCheckoutLinkResultDelivery]
+    spokenSummary: Required[str]
 
 
 class ProfileCallLimitsProfileOutboundCallsPerHour(TypedDict, total=False):
@@ -26286,6 +26374,10 @@ class ListSlackWorkspaceMembersQuery(TypedDict, total=False):
     limit: int
 
 
+class UpdateGoogleChatSpacesBody(TypedDict, total=False):
+    spaceIds: Required[list[str]]
+
+
 class CreateAccountDestinationValidationBodyStorefrontAddress(TypedDict, total=False):
     regionCode: Required[str]
     languageCode: str
@@ -35782,6 +35874,10 @@ EstimateCallQuery = TypedDict(
 )
 
 
+class ListCallToolsResponse(TypedDict, total=False):
+    data: Required[list[CallToolDefinition]]
+
+
 class DialFromBrowserSessionBody(TypedDict, total=False):
     to: Required[str]
     fromNumber: str
@@ -35832,6 +35928,37 @@ class TransferCallBody(TypedDict, total=False):
 class TransferCallResponse(TypedDict, total=False):
     id: Required[str]
     transferredTo: Required[str]
+
+
+class LookupCallProductsBody(TypedDict, total=False):
+    storeAccountId: Required[str]
+    query: str
+    productId: str
+    limit: int
+
+
+class SendCallCheckoutLinkBodyLinesItem(TypedDict, total=False):
+    variantId: str
+    productId: str
+    quantity: Required[int]
+
+
+class SendCallCheckoutLinkBodyWhatsappTemplate(TypedDict, total=False):
+    name: Required[str]
+    language: Required[str]
+    components: list[dict[str, JsonValue]]
+
+
+class SendCallCheckoutLinkBody(TypedDict, total=False):
+    storeAccountId: Required[str]
+    cartId: str
+    lines: list[SendCallCheckoutLinkBodyLinesItem]
+    channel: Literal["sms", "whatsapp", "auto"]
+    messagingAccountId: str
+    to: str
+    message: str
+    buttonText: str
+    whatsappTemplate: SendCallCheckoutLinkBodyWhatsappTemplate
 
 
 class ListCrmContactsQuery(TypedDict, total=False):
@@ -36145,12 +36272,6 @@ class SendMessageBodyButtonsItem(TypedDict, total=False):
     phone: str
 
 
-class SendMessageBodyTemplateOption1(TypedDict, total=False):
-    name: Required[str]
-    language: Required[str]
-    components: list[dict[str, JsonValue]]
-
-
 class SendMessageBodyTemplateOption2ElementsItem(TypedDict, total=False):
     name: Required[str]
     language: Required[str]
@@ -36237,6 +36358,40 @@ class SendMessageBodyRcs(TypedDict, total=False):
     ttlSeconds: int
 
 
+class SendMessageBodyCommerceOption1(TypedDict, total=False):
+    type: Required[Literal["product"]]
+    storeAccountId: Required[str]
+    productId: str
+    productIds: list[str]
+    variantId: str
+    quantity: int
+    createCheckout: bool
+    headerText: str
+    sectionTitle: str
+    ctaLabel: str
+    catalogId: str
+    preferNativeCatalog: bool
+
+
+class SendMessageBodyCommerceOption2(TypedDict, total=False):
+    type: Required[Literal["cart"]]
+    storeAccountId: Required[str]
+    cartId: Required[str]
+    ctaLabel: str
+
+
+class SendMessageBodyCommerceOption3(TypedDict, total=False):
+    type: Required[Literal["checkout"]]
+    storeAccountId: Required[str]
+    cartId: str
+    checkoutId: str
+    checkoutUrl: str
+    title: str
+    subtitle: str
+    imageUrl: str
+    ctaLabel: str
+
+
 class SendMessageBody(TypedDict, total=False):
     conversationId: str
     accountId: str
@@ -36251,7 +36406,7 @@ class SendMessageBody(TypedDict, total=False):
     quickReplies: list[SendMessageBodyQuickRepliesItem]
     buttons: list[SendMessageBodyButtonsItem]
     template: (
-        SendMessageBodyTemplateOption1
+        SendCallCheckoutLinkBodyWhatsappTemplate
         | SendMessageBodyTemplateOption2
         | SendMessageBodyTemplateOption3
     )
@@ -36276,6 +36431,11 @@ class SendMessageBody(TypedDict, total=False):
     mediaUrls: list[str]
     sendAt: str
     rcs: SendMessageBodyRcs
+    commerce: (
+        SendMessageBodyCommerceOption1
+        | SendMessageBodyCommerceOption2
+        | SendMessageBodyCommerceOption3
+    )
 
 
 class ListCreatorCampaignsQuery(TypedDict, total=False):
@@ -41372,6 +41532,8 @@ GetSoundResponse: TypeAlias = Sound
 ListAccountMentionsItem: TypeAlias = AccountMention
 GetAccountMentionResponse: TypeAlias = ProfileLookupOption1MediaItem
 ListSlackWorkspaceMembersResponse: TypeAlias = SlackWorkspaceMembers
+ListGoogleChatSpacesResponse: TypeAlias = GoogleChatSpaces
+UpdateGoogleChatSpacesResponse: TypeAlias = GoogleChatSpaces
 CreateAccountDestinationValidationResponse: TypeAlias = DestinationLocationValidation
 ListAccountDestinationsItem: TypeAlias = AccountDestination
 CreateAccountDestinationBody: TypeAlias = (
@@ -42451,6 +42613,8 @@ CreateWhatsAppCallResponse: TypeAlias = PlacedWhatsAppCall
 EstimateWhatsAppCallResponse: TypeAlias = WhatsAppCallEstimate
 GetCallResponse: TypeAlias = Call
 EndCallResponse: TypeAlias = CancelPhoneNumberPortInResponse
+LookupCallProductsResponse: TypeAlias = CallProductLookupResult
+SendCallCheckoutLinkResponse: TypeAlias = CallCheckoutLinkResult
 GetProfileCallLimitsResponse: TypeAlias = ProfileCallLimits
 ListCrmContactsItem: TypeAlias = CrmContact
 CreateCrmContactResponse: TypeAlias = CrmContact
@@ -43417,6 +43581,7 @@ __all__ = [
     "AutomationGraphFieldOption1NodesItemOption4Config",
     "AutomationGraphFieldOption1NodesItemOption5",
     "AutomationGraphFieldOption1NodesItemOption5Config",
+    "AutomationGraphFieldOption1NodesItemOption5ConfigSendCheckoutOption1",
     "AutomationGraphFieldOption1NodesItemOption6",
     "AutomationGraphFieldOption1NodesItemOption6Config",
     "AutomationGraphFieldOption1NodesItemOption6ConfigRulesItemOption1",
@@ -43672,6 +43837,9 @@ __all__ = [
     "Call",
     "CallBillingOption1",
     "CallCallErrorsOption1Item",
+    "CallCheckoutLinkResult",
+    "CallCheckoutLinkResultDelivery",
+    "CallCheckoutLinkResultTotals",
     "CallEndedWebhook",
     "CallEstimate",
     "CallEstimateBillingIncrementSeconds",
@@ -43692,12 +43860,16 @@ __all__ = [
     "CallPermissionsActionsItem",
     "CallPermissionsActionsItemLimitsItem",
     "CallPermissionsPermission",
+    "CallProductLookupResult",
+    "CallProductLookupResultProductsItem",
+    "CallProductLookupResultProductsItemVariantsItem",
     "CallReceivedWebhook",
     "CallReceivedWebhookData",
     "CallReceivedWebhookDataObjectOption2",
     "CallRecordingReadyWebhook",
     "CallRecordingReadyWebhookData",
     "CallRecordingReadyWebhookDataRecording",
+    "CallToolDefinition",
     "CallTranscriptOption1Item",
     "CallTranscriptSegmentWebhook",
     "CallTranscriptSegmentWebhookData",
@@ -46006,6 +46178,8 @@ __all__ = [
     "GoogleBusinessVerificationOptions",
     "GoogleBusinessVerifications",
     "GoogleBusinessVoiceOfMerchantState",
+    "GoogleChatSpaces",
+    "GoogleChatSpacesDataItem",
     "GoogleLocationSearch",
     "GoogleLocationSearchGoogleLocationsItem",
     "GoogleManagerLink",
@@ -46419,6 +46593,7 @@ __all__ = [
     "ListCalendarEventsResponse",
     "ListCalendarsQuery",
     "ListCalendarsResponse",
+    "ListCallToolsResponse",
     "ListCallsItem",
     "ListCallsQuery",
     "ListCallsResponse",
@@ -46608,6 +46783,7 @@ __all__ = [
     "ListGoogleBusinessPlaceActionsItem",
     "ListGoogleBusinessPlaceActionsQuery",
     "ListGoogleBusinessPlaceActionsResponse",
+    "ListGoogleChatSpacesResponse",
     "ListImessageAudienceItem",
     "ListImessageAudienceQuery",
     "ListImessageAudienceResponse",
@@ -46907,6 +47083,8 @@ __all__ = [
     "LogExportJob",
     "LogExportJobResultOption1",
     "LogExportLink",
+    "LookupCallProductsBody",
+    "LookupCallProductsResponse",
     "LookupManagedAdsRegistryBody",
     "LookupManagedAdsRegistryResponse",
     "LookupSmsNumberQuery",
@@ -47624,6 +47802,10 @@ __all__ = [
     "SearchXTweetsResponse",
     "SendBrandedCallingEmailVerificationResponse",
     "SendBroadcastResponse",
+    "SendCallCheckoutLinkBody",
+    "SendCallCheckoutLinkBodyLinesItem",
+    "SendCallCheckoutLinkBodyWhatsappTemplate",
+    "SendCallCheckoutLinkResponse",
     "SendDiscordDirectMessageBody",
     "SendDiscordDirectMessageBodyAttachmentsItem",
     "SendDiscordDirectMessageBodyEmbedsItem",
@@ -47636,6 +47818,9 @@ __all__ = [
     "SendEmailMessageResponse",
     "SendMessageBody",
     "SendMessageBodyButtonsItem",
+    "SendMessageBodyCommerceOption1",
+    "SendMessageBodyCommerceOption2",
+    "SendMessageBodyCommerceOption3",
     "SendMessageBodyFlow",
     "SendMessageBodyFlowActionPayload",
     "SendMessageBodyInteractive",
@@ -47643,7 +47828,6 @@ __all__ = [
     "SendMessageBodyLocation",
     "SendMessageBodyQuickRepliesItem",
     "SendMessageBodyRcs",
-    "SendMessageBodyTemplateOption1",
     "SendMessageBodyTemplateOption2",
     "SendMessageBodyTemplateOption2ElementsItem",
     "SendMessageBodyTemplateOption3",
@@ -48236,6 +48420,8 @@ __all__ = [
     "UpdateGoogleBusinessPlaceActionResponse",
     "UpdateGoogleBusinessServicesBody",
     "UpdateGoogleBusinessServicesResponse",
+    "UpdateGoogleChatSpacesBody",
+    "UpdateGoogleChatSpacesResponse",
     "UpdateImessageGroupBody",
     "UpdateImessageGroupResponse",
     "UpdateImessageSenderBody",

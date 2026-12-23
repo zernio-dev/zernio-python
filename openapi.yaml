@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.125556"
+  version: "1.20261223.145038"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -8676,17 +8676,72 @@ components:
       properties:
         mode: { type: string, enum: [once, every_comment], default: once }
         cooldownHours: { type: integer, minimum: 1, maximum: 8760, description: 'every_comment only (400 with once). Hours after a DM during which the same person is not DMed again.' }
+    CommentAutomationSendCheckoutAction:
+      type: object
+      description: 'Send a product checkout card DM using the connected store''s untouched checkout URL. Mutually exclusive with buttons, template, and quickReplies.'
+      required: [storeAccountId, productId]
+      properties:
+        storeAccountId: { type: string, pattern: '^[a-fA-F0-9]{24}$', description: 'Connected commerce store account ID (Shopify or WooCommerce) on the same profile.' }
+        productId: { type: string, description: 'Product ID from the connected store.' }
+        variantId: { type: string, description: 'Optional variant ID. Defaults to the product''s first available variant.' }
+        quantity: { type: integer, minimum: 1, maximum: 99, default: 1, description: 'Quantity to add to the checkout cart.' }
+        buttonLabel: { type: string, maxLength: 20, description: 'Checkout button label on the DM card (max 20 characters, defaults to Checkout).' }
     CommentAutomationActions:
       type: object
       description: |
-        Actions taken on the matched comment itself (comment trigger only; ignored on the
-        story-reply and DM doors). They never block or fail the DM: when one cannot run,
-        the log row says why (`likeSkipped`, `hideSkipped`).
+        Actions taken when a comment automation fires. `likeComment` and `hideComment` act on the matched comment (comment trigger only); `sendCheckout` builds a live checkout from a connected store and DMs the untouched checkout link card.
       properties:
         likeComment:
           type: boolean
           description: 'Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews the permission. Otherwise the like is skipped and logged.'
         hideComment: { type: boolean, description: 'Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.' }
+        sendCheckout:
+          oneOf:
+            - $ref: '#/components/schemas/CommentAutomationSendCheckoutAction'
+            - type: 'null'
+          description: 'Build a live product checkout from a connected store and DM the untouched checkout link card. Pass null on PATCH to clear.'
+    CommerceMessageRef:
+      description: 'Connected-store product, cart, or checkout reference. On WhatsApp renders a native product or product_list when a Meta catalog is linked, otherwise a cta_url interactive card (or media carousel). On Instagram and Facebook renders a DM link card with the untouched store or checkout URL.'
+      oneOf:
+        - type: object
+          required: [type, storeAccountId]
+          properties:
+            type: { type: string, enum: [product] }
+            storeAccountId: { type: string, pattern: '^[a-fA-F0-9]{24}$', description: 'Connected commerce store account ID (Shopify or WooCommerce).' }
+            productId: { type: string, description: 'Single product ID from the connected store. Mutually exclusive with productIds.' }
+            productIds:
+              type: array
+              minItems: 1
+              maxItems: 10
+              items: { type: string }
+              description: 'Up to 10 product IDs for a WhatsApp product_list or carousel, or an Instagram/Facebook link-card carousel. Mutually exclusive with productId.'
+            variantId: { type: string, description: 'Optional variant ID for single-product sends. Defaults to the first available variant.' }
+            quantity: { type: integer, minimum: 1, maximum: 99, description: 'Quantity used when creating a checkout for a single product (defaults to 1).' }
+            createCheckout: { type: boolean, description: 'When true on a single-product send, creates a live cart and checkout and links directly to the untouched checkoutUrl.' }
+            headerText: { type: string, maxLength: 60, description: 'WhatsApp product_list header text (max 60 characters).' }
+            sectionTitle: { type: string, maxLength: 24, description: 'WhatsApp product_list section title (max 24 characters).' }
+            ctaLabel: { type: string, maxLength: 20, description: 'Button label shown on the card (max 20 characters).' }
+            catalogId: { type: string, description: 'WhatsApp only: Meta Commerce Catalog ID linked to the WABA. When omitted, Zernio matches catalogs synced from the store and linked to the WABA.' }
+            preferNativeCatalog: { type: boolean, default: true, description: 'WhatsApp only: when true, renders a native product or product_list message when a Meta catalog is linked; set false to always render a cta_url card.' }
+        - type: object
+          required: [type, storeAccountId, cartId]
+          properties:
+            type: { type: string, enum: [cart] }
+            storeAccountId: { type: string, pattern: '^[a-fA-F0-9]{24}$', description: 'Connected commerce store account ID (Shopify or WooCommerce).' }
+            cartId: { type: string, description: 'Cart ID from the store UCP cart endpoint. Zernio creates a checkout and renders a link card with the untouched checkoutUrl.' }
+            ctaLabel: { type: string, maxLength: 20, description: 'Button label shown on the card (max 20 characters).' }
+        - type: object
+          required: [type, storeAccountId]
+          properties:
+            type: { type: string, enum: [checkout] }
+            storeAccountId: { type: string, pattern: '^[a-fA-F0-9]{24}$', description: 'Connected commerce store account ID (Shopify or WooCommerce).' }
+            cartId: { type: string, description: 'Cart ID to convert into a checkout when checkoutUrl is not already provided.' }
+            checkoutId: { type: string, description: 'Optional checkout identifier from the store.' }
+            checkoutUrl: { type: string, format: uri, description: 'Direct checkout or continue URL returned by the store. Sent verbatim, never rewritten or wrapped.' }
+            title: { type: string, maxLength: 80, description: 'Optional card headline (max 80 characters).' }
+            subtitle: { type: string, maxLength: 80, description: 'Optional card subtitle or total summary (max 80 characters).' }
+            imageUrl: { type: string, format: uri, description: 'Optional product or checkout header image URL.' }
+            ctaLabel: { type: string, maxLength: 20, description: 'Button label shown on the card (max 20 characters).' }
     CommentAutomationDmMedia:
       type: object
       description: |
@@ -21949,7 +22004,7 @@ components:
 
             - qualityRating: phone number quality rating from Meta (GREEN, YELLOW, RED, or UNKNOWN).
             - nameStatus: display name review status (APPROVED, PENDING_REVIEW, DECLINED, or NONE). A declined or pending name does not by itself block sending; sendability is reported separately via health_status (can_send_message).
-            - messagingLimitTier: maximum unique business-initiated conversations per 24h rolling window (TIER_250, TIER_1K, TIER_10K, TIER_100K, or TIER_UNLIMITED). Scales automatically as quality rating improves.
+            - messagingLimitTier: maximum unique business-initiated conversations per 24h rolling window (TIER_250, TIER_2K, TIER_10K, TIER_100K, TIER_UNLIMITED, UNTIERED, or the legacy TIER_1K). Leaving TIER_250 requires a Meta scaling path, such as business verification, and Meta's approval. From TIER_2K up, Meta may raise it automatically.
             - verifiedName: Meta-verified business display name.
             - displayPhoneNumber: formatted phone number (e.g., "+1 555-123-4567").
             - wabaId: WhatsApp Business Account ID.
@@ -42014,6 +42069,8 @@ paths:
         - `groupBy`: `account` (the default, one row per account and period), `platform` or `none`.
         - `granularity`: `total` (the default), `day`, `week` (rows start on Monday) or `month`. A row's `date` is the start of its period, never before `fromDate`.
         - `attribution`: `publish` (the default) counts each post on the day it was published; `received` counts each interaction on the day it arrived, for windows up to 92 days.
+        - With `received`, a post's first reading counts on its publish day and later readings count the increase on the day it arrived, so days before tracking started show only that first credit, for the posts published on them.
+        - Days of `received` computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish day.
         - `granularity=week&groupBy=platform&metrics=postCount,engagementRate`: how many posts each platform got per week and their pooled engagement rate. The newer way to read `GET /v1/analytics/posting-frequency`.
 
         Without `fromDate` and `toDate` it reads the last 90 days; the window is at most 366 days. Followers are one value per day, taken at 02:00 UTC. `GET /v1/metrics/catalog?entity=accounts` lists every metric with the platforms that report it.
@@ -46026,6 +46083,8 @@ paths:
 
         `totals` sums the whole range for the applied filters (pass `accountId` for one account). With attribution "publish" they are the lifetime metrics of posts published in the range, with "received" the engagement that arrived in the range.
 
+        With "received", a post's first reading is the exception: it counts in `totals` only when the range holds the post's publish date.
+
         The newer way to read this is `GET /v1/metrics/accounts` with `granularity=day`, grouped by `account`, `platform` or `none`.
       parameters:
         - name: platform
@@ -46066,6 +46125,10 @@ paths:
 
             - "publish" (default): sums each post's lifetime total on its publish date.
             - "received": buckets the per-day increase in engagement by the day it actually arrived (engagement-over-time), so engagement on older posts appears on the day it was gained rather than the post's publish date.
+
+            With "received", a post's first reading is the exception: everything it had gained by then counts on its publish date, along with the post in `postCount`. Days before tracking started therefore show only that credit, for the posts published on them.
+
+            Days computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish date.
       responses:
         '200':
           description: Daily metrics and platform breakdown
@@ -46194,7 +46257,9 @@ paths:
 
         ### Daily and total metrics
 
-        Daily and total metrics use received attribution: each day holds the engagement that arrived that day, on any post. So `totals` is always the sum of `daily`.
+        Daily and total metrics use received attribution: each day holds the engagement that arrived that day, on any post, and a post's first reading counts on its publish day. So `totals` is always the sum of `daily`.
+
+        Days computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish day.
 
         ### Post lists
 
@@ -68703,7 +68768,7 @@ paths:
                         verified_name: { type: string, description: Meta-verified business name }
                         quality_rating: { type: string, description: 'GREEN, YELLOW, RED, or UNKNOWN' }
                         name_status: { type: string, description: 'APPROVED, PENDING_REVIEW, DECLINED, or NONE' }
-                        messaging_limit_tier: { type: string, description: 'TIER_250, TIER_1K, TIER_10K, TIER_100K, or TIER_UNLIMITED' }
+                        messaging_limit_tier: { type: string, description: 'TIER_250, TIER_2K, TIER_10K, TIER_100K, TIER_UNLIMITED, UNTIERED, or the legacy TIER_1K' }
                         wabaId: { type: string, description: WhatsApp Business Account ID (Zernio enrichment) }
                         wabaName: { type: string, description: WABA display name (Zernio enrichment) }
               example:
@@ -83674,6 +83739,8 @@ paths:
                           properties:
                             email: { type: string }
                             type: { type: string }
+                commerce:
+                  $ref: '#/components/schemas/CommerceMessageRef'
             examples:
               whatsappImageWithReplyButtons:
                 summary: WhatsApp image, body text, and reply buttons
@@ -94048,7 +94115,7 @@ paths:
                       verified_name: { type: string }
                       name_status: { type: string, description: "APPROVED, AVAILABLE_WITHOUT_REVIEW, PENDING_REVIEW, DECLINED, EXPIRED, NONE" }
                       quality_rating: { type: string, description: "GREEN, YELLOW, RED, UNKNOWN" }
-                      messaging_limit_tier: { type: string, description: "e.g. TIER_250, TIER_1K, TIER_UNLIMITED" }
+                      messaging_limit_tier: { type: string, description: "TIER_250, TIER_2K, TIER_10K, TIER_100K, TIER_UNLIMITED, UNTIERED, or the legacy TIER_1K" }
                       throughput: { type: object, properties: { level: { type: string, description: "STANDARD or HIGH" } } }
                       status: { type: string, description: "e.g. CONNECTED" }
                       is_official_business_account: { type: boolean }

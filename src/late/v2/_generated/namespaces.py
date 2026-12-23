@@ -6524,6 +6524,64 @@ class AccountsNamespace:
             ),
         )
 
+    def list_google_chat_spaces(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListGoogleChatSpacesResponse:
+        return cast(
+            "t.ListGoogleChatSpacesResponse",
+            self._transport.send(
+                operation_id="listGoogleChatSpaces",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    async def alist_google_chat_spaces(
+        self, *, account_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListGoogleChatSpacesResponse:
+        return cast(
+            "t.ListGoogleChatSpacesResponse",
+            await self._transport.asend(
+                operation_id="listGoogleChatSpaces",
+                path={"accountId": account_id},
+                options=options,
+            ),
+        )
+
+    def update_google_chat_spaces(
+        self,
+        *,
+        account_id: str,
+        body: t.UpdateGoogleChatSpacesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateGoogleChatSpacesResponse:
+        return cast(
+            "t.UpdateGoogleChatSpacesResponse",
+            self._transport.send(
+                operation_id="updateGoogleChatSpaces",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_google_chat_spaces(
+        self,
+        *,
+        account_id: str,
+        body: t.UpdateGoogleChatSpacesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateGoogleChatSpacesResponse:
+        return cast(
+            "t.UpdateGoogleChatSpacesResponse",
+            await self._transport.asend(
+                operation_id="updateGoogleChatSpaces",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def create_account_destination_validation(
         self,
         *,
@@ -37094,6 +37152,22 @@ class CallsNamespace:
             ),
         )
 
+    def list_call_tools(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ListCallToolsResponse:
+        return cast(
+            "t.ListCallToolsResponse",
+            self._transport.send(operation_id="listCallTools", options=options),
+        )
+
+    async def alist_call_tools(
+        self, **options: Unpack[CallOptions]
+    ) -> t.ListCallToolsResponse:
+        return cast(
+            "t.ListCallToolsResponse",
+            await self._transport.asend(operation_id="listCallTools", options=options),
+        )
+
     def create_browser_call_session(
         self, **options: Unpack[CallOptions]
     ) -> t.CreateBrowserCallSessionResponse:
@@ -37332,6 +37406,74 @@ class CallsNamespace:
             "t.TransferCallResponse",
             await self._transport.asend(
                 operation_id="transferCall",
+                path={"callId": call_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def lookup_call_products(
+        self,
+        *,
+        call_id: str,
+        body: t.LookupCallProductsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.LookupCallProductsResponse:
+        return cast(
+            "t.LookupCallProductsResponse",
+            self._transport.send(
+                operation_id="lookupCallProducts",
+                path={"callId": call_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def alookup_call_products(
+        self,
+        *,
+        call_id: str,
+        body: t.LookupCallProductsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.LookupCallProductsResponse:
+        return cast(
+            "t.LookupCallProductsResponse",
+            await self._transport.asend(
+                operation_id="lookupCallProducts",
+                path={"callId": call_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def send_call_checkout_link(
+        self,
+        *,
+        call_id: str,
+        body: t.SendCallCheckoutLinkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SendCallCheckoutLinkResponse:
+        return cast(
+            "t.SendCallCheckoutLinkResponse",
+            self._transport.send(
+                operation_id="sendCallCheckoutLink",
+                path={"callId": call_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def asend_call_checkout_link(
+        self,
+        *,
+        call_id: str,
+        body: t.SendCallCheckoutLinkBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SendCallCheckoutLinkResponse:
+        return cast(
+            "t.SendCallCheckoutLinkResponse",
+            await self._transport.asend(
+                operation_id="sendCallCheckoutLink",
                 path={"callId": call_id},
                 body=body,
                 options=options,

@@ -375,6 +375,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listSlackWorkspaceMembers": OperationSpec(
         method="GET", path="/accounts/{accountId}/members"
     ),
+    "listGoogleChatSpaces": OperationSpec(
+        method="GET", path="/accounts/{accountId}/spaces"
+    ),
+    "updateGoogleChatSpaces": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/spaces"
+    ),
     "createAccountDestinationValidation": OperationSpec(
         method="POST", path="/accounts/{accountId}/destinations/validations"
     ),
@@ -2994,6 +3000,7 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST", path="/calls", idempotency_required=True
     ),
     "estimateCall": OperationSpec(method="GET", path="/calls/estimate"),
+    "listCallTools": OperationSpec(method="GET", path="/calls/tools"),
     "createBrowserCallSession": OperationSpec(
         method="POST", path="/calls/browser-sessions"
     ),
@@ -3019,6 +3026,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getCallRecording": OperationSpec(method="GET", path="/calls/{callId}/recording"),
     "endCall": OperationSpec(method="POST", path="/calls/{callId}/end"),
     "transferCall": OperationSpec(method="POST", path="/calls/{callId}/transfer"),
+    "lookupCallProducts": OperationSpec(
+        method="POST", path="/calls/{callId}/product-lookup"
+    ),
+    "sendCallCheckoutLink": OperationSpec(
+        method="POST", path="/calls/{callId}/checkout-links", idempotency_required=True
+    ),
     "getProfileCallLimits": OperationSpec(
         method="GET", path="/profiles/{profileId}/call-limits"
     ),

@@ -19522,6 +19522,8 @@ def register_generated_tools(mcp, _get_client):
 
             `totals` sums the whole range for the applied filters (pass `accountId` for one account). With attribution \"publish\" they are the lifetime metrics of posts published in the range, with \"received\" the engagement that arrived in the range.
 
+            With \"received\", a post's first reading is the exception: it counts in `totals` only when the range holds the post's publish date.
+
             The newer way to read this is `GET /v1/metrics/accounts` with `granularity=day`, grouped by `account`, `platform` or `none`.
 
             Args:
@@ -19534,7 +19536,11 @@ def register_generated_tools(mcp, _get_client):
                 attribution: How each post's engagement is attributed to a day.
 
         - "publish" (default): sums each post's lifetime total on its publish date.
-        - "received": buckets the per-day increase in engagement by the day it actually arrived (engagement-over-time), so engagement on older posts appears on the day it was gained rather than the post's publish date."""
+        - "received": buckets the per-day increase in engagement by the day it actually arrived (engagement-over-time), so engagement on older posts appears on the day it was gained rather than the post's publish date.
+
+        With "received", a post's first reading is the exception: everything it had gained by then counts on its publish date, along with the post in `postCount`. Days before tracking started therefore show only that credit, for the posts published on them.
+
+        Days computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish date."""
         client = _get_client()
         try:
             response = client.analytics.get_daily_metrics(
@@ -19575,7 +19581,9 @@ def register_generated_tools(mcp, _get_client):
 
         ### Daily and total metrics
 
-        Daily and total metrics use received attribution: each day holds the engagement that arrived that day, on any post. So `totals` is always the sum of `daily`.
+        Daily and total metrics use received attribution: each day holds the engagement that arrived that day, on any post, and a post's first reading counts on its publish day. So `totals` is always the sum of `daily`.
+
+        Days computed before 2026-12-17 keep an older split: everything a post had by the end of its first sync day counts on its publish day.
 
         ### Post lists
 
@@ -26298,7 +26306,7 @@ def register_generated_tools(mcp, _get_client):
                 repeat_policy: Object with keys: mode (one of: once, every_comment; required); cooldownHours (integer) - every_comment only (400 with once). Hours after a DM during which the same person is not DMed again.
                 dedupe_same_text_hours: Skip the DM when this recipient already received identical DM text (after personalisation) from this account, from any automation, within this many hours. The skip is logged with status skipped.
                 public_reply_policy: 'after_dm' posts commentReply only after a successful DM. 'always' posts it whatever the audience rule, dedupe or DM outcome: the moment a comment matches, or after commentReplyDelaySeconds when set (raised to dmDelaySeconds, so it never precedes the DM attempt).
-                actions: Object with keys: likeComment (boolean) - Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews ...; hideComment (boolean) - Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.
+                actions: Object with keys: likeComment (boolean) - Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews ...; hideComment (boolean) - Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.; sendCheckout (object with keys storeAccountId, productId, variantId, quantity, buttonLabel) - Build a live product checkout from a connected store and DM the untouched checkout link card. Pass null on PATCH to clear.
                 quick_replies: Opt-in quick-reply chips on the DM (up to 13). Chips do not render in Message Requests, where a first DM to a cold commenter lands, so prefer buttons for first contact. Mutually exclusive with buttons and template (400). Each item is an object with keys: title (string, required); payload (string, required) - Delivered back via the messaging webhook when tapped.; imageUrl (string)
                 dm_media: Object with keys: type (one of: image, video, audio, file; required); url (string, required) - Publicly reachable http(s) URL Meta downloads the media from.
                 is_active: Create the automation paused with false. Once switched on, it answers only comments posted from that moment."""
@@ -26465,7 +26473,7 @@ def register_generated_tools(mcp, _get_client):
                 repeat_policy: Object with keys: mode (one of: once, every_comment; required); cooldownHours (integer) - every_comment only (400 with once). Hours after a DM during which the same person is not DMed again.
                 dedupe_same_text_hours: Skip the DM when this recipient already received identical DM text (after personalisation) from this account, from any automation, within this many hours. The skip is logged with status skipped. Send null to clear.
                 public_reply_policy: 'after_dm' posts commentReply only after a successful DM. 'always' posts it whatever the audience rule, dedupe or DM outcome: the moment a comment matches, or after commentReplyDelaySeconds when set (raised to dmDelaySeconds, so it never precedes the DM attempt).
-                actions: Object with keys: likeComment (boolean) - Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews ...; hideComment (boolean) - Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.
+                actions: Object with keys: likeComment (boolean) - Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews ...; hideComment (boolean) - Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.; sendCheckout (object with keys storeAccountId, productId, variantId, quantity, buttonLabel) - Build a live product checkout from a connected store and DM the untouched checkout link card. Pass null on PATCH to clear.
                 quick_replies: Opt-in quick-reply chips on the DM (up to 13). Chips do not render in Message Requests, where a first DM to a cold commenter lands, so prefer buttons for first contact. Mutually exclusive with buttons and template (400). Send null to clear. Each item is an object with keys: title (string, required); payload (string, required) - Delivered back via the messaging webhook when tapped.; imageUrl (string)
                 dm_media: Object with keys: type (one of: image, video, audio, file; required); url (string, required) - Publicly reachable http(s) URL Meta downloads the media from."""
         client = _get_client()
@@ -48974,6 +48982,7 @@ def register_generated_tools(mcp, _get_client):
         reply_to: str | None = None,
         location: dict[str, Any] | None = None,
         contacts: list[dict[str, Any]] | None = None,
+        commerce: dict[str, Any] | None = None,
         idempotency_key: str | None = None,
     ) -> str:
         """Send message
@@ -49017,6 +49026,7 @@ def register_generated_tools(mcp, _get_client):
             reply_to: Platform message id to quote-reply to (WhatsApp wamid, Telegram message id; threads on Slack). Ignored on Instagram and Facebook.
             location: WhatsApp and iMessage. A pin, {latitude, longitude, name, address}.
             contacts: WhatsApp only. Contact cards, each {name: {formatted_name}, phones, emails}.
+            commerce: Object with keys: type (one of: product; required); storeAccountId (string, required) - Connected commerce store account ID (Shopify or WooCommerce).; productId (string) - Single product ID from the connected store. Mutually exclusive with productIds.; productIds (list of string) - Up to 10 ...
             idempotency_key: Optional key (e.g. a UUID), one per message. Retrying a timed-out send with the same key within 24 hours returns the first result instead of sending twice."""
         client = _get_client()
         try:
@@ -49047,6 +49057,7 @@ def register_generated_tools(mcp, _get_client):
                 reply_to=reply_to,
                 location=location,
                 contacts=contacts,
+                commerce=commerce,
                 idempotency_key=idempotency_key,
             )
             return _format_response(response)
@@ -51557,9 +51568,8 @@ def register_generated_tools(mcp, _get_client):
         - `groupBy`: `account` (the default, one row per account and period), `platform` or `none`.
         - `granularity`: `total` (the default), `day`, `week` (rows start on Monday) or `month`. A row's `date` is the start of its period, never before `fromDate`.
         - `attribution`: `publish` (the default) counts each post on the day it was published; `received` counts each interaction on the day it arrived, for windows up to 92 days.
-        - `granularity=week&groupBy=platform&metrics=postCount,engagementRate`: how many posts each platform got per week and their pooled engagement rate. The newer way to read `GET /v1/analytics/posting-frequency`.
-
-        Without `fromDate` and ...
+        - With `received`, a post's first reading counts on its publish day and later readings count the increase on the day it arrived, so days before tracking started show only that first credit, for the posts published on them.
+        - Days of ...
 
         Args:
             account_id: Comma-separated account ids, up to 25.

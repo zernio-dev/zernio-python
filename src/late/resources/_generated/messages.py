@@ -313,6 +313,7 @@ class MessagesResource:
         reply_to: str | None = None,
         location: dict[str, Any] | None = None,
         contacts: list[dict[str, Any]] | None = None,
+        commerce: Any | None = None,
     ) -> dict[str, Any]:
         """Send message"""
         payload = self._build_body(
@@ -342,6 +343,7 @@ class MessagesResource:
                 "replyTo": reply_to,
                 "location": location,
                 "contacts": contacts,
+                "commerce": commerce,
             }
         )
         headers: dict[str, str] = {}
@@ -802,6 +804,7 @@ class MessagesResource:
         reply_to: str | None = None,
         location: dict[str, Any] | None = None,
         contacts: list[dict[str, Any]] | None = None,
+        commerce: Any | None = None,
     ) -> dict[str, Any]:
         """Send message (async)"""
         payload = self._build_body(
@@ -831,6 +834,7 @@ class MessagesResource:
                 "replyTo": reply_to,
                 "location": location,
                 "contacts": contacts,
+                "commerce": commerce,
             }
         )
         headers: dict[str, str] = {}
