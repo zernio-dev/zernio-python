@@ -6490,6 +6490,37 @@ class ManagedAdsAdReviewWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsChangeReviewWebhookDataChange(TypedDict, total=False):
+    id: Required[str]
+    kind: Required[str]
+    targetId: Required[str]
+    name: Required[str]
+
+
+class ManagedAdsChangeReviewWebhookDataReview(TypedDict, total=False):
+    status: Required[Literal["held", "approved", "rejected", "failed"]]
+    reason: Required[str | None]
+
+
+class ManagedAdsChangeReviewWebhookData(TypedDict, total=False):
+    change: Required[ManagedAdsChangeReviewWebhookDataChange]
+    review: Required[ManagedAdsChangeReviewWebhookDataReview]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsChangeReviewWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.change.review"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsChangeReviewWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class ManagedAdsBalanceLowWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["managed_ads_balance_alert"]]
@@ -36325,6 +36356,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "managed_ads.page.pending",
                 "managed_ads.page.approved",
                 "managed_ads.page.failed",
+                "managed_ads.change.review",
             ]
         ]
     ]
@@ -36575,6 +36607,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "managed_ads.page.pending",
             "managed_ads.page.approved",
             "managed_ads.page.failed",
+            "managed_ads.change.review",
         ]
     ]
     isActive: bool
@@ -36820,6 +36853,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "managed_ads.page.pending",
         "managed_ads.page.approved",
         "managed_ads.page.failed",
+        "managed_ads.change.review",
     ]
 
 
@@ -46074,6 +46108,10 @@ __all__ = [
     "ManagedAdsCapabilities",
     "ManagedAdsCapabilitiesReservedBuying",
     "ManagedAdsCapabilitiesUnavailableCountriesItem",
+    "ManagedAdsChangeReviewWebhook",
+    "ManagedAdsChangeReviewWebhookData",
+    "ManagedAdsChangeReviewWebhookDataChange",
+    "ManagedAdsChangeReviewWebhookDataReview",
     "ManagedAdsPageApprovedWebhook",
     "ManagedAdsPageFailedWebhook",
     "ManagedAdsPagePendingWebhook",
