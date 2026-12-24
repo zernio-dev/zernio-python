@@ -37278,6 +37278,11 @@ class ListConversationMessagesResponse(TypedDict, total=False):
     sortApplied: Required[Literal["sent-asc", "sent-desc"]]
 
 
+class CreateConversationReadQuery(TypedDict, total=False):
+    accountId: str
+    sendReceipt: bool
+
+
 class CreateConversationReadResponse(TypedDict, total=False):
     conversationId: Required[str]
     markedCount: Required[int]
@@ -43909,7 +43914,6 @@ DeleteConversationResponse: TypeAlias = DeletedConversation
 GetMessengerContactQuery: TypeAlias = ListEmailSignaturesQuery
 GetMessengerContactResponse: TypeAlias = MessengerContact
 ListConversationMessagesItem: TypeAlias = MessageOutput
-CreateConversationReadQuery: TypeAlias = ListEmailSignaturesQuery
 CreateTypingIndicatorResponse: TypeAlias = TypingIndicator
 CreateThreadControlChangeQuery: TypeAlias = ListEmailSignaturesQuery
 CreateThreadControlChangeResponse: TypeAlias = ThreadControlChange
