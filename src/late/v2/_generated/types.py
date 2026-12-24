@@ -8607,6 +8607,10 @@ class GoogleAdsExperimentMetric(TypedDict, total=False):
     difference: Required[GoogleAdsExperimentMetricDifferenceOption1 | None]
 
 
+class GoogleAdsExperimentError(TypedDict, total=False):
+    message: Required[str]
+
+
 class AdAccount(TypedDict, total=False):
     id: Required[str]
     platform: Required[str]
@@ -28925,20 +28929,12 @@ class GetAdAccountPartnershipContentResponseCreator(TypedDict, total=False):
     instagramUserId: Required[str | None]
 
 
-class GetAdAccountPartnershipContentResponseEligibilityErrorsItem(
-    TypedDict, total=False
-):
-    message: Required[str]
-
-
 class GetAdAccountPartnershipContentResponse(TypedDict, total=False):
     mediaId: Required[str]
     platform: Required[Literal["instagram"]]
     creator: Required[GetAdAccountPartnershipContentResponseCreator]
     adEligibility: Required[Literal["ELIGIBLE", "NOT_ELIGIBLE"]]
-    eligibilityErrors: Required[
-        list[GetAdAccountPartnershipContentResponseEligibilityErrorsItem]
-    ]
+    eligibilityErrors: Required[list[GoogleAdsExperimentError]]
 
 
 class ListPartnershipContentQuery(TypedDict, total=False):
@@ -29701,6 +29697,25 @@ class CreateAdAccountExperimentBody(TypedDict, total=False):
     syncEnabled: bool
     bidding: Required[CreateAdAccountExperimentBodyBidding]
     campaignId: Required[str]
+
+
+class ListAdAccountExperimentErrorsResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdsExperimentError]]
+
+
+class StartAdAccountExperimentResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    state: Required[Literal["starting"]]
+
+
+class EndAdAccountExperimentResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    state: Required[Literal["ended"]]
+
+
+class ApplyAdAccountExperimentResponseOption1(TypedDict, total=False):
+    id: Required[str]
+    state: Required[Literal["applying"]]
 
 
 class UpdateAdAccountBody(TypedDict, total=False):
@@ -42697,6 +42712,21 @@ CreateAdAccountExperimentQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountExperimentResponse: TypeAlias = GoogleAdsExperiment | AdChange
 GetAdAccountExperimentQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountExperimentResponse: TypeAlias = GoogleAdsExperimentWithResults
+DeleteAdAccountExperimentQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountExperimentResponse: TypeAlias = AdChange
+ListAdAccountExperimentErrorsQuery: TypeAlias = ValidateAdAccountCreativeQuery
+StartAdAccountExperimentQuery: TypeAlias = CreateAdAccountAdQuery
+StartAdAccountExperimentResponse: TypeAlias = (
+    StartAdAccountExperimentResponseOption1 | AdChange
+)
+EndAdAccountExperimentQuery: TypeAlias = CreateAdAccountAdQuery
+EndAdAccountExperimentResponse: TypeAlias = (
+    EndAdAccountExperimentResponseOption1 | AdChange
+)
+ApplyAdAccountExperimentQuery: TypeAlias = CreateAdAccountAdQuery
+ApplyAdAccountExperimentResponse: TypeAlias = (
+    ApplyAdAccountExperimentResponseOption1 | AdChange
+)
 GetAdAccountResponse: TypeAlias = AdAccount
 UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
@@ -44331,6 +44361,9 @@ __all__ = [
     "AppleLowVolumeSearchTermRow",
     "AppleProductPage",
     "AppleSearchTermPopularityRow",
+    "ApplyAdAccountExperimentQuery",
+    "ApplyAdAccountExperimentResponse",
+    "ApplyAdAccountExperimentResponseOption1",
     "ApplyAdAccountRecommendationsBody",
     "ApplyAdAccountRecommendationsBodyRecommendationsItem",
     "ApplyAdAccountRecommendationsQuery",
@@ -45964,6 +45997,8 @@ __all__ = [
     "DeleteAdAccountConversionValueRuleSetResponse",
     "DeleteAdAccountDataExclusionQuery",
     "DeleteAdAccountDataExclusionResponse",
+    "DeleteAdAccountExperimentQuery",
+    "DeleteAdAccountExperimentResponse",
     "DeleteAdAccountExtensionAssetQuery",
     "DeleteAdAccountExtensionAssetResponse",
     "DeleteAdAccountLabelAssignmentsBody",
@@ -46256,6 +46291,9 @@ __all__ = [
     "EnablePhoneNumberVoiceResponse",
     "EnableWhatsAppCallingBody",
     "EnableWhatsAppCallingResponse",
+    "EndAdAccountExperimentQuery",
+    "EndAdAccountExperimentResponse",
+    "EndAdAccountExperimentResponseOption1",
     "EndCallResponse",
     "Error",
     "ErrorError",
@@ -46589,7 +46627,6 @@ __all__ = [
     "GetAdAccountPartnershipContentQuery",
     "GetAdAccountPartnershipContentResponse",
     "GetAdAccountPartnershipContentResponseCreator",
-    "GetAdAccountPartnershipContentResponseEligibilityErrorsItem",
     "GetAdAccountResponse",
     "GetAdAccountRfPredictionQuery",
     "GetAdAccountRfPredictionResponse",
@@ -47069,6 +47106,7 @@ __all__ = [
     "GoogleAdsExclusionsChangedManagedReview",
     "GoogleAdsExperiment",
     "GoogleAdsExperimentArmsItem",
+    "GoogleAdsExperimentError",
     "GoogleAdsExperimentMetric",
     "GoogleAdsExperimentMetricDifferenceOption1",
     "GoogleAdsExperimentWithResults",
@@ -47346,6 +47384,8 @@ __all__ = [
     "ListAdAccountExclusionsItem",
     "ListAdAccountExclusionsQuery",
     "ListAdAccountExclusionsResponse",
+    "ListAdAccountExperimentErrorsQuery",
+    "ListAdAccountExperimentErrorsResponse",
     "ListAdAccountExperimentsItem",
     "ListAdAccountExperimentsQuery",
     "ListAdAccountExperimentsResponse",
@@ -48863,6 +48903,9 @@ __all__ = [
     "SoundOption1",
     "SoundOption2",
     "SoundOption2Clip",
+    "StartAdAccountExperimentQuery",
+    "StartAdAccountExperimentResponse",
+    "StartAdAccountExperimentResponseOption1",
     "StartAutomationManualRunBody",
     "StartAutomationManualRunResponse",
     "StartAutomationRunBody",

@@ -17385,6 +17385,186 @@ class AdsNamespace:
             ),
         )
 
+    def delete_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.DeleteAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountExperimentResponse:
+        return cast(
+            "t.DeleteAdAccountExperimentResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.DeleteAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountExperimentResponse:
+        return cast(
+            "t.DeleteAdAccountExperimentResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_experiment_errors(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.ListAdAccountExperimentErrorsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExperimentErrorsResponse:
+        return cast(
+            "t.ListAdAccountExperimentErrorsResponse",
+            self._transport.send(
+                operation_id="listAdAccountExperimentErrors",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_experiment_errors(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.ListAdAccountExperimentErrorsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountExperimentErrorsResponse:
+        return cast(
+            "t.ListAdAccountExperimentErrorsResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountExperimentErrors",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def start_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.StartAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.StartAdAccountExperimentResponse:
+        return cast(
+            "t.StartAdAccountExperimentResponse",
+            self._transport.send(
+                operation_id="startAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def astart_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.StartAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.StartAdAccountExperimentResponse:
+        return cast(
+            "t.StartAdAccountExperimentResponse",
+            await self._transport.asend(
+                operation_id="startAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def end_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.EndAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.EndAdAccountExperimentResponse:
+        return cast(
+            "t.EndAdAccountExperimentResponse",
+            self._transport.send(
+                operation_id="endAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aend_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.EndAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.EndAdAccountExperimentResponse:
+        return cast(
+            "t.EndAdAccountExperimentResponse",
+            await self._transport.asend(
+                operation_id="endAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def apply_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.ApplyAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ApplyAdAccountExperimentResponse:
+        return cast(
+            "t.ApplyAdAccountExperimentResponse",
+            self._transport.send(
+                operation_id="applyAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aapply_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        experiment_id: str,
+        query: t.ApplyAdAccountExperimentQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ApplyAdAccountExperimentResponse:
+        return cast(
+            "t.ApplyAdAccountExperimentResponse",
+            await self._transport.asend(
+                operation_id="applyAdAccountExperiment",
+                path={"adAccountId": ad_account_id, "experimentId": experiment_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def get_ad_account(
         self, *, ad_account_id: str, **options: Unpack[CallOptions]
     ) -> t.GetAdAccountResponse:

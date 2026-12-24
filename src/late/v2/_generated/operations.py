@@ -1251,6 +1251,28 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getAdAccountExperiment": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/experiments/{experimentId}"
     ),
+    "deleteAdAccountExperiment": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/experiments/{experimentId}"
+    ),
+    "listAdAccountExperimentErrors": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/experiments/{experimentId}/errors",
+    ),
+    "startAdAccountExperiment": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/experiments/{experimentId}/start",
+        idempotency_required=True,
+    ),
+    "endAdAccountExperiment": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/experiments/{experimentId}/end",
+        idempotency_required=True,
+    ),
+    "applyAdAccountExperiment": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/experiments/{experimentId}/apply",
+        idempotency_required=True,
+    ),
     "getAdAccount": OperationSpec(method="GET", path="/ad-accounts/{adAccountId}"),
     "updateAdAccount": OperationSpec(method="PATCH", path="/ad-accounts/{adAccountId}"),
     "createAdAccountFinanceRefresh": OperationSpec(
