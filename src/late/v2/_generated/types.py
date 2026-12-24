@@ -26617,6 +26617,20 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
     name: str
 
 
+class CreateConnectionBodyOption48(TypedDict, total=False):
+    platform: Required[Literal["appleads"]]
+    profileId: str
+    redirectUrl: str
+    welcome: bool
+    brandName: str
+    primaryColor: str
+    logoUrl: str
+    welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
+    pickAdAccounts: bool
+    force: bool
+    adAccountIds: list[str]
+
+
 class ListConnectionOptionsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -42503,6 +42517,7 @@ CreateConnectionBody: TypeAlias = (
     | CreateConnectionBodyOption45
     | CreateConnectionBodyOption46
     | CreateConnectionBodyOption47
+    | CreateConnectionBodyOption48
 )
 CreateConnectionResponse: TypeAlias = Connection
 GetWhatsAppSdkConfigResponse: TypeAlias = WhatsAppSdkConfig
@@ -45784,6 +45799,7 @@ __all__ = [
     "CreateConnectionBodyOption45",
     "CreateConnectionBodyOption46",
     "CreateConnectionBodyOption47",
+    "CreateConnectionBodyOption48",
     "CreateConnectionBodyOption5",
     "CreateConnectionBodyOption6",
     "CreateConnectionBodyOption7",
