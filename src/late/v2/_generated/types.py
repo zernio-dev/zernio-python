@@ -10088,6 +10088,12 @@ class CampaignBidding(TypedDict, total=False):
     syncedAt: str
 
 
+class GoogleCampaignBrandList(TypedDict, total=False):
+    listId: Required[str]
+    name: Required[str | None]
+    mode: Required[Literal["exclude", "only"]]
+
+
 class CampaignConversionGoalsGoalsItem(TypedDict, total=False):
     category: Required[str]
     origin: Required[str]
@@ -31771,6 +31777,21 @@ class UpdateCampaignLocationBidAdjustmentsBody(TypedDict, total=False):
     locations: Required[list[UpdateCampaignLocationBidAdjustmentsBodyLocationsItem]]
 
 
+class ListCampaignBrandListsResponse(TypedDict, total=False):
+    data: Required[list[GoogleCampaignBrandList]]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class UpdateCampaignBrandListsBodyAddItem(TypedDict, total=False):
+    listId: Required[str]
+    mode: Required[Literal["exclude", "only"]]
+
+
+class UpdateCampaignBrandListsBody(TypedDict, total=False):
+    add: list[UpdateCampaignBrandListsBodyAddItem]
+    remove: list[str]
+
+
 class ListCampaignNegativeKeywordListsResponse(TypedDict, total=False):
     data: Required[list[GoogleNegativeKeywordList]]
     meta: Required[ListAdAccountRecommendationsResponseMeta]
@@ -32207,6 +32228,14 @@ class UpdateAdBodyCreative(TypedDict, total=False):
     ]
 
 
+class UpdateAdBodyAppCampaign(TypedDict, total=False):
+    headlines: list[str]
+    descriptions: list[str]
+    imageUrls: list[str]
+    youtubeVideoIds: list[str]
+    appUrl: str
+
+
 class UpdateAdBody(TypedDict, total=False):
     headlines: list[AdAccountAdRequestAdditionalHeadlinesItemOption2]
     descriptions: list[AdAccountAdRequestAdditionalDescriptionsItemOption2]
@@ -32221,6 +32250,7 @@ class UpdateAdBody(TypedDict, total=False):
     name: str
     creative: UpdateAdBodyCreative
     rawTargeting: JsonValue
+    appCampaign: UpdateAdBodyAppCampaign
 
 
 class ListAdAccountAlertsQuery(TypedDict, total=False):
@@ -42119,6 +42149,7 @@ GoogleAccountExtensionAssetAdded: TypeAlias = (
 )
 AdLabel: TypeAlias = AdLabelOption1 | AdLabelOption2
 AssetGroupCreated: TypeAlias = AssetGroupCreatedOption1 | AssetGroupCreatedOption2
+GoogleCampaignBrandListsChanged: TypeAlias = GoogleAdsExclusionsChanged
 CampaignNegativeKeywordListsChanged: TypeAlias = NegativeKeywordsChange
 NegativeKeyword: TypeAlias = GoogleNegativeKeywordListDetailKeywordsItem
 AdValidation: TypeAlias = AdSetValidation
@@ -43216,6 +43247,8 @@ UpdateCampaignLocationBidAdjustmentsResponse: TypeAlias = (
     CampaignLocationBidAdjustments | AdChange
 )
 GetCampaignBiddingResponse: TypeAlias = CampaignBidding
+UpdateCampaignBrandListsQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignBrandListsResponse: TypeAlias = GoogleCampaignBrandListsChanged | AdChange
 ListCampaignExclusionsQuery: TypeAlias = ListOAuthAppsQuery
 ListCampaignExclusionsResponse: TypeAlias = ListAdAccountExclusionsResponse
 ListCampaignExclusionsItem: TypeAlias = GoogleAdsExclusion
@@ -47344,6 +47377,8 @@ __all__ = [
     "GoogleBusinessVerificationOptions",
     "GoogleBusinessVerifications",
     "GoogleBusinessVoiceOfMerchantState",
+    "GoogleCampaignBrandList",
+    "GoogleCampaignBrandListsChanged",
     "GoogleChatSpaces",
     "GoogleChatSpacesDataItem",
     "GoogleLocationSearch",
@@ -47799,6 +47834,7 @@ __all__ = [
     "ListCallsResponse",
     "ListCampaignAssetsQuery",
     "ListCampaignAssetsResponse",
+    "ListCampaignBrandListsResponse",
     "ListCampaignExclusionsItem",
     "ListCampaignExclusionsQuery",
     "ListCampaignExclusionsResponse",
@@ -49445,6 +49481,7 @@ __all__ = [
     "UpdateAdAccountValueRuleSetResponseOption1",
     "UpdateAdAccountValueRuleSetResponseOption1RulesItem",
     "UpdateAdBody",
+    "UpdateAdBodyAppCampaign",
     "UpdateAdBodyAssetGroup",
     "UpdateAdBodyAssetGroupImages",
     "UpdateAdBodyCreative",
@@ -49555,6 +49592,10 @@ __all__ = [
     "UpdateCampaignAssetsQuery",
     "UpdateCampaignAssetsResponse",
     "UpdateCampaignBody",
+    "UpdateCampaignBrandListsBody",
+    "UpdateCampaignBrandListsBodyAddItem",
+    "UpdateCampaignBrandListsQuery",
+    "UpdateCampaignBrandListsResponse",
     "UpdateCampaignConversionGoalsBody",
     "UpdateCampaignConversionGoalsBodyGoalsItem",
     "UpdateCampaignConversionGoalsQuery",

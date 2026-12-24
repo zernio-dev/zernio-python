@@ -1824,6 +1824,12 @@ OPERATIONS: dict[str, OperationSpec] = {
     "getCampaignBidding": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/bidding"
     ),
+    "listCampaignBrandLists": OperationSpec(
+        method="GET", path="/campaigns/{campaignId}/brand-lists"
+    ),
+    "updateCampaignBrandLists": OperationSpec(
+        method="PATCH", path="/campaigns/{campaignId}/brand-lists"
+    ),
     "listCampaignExclusions": OperationSpec(
         method="GET", path="/campaigns/{campaignId}/exclusions", cursor="query"
     ),

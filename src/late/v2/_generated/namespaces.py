@@ -23885,6 +23885,68 @@ class AdsNamespace:
             ),
         )
 
+    def list_campaign_brand_lists(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignBrandListsResponse:
+        return cast(
+            "t.ListCampaignBrandListsResponse",
+            self._transport.send(
+                operation_id="listCampaignBrandLists",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def alist_campaign_brand_lists(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListCampaignBrandListsResponse:
+        return cast(
+            "t.ListCampaignBrandListsResponse",
+            await self._transport.asend(
+                operation_id="listCampaignBrandLists",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def update_campaign_brand_lists(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignBrandListsQuery | None = None,
+        body: t.UpdateCampaignBrandListsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignBrandListsResponse:
+        return cast(
+            "t.UpdateCampaignBrandListsResponse",
+            self._transport.send(
+                operation_id="updateCampaignBrandLists",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_brand_lists(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignBrandListsQuery | None = None,
+        body: t.UpdateCampaignBrandListsBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignBrandListsResponse:
+        return cast(
+            "t.UpdateCampaignBrandListsResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignBrandLists",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_campaign_exclusions(
         self,
         *,
