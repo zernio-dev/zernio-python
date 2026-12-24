@@ -1067,22 +1067,23 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/ads/managed-capabilities"
     ),
     "getManagedAdAccountPage": OperationSpec(
-        method="GET", path="/ads/managed-accounts/{managedAdAccountId}/page"
+        method="GET", path="/ads/managed-ad-accounts/{managedAdAccountId}/page"
     ),
     "startManagedAdAccountPageShare": OperationSpec(
         method="POST",
-        path="/ads/managed-accounts/{managedAdAccountId}/page",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/page",
         idempotency_required=True,
     ),
     "cancelManagedAdAccountPageShare": OperationSpec(
-        method="DELETE", path="/ads/managed-accounts/{managedAdAccountId}/page"
+        method="DELETE", path="/ads/managed-ad-accounts/{managedAdAccountId}/page"
     ),
     "getManagedAdAccountMerchantCenter": OperationSpec(
-        method="GET", path="/ads/managed-accounts/{managedAdAccountId}/merchant-center"
+        method="GET",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center",
     ),
     "startManagedAdAccountMerchantCenter": OperationSpec(
         method="POST",
-        path="/ads/managed-accounts/{managedAdAccountId}/merchant-center",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center",
         idempotency_required=True,
     ),
     "getAdAccountAppAuthorization": OperationSpec(
@@ -1098,22 +1099,61 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST", path="/ads/managed-reviews/{adId}/disputes"
     ),
     "createManagedAdAccountPageCheck": OperationSpec(
-        method="POST", path="/ads/managed-accounts/{managedAdAccountId}/page/checks"
+        method="POST", path="/ads/managed-ad-accounts/{managedAdAccountId}/page/checks"
     ),
     "refreshManagedAdAccountPageInstagram": OperationSpec(
         method="POST",
-        path="/ads/managed-accounts/{managedAdAccountId}/page/instagram-refreshes",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/page/instagram-refreshes",
     ),
     "createManagedAdAccountPagePortfolio": OperationSpec(
         method="POST",
-        path="/ads/managed-accounts/{managedAdAccountId}/page/portfolios",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/page/portfolios",
         idempotency_required=True,
     ),
     "createManagedAdAccountMerchantCenterCheck": OperationSpec(
         method="POST",
-        path="/ads/managed-accounts/{managedAdAccountId}/merchant-center/checks",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center/checks",
     ),
     "createManagedAdAccountConversionLink": OperationSpec(
+        method="POST",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/conversion-links",
+    ),
+    "getManagedAccountPage": OperationSpec(
+        method="GET", path="/ads/managed-accounts/{managedAdAccountId}/page"
+    ),
+    "startManagedAccountPageShare": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/page",
+        idempotency_required=True,
+    ),
+    "cancelManagedAccountPageShare": OperationSpec(
+        method="DELETE", path="/ads/managed-accounts/{managedAdAccountId}/page"
+    ),
+    "getManagedAccountMerchantCenter": OperationSpec(
+        method="GET", path="/ads/managed-accounts/{managedAdAccountId}/merchant-center"
+    ),
+    "startManagedAccountMerchantCenter": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/merchant-center",
+        idempotency_required=True,
+    ),
+    "createManagedAccountPageCheck": OperationSpec(
+        method="POST", path="/ads/managed-accounts/{managedAdAccountId}/page/checks"
+    ),
+    "refreshManagedAccountPageInstagram": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/page/instagram-refreshes",
+    ),
+    "createManagedAccountPagePortfolio": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/page/portfolios",
+        idempotency_required=True,
+    ),
+    "createManagedAccountMerchantCenterCheck": OperationSpec(
+        method="POST",
+        path="/ads/managed-accounts/{managedAdAccountId}/merchant-center/checks",
+    ),
+    "createManagedAccountConversionLink": OperationSpec(
         method="POST",
         path="/ads/managed-accounts/{managedAdAccountId}/conversion-links",
     ),

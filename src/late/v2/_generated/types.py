@@ -42953,6 +42953,31 @@ RefreshManagedAdAccountPageInstagramResponse: TypeAlias = (
 )
 CreateManagedAdAccountPagePortfolioResponse: TypeAlias = ManagedAdAccountPageConnection
 CreateManagedAdAccountMerchantCenterCheckResponse: TypeAlias = ManagedMerchantCenter
+GetManagedAccountPageResponse: TypeAlias = ManagedAdAccountPage
+StartManagedAccountPageShareBody: TypeAlias = StartManagedAdAccountPageShareBody
+StartManagedAccountPageShareResponse: TypeAlias = ManagedAdAccountPageConnection
+CancelManagedAccountPageShareResponse: TypeAlias = (
+    OpenedManagedAdAccountOption1AccountPageConnection
+)
+GetManagedAccountMerchantCenterResponse: TypeAlias = ManagedMerchantCenter
+StartManagedAccountMerchantCenterBody: TypeAlias = (
+    StartManagedAdAccountMerchantCenterBody
+)
+StartManagedAccountMerchantCenterResponse: TypeAlias = (
+    StartManagedAdAccountMerchantCenterResponse
+)
+CreateManagedAccountPageCheckResponse: TypeAlias = ManagedAdAccountPageConnection
+RefreshManagedAccountPageInstagramResponse: TypeAlias = (
+    OpenedManagedAdAccountOption1AccountPageConnection
+)
+CreateManagedAccountPagePortfolioBody: TypeAlias = (
+    CreateManagedAdAccountPagePortfolioBody
+)
+CreateManagedAccountPagePortfolioResponse: TypeAlias = ManagedAdAccountPageConnection
+CreateManagedAccountMerchantCenterCheckResponse: TypeAlias = ManagedMerchantCenter
+CreateManagedAccountConversionLinkResponse: TypeAlias = (
+    CreateManagedAdAccountConversionLinkResponse
+)
 PauseManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
 PauseManagedAdAccountResponse: TypeAlias = ManagedAdAccountStopDeliveryStartedJob
 ResumeManagedAdAccountQuery: TypeAlias = ValidateAdAccountCreativeQuery
@@ -45255,6 +45280,7 @@ __all__ = [
     "CancelBalanceTopUpResponse",
     "CancelBroadcastResponse",
     "CancelImessageSenderResponse",
+    "CancelManagedAccountPageShareResponse",
     "CancelManagedAdAccountPageShareResponse",
     "CancelPayoutBatchResponse",
     "CancelPhoneNumberPortInResponse",
@@ -45977,6 +46003,11 @@ __all__ = [
     "CreateLocationSearchResponse",
     "CreateLogExportBody",
     "CreateLogExportResponse",
+    "CreateManagedAccountConversionLinkResponse",
+    "CreateManagedAccountMerchantCenterCheckResponse",
+    "CreateManagedAccountPageCheckResponse",
+    "CreateManagedAccountPagePortfolioBody",
+    "CreateManagedAccountPagePortfolioResponse",
     "CreateManagedAdAccountConversionLinkResponse",
     "CreateManagedAdAccountMerchantCenterCheckResponse",
     "CreateManagedAdAccountPageCheckResponse",
@@ -47235,6 +47266,8 @@ __all__ = [
     "GetLogTimeseriesQuery",
     "GetLogTimeseriesResponse",
     "GetLogTimeseriesResponseMeta",
+    "GetManagedAccountMerchantCenterResponse",
+    "GetManagedAccountPageResponse",
     "GetManagedAdAccountMerchantCenterResponse",
     "GetManagedAdAccountPageResponse",
     "GetManagedAdAccountResponse",
@@ -49004,6 +49037,7 @@ __all__ = [
     "RedditPostLeg",
     "ReferralReceivedWebhook",
     "ReferralReceivedWebhookData",
+    "RefreshManagedAccountPageInstagramResponse",
     "RefreshManagedAdAccountPageInstagramResponse",
     "RegisterImessageSenderBody",
     "RegisterImessageSenderResponse",
@@ -49327,6 +49361,10 @@ __all__ = [
     "StartGoogleBusinessVerificationBodyContext",
     "StartGoogleBusinessVerificationBodyToken",
     "StartGoogleBusinessVerificationResponse",
+    "StartManagedAccountMerchantCenterBody",
+    "StartManagedAccountMerchantCenterResponse",
+    "StartManagedAccountPageShareBody",
+    "StartManagedAccountPageShareResponse",
     "StartManagedAdAccountMerchantCenterBody",
     "StartManagedAdAccountMerchantCenterResponse",
     "StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1",

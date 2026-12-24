@@ -15821,6 +15821,276 @@ class AdsNamespace:
             ),
         )
 
+    def get_managed_account_page(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAccountPageResponse:
+        return cast(
+            "t.GetManagedAccountPageResponse",
+            self._transport.send(
+                operation_id="getManagedAccountPage",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_account_page(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAccountPageResponse:
+        return cast(
+            "t.GetManagedAccountPageResponse",
+            await self._transport.asend(
+                operation_id="getManagedAccountPage",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def start_managed_account_page_share(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.StartManagedAccountPageShareBody,
+        **options: Unpack[CallOptions],
+    ) -> t.StartManagedAccountPageShareResponse:
+        return cast(
+            "t.StartManagedAccountPageShareResponse",
+            self._transport.send(
+                operation_id="startManagedAccountPageShare",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def astart_managed_account_page_share(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.StartManagedAccountPageShareBody,
+        **options: Unpack[CallOptions],
+    ) -> t.StartManagedAccountPageShareResponse:
+        return cast(
+            "t.StartManagedAccountPageShareResponse",
+            await self._transport.asend(
+                operation_id="startManagedAccountPageShare",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def cancel_managed_account_page_share(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CancelManagedAccountPageShareResponse:
+        return cast(
+            "t.CancelManagedAccountPageShareResponse",
+            self._transport.send(
+                operation_id="cancelManagedAccountPageShare",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def acancel_managed_account_page_share(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CancelManagedAccountPageShareResponse:
+        return cast(
+            "t.CancelManagedAccountPageShareResponse",
+            await self._transport.asend(
+                operation_id="cancelManagedAccountPageShare",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def get_managed_account_merchant_center(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAccountMerchantCenterResponse:
+        return cast(
+            "t.GetManagedAccountMerchantCenterResponse",
+            self._transport.send(
+                operation_id="getManagedAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_account_merchant_center(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAccountMerchantCenterResponse:
+        return cast(
+            "t.GetManagedAccountMerchantCenterResponse",
+            await self._transport.asend(
+                operation_id="getManagedAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def start_managed_account_merchant_center(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.StartManagedAccountMerchantCenterBody,
+        **options: Unpack[CallOptions],
+    ) -> t.StartManagedAccountMerchantCenterResponse:
+        return cast(
+            "t.StartManagedAccountMerchantCenterResponse",
+            self._transport.send(
+                operation_id="startManagedAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def astart_managed_account_merchant_center(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.StartManagedAccountMerchantCenterBody,
+        **options: Unpack[CallOptions],
+    ) -> t.StartManagedAccountMerchantCenterResponse:
+        return cast(
+            "t.StartManagedAccountMerchantCenterResponse",
+            await self._transport.asend(
+                operation_id="startManagedAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_managed_account_page_check(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAccountPageCheckResponse:
+        return cast(
+            "t.CreateManagedAccountPageCheckResponse",
+            self._transport.send(
+                operation_id="createManagedAccountPageCheck",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_managed_account_page_check(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAccountPageCheckResponse:
+        return cast(
+            "t.CreateManagedAccountPageCheckResponse",
+            await self._transport.asend(
+                operation_id="createManagedAccountPageCheck",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def refresh_managed_account_page_instagram(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.RefreshManagedAccountPageInstagramResponse:
+        return cast(
+            "t.RefreshManagedAccountPageInstagramResponse",
+            self._transport.send(
+                operation_id="refreshManagedAccountPageInstagram",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def arefresh_managed_account_page_instagram(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.RefreshManagedAccountPageInstagramResponse:
+        return cast(
+            "t.RefreshManagedAccountPageInstagramResponse",
+            await self._transport.asend(
+                operation_id="refreshManagedAccountPageInstagram",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def create_managed_account_page_portfolio(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.CreateManagedAccountPagePortfolioBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateManagedAccountPagePortfolioResponse:
+        return cast(
+            "t.CreateManagedAccountPagePortfolioResponse",
+            self._transport.send(
+                operation_id="createManagedAccountPagePortfolio",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_managed_account_page_portfolio(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.CreateManagedAccountPagePortfolioBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateManagedAccountPagePortfolioResponse:
+        return cast(
+            "t.CreateManagedAccountPagePortfolioResponse",
+            await self._transport.asend(
+                operation_id="createManagedAccountPagePortfolio",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_managed_account_merchant_center_check(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAccountMerchantCenterCheckResponse:
+        return cast(
+            "t.CreateManagedAccountMerchantCenterCheckResponse",
+            self._transport.send(
+                operation_id="createManagedAccountMerchantCenterCheck",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_managed_account_merchant_center_check(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAccountMerchantCenterCheckResponse:
+        return cast(
+            "t.CreateManagedAccountMerchantCenterCheckResponse",
+            await self._transport.asend(
+                operation_id="createManagedAccountMerchantCenterCheck",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def create_managed_account_conversion_link(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAccountConversionLinkResponse:
+        return cast(
+            "t.CreateManagedAccountConversionLinkResponse",
+            self._transport.send(
+                operation_id="createManagedAccountConversionLink",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def acreate_managed_account_conversion_link(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.CreateManagedAccountConversionLinkResponse:
+        return cast(
+            "t.CreateManagedAccountConversionLinkResponse",
+            await self._transport.asend(
+                operation_id="createManagedAccountConversionLink",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
     def pause_managed_ad_account(
         self,
         *,
