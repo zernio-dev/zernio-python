@@ -2067,6 +2067,7 @@ class Connection(TypedDict, total=False):
     createdAt: Required[str]
     expiresAt: Required[str]
     authUrl: str
+    adminConsentUrl: str
     accessCode: ConnectionAccessCode
     phoneHandoff: ConnectionPhoneHandoff
     warnings: list[ConnectionWarning]
@@ -26127,6 +26128,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
             "snapchat",
             "pinterest",
             "googlechat",
+            "teams",
         ]
     ]
     profileId: str
@@ -37175,6 +37177,7 @@ class ListConversationsQuery(TypedDict, total=False):
         "google",
         "microsoft",
         "imap",
+        "teams",
     ]
     status: Literal["active", "archived"]
     folder: Literal["inbox", "requests"]
@@ -37217,6 +37220,7 @@ class SearchConversationsQuery(TypedDict, total=False):
         "google",
         "microsoft",
         "imap",
+        "teams",
     ]
 
 
@@ -37341,6 +37345,7 @@ class SearchMessagesQuery(TypedDict, total=False):
         "google",
         "microsoft",
         "imap",
+        "teams",
     ]
 
 
