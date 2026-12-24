@@ -16,14 +16,14 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="{{MCP_URL}}/">
 <meta property="og:title" content="Zernio MCP Server">
-<meta property="og:description" content="Point any MCP client at {{MCP_URL}}/mcp and sign in with your Zernio account. Nothing to install.">
+<meta property="og:description" content="Point any MCP client at {{MCP_URL}}/v2/mcp and sign in with your Zernio account. Nothing to install.">
 <meta property="og:image" content="https://zernio.com/opengraph-image.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Zernio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Zernio MCP Server">
-<meta name="twitter:description" content="Point any MCP client at {{MCP_URL}}/mcp and sign in with your Zernio account. Nothing to install.">
+<meta name="twitter:description" content="Point any MCP client at {{MCP_URL}}/v2/mcp and sign in with your Zernio account. Nothing to install.">
 <meta name="twitter:image" content="https://zernio.com/opengraph-image.png?v=4">
 
 <link rel="icon" href="https://zernio.com/favicon.ico?v=2" sizes="32x32">
@@ -201,7 +201,7 @@
     <p class="intro">Connect Claude, ChatGPT, Codex, Cursor or any MCP client, then sign in with your Zernio account. The server is hosted, so there is nothing to install.</p>
 
     <div class="endpoint">
-      <code>{{MCP_URL}}/mcp</code>
+      <code>{{MCP_URL}}/v2/mcp</code>
       <button class="copy" type="button">Copy</button>
     </div>
 
@@ -223,7 +223,7 @@
       <figure class="code" data-file="~/.cursor/mcp.json"><pre>{
   "mcpServers": {
     "zernio": {
-      "url": "{{MCP_URL}}/mcp"
+      "url": "{{MCP_URL}}/v2/mcp"
     }
   }
 }</pre></figure>
@@ -233,7 +233,7 @@
     <section role="tabpanel" data-tab="claude-code">
       <h3><svg class="claude" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-claude"/></svg>Claude Code</h3>
       <p>Add the server:</p>
-      <figure class="code" data-file="Terminal"><pre>claude mcp add --transport http zernio {{MCP_URL}}/mcp</pre></figure>
+      <figure class="code" data-file="Terminal"><pre>claude mcp add --transport http zernio {{MCP_URL}}/v2/mcp</pre></figure>
       <p>Then sign in with your Zernio account:</p>
       <figure class="code" data-file="Terminal"><pre>claude /mcp</pre></figure>
     </section>
@@ -241,7 +241,7 @@
     <section role="tabpanel" data-tab="codex">
       <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-codex"/></svg>Codex</h3>
       <p>Add the server:</p>
-      <figure class="code" data-file="Terminal"><pre>codex mcp add zernio --url {{MCP_URL}}/mcp</pre></figure>
+      <figure class="code" data-file="Terminal"><pre>codex mcp add zernio --url {{MCP_URL}}/v2/mcp</pre></figure>
       <p>Then sign in with your Zernio account:</p>
       <figure class="code" data-file="Terminal"><pre>codex mcp login zernio</pre></figure>
     </section>
@@ -250,7 +250,7 @@
       <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-openai"/></svg>ChatGPT</h3>
       <p>MCP servers are available on ChatGPT Pro, Plus, Business, Enterprise and Education accounts. Follow the <a href="https://platform.openai.com/docs/guides/developer-mode">OpenAI documentation</a> to enable developer mode, then create a custom connector with:</p>
       <ul>
-        <li><strong>Server URL:</strong> <code>{{MCP_URL}}/mcp</code></li>
+        <li><strong>Server URL:</strong> <code>{{MCP_URL}}/v2/mcp</code></li>
         <li><strong>Authentication:</strong> OAuth</li>
       </ul>
       <p>ChatGPT redirects you to sign in with your Zernio account, and the connector activates.</p>
@@ -263,7 +263,7 @@
       <p>To add it by hand instead, open <strong>Settings</strong>, then <strong>Connectors</strong>, then <strong>Add custom connector</strong>:</p>
       <ul>
         <li><strong>Name:</strong> Zernio</li>
-        <li><strong>URL:</strong> <code>{{MCP_URL}}/mcp</code></li>
+        <li><strong>URL:</strong> <code>{{MCP_URL}}/v2/mcp</code></li>
       </ul>
     </section>
 
@@ -275,7 +275,7 @@
   "servers": {
     "zernio": {
       "type": "http",
-      "url": "{{MCP_URL}}/mcp"
+      "url": "{{MCP_URL}}/v2/mcp"
     }
   }
 }</pre></figure>
@@ -283,10 +283,10 @@
 
     <section role="tabpanel" data-tab="other">
       <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-plug"/></svg>Other clients</h3>
-      <p>Use the server URL <code>{{MCP_URL}}/mcp</code> and OAuth when your client supports it. Otherwise pass an <a href="https://zernio.com/dashboard/api-keys">API key</a> in the <code>Authorization</code> header:</p>
+      <p>Use the server URL <code>{{MCP_URL}}/v2/mcp</code> and OAuth when your client supports it. Otherwise pass an <a href="https://zernio.com/dashboard/api-keys">API key</a> in the <code>Authorization</code> header:</p>
       <figure class="code" data-file="MCP config"><pre>{
   "zernio": {
-    "url": "{{MCP_URL}}/mcp",
+    "url": "{{MCP_URL}}/v2/mcp",
     "headers": {
       "Authorization": "Bearer $ZERNIO_API_KEY"
     }
@@ -300,7 +300,7 @@
       "args": [
         "-y",
         "mcp-remote@latest",
-        "{{MCP_URL}}/mcp"
+        "{{MCP_URL}}/v2/mcp"
       ]
     }
   }

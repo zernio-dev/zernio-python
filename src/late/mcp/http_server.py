@@ -122,7 +122,7 @@ for _logger_name in (
 def _render_landing_page() -> str:
     """The landing page at /, with this deployment's URL filled in."""
     logo = (Path(__file__).parent / "logo.svg").read_text()
-    url = f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"
+    url = f"{MCP_PUBLIC_URL}{ENDPOINT_V2_MCP}"
     cursor_config = base64.b64encode(json.dumps({"url": url}).encode()).decode()
     vscode_config = urllib.parse.quote(json.dumps({"type": "http", "url": url}))
     return (
@@ -177,8 +177,8 @@ async def handle_root(request: Request) -> HTMLResponse | JSONResponse:
             "version": SERVICE_VERSION,
             "transport": TRANSPORT_TYPE,
             "endpoints": {
-                "mcp": f"{ENDPOINT_MCP} (POST) - Streamable HTTP transport (recommended)",
-                "v2": f"{ENDPOINT_V2_MCP} (POST) - API v2, available from December 7, 2026",
+                "v2": f"{ENDPOINT_V2_MCP} (POST) - API v2, Streamable HTTP transport (recommended)",
+                "mcp": f"{ENDPOINT_MCP} (POST) - API v1 (legacy) until March 7, 2027, then API v2",
                 "health": f"{ENDPOINT_HEALTH} (GET) - Health check",
             },
             "v2_spec": v2_spec_source,
@@ -235,7 +235,7 @@ _SERVER_CARD = {
         "documentation": DOCS_URL,
         "contact": {"email": "support@zernio.com", "url": "https://zernio.com/contact"},
     },
-    "transport": {"type": "streamable-http", "endpoint": f"{MCP_PUBLIC_URL}{ENDPOINT_MCP}"},
+    "transport": {"type": "streamable-http", "endpoint": f"{MCP_PUBLIC_URL}{ENDPOINT_V2_MCP}"},
     "authentication": {
         "type": "oauth2",
         "authorization_endpoint": f"{OAUTH_AUTHORIZATION_SERVER}/oauth/authorize",
