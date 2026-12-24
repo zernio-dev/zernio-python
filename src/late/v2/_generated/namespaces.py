@@ -23885,6 +23885,68 @@ class AdsNamespace:
             ),
         )
 
+    def get_campaign_text_guidelines(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignTextGuidelinesResponse:
+        return cast(
+            "t.GetCampaignTextGuidelinesResponse",
+            self._transport.send(
+                operation_id="getCampaignTextGuidelines",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    async def aget_campaign_text_guidelines(
+        self, *, campaign_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetCampaignTextGuidelinesResponse:
+        return cast(
+            "t.GetCampaignTextGuidelinesResponse",
+            await self._transport.asend(
+                operation_id="getCampaignTextGuidelines",
+                path={"campaignId": campaign_id},
+                options=options,
+            ),
+        )
+
+    def update_campaign_text_guidelines(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignTextGuidelinesQuery | None = None,
+        body: t.UpdateCampaignTextGuidelinesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignTextGuidelinesResponse:
+        return cast(
+            "t.UpdateCampaignTextGuidelinesResponse",
+            self._transport.send(
+                operation_id="updateCampaignTextGuidelines",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_campaign_text_guidelines(
+        self,
+        *,
+        campaign_id: str,
+        query: t.UpdateCampaignTextGuidelinesQuery | None = None,
+        body: t.UpdateCampaignTextGuidelinesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateCampaignTextGuidelinesResponse:
+        return cast(
+            "t.UpdateCampaignTextGuidelinesResponse",
+            await self._transport.asend(
+                operation_id="updateCampaignTextGuidelines",
+                path={"campaignId": campaign_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def list_campaign_brand_lists(
         self, *, campaign_id: str, **options: Unpack[CallOptions]
     ) -> t.ListCampaignBrandListsResponse:

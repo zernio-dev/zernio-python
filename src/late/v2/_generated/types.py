@@ -10088,6 +10088,19 @@ class CampaignBidding(TypedDict, total=False):
     syncedAt: str
 
 
+class GoogleTextGuidelines(TypedDict, total=False):
+    excludedTerms: Required[list[str]]
+    messagingRestrictions: Required[list[str]]
+    cachedAt: Required[str | None]
+    platformStale: Required[bool]
+
+
+class GoogleTextGuidelinesChanged(TypedDict, total=False):
+    excludedTerms: Required[list[str]]
+    messagingRestrictions: Required[list[str]]
+    managedReview: GoogleBrandListChangedManagedReview
+
+
 class GoogleCampaignBrandList(TypedDict, total=False):
     listId: Required[str]
     name: Required[str | None]
@@ -31777,6 +31790,11 @@ class UpdateCampaignLocationBidAdjustmentsBody(TypedDict, total=False):
     locations: Required[list[UpdateCampaignLocationBidAdjustmentsBodyLocationsItem]]
 
 
+class UpdateCampaignTextGuidelinesBody(TypedDict, total=False):
+    excludedTerms: list[str]
+    messagingRestrictions: list[str]
+
+
 class ListCampaignBrandListsResponse(TypedDict, total=False):
     data: Required[list[GoogleCampaignBrandList]]
     meta: Required[ListAdAccountRecommendationsResponseMeta]
@@ -43247,6 +43265,9 @@ UpdateCampaignLocationBidAdjustmentsResponse: TypeAlias = (
     CampaignLocationBidAdjustments | AdChange
 )
 GetCampaignBiddingResponse: TypeAlias = CampaignBidding
+GetCampaignTextGuidelinesResponse: TypeAlias = GoogleTextGuidelines
+UpdateCampaignTextGuidelinesQuery: TypeAlias = UpdateAdUrlTagsQuery
+UpdateCampaignTextGuidelinesResponse: TypeAlias = GoogleTextGuidelinesChanged | AdChange
 UpdateCampaignBrandListsQuery: TypeAlias = UpdateAdUrlTagsQuery
 UpdateCampaignBrandListsResponse: TypeAlias = GoogleCampaignBrandListsChanged | AdChange
 ListCampaignExclusionsQuery: TypeAlias = ListOAuthAppsQuery
@@ -46971,6 +46992,7 @@ __all__ = [
     "GetCampaignQuery",
     "GetCampaignResponse",
     "GetCampaignTargetingResponse",
+    "GetCampaignTextGuidelinesResponse",
     "GetCatalogBatchQuery",
     "GetCatalogBatchResponse",
     "GetCatalogProductQuery",
@@ -47388,6 +47410,8 @@ __all__ = [
     "GoogleNegativeKeywordListDetail",
     "GoogleNegativeKeywordListDetailKeywordsItem",
     "GoogleStructuredSnippetHeader",
+    "GoogleTextGuidelines",
+    "GoogleTextGuidelinesChanged",
     "GoogleUserAccessInvitation",
     "GoogleUserAccessInvitationSent",
     "GoogleUserInvitationApproval",
@@ -49620,6 +49644,9 @@ __all__ = [
     "UpdateCampaignTargetingBodyLocationsOption2",
     "UpdateCampaignTargetingQuery",
     "UpdateCampaignTargetingResponse",
+    "UpdateCampaignTextGuidelinesBody",
+    "UpdateCampaignTextGuidelinesQuery",
+    "UpdateCampaignTextGuidelinesResponse",
     "UpdateCatalogProductBody",
     "UpdateCatalogProductQuery",
     "UpdateCatalogProductResponse",
