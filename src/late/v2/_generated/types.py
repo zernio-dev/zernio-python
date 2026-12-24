@@ -7213,9 +7213,7 @@ class ManagedGoogleVerificationOption3(TypedDict, total=False):
 
 class ManagedBusinessCreateResponse(TypedDict, total=False):
     id: Required[str]
-    status: Required[
-        Literal["pending", "approved", "rejected", "awaiting_email_verification"]
-    ]
+    status: Required[Literal["pending", "approved", "rejected"]]
     review: Required[Literal["automatic", "person"] | None]
     profileId: Required[str | None]
     entityType: Required[Literal["business", "individual"]]
