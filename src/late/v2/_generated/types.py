@@ -28672,7 +28672,7 @@ class SearchAdLibraryQuery(TypedDict, total=False):
     limit: int
     cursor: str
     accountId: str
-    platform: Literal["meta", "linkedin"]
+    platform: Literal["meta", "linkedin", "apple"]
     q: str
     pageIds: str
     advertiser: str
@@ -28693,6 +28693,9 @@ class SearchAdLibraryQuery(TypedDict, total=False):
     searchType: Literal["KEYWORD_UNORDERED", "KEYWORD_EXACT_PHRASE"]
     fields: str
     includeMedia: bool
+    appId: str
+    developerId: str
+    period: Literal["last_90_days", "last_180_days", "last_year"]
 
 
 class SearchAdLibraryResponseMeta(TypedDict, total=False):
@@ -28702,7 +28705,7 @@ class SearchAdLibraryResponseMeta(TypedDict, total=False):
 class SearchAdLibraryResponse(TypedDict, total=False):
     data: Required[list[JsonValue]]
     pagination: Required[ProfileLookupOption1Pagination]
-    platform: Required[Literal["meta", "linkedin"]]
+    platform: Required[Literal["meta", "linkedin", "apple"]]
     meta: Required[SearchAdLibraryResponseMeta]
 
 
