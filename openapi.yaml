@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261224.93842"
+  version: "1.20261224.110422"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -326,7 +326,7 @@ x-documentation:
     - `sequence.enrolled` - A contact was enrolled in a sequence (via the API or a workflow enroll_sequence node)
     - `sequence.exited` - A contact left a sequence. `exitReason` is `completed` (the last step was sent), `replied`, `manual` (unenrolled through the API), `failed` (the step kept failing to send) or `unsubscribed`
     - `workflow.run.started` - A workflow run started for a conversation
-    - `workflow.run.completed` - A workflow run ended. `execution.status` is `completed`, or `exited` when the run was ended on purpose before its last node (a handoff, or a button that switched the contact to another workflow)
+    - `workflow.run.completed` - A workflow run ended. `execution.status` is `completed`, or `exited` when the run was ended on purpose before its last node (a handoff, a human reply when the trigger has `exitOnHumanReply`, or a button that switched the contact to another workflow)
     - `workflow.run.failed` - A workflow run failed; `error` says which node failed and why
     - `support.run.completed` - The Support Assistant finished a question. `run.status` is `completed`, or `needs_human` when the assistant handed the question to a person; `run.answer` holds the answer. The `run` object is exactly what `GET /v1/support/runs/{runId}` answers
     - `support.run.failed` - A Support Assistant question failed or expired. Failed runs are not billed, so `run.costUsd` is 0
@@ -39918,7 +39918,7 @@ webhooks:
 
         ### Exits
 
-        An exit is a handoff, or a button that switched the contact to another workflow.
+        An exit is a handoff, a human reply when the trigger has `exitOnHumanReply`, or a button that switched the contact to another workflow.
       tags: [Webhook Events]
       requestBody:
         required: true
