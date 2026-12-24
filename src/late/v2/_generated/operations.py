@@ -1243,6 +1243,11 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAdAccountExperiments": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/experiments", cursor="query"
     ),
+    "createAdAccountExperiment": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/experiments",
+        idempotency_required=True,
+    ),
     "getAdAccountExperiment": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/experiments/{experimentId}"
     ),

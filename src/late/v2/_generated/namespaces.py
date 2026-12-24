@@ -17311,6 +17311,44 @@ class AdsNamespace:
             ),
         )
 
+    def create_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountExperimentQuery | None = None,
+        body: t.CreateAdAccountExperimentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountExperimentResponse:
+        return cast(
+            "t.CreateAdAccountExperimentResponse",
+            self._transport.send(
+                operation_id="createAdAccountExperiment",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_experiment(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountExperimentQuery | None = None,
+        body: t.CreateAdAccountExperimentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountExperimentResponse:
+        return cast(
+            "t.CreateAdAccountExperimentResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountExperiment",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_ad_account_experiment(
         self,
         *,

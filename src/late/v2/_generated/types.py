@@ -5850,6 +5850,7 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "product_set",
             "rf_prediction",
             "custom_conversion",
+            "experiment",
         ]
     ]
     id: Required[str | None]
@@ -7817,6 +7818,7 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "product_set",
             "rf_prediction",
             "custom_conversion",
+            "experiment",
         ]
     ]
     id: Required[str | None]
@@ -29677,6 +29679,30 @@ class ListAdAccountExperimentsResponse(TypedDict, total=False):
     pagination: Required[ProfileLookupOption1Pagination]
 
 
+class CreateAdAccountExperimentBodyBidding(TypedDict, total=False):
+    bidStrategy: Literal[
+        "LOWEST_COST_WITHOUT_CAP",
+        "LOWEST_COST_WITH_BID_CAP",
+        "COST_CAP",
+        "LOWEST_COST_WITH_MIN_ROAS",
+    ]
+    bidAmount: float
+    roasAverageFloor: float
+    portfolioBidStrategyId: str
+    targetImpressionShare: AdAccountAdRequestTargetImpressionShare
+
+
+class CreateAdAccountExperimentBody(TypedDict, total=False):
+    name: Required[str]
+    description: str
+    trafficPercent: int
+    startDate: str
+    endDate: str
+    syncEnabled: bool
+    bidding: Required[CreateAdAccountExperimentBodyBidding]
+    campaignId: Required[str]
+
+
 class UpdateAdAccountBody(TypedDict, total=False):
     defaultDsaBeneficiary: str
     defaultDsaPayor: str
@@ -30182,7 +30208,9 @@ class CreateAdAccountDataExclusionBody(TypedDict, total=False):
     devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
     platformCampaignIds: list[str]
     startTime: Required[str]
-    campaignTypes: list[Literal["SEARCH", "DISPLAY", "SHOPPING"]]
+    campaignTypes: list[
+        Literal["SEARCH", "DISPLAY", "SHOPPING", "PERFORMANCE_MAX", "MULTI_CHANNEL"]
+    ]
 
 
 class UpdateAdAccountDataExclusionBody(TypedDict, total=False):
@@ -30192,7 +30220,9 @@ class UpdateAdAccountDataExclusionBody(TypedDict, total=False):
     devices: list[Literal["MOBILE", "DESKTOP", "TABLET"]]
     platformCampaignIds: list[str]
     startTime: str
-    campaignTypes: list[Literal["SEARCH", "DISPLAY", "SHOPPING"]]
+    campaignTypes: list[
+        Literal["SEARCH", "DISPLAY", "SHOPPING", "PERFORMANCE_MAX", "MULTI_CHANNEL"]
+    ]
 
 
 class ListAdAccountConversionValueRuleSetsResponse(TypedDict, total=False):
@@ -42663,6 +42693,8 @@ ListAdAccountConversionActionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountConversionActionsItem: TypeAlias = GoogleAdsConversionActionName
 ListAdAccountExperimentsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountExperimentsItem: TypeAlias = GoogleAdsExperiment
+CreateAdAccountExperimentQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountExperimentResponse: TypeAlias = GoogleAdsExperiment | AdChange
 GetAdAccountExperimentQuery: TypeAlias = ValidateAdAccountCreativeQuery
 GetAdAccountExperimentResponse: TypeAlias = GoogleAdsExperimentWithResults
 GetAdAccountResponse: TypeAlias = AdAccount
@@ -45093,6 +45125,10 @@ __all__ = [
     "CreateAdAccountDataExclusionBody",
     "CreateAdAccountDataExclusionQuery",
     "CreateAdAccountDataExclusionResponse",
+    "CreateAdAccountExperimentBody",
+    "CreateAdAccountExperimentBodyBidding",
+    "CreateAdAccountExperimentQuery",
+    "CreateAdAccountExperimentResponse",
     "CreateAdAccountExtensionAssetsBody",
     "CreateAdAccountExtensionAssetsBodyOption1",
     "CreateAdAccountExtensionAssetsBodyOption2",
