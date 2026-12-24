@@ -4805,6 +4805,7 @@ class AdAccountAdRequestCreativesItem(TypedDict, total=False):
 
 
 class AdAccountAdRequestAppCampaign(TypedDict, total=False):
+    subtype: Literal["installs", "pre_registration"]
     appId: Required[str]
     appStore: Required[Literal["google_play", "apple_app_store"]]
     headlines: Required[list[str]]
