@@ -1354,6 +1354,30 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteAdAccountExtensionAsset": OperationSpec(
         method="DELETE", path="/ad-accounts/{adAccountId}/extension-assets/{assetId}"
     ),
+    "listAdAccountCustomizers": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/customizers", cursor="query"
+    ),
+    "createAdAccountCustomizer": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/customizers",
+        idempotency_required=True,
+    ),
+    "deleteAdAccountCustomizer": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/customizers/{customizerId}"
+    ),
+    "listAdAccountCustomizerValues": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/customizers/{customizerId}/values",
+        cursor="query",
+    ),
+    "setAdAccountCustomizerValues": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/customizers/{customizerId}/values",
+    ),
+    "deleteAdAccountCustomizerValue": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/customizers/{customizerId}/values/{valueId}",
+    ),
     "listAdAccountLabels": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/labels", cursor="query"
     ),

@@ -8857,6 +8857,19 @@ class GoogleAccountExtensionAssetAddedOption4(TypedDict, total=False):
     text: Required[str]
 
 
+class GoogleAdCustomizer(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    type: Required[Literal["TEXT", "NUMBER", "PRICE", "PERCENT"]]
+
+
+class GoogleAdCustomizerValue(TypedDict, total=False):
+    level: Required[Literal["account", "campaign", "adSet", "keyword"]]
+    targetId: Required[str | None]
+    value: Required[str]
+    id: Required[str]
+
+
 class AdLabelOption1(TypedDict, total=False):
     id: Required[str]
     resourceName: Required[str]
@@ -30109,6 +30122,62 @@ class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
     stage: Literal["true", "false"]
 
 
+class ListAdAccountCustomizersResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdCustomizer]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class CreateAdAccountCustomizerBody(TypedDict, total=False):
+    name: Required[str]
+    type: Required[Literal["TEXT", "NUMBER", "PRICE", "PERCENT"]]
+
+
+class ListAdAccountCustomizerValuesResponse(TypedDict, total=False):
+    data: Required[list[GoogleAdCustomizerValue]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class SetAdAccountCustomizerValuesBodyValuesItemOption1(TypedDict, total=False):
+    level: Required[Literal["account"]]
+    value: Required[str]
+
+
+class SetAdAccountCustomizerValuesBodyValuesItemOption2(TypedDict, total=False):
+    level: Required[Literal["campaign"]]
+    targetId: Required[str]
+    value: Required[str]
+
+
+class SetAdAccountCustomizerValuesBodyValuesItemOption3(TypedDict, total=False):
+    level: Required[Literal["adSet"]]
+    targetId: Required[str]
+    value: Required[str]
+
+
+class SetAdAccountCustomizerValuesBodyValuesItemOption4(TypedDict, total=False):
+    level: Required[Literal["keyword"]]
+    targetId: Required[str]
+    value: Required[str]
+
+
+class SetAdAccountCustomizerValuesBody(TypedDict, total=False):
+    values: Required[
+        list[
+            SetAdAccountCustomizerValuesBodyValuesItemOption1
+            | SetAdAccountCustomizerValuesBodyValuesItemOption2
+            | SetAdAccountCustomizerValuesBodyValuesItemOption3
+            | SetAdAccountCustomizerValuesBodyValuesItemOption4
+        ]
+    ]
+
+
+class SetAdAccountCustomizerValuesResponseOption1(TypedDict, total=False):
+    set: Required[float]
+    unchanged: Required[float]
+
+
 class ListAdAccountLabelsResponse(TypedDict, total=False):
     data: Required[list[AdLabel]]
     pagination: Required[ProfileLookupOption1Pagination]
@@ -42776,6 +42845,20 @@ UpdateAdAccountExtensionAssetsResponse: TypeAlias = (
     UpdateAdAccountExtensionAssetsResponseOption1 | AdChange
 )
 DeleteAdAccountExtensionAssetResponse: TypeAlias = AdChange
+ListAdAccountCustomizersQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountCustomizersItem: TypeAlias = GoogleAdCustomizer
+CreateAdAccountCustomizerQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountCustomizerResponse: TypeAlias = GoogleAdCustomizer | AdChange
+DeleteAdAccountCustomizerQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountCustomizerResponse: TypeAlias = AdChange
+ListAdAccountCustomizerValuesQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountCustomizerValuesItem: TypeAlias = GoogleAdCustomizerValue
+SetAdAccountCustomizerValuesQuery: TypeAlias = CreateAdAccountAdQuery
+SetAdAccountCustomizerValuesResponse: TypeAlias = (
+    SetAdAccountCustomizerValuesResponseOption1 | AdChange
+)
+DeleteAdAccountCustomizerValueQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountCustomizerValueResponse: TypeAlias = AdChange
 ListAdAccountLabelsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountLabelsItem: TypeAlias = AdLabel
 CreateAdAccountLabelQuery: TypeAlias = CreateAdAccountAdQuery
@@ -45155,6 +45238,9 @@ __all__ = [
     "CreateAdAccountCreativeTestBody",
     "CreateAdAccountCreativeTestQuery",
     "CreateAdAccountCreativeTestResponse",
+    "CreateAdAccountCustomizerBody",
+    "CreateAdAccountCustomizerQuery",
+    "CreateAdAccountCustomizerResponse",
     "CreateAdAccountDataExclusionBody",
     "CreateAdAccountDataExclusionQuery",
     "CreateAdAccountDataExclusionResponse",
@@ -45995,6 +46081,10 @@ __all__ = [
     "DeleteAccountResponse",
     "DeleteAdAccountConversionValueRuleSetQuery",
     "DeleteAdAccountConversionValueRuleSetResponse",
+    "DeleteAdAccountCustomizerQuery",
+    "DeleteAdAccountCustomizerResponse",
+    "DeleteAdAccountCustomizerValueQuery",
+    "DeleteAdAccountCustomizerValueResponse",
     "DeleteAdAccountDataExclusionQuery",
     "DeleteAdAccountDataExclusionResponse",
     "DeleteAdAccountExperimentQuery",
@@ -47073,6 +47163,8 @@ __all__ = [
     "GoogleAccountExtensionAssetOption2",
     "GoogleAccountExtensionAssetOption3",
     "GoogleAccountExtensionAssetOption4",
+    "GoogleAdCustomizer",
+    "GoogleAdCustomizerValue",
     "GoogleAdsAccountHierarchy",
     "GoogleAdsAccountHierarchyDirectCustomersItem",
     "GoogleAdsAccountHierarchyDirectCustomersItemPendingInvitationsItem",
@@ -47376,6 +47468,12 @@ __all__ = [
     "ListAdAccountCreativesItem",
     "ListAdAccountCreativesQuery",
     "ListAdAccountCreativesResponse",
+    "ListAdAccountCustomizerValuesItem",
+    "ListAdAccountCustomizerValuesQuery",
+    "ListAdAccountCustomizerValuesResponse",
+    "ListAdAccountCustomizersItem",
+    "ListAdAccountCustomizersQuery",
+    "ListAdAccountCustomizersResponse",
     "ListAdAccountDataExclusionsItem",
     "ListAdAccountDataExclusionsQuery",
     "ListAdAccountDataExclusionsResponse",
@@ -48842,6 +48940,14 @@ __all__ = [
     "SequenceEnrollmentJobResultOption1FailedItem",
     "SequenceExitedWebhook",
     "SequenceExitedWebhookData",
+    "SetAdAccountCustomizerValuesBody",
+    "SetAdAccountCustomizerValuesBodyValuesItemOption1",
+    "SetAdAccountCustomizerValuesBodyValuesItemOption2",
+    "SetAdAccountCustomizerValuesBodyValuesItemOption3",
+    "SetAdAccountCustomizerValuesBodyValuesItemOption4",
+    "SetAdAccountCustomizerValuesQuery",
+    "SetAdAccountCustomizerValuesResponse",
+    "SetAdAccountCustomizerValuesResponseOption1",
     "SetAdAccountMonthlyCapBody",
     "SetAdAccountMonthlyCapQuery",
     "SetAdAccountMonthlyCapResponse",

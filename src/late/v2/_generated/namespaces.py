@@ -18713,6 +18713,306 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_customizers(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountCustomizersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountCustomizersResponse:
+        return cast(
+            "t.ListAdAccountCustomizersResponse",
+            self._transport.send(
+                operation_id="listAdAccountCustomizers",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_customizers(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountCustomizersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountCustomizersResponse:
+        return cast(
+            "t.ListAdAccountCustomizersResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountCustomizers",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_customizers_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountCustomizersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountCustomizersItem]:
+        return cast(
+            "Iterator[t.ListAdAccountCustomizersItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountCustomizers",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_customizers_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountCustomizersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountCustomizersItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountCustomizersItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountCustomizers",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_customizer(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCustomizerQuery | None = None,
+        body: t.CreateAdAccountCustomizerBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCustomizerResponse:
+        return cast(
+            "t.CreateAdAccountCustomizerResponse",
+            self._transport.send(
+                operation_id="createAdAccountCustomizer",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_customizer(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountCustomizerQuery | None = None,
+        body: t.CreateAdAccountCustomizerBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountCustomizerResponse:
+        return cast(
+            "t.CreateAdAccountCustomizerResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountCustomizer",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_customizer(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.DeleteAdAccountCustomizerQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountCustomizerResponse:
+        return cast(
+            "t.DeleteAdAccountCustomizerResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountCustomizer",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_customizer(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.DeleteAdAccountCustomizerQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountCustomizerResponse:
+        return cast(
+            "t.DeleteAdAccountCustomizerResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountCustomizer",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_customizer_values(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.ListAdAccountCustomizerValuesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountCustomizerValuesResponse:
+        return cast(
+            "t.ListAdAccountCustomizerValuesResponse",
+            self._transport.send(
+                operation_id="listAdAccountCustomizerValues",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_customizer_values(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.ListAdAccountCustomizerValuesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountCustomizerValuesResponse:
+        return cast(
+            "t.ListAdAccountCustomizerValuesResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountCustomizerValues",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_customizer_values_all(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.ListAdAccountCustomizerValuesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountCustomizerValuesItem]:
+        return cast(
+            "Iterator[t.ListAdAccountCustomizerValuesItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountCustomizerValues",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_customizer_values_all(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.ListAdAccountCustomizerValuesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountCustomizerValuesItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountCustomizerValuesItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountCustomizerValues",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def set_ad_account_customizer_values(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.SetAdAccountCustomizerValuesQuery | None = None,
+        body: t.SetAdAccountCustomizerValuesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SetAdAccountCustomizerValuesResponse:
+        return cast(
+            "t.SetAdAccountCustomizerValuesResponse",
+            self._transport.send(
+                operation_id="setAdAccountCustomizerValues",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aset_ad_account_customizer_values(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        query: t.SetAdAccountCustomizerValuesQuery | None = None,
+        body: t.SetAdAccountCustomizerValuesBody,
+        **options: Unpack[CallOptions],
+    ) -> t.SetAdAccountCustomizerValuesResponse:
+        return cast(
+            "t.SetAdAccountCustomizerValuesResponse",
+            await self._transport.asend(
+                operation_id="setAdAccountCustomizerValues",
+                path={"adAccountId": ad_account_id, "customizerId": customizer_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_customizer_value(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        value_id: str,
+        query: t.DeleteAdAccountCustomizerValueQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountCustomizerValueResponse:
+        return cast(
+            "t.DeleteAdAccountCustomizerValueResponse",
+            self._transport.send(
+                operation_id="deleteAdAccountCustomizerValue",
+                path={
+                    "adAccountId": ad_account_id,
+                    "customizerId": customizer_id,
+                    "valueId": value_id,
+                },
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def adelete_ad_account_customizer_value(
+        self,
+        *,
+        ad_account_id: str,
+        customizer_id: str,
+        value_id: str,
+        query: t.DeleteAdAccountCustomizerValueQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.DeleteAdAccountCustomizerValueResponse:
+        return cast(
+            "t.DeleteAdAccountCustomizerValueResponse",
+            await self._transport.asend(
+                operation_id="deleteAdAccountCustomizerValue",
+                path={
+                    "adAccountId": ad_account_id,
+                    "customizerId": customizer_id,
+                    "valueId": value_id,
+                },
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_ad_account_labels(
         self,
         *,
