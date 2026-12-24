@@ -12875,8 +12875,8 @@ class AutomationVersionDetail(TypedDict, total=False):
     nodes: Required[list[JsonValue]]
     edges: Required[list[JsonValue]]
     platform: Required[str]
-    accountId: Required[str]
-    profileId: Required[str]
+    accountId: Required[str | None]
+    profileId: Required[str | None]
 
 
 class AutomationRunOutput(TypedDict, total=False):
