@@ -1929,6 +1929,7 @@ class OAuthApp(TypedDict, total=False):
                 "files",
                 "contacts",
                 "directory",
+                "portfolio",
             ]
         ]
     ]
@@ -25799,6 +25800,7 @@ class CreateOAuthAppBody(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     callbackOnConnectDomain: bool
@@ -25828,6 +25830,7 @@ class UpdateOAuthAppBody(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     callbackOnConnectDomain: bool
@@ -26145,6 +26148,7 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
@@ -26203,6 +26207,7 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
@@ -26232,6 +26237,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
@@ -26272,6 +26278,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
@@ -26310,6 +26317,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
@@ -26375,6 +26383,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
@@ -26413,6 +26422,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
             "files",
             "contacts",
             "directory",
+            "portfolio",
         ]
     ]
     oauthAppId: str
