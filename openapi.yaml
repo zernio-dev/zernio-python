@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261223.213319"
+  version: "1.20261224.25927"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -59235,6 +59235,8 @@ paths:
 
             **Failure params:** the browser goes to the same redirect_url with `error` and `platform` appended (always present). `error_message`, `is_user_fixable`, `reason`, `dashboard_url`, `missing_scopes`, `error_reason` and the `platform_error*` params are conditional: treat them as optional.
 
+            An error Instagram shows on its own page never reaches redirect_url, for example when the user cancels the switch to a professional account. If no redirect arrives in time, offer a retry with a new connect URL.
+
             Your own query params are kept on every redirect, but ours overwrite one of yours with the same name. On an error redirect we remove the internal `headless`, `adsConnect`, `adsScope`, `reconnectAccountId`, `expectedPlatformUserId` and `expectedUsername` markers added during the flow.
 
             **Correlation** params appear on every redirect from an OAuth callback (success and failure) and on the `redirect_url` returned by the selection endpoints such as POST /v1/connect/facebook/select-page:
@@ -63674,7 +63676,9 @@ paths:
           required: false
           schema: { type: string }
           description: |
-            Comma-separated fields to return. Available: name, title, phoneNumbers, categories, storefrontAddress, websiteUri, regularHours, specialHours, serviceArea, serviceItems, profile, openInfo, metadata, moreHours.
+            Comma-separated fields to return. Available: name, title, phoneNumbers, categories, storefrontAddress, websiteUri, regularHours, specialHours, serviceArea, serviceItems, latlng, profile, openInfo, metadata, moreHours, storeCode, languageCode, labels, relationshipData, adWordsLocationExtensions.
+
+            If omitted: name, title, phoneNumbers, categories, storefrontAddress, websiteUri, regularHours, specialHours, serviceArea, profile, openInfo, metadata, moreHours. Request any other field, such as `latlng` or `serviceItems`, by name.
 
             `title` and `metadata` are always included in the response so the `location` summary block can be populated, even if you omit them here.
 
@@ -63688,6 +63692,9 @@ paths:
             application/json:
               schema:
                 type: object
+                description: |
+                  `success`, `accountId`, `locationId` and `location` are always present. Every other field is Google's own location data, limited to `readMask`. Google omits a field that has no value, so treat those as optional.
+                required: [success, accountId, locationId, location]
                 properties:
                   success: { type: boolean }
                   accountId: { type: string }
@@ -63709,6 +63716,7 @@ paths:
                   title: { type: string, description: Business name }
                   regularHours:
                     type: object
+                    description: 'Google sends `openTime` and `closeTime` as objects, not strings: `{ "hours": 9, "minutes": 30 }` is 09:30. A zero part is omitted, so midnight is `{}`.'
                     properties:
                       periods:
                         type: array
@@ -63716,11 +63724,12 @@ paths:
                           type: object
                           properties:
                             openDay: { type: string, enum: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY] }
-                            openTime: { type: string, description: "Opening time in HH:MM format" }
+                            openTime: { type: string, description: "Sent as an object, see `regularHours`" }
                             closeDay: { type: string }
                             closeTime: { type: string }
                   specialHours:
                     type: object
+                    description: 'Google sends `openTime` and `closeTime` as objects, not strings: `{ "hours": 9, "minutes": 30 }` is 09:30. A zero part is omitted, so midnight is `{}`.'
                     properties:
                       specialHourPeriods:
                         type: array
@@ -63751,6 +63760,8 @@ paths:
                         properties:
                           name: { type: string, description: "Category resource name" }
                           displayName: { type: string, description: "Human-readable category name" }
+                          serviceTypes: { type: array, description: "Service types available for this category", items: { type: object, properties: { serviceTypeId: { type: string }, displayName: { type: string } } } }
+                          moreHoursTypes: { type: array, description: "Values `moreHours` accepts for this category", items: { type: object, properties: { hoursTypeId: { type: string }, displayName: { type: string }, localizedDisplayName: { type: string } } } }
                       additionalCategories:
                         type: array
                         items:
@@ -63758,6 +63769,8 @@ paths:
                           properties:
                             name: { type: string }
                             displayName: { type: string }
+                            serviceTypes: { type: array, items: { type: object, properties: { serviceTypeId: { type: string }, displayName: { type: string } } } }
+                            moreHoursTypes: { type: array, items: { type: object, properties: { hoursTypeId: { type: string }, displayName: { type: string }, localizedDisplayName: { type: string } } } }
                   serviceItems:
                     type: array
                     description: "Services offered (returned when readMask includes 'serviceItems')"
@@ -63777,6 +63790,7 @@ paths:
                               type: object
                               properties:
                                 displayName: { type: string }
+                                description: { type: string }
                                 languageCode: { type: string }
                         price:
                           type: object
@@ -63784,6 +63798,98 @@ paths:
                             currencyCode: { type: string }
                             units: { type: string }
                             nanos: { type: integer }
+                  name: { type: string, description: "Google resource name, `locations/{locationId}`" }
+                  latlng:
+                    type: object
+                    description: "Coordinates the business provided, returned when readMask includes 'latlng'. Google sends them only if it accepted them when the location was created, or they were set on the Google Business Profile website."
+                    properties:
+                      latitude: { type: number }
+                      longitude: { type: number }
+                  storefrontAddress:
+                    type: object
+                    description: Business address, only for a business with a storefront
+                    properties:
+                      regionCode: { type: string, description: "CLDR country or region code, such as US" }
+                      languageCode: { type: string }
+                      postalCode: { type: string }
+                      sortingCode: { type: string }
+                      administrativeArea: { type: string, description: State or province }
+                      locality: { type: string, description: City or town }
+                      sublocality: { type: string }
+                      addressLines: { type: array, items: { type: string } }
+                      recipients: { type: array, items: { type: string } }
+                      organization: { type: string }
+                      revision: { type: integer }
+                  serviceArea:
+                    type: object
+                    description: Where a business that travels to its customers works
+                    properties:
+                      businessType: { type: string, enum: [BUSINESS_TYPE_UNSPECIFIED, CUSTOMER_LOCATION_ONLY, CUSTOMER_AND_BUSINESS_LOCATION] }
+                      regionCode: { type: string }
+                      places:
+                        type: object
+                        properties:
+                          placeInfos:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                placeId: { type: string }
+                                placeName: { type: string, description: "Localized name, such as Scottsdale, AZ" }
+                  openInfo:
+                    type: object
+                    properties:
+                      status: { type: string, enum: [OPEN_FOR_BUSINESS_UNSPECIFIED, OPEN, CLOSED_PERMANENTLY, CLOSED_TEMPORARILY] }
+                      canReopen: { type: boolean }
+                      openingDate: { type: object, properties: { year: { type: integer }, month: { type: integer }, day: { type: integer } } }
+                  metadata:
+                    type: object
+                    description: "Read-only Google data, the source of the `location` block"
+                    properties:
+                      placeId: { type: string, description: "Same as `location.placeId`" }
+                      mapsUri: { type: string, description: "Same as `location.mapsUri`" }
+                      newReviewUri: { type: string, description: "Same as `location.reviewUrl`" }
+                      hasVoiceOfMerchant: { type: boolean, description: "Same as `location.isVerified`" }
+                      hasGoogleUpdated: { type: boolean, description: Google has updates for this location to review }
+                      hasPendingEdits: { type: boolean }
+                      canDelete: { type: boolean }
+                      canModifyServiceList: { type: boolean }
+                      canHaveFoodMenus: { type: boolean }
+                      canOperateHealthData: { type: boolean }
+                      canOperateLodgingData: { type: boolean }
+                      isParticularlyPersonalPlace: { type: boolean }
+                      duplicateLocation: { type: string, description: Resource name of the location this one duplicates }
+                  moreHours:
+                    type: array
+                    description: "Extra hours for a department or a type of customer"
+                    items:
+                      type: object
+                      properties:
+                        hoursTypeId: { type: string }
+                        periods:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              openDay: { type: string }
+                              openTime: { type: object, properties: { hours: { type: integer }, minutes: { type: integer } } }
+                              closeDay: { type: string }
+                              closeTime: { type: object, properties: { hours: { type: integer }, minutes: { type: integer } } }
+                  storeCode: { type: string, description: "Your own identifier for the location (returned when readMask includes 'storeCode')" }
+                  languageCode: { type: string, description: "Language of the location (returned when readMask includes 'languageCode')" }
+                  labels: { type: array, description: "Your private tags (returned when readMask includes 'labels')", items: { type: string } }
+                  relationshipData:
+                    type: object
+                    description: "Related locations and chain (returned when readMask includes 'relationshipData')"
+                    properties:
+                      parentLocation: { type: object, properties: { placeId: { type: string }, relationType: { type: string } } }
+                      childrenLocations: { type: array, items: { type: object, properties: { placeId: { type: string }, relationType: { type: string } } } }
+                      parentChain: { type: string }
+                  adWordsLocationExtensions:
+                    type: object
+                    description: "Google Ads location data (returned when readMask includes 'adWordsLocationExtensions')"
+                    properties:
+                      adPhone: { type: string }
               example:
                 success: true
                 accountId: "64e1f0a9e2b5af0012ab34cd"
@@ -63798,13 +63904,13 @@ paths:
                 regularHours:
                   periods:
                     - openDay: "MONDAY"
-                      openTime: "11:00"
+                      openTime: { hours: 11 }
                       closeDay: "MONDAY"
-                      closeTime: "22:00"
+                      closeTime: { hours: 22 }
                     - openDay: "TUESDAY"
-                      openTime: "11:00"
+                      openTime: { hours: 11 }
                       closeDay: "TUESDAY"
-                      closeTime: "22:00"
+                      closeTime: { hours: 22 }
                 specialHours:
                   specialHourPeriods:
                     - startDate: { year: 2026, month: 12, day: 25 }

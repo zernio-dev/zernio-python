@@ -2107,6 +2107,8 @@ class ConnectionOptionMetadata(TypedDict, total=False):
     googleAccountId: str
     googleAccountName: str
     storeCode: str
+    placeId: str
+    isVerified: bool
     websiteUrl: str
     industry: str
     description: str
@@ -3678,6 +3680,11 @@ class DestinationLocation(TypedDict, total=False):
     category: Required[str | None]
     websiteUrl: Required[str | None]
     storeCode: Required[str | None]
+    placeId: Required[str | None]
+    isVerified: Required[bool | None]
+    averageRating: float | None
+    totalReviewCount: int | None
+    hasBusinessAuthority: bool | None
 
 
 class DestinationBoard(TypedDict, total=False):
