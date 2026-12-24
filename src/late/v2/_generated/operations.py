@@ -2305,6 +2305,11 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteWhatsAppTemplate": OperationSpec(
         method="DELETE", path="/channels/whatsapp/{accountId}/templates/{templateId}"
     ),
+    "listWhatsAppLibraryTemplates": OperationSpec(
+        method="GET",
+        path="/channels/whatsapp/{accountId}/template-library",
+        cursor="query",
+    ),
     "getWhatsAppLibraryTemplate": OperationSpec(
         method="GET", path="/channels/whatsapp/{accountId}/template-library/{name}"
     ),

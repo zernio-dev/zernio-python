@@ -13655,9 +13655,24 @@ class WhatsAppTemplate(TypedDict, total=False):
     qualityScore: JsonValue
 
 
-class WhatsAppLibraryTemplateButtonsItem(TypedDict, total=False):
+class WhatsAppLibraryTemplateVariantButtonsItem(TypedDict, total=False):
     type: str
     text: str
+
+
+class WhatsAppLibraryTemplateVariant(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    language: Required[str]
+    topic: str
+    usecase: str
+    industry: list[str]
+    header: str
+    category: str
+    body: str
+    body_params: list[str]
+    buttons: list[WhatsAppLibraryTemplateVariantButtonsItem]
+    body_param_types: list[str]
 
 
 class WhatsAppLibraryTemplate(TypedDict, total=False):
@@ -13667,7 +13682,7 @@ class WhatsAppLibraryTemplate(TypedDict, total=False):
     category: str
     body: str
     body_params: list[str]
-    buttons: list[WhatsAppLibraryTemplateButtonsItem]
+    buttons: list[WhatsAppLibraryTemplateVariantButtonsItem]
 
 
 class WhatsAppFlowsEncryptionKey(TypedDict, total=False):
@@ -33724,6 +33739,21 @@ class UpdateWhatsAppTemplateBody(TypedDict, total=False):
     messageSendTtlSeconds: int
 
 
+class ListWhatsAppLibraryTemplatesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    search: str
+    topic: str
+    usecase: str
+    industry: str
+    language: str
+
+
+class ListWhatsAppLibraryTemplatesResponse(TypedDict, total=False):
+    data: Required[list[WhatsAppLibraryTemplateVariant]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class GetWhatsAppLibraryTemplateQuery(TypedDict, total=False):
     language: str
 
@@ -43547,6 +43577,7 @@ CreateWhatsAppTemplateResponse: TypeAlias = WhatsAppTemplate
 GetWhatsAppTemplateResponse: TypeAlias = WhatsAppTemplate
 UpdateWhatsAppTemplateResponse: TypeAlias = WhatsAppTemplate
 DeleteWhatsAppTemplateResponse: TypeAlias = DeletedResource
+ListWhatsAppLibraryTemplatesItem: TypeAlias = WhatsAppLibraryTemplateVariant
 GetWhatsAppLibraryTemplateResponse: TypeAlias = WhatsAppLibraryTemplate
 GetWhatsAppFlowsEncryptionKeyResponse: TypeAlias = WhatsAppFlowsEncryptionKey
 UpdateWhatsAppFlowsEncryptionKeyResponse: TypeAlias = WhatsAppFlowsEncryptionKey
@@ -48404,6 +48435,9 @@ __all__ = [
     "ListWhatsAppGroupsQuery",
     "ListWhatsAppGroupsResponse",
     "ListWhatsAppGroupsResponseDataItem",
+    "ListWhatsAppLibraryTemplatesItem",
+    "ListWhatsAppLibraryTemplatesQuery",
+    "ListWhatsAppLibraryTemplatesResponse",
     "ListWhatsAppSandboxSessionsResponse",
     "ListWhatsAppSandboxSessionsResponseDataItem",
     "ListWhatsAppTemplatesItem",
@@ -50100,7 +50134,8 @@ __all__ = [
     "WhatsAppFlowVersion",
     "WhatsAppFlowsEncryptionKey",
     "WhatsAppLibraryTemplate",
-    "WhatsAppLibraryTemplateButtonsItem",
+    "WhatsAppLibraryTemplateVariant",
+    "WhatsAppLibraryTemplateVariantButtonsItem",
     "WhatsAppPlatformOptions",
     "WhatsAppPricingAnalytics",
     "WhatsAppPricingDataPoint",

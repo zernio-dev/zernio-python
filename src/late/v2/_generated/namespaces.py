@@ -30172,6 +30172,74 @@ class WhatsappNamespace:
             ),
         )
 
+    def list_whats_app_library_templates(
+        self,
+        *,
+        account_id: str,
+        query: t.ListWhatsAppLibraryTemplatesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListWhatsAppLibraryTemplatesResponse:
+        return cast(
+            "t.ListWhatsAppLibraryTemplatesResponse",
+            self._transport.send(
+                operation_id="listWhatsAppLibraryTemplates",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_whats_app_library_templates(
+        self,
+        *,
+        account_id: str,
+        query: t.ListWhatsAppLibraryTemplatesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListWhatsAppLibraryTemplatesResponse:
+        return cast(
+            "t.ListWhatsAppLibraryTemplatesResponse",
+            await self._transport.asend(
+                operation_id="listWhatsAppLibraryTemplates",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_whats_app_library_templates_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListWhatsAppLibraryTemplatesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListWhatsAppLibraryTemplatesItem]:
+        return cast(
+            "Iterator[t.ListWhatsAppLibraryTemplatesItem]",
+            self._transport.paginate(
+                operation_id="listWhatsAppLibraryTemplates",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_whats_app_library_templates_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListWhatsAppLibraryTemplatesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListWhatsAppLibraryTemplatesItem]:
+        return cast(
+            "AsyncIterator[t.ListWhatsAppLibraryTemplatesItem]",
+            self._transport.apaginate(
+                operation_id="listWhatsAppLibraryTemplates",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def get_whats_app_library_template(
         self,
         *,
