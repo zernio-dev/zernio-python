@@ -7140,6 +7140,7 @@ class ManagedBusiness(TypedDict, total=False):
     verifiesWithGoogle: Required[bool]
     legalName: Required[str]
     website: Required[str]
+    allowedDomains: Required[list[str]]
     industry: Required[str]
     vatId: Required[str]
     country: Required[str]
@@ -7206,6 +7207,7 @@ class ManagedBusinessCreateResponse(TypedDict, total=False):
     verifiesWithGoogle: Required[bool]
     legalName: Required[str]
     website: Required[str]
+    allowedDomains: Required[list[str]]
     industry: Required[str]
     vatId: Required[str]
     country: Required[str]
@@ -7527,6 +7529,7 @@ class ManagedAdsOnboardingEnrollment(TypedDict, total=False):
     verifiesWithGoogle: Required[bool]
     legalName: Required[str]
     website: Required[str]
+    allowedDomains: Required[list[str]]
     industry: Required[str]
     vatId: Required[str]
     country: Required[str]
@@ -27986,6 +27989,7 @@ class CreateManagedBusinessBody(TypedDict, total=False):
     clientNote: str
     profileId: str
     acceptFee: bool
+    allowedDomains: list[str]
     taxCertificateKey: str
     companyNumber: str
     replaceOnSuspension: bool
@@ -27993,6 +27997,7 @@ class CreateManagedBusinessBody(TypedDict, total=False):
 
 class UpdateManagedBusinessBody(TypedDict, total=False):
     profileId: str | None
+    allowedDomains: list[str]
     registeredAddress: str
     registrationDocumentKey: str
     representativeIdDocumentKey: str
@@ -28096,6 +28101,7 @@ class CreateManagedAdsOnboardingBody(TypedDict, total=False):
     clientNote: str
     profileId: Required[str]
     acceptFee: bool
+    allowedDomains: list[str]
     taxCertificateKey: str
     companyNumber: str
     replaceOnSuspension: bool

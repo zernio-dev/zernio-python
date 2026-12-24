@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261224.25927"
+  version: "1.20261224.31717"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -19712,7 +19712,12 @@ components:
           description: 'Lets TikTok add recommended music to photo posts. Defaults to true when omitted without musicSoundInfo; explicit false is respected (photo posts then need music). On missing-music rejections without musicSoundInfo, Zernio retries with a trending Commercial Music Library clip. With commercial disclosures, use musicSoundInfo instead.'
         musicSoundInfo:
           type: object
-          description: 'Commercial Music Library track to attach. Business app accounts only; developer-app accounts fail at publish time. Pick musicSoundId from GET /v1/accounts/{accountId}/tiktok/commercial-music. Ignored on video drafts; used on photo drafts if TikTok requires music.'
+          description: |
+            Commercial Music Library track to attach to a video post or photo carousel (carousels use musicSoundId only). Pick musicSoundId from GET /v1/accounts/{accountId}/tiktok/commercial-music.
+
+            Business app accounts only; developer-app accounts fail at publish time. Ignored on video drafts; used on photo drafts if TikTok requires music.
+
+            On direct posts, published means TikTok accepted the ID: Zernio does not verify playback or regional availability.
           required: [musicSoundId]
           properties:
             musicSoundId:
