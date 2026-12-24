@@ -1249,6 +1249,7 @@ class ErrorErrorDetailsOption11(TypedDict, total=False):
     businesses: list[ErrorErrorDetailsOption11BusinessesItem]
     candidates: list[ErrorErrorDetailsOption11CandidatesItem]
     uses: list[ErrorErrorDetailsOption11UsesItem]
+    googleError: dict[str, JsonValue]
     useCount: float
 
 
@@ -4805,13 +4806,16 @@ class AdAccountAdRequestCreativesItem(TypedDict, total=False):
 
 
 class AdAccountAdRequestAppCampaign(TypedDict, total=False):
-    subtype: Literal["installs", "pre_registration"]
+    subtype: Literal["installs", "pre_registration", "engagement"]
     appId: Required[str]
     appStore: Required[Literal["google_play", "apple_app_store"]]
     headlines: Required[list[str]]
     descriptions: Required[list[str]]
     imageUrls: list[str]
     youtubeVideoIds: list[str]
+    appUrl: str
+    conversionActionIds: list[str]
+    userListIds: list[str]
 
 
 class AdAccountAdRequestShopping(TypedDict, total=False):
