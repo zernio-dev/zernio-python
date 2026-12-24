@@ -26676,6 +26676,7 @@ class CompleteConnectionBody(TypedDict, total=False):
     optionIds: Required[list[str]]
     googleAccountId: str
     acknowledgeLiveOnAnotherApp: bool
+    completionToken: str
 
 
 class CreateConnectionCodeBody(TypedDict, total=False):
@@ -36695,6 +36696,7 @@ class ListContactsQuery(TypedDict, total=False):
         "google",
         "microsoft",
         "imap",
+        "teams",
     ]
     include: str
 
