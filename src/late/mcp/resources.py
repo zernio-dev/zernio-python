@@ -65,7 +65,7 @@ authentication. Health, OAuth discovery, and server cards remain public.
 Authenticate using one of:
 
 1. **OAuth 2.0** (interactive clients: Claude, ChatGPT, Cursor): connect to
-   `https://mcp.zernio.com/mcp` and complete the flow the 401 challenge
+   `https://mcp.zernio.com/v2/mcp` and complete the flow the 401 challenge
    advertises. Dynamic client registration is open; PKCE is required.
 2. **API key** (headless/CI): send `Authorization: Bearer YOUR_API_KEY`.
    Create a key at https://zernio.com/dashboard (free for up to 2 connected

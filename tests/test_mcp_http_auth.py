@@ -194,3 +194,20 @@ async def test_served_registry_manifest_mirrors_the_repo_server_json() -> None:
     for key in ("name", "title", "description", "version"):
         assert served[key] == repo_manifest[key]
     assert served["remotes"] == repo_manifest["remotes"]
+
+
+@pytest.mark.parametrize("accept", ["text/html", "application/json"])
+async def test_the_public_documents_send_new_clients_to_the_v2_server(accept):
+    app = build_app()
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client,
+    ):
+        root = await client.get("/", headers={"Accept": accept})
+        card = await client.get("/.well-known/mcp/server-card.json")
+    assert "https://mcp.zernio.com/mcp" not in root.text
+    if accept == "text/html":
+        assert "claude mcp add --transport http zernio https://mcp.zernio.com/v2/mcp" in root.text
+    assert card.json()["transport"]["endpoint"] == "https://mcp.zernio.com/v2/mcp"
