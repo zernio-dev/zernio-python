@@ -4760,6 +4760,7 @@ class AdAccountAdRequestPlatformSpecificDataOption1(TypedDict, total=False):
     targetCostPerInstall: float
     frenchBusiness: bool
     invoiceDetail: AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail
+    budgetOrderIds: list[str]
     defaultBid: float
     searchMatch: bool
     devices: list[Literal["IPHONE", "IPAD"]]
@@ -5164,6 +5165,15 @@ class CreativeRequest(TypedDict, total=False):
     authorizationCategory: Literal[
         "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
     ]
+
+
+class AppleAdsBudgetOrderInvoice(TypedDict, total=False):
+    name: Required[str]
+    primaryBuyerName: Required[str]
+    primaryBuyerEmail: Required[str]
+    billingEmail: Required[str]
+    clientName: str
+    orderNumber: str
 
 
 class GoogleAdsExclusionInputOption1(TypedDict, total=False):
@@ -8760,6 +8770,17 @@ class AppleProductPage(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
     visible: Required[bool]
+
+
+class AppleAdsBudgetOrder(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    amount: Required[float]
+    currency: Required[str]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    status: Required[str | None]
+    statusReasons: Required[list[str]]
 
 
 class LocalServicesLeadContactOption1(TypedDict, total=False):
@@ -30100,6 +30121,26 @@ class ListAdAccountAppleProductPagesResponse(TypedDict, total=False):
     pagination: Required[ProfileLookupOption1Pagination]
 
 
+class ListAdAccountAppleBudgetOrdersResponse(TypedDict, total=False):
+    data: Required[list[AppleAdsBudgetOrder]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
+class CreateAdAccountAppleBudgetOrderBody(TypedDict, total=False):
+    name: Required[str]
+    amount: Required[float]
+    startDate: Required[str]
+    endDate: str
+    invoiceDetail: Required[AppleAdsBudgetOrderInvoice]
+
+
+class UpdateAdAccountAppleBudgetOrderBody(TypedDict, total=False):
+    name: str
+    amount: float
+    startDate: str
+    endDate: str | None
+
+
 class ListAdAccountLocalServicesLeadsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -42967,6 +43008,13 @@ ListAdAccountAppleImpressionShareItem: TypeAlias = AppleImpressionShareRow
 ListAdAccountAppleSearchTermPopularityItem: TypeAlias = AppleSearchTermPopularityRow
 ListAdAccountAppleLowVolumeSearchTermsItem: TypeAlias = AppleLowVolumeSearchTermRow
 ListAdAccountAppleProductPagesItem: TypeAlias = AppleProductPage
+ListAdAccountAppleBudgetOrdersQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountAppleBudgetOrdersItem: TypeAlias = AppleAdsBudgetOrder
+CreateAdAccountAppleBudgetOrderQuery: TypeAlias = ValidateAdAccountCreativeQuery
+CreateAdAccountAppleBudgetOrderResponse: TypeAlias = AppleAdsBudgetOrder
+UpdateAdAccountAppleBudgetOrderQuery: TypeAlias = ValidateAdAccountCreativeQuery
+UpdateAdAccountAppleBudgetOrderResponse: TypeAlias = AppleAdsBudgetOrder
+DeleteAdAccountAppleBudgetOrderQuery: TypeAlias = ValidateAdAccountCreativeQuery
 ListAdAccountLocalServicesLeadsItem: TypeAlias = LocalServicesLead
 ListAdAccountLocalServicesLeadConversationsQuery: TypeAlias = (
     ValidateAdAccountCreativeQuery
@@ -44601,6 +44649,8 @@ __all__ = [
     "AppMetricsMrr",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
+    "AppleAdsBudgetOrder",
+    "AppleAdsBudgetOrderInvoice",
     "AppleImpressionShareRow",
     "AppleLowVolumeSearchTermRow",
     "AppleProductPage",
@@ -45363,6 +45413,9 @@ __all__ = [
     "CreateAdAccountAdBody",
     "CreateAdAccountAdQuery",
     "CreateAdAccountAdResponse",
+    "CreateAdAccountAppleBudgetOrderBody",
+    "CreateAdAccountAppleBudgetOrderQuery",
+    "CreateAdAccountAppleBudgetOrderResponse",
     "CreateAdAccountAudienceBody",
     "CreateAdAccountAudienceQuery",
     "CreateAdAccountAudienceResponse",
@@ -46243,6 +46296,7 @@ __all__ = [
     "DeleteAccountGroupResponse",
     "DeleteAccountQuery",
     "DeleteAccountResponse",
+    "DeleteAdAccountAppleBudgetOrderQuery",
     "DeleteAdAccountBrandListQuery",
     "DeleteAdAccountBrandListResponse",
     "DeleteAdAccountConversionValueRuleSetQuery",
@@ -47612,6 +47666,9 @@ __all__ = [
     "ListAdAccountAlertsResponse",
     "ListAdAccountAlertsResponseMeta",
     "ListAdAccountAlertsResponseMetaCounts",
+    "ListAdAccountAppleBudgetOrdersItem",
+    "ListAdAccountAppleBudgetOrdersQuery",
+    "ListAdAccountAppleBudgetOrdersResponse",
     "ListAdAccountAppleImpressionShareItem",
     "ListAdAccountAppleImpressionShareQuery",
     "ListAdAccountAppleImpressionShareResponse",
@@ -49467,6 +49524,9 @@ __all__ = [
     "UpdateAccountSettingsBodyOption8",
     "UpdateAccountSettingsBodyOption9",
     "UpdateAccountSettingsResponse",
+    "UpdateAdAccountAppleBudgetOrderBody",
+    "UpdateAdAccountAppleBudgetOrderQuery",
+    "UpdateAdAccountAppleBudgetOrderResponse",
     "UpdateAdAccountAutomationControlsBody",
     "UpdateAdAccountAutomationControlsResponse",
     "UpdateAdAccountBidStrategyBody",

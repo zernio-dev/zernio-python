@@ -1329,6 +1329,24 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/ad-accounts/{adAccountId}/apple-product-pages",
         cursor="query",
     ),
+    "listAdAccountAppleBudgetOrders": OperationSpec(
+        method="GET",
+        path="/ad-accounts/{adAccountId}/apple-budget-orders",
+        cursor="query",
+    ),
+    "createAdAccountAppleBudgetOrder": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/apple-budget-orders",
+        idempotency_required=True,
+    ),
+    "updateAdAccountAppleBudgetOrder": OperationSpec(
+        method="PATCH",
+        path="/ad-accounts/{adAccountId}/apple-budget-orders/{budgetOrderId}",
+    ),
+    "deleteAdAccountAppleBudgetOrder": OperationSpec(
+        method="DELETE",
+        path="/ad-accounts/{adAccountId}/apple-budget-orders/{budgetOrderId}",
+    ),
     "listAdAccountLocalServicesLeads": OperationSpec(
         method="GET",
         path="/ad-accounts/{adAccountId}/local-services-leads",

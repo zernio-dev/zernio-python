@@ -18357,6 +18357,182 @@ class AdsNamespace:
             ),
         )
 
+    def list_ad_account_apple_budget_orders(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleBudgetOrdersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleBudgetOrdersResponse:
+        return cast(
+            "t.ListAdAccountAppleBudgetOrdersResponse",
+            self._transport.send(
+                operation_id="listAdAccountAppleBudgetOrders",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_apple_budget_orders(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleBudgetOrdersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountAppleBudgetOrdersResponse:
+        return cast(
+            "t.ListAdAccountAppleBudgetOrdersResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountAppleBudgetOrders",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_apple_budget_orders_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleBudgetOrdersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountAppleBudgetOrdersItem]:
+        return cast(
+            "Iterator[t.ListAdAccountAppleBudgetOrdersItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountAppleBudgetOrders",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_apple_budget_orders_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountAppleBudgetOrdersQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountAppleBudgetOrdersItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountAppleBudgetOrdersItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountAppleBudgetOrders",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def create_ad_account_apple_budget_order(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountAppleBudgetOrderQuery | None = None,
+        body: t.CreateAdAccountAppleBudgetOrderBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountAppleBudgetOrderResponse:
+        return cast(
+            "t.CreateAdAccountAppleBudgetOrderResponse",
+            self._transport.send(
+                operation_id="createAdAccountAppleBudgetOrder",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_ad_account_apple_budget_order(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.CreateAdAccountAppleBudgetOrderQuery | None = None,
+        body: t.CreateAdAccountAppleBudgetOrderBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAdAccountAppleBudgetOrderResponse:
+        return cast(
+            "t.CreateAdAccountAppleBudgetOrderResponse",
+            await self._transport.asend(
+                operation_id="createAdAccountAppleBudgetOrder",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_ad_account_apple_budget_order(
+        self,
+        *,
+        ad_account_id: str,
+        budget_order_id: str,
+        query: t.UpdateAdAccountAppleBudgetOrderQuery | None = None,
+        body: t.UpdateAdAccountAppleBudgetOrderBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountAppleBudgetOrderResponse:
+        return cast(
+            "t.UpdateAdAccountAppleBudgetOrderResponse",
+            self._transport.send(
+                operation_id="updateAdAccountAppleBudgetOrder",
+                path={"adAccountId": ad_account_id, "budgetOrderId": budget_order_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_ad_account_apple_budget_order(
+        self,
+        *,
+        ad_account_id: str,
+        budget_order_id: str,
+        query: t.UpdateAdAccountAppleBudgetOrderQuery | None = None,
+        body: t.UpdateAdAccountAppleBudgetOrderBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAdAccountAppleBudgetOrderResponse:
+        return cast(
+            "t.UpdateAdAccountAppleBudgetOrderResponse",
+            await self._transport.asend(
+                operation_id="updateAdAccountAppleBudgetOrder",
+                path={"adAccountId": ad_account_id, "budgetOrderId": budget_order_id},
+                query=query,
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_ad_account_apple_budget_order(
+        self,
+        *,
+        ad_account_id: str,
+        budget_order_id: str,
+        query: t.DeleteAdAccountAppleBudgetOrderQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteAdAccountAppleBudgetOrder",
+            path={"adAccountId": ad_account_id, "budgetOrderId": budget_order_id},
+            query=query,
+            options=options,
+        )
+
+    async def adelete_ad_account_apple_budget_order(
+        self,
+        *,
+        ad_account_id: str,
+        budget_order_id: str,
+        query: t.DeleteAdAccountAppleBudgetOrderQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteAdAccountAppleBudgetOrder",
+            path={"adAccountId": ad_account_id, "budgetOrderId": budget_order_id},
+            query=query,
+            options=options,
+        )
+
     def list_ad_account_local_services_leads(
         self,
         *,
