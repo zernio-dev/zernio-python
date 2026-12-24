@@ -2553,6 +2553,8 @@ class AccountPost(TypedDict, total=False):
 
 class ExternalPost(TypedDict, total=False):
     id: Required[str]
+    accountId: Required[str]
+    profileId: Required[str | None]
     platform: Required[str]
     platformPostId: Required[str]
     platformPostUrl: Required[str | None]
@@ -2566,6 +2568,7 @@ class ExternalPost(TypedDict, total=False):
     isAiGenerated: Required[bool | None]
     isSharedToFeed: Required[bool | None]
     mediaAudioType: Required[str | None]
+    upcomingStartAt: Required[str | None]
 
 
 class ExternalPostMediaItem(TypedDict, total=False):
@@ -10758,6 +10761,7 @@ class PostMetricContent(TypedDict, total=False):
     isAiGenerated: bool
     isSharedToFeed: bool
     mediaAudioType: str
+    upcomingStartAt: str
 
 
 class PostMetricMediaItem(TypedDict, total=False):
@@ -26788,6 +26792,36 @@ class ListExternalPostsResponse(TypedDict, total=False):
     pagination: Required[ListAccountsResponsePagination]
 
 
+class ListTeamExternalPostsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    accountId: str
+    profileId: str
+    platform: Literal[
+        "tiktok",
+        "instagram",
+        "facebook",
+        "youtube",
+        "linkedin",
+        "twitter",
+        "threads",
+        "pinterest",
+        "reddit",
+        "bluesky",
+        "googlebusiness",
+        "telegram",
+        "snapchat",
+        "whatsapp",
+        "discord",
+        "slack",
+    ]
+    fromDate: str
+    toDate: str
+    timezone: str
+    includeZernioPosts: bool
+    include: str
+
+
 class ListPostReactionsResponse(TypedDict, total=False):
     platform: Required[Literal["facebook", "linkedin"]]
     postId: Required[str]
@@ -42598,6 +42632,8 @@ CreateAccountHealthCheckResponse: TypeAlias = AccountHealthCheck
 ListAccountPostsQuery: TypeAlias = ListOAuthAppsQuery
 ListAccountPostsItem: TypeAlias = AccountPost
 ListExternalPostsItem: TypeAlias = ExternalPost
+ListTeamExternalPostsResponse: TypeAlias = ListExternalPostsResponse
+ListTeamExternalPostsItem: TypeAlias = ExternalPost
 ListPostReactionsQuery: TypeAlias = ListOAuthAppsQuery
 ListPostReactionsItem: TypeAlias = PostReaction
 CreateExternalPostsSyncResponse: TypeAlias = ExternalPostsSyncJob
@@ -48388,6 +48424,9 @@ __all__ = [
     "ListTeamAuditLogItem",
     "ListTeamAuditLogQuery",
     "ListTeamAuditLogResponse",
+    "ListTeamExternalPostsItem",
+    "ListTeamExternalPostsQuery",
+    "ListTeamExternalPostsResponse",
     "ListTeamInvitationsItem",
     "ListTeamInvitationsQuery",
     "ListTeamInvitationsResponse",

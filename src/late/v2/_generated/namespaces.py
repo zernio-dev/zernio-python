@@ -7680,6 +7680,58 @@ class ExternalPostsNamespace:
             ),
         )
 
+    def list_team_external_posts(
+        self,
+        *,
+        query: t.ListTeamExternalPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamExternalPostsResponse:
+        return cast(
+            "t.ListTeamExternalPostsResponse",
+            self._transport.send(
+                operation_id="listTeamExternalPosts", query=query, options=options
+            ),
+        )
+
+    async def alist_team_external_posts(
+        self,
+        *,
+        query: t.ListTeamExternalPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListTeamExternalPostsResponse:
+        return cast(
+            "t.ListTeamExternalPostsResponse",
+            await self._transport.asend(
+                operation_id="listTeamExternalPosts", query=query, options=options
+            ),
+        )
+
+    def list_team_external_posts_all(
+        self,
+        *,
+        query: t.ListTeamExternalPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListTeamExternalPostsItem]:
+        return cast(
+            "Iterator[t.ListTeamExternalPostsItem]",
+            self._transport.paginate(
+                operation_id="listTeamExternalPosts", query=query, options=options
+            ),
+        )
+
+    def alist_team_external_posts_all(
+        self,
+        *,
+        query: t.ListTeamExternalPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListTeamExternalPostsItem]:
+        return cast(
+            "AsyncIterator[t.ListTeamExternalPostsItem]",
+            self._transport.apaginate(
+                operation_id="listTeamExternalPosts", query=query, options=options
+            ),
+        )
+
     def create_external_posts_sync(
         self,
         *,

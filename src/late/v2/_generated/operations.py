@@ -222,6 +222,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listExternalPosts": OperationSpec(
         method="GET", path="/accounts/{accountId}/external-posts", cursor="query"
     ),
+    "listTeamExternalPosts": OperationSpec(
+        method="GET", path="/external-posts", cursor="query"
+    ),
     "listPostReactions": OperationSpec(
         method="GET",
         path="/accounts/{accountId}/posts/{postId}/reactions",
