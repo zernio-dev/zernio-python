@@ -2548,6 +2548,7 @@ class AccountPost(TypedDict, total=False):
     boardId: str | None
     boardOwnerUsername: str | None
     isOwner: bool | None
+    visibility: Literal["public", "unlisted", "private"]
 
 
 class ExternalPost(TypedDict, total=False):
