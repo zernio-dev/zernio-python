@@ -740,6 +740,27 @@ async def test_one_call_never_spends_more_than_its_total_budget():
 
 
 @respx.mock
+async def test_a_slow_create_answers_in_its_first_attempt():
+    clock = _Clock()
+
+    def saved_after_45_seconds(request: httpx.Request) -> httpx.Response:
+        if route.call_count > 0:
+            return httpx.Response(409, json={"error": {"code": "idempotency_conflict"}})
+        timeout = request.extensions["timeout"]["read"]
+        clock.now += min(timeout, 45.0)
+        if timeout < 45.0:
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(201, json={"id": "p1"})
+
+    route = respx.post(f"{API}/posts").mock(side_effect=saved_after_45_seconds)
+    _, sleep = _recording_sleep()
+    request = execute.prepare_request(SPEC.operations["createPost"], {"body": {}})
+    response = await execute.send(request, bearer="sk_test", sleep=sleep, clock=clock)
+    assert response.status_code == 201
+    assert route.call_count == 1
+
+
+@respx.mock
 async def test_api_errors_are_logged_with_their_status_and_code(caplog):
     respx.get(f"{API}/posts/p1").mock(
         return_value=httpx.Response(

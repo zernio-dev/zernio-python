@@ -71,6 +71,14 @@ class PreparedRequest:
     def replay_safe(self) -> bool:
         return self.method == "GET" or self.idempotency_key is not None
 
+    @property
+    def attempt_seconds(self) -> float:
+        # Cutting a keyed write early gains nothing: while the first run holds
+        # the key, the replay is refused with a 409.
+        if self.idempotency_key is not None:
+            return TOTAL_BUDGET_SECONDS
+        return REQUEST_TIMEOUT_SECONDS
+
 
 def api_url() -> str:
     return os.getenv(API_URL_ENV, DEFAULT_API_URL).rstrip("/")
@@ -149,7 +157,7 @@ async def send(
                     params=request.params or None,
                     headers=headers,
                     json=request.body,
-                    timeout=min(REQUEST_TIMEOUT_SECONDS, deadline - clock()),
+                    timeout=min(request.attempt_seconds, deadline - clock()),
                 )
             except httpx.TransportError as exc:
                 wait = _backoff_seconds(attempt)
