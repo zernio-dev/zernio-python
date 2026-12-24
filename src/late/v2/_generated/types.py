@@ -4758,6 +4758,7 @@ class AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail(
 class AdAccountAdRequestPlatformSpecificDataOption1(TypedDict, total=False):
     appId: str
     targetCostPerInstall: float
+    placement: Literal["search_results", "search_tab", "today_tab", "product_pages"]
     frenchBusiness: bool
     invoiceDetail: AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail
     budgetOrderIds: list[str]
