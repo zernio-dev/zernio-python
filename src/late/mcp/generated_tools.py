@@ -21621,6 +21621,8 @@ def register_generated_tools(mcp, _get_client):
 
         Send the `version` you read as `If-Match`: if the automation was saved since, the edit is refused with a 409 (`automation_stale`). An edit is also refused with a 409 when another save lands while it is being applied.
 
+        An edit to a flow or a comment to DM automation also applies to runs already in progress: their next step uses the saved version.
+
         Args:
             automation_id: (required)
             name
@@ -26431,6 +26433,8 @@ def register_generated_tools(mcp, _get_client):
         """Update automation settings
 
             Update an automation's keywords, DM message, inline buttons, comment reply, post binding, or active status.
+
+            An edit also applies to people already waiting for their DM: their next step uses the new settings. A DM delay already started keeps its length, and an added `audience` may not be checked.
 
             ### Buttons
 
