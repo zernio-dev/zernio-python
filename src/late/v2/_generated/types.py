@@ -2450,6 +2450,7 @@ class AccountHealthCheckPlatformConnectionOption1(TypedDict, total=False):
         list[AccountHealthCheckPlatformConnectionOption1MessagingBlockersOption1Item]
         | None
     ]
+    tokenPermissions: Required[list[AccountHealthCheckPermissionsPostingItem] | None]
 
 
 class AccountHealthCheckLineWebhookOption1(TypedDict, total=False):
