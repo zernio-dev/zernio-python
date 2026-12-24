@@ -69736,8 +69736,8 @@ TOOL_OAUTH_SCOPES: dict[str, tuple[str, ...]] = {
         "accounts:write",
     ),
     "instagram_search_instagram_hashtag": (
-        "accounts:read",
-        "accounts:write",
+        "analytics:read",
+        "analytics:write",
     ),
     "lead_gen_archive_lead_form": ("ads:write",),
     "lead_gen_count_leads": (
@@ -71827,7 +71827,7 @@ TOOL_RESOURCE_GROUPS: dict[str, str] = {
     "instagram_list_instagram_tagged_media": "analytics",
     "instagram_respond_to_instagram_collaboration_invite": "publishing",
     "instagram_search_instagram_audio": "accounts",
-    "instagram_search_instagram_hashtag": "accounts",
+    "instagram_search_instagram_hashtag": "analytics",
     "invites_create_invite_token": "admin-plane",
     "lead_gen_archive_lead_form": "ads",
     "lead_gen_count_leads": "contacts",

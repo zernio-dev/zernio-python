@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261224.111146"
+  version: "1.20261224.131152"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -71792,8 +71792,8 @@ paths:
 
   /v1/accounts/{accountId}/instagram/hashtag-search:
     get:
-      x-resource-group: "accounts"
-      x-oauth-scopes: ["accounts:read", "accounts:write"]
+      x-resource-group: "analytics"
+      x-oauth-scopes: ["analytics:read", "analytics:write"]
       operationId: searchInstagramHashtag
       tags: [Instagram]
       summary: Search public Instagram media by hashtag
