@@ -5838,6 +5838,7 @@ class AdChangeSummaryTargetOption1(TypedDict, total=False):
             "value_rule_set",
             "label",
             "negative_keyword_list",
+            "brand_list",
             "bid_strategy",
             "shared_budget",
             "seasonality_adjustment",
@@ -7806,6 +7807,7 @@ class AdChangeTargetOption1(TypedDict, total=False):
             "value_rule_set",
             "label",
             "negative_keyword_list",
+            "brand_list",
             "bid_strategy",
             "shared_budget",
             "seasonality_adjustment",
@@ -8238,6 +8240,7 @@ class ManagedAdChange(TypedDict, total=False):
             "asset_group_update",
             "asset_group_assets",
             "exclusions_change",
+            "customizer_values",
         ]
     ]
     targetId: Required[str]
@@ -8886,6 +8889,49 @@ class AdLabelOption2(TypedDict, total=False):
     updatedTime: Required[str | None]
 
 
+class GoogleBrand(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    urls: Required[list[str]]
+    status: Required[str | None]
+
+
+class GoogleBrandList(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    brandCount: Required[float]
+
+
+class GoogleBrandListDetailBrandsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    url: Required[str | None]
+    status: Required[str | None]
+    rejectionReason: Required[str | None]
+
+
+class GoogleBrandListDetail(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    brandCount: Required[float]
+    brands: Required[list[GoogleBrandListDetailBrandsItem]]
+    cachedAt: Required[str | None]
+    platformStale: Required[bool]
+
+
+class GoogleBrandListChangedManagedReview(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["pending"]]
+    message: Required[str]
+
+
+class GoogleBrandListChanged(TypedDict, total=False):
+    renamed: Required[bool]
+    created: Required[float]
+    removed: Required[float]
+    managedReview: GoogleBrandListChangedManagedReview
+
+
 class GoogleAdsExclusion(TypedDict, total=False):
     criterionId: Required[str]
     type: Required[
@@ -8902,16 +8948,10 @@ class GoogleAdsExclusion(TypedDict, total=False):
     value: Required[str]
 
 
-class GoogleAdsExclusionsChangedManagedReview(TypedDict, total=False):
-    id: Required[str]
-    status: Required[Literal["pending"]]
-    message: Required[str]
-
-
 class GoogleAdsExclusionsChanged(TypedDict, total=False):
     created: Required[float]
     removed: Required[float]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class GoogleAdsSeasonalityAdjustment(TypedDict, total=False):
@@ -9775,7 +9815,7 @@ class ChangedCampaignTargeting(TypedDict, total=False):
     stale: Required[bool]
     syncedAt: str
     adGroupId: Required[str | None]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class AssetGroupAssetsItemPolicySummaryPolicyTopicsItem(TypedDict, total=False):
@@ -9864,7 +9904,7 @@ class AssetGroupUpdated(TypedDict, total=False):
     assetGroupId: Required[str]
     updated: Required[list[str]]
     validateOnly: Required[bool]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class AssetGroupAssetsEdited(TypedDict, total=False):
@@ -9872,7 +9912,7 @@ class AssetGroupAssetsEdited(TypedDict, total=False):
     linked: Required[float]
     unlinked: Required[float]
     validateOnly: Required[bool]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class AssetGroupListingGroupFiltersReplaced(TypedDict, total=False):
@@ -9958,7 +9998,7 @@ class AdSetAssetsAttached(TypedDict, total=False):
     structuredSnippetAssetResourceNames: Required[list[str]]
     callAssetResourceNames: Required[list[str]]
     imageAssetResourceNames: Required[list[str]]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class CampaignAdScheduleScheduleItem(TypedDict, total=False):
@@ -10165,7 +10205,7 @@ class CampaignAssetsAttached(TypedDict, total=False):
     businessNameAssetResourceName: str
     businessLogoAssetResourceName: str
     warnings: list[str]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class CampaignNegativeKeywordsChange(TypedDict, total=False):
@@ -10236,7 +10276,7 @@ class ChangedAdSet(TypedDict, total=False):
     updatedAt: Required[str]
     syncedAt: Required[str | None]
     platformFields: dict[str, JsonValue]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class AdSetLiveStatus(TypedDict, total=False):
@@ -10341,7 +10381,7 @@ class ChangedAdSetAudiences(TypedDict, total=False):
     cachedAt: Required[str | None]
     stale: Required[bool]
     syncedAt: str
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class AdIssuesInfoOption1Item(TypedDict, total=False):
@@ -14584,6 +14624,8 @@ class Review(TypedDict, total=False):
     replies: Required[list[ReviewThreadComment]]
     photos: Required[list[str]]
     syncedAt: Required[str | None]
+    changedAt: str
+    deletedAt: str | None
 
 
 class ReviewThreadCommentAuthor(TypedDict, total=False):
@@ -29845,7 +29887,7 @@ class CreateAdAccountKeywordsBody(TypedDict, total=False):
 
 
 class CreateAdAccountKeywordsResponseOption1Meta(TypedDict, total=False):
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class CreateAdAccountKeywordsResponseOption1(TypedDict, total=False):
@@ -30113,7 +30155,7 @@ class UpdateAdAccountExtensionAssetsBody(TypedDict, total=False):
 
 class UpdateAdAccountExtensionAssetsResponseOption1(TypedDict, total=False):
     updated: Required[float]
-    managedReview: GoogleAdsExclusionsChangedManagedReview
+    managedReview: GoogleBrandListChangedManagedReview
 
 
 class DeleteAdAccountExtensionAssetQuery(TypedDict, total=False):
@@ -30173,9 +30215,17 @@ class SetAdAccountCustomizerValuesBody(TypedDict, total=False):
     ]
 
 
+class SetAdAccountCustomizerValuesResponseOption1ManagedReview(TypedDict, total=False):
+    id: Required[str]
+    status: Required[Literal["pending"]]
+    change: Required[Literal["held"]]
+    message: Required[str]
+
+
 class SetAdAccountCustomizerValuesResponseOption1(TypedDict, total=False):
     set: Required[float]
     unchanged: Required[float]
+    managedReview: SetAdAccountCustomizerValuesResponseOption1ManagedReview
 
 
 class ListAdAccountLabelsResponse(TypedDict, total=False):
@@ -30220,6 +30270,33 @@ class DeleteAdAccountLabelAssignmentsQuery(TypedDict, total=False):
 class DeleteAdAccountLabelAssignmentsResponseOption1(TypedDict, total=False):
     detached: Required[float]
     unchanged: Required[float]
+
+
+class ListAdAccountBrandsQuery(TypedDict, total=False):
+    connectionId: str
+    search: Required[str]
+
+
+class ListAdAccountBrandsResponse(TypedDict, total=False):
+    data: Required[list[GoogleBrand]]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class ListAdAccountBrandListsResponse(TypedDict, total=False):
+    data: Required[list[GoogleBrandList]]
+    pagination: Required[ProfileLookupOption1Pagination]
+    meta: Required[ListAdAccountRecommendationsResponseMeta]
+
+
+class CreateAdAccountBrandListBody(TypedDict, total=False):
+    name: Required[str]
+    brandIds: list[str]
+
+
+class UpdateAdAccountBrandListBody(TypedDict, total=False):
+    name: str
+    add: list[str]
+    remove: list[str]
 
 
 class ListAdAccountExclusionsResponse(TypedDict, total=False):
@@ -35708,6 +35785,7 @@ class ListReviewsQuery(TypedDict, total=False):
     locations: str
     locationsOnly: bool
     sort: Literal["created-desc", "created-asc", "rating-desc", "rating-asc"]
+    updatedSince: str
     profileId: str
     minRating: int
     maxRating: int
@@ -35723,10 +35801,15 @@ class ListReviewsResponsePagination(TypedDict, total=False):
     total: ListTotal
 
 
+class ListReviewsResponseSync(TypedDict, total=False):
+    nextUpdatedSince: Required[str | None]
+
+
 class ListReviewsResponse(TypedDict, total=False):
     data: Required[list[Review]]
     pagination: Required[ListReviewsResponsePagination]
     summary: ReviewSummary
+    sync: ListReviewsResponseSync
 
 
 class ListStoreLocationsResponse(TypedDict, total=False):
@@ -36939,15 +37022,11 @@ class ListConversationsQuery(TypedDict, total=False):
     include: str
 
 
-class ListConversationsResponseSync(TypedDict, total=False):
-    nextUpdatedSince: Required[str | None]
-
-
 class ListConversationsResponse(TypedDict, total=False):
     data: Required[list[Conversation]]
     pagination: Required[ListAccountsResponsePagination]
     meta: Required[ListCommentedPostsResponseMeta]
-    sync: ListConversationsResponseSync
+    sync: ListReviewsResponseSync
 
 
 class SearchConversationsQuery(TypedDict, total=False):
@@ -42877,6 +42956,16 @@ DeleteAdAccountLabelAssignmentsBody: TypeAlias = CreateAdAccountLabelAssignments
 DeleteAdAccountLabelAssignmentsResponse: TypeAlias = (
     DeleteAdAccountLabelAssignmentsResponseOption1 | AdChange
 )
+ListAdAccountBrandListsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
+ListAdAccountBrandListsItem: TypeAlias = GoogleBrandList
+CreateAdAccountBrandListQuery: TypeAlias = CreateAdAccountAdQuery
+CreateAdAccountBrandListResponse: TypeAlias = AdChangeJobOption1 | AdChange
+GetAdAccountBrandListQuery: TypeAlias = ValidateAdAccountCreativeQuery
+GetAdAccountBrandListResponse: TypeAlias = GoogleBrandListDetail
+UpdateAdAccountBrandListQuery: TypeAlias = CreateAdAccountAdQuery
+UpdateAdAccountBrandListResponse: TypeAlias = GoogleBrandListChanged | AdChange
+DeleteAdAccountBrandListQuery: TypeAlias = CreateAdAccountAdQuery
+DeleteAdAccountBrandListResponse: TypeAlias = AdChange
 ListAdAccountExclusionsQuery: TypeAlias = ListAdAccountValueRuleSetsQuery
 ListAdAccountExclusionsItem: TypeAlias = GoogleAdsExclusion
 UpdateAdAccountExclusionsQuery: TypeAlias = CreateAdAccountAdQuery
@@ -45226,6 +45315,9 @@ __all__ = [
     "CreateAdAccountBoostBody",
     "CreateAdAccountBoostQuery",
     "CreateAdAccountBoostResponse",
+    "CreateAdAccountBrandListBody",
+    "CreateAdAccountBrandListQuery",
+    "CreateAdAccountBrandListResponse",
     "CreateAdAccountCampaignBody",
     "CreateAdAccountCampaignQuery",
     "CreateAdAccountCampaignResponse",
@@ -46079,6 +46171,8 @@ __all__ = [
     "DeleteAccountGroupResponse",
     "DeleteAccountQuery",
     "DeleteAccountResponse",
+    "DeleteAdAccountBrandListQuery",
+    "DeleteAdAccountBrandListResponse",
     "DeleteAdAccountConversionValueRuleSetQuery",
     "DeleteAdAccountConversionValueRuleSetResponse",
     "DeleteAdAccountCustomizerQuery",
@@ -46689,6 +46783,8 @@ __all__ = [
     "GetAdAccountAppAuthorizationResponse",
     "GetAdAccountBillingQuery",
     "GetAdAccountBillingResponse",
+    "GetAdAccountBrandListQuery",
+    "GetAdAccountBrandListResponse",
     "GetAdAccountConversionValueRuleSetQuery",
     "GetAdAccountConversionValueRuleSetResponse",
     "GetAdAccountCreativeTestQuery",
@@ -47195,7 +47291,6 @@ __all__ = [
     "GoogleAdsExclusionInputOption6",
     "GoogleAdsExclusionInputOption7",
     "GoogleAdsExclusionsChanged",
-    "GoogleAdsExclusionsChangedManagedReview",
     "GoogleAdsExperiment",
     "GoogleAdsExperimentArmsItem",
     "GoogleAdsExperimentError",
@@ -47210,6 +47305,12 @@ __all__ = [
     "GoogleAdsSeasonalityAdjustment",
     "GoogleAdsSharedBudget",
     "GoogleAnalyticsMetadata",
+    "GoogleBrand",
+    "GoogleBrandList",
+    "GoogleBrandListChanged",
+    "GoogleBrandListChangedManagedReview",
+    "GoogleBrandListDetail",
+    "GoogleBrandListDetailBrandsItem",
     "GoogleBusinessAttribute",
     "GoogleBusinessAttributeMetadata",
     "GoogleBusinessAttributes",
@@ -47453,6 +47554,11 @@ __all__ = [
     "ListAdAccountBidStrategiesQuery",
     "ListAdAccountBidStrategiesResponse",
     "ListAdAccountBidStrategiesResponseMeta",
+    "ListAdAccountBrandListsItem",
+    "ListAdAccountBrandListsQuery",
+    "ListAdAccountBrandListsResponse",
+    "ListAdAccountBrandsQuery",
+    "ListAdAccountBrandsResponse",
     "ListAdAccountCampaignsItem",
     "ListAdAccountCampaignsQuery",
     "ListAdAccountCampaignsResponse",
@@ -47763,7 +47869,6 @@ __all__ = [
     "ListConversationsItem",
     "ListConversationsQuery",
     "ListConversationsResponse",
-    "ListConversationsResponseSync",
     "ListConversionActionDaysItem",
     "ListConversionActionDaysQuery",
     "ListConversionActionDaysResponse",
@@ -47987,6 +48092,7 @@ __all__ = [
     "ListReviewsQuery",
     "ListReviewsResponse",
     "ListReviewsResponsePagination",
+    "ListReviewsResponseSync",
     "ListScheduledEmailMessagesItem",
     "ListScheduledEmailMessagesQuery",
     "ListScheduledEmailMessagesResponse",
@@ -48948,6 +49054,7 @@ __all__ = [
     "SetAdAccountCustomizerValuesQuery",
     "SetAdAccountCustomizerValuesResponse",
     "SetAdAccountCustomizerValuesResponseOption1",
+    "SetAdAccountCustomizerValuesResponseOption1ManagedReview",
     "SetAdAccountMonthlyCapBody",
     "SetAdAccountMonthlyCapQuery",
     "SetAdAccountMonthlyCapResponse",
@@ -49288,6 +49395,9 @@ __all__ = [
     "UpdateAdAccountBidStrategyQuery",
     "UpdateAdAccountBidStrategyResponse",
     "UpdateAdAccountBody",
+    "UpdateAdAccountBrandListBody",
+    "UpdateAdAccountBrandListQuery",
+    "UpdateAdAccountBrandListResponse",
     "UpdateAdAccountConversionValueRuleSetBody",
     "UpdateAdAccountConversionValueRuleSetQuery",
     "UpdateAdAccountConversionValueRuleSetResponse",

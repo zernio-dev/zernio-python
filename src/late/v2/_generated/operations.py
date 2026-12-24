@@ -1398,6 +1398,26 @@ OPERATIONS: dict[str, OperationSpec] = {
     "deleteAdAccountLabelAssignments": OperationSpec(
         method="DELETE", path="/ad-accounts/{adAccountId}/labels/{labelId}/assignments"
     ),
+    "listAdAccountBrands": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/brands"
+    ),
+    "listAdAccountBrandLists": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/brand-lists", cursor="query"
+    ),
+    "createAdAccountBrandList": OperationSpec(
+        method="POST",
+        path="/ad-accounts/{adAccountId}/brand-lists",
+        idempotency_required=True,
+    ),
+    "getAdAccountBrandList": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/brand-lists/{listId}"
+    ),
+    "updateAdAccountBrandList": OperationSpec(
+        method="PATCH", path="/ad-accounts/{adAccountId}/brand-lists/{listId}"
+    ),
+    "deleteAdAccountBrandList": OperationSpec(
+        method="DELETE", path="/ad-accounts/{adAccountId}/brand-lists/{listId}"
+    ),
     "listAdAccountExclusions": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/exclusions", cursor="query"
     ),
