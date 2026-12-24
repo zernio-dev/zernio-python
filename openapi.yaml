@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261224.205329"
+  version: "1.20261224.222252"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -31654,6 +31654,17 @@ components:
             answer: { type: [string, "null"], description: 'Your answer, once sent.' }
             answeredAt: { type: [string, "null"], format: date-time }
             documentCount: { type: integer, minimum: 1, maximum: 3, description: 'Number of files attached to your answer (omitted when none).' }
+        dnsProof:
+          type: [object, "null"]
+          description: 'Active or verified DNS TXT domain-ownership check for this application. Add the TXT record and trigger an immediate check with `POST /v2/ads/managed-businesses/{enrollmentId}/verify-dns`. Null when none is active.'
+          required: [domain, token, expiresAt, verifiedAt, checkedAt, lookupFailed]
+          properties:
+            domain: { type: string, description: 'The business domain to add the TXT record to.' }
+            token: { type: string, description: 'The exact DNS TXT record value to add.' }
+            expiresAt: { type: string, format: date-time, description: 'When the 72-hour verification window ends.' }
+            verifiedAt: { type: [string, "null"], format: date-time, description: 'When the TXT record was verified, or null while waiting.' }
+            checkedAt: { type: [string, "null"], format: date-time, description: 'When Zernio last checked DNS for this record, or null before the first check.' }
+            lookupFailed: { type: boolean, description: 'True when the last DNS lookup hit a temporary resolver error instead of a missing record.' }
         feeBps: { type: integer, description: 'The Zernio fee on media spend the applicant accepted, in basis points. Current managed ad spend has no platform fee.' }
         feeAcceptedAt: { type: string, format: date-time }
         decisionReason: { type: [string, "null"], description: 'Why the application was rejected. Null otherwise.' }

@@ -11953,6 +11953,30 @@ class AdsNamespace:
             ),
         )
 
+    def verify_managed_business_dns(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.VerifyManagedBusinessDnsResponse:
+        return cast(
+            "t.VerifyManagedBusinessDnsResponse",
+            self._transport.send(
+                operation_id="verifyManagedBusinessDns",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
+    async def averify_managed_business_dns(
+        self, *, enrollment_id: str, **options: Unpack[CallOptions]
+    ) -> t.VerifyManagedBusinessDnsResponse:
+        return cast(
+            "t.VerifyManagedBusinessDnsResponse",
+            await self._transport.asend(
+                operation_id="verifyManagedBusinessDns",
+                path={"enrollmentId": enrollment_id},
+                options=options,
+            ),
+        )
+
     def lookup_managed_ads_registry(
         self, *, body: t.LookupManagedAdsRegistryBody, **options: Unpack[CallOptions]
     ) -> t.LookupManagedAdsRegistryResponse:

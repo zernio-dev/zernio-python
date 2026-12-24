@@ -7147,6 +7147,15 @@ class ManagedBusinessInfoRequestOption1(TypedDict, total=False):
     documentCount: int
 
 
+class ManagedBusinessDnsProofOption1(TypedDict, total=False):
+    domain: Required[str]
+    token: Required[str]
+    expiresAt: Required[str]
+    verifiedAt: Required[str | None]
+    checkedAt: Required[str | None]
+    lookupFailed: Required[bool]
+
+
 class ManagedBusiness(TypedDict, total=False):
     id: Required[str]
     status: Required[
@@ -7177,6 +7186,7 @@ class ManagedBusiness(TypedDict, total=False):
     clientNote: Required[str | None]
     replaceOnSuspension: Required[bool]
     infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
+    dnsProof: Required[ManagedBusinessDnsProofOption1 | None]
     feeBps: Required[int]
     feeAcceptedAt: Required[str]
     decisionReason: Required[str | None]
@@ -7242,6 +7252,7 @@ class ManagedBusinessCreateResponse(TypedDict, total=False):
     clientNote: Required[str | None]
     replaceOnSuspension: Required[bool]
     infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
+    dnsProof: Required[ManagedBusinessDnsProofOption1 | None]
     feeBps: Required[int]
     feeAcceptedAt: Required[str]
     decisionReason: Required[str | None]
@@ -7275,6 +7286,24 @@ class DeprecatedEmailVerificationNoOp(TypedDict, total=False):
     deprecated: Required[bool]
     sent: Required[bool]
     message: Required[str]
+
+
+class ManagedBusinessDnsVerifyResponseBusiness(TypedDict, total=False):
+    status: Required[
+        Literal[
+            "pending",
+            "approved",
+            "rejected",
+            "awaiting_email_verification",
+            "withdrawn",
+        ]
+    ]
+
+
+class ManagedBusinessDnsVerifyResponse(TypedDict, total=False):
+    business: Required[ManagedBusinessDnsVerifyResponseBusiness]
+    verified: Required[bool]
+    lookupFailed: Required[bool]
 
 
 class ManagedRegistryPrefillWebsiteOption1(TypedDict, total=False):
@@ -7564,6 +7593,7 @@ class ManagedAdsOnboardingEnrollment(TypedDict, total=False):
     clientNote: Required[str | None]
     replaceOnSuspension: Required[bool]
     infoRequest: Required[ManagedBusinessInfoRequestOption1 | None]
+    dnsProof: Required[ManagedBusinessDnsProofOption1 | None]
     feeBps: Required[int]
     feeAcceptedAt: Required[str]
     decisionReason: Required[str | None]
@@ -42844,6 +42874,7 @@ ConfirmManagedBusinessEmailResponse: TypeAlias = DeprecatedEmailVerificationNoOp
 ResendManagedBusinessEmailCodeResponse: TypeAlias = DeprecatedEmailVerificationNoOp
 ChangeManagedBusinessContactEmailResponse: TypeAlias = ManagedBusiness
 AnswerManagedBusinessInfoRequestResponse: TypeAlias = ManagedBusiness
+VerifyManagedBusinessDnsResponse: TypeAlias = ManagedBusinessDnsVerifyResponse
 LookupManagedAdsRegistryResponse: TypeAlias = ManagedRegistryPrefill
 CreateManagedAdsDocumentUploadResponse: TypeAlias = ManagedDocumentUpload
 AskManagedAdsOwnersResponse: TypeAlias = ManagedOwnerRequest
@@ -48676,6 +48707,9 @@ __all__ = [
     "ManagedAppAuthorization",
     "ManagedBusiness",
     "ManagedBusinessCreateResponse",
+    "ManagedBusinessDnsProofOption1",
+    "ManagedBusinessDnsVerifyResponse",
+    "ManagedBusinessDnsVerifyResponseBusiness",
     "ManagedBusinessInfoRequestOption1",
     "ManagedBusinessWarning",
     "ManagedDocumentUpload",
@@ -50171,6 +50205,7 @@ __all__ = [
     "VerifyAuthResponse",
     "VerifyBrandedCallingEmailBody",
     "VerifyBrandedCallingEmailResponse",
+    "VerifyManagedBusinessDnsResponse",
     "VerifySmsRegistrationCodeBody",
     "VerifySmsRegistrationCodeResponse",
     "VerifyWhatsAppCallerIdBody",

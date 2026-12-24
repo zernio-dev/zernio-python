@@ -782,6 +782,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "answerManagedBusinessInfoRequest": OperationSpec(
         method="POST", path="/ads/managed-businesses/{enrollmentId}/info-answer"
     ),
+    "verifyManagedBusinessDns": OperationSpec(
+        method="POST", path="/ads/managed-businesses/{enrollmentId}/verify-dns"
+    ),
     "lookupManagedAdsRegistry": OperationSpec(
         method="POST", path="/ads/managed-registry-lookups"
     ),
