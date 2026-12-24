@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261224.110422"
+  version: "1.20261224.111146"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -2380,6 +2380,43 @@ components:
               value:
                 error: This workspace needs billing before the API can make changes in it. Set up billing for it in the dashboard.
                 code: workspace_billing_required
+    XReadPaymentRequired:
+      x-summary: 'Billing blocks the X read or the whole request: `code` says whether to add funds, raise the X spend cap or set up billing.'
+      description: |
+        The request is blocked by billing. `code` says which:
+
+        - `insufficient_balance` or `usage_limit_reached`: the balance is at $0, so the X read was refused. Add funds at `funding_url`, then retry.
+        - `account_deletion_scheduled`: the account is scheduled for deletion, so X reads are paused. Cancel the deletion in Settings.
+        - `platform_api_error`: the X spend cap is reached. Raise it in Billing, or wait for the billing period to reset.
+        - `PAYMENT_REQUIRED` (uppercase): the account or its workspace is paused, for an unpaid bill (pay it at `billingUrl`) or by a hold Zernio placed (contact support). With `reason: workspace_billing_required`, the X read needs billing set up for the workspace.
+        - `workspace_billing_required`: a write in a workspace with no billing set up yet.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, code]
+            properties:
+              error: { type: string, description: Human-readable error message. }
+              type: { type: string, description: 'Error class. Absent with `PAYMENT_REQUIRED`.' }
+              code: { type: string, enum: [PAYMENT_REQUIRED, workspace_billing_required, insufficient_balance, usage_limit_reached, account_deletion_scheduled, platform_api_error] }
+              reason: { type: string, description: 'Only with `PAYMENT_REQUIRED`: `workspace_billing_required` when the workspace has no billing set up.' }
+              platform: { type: string, description: 'Only with `platform_api_error`: `twitter`.' }
+              billingUrl: { type: string, format: uri, description: 'Only with `PAYMENT_REQUIRED`: the billing page where the overdue bill is paid.' }
+              funding_url: { type: string, format: uri, description: 'Only with `insufficient_balance`, `usage_limit_reached` and `account_deletion_scheduled`: the dashboard Billing page that adds funds.' }
+          examples:
+            balanceEmpty:
+              summary: The balance is at $0
+              value:
+                error: 'Your balance is at $0, so X (Twitter) is paused. Add funds in Billing to continue.'
+                type: invalid_request_error
+                code: insufficient_balance
+                funding_url: https://zernio.com/dashboard/billing?funding=1
+            accountPaused:
+              summary: The account is paused
+              value:
+                error: 'Account paused: payment required'
+                code: PAYMENT_REQUIRED
+                billingUrl: https://zernio.com/dashboard/billing
     AdsConnectionUnusable:
       x-summary: 'The ads connection cannot reach the ad network: reconnect it, then retry.'
       description: |
@@ -53708,7 +53745,7 @@ paths:
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
         '502': { $ref: '#/components/responses/UpstreamFailure' }
         '401': { x-summary: "The platform authorization has expired: reconnect the account and retry.", description: 'The platform authorization has expired. Reconnect the account.' }
-        '402': { $ref: '#/components/responses/AccountBillingRequired' }
+        '402': { $ref: '#/components/responses/XReadPaymentRequired' }
         '403': { x-summary: "The API key lacks access to this account or the platform denied access: check the key's scope and the account's platform access.", description: "The API key lacks access to this account or the platform denied access. For X accounts it returns X_ANALYTICS_NOT_ENABLED when X analytics is not enabled for the account, or PAYMENT_REQUIRED when X access is paused for failed billing.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '409':
           x-summary: "The account is inactive or needs reconnection: stop scheduled retries until you reconnect it."
@@ -57393,6 +57430,10 @@ paths:
         ### Expired tokens
 
         The account's token is refreshed before the call when it has expired. When the refresh cannot recover it, the response is a 401 with code `TOKEN_EXPIRED` and the account has to be reconnected.
+
+        ### X reads that cannot be paid
+
+        An X read is refused with a 402, never an empty list, when the balance is at $0 (`insufficient_balance` or `usage_limit_reached`, with `funding_url`), the X spend cap is reached, or the workspace has no billing set up.
       parameters:
         - name: accountId
           in: path
@@ -57465,7 +57506,7 @@ paths:
         '400':
           description: 'Invalid accountId, limit or cursor, platform does not support posts listing, or the account has no access token'
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '402': { $ref: '#/components/responses/AccountBillingRequired' }
+        '402': { $ref: '#/components/responses/XReadPaymentRequired' }
         '403': { description: "X analytics capability not enabled for this account (code X_ANALYTICS_NOT_ENABLED), or Meta refused to read a Facebook Page feed for a missing permission (pages_read_user_content not granted, or the Page left out of a later Meta authorization) (code reconnect_required): reconnect without scopes, or with comments in scopes, and select the Page.\n\nAlso 403 `insufficient_permissions` when the caller may not perform the operation: a restricted API key or OAuth grant without its resource group (`required_group` names it), or, on a write, read-only access." }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/AccountParked' }
