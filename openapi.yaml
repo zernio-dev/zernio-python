@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261225.175101"
+  version: "1.20261225.184448"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -109982,6 +109982,7 @@ paths:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
         '404': { description: Campaign not found, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '409': { $ref: '#/components/responses/AccountParked' }
+        '422': { description: 'The campaign does not support a requested device or the edit would switch off every device.', content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '501': { description: Only available on Google Ads campaigns, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
