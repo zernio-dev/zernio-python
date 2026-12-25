@@ -39,6 +39,10 @@ MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT_SECONDS = 10.0
 _REPLAY_SAFE_RETRIED_STATUSES = frozenset({429, 503})
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_CHECK_RUNS_FIRST = (
+    "Check the automation's runs with list_automation_runs before starting another, "
+    "or the person may get the messages twice."
+)
 _JOB_LOCATION = re.compile(r"/jobs/([^/?#]+)/?(?:[?#]|$)")
 _TEXT_CONTENT_TYPES = ("application/json", "+json", "text/")
 _ERROR_FIELDS = (
@@ -66,10 +70,15 @@ class PreparedRequest:
     headers: dict[str, str] = field(default_factory=dict)
     body: object = None
     idempotency_key: str | None = None
+    starts_run: bool = False
 
     @property
     def replay_safe(self) -> bool:
         return self.method == "GET" or self.idempotency_key is not None
+
+    @property
+    def replay_safe_after_lost_answer(self) -> bool:
+        return self.replay_safe and not self.starts_run
 
     @property
     def attempt_seconds(self) -> float:
@@ -117,6 +126,7 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
         headers=headers,
         body=arguments.get(BODY_ARGUMENT),
         idempotency_key=idempotency_key,
+        starts_run=operation.starts_run,
     )
 
 
@@ -185,7 +195,7 @@ def _has_time(*, attempt: int, wait: float, remaining: float) -> bool:
 
 
 def _may_resend(exc: httpx.TransportError, request: PreparedRequest) -> bool:
-    return isinstance(exc, _NEVER_SENT_ERRORS) or request.replay_safe
+    return isinstance(exc, _NEVER_SENT_ERRORS) or request.replay_safe_after_lost_answer
 
 
 def _backoff_seconds(attempt: int) -> float:
@@ -220,7 +230,7 @@ def _lost_answer(exc: httpx.TransportError, request: PreparedRequest) -> JsonObj
     if isinstance(exc, _NEVER_SENT_ERRORS):
         code, retryable = "api_unreachable", True
     else:
-        code, retryable = "answer_lost", request.replay_safe
+        code, retryable = "answer_lost", request.replay_safe_after_lost_answer
     return {
         "code": code,
         "message": _lost_answer_message(exc, request),
@@ -232,6 +242,11 @@ def _lost_answer_message(exc: httpx.TransportError, request: PreparedRequest) ->
     failure = type(exc).__name__
     if isinstance(exc, _NEVER_SENT_ERRORS):
         return f"The Zernio API could not be reached ({failure}). Nothing was sent; retry in a moment."
+    if request.starts_run:
+        return (
+            f"The run may have started: the request was sent but its answer did not arrive ({failure}). "
+            f"Long runs answer late and keep going. {_CHECK_RUNS_FIRST}"
+        )
     if request.idempotency_key is not None:
         return (
             f"The request was sent but its answer was lost ({failure}). Retry with idempotencyKey "
@@ -343,6 +358,14 @@ def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonOb
     if response.status_code == 429:
         retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
         answer["next"] = wait_hint(retry_after)
+    elif request.starts_run and error.get("retryable") is True:
+        answer["next"] = _CHECK_RUNS_FIRST
+        if error.get("code") == "idempotency_conflict":
+            answer["message"] = (
+                "An earlier start with this idempotencyKey has no saved answer yet, "
+                "so its run may have started."
+            )
+            answer["retryable"] = False
     elif request.idempotency_key is not None and error.get("retryable") is True:
         answer["next"] = f"Retry with idempotencyKey {request.idempotency_key}."
     return answer

@@ -137,7 +137,8 @@ and query parameters by name, plus `body` for the JSON request body.
 Lists answer { data, pagination: { nextCursor, hasMore } }: pass nextCursor as `cursor`, with
 the same filters, for the next page. Long work answers a job at once; follow it with get_job.
 Writes that take idempotencyKey generate one when you send none; send the same key to retry
-a write safely.
+a write safely. The exception is starting an automation run: when its answer is lost, check
+the automation's runs before starting again.
 
 Conversion tracking: through call_operation, read the setup with listTrackingSites and
 listForwardingRules (by profileId), and take the tag from getTrackingSite (install.snippet).

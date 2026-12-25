@@ -251,6 +251,89 @@ async def test_a_write_whose_answer_was_lost_is_never_resent():
     assert "may have been applied" in _text(result)
 
 
+@pytest.mark.parametrize(
+    "operation_id,path",
+    [
+        ("startAutomationManualRun", "manual-runs"),
+        ("startAutomationRun", "run"),
+    ],
+)
+@pytest.mark.parametrize(
+    "lost", [httpx.ReadTimeout("slow"), httpx.ReadError("dropped")]
+)
+@respx.mock
+async def test_a_run_start_whose_answer_was_lost_is_not_resent_and_points_to_the_runs(
+    operation_id, path, lost
+):
+    route = respx.post(f"{API}/automations/a1/{path}").mock(side_effect=lost)
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": operation_id,
+            "arguments": {"automationId": "a1", "body": {"conversationId": "c1"}},
+        },
+    )
+    assert result.is_error
+    assert route.call_count == 1
+    assert "may have started" in _text(result)
+    assert "list_automation_runs" in _text(result)
+    assert "idempotencyKey" not in _text(result)
+    assert '"retryable":false' in _text(result).replace(" ", "")
+
+
+@respx.mock
+async def test_a_keyed_write_whose_answer_was_lost_is_resent_with_the_same_key():
+    route = respx.post(f"{API}/media/uploads").mock(
+        side_effect=[
+            httpx.ReadError("dropped"),
+            httpx.Response(201, json={"id": "up_1"}),
+        ]
+    )
+    _, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["createMediaUpload"],
+        {"body": {"filename": "a.png", "contentType": "image/png"}},
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 201
+    keys = {call.request.headers["Idempotency-Key"] for call in route.calls}
+    assert keys == {request.idempotency_key}
+
+
+def _conflict_on_an_open_key(operation_id: str, arguments: dict) -> dict:
+    request = execute.prepare_request(
+        SPEC.operations[operation_id],
+        {**arguments, "idempotencyKey": "k1", "body": {}},
+    )
+    conflict = httpx.Response(
+        409,
+        json={
+            "error": {
+                "code": "idempotency_conflict",
+                "message": "Retry with the same key after 2 seconds.",
+                "retryable": True,
+            }
+        },
+    )
+    return execute.error_envelope(conflict, request)
+
+
+def test_a_conflict_on_an_open_key_points_a_run_start_to_the_runs():
+    answer = _conflict_on_an_open_key(
+        "startAutomationManualRun", {"automationId": "a1"}
+    )
+    assert "list_automation_runs" in answer["next"]
+    assert "may have started" in answer["message"]
+    assert answer["retryable"] is False
+
+
+def test_a_conflict_on_an_open_key_still_retries_another_write():
+    answer = _conflict_on_an_open_key("createMediaUpload", {})
+    assert answer["next"] == "Retry with idempotencyKey k1."
+    assert answer["message"] == "Retry with the same key after 2 seconds."
+    assert answer["retryable"] is True
+
+
 @respx.mock
 async def test_a_write_that_never_reached_the_api_is_resent():
     route = respx.patch(f"{API}/posts/p1").mock(

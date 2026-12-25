@@ -46,7 +46,8 @@ https://api.zernio.com/v2 with your bearer.
 - Long work answers 202 with a job (for example create_post for a post due
   now): follow it with get_job.
 - Writes that take idempotencyKey get one when you send none; send the same key
-  to retry a write safely.
+  to retry a write safely. The exception is starting an automation run: when its
+  answer is lost, check the automation's runs before starting again.
 - A field the operation does not know answers 400 `unknown_field`.
 
 ## Links

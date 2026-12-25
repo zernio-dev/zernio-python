@@ -31,6 +31,10 @@ _IDEMPOTENCY_KEY_DESCRIPTION = (
     "Optional. Generated when omitted. Send the key of an earlier attempt to retry it "
     "without doing the work twice."
 )
+_RUN_START_KEY_DESCRIPTION = (
+    "Optional. Generated when omitted. When the answer to a start is lost, check the "
+    "automation's runs before starting again, even with the same key."
+)
 
 
 def argument_name(parameter: JsonObject) -> str:
@@ -111,7 +115,9 @@ def _input_properties(operation: Operation) -> tuple[JsonObject, list[str]]:
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": _IDEMPOTENCY_KEY_DESCRIPTION,
+            "description": _RUN_START_KEY_DESCRIPTION
+            if operation.starts_run
+            else _IDEMPOTENCY_KEY_DESCRIPTION,
         }
     if operation.request_body is not None:
         properties[BODY_ARGUMENT] = operation.request_body
