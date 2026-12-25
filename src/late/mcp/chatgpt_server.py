@@ -12,6 +12,8 @@ a resubmission.
 from __future__ import annotations
 
 import os
+import time
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
 
@@ -19,7 +21,9 @@ import httpx
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_access_token
+from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools import ToolResult
+from mcp.types import CallToolRequestParams
 from pydantic import BeforeValidator, Field
 
 from late.client.base import _retry_after_seconds
@@ -91,9 +95,13 @@ API_BASE = (
     or "https://zernio.com/api"
 ).rstrip("/")
 # ChatGPT hangs up on a tool call after 60 s, so an answer has to leave before that.
-_TIMEOUT = 55.0
-_CREATE_TIMEOUT = 50.0
-_FIND_CREATED_TIMEOUT = 5.0
+_CALL_BUDGET = 55.0
+_FIND_CREATED_BUDGET = 5.0
+_CONNECT_TIMEOUT = 5.0
+_MIN_TIMEOUT = 1.0
+_call_deadline: ContextVar[float | None] = ContextVar(
+    "chatgpt_call_deadline", default=None
+)
 _FIND_CREATED_WITHIN = timedelta(seconds=70)
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _NOT_SENT = "Zernio could not be reached, so nothing was sent. Try again in a moment."
@@ -171,6 +179,28 @@ def _error_message(response: httpx.Response) -> str:
     return str(message)[:500]
 
 
+class CallDeadlineMiddleware(Middleware):
+    """One time budget for a whole tool call, whatever number of requests it makes."""
+
+    async def on_call_tool(
+        self,
+        context: MiddlewareContext[CallToolRequestParams],
+        call_next: CallNext[CallToolRequestParams, Any],
+    ) -> Any:
+        token = _call_deadline.set(time.monotonic() + _CALL_BUDGET)
+        try:
+            return await call_next(context)
+        finally:
+            _call_deadline.reset(token)
+
+
+def _request_timeout(keep_free: float) -> httpx.Timeout:
+    deadline = _call_deadline.get()
+    remaining = _CALL_BUDGET if deadline is None else deadline - time.monotonic()
+    seconds = max(_MIN_TIMEOUT, remaining - keep_free)
+    return httpx.Timeout(seconds, connect=min(seconds, _CONNECT_TIMEOUT))
+
+
 def _no_answer(
     exc: httpx.TransportError, method: str, if_lost: str | None
 ) -> ToolError:
@@ -188,7 +218,7 @@ async def _api_with_status(
     params: dict[str, Any] | None = None,
     json: Any = None,
     if_lost: str | None = None,
-    timeout: float = _TIMEOUT,
+    keep_free: float = 0.0,
 ) -> tuple[int, Any]:
     bearer = _bearer()
     headers = {
@@ -196,7 +226,9 @@ async def _api_with_status(
         "Accept": "application/json",
         "User-Agent": mcp_user_agent(),
     }
-    async with httpx.AsyncClient(base_url=API_BASE, timeout=timeout) as client:
+    async with httpx.AsyncClient(
+        base_url=API_BASE, timeout=_request_timeout(keep_free)
+    ) as client:
         try:
             response = await client.request(
                 method, path, params=params, json=json, headers=headers
@@ -226,10 +258,10 @@ async def _api(
     params: dict[str, Any] | None = None,
     json: Any = None,
     if_lost: str | None = None,
-    timeout: float = _TIMEOUT,
+    keep_free: float = 0.0,
 ) -> Any:
     _, data = await _api_with_status(
-        method, path, params=params, json=json, if_lost=if_lost, timeout=timeout
+        method, path, params=params, json=json, if_lost=if_lost, keep_free=keep_free
     )
     return data
 
@@ -401,6 +433,7 @@ chatgpt_mcp = FastMCP(
     website_url="https://zernio.com",
     auth=build_auth_provider(scopes=CHATGPT_SCOPES),
 )
+chatgpt_mcp.add_middleware(CallDeadlineMiddleware())
 chatgpt_mcp.add_middleware(RefuseHubSpotMiddleware())
 chatgpt_mcp.add_middleware(WellFormedOutputMiddleware())
 chatgpt_mcp.add_middleware(RateLimitGuidanceMiddleware())
@@ -609,7 +642,7 @@ async def _create(
             "/v1/posts",
             json=with_media_and_title(body, media_urls=media_urls, title=title),
             if_lost=_CREATED_NOT_FOUND,
-            timeout=_CREATE_TIMEOUT,
+            keep_free=_FIND_CREATED_BUDGET,
         )
     except LostAnswerError:
         created = await _find_just_created(body)
@@ -630,9 +663,7 @@ async def _find_just_created(body: dict[str, Any]) -> dict[str, Any] | None:
         "limit": 10,
     }
     try:
-        data = await _api(
-            "GET", "/v1/posts", params=params, timeout=_FIND_CREATED_TIMEOUT
-        )
+        data = await _api("GET", "/v1/posts", params=params)
     except ToolError:
         return None
     since = datetime.now(timezone.utc) - _FIND_CREATED_WITHIN

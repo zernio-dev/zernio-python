@@ -548,9 +548,33 @@ async def test_a_lost_read_or_check_is_simply_tried_again():
         assert "Try again in a moment" in result.content[0].text
 
 
-def test_the_answer_leaves_before_chatgpt_hangs_up():
-    create = chatgpt_server._CREATE_TIMEOUT + chatgpt_server._FIND_CREATED_TIMEOUT
-    assert max(chatgpt_server._TIMEOUT, create) <= 55
+@respx.mock
+async def test_slow_account_lookups_leave_the_publish_less_time(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(chatgpt_server.time, "monotonic", lambda: now[0])
+    waits: list[tuple[str, float]] = []
+
+    def slow_accounts(_request):
+        now[0] += 8
+        return httpx.Response(200, json=ACCOUNTS)
+
+    def never_answers(request):
+        read = request.extensions["timeout"]["read"]
+        waits.append((request.method, read))
+        now[0] += read
+        raise httpx.ReadTimeout("")
+
+    respx.get(f"{API}/v1/accounts").mock(side_effect=slow_accounts)
+    respx.post(f"{API}/v1/posts").mock(side_effect=never_answers)
+    respx.get(f"{API}/v1/posts").mock(side_effect=never_answers)
+
+    result = await _call(
+        "publish_post_now", content="Hello", account_ids=["acc_tw", "acc_ig", "acc_th"]
+    )
+
+    assert result.is_error
+    assert waits == [("POST", 26.0), ("GET", 5.0)]
+    assert now[0] - 1000.0 <= 55
 
 
 @respx.mock
