@@ -12,13 +12,18 @@ a resubmission.
 from __future__ import annotations
 
 import os
+import time
+from contextvars import ContextVar
 from typing import Annotated, Any, Literal
+from uuid import uuid4
 
 import httpx
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from fastmcp.server.dependencies import get_access_token
+from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools import ToolResult
+from mcp.types import CallToolRequestParams
 from pydantic import BeforeValidator, Field
 
 from late.client.base import _retry_after_seconds
@@ -89,7 +94,47 @@ API_BASE = (
     or os.getenv("LATE_BASE_URL")
     or "https://zernio.com/api"
 ).rstrip("/")
-_TIMEOUT = 60.0
+# ChatGPT hangs up on a tool call after 60 s, and checking the sign-in can take 10 of them.
+_CALL_BUDGET = 48.0
+_FIND_CREATED_BUDGET = 5.0
+_CONNECT_TIMEOUT = 5.0
+_MIN_READ_TIMEOUT = 1.0
+_MIN_WRITE_TIMEOUT = 10.0
+_call_deadline: ContextVar[float | None] = ContextVar(
+    "chatgpt_call_deadline", default=None
+)
+_NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_NOT_SENT = "Zernio could not be reached, so nothing was sent. Try again in a moment."
+_NO_TIME_LEFT = (
+    "Zernio is answering slowly, so this step was not sent. Try again in a moment."
+)
+_READ_AGAIN = "Zernio did not answer in time. Try again in a moment."
+_CHECK_FIRST = (
+    "The change was sent to Zernio but its answer did not arrive, so it may have been "
+    "applied. Read the post with get_post before sending it again."
+)
+_STILL_PUBLISHING = (
+    "The post is still being published, which is normal for videos. Do not publish it "
+    "again, that can post it twice. Read its result in a minute with get_post and this "
+    "post id."
+)
+_RETRY_STILL_RUNNING = (
+    "The retry was sent and is probably still being published, which is normal for "
+    "videos. Do not retry it again, that can post it twice. Read its result in a minute "
+    "with get_post."
+)
+_CREATED_NOT_FOUND = (
+    "The post was sent to Zernio but its answer did not arrive, so it may have been saved "
+    "or published. Do not send it again before checking: call list_posts with one of its "
+    "account ids and status published, then scheduled, then failed. A post that is still "
+    "being published is in none of them yet, so check again after a few minutes."
+)
+
+
+class LostAnswerError(ToolError):
+    """The request was sent but its answer never arrived, so it may have been applied."""
+
+
 _ACCOUNTS_PAGE_SIZE = 100
 _ACCOUNT_LOOKUP_LIMIT = 25
 _USERNAMES_PAGE_SIZE = 500
@@ -137,8 +182,48 @@ def _error_message(response: httpx.Response) -> str:
     return str(message)[:500]
 
 
+class CallDeadlineMiddleware(Middleware):
+    """One time budget for a whole tool call, whatever number of requests it makes."""
+
+    async def on_call_tool(
+        self,
+        context: MiddlewareContext[CallToolRequestParams],
+        call_next: CallNext[CallToolRequestParams, Any],
+    ) -> Any:
+        token = _call_deadline.set(time.monotonic() + _CALL_BUDGET)
+        try:
+            return await call_next(context)
+        finally:
+            _call_deadline.reset(token)
+
+
+def _request_timeout(method: str, keep_free: float) -> httpx.Timeout:
+    deadline = _call_deadline.get()
+    remaining = _CALL_BUDGET if deadline is None else deadline - time.monotonic()
+    seconds = remaining - keep_free
+    if seconds < (_MIN_READ_TIMEOUT if method == "GET" else _MIN_WRITE_TIMEOUT):
+        raise ToolError(_NO_TIME_LEFT)
+    return httpx.Timeout(seconds, connect=min(seconds, _CONNECT_TIMEOUT))
+
+
+def _no_answer(
+    exc: httpx.TransportError, method: str, if_lost: str | None
+) -> ToolError:
+    if isinstance(exc, _NEVER_SENT_ERRORS):
+        return ToolError(_NOT_SENT)
+    if method == "GET":
+        return ToolError(_READ_AGAIN)
+    return LostAnswerError(if_lost or _CHECK_FIRST)
+
+
 async def _api_with_status(
-    method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
+    method: str,
+    path: str,
+    *,
+    params: dict[str, Any] | None = None,
+    json: Any = None,
+    if_lost: str | None = None,
+    keep_free: float = 0.0,
 ) -> tuple[int, Any]:
     bearer = _bearer()
     headers = {
@@ -146,10 +231,15 @@ async def _api_with_status(
         "Accept": "application/json",
         "User-Agent": mcp_user_agent(),
     }
-    async with httpx.AsyncClient(base_url=API_BASE, timeout=_TIMEOUT) as client:
-        response = await client.request(
-            method, path, params=params, json=json, headers=headers
-        )
+    async with httpx.AsyncClient(
+        base_url=API_BASE, timeout=_request_timeout(method, keep_free)
+    ) as client:
+        try:
+            response = await client.request(
+                method, path, params=params, json=json, headers=headers
+            )
+        except httpx.TransportError as exc:
+            raise _no_answer(exc, method, if_lost) from exc
     if response.status_code == 401:
         forget_rejected_token(bearer)
     if response.status_code == 429:
@@ -167,9 +257,17 @@ async def _api_with_status(
 
 
 async def _api(
-    method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
+    method: str,
+    path: str,
+    *,
+    params: dict[str, Any] | None = None,
+    json: Any = None,
+    if_lost: str | None = None,
+    keep_free: float = 0.0,
 ) -> Any:
-    _, data = await _api_with_status(method, path, params=params, json=json)
+    _, data = await _api_with_status(
+        method, path, params=params, json=json, if_lost=if_lost, keep_free=keep_free
+    )
     return data
 
 
@@ -340,6 +438,7 @@ chatgpt_mcp = FastMCP(
     website_url="https://zernio.com",
     auth=build_auth_provider(scopes=CHATGPT_SCOPES),
 )
+chatgpt_mcp.add_middleware(CallDeadlineMiddleware())
 chatgpt_mcp.add_middleware(RefuseHubSpotMiddleware())
 chatgpt_mcp.add_middleware(WellFormedOutputMiddleware())
 chatgpt_mcp.add_middleware(RateLimitGuidanceMiddleware())
@@ -445,7 +544,7 @@ async def validate_post(
     items = media_items_of(media_urls)
     if items:
         body["mediaItems"] = items
-    data = await _api("POST", "/v1/tools/validate/post", json=body)
+    data = await _api("POST", "/v1/tools/validate/post", json=body, if_lost=_READ_AGAIN)
     issues = [
         ValidationIssue(
             platform=e.get("platform"),
@@ -542,13 +641,36 @@ async def publish_post_now(
 async def _create(
     body: dict[str, Any], *, media_urls: list[str] | None, title: str | None
 ) -> ToolResult:
-    data = await _api(
-        "POST",
-        "/v1/posts",
-        json=with_media_and_title(body, media_urls=media_urls, title=title),
-    )
+    own_id = f"chatgpt-{uuid4()}"
+    try:
+        data = await _api(
+            "POST",
+            "/v1/posts",
+            json=with_media_and_title(
+                {**body, "externalId": own_id}, media_urls=media_urls, title=title
+            ),
+            if_lost=_CREATED_NOT_FOUND,
+            keep_free=_FIND_CREATED_BUDGET,
+        )
+    except LostAnswerError:
+        post = await _find_created(own_id)
+        if post is None:
+            raise
+        waits_to_publish = body.get("publishNow") and post.status == "scheduled"
+        publishing = post.status == "publishing" or waits_to_publish
+        note = _STILL_PUBLISHING if publishing else None
+        return post_result(post, created_post_verb(post.status), note=note)
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     return post_result(post, created_post_verb(post.status))
+
+
+async def _find_created(own_id: str) -> Post | None:
+    try:
+        data = await _api("GET", "/v1/posts", params={"externalId": own_id})
+        found = [post for post in data["posts"] if post["externalId"] == own_id]
+        return _shape_post(found[0], {}) if found else None
+    except (ToolError, ValueError, TypeError, KeyError, AttributeError):
+        return None
 
 
 async def _unpublished_post(post_id: str, action: str) -> dict[str, Any]:
@@ -616,7 +738,9 @@ async def cancel_scheduled_post(
 async def retry_failed_post(
     post_id: str = Field(description="Zernio post id of a failed post"),
 ) -> ToolResult:
-    status_code, data = await _api_with_status("POST", f"/v1/posts/{post_id}/retry")
+    status_code, data = await _api_with_status(
+        "POST", f"/v1/posts/{post_id}/retry", if_lost=_RETRY_STILL_RUNNING
+    )
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     message = data.get("message")
     message_text = str(message).strip() if message else ""

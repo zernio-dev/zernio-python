@@ -326,6 +326,7 @@ async def test_schedule_post_accepts_naive_time_with_explicit_iana_timezone():
     )
     assert not result.is_error
     body = json.loads(create.calls[0].request.content)
+    assert body.pop("externalId").startswith("chatgpt-")
     assert body == {
         "content": "Hello",
         "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
@@ -395,6 +396,226 @@ async def test_publish_post_now_derives_summary_verb_from_api_status():
     assert not text.startswith("Published ")
 
 
+def _lose_the_create(lost: Exception | None = None, **saved):
+    """The create loses its answer; the lookup finds it as saved, or not at all."""
+    sent: list[dict] = []
+
+    def lose(request):
+        sent.append(json.loads(request.content))
+        raise lost or httpx.ReadTimeout("")
+
+    def look_up(request):
+        assert request.url.params["externalId"] == sent[0]["externalId"]
+        if not saved:
+            return httpx.Response(200, json={"posts": []})
+        found = {**POST, "externalId": sent[0]["externalId"], **saved}
+        return httpx.Response(200, json={"posts": [found]})
+
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(side_effect=lose)
+    respx.get(f"{API}/v1/posts").mock(side_effect=look_up)
+    return sent
+
+
+@respx.mock
+@pytest.mark.parametrize("lost", [httpx.ReadTimeout(""), httpx.ReadError("")])
+@pytest.mark.parametrize("status", ["publishing", "scheduled"])
+async def test_a_slow_publish_returns_the_post_id_and_says_not_to_publish_again(
+    lost, status
+):
+    sent = _lose_the_create(lost, status=status)
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    text = result.content[0].text
+    assert not result.is_error
+    assert result.structured_content["post"]["id"] == "post_1"
+    assert "Do not publish it again" in text
+    assert f"post post_1 ({status})" in text
+    assert len(sent) == 1
+
+
+@respx.mock
+async def test_a_slow_publish_that_just_finished_returns_its_result():
+    _lose_the_create(status="published")
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert not result.is_error
+    assert result.content[0].text.startswith("Published post post_1 (published)")
+
+
+@respx.mock
+@pytest.mark.parametrize("saved", [{}, {"externalId": "another-post"}])
+async def test_a_lost_create_it_cannot_find_says_exactly_where_to_look(saved):
+    sent = _lose_the_create(**saved)
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    text = result.content[0].text
+    assert result.is_error
+    assert "Do not send it again before checking" in text
+    assert "list_posts with one of its account ids and status published" in text
+    assert len(sent) == 1
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "answer",
+    [
+        httpx.Response(200, json={}),
+        httpx.Response(200, json={"posts": [None]}),
+        httpx.Response(200, text="<html></html>"),
+        httpx.Response(500, json={}),
+    ],
+    ids=["no posts", "empty post", "a web page", "an error"],
+)
+async def test_an_odd_lookup_answer_still_says_to_check_first(answer):
+    _lose_the_create()
+    respx.get(f"{API}/v1/posts").mock(return_value=answer)
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert result.is_error
+    assert "Do not send it again before checking" in result.content[0].text
+
+
+@respx.mock
+async def test_every_create_carries_its_own_id():
+    sent = _lose_the_create()
+
+    await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+    first = sent.pop()["externalId"]
+    await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert first.startswith("chatgpt-")
+    assert sent[0]["externalId"] != first
+
+
+@respx.mock
+async def test_a_lost_schedule_returns_the_saved_post():
+    _lose_the_create(status="scheduled")
+
+    result = await _call(
+        "schedule_post",
+        content="Hello",
+        account_ids=["acc_tw"],
+        scheduled_for="2030-01-01T09:00:00Z",
+    )
+
+    assert not result.is_error
+    assert result.content[0].text.startswith("Scheduled post post_1")
+
+
+@respx.mock
+async def test_a_publish_with_no_time_left_is_not_sent(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(chatgpt_server.time, "monotonic", lambda: now[0])
+
+    def slow_accounts(_request):
+        now[0] += 38
+        return httpx.Response(200, json=ACCOUNTS)
+
+    respx.get(f"{API}/v1/accounts").mock(side_effect=slow_accounts)
+    create = respx.post(f"{API}/v1/posts")
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert result.is_error
+    assert "was not sent" in result.content[0].text
+    assert not create.called
+
+
+@respx.mock
+async def test_a_real_refusal_still_arrives_as_the_apis_own_error():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(409, json={"error": "Already posted"})
+    )
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert result.is_error
+    assert result.content[0].text == "Already posted"
+
+
+@respx.mock
+async def test_a_call_that_never_left_says_nothing_was_sent():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(side_effect=httpx.ConnectTimeout(""))
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_ig"])
+
+    assert result.is_error
+    assert "nothing was sent" in result.content[0].text
+
+
+@respx.mock
+async def test_a_lost_retry_says_not_to_publish_again_and_a_lost_edit_to_check():
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(side_effect=httpx.ReadTimeout(""))
+    respx.get(f"{API}/v1/posts/post_1").mock(
+        return_value=httpx.Response(200, json={"post": POST})
+    )
+    respx.put(f"{API}/v1/posts/post_1").mock(side_effect=httpx.ReadTimeout(""))
+
+    retried = await _call("retry_failed_post", post_id="post_1")
+    edited = await _call("update_scheduled_post", post_id="post_1", content="Bye")
+
+    assert "Do not retry it again" in retried.content[0].text
+    assert "may have been applied" in edited.content[0].text
+
+
+@respx.mock
+async def test_a_lost_read_or_check_is_simply_tried_again():
+    respx.get(f"{API}/v1/posts/post_1").mock(side_effect=httpx.ReadTimeout(""))
+    respx.post(f"{API}/v1/tools/validate/post").mock(side_effect=httpx.ReadTimeout(""))
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+
+    read = await _call("get_post", post_id="post_1")
+    checked = await _call("validate_post", content="Hello", account_ids=["acc_ig"])
+
+    for result in (read, checked):
+        assert result.is_error
+        assert "Try again in a moment" in result.content[0].text
+
+
+@respx.mock
+async def test_slow_account_lookups_leave_the_publish_less_time(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(chatgpt_server.time, "monotonic", lambda: now[0])
+    waits: list[tuple[str, float]] = []
+
+    def slow_accounts(_request):
+        now[0] += 8
+        return httpx.Response(200, json=ACCOUNTS)
+
+    def never_answers(request):
+        read = request.extensions["timeout"]["read"]
+        waits.append((request.method, read))
+        now[0] += read
+        raise httpx.ReadTimeout("")
+
+    respx.get(f"{API}/v1/accounts").mock(side_effect=slow_accounts)
+    respx.post(f"{API}/v1/posts").mock(side_effect=never_answers)
+    respx.get(f"{API}/v1/posts").mock(side_effect=never_answers)
+
+    result = await _call(
+        "publish_post_now", content="Hello", account_ids=["acc_tw", "acc_ig", "acc_th"]
+    )
+
+    assert result.is_error
+    assert waits == [("POST", 19.0), ("GET", 5.0)]
+    assert now[0] - 1000.0 <= 48
+
+
 @respx.mock
 async def test_schedule_post_sends_utc_time_and_explicit_targets():
     respx.get(f"{API}/v1/accounts").mock(
@@ -412,6 +633,7 @@ async def test_schedule_post_sends_utc_time_and_explicit_targets():
     )
     assert not result.is_error
     body = json.loads(create.calls[0].request.content)
+    assert body.pop("externalId").startswith("chatgpt-")
     assert body == {
         "content": "Hello",
         "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
