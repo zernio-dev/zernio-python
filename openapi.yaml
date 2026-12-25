@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261225.163104"
+  version: "1.20261225.175101"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -114389,8 +114389,8 @@ paths:
                 - $ref: '#/components/schemas/ApiKeyRateLimitError'
         '501': { description: "Only supported on Meta (facebook/instagram), Google Ads and TikTok", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '503':
-          x-summary: "Meta could not complete the query. Retry after the indicated delay or use an async report."
-          description: "The access check timed out, or Meta could not complete the query. Retry after the delay in `Retry-After`. For a slow query, narrow the date range or run it with POST /v1/ads/insights/reports."
+          x-summary: "Meta could not complete the query. Retry once after the indicated delay, then narrow it or use an async report."
+          description: "The access check timed out, or Meta could not complete the query. Retry once after the delay in `Retry-After`. If the query fails again, shorten the date range, ask for fewer fields or breakdowns, or run it with POST /v1/ads/insights/reports."
           headers:
             Retry-After:
               description: "Seconds to wait before retrying."
