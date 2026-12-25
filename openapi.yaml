@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261225.40447"
+  version: "1.20261225.41436"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -83454,7 +83454,7 @@ paths:
               required: [accountId]
               properties:
                 accountId: { type: string, description: Account ID }
-                message: { type: string, description: Message text }
+                message: { type: string, description: "Message text. Instagram takes up to 1,000 characters (640 with `buttons`); split a longer text into several messages." }
                 attachmentUrl: { type: string, description: "URL of the attachment to send (image, video, audio, or file). Must be publicly accessible. For binary file uploads, use multipart/form-data instead.\n\nOn WhatsApp, an image, video, or file combined with `buttons` renders as the header of one interactive reply-button message. Audio cannot be combined with buttons." }
                 category:
                   type: string

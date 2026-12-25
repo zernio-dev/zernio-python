@@ -49032,7 +49032,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             conversation_id: Opaque conversation identifier, accepted verbatim from the list endpoint or from the conversationId on inbox webhooks. Format not to be assumed. (required)
             account_id: Account ID (required)
-            message: Message text
+            message: Message text. Instagram takes up to 1,000 characters (640 with `buttons`); split a longer text into several messages.
             attachment_url: Public URL of an image, video, audio or file to send.
             category: WhatsApp only. utility sends a business-initiated text without a template, e.g. outside the 24-hour window. Fails when the account is not eligible for Direct Send. Not combinable with template, attachments, location or contacts.
             link_preview: WhatsApp and iMessage. false sends links without a preview.
