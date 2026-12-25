@@ -300,24 +300,38 @@ async def test_a_keyed_write_whose_answer_was_lost_is_resent_with_the_same_key()
     assert keys == {request.idempotency_key}
 
 
-@pytest.mark.parametrize(
-    "operation_id,arguments,expected",
-    [
-        ("startAutomationManualRun", {"automationId": "a1"}, "list_automation_runs"),
-        ("createMediaUpload", {}, "Retry with idempotencyKey k1."),
-    ],
-)
-def test_a_conflict_on_an_open_key_points_a_run_start_to_the_runs(
-    operation_id, arguments, expected
-):
+def _conflict_on_an_open_key(operation_id: str, arguments: dict) -> dict:
     request = execute.prepare_request(
         SPEC.operations[operation_id],
         {**arguments, "idempotencyKey": "k1", "body": {}},
     )
     conflict = httpx.Response(
-        409, json={"error": {"code": "idempotency_conflict", "retryable": True}}
+        409,
+        json={
+            "error": {
+                "code": "idempotency_conflict",
+                "message": "Retry with the same key after 2 seconds.",
+                "retryable": True,
+            }
+        },
     )
-    assert expected in execute.error_envelope(conflict, request)["next"]
+    return execute.error_envelope(conflict, request)
+
+
+def test_a_conflict_on_an_open_key_points_a_run_start_to_the_runs():
+    answer = _conflict_on_an_open_key(
+        "startAutomationManualRun", {"automationId": "a1"}
+    )
+    assert "list_automation_runs" in answer["next"]
+    assert "may have started" in answer["message"]
+    assert answer["retryable"] is False
+
+
+def test_a_conflict_on_an_open_key_still_retries_another_write():
+    answer = _conflict_on_an_open_key("createMediaUpload", {})
+    assert answer["next"] == "Retry with idempotencyKey k1."
+    assert answer["message"] == "Retry with the same key after 2 seconds."
+    assert answer["retryable"] is True
 
 
 @respx.mock

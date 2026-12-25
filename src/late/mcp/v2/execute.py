@@ -360,6 +360,12 @@ def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonOb
         answer["next"] = wait_hint(retry_after)
     elif request.starts_run and error.get("retryable") is True:
         answer["next"] = _CHECK_RUNS_FIRST
+        if error.get("code") == "idempotency_conflict":
+            answer["message"] = (
+                "An earlier start with this idempotencyKey has no saved answer yet, "
+                "so its run may have started."
+            )
+            answer["retryable"] = False
     elif request.idempotency_key is not None and error.get("retryable") is True:
         answer["next"] = f"Retry with idempotencyKey {request.idempotency_key}."
     return answer
