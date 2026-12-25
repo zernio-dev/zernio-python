@@ -95,7 +95,7 @@ API_BASE = (
     or "https://zernio.com/api"
 ).rstrip("/")
 # ChatGPT hangs up on a tool call after 60 s, and checking the sign-in can take 10 of them.
-_CALL_BUDGET = 50.0
+_CALL_BUDGET = 48.0
 _FIND_CREATED_BUDGET = 5.0
 _CONNECT_TIMEOUT = 5.0
 _MIN_READ_TIMEOUT = 1.0
@@ -653,10 +653,9 @@ async def _create(
             keep_free=_FIND_CREATED_BUDGET,
         )
     except LostAnswerError:
-        created = await _find_created(own_id)
-        if created is None:
+        post = await _find_created(own_id)
+        if post is None:
             raise
-        post = _shape_post(created, {})
         waits_to_publish = body.get("publishNow") and post.status == "scheduled"
         publishing = post.status == "publishing" or waits_to_publish
         note = _STILL_PUBLISHING if publishing else None
@@ -665,14 +664,13 @@ async def _create(
     return post_result(post, created_post_verb(post.status))
 
 
-async def _find_created(own_id: str) -> dict[str, Any] | None:
+async def _find_created(own_id: str) -> Post | None:
     try:
         data = await _api("GET", "/v1/posts", params={"externalId": own_id})
-    except ToolError:
+        found = [post for post in data["posts"] if post["externalId"] == own_id]
+        return _shape_post(found[0], {}) if found else None
+    except (ToolError, ValueError, TypeError, KeyError, AttributeError):
         return None
-    return next(
-        (post for post in data["posts"] if post.get("externalId") == own_id), None
-    )
 
 
 async def _unpublished_post(post_id: str, action: str) -> dict[str, Any]:

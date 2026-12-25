@@ -462,6 +462,27 @@ async def test_a_lost_create_it_cannot_find_says_exactly_where_to_look(saved):
 
 
 @respx.mock
+@pytest.mark.parametrize(
+    "answer",
+    [
+        httpx.Response(200, json={}),
+        httpx.Response(200, json={"posts": [None]}),
+        httpx.Response(200, text="<html></html>"),
+        httpx.Response(500, json={}),
+    ],
+    ids=["no posts", "empty post", "a web page", "an error"],
+)
+async def test_an_odd_lookup_answer_still_says_to_check_first(answer):
+    _lose_the_create()
+    respx.get(f"{API}/v1/posts").mock(return_value=answer)
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert result.is_error
+    assert "Do not send it again before checking" in result.content[0].text
+
+
+@respx.mock
 async def test_every_create_carries_its_own_id():
     sent = _lose_the_create()
 
@@ -591,8 +612,8 @@ async def test_slow_account_lookups_leave_the_publish_less_time(monkeypatch):
     )
 
     assert result.is_error
-    assert waits == [("POST", 21.0), ("GET", 5.0)]
-    assert now[0] - 1000.0 <= 50
+    assert waits == [("POST", 19.0), ("GET", 5.0)]
+    assert now[0] - 1000.0 <= 48
 
 
 @respx.mock
