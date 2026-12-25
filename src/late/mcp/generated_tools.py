@@ -9968,7 +9968,7 @@ def register_generated_tools(mcp, _get_client):
 
         `pageId` matches none of them, since a campaign with no ads has no Page. With a delivery filter (`hasDelivery=true`, or `minSpend` above 0), only campaigns that delivered in the range stay.
                 page: Page number (1-based)
-                limit
+                limit: Campaigns per page, at most 100. With `live=true` at most 20: a higher value answers 400, so use `page` for more.
                 source: `all` (default) returns both Zernio-created ads and those discovered from the platform's ad manager. Matches the web UI's default view. Pass `zernio` to restrict to isExternal=false only. Status is NOT filtered by default; use the `status` param for that.
                 platform: A content name filters that platform only. An ads connection name covers all its rows: metaads matches facebook and instagram.
                 status: Filter by derived campaign status (post-aggregation). `not_deleted` keeps every status except `cancelled`.
@@ -11172,11 +11172,11 @@ def register_generated_tools(mcp, _get_client):
                 account_id: Account ID
                 ad_account_id: Platform ad account id (Meta act_<n>). Lists every synced ad set of that ad account; no campaignId needed.
                 campaign_id: Platform campaign ID
-                ad_set_id: Platform ad set ID, or up to 100 comma-separated (`?adSetId=123,456`).
+                ad_set_id: Platform ad set ID, or up to 100 comma-separated (`?adSetId=123,456`). With `live=true` at most 20: more answer 400.
                 platform: A content name filters that platform only. An ads connection name covers all its rows: metaads matches facebook and instagram.
                 status: Filter by the ad set's stored `status`, the value each row returns. A live read does not change it. Rows whose `status` is null match no filter.
                 page
-                limit: Default 20, at most 40 per call; page through for more.
+                limit: Ad sets per page, at most 500. With `live=true` only the first 20 of each page are read live: use `limit=20` and `page` to reach the rest. Default 20, at most 40 per call; page through for more.
                 live: Read the on/off switches live from the platform instead of returning synced values. See "Status freshness" in the operation description.
 
         - The fresh values are stored (later reads return them too), and the response carries `statusReadAt`, the time of the read.

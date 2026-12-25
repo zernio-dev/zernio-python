@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261225.80845"
+  version: "1.20261225.161651"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -108084,7 +108084,7 @@ paths:
 
             `pageId` matches none of them, since a campaign with no ads has no Page. With a delivery filter (`hasDelivery=true`, or `minSpend` above 0), only campaigns that delivered in the range stay.
         - $ref: '#/components/parameters/PageParam'
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 }, description: "Campaigns per page, at most 100. With `live=true` at most 20: a higher value answers 400, so use `page` for more." }
         - { name: source, in: query, schema: { type: string, enum: [zernio, all], default: all }, description: "`all` (default) returns both Zernio-created ads and those discovered from the platform's ad manager. Matches the web UI's default view. Pass `zernio` to restrict to isExternal=false only. Status is NOT filtered by default; use the `status` param for that." }
         - { name: platform, in: query, schema: { type: string, enum: [facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, apple, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads, appleads] }, description: 'A content name filters that platform only. An ads connection name covers all its rows: metaads matches facebook and instagram.' }
         - { name: status, in: query, schema: { anyOf: [{ $ref: '#/components/schemas/AdStatus' }, { type: string, enum: [not_deleted] }] }, description: 'Filter by derived campaign status (post-aggregation). `not_deleted` keeps every status except `cancelled`.' }
@@ -110048,11 +110048,11 @@ paths:
         - { name: accountId, in: query, schema: { type: string }, description: Account ID }
         - { name: adAccountId, in: query, schema: { type: string }, description: "Platform ad account id (Meta act_<n>). Lists every synced ad set of that ad account; no campaignId needed." }
         - { name: campaignId, in: query, schema: { type: string }, description: Platform campaign ID }
-        - { name: adSetId, in: query, schema: { type: string }, description: "Platform ad set ID, or up to 100 comma-separated (`?adSetId=123,456`)." }
+        - { name: adSetId, in: query, schema: { type: string }, description: "Platform ad set ID, or up to 100 comma-separated (`?adSetId=123,456`). With `live=true` at most 20: more answer 400." }
         - { name: platform, in: query, schema: { type: string, enum: [facebook, instagram, tiktok, linkedin, pinterest, google, twitter, openai, reddit, microsoft, amazon, tradedesk, snapchat, taboola, applovin, apple, metaads, tiktokads, linkedinads, pinterestads, googleads, xads, openaiads, redditads, microsoftads, amazonads, tradedeskdsp, snapchatads, taboolaads, applovinads, appleads] }, description: 'A content name filters that platform only. An ads connection name covers all its rows: metaads matches facebook and instagram.' }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/AdStatus' }, description: "Filter by the ad set's stored `status`, the value each row returns. A live read does not change it. Rows whose `status` is null match no filter." }
         - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 500 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 500 }, description: "Ad sets per page, at most 500. With `live=true` only the first 20 of each page are read live: use `limit=20` and `page` to reach the rest." }
         - $ref: '#/components/parameters/LiveStatusRead'
         - { name: view, in: query, schema: { type: string, enum: [full, summary], default: full }, description: "`full` returns every field. `summary` leaves `targeting` out of each ad set, which is most of a row's size; read one ad set's targeting with `adSetId` and `view=full`." }
       responses:
