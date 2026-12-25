@@ -1558,7 +1558,7 @@ class ImapConnection(TypedDict, total=False):
     created: Required[bool]
     reconnected: Required[bool]
     account: Required[ImapConnectionAccountOption1 | None]
-    stages: Required[list[JsonValue]]
+    stages: Required[ErrorErrorDetailsOption13Stages]
     folders: Required[JsonValue]
     settings: Required[JsonValue]
 
