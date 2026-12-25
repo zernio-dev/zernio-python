@@ -28136,6 +28136,7 @@ class UpdateManagedBusinessBody(TypedDict, total=False):
     profileId: str | None
     allowedDomains: list[str]
     registeredAddress: str
+    vatId: str
     registrationDocumentKey: str
     representativeIdDocumentKey: str
     sectorLicenceDocumentKey: str

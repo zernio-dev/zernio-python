@@ -7121,7 +7121,6 @@ def register_generated_tools(mcp, _get_client):
     def ad_accounts_create_managed_ads_enrollment(
         legal_name: str,
         website: str,
-        vat_id: str,
         entity_type: Literal["business", "individual"] | None = None,
         profile_id: str | None = None,
         industry: Literal[
@@ -7148,6 +7147,7 @@ def register_generated_tools(mcp, _get_client):
             "tobacco",
         ]
         | None = None,
+        vat_id: str | None = None,
         country: str | None = None,
         currency: Literal["USD"] | None = None,
         contact_name: str | None = None,
@@ -7167,11 +7167,11 @@ def register_generated_tools(mcp, _get_client):
 
         One application per business: an agency, or a platform for its customers, applies once for each business it advertises for. Each is verified on its own; one Zernio approved opens more ad accounts without applying again.
 
-        No email verification code is sent. A clean application (tax id confirmed, funded usage balance or active auto-recharge, unrestricted industry) is approved at once; any other waits for Zernio's review (`pending`).
+        No email verification code is sent. Businesses can omit `vatId` and go through the same automatic checks. A clean application can be approved and a requested account can open with $5 in the balance.
 
-        In the dashboard, unfunded workspaces add a first top-up or save a card for auto-recharge on the final step (skipped for already-funded owners and internal-billing workspaces).
+        To add the number later, send `vatId` to `PATCH /v2/ads/managed-businesses/{enrollmentId}` with the same API key. Use `enrollment.id` from this response. This works after approval without reopening review or pausing the account.
 
-        Unfunded workspaces can still create an enrollment through the API. Its `201` response includes `next_action` with a hosted link for a first top-up. The owner can follow it to ...
+        If Google requests business verification and we cannot retrieve the registration document without the number, ...
 
         Platforms: meta, google
 
@@ -7181,7 +7181,7 @@ def register_generated_tools(mcp, _get_client):
             legal_name: The business's registered name, or the person's full legal name with `entityType: individual`. (required)
             website: The business's website (http or https). (required)
             industry: Optional: inferred from the website when omitted. Network-certified verticals (`crypto`, `gambling`, `finance`, `health`) require Meta or Google advertiser certification before ad launch.
-            vat_id: Required: the business's VAT ID, EIN, or national tax ID. (required)
+            vat_id: Optional VAT ID, EIN or national tax ID. Add it later with `PATCH /v2/ads/managed-businesses/{enrollmentId}`, even after approval. If Google asks and we cannot retrieve the document without it, send the number or a registration document by the deadline when Google provides one (usually about 30 days).
             country: Optional: two-letter country code of the business. Derived from `vatId` prefix, address, website ccTLD or workspace billing when omitted.
             currency: Only USD for now (the default).
             contact_name: Optional: defaults to the workspace owner's name when omitted.
