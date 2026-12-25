@@ -11,6 +11,7 @@ published post).
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -395,41 +396,112 @@ async def test_publish_post_now_derives_summary_verb_from_api_status():
     assert not text.startswith("Published ")
 
 
-@respx.mock
-@pytest.mark.parametrize("lost", [httpx.ReadTimeout(""), httpx.ReadError("")])
-async def test_publish_post_now_without_an_answer_says_not_to_publish_again(lost):
+def _just_created(seconds_ago: int = 50, **overrides):
+    created = datetime.now(timezone.utc) - timedelta(seconds=seconds_ago)
+    stamp = created.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return {**POST, "status": "publishing", "createdAt": stamp, **overrides}
+
+
+def _lose_the_create(listing: httpx.Response, lost: Exception | None = None):
     respx.get(f"{API}/v1/accounts").mock(
         return_value=httpx.Response(200, json=ACCOUNTS)
     )
-    create = respx.post(f"{API}/v1/posts").mock(side_effect=lost)
+    respx.get(f"{API}/v1/posts").mock(return_value=listing)
+    return respx.post(f"{API}/v1/posts").mock(
+        side_effect=lost or httpx.ReadTimeout("")
+    )
 
-    result = await _call("publish_post_now", content="Hello", account_ids=["acc_ig"])
+
+@respx.mock
+@pytest.mark.parametrize("lost", [httpx.ReadTimeout(""), httpx.ReadError("")])
+async def test_a_slow_publish_returns_the_post_id_and_says_not_to_publish_again(lost):
+    listing = httpx.Response(
+        200, json={"posts": [_just_created(_id="other", content="Bye"), _just_created()]}
+    )
+    create = _lose_the_create(listing, lost)
+
+    result = await _call("publish_post_now", content="Hello ", account_ids=["acc_tw"])
+
+    text = result.content[0].text
+    assert not result.is_error
+    assert result.structured_content["post"]["id"] == "post_1"
+    assert "Do not publish it again" in text
+    assert "Submitted post post_1 (publishing)" in text
+    assert create.call_count == 1
+    looked_up = next(
+        c.request.url.params
+        for c in respx.calls
+        if c.request.method == "GET" and c.request.url.path.endswith("/v1/posts")
+    )
+    assert looked_up["accountId"] == "acc_tw"
+    assert looked_up["sortBy"] == "created-desc"
+
+
+@respx.mock
+async def test_a_slow_publish_that_just_finished_returns_its_result():
+    _lose_the_create(
+        httpx.Response(200, json={"posts": [_just_created(status="published")]})
+    )
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert not result.is_error
+    assert result.content[0].text.startswith("Published post post_1 (published)")
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "listing",
+    [
+        httpx.Response(200, json={"posts": []}),
+        httpx.Response(200, json={"posts": [_just_created(seconds_ago=300)]}),
+        httpx.Response(200, json={"posts": [{**POST, "createdAt": None}]}),
+        httpx.Response(500, json={}),
+    ],
+    ids=["none", "older post with the same text", "no date", "lookup fails"],
+)
+async def test_a_lost_create_it_cannot_find_says_exactly_where_to_look(listing):
+    create = _lose_the_create(listing)
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
 
     text = result.content[0].text
     assert result.is_error
-    assert "probably still publishing" in text
-    assert "Do not publish it again" in text
-    assert "list_posts" in text
+    assert "Do not send it again before checking" in text
+    assert "list_posts with one of its account ids and status published" in text
     assert create.call_count == 1
 
 
 @respx.mock
-async def test_schedule_post_without_an_answer_says_the_post_was_probably_saved():
-    respx.get(f"{API}/v1/accounts").mock(
-        return_value=httpx.Response(200, json=ACCOUNTS)
+async def test_a_lost_schedule_returns_the_saved_post():
+    _lose_the_create(
+        httpx.Response(200, json={"posts": [_just_created(status="scheduled")]})
     )
-    respx.post(f"{API}/v1/posts").mock(side_effect=httpx.ReadTimeout(""))
 
     result = await _call(
         "schedule_post",
         content="Hello",
-        account_ids=["acc_ig"],
+        account_ids=["acc_tw"],
         scheduled_for="2030-01-01T09:00:00Z",
     )
 
+    assert not result.is_error
+    assert result.content[0].text.startswith("Scheduled post post_1")
+
+
+@respx.mock
+async def test_a_real_refusal_still_arrives_as_the_apis_own_error():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(
+        return_value=httpx.Response(409, json={"error": "Already posted"})
+    )
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
     assert result.is_error
-    assert "probably saved" in result.content[0].text
-    assert "publishing" not in result.content[0].text
+    assert result.content[0].text == "Already posted"
 
 
 @respx.mock
@@ -456,7 +528,7 @@ async def test_a_lost_retry_says_not_to_publish_again_and_a_lost_edit_to_check()
     retried = await _call("retry_failed_post", post_id="post_1")
     edited = await _call("update_scheduled_post", post_id="post_1", content="Bye")
 
-    assert "Do not publish it again" in retried.content[0].text
+    assert "Do not retry it again" in retried.content[0].text
     assert "may have been applied" in edited.content[0].text
 
 
@@ -477,7 +549,8 @@ async def test_a_lost_read_or_check_is_simply_tried_again():
 
 
 def test_the_answer_leaves_before_chatgpt_hangs_up():
-    assert chatgpt_server._TIMEOUT <= 55
+    create = chatgpt_server._CREATE_TIMEOUT + chatgpt_server._FIND_CREATED_TIMEOUT
+    assert max(chatgpt_server._TIMEOUT, create) <= 55
 
 
 @respx.mock

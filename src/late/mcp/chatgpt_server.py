@@ -12,6 +12,7 @@ a resubmission.
 from __future__ import annotations
 
 import os
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
 
 import httpx
@@ -91,6 +92,9 @@ API_BASE = (
 ).rstrip("/")
 # ChatGPT hangs up on a tool call after 60 s, so an answer has to leave before that.
 _TIMEOUT = 55.0
+_CREATE_TIMEOUT = 50.0
+_FIND_CREATED_TIMEOUT = 5.0
+_FIND_CREATED_WITHIN = timedelta(seconds=70)
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _NOT_SENT = "Zernio could not be reached, so nothing was sent. Try again in a moment."
 _READ_AGAIN = "Zernio did not answer in time. Try again in a moment."
@@ -98,16 +102,28 @@ _CHECK_FIRST = (
     "The change was sent to Zernio but its answer did not arrive, so it may have been "
     "applied. Read the post with get_post before sending it again."
 )
-_CHECK_NEW_POST_FIRST = (
-    "The post was sent to Zernio but its answer did not arrive, so it was probably saved. "
-    "Do not send it again: look for it with list_posts first."
-)
 _STILL_PUBLISHING = (
-    "Zernio is probably still publishing this post: it was sent, but publishing takes "
-    "longer than this call can wait, which is normal for videos. Do not publish it again, "
-    "that can post it twice. Wait a minute, find it with list_posts and read its result "
+    "The post is still being published, which is normal for videos. Do not publish it "
+    "again, that can post it twice. Read its result in a minute with get_post and this "
+    "post id."
+)
+_RETRY_STILL_RUNNING = (
+    "The retry was sent and is probably still being published, which is normal for "
+    "videos. Do not retry it again, that can post it twice. Read its result in a minute "
     "with get_post."
 )
+_CREATED_NOT_FOUND = (
+    "The post was sent to Zernio but its answer did not arrive, so it may have been saved "
+    "or published. Do not send it again before checking: call list_posts with one of its "
+    "account ids and status published, then scheduled, then failed. A post that is still "
+    "being published is in none of them yet, so check again after a few minutes."
+)
+
+
+class LostAnswerError(ToolError):
+    """The request was sent but its answer never arrived, so it may have been applied."""
+
+
 _ACCOUNTS_PAGE_SIZE = 100
 _ACCOUNT_LOOKUP_LIMIT = 25
 _USERNAMES_PAGE_SIZE = 500
@@ -155,14 +171,14 @@ def _error_message(response: httpx.Response) -> str:
     return str(message)[:500]
 
 
-def _lost_answer_message(
+def _no_answer(
     exc: httpx.TransportError, method: str, if_lost: str | None
-) -> str:
+) -> ToolError:
     if isinstance(exc, _NEVER_SENT_ERRORS):
-        return _NOT_SENT
+        return ToolError(_NOT_SENT)
     if method == "GET":
-        return _READ_AGAIN
-    return if_lost or _CHECK_FIRST
+        return ToolError(_READ_AGAIN)
+    return LostAnswerError(if_lost or _CHECK_FIRST)
 
 
 async def _api_with_status(
@@ -172,6 +188,7 @@ async def _api_with_status(
     params: dict[str, Any] | None = None,
     json: Any = None,
     if_lost: str | None = None,
+    timeout: float = _TIMEOUT,
 ) -> tuple[int, Any]:
     bearer = _bearer()
     headers = {
@@ -179,13 +196,13 @@ async def _api_with_status(
         "Accept": "application/json",
         "User-Agent": mcp_user_agent(),
     }
-    async with httpx.AsyncClient(base_url=API_BASE, timeout=_TIMEOUT) as client:
+    async with httpx.AsyncClient(base_url=API_BASE, timeout=timeout) as client:
         try:
             response = await client.request(
                 method, path, params=params, json=json, headers=headers
             )
         except httpx.TransportError as exc:
-            raise ToolError(_lost_answer_message(exc, method, if_lost)) from exc
+            raise _no_answer(exc, method, if_lost) from exc
     if response.status_code == 401:
         forget_rejected_token(bearer)
     if response.status_code == 429:
@@ -209,9 +226,10 @@ async def _api(
     params: dict[str, Any] | None = None,
     json: Any = None,
     if_lost: str | None = None,
+    timeout: float = _TIMEOUT,
 ) -> Any:
     _, data = await _api_with_status(
-        method, path, params=params, json=json, if_lost=if_lost
+        method, path, params=params, json=json, if_lost=if_lost, timeout=timeout
     )
     return data
 
@@ -585,14 +603,58 @@ async def publish_post_now(
 async def _create(
     body: dict[str, Any], *, media_urls: list[str] | None, title: str | None
 ) -> ToolResult:
-    data = await _api(
-        "POST",
-        "/v1/posts",
-        json=with_media_and_title(body, media_urls=media_urls, title=title),
-        if_lost=_STILL_PUBLISHING if body.get("publishNow") else _CHECK_NEW_POST_FIRST,
-    )
+    try:
+        data = await _api(
+            "POST",
+            "/v1/posts",
+            json=with_media_and_title(body, media_urls=media_urls, title=title),
+            if_lost=_CREATED_NOT_FOUND,
+            timeout=_CREATE_TIMEOUT,
+        )
+    except LostAnswerError:
+        created = await _find_just_created(body)
+        if created is None:
+            raise
+        post = _shape_post(created, {})
+        note = _STILL_PUBLISHING if post.status == "publishing" else None
+        return post_result(post, created_post_verb(post.status), note=note)
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     return post_result(post, created_post_verb(post.status))
+
+
+async def _find_just_created(body: dict[str, Any]) -> dict[str, Any] | None:
+    params = {
+        "accountId": body["platforms"][0]["accountId"],
+        "sortBy": "created-desc",
+        "page": 1,
+        "limit": 10,
+    }
+    try:
+        data = await _api(
+            "GET", "/v1/posts", params=params, timeout=_FIND_CREATED_TIMEOUT
+        )
+    except ToolError:
+        return None
+    since = datetime.now(timezone.utc) - _FIND_CREATED_WITHIN
+    return next(
+        (
+            post
+            for post in data.get("posts", [])
+            if (post.get("content") or "").strip() == body["content"].strip()
+            and _created_after(post, since)
+        ),
+        None,
+    )
+
+
+def _created_after(post: dict[str, Any], since: datetime) -> bool:
+    try:
+        created = datetime.fromisoformat(
+            str(post.get("createdAt")).replace("Z", "+00:00")
+        )
+        return created >= since
+    except (TypeError, ValueError):
+        return False
 
 
 async def _unpublished_post(post_id: str, action: str) -> dict[str, Any]:
@@ -661,7 +723,7 @@ async def retry_failed_post(
     post_id: str = Field(description="Zernio post id of a failed post"),
 ) -> ToolResult:
     status_code, data = await _api_with_status(
-        "POST", f"/v1/posts/{post_id}/retry", if_lost=_STILL_PUBLISHING
+        "POST", f"/v1/posts/{post_id}/retry", if_lost=_RETRY_STILL_RUNNING
     )
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     message = data.get("message")
