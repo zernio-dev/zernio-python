@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261224.222252"
+  version: "1.20261225.40447"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -83861,7 +83861,7 @@ paths:
                 messagingType:
                   type: string
                   enum: [RESPONSE, UPDATE, MESSAGE_TAG]
-                  description: 'Facebook messaging type. Send MESSAGE_TAG with messageTag on Facebook. Instagram ignores it and needs only messageTag.'
+                  description: 'Facebook and Instagram. Send MESSAGE_TAG whenever you send messageTag: either one without the other is a 400.'
                 messageTag:
                   type: string
                   enum: [CONFIRMED_EVENT_UPDATE, POST_PURCHASE_UPDATE, ACCOUNT_UPDATE, HUMAN_AGENT]
@@ -83963,7 +83963,7 @@ paths:
                 messagingType:
                   type: string
                   enum: [RESPONSE, UPDATE, MESSAGE_TAG]
-                  description: 'Facebook messaging type. Send MESSAGE_TAG with messageTag on Facebook. Instagram ignores it and needs only messageTag.'
+                  description: 'Facebook and Instagram. Send MESSAGE_TAG whenever you send messageTag: either one without the other is a 400.'
                 messageTag:
                   type: string
                   enum: [CONFIRMED_EVENT_UPDATE, POST_PURCHASE_UPDATE, ACCOUNT_UPDATE, HUMAN_AGENT]

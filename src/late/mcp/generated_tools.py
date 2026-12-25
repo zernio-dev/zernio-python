@@ -49051,7 +49051,7 @@ def register_generated_tools(mcp, _get_client):
             template: Instagram / Facebook: a carousel, {type: generic, elements: [{title, subtitle, imageUrl, buttons}]}, up to 10 elements. WhatsApp: an approved template, the only message accepted outside the 24-hour window, {elements: [{name, language, components}]}.
             interactive: WhatsApp only, inside the 24-hour window. Meta's Cloud API interactive object for list, cta_url, flow, location_request_message, request_contact_info, voice_call, product, product_list, catalog_message, carousel and address_message. Use buttons for plain reply buttons.
             reply_markup: Telegram only. {type: inline_keyboard | reply_keyboard, keyboard: rows of buttons, oneTime}.
-            messaging_type: Facebook messaging type. Send MESSAGE_TAG with messageTag on Facebook. Instagram ignores it and needs only messageTag.
+            messaging_type: Facebook and Instagram. Send MESSAGE_TAG whenever you send messageTag: either one without the other is a 400.
             message_tag: Instagram / Facebook. HUMAN_AGENT, with messaging_type MESSAGE_TAG, replies up to 7 days after the person's last message, for human-typed replies only. Other tags are retired and fail.
             reply_to: Platform message id to quote-reply to (WhatsApp wamid, Telegram message id; threads on Slack). Ignored on Instagram and Facebook.
             location: WhatsApp and iMessage. A pin, {latitude, longitude, name, address}.
