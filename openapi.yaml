@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261225.161651"
+  version: "1.20261225.163104"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -125769,6 +125769,8 @@ paths:
                     **Google Performance Max**: validates the complete atomic campaign and asset group, with no resource creation or local persistence. Validation still downloads image URLs and consumes quota.
 
                     **Meta**: validates the inline campaign, ad set, creative and ad with execution_options validate_only. Nothing is uploaded or created; validation bypasses Idempotency-Key storage. Success returns 200 with per-node results; a Meta rejection returns an error.
+
+                    In the dry run Meta downloads each image from its URL itself. A real create has Zernio download the image and upload the file, so an image Meta cannot download here (`invalid_field_value` on `imageUrl`) may still work there.
 
                     Before the dry run, Meta validateOnly runs the account status and payment checks of GET /v1/ads/accounts/health: an ad account that is not ready answers its blocker `code` (`ad_account_unusable`, `ad_account_payment_required`) with `details.hint` and `details.fix`, and Meta is not called.
 
