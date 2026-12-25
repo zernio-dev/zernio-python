@@ -11,7 +11,6 @@ published post).
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -327,6 +326,7 @@ async def test_schedule_post_accepts_naive_time_with_explicit_iana_timezone():
     )
     assert not result.is_error
     body = json.loads(create.calls[0].request.content)
+    assert body.pop("externalId").startswith("chatgpt-")
     assert body == {
         "content": "Hello",
         "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],
@@ -396,52 +396,50 @@ async def test_publish_post_now_derives_summary_verb_from_api_status():
     assert not text.startswith("Published ")
 
 
-def _just_created(seconds_ago: int = 50, **overrides):
-    created = datetime.now(timezone.utc) - timedelta(seconds=seconds_ago)
-    stamp = created.isoformat(timespec="milliseconds").replace("+00:00", "Z")
-    return {**POST, "status": "publishing", "createdAt": stamp, **overrides}
+def _lose_the_create(lost: Exception | None = None, **saved):
+    """The create loses its answer; the lookup finds it as saved, or not at all."""
+    sent: list[dict] = []
 
+    def lose(request):
+        sent.append(json.loads(request.content))
+        raise lost or httpx.ReadTimeout("")
 
-def _lose_the_create(listing: httpx.Response, lost: Exception | None = None):
+    def look_up(request):
+        assert request.url.params["externalId"] == sent[0]["externalId"]
+        if not saved:
+            return httpx.Response(200, json={"posts": []})
+        found = {**POST, "externalId": sent[0]["externalId"], **saved}
+        return httpx.Response(200, json={"posts": [found]})
+
     respx.get(f"{API}/v1/accounts").mock(
         return_value=httpx.Response(200, json=ACCOUNTS)
     )
-    respx.get(f"{API}/v1/posts").mock(return_value=listing)
-    return respx.post(f"{API}/v1/posts").mock(
-        side_effect=lost or httpx.ReadTimeout("")
-    )
+    respx.post(f"{API}/v1/posts").mock(side_effect=lose)
+    respx.get(f"{API}/v1/posts").mock(side_effect=look_up)
+    return sent
 
 
 @respx.mock
 @pytest.mark.parametrize("lost", [httpx.ReadTimeout(""), httpx.ReadError("")])
-async def test_a_slow_publish_returns_the_post_id_and_says_not_to_publish_again(lost):
-    listing = httpx.Response(
-        200, json={"posts": [_just_created(_id="other", content="Bye"), _just_created()]}
-    )
-    create = _lose_the_create(listing, lost)
+@pytest.mark.parametrize("status", ["publishing", "scheduled"])
+async def test_a_slow_publish_returns_the_post_id_and_says_not_to_publish_again(
+    lost, status
+):
+    sent = _lose_the_create(lost, status=status)
 
-    result = await _call("publish_post_now", content="Hello ", account_ids=["acc_tw"])
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
 
     text = result.content[0].text
     assert not result.is_error
     assert result.structured_content["post"]["id"] == "post_1"
     assert "Do not publish it again" in text
-    assert "Submitted post post_1 (publishing)" in text
-    assert create.call_count == 1
-    looked_up = next(
-        c.request.url.params
-        for c in respx.calls
-        if c.request.method == "GET" and c.request.url.path.endswith("/v1/posts")
-    )
-    assert looked_up["accountId"] == "acc_tw"
-    assert looked_up["sortBy"] == "created-desc"
+    assert f"post post_1 ({status})" in text
+    assert len(sent) == 1
 
 
 @respx.mock
 async def test_a_slow_publish_that_just_finished_returns_its_result():
-    _lose_the_create(
-        httpx.Response(200, json={"posts": [_just_created(status="published")]})
-    )
+    _lose_the_create(status="published")
 
     result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
 
@@ -450,18 +448,9 @@ async def test_a_slow_publish_that_just_finished_returns_its_result():
 
 
 @respx.mock
-@pytest.mark.parametrize(
-    "listing",
-    [
-        httpx.Response(200, json={"posts": []}),
-        httpx.Response(200, json={"posts": [_just_created(seconds_ago=300)]}),
-        httpx.Response(200, json={"posts": [{**POST, "createdAt": None}]}),
-        httpx.Response(500, json={}),
-    ],
-    ids=["none", "older post with the same text", "no date", "lookup fails"],
-)
-async def test_a_lost_create_it_cannot_find_says_exactly_where_to_look(listing):
-    create = _lose_the_create(listing)
+@pytest.mark.parametrize("saved", [{}, {"externalId": "another-post"}])
+async def test_a_lost_create_it_cannot_find_says_exactly_where_to_look(saved):
+    sent = _lose_the_create(**saved)
 
     result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
 
@@ -469,14 +458,24 @@ async def test_a_lost_create_it_cannot_find_says_exactly_where_to_look(listing):
     assert result.is_error
     assert "Do not send it again before checking" in text
     assert "list_posts with one of its account ids and status published" in text
-    assert create.call_count == 1
+    assert len(sent) == 1
+
+
+@respx.mock
+async def test_every_create_carries_its_own_id():
+    sent = _lose_the_create()
+
+    await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+    first = sent.pop()["externalId"]
+    await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert first.startswith("chatgpt-")
+    assert sent[0]["externalId"] != first
 
 
 @respx.mock
 async def test_a_lost_schedule_returns_the_saved_post():
-    _lose_the_create(
-        httpx.Response(200, json={"posts": [_just_created(status="scheduled")]})
-    )
+    _lose_the_create(status="scheduled")
 
     result = await _call(
         "schedule_post",
@@ -487,6 +486,25 @@ async def test_a_lost_schedule_returns_the_saved_post():
 
     assert not result.is_error
     assert result.content[0].text.startswith("Scheduled post post_1")
+
+
+@respx.mock
+async def test_a_publish_with_no_time_left_is_not_sent(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(chatgpt_server.time, "monotonic", lambda: now[0])
+
+    def slow_accounts(_request):
+        now[0] += 38
+        return httpx.Response(200, json=ACCOUNTS)
+
+    respx.get(f"{API}/v1/accounts").mock(side_effect=slow_accounts)
+    create = respx.post(f"{API}/v1/posts")
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_tw"])
+
+    assert result.is_error
+    assert "was not sent" in result.content[0].text
+    assert not create.called
 
 
 @respx.mock
@@ -573,8 +591,8 @@ async def test_slow_account_lookups_leave_the_publish_less_time(monkeypatch):
     )
 
     assert result.is_error
-    assert waits == [("POST", 26.0), ("GET", 5.0)]
-    assert now[0] - 1000.0 <= 55
+    assert waits == [("POST", 21.0), ("GET", 5.0)]
+    assert now[0] - 1000.0 <= 50
 
 
 @respx.mock
@@ -594,6 +612,7 @@ async def test_schedule_post_sends_utc_time_and_explicit_targets():
     )
     assert not result.is_error
     body = json.loads(create.calls[0].request.content)
+    assert body.pop("externalId").startswith("chatgpt-")
     assert body == {
         "content": "Hello",
         "platforms": [{"platform": "twitter", "accountId": "acc_tw"}],

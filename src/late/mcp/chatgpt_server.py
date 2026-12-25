@@ -14,8 +14,8 @@ from __future__ import annotations
 import os
 import time
 from contextvars import ContextVar
-from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
+from uuid import uuid4
 
 import httpx
 from fastmcp import FastMCP
@@ -94,17 +94,20 @@ API_BASE = (
     or os.getenv("LATE_BASE_URL")
     or "https://zernio.com/api"
 ).rstrip("/")
-# ChatGPT hangs up on a tool call after 60 s, so an answer has to leave before that.
-_CALL_BUDGET = 55.0
+# ChatGPT hangs up on a tool call after 60 s, and checking the sign-in can take 10 of them.
+_CALL_BUDGET = 50.0
 _FIND_CREATED_BUDGET = 5.0
 _CONNECT_TIMEOUT = 5.0
-_MIN_TIMEOUT = 1.0
+_MIN_READ_TIMEOUT = 1.0
+_MIN_WRITE_TIMEOUT = 10.0
 _call_deadline: ContextVar[float | None] = ContextVar(
     "chatgpt_call_deadline", default=None
 )
-_FIND_CREATED_WITHIN = timedelta(seconds=70)
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _NOT_SENT = "Zernio could not be reached, so nothing was sent. Try again in a moment."
+_NO_TIME_LEFT = (
+    "Zernio is answering slowly, so this step was not sent. Try again in a moment."
+)
 _READ_AGAIN = "Zernio did not answer in time. Try again in a moment."
 _CHECK_FIRST = (
     "The change was sent to Zernio but its answer did not arrive, so it may have been "
@@ -194,10 +197,12 @@ class CallDeadlineMiddleware(Middleware):
             _call_deadline.reset(token)
 
 
-def _request_timeout(keep_free: float) -> httpx.Timeout:
+def _request_timeout(method: str, keep_free: float) -> httpx.Timeout:
     deadline = _call_deadline.get()
     remaining = _CALL_BUDGET if deadline is None else deadline - time.monotonic()
-    seconds = max(_MIN_TIMEOUT, remaining - keep_free)
+    seconds = remaining - keep_free
+    if seconds < (_MIN_READ_TIMEOUT if method == "GET" else _MIN_WRITE_TIMEOUT):
+        raise ToolError(_NO_TIME_LEFT)
     return httpx.Timeout(seconds, connect=min(seconds, _CONNECT_TIMEOUT))
 
 
@@ -227,7 +232,7 @@ async def _api_with_status(
         "User-Agent": mcp_user_agent(),
     }
     async with httpx.AsyncClient(
-        base_url=API_BASE, timeout=_request_timeout(keep_free)
+        base_url=API_BASE, timeout=_request_timeout(method, keep_free)
     ) as client:
         try:
             response = await client.request(
@@ -636,56 +641,38 @@ async def publish_post_now(
 async def _create(
     body: dict[str, Any], *, media_urls: list[str] | None, title: str | None
 ) -> ToolResult:
+    own_id = f"chatgpt-{uuid4()}"
     try:
         data = await _api(
             "POST",
             "/v1/posts",
-            json=with_media_and_title(body, media_urls=media_urls, title=title),
+            json=with_media_and_title(
+                {**body, "externalId": own_id}, media_urls=media_urls, title=title
+            ),
             if_lost=_CREATED_NOT_FOUND,
             keep_free=_FIND_CREATED_BUDGET,
         )
     except LostAnswerError:
-        created = await _find_just_created(body)
+        created = await _find_created(own_id)
         if created is None:
             raise
         post = _shape_post(created, {})
-        note = _STILL_PUBLISHING if post.status == "publishing" else None
+        waits_to_publish = body.get("publishNow") and post.status == "scheduled"
+        publishing = post.status == "publishing" or waits_to_publish
+        note = _STILL_PUBLISHING if publishing else None
         return post_result(post, created_post_verb(post.status), note=note)
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     return post_result(post, created_post_verb(post.status))
 
 
-async def _find_just_created(body: dict[str, Any]) -> dict[str, Any] | None:
-    params = {
-        "accountId": body["platforms"][0]["accountId"],
-        "sortBy": "created-desc",
-        "page": 1,
-        "limit": 10,
-    }
+async def _find_created(own_id: str) -> dict[str, Any] | None:
     try:
-        data = await _api("GET", "/v1/posts", params=params)
+        data = await _api("GET", "/v1/posts", params={"externalId": own_id})
     except ToolError:
         return None
-    since = datetime.now(timezone.utc) - _FIND_CREATED_WITHIN
     return next(
-        (
-            post
-            for post in data.get("posts", [])
-            if (post.get("content") or "").strip() == body["content"].strip()
-            and _created_after(post, since)
-        ),
-        None,
+        (post for post in data["posts"] if post.get("externalId") == own_id), None
     )
-
-
-def _created_after(post: dict[str, Any], since: datetime) -> bool:
-    try:
-        created = datetime.fromisoformat(
-            str(post.get("createdAt")).replace("Z", "+00:00")
-        )
-        return created >= since
-    except (TypeError, ValueError):
-        return False
 
 
 async def _unpublished_post(post_id: str, action: str) -> dict[str, Any]:
