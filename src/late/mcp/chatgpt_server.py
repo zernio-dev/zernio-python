@@ -89,7 +89,25 @@ API_BASE = (
     or os.getenv("LATE_BASE_URL")
     or "https://zernio.com/api"
 ).rstrip("/")
-_TIMEOUT = 60.0
+# ChatGPT hangs up on a tool call after 60 s, so an answer has to leave before that.
+_TIMEOUT = 55.0
+_NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_NOT_SENT = "Zernio could not be reached, so nothing was sent. Try again in a moment."
+_READ_AGAIN = "Zernio did not answer in time. Try again in a moment."
+_CHECK_FIRST = (
+    "The change was sent to Zernio but its answer did not arrive, so it may have been "
+    "applied. Read the post with get_post before sending it again."
+)
+_CHECK_NEW_POST_FIRST = (
+    "The post was sent to Zernio but its answer did not arrive, so it was probably saved. "
+    "Do not send it again: look for it with list_posts first."
+)
+_STILL_PUBLISHING = (
+    "Zernio is probably still publishing this post: it was sent, but publishing takes "
+    "longer than this call can wait, which is normal for videos. Do not publish it again, "
+    "that can post it twice. Wait a minute, find it with list_posts and read its result "
+    "with get_post."
+)
 _ACCOUNTS_PAGE_SIZE = 100
 _ACCOUNT_LOOKUP_LIMIT = 25
 _USERNAMES_PAGE_SIZE = 500
@@ -137,8 +155,23 @@ def _error_message(response: httpx.Response) -> str:
     return str(message)[:500]
 
 
+def _lost_answer_message(
+    exc: httpx.TransportError, method: str, if_lost: str | None
+) -> str:
+    if isinstance(exc, _NEVER_SENT_ERRORS):
+        return _NOT_SENT
+    if method == "GET":
+        return _READ_AGAIN
+    return if_lost or _CHECK_FIRST
+
+
 async def _api_with_status(
-    method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
+    method: str,
+    path: str,
+    *,
+    params: dict[str, Any] | None = None,
+    json: Any = None,
+    if_lost: str | None = None,
 ) -> tuple[int, Any]:
     bearer = _bearer()
     headers = {
@@ -147,9 +180,12 @@ async def _api_with_status(
         "User-Agent": mcp_user_agent(),
     }
     async with httpx.AsyncClient(base_url=API_BASE, timeout=_TIMEOUT) as client:
-        response = await client.request(
-            method, path, params=params, json=json, headers=headers
-        )
+        try:
+            response = await client.request(
+                method, path, params=params, json=json, headers=headers
+            )
+        except httpx.TransportError as exc:
+            raise ToolError(_lost_answer_message(exc, method, if_lost)) from exc
     if response.status_code == 401:
         forget_rejected_token(bearer)
     if response.status_code == 429:
@@ -167,9 +203,16 @@ async def _api_with_status(
 
 
 async def _api(
-    method: str, path: str, *, params: dict[str, Any] | None = None, json: Any = None
+    method: str,
+    path: str,
+    *,
+    params: dict[str, Any] | None = None,
+    json: Any = None,
+    if_lost: str | None = None,
 ) -> Any:
-    _, data = await _api_with_status(method, path, params=params, json=json)
+    _, data = await _api_with_status(
+        method, path, params=params, json=json, if_lost=if_lost
+    )
     return data
 
 
@@ -445,7 +488,7 @@ async def validate_post(
     items = media_items_of(media_urls)
     if items:
         body["mediaItems"] = items
-    data = await _api("POST", "/v1/tools/validate/post", json=body)
+    data = await _api("POST", "/v1/tools/validate/post", json=body, if_lost=_READ_AGAIN)
     issues = [
         ValidationIssue(
             platform=e.get("platform"),
@@ -546,6 +589,7 @@ async def _create(
         "POST",
         "/v1/posts",
         json=with_media_and_title(body, media_urls=media_urls, title=title),
+        if_lost=_STILL_PUBLISHING if body.get("publishNow") else _CHECK_NEW_POST_FIRST,
     )
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     return post_result(post, created_post_verb(post.status))
@@ -616,7 +660,9 @@ async def cancel_scheduled_post(
 async def retry_failed_post(
     post_id: str = Field(description="Zernio post id of a failed post"),
 ) -> ToolResult:
-    status_code, data = await _api_with_status("POST", f"/v1/posts/{post_id}/retry")
+    status_code, data = await _api_with_status(
+        "POST", f"/v1/posts/{post_id}/retry", if_lost=_STILL_PUBLISHING
+    )
     post = _shape_post(data["post"], await _usernames([data["post"]]))
     message = data.get("message")
     message_text = str(message).strip() if message else ""

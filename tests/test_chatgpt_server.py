@@ -396,6 +396,91 @@ async def test_publish_post_now_derives_summary_verb_from_api_status():
 
 
 @respx.mock
+@pytest.mark.parametrize("lost", [httpx.ReadTimeout(""), httpx.ReadError("")])
+async def test_publish_post_now_without_an_answer_says_not_to_publish_again(lost):
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    create = respx.post(f"{API}/v1/posts").mock(side_effect=lost)
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_ig"])
+
+    text = result.content[0].text
+    assert result.is_error
+    assert "probably still publishing" in text
+    assert "Do not publish it again" in text
+    assert "list_posts" in text
+    assert create.call_count == 1
+
+
+@respx.mock
+async def test_schedule_post_without_an_answer_says_the_post_was_probably_saved():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(side_effect=httpx.ReadTimeout(""))
+
+    result = await _call(
+        "schedule_post",
+        content="Hello",
+        account_ids=["acc_ig"],
+        scheduled_for="2030-01-01T09:00:00Z",
+    )
+
+    assert result.is_error
+    assert "probably saved" in result.content[0].text
+    assert "publishing" not in result.content[0].text
+
+
+@respx.mock
+async def test_a_call_that_never_left_says_nothing_was_sent():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+    respx.post(f"{API}/v1/posts").mock(side_effect=httpx.ConnectTimeout(""))
+
+    result = await _call("publish_post_now", content="Hello", account_ids=["acc_ig"])
+
+    assert result.is_error
+    assert "nothing was sent" in result.content[0].text
+
+
+@respx.mock
+async def test_a_lost_retry_says_not_to_publish_again_and_a_lost_edit_to_check():
+    respx.post(f"{API}/v1/posts/post_1/retry").mock(side_effect=httpx.ReadTimeout(""))
+    respx.get(f"{API}/v1/posts/post_1").mock(
+        return_value=httpx.Response(200, json={"post": POST})
+    )
+    respx.put(f"{API}/v1/posts/post_1").mock(side_effect=httpx.ReadTimeout(""))
+
+    retried = await _call("retry_failed_post", post_id="post_1")
+    edited = await _call("update_scheduled_post", post_id="post_1", content="Bye")
+
+    assert "Do not publish it again" in retried.content[0].text
+    assert "may have been applied" in edited.content[0].text
+
+
+@respx.mock
+async def test_a_lost_read_or_check_is_simply_tried_again():
+    respx.get(f"{API}/v1/posts/post_1").mock(side_effect=httpx.ReadTimeout(""))
+    respx.post(f"{API}/v1/tools/validate/post").mock(side_effect=httpx.ReadTimeout(""))
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json=ACCOUNTS)
+    )
+
+    read = await _call("get_post", post_id="post_1")
+    checked = await _call("validate_post", content="Hello", account_ids=["acc_ig"])
+
+    for result in (read, checked):
+        assert result.is_error
+        assert "Try again in a moment" in result.content[0].text
+
+
+def test_the_answer_leaves_before_chatgpt_hangs_up():
+    assert chatgpt_server._TIMEOUT <= 55
+
+
+@respx.mock
 async def test_schedule_post_sends_utc_time_and_explicit_targets():
     respx.get(f"{API}/v1/accounts").mock(
         return_value=httpx.Response(200, json=ACCOUNTS)
