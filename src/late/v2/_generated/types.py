@@ -6910,6 +6910,13 @@ class ManagedAdsPagePendingWebhookDataPageNextActionOption1Option4(
     fallbackUrl: Required[str]
 
 
+class ManagedAdsPagePendingWebhookDataPageLinkedinApproval(TypedDict, total=False):
+    type: Required[Literal["approve_linkedin_page"]]
+    url: Required[str]
+    memberName: Required[str]
+    instructions: Required[str]
+
+
 class ManagedAdsPagePendingWebhookDataPage(TypedDict, total=False):
     status: Required[Literal["pending", "approved", "failed"]]
     pageId: Required[str]
@@ -6925,6 +6932,7 @@ class ManagedAdsPagePendingWebhookDataPage(TypedDict, total=False):
         | ManagedAdsPagePendingWebhookDataPageNextActionOption1Option4
         | None
     ]
+    linkedinApproval: ManagedAdsPagePendingWebhookDataPageLinkedinApproval
     failureReason: Required[str | None]
     approvedAt: Required[str | None]
     pickedAutomatically: Required[bool]
@@ -6936,6 +6944,7 @@ class ManagedAdsPagePendingWebhookData(TypedDict, total=False):
             "page_facebook_permission_required",
             "page_portfolio_required",
             "page_business_settings_approval_required",
+            "page_linkedin_approval_required",
         ]
     ]
     page: Required[ManagedAdsPagePendingWebhookDataPage]
@@ -8363,6 +8372,35 @@ class ManagedAdsCapabilities(TypedDict, total=False):
     checkedChanges: Required[list[str]]
 
 
+class ManagedAdAccountPagePageConnectionLinkedinApproval(TypedDict, total=False):
+    type: Required[Literal["approve_linkedin_page"]]
+    url: Required[str]
+    memberName: Required[str]
+    instructions: Required[str]
+
+
+class ManagedAdAccountPagePageConnection(TypedDict, total=False):
+    status: Required[Literal["none", "pending", "approved", "failed"]]
+    pageId: Required[str | None]
+    instagramAccountId: Required[str | None]
+    waitingFor: Required[
+        Literal["facebook_permission", "business_settings_approval", "page_portfolio"]
+        | None
+    ]
+    nextAction: Required[
+        OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option1
+        | OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option2
+        | OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option3
+        | OpenedManagedAdAccountOption1AccountPageConnectionNextActionOption1Option4
+        | None
+    ]
+    failureReason: Required[str | None]
+    approvedAt: Required[str | None]
+    checkedAt: Required[str | None]
+    pickedAutomatically: Required[bool]
+    linkedinApproval: ManagedAdAccountPagePageConnectionLinkedinApproval
+
+
 class ManagedAdAccountPageCandidatesItem(TypedDict, total=False):
     pageId: Required[str]
     name: Required[str | None]
@@ -8370,7 +8408,7 @@ class ManagedAdAccountPageCandidatesItem(TypedDict, total=False):
 
 
 class ManagedAdAccountPage(TypedDict, total=False):
-    pageConnection: Required[OpenedManagedAdAccountOption1AccountPageConnection]
+    pageConnection: Required[ManagedAdAccountPagePageConnection]
     candidates: Required[list[ManagedAdAccountPageCandidatesItem]]
     suggestedPageId: Required[str | None]
 
@@ -48668,6 +48706,8 @@ __all__ = [
     "ManagedAdAccountPage",
     "ManagedAdAccountPageCandidatesItem",
     "ManagedAdAccountPageConnection",
+    "ManagedAdAccountPagePageConnection",
+    "ManagedAdAccountPagePageConnectionLinkedinApproval",
     "ManagedAdAccountResource",
     "ManagedAdAccountStopDeliveryJob",
     "ManagedAdAccountStopDeliveryStartedJob",
@@ -48748,6 +48788,7 @@ __all__ = [
     "ManagedAdsPagePendingWebhook",
     "ManagedAdsPagePendingWebhookData",
     "ManagedAdsPagePendingWebhookDataPage",
+    "ManagedAdsPagePendingWebhookDataPageLinkedinApproval",
     "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option1",
     "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option2",
     "ManagedAdsPagePendingWebhookDataPageNextActionOption1Option3",
