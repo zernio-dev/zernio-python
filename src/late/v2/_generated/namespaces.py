@@ -10722,6 +10722,71 @@ class CalendarEventsNamespace:
         )
 
 
+class AppStoreNamespace:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def get_app_store_listing(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAppStoreListingResponse:
+        return cast(
+            "t.GetAppStoreListingResponse",
+            self._transport.send(
+                operation_id="getAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_listing(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAppStoreListingResponse:
+        return cast(
+            "t.GetAppStoreListingResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def update_app_store_listing(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.UpdateAppStoreListingBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreListingResponse:
+        return cast(
+            "t.UpdateAppStoreListingResponse",
+            self._transport.send(
+                operation_id="updateAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_listing(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.UpdateAppStoreListingBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreListingResponse:
+        return cast(
+            "t.UpdateAppStoreListingResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+
 class GoogleBusinessNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
@@ -47289,6 +47354,7 @@ class V2Namespaces:
         self.files = FilesNamespace(transport)
         self.calendars = CalendarsNamespace(transport)
         self.calendar_events = CalendarEventsNamespace(transport)
+        self.app_store = AppStoreNamespace(transport)
         self.google_business = GoogleBusinessNamespace(transport)
         self.ads = AdsNamespace(transport)
         self.metrics = MetricsNamespace(transport)

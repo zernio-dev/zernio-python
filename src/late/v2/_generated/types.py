@@ -4154,6 +4154,34 @@ class CalendarEvent(TypedDict, total=False):
     updatedAt: Required[str | None]
 
 
+class AppStoreListingLiveOption1TextsItem(TypedDict, total=False):
+    locale: Required[str]
+    description: Required[str | None]
+    keywords: Required[str | None]
+    promotionalText: Required[str | None]
+    whatsNew: Required[str | None]
+
+
+class AppStoreListingLiveOption1(TypedDict, total=False):
+    versionString: Required[str]
+    state: Required[str]
+    texts: Required[list[AppStoreListingLiveOption1TextsItem]]
+
+
+class AppStoreListingNamesItem(TypedDict, total=False):
+    locale: Required[str]
+    name: Required[str | None]
+    subtitle: Required[str | None]
+
+
+class AppStoreListing(TypedDict, total=False):
+    appId: Required[str]
+    live: Required[AppStoreListingLiveOption1 | None]
+    editable: Required[AppStoreListingLiveOption1 | None]
+    names: Required[list[AppStoreListingNamesItem]]
+    namesEditable: Required[bool]
+
+
 class GoogleBusinessLocationDetails(TypedDict, total=False):
     locationId: Required[str]
     fetchedAt: Required[str]
@@ -27820,6 +27848,16 @@ class CreateCalendarEventRsvpBody(TypedDict, total=False):
     sendResponse: bool
 
 
+class UpdateAppStoreListingBody(TypedDict, total=False):
+    locale: Required[str]
+    name: str
+    subtitle: str
+    promotionalText: str
+    description: str
+    keywords: str
+    whatsNew: str
+
+
 class GetGoogleBusinessLocationQuery(TypedDict, total=False):
     fields: str
     refresh: bool
@@ -42844,6 +42882,8 @@ DeleteCalendarEventResponse: TypeAlias = DeletedResource
 ListCalendarEventInstancesResponse: TypeAlias = ListCalendarEventsResponse
 ListCalendarEventInstancesItem: TypeAlias = CalendarEvent
 CreateCalendarEventRsvpResponse: TypeAlias = CalendarEvent
+GetAppStoreListingResponse: TypeAlias = AppStoreListing
+UpdateAppStoreListingResponse: TypeAlias = AppStoreListing
 GetGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 UpdateGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 ListGoogleBusinessMediaQuery: TypeAlias = ListOAuthAppsQuery
@@ -44821,6 +44861,10 @@ __all__ = [
     "AppMetricsChurnMonthsItem",
     "AppMetricsDaysItem",
     "AppMetricsMrr",
+    "AppStoreListing",
+    "AppStoreListingLiveOption1",
+    "AppStoreListingLiveOption1TextsItem",
+    "AppStoreListingNamesItem",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
     "AppleAdsBudgetOrder",
@@ -47168,6 +47212,7 @@ __all__ = [
     "GetApiKeyResponse",
     "GetAppMetricsQuery",
     "GetAppMetricsResponse",
+    "GetAppStoreListingResponse",
     "GetAssetGroupResponse",
     "GetAudienceResponse",
     "GetAudienceSyncResponse",
@@ -49816,6 +49861,8 @@ __all__ = [
     "UpdateAiProviderResponse",
     "UpdateAiProvidersBody",
     "UpdateAiProvidersResponse",
+    "UpdateAppStoreListingBody",
+    "UpdateAppStoreListingResponse",
     "UpdateAssetGroupBody",
     "UpdateAssetGroupListingGroupFiltersBody",
     "UpdateAssetGroupListingGroupFiltersQuery",
