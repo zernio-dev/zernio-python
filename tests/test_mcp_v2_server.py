@@ -251,6 +251,36 @@ async def test_a_write_whose_answer_was_lost_is_never_resent():
     assert "may have been applied" in _text(result)
 
 
+@pytest.mark.parametrize(
+    "operation_id,path",
+    [
+        ("startAutomationManualRun", "manual-runs"),
+        ("startAutomationRun", "run"),
+    ],
+)
+@pytest.mark.parametrize(
+    "lost", [httpx.ReadTimeout("slow"), httpx.ReadError("dropped")]
+)
+@respx.mock
+async def test_a_run_start_whose_answer_was_lost_is_not_resent_and_points_to_the_runs(
+    operation_id, path, lost
+):
+    route = respx.post(f"{API}/automations/a1/{path}").mock(side_effect=lost)
+    result = await _call(
+        "call_operation",
+        {
+            "operation_id": operation_id,
+            "arguments": {"automationId": "a1", "body": {"conversationId": "c1"}},
+        },
+    )
+    assert result.is_error
+    assert route.call_count == 1
+    assert "may have started" in _text(result)
+    assert "list_automation_runs" in _text(result)
+    assert "idempotencyKey" not in _text(result)
+    assert '"retryable":false' in _text(result).replace(" ", "")
+
+
 @respx.mock
 async def test_a_write_that_never_reached_the_api_is_resent():
     route = respx.patch(f"{API}/posts/p1").mock(
