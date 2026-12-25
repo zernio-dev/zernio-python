@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261225.41436"
+  version: "1.20261225.54510"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -88675,6 +88675,7 @@ paths:
         Create a new message template. Supports two modes:
 
         Custom template: Provide components with your own content. Submitted to Meta for review (can take up to 24h).
+        Meta refuses a text that starts or ends with a variable such as {{1}}, or that has too many variables for its length.
 
         Library template: Provide library_template_name instead of components to use a pre-built template
         from Meta's template library. Library templates are pre-approved (no review wait). You can optionally
@@ -88772,7 +88773,7 @@ paths:
                       example:
                         header_handle: ["https://example.com/header.jpg"]
                     - type: "body"
-                      text: "Your order {{1}} has been confirmed. Expected delivery: {{2}}"
+                      text: "Your order {{1}} has been confirmed. It should arrive on {{2}}, and we will message you when it ships."
                       example:
                         body_text: [["ORD-12345", "March 31"]]
                     - type: "footer"
@@ -88985,7 +88986,7 @@ paths:
               language: "es"
               components:
                 - type: "body"
-                  text: "Actualizado: tu pedido {{1}} está confirmado. Entrega el {{2}}"
+                  text: "Actualizado: tu pedido {{1}} está confirmado. Llega el {{2}} y te avisaremos cuando salga."
                   example:
                     body_text: [["ORD-12345", "1 de abril"]]
                 - type: "buttons"
