@@ -39,8 +39,10 @@ MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT_SECONDS = 10.0
 _REPLAY_SAFE_RETRIED_STATUSES = frozenset({429, 503})
 _NEVER_SENT_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
-# The API frees an unanswered key after a few minutes, so a retry would start a second run.
-_RUN_STARTS = frozenset({"startAutomationRun", "startAutomationManualRun"})
+_CHECK_RUNS_FIRST = (
+    "Check the automation's runs with list_automation_runs before starting another, "
+    "or the person may get the messages twice."
+)
 _JOB_LOCATION = re.compile(r"/jobs/([^/?#]+)/?(?:[?#]|$)")
 _TEXT_CONTENT_TYPES = ("application/json", "+json", "text/")
 _ERROR_FIELDS = (
@@ -124,7 +126,7 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
         headers=headers,
         body=arguments.get(BODY_ARGUMENT),
         idempotency_key=idempotency_key,
-        starts_run=operation.operation_id in _RUN_STARTS,
+        starts_run=operation.starts_run,
     )
 
 
@@ -243,8 +245,7 @@ def _lost_answer_message(exc: httpx.TransportError, request: PreparedRequest) ->
     if request.starts_run:
         return (
             f"The run may have started: the request was sent but its answer did not arrive ({failure}). "
-            "Long runs answer late and keep going. Check the automation's runs with list_automation_runs "
-            "before starting another, or the person may get the messages twice."
+            f"Long runs answer late and keep going. {_CHECK_RUNS_FIRST}"
         )
     if request.idempotency_key is not None:
         return (
@@ -357,6 +358,8 @@ def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonOb
     if response.status_code == 429:
         retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
         answer["next"] = wait_hint(retry_after)
+    elif request.starts_run and error.get("retryable") is True:
+        answer["next"] = _CHECK_RUNS_FIRST
     elif request.idempotency_key is not None and error.get("retryable") is True:
         answer["next"] = f"Retry with idempotencyKey {request.idempotency_key}."
     return answer

@@ -282,6 +282,45 @@ async def test_a_run_start_whose_answer_was_lost_is_not_resent_and_points_to_the
 
 
 @respx.mock
+async def test_a_keyed_write_whose_answer_was_lost_is_resent_with_the_same_key():
+    route = respx.post(f"{API}/media/uploads").mock(
+        side_effect=[
+            httpx.ReadError("dropped"),
+            httpx.Response(201, json={"id": "up_1"}),
+        ]
+    )
+    _, sleep = _recording_sleep()
+    request = execute.prepare_request(
+        SPEC.operations["createMediaUpload"],
+        {"body": {"filename": "a.png", "contentType": "image/png"}},
+    )
+    response = await execute.send(request, bearer="sk_test", sleep=sleep)
+    assert response.status_code == 201
+    keys = {call.request.headers["Idempotency-Key"] for call in route.calls}
+    assert keys == {request.idempotency_key}
+
+
+@pytest.mark.parametrize(
+    "operation_id,arguments,expected",
+    [
+        ("startAutomationManualRun", {"automationId": "a1"}, "list_automation_runs"),
+        ("createMediaUpload", {}, "Retry with idempotencyKey k1."),
+    ],
+)
+def test_a_conflict_on_an_open_key_points_a_run_start_to_the_runs(
+    operation_id, arguments, expected
+):
+    request = execute.prepare_request(
+        SPEC.operations[operation_id],
+        {**arguments, "idempotencyKey": "k1", "body": {}},
+    )
+    conflict = httpx.Response(
+        409, json={"error": {"code": "idempotency_conflict", "retryable": True}}
+    )
+    assert expected in execute.error_envelope(conflict, request)["next"]
+
+
+@respx.mock
 async def test_a_write_that_never_reached_the_api_is_resent():
     route = respx.patch(f"{API}/posts/p1").mock(
         side_effect=[httpx.ConnectError("refused"), httpx.Response(200, json={})]

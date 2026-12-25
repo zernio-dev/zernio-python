@@ -19,6 +19,8 @@ SNAPSHOT_SOURCE = "snapshot"
 _FETCH_TIMEOUT_SECONDS = 10.0
 _HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 _JSON_CONTENT = "application/json"
+# A run can outlive its request, and a retry after a lost answer can start a second one.
+_RUN_STARTS = frozenset({"startAutomationRun", "startAutomationManualRun"})
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +49,10 @@ class Operation:
     @property
     def needs_idempotency_key(self) -> bool:
         return self.idempotency == "required"
+
+    @property
+    def starts_run(self) -> bool:
+        return self.operation_id in _RUN_STARTS
 
 
 @dataclass(frozen=True)
