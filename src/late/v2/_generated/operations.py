@@ -673,22 +673,6 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/calendars/events/{eventId}/rsvps",
         idempotency_required=True,
     ),
-    "getAppStoreListing": OperationSpec(
-        method="GET", path="/accounts/{accountId}/apps/{appId}/listing"
-    ),
-    "updateAppStoreListing": OperationSpec(
-        method="PATCH", path="/accounts/{accountId}/apps/{appId}/listing"
-    ),
-    "getAppStoreListingMedia": OperationSpec(
-        method="GET", path="/accounts/{accountId}/apps/{appId}/listing/media"
-    ),
-    "listAppStoreProductPageTests": OperationSpec(
-        method="GET", path="/accounts/{accountId}/apps/{appId}/product-page-tests"
-    ),
-    "getAppStoreProductPageTest": OperationSpec(
-        method="GET",
-        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}",
-    ),
     "getGoogleBusinessLocation": OperationSpec(
         method="GET", path="/accounts/{accountId}/locations/{locationId}"
     ),

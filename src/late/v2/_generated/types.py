@@ -4155,145 +4155,6 @@ class CalendarEvent(TypedDict, total=False):
     updatedAt: Required[str | None]
 
 
-class AppStoreListingLiveOption1TextsItem(TypedDict, total=False):
-    locale: Required[str]
-    description: Required[str | None]
-    keywords: Required[str | None]
-    promotionalText: Required[str | None]
-    whatsNew: Required[str | None]
-
-
-class AppStoreListingLiveOption1(TypedDict, total=False):
-    versionString: Required[str]
-    state: Required[str]
-    texts: Required[list[AppStoreListingLiveOption1TextsItem]]
-
-
-class AppStoreListingNamesItem(TypedDict, total=False):
-    locale: Required[str]
-    name: Required[str | None]
-    subtitle: Required[str | None]
-
-
-class AppStoreListing(TypedDict, total=False):
-    appId: Required[str]
-    live: Required[AppStoreListingLiveOption1 | None]
-    editable: Required[AppStoreListingLiveOption1 | None]
-    names: Required[list[AppStoreListingNamesItem]]
-    namesEditable: Required[bool]
-
-
-class AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItemScreenshotsItem(
-    TypedDict, total=False
-):
-    fileName: Required[str | None]
-    url: Required[str | None]
-    width: Required[int | None]
-    height: Required[int | None]
-    state: Required[str | None]
-
-
-class AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItem(
-    TypedDict, total=False
-):
-    displayType: Required[str]
-    screenshots: Required[
-        list[
-            AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItemScreenshotsItem
-        ]
-    ]
-
-
-class AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItemPreviewsItem(
-    TypedDict, total=False
-):
-    fileName: Required[str | None]
-    videoUrl: Required[str | None]
-    mimeType: Required[str | None]
-    previewFrameTimeCode: Required[str | None]
-    posterUrl: Required[str | None]
-    state: Required[str | None]
-
-
-class AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItem(
-    TypedDict, total=False
-):
-    previewType: Required[str]
-    previews: Required[
-        list[AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItemPreviewsItem]
-    ]
-
-
-class AppStoreListingMediaVersionOption1LocalesItem(TypedDict, total=False):
-    locale: Required[str]
-    screenshotSets: Required[
-        list[AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItem]
-    ]
-    previewSets: Required[
-        list[AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItem]
-    ]
-
-
-class AppStoreListingMediaVersionOption1(TypedDict, total=False):
-    versionString: Required[str]
-    state: Required[str]
-    locales: Required[list[AppStoreListingMediaVersionOption1LocalesItem]]
-
-
-class AppStoreListingMedia(TypedDict, total=False):
-    appId: Required[str]
-    version: Required[AppStoreListingMediaVersionOption1 | None]
-
-
-class AppStoreProductPageTestTreatmentsItem(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str]
-    appIconName: Required[str | None]
-    promotedAt: Required[str | None]
-
-
-class AppStoreProductPageTest(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str]
-    platform: Required[str | None]
-    state: Required[str]
-    trafficProportion: Required[float | None]
-    reviewRequired: Required[bool]
-    startDate: Required[str | None]
-    endDate: Required[str | None]
-    treatments: Required[list[AppStoreProductPageTestTreatmentsItem]]
-
-
-class AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem(
-    TypedDict, total=False
-):
-    locale: Required[str]
-    screenshotDisplayTypes: Required[list[str]]
-    previewTypes: Required[list[str]]
-
-
-class AppStoreProductPageTestWithLocalizationsTreatmentsItem(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str]
-    appIconName: Required[str | None]
-    promotedAt: Required[str | None]
-    localizations: Required[
-        list[AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem]
-    ]
-
-
-class AppStoreProductPageTestWithLocalizations(TypedDict, total=False):
-    id: Required[str]
-    name: Required[str]
-    platform: Required[str | None]
-    state: Required[str]
-    trafficProportion: Required[float | None]
-    reviewRequired: Required[bool]
-    startDate: Required[str | None]
-    endDate: Required[str | None]
-    treatments: Required[list[AppStoreProductPageTestWithLocalizationsTreatmentsItem]]
-
-
 class GoogleBusinessLocationDetails(TypedDict, total=False):
     locationId: Required[str]
     fetchedAt: Required[str]
@@ -28020,25 +27881,6 @@ class CreateCalendarEventRsvpBody(TypedDict, total=False):
     sendResponse: bool
 
 
-class UpdateAppStoreListingBody(TypedDict, total=False):
-    locale: Required[str]
-    name: str
-    subtitle: str
-    promotionalText: str
-    description: str
-    keywords: str
-    whatsNew: str
-
-
-class GetAppStoreListingMediaQuery(TypedDict, total=False):
-    version: Literal["live", "editable"]
-    locale: str
-
-
-class ListAppStoreProductPageTestsResponse(TypedDict, total=False):
-    data: Required[list[AppStoreProductPageTest]]
-
-
 class GetGoogleBusinessLocationQuery(TypedDict, total=False):
     fields: str
     refresh: bool
@@ -43064,10 +42906,6 @@ DeleteCalendarEventResponse: TypeAlias = DeletedResource
 ListCalendarEventInstancesResponse: TypeAlias = ListCalendarEventsResponse
 ListCalendarEventInstancesItem: TypeAlias = CalendarEvent
 CreateCalendarEventRsvpResponse: TypeAlias = CalendarEvent
-GetAppStoreListingResponse: TypeAlias = AppStoreListing
-UpdateAppStoreListingResponse: TypeAlias = AppStoreListing
-GetAppStoreListingMediaResponse: TypeAlias = AppStoreListingMedia
-GetAppStoreProductPageTestResponse: TypeAlias = AppStoreProductPageTestWithLocalizations
 GetGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 UpdateGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 ListGoogleBusinessMediaQuery: TypeAlias = ListOAuthAppsQuery
@@ -45045,22 +44883,6 @@ __all__ = [
     "AppMetricsChurnMonthsItem",
     "AppMetricsDaysItem",
     "AppMetricsMrr",
-    "AppStoreListing",
-    "AppStoreListingLiveOption1",
-    "AppStoreListingLiveOption1TextsItem",
-    "AppStoreListingMedia",
-    "AppStoreListingMediaVersionOption1",
-    "AppStoreListingMediaVersionOption1LocalesItem",
-    "AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItem",
-    "AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItemPreviewsItem",
-    "AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItem",
-    "AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItemScreenshotsItem",
-    "AppStoreListingNamesItem",
-    "AppStoreProductPageTest",
-    "AppStoreProductPageTestTreatmentsItem",
-    "AppStoreProductPageTestWithLocalizations",
-    "AppStoreProductPageTestWithLocalizationsTreatmentsItem",
-    "AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
     "AppleAdsBudgetOrder",
@@ -47410,10 +47232,6 @@ __all__ = [
     "GetApiKeyResponse",
     "GetAppMetricsQuery",
     "GetAppMetricsResponse",
-    "GetAppStoreListingMediaQuery",
-    "GetAppStoreListingMediaResponse",
-    "GetAppStoreListingResponse",
-    "GetAppStoreProductPageTestResponse",
     "GetAssetGroupResponse",
     "GetAudienceResponse",
     "GetAudienceSyncResponse",
@@ -48261,7 +48079,6 @@ __all__ = [
     "ListApiKeysItem",
     "ListApiKeysQuery",
     "ListApiKeysResponse",
-    "ListAppStoreProductPageTestsResponse",
     "ListAssetGroupsQuery",
     "ListAssetGroupsResponse",
     "ListAudienceSyncsItem",
@@ -50068,8 +49885,6 @@ __all__ = [
     "UpdateAiProviderResponse",
     "UpdateAiProvidersBody",
     "UpdateAiProvidersResponse",
-    "UpdateAppStoreListingBody",
-    "UpdateAppStoreListingResponse",
     "UpdateAssetGroupBody",
     "UpdateAssetGroupListingGroupFiltersBody",
     "UpdateAssetGroupListingGroupFiltersQuery",
