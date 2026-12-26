@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261226.143805"
+  version: "1.20261226.162146"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -131478,7 +131478,7 @@ paths:
         '503':
           x-summary: "Zernio or the platform could not take the events right now: send the same request again after Retry-After."
           description: |
-            Zernio or the destination platform could not take the events right now, for example LinkedIn's token-level rate limit (600 requests a minute, 300k a day per token) with nothing left to queue. Send the same request again after `Retry-After`; the platform dedupes on `eventId`.
+            Zernio or the destination platform could not take the events right now, for example LinkedIn's token-level rate limit (600 requests a minute, 300k a day per token) with nothing left to queue. Send the same request again after `Retry-After`: Zernio skips the events the destination already took.
           headers:
             Retry-After:
               schema: { type: integer, example: 30 }
@@ -132378,7 +132378,7 @@ paths:
         - `sourceUrl` keeps only its origin, path and attribution parameters (`utm_*`, `zrn`, `zcid`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `ttclid`, `twclid`, `msclkid`, `li_fat_id`, `epik`, `rdt_cid`, `oppref`, `aleid`, `alart`), each also under a `z`-prefixed copy such as `zgclid`.
         - Events sent with `testCode` are forwarded but not stored.
         - Sending an event again with the same `eventId` replaces the stored one.
-        - Keep `eventId` the same on every retry of an event, never a new random value per attempt: Zernio and the platforms dedupe on it, while `Idempotency-Key` only covers resending the same request. The source record's id (order, lead or payment id) is the simplest choice.
+        - Keep `eventId` the same on every retry of an event, never a new random value per attempt: Zernio skips a repeat with the same `eventName` within 48 hours, while `Idempotency-Key` only covers resending the same request. The source record's id (order, lead or payment id) is the simplest choice.
         - A stored `Purchase`, `Lead` or `QualifiedLead` tied to one of your campaigns (see `campaign` on each event) counts in `GET /v1/ads/campaign-results` and in ad rules as `sales` and `revenue`, `leads` or `qualified_leads`.
 
         ### Limits
