@@ -1258,19 +1258,19 @@ def register_generated_tools(mcp, _get_client):
     def accounts_delete_account(account_id: str, purge: bool = False) -> str:
         """Disconnect account
 
-        Disconnects and removes a connected account, and fires account.disconnected with disconnectionType intentional.
+        Disconnects an account. Disconnecting or deleting an Outlook parent account also disconnects its active shared mailboxes. Zernio deletes each mailbox's inbox history after its own one-hour grace period unless you reconnect that mailbox.
 
-        The account is kept for a 1h grace window, 7 days for a WhatsApp Business app number that Meta had already disconnected (after a phone move, for example). After that it is deleted permanently and its remaining scheduled posts are cancelled.
+        Disconnecting triggers `account.disconnected` with `disconnectionType` set to `intentional`. It clears stored access and refresh tokens, removes the account from groups and deletes imported posts and account statistics.
 
-        Reconnecting the same account within the grace window restores it with the same accountId and its scheduled posts. Posts that came due in the meantime then publish late, if their scheduled time is less than 7 days past.
+        Linked ad accounts with separate credentials also disconnect. Zernio can move ad records to another connection that still has access before deleting the remaining ad records for this account.
 
-        Repeating the call for an account already disconnected returns 404, the account stays in its grace window and the disconnect is not re-run. With `purge=true` the repeat deletes that account at once instead.
+        By default, Zernio keeps the connection and inbox for 1 hour, until `gracePeriodEndsAt`. Reconnect the same account on the same profile during this period to keep its `accountId` and pending posts. Overdue posts can still publish if less than 7 days late.
 
-        A WhatsApp Business app (coexistence) number is kept for 30 days with its synced chat history, because Meta shares a number's history only once. Connecting the same number again in the same workspace within that ...
+        For a WhatsApp Business app number, the grace period is 7 days if Meta already ...
 
         Args:
             account_id: (required)
-            purge: Delete the account and all its data now, including the chat history of a WhatsApp Business app number, instead of keeping it through the grace window. Only true or false is accepted."""
+            purge: Skip the grace period and delete the connection and inbox history, including WhatsApp chats. Workspace posts and some other data remain. Also applies during the grace period. Only true or false is accepted."""
         client = _get_client()
         try:
             response = client.accounts.delete_account(
