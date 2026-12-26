@@ -114,36 +114,16 @@ class Zernio(TrackingClient):
     Zernio API client for scheduling social media posts.
 
     Example:
-        >>> from late import Zernio, Platform
-        >>>
-        >>> # Initialize client (reads ZERNIO_API_KEY or LATE_API_KEY from env)
-        >>> client = Zernio()
-        >>>
-        >>> # Or pass the key explicitly
-        >>> client = Zernio(api_key="your_api_key")
-        >>>
-        >>> # List profiles
-        >>> profiles = client.profiles.list()
-        >>>
-        >>> # Create a post
-        >>> post = client.posts.create(
-        ...     content="Hello world!",
-        ...     platforms=[{"platform": Platform.TWITTER, "accountId": "..."}],
-        ...     scheduled_for="2024-12-25T10:00:00Z",
-        ... )
-        >>>
-        >>> # Inbox: list comments, conversations, reviews
-        >>> comments = client.comments.list_inbox_comments()
-        >>> conversations = client.inbox.list_inbox_conversations()
-        >>> reviews = client.reviews.list_inbox_reviews()
-        >>>
-        >>> # Send a conversion to every ad platform of the profile
-        >>> event_id = client.track("Purchase", value=49.9, currency="EUR",
-        ...                         user={"email": "ana@example.com"})
-        >>>
-        >>> # Async usage
-        >>> async with Zernio(api_key="...") as client:
-        ...     posts = await client.posts.alist()
+        >>> from zernio import Zernio
+        >>> client = Zernio()  # Reads ZERNIO_API_KEY
+        >>> page = client.v2.accounts.list_accounts(query={"limit": 20})
+        >>> for account in page["data"]:
+        ...     print(account["platform"], account["id"])
+        >>> posts = client.v2.posts.list_posts(query={"status": "scheduled"})
+        >>> conversations = client.v2.conversations.list_conversations()
+        >>> reviews = client.v2.reviews.list_reviews()
+        >>> async with Zernio() as client:
+        ...     posts = await client.v2.posts.alist_posts()
     """
 
     def __init__(

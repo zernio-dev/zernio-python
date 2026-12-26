@@ -4,29 +4,29 @@ AI Content Generation example.
 This example demonstrates:
 - Using the ContentGenerator with OpenAI
 - Generating platform-specific content
-- Combining AI generation with Late scheduling
+- Combining AI generation with Zernio scheduling
 """
 
 import asyncio
 import os
 
-from late import Late
+from zernio import Zernio
 from late.ai import ContentGenerator, GenerateRequest
 
 
 async def main() -> None:
-    late_key = os.getenv("LATE_API_KEY")
+    zernio_key = os.getenv("ZERNIO_API_KEY")
     openai_key = os.getenv("OPENAI_API_KEY")
 
-    if not late_key:
-        print("Set LATE_API_KEY environment variable")
+    if not zernio_key:
+        print("Set ZERNIO_API_KEY environment variable")
         return
 
     if not openai_key:
         print("Set OPENAI_API_KEY for AI generation")
-        print("(Showing Late-only examples instead)\n")
+        print("(Showing Zernio-only examples instead)\n")
 
-    client = Late(api_key=late_key)
+    client = Zernio(api_key=zernio_key)
 
     # If OpenAI key is available, generate content
     if openai_key:
@@ -59,13 +59,13 @@ async def main() -> None:
         )
         print(f"Twitter post: {post}")
 
-    # Show how to combine with Late
+    # Show how to combine with Zernio
     print("\n=== Available Accounts ===")
-    accounts = client.accounts.list()
-    for acc in accounts.get("accounts", []):
+    accounts = client.v2.accounts.list_accounts()
+    for acc in accounts.get("data", []):
         print(f"  - {acc['platform']}: {acc.get('username', 'N/A')}")
 
-    print("\n(Combine AI generation with client.posts.create() to schedule)")
+    print("\n(Combine AI generation with client.v2.posts.create_post(body=...) to schedule)")
 
 
 if __name__ == "__main__":

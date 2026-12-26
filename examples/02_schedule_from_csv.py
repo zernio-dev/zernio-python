@@ -1,5 +1,5 @@
 """
-Schedule posts from a CSV file.
+Legacy v1 CSV pipeline. For new code, use client.v2.posts.create_post_job with a CSV import.
 
 This example demonstrates:
 - Using the CSVSchedulerPipeline

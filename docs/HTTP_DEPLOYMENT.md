@@ -4,7 +4,7 @@
 
 The Zernio MCP server can be deployed over HTTP, allowing remote access from any MCP client. Each user provides their own Zernio API key when connecting.
 
-The server's primary transport is **Streamable HTTP** (`POST /mcp`), the modern MCP transport supported by all current clients. Each request/response is self-contained (with optional chunked streaming), so it survives proxies and bridges that drop idle connections. The legacy SSE transport (`GET /sse` + `POST /messages/`) is retired and answers 410 with the `/mcp` URL. `/sse` still serves Streamable HTTP, so clients that saved the old URL and speak Streamable HTTP there keep working.
+For API v2, use **Streamable HTTP** (`POST /v2/mcp`), the modern MCP transport supported by all current clients. Each request/response is self-contained (with optional chunked streaming), so it survives proxies and bridges that drop idle connections. The legacy SSE transport (`GET /sse` + `POST /messages/`) is retired and answers 410 with the `/mcp` URL. `/sse` still serves Streamable HTTP, so clients that saved the old URL and speak Streamable HTTP there keep working.
 
 ## Quick Start
 
@@ -31,7 +31,7 @@ curl http://localhost:8080/
 # Streamable HTTP endpoint (requires your Zernio API key)
 curl -H "Authorization: Bearer your_zernio_api_key" \
      -H "Accept: application/json, text/event-stream" \
-     -X POST http://localhost:8080/mcp \
+     -X POST http://localhost:8080/v2/mcp \
      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
@@ -86,7 +86,7 @@ Every tool call on the HTTP server prints one JSON line to stdout, whatever `SEN
 
 ```bash
 # Add the MCP server using the modern Streamable HTTP transport
-claude mcp add --transport http zernio https://your-app.railway.app/mcp \
+claude mcp add --transport http zernio https://your-app.railway.app/v2/mcp \
   --header "Authorization: Bearer your_zernio_api_key_here"
 ```
 
@@ -94,7 +94,7 @@ Configuration in MCP settings:
 ```json
 {
   "zernio": {
-    "url": "https://your-app.railway.app/mcp",
+    "url": "https://your-app.railway.app/v2/mcp",
     "headers": {
       "Authorization": "Bearer your_zernio_api_key_here"
     }
@@ -112,7 +112,7 @@ headers = {
 }
 
 async with streamablehttp_client(
-    "https://your-app.railway.app/mcp",
+    "https://your-app.railway.app/v2/mcp",
     headers=headers,
 ) as (read, write, _):
     # Use MCP client
@@ -131,7 +131,7 @@ Example (Streamable HTTP):
 ```bash
 curl -H "Authorization: Bearer sk_your_api_key_here" \
      -H "Accept: application/json, text/event-stream" \
-     -X POST https://your-app.railway.app/mcp \
+     -X POST https://your-app.railway.app/v2/mcp \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
@@ -146,7 +146,7 @@ The server is an OAuth 2.0 **resource server** (FastMCP's resource-server model)
 - No shared credentials or server-wide API keys
 - Browser requests are checked against an Origin allowlist for DNS-rebinding protection (extend with `MCP_ALLOWED_ORIGINS`)
 - Health check, server info, and OAuth discovery endpoints are public (no auth required)
-- The MCP endpoints (`/mcp`, `/sse`, `/chatgpt`, `/v2/mcp`) require authentication
+- The MCP endpoints (`/v2/mcp` and `/v2/chatgpt` for API v2, plus legacy `/mcp`, `/sse` and `/chatgpt`) require authentication
 
 ## Get Your Zernio API Key
 
