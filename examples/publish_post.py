@@ -1,51 +1,47 @@
 """
-Example: Publish a post with Late SDK.
+Example: Publish a post with Zernio SDK.
 """
 
-import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-from late import Late
+from zernio import Zernio
 
 
 def main() -> None:
-    client = Late(api_key=os.getenv("LATE_API_KEY", ""))
+    client = Zernio()
 
     # 1. Get your connected accounts
     print("Fetching accounts...")
-    accounts_response = client.accounts.list()
-    accounts = accounts_response.get("accounts", [])
+    accounts_response = client.v2.accounts.list_accounts(
+        query={"platform": "twitter", "status": "connected"}
+    )
+    accounts = [a for a in accounts_response["data"] if not a["needsReconnection"]]
 
     if not accounts:
-        print("No accounts connected. Connect an account at https://zernio.com")
+        print("No X accounts connected. Connect an account at https://zernio.com")
         return
 
     print(f"Found {len(accounts)} account(s):")
     for i, acc in enumerate(accounts):
-        print(f"  [{i}] {acc['platform']}: {acc.get('username', acc['_id'])}")
+        print(f"  [{i}] {acc['platform']}: {acc.get('username', acc['id'])}")
 
     # 2. Select first account
     account = accounts[0]
     print(f"\nUsing: {account['platform']} ({account.get('username', '')})")
 
     # 3. Create post - scheduled for 1 hour from now
-    scheduled_time = datetime.now() + timedelta(hours=1)
+    scheduled_time = datetime.now(timezone.utc) + timedelta(hours=1)
 
-    post = client.posts.create(
-        content="Hello from Late Python SDK! \ud83d\ude80",
-        platforms=[
-            {
-                "platform": account["platform"],
-                "accountId": account["_id"],
-            }
-        ],
-        scheduled_for=scheduled_time,
-    )
+    post = client.v2.posts.create_post(body={
+        "content": "Hello from the Zernio Python SDK!",
+        "platforms": [{"platform": "twitter", "accountId": account["id"]}],
+        "scheduledFor": scheduled_time.isoformat(),
+    })
 
     print(f"\n\u2705 Post created!")
-    print(f"   ID: {post['post']['_id']}")
-    print(f"   Status: {post['post']['status']}")
-    print(f"   Scheduled: {scheduled_time.strftime('%Y-%m-%d %H:%M')}")
+    print(f"   ID: {post['id']}")
+    print(f"   Status: {post['status']}")
+    print(f"   Scheduled: {scheduled_time.strftime('%Y-%m-%d %H:%M')} UTC")
 
 
 if __name__ == "__main__":

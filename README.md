@@ -26,257 +26,65 @@ pip install zernio-sdk
 
 ## Quick Start
 
+Set the `ZERNIO_API_KEY` environment variable and use `client.v2` for new code. This example saves a draft for a connected X account. Responses are dictionaries with the API's field names.
+
 ```python
 from zernio import Zernio
 
-# Reads ZERNIO_API_KEY from environment (or pass explicitly)
 client = Zernio()
-
-# Publish to multiple platforms with one call
-post = client.posts.create(
-    content="Hello world from Zernio!",
-    platforms=[
-        {"platform": "twitter", "accountId": "acc_xxx"},
-        {"platform": "linkedin", "accountId": "acc_yyy"},
-        {"platform": "instagram", "accountId": "acc_zzz"},
-    ],
-    publish_now=True,
+accounts = client.v2.accounts.list_accounts_all(
+    query={"platform": "twitter", "status": "connected"}
 )
+account = next((a for a in accounts if not a["needsReconnection"]), None)
+if account is None:
+    raise SystemExit("Connect or reconnect an X account first")
 
-print(f"Published to {len(post['post']['platforms'])} platforms!")
+post = client.v2.posts.create_post(body={
+    "content": "Hello from Zernio!",
+    "platforms": [{"platform": "twitter", "accountId": account["id"]}],
+    "isDraft": True,
+})
+print(post["id"], post["status"])
 ```
 
-## Configuration
+To schedule, replace `"isDraft": True` with `"scheduledFor"` set to a future ISO 8601 timestamp with a time zone. To publish immediately, replace `"isDraft": True` with `"publishNow": True` and check the job with `client.v2.wait_for_job("job_post_" + post["id"])`.
+
+### Send a conversion
+
+This example needs ads access. Set the environment variables below with your profile ID, the original event time in Unix seconds, and the buyer's email address. Reuse the browser event ID for the same conversion. Reuse the idempotency key on retries of this request. A queued response confirms acceptance, not delivery. The older `client.track()` helper still uses API v1.
 
 ```python
-client = Zernio(
-    api_key="your-api-key",  # Or set ZERNIO_API_KEY env var
-    base_url="https://zernio.com/api",  # Optional, this is the default
-    timeout=30.0,  # Optional, request timeout in seconds
-)
-```
-
-## Examples
-
-### Schedule a Post
-
-```python
-post = client.posts.create(
-    content="This post will go live tomorrow at 10am",
-    platforms=[{"platform": "instagram", "accountId": "acc_xxx"}],
-    scheduled_for="2025-02-01T10:00:00Z",
-)
-```
-
-### Platform-Specific Content
-
-Customize content per platform while posting to all at once:
-
-```python
-post = client.posts.create(
-    content="Default content",
-    platforms=[
-        {
-            "platform": "twitter",
-            "accountId": "acc_twitter",
-            "platformSpecificContent": "Short & punchy for X",
-        },
-        {
-            "platform": "linkedin",
-            "accountId": "acc_linkedin",
-            "platformSpecificContent": "Professional tone for LinkedIn with more detail.",
-        },
-    ],
-    publish_now=True,
-)
-```
-
-### Upload Media
-
-```python
-# Option 1: Direct upload (simplest)
-result = client.media.upload("path/to/video.mp4")
-media_url = result["publicUrl"]
-
-# Option 2: Upload from bytes
-result = client.media.upload_bytes(video_bytes, "video.mp4", "video/mp4")
-media_url = result["publicUrl"]
-
-# Create post with media
-post = client.posts.create(
-    content="Check out this video!",
-    media_urls=[media_url],
-    platforms=[
-        {"platform": "tiktok", "accountId": "acc_xxx"},
-        {"platform": "youtube", "accountId": "acc_yyy", "youtubeTitle": "My Video"},
-    ],
-    publish_now=True,
-)
-```
-
-### Get Analytics
-
-```python
-data = client.analytics.get(period="30d")
-
-print("Analytics:", data)
-```
-
-### List Connected Accounts
-
-```python
-data = client.accounts.list()
-
-for account in data["accounts"]:
-    print(f"{account['platform']}: @{account['username']}")
-```
-
-### Embed White-Label Creator Campaigns
-
-Run creator and clipping campaigns inside your own product, isolated per end user via `profile_id`, with no hosted Zernio pages. Each profile can save its own brand payout card for creator payouts (`POST /v2/profiles/{profileId}/payout-card/setup`, embedded Stripe Elements or hosted link) without affecting workspace billing:
-
-```python
-campaign = client.creator_campaigns.create_creator_campaign(
-    profile_id="prof_xxx",
-    name="Spring launch clips",
-    brand_name="Acme",
-    platforms=["tiktok", "instagram"],
-    settlement="external",
-    hosted_join_page=False,
-    creator_return_origins=["https://app.example.com"],
-    creator_portal_url="https://app.example.com/creators",
-    economics={"type": "cpm", "ratePer1kCents": 100, "minViewsToEarn": 1000, "budgetCents": 100000},
-)
-```
-
-See [Add creator campaigns to your product](https://docs.zernio.com/guides/creator-campaigns-in-your-product) for the full headless walkthrough.
-
-### Async Support
-
-```python
-import asyncio
+import os
 from zernio import Zernio
 
-async def main():
-    async with Zernio(api_key="your-api-key") as client:
-        posts = await client.posts.alist(status="scheduled")
-        print(f"Found {len(posts['posts'])} scheduled posts")
-
-asyncio.run(main())
-```
-
-## Send conversions
-
-`track()` sends one conversion to every ad platform saved on the profile (Meta, Google Ads, TikTok, LinkedIn...) through [`POST /v1/events`](https://docs.zernio.com/products/conversions-api/send). It needs the Ads add-on.
-
-```python
-client = Zernio()  # reads ZERNIO_API_KEY; set ZERNIO_PROFILE_ID or pass profile_id=
-event_id = client.track("Purchase", value=49.9, currency="EUR", order_id="ord_1", user={"email": "ana@example.com"})
-```
-
-- **User data:** send plain values (`email`, `phone`, `first_name`, `external_id`...). Zernio normalizes and hashes them with SHA-256 for each platform before they leave Zernio and stores only the hashes. Do not hash them yourself: each platform normalizes differently (Google drops Gmail dots, LinkedIn needs the raw external id, Klaviyo the raw email), so the API takes no pre-hashed email or phone, and `track()` refuses one. Click ids (`fbc`, `fbp`, `gclid`, `ttclid`, `li_fat_id`...) go in the same `user` dict.
-- **Dedup:** `event_id` defaults to `order_id`, else a new UUID, and is returned. Pass your own (e.g. the id your browser pixel used) so platforms count the event once.
-- **One order, several events:** two events for the same order share an event id by default, so pass distinct `event_id`s for `InitiateCheckout` and `Purchase`, or a platform may drop the second as a duplicate.
-- **Retries:** 429, 5xx, timeouts and connection errors are retried up to 3 attempts with backoff and jitter, honoring `Retry-After`. Every attempt carries the same `Idempotency-Key`, so a retry never sends the event twice.
-- **Errors:** a refused event raises `ZernioTrackError` with `message`, `code` and `field`, the `track()` argument to fix (`currency`, `user.email`, `profile_id`...). A destination that did not take the event is logged as a warning on the `late.track` logger.
-- **Async:** `await client.atrack(...)` takes the same arguments.
-
-### Django
-
-```python
-from django.http import JsonResponse
-from zernio import Zernio
-
-zernio = Zernio()
-
-
-def client_ip(request):
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-    return forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR")
-
-
-def checkout_complete(request, order):
-    user = request.user if request.user.is_authenticated else None
-    zernio.track(
-        "Purchase",
-        value=float(order.total),
-        currency=order.currency,
-        order_id=str(order.id),
-        user={
-            "email": user.email if user else order.email,
-            "external_id": str(user.pk) if user else None,
-            "ip": client_ip(request),
-            "user_agent": request.META.get("HTTP_USER_AGENT"),
-            "fbp": request.COOKIES.get("_fbp"),
-            "fbc": request.COOKIES.get("_fbc"),
-        },
-        source_url=request.build_absolute_uri(),
-    )
-    return JsonResponse({"ok": True})
-```
-
-### FastAPI
-
-Send it after the response with a background task, so the customer never waits for the ad platforms:
-
-```python
-from fastapi import BackgroundTasks, FastAPI, Request
-from zernio import Zernio
-
-app = FastAPI()
-zernio = Zernio()
-
-
-def client_ip(request: Request) -> str | None:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else None
-
-
-@app.post("/signup")
-async def signup(body: dict, request: Request, background: BackgroundTasks):
-    background.add_task(
-        zernio.atrack,
-        "CompleteRegistration",
-        user={
-            "email": body["email"],
-            "ip": client_ip(request),
-            "user_agent": request.headers.get("user-agent"),
-            "fbp": request.cookies.get("_fbp"),
-            "fbc": request.cookies.get("_fbc"),
-        },
-        source_url=str(request.url),
-    )
-    return {"ok": True}
-```
-
-Empty values (`None`, `""`) are left out, so missing cookies need no checks.
-
-## Error Handling
-
-```python
-from zernio import Zernio, ZernioAPIError, ZernioRateLimitError, ZernioValidationError
-
-client = Zernio(api_key="your-api-key")
-
-try:
-    client.posts.create(content="Hello!", platforms=[...])
-except ZernioRateLimitError as e:
-    print(f"Rate limited: {e}")
-except ZernioValidationError as e:
-    print(f"Invalid request: {e}")
-except ZernioAPIError as e:
-    print(f"API error: {e}")
+client = Zernio()
+result = client.v2.tracking.create_tracking_events(
+    body={
+        "profileId": os.environ["ZERNIO_PROFILE_ID"],
+        "events": [{
+            "eventName": "Purchase",
+            "eventId": os.environ["EVENT_ID"],
+            "eventTime": int(os.environ["EVENT_TIME"]),
+            "user": {"email": os.environ["BUYER_EMAIL"]},
+            "value": 49.9,
+            "currency": "EUR",
+        }],
+    },
+    idempotency_key=os.environ["IDEMPOTENCY_KEY"],
+)
+print(result["eventsReceived"], result["queuedDestinations"])
 ```
 
 ## API v2
 
-> API v2 is available from December 7, 2026. API v1 (every resource above) stays supported until March 7, 2027.
+See the [v2 operations](https://zernio.com/openapi-v2.json) for request fields and response schemas.
 
 The same client and API key reach v2 under `client.v2`, at `https://api.zernio.com/v2`. Namespaces follow the v2 tags in snake_case (`client.v2.accounts`, `client.v2.api_keys`) and method names are the v2 operation ids in snake_case, as in v1 (`listPosts` is `list_posts`). Every method has an async twin with an `a` prefix (`await client.v2.posts.alist_posts()`).
 
+Set `VIDEO_URL` to a publicly accessible video URL to try media preparation.
+
 ```python
+import os
 from zernio import Zernio
 from zernio.v2 import ZernioV2Error, ZernioV2JobError
 
@@ -288,7 +96,9 @@ for post in client.v2.posts.list_posts_all(query={"status": "scheduled"}):
     print(post["id"])
 
 try:
-    job = client.v2.posts.create_post_job(body={...})
+    job = client.v2.media.create_media_preparation(
+        body={"url": os.environ["VIDEO_URL"], "target": "instagram"}
+    )
     finished = client.v2.wait_for_job(job, timeout=120)
     print(finished["result"])
 except ZernioV2JobError as error:
@@ -310,7 +120,10 @@ except ZernioV2Error as error:
 ### Call controls: retries, deadline, attempts and request ids
 
 ```python
+from zernio import Zernio
 from zernio.v2 import AttemptEvent, ResponseInfo
+
+client = Zernio()
 
 def log_attempt(event: AttemptEvent) -> None:
     print(event.operation_id, event.attempt, event.status, event.reason, event.wait_seconds)
@@ -351,6 +164,8 @@ client = Zernio()  # reads ZERNIO_API_KEY env var
 Both `from zernio import ...` and `from late import ...` work identically. The `LATE_API_KEY` environment variable is also still supported as a fallback when `ZERNIO_API_KEY` is not set.
 
 ## SDK Reference
+
+For new integrations, use [API v2](https://docs.zernio.com/sdks/python). The following table covers the legacy v1 client only.
 
 ### Posts
 | Method | Description |
@@ -2259,15 +2074,15 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 The SDK includes a Model Context Protocol (MCP) server for integration with Claude Desktop. See [MCP documentation](https://docs.zernio.com/mcp/setup) for setup instructions.
 
 ```bash
-pip install zernio-sdk[mcp]
+pip install "zernio-sdk[mcp]"
 ```
 
-Hosted endpoints:
+For new MCP setups, connect to `https://mcp.zernio.com/v2/mcp`.
 
 | URL | Serves |
 |-----|--------|
 | `https://mcp.zernio.com/mcp` | The v1 API tools |
-| `https://mcp.zernio.com/v2/mcp` | The v2 API: pinned tools plus `search_operations` / `call_operation` (available from December 7, 2026) |
+| `https://mcp.zernio.com/v2/mcp` | The v2 API: pinned tools plus `search_operations` / `call_operation` |
 
 ### Try it on Glama
 

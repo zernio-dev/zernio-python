@@ -4,7 +4,7 @@
 
 The Zernio MCP server can be deployed over HTTP, allowing remote access from any MCP client. Each user provides their own Zernio API key when connecting.
 
-The server's primary transport is **Streamable HTTP** (`POST /mcp`), the modern MCP transport supported by all current clients. Each request/response is self-contained (with optional chunked streaming), so it survives proxies and bridges that drop idle connections. The legacy SSE transport (`GET /sse` + `POST /messages/`) is retired and answers 410 with the `/mcp` URL. `/sse` still serves Streamable HTTP, so clients that saved the old URL and speak Streamable HTTP there keep working.
+For API v2, use **Streamable HTTP** (`POST /v2/mcp`), the modern MCP transport supported by all current clients. Each request/response is self-contained (with optional chunked streaming), so it survives proxies and bridges that drop idle connections. The legacy SSE transport (`GET /sse` + `POST /messages/`) is retired and answers 410 with the `/mcp` URL. `/sse` still serves Streamable HTTP, so clients that saved the old URL and speak Streamable HTTP there keep working.
 
 ## Quick Start
 
@@ -30,8 +30,9 @@ curl http://localhost:8080/
 
 # Streamable HTTP endpoint (requires your Zernio API key)
 curl -H "Authorization: Bearer your_zernio_api_key" \
+     -H "Content-Type: application/json" \
      -H "Accept: application/json, text/event-stream" \
-     -X POST http://localhost:8080/mcp \
+     -X POST http://localhost:8080/v2/mcp \
      -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
@@ -65,7 +66,7 @@ The server doesn't require any environment variables. Users authenticate by prov
 Optional variables:
 - `HOST` (default: 0.0.0.0)
 - `PORT` (default: 8080, Railway sets this automatically)
-- `MCP_PUBLIC_URL` (default: https://mcp.zernio.com) — the server's canonical public URL, used as the OAuth resource identifier in the discovery metadata. Set it for non-prod deployments (e.g. a Railway preview URL).
+- `MCP_PUBLIC_URL` (default: https://mcp.zernio.com) is the server's canonical public URL, used as the OAuth resource identifier in the discovery metadata. Set it for non-prod deployments (e.g. a Railway preview URL).
 - `MCP_ALLOWED_ORIGINS` — comma-separated hostnames appended to the browser Origin allowlist (DNS-rebinding protection).
 - `SENTRY_DSN` — sends one transaction per tool call (`tools/call <tool>`) and unexpected errors to Sentry. Unset, nothing is sent.
 - `SENTRY_TRACES_SAMPLE_RATE` (default: 1.0) — share of tool calls traced in Sentry.
@@ -86,7 +87,7 @@ Every tool call on the HTTP server prints one JSON line to stdout, whatever `SEN
 
 ```bash
 # Add the MCP server using the modern Streamable HTTP transport
-claude mcp add --transport http zernio https://your-app.railway.app/mcp \
+claude mcp add --transport http zernio https://your-app.railway.app/v2/mcp \
   --header "Authorization: Bearer your_zernio_api_key_here"
 ```
 
@@ -94,7 +95,7 @@ Configuration in MCP settings:
 ```json
 {
   "zernio": {
-    "url": "https://your-app.railway.app/mcp",
+    "url": "https://your-app.railway.app/v2/mcp",
     "headers": {
       "Authorization": "Bearer your_zernio_api_key_here"
     }
@@ -104,19 +105,27 @@ Configuration in MCP settings:
 
 ### Python Client (Streamable HTTP)
 
+Install `pip install "zernio-sdk[mcp]"` on Python 3.11 or later and set `ZERNIO_API_KEY`. This example lists the hosted server's tools. For your own deployment, replace the URL with your server's `/v2/mcp` URL.
+
 ```python
-from mcp.client.streamable_http import streamablehttp_client
+import asyncio
+import os
 
-headers = {
-    "Authorization": "Bearer your_zernio_api_key_here"
-}
+from fastmcp import Client
+from fastmcp.client.transports import StreamableHttpTransport
 
-async with streamablehttp_client(
-    "https://your-app.railway.app/mcp",
-    headers=headers,
-) as (read, write, _):
-    # Use MCP client
-    pass
+
+async def main():
+    transport = StreamableHttpTransport(
+        "https://mcp.zernio.com/v2/mcp",
+        headers={"Authorization": f"Bearer {os.environ['ZERNIO_API_KEY']}"},
+    )
+    async with Client(transport) as client:
+        for tool in await client.list_tools():
+            print(tool.name)
+
+
+asyncio.run(main())
 ```
 
 ## Authentication
@@ -130,14 +139,15 @@ Authorization: Bearer YOUR_ZERNIO_API_KEY
 Example (Streamable HTTP):
 ```bash
 curl -H "Authorization: Bearer sk_your_api_key_here" \
+     -H "Content-Type: application/json" \
      -H "Accept: application/json, text/event-stream" \
-     -X POST https://your-app.railway.app/mcp \
+     -X POST https://your-app.railway.app/v2/mcp \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
 The server validates the API key by making a test request to the Zernio API. If valid, the request is processed and the API key is used for all operations within that request.
 
-The server is an OAuth 2.0 **resource server** (FastMCP's resource-server model): both plain Zernio API keys and OAuth access tokens issued by zernio.com are accepted as the bearer. Clients without a token (e.g. Claude's connector) receive a `401` whose `WWW-Authenticate` challenge points at the RFC 9728 discovery document at `/.well-known/oauth-protected-resource/mcp`, from which they discover the zernio.com authorization server and run the OAuth flow. The pre-FastMCP discovery path (`/.well-known/oauth-protected-resource`) permanently redirects to the canonical document, so clients holding the old URL keep working.
+The server is an OAuth 2.0 **resource server** (FastMCP's resource-server model): both plain Zernio API keys and OAuth access tokens issued by zernio.com are accepted as the bearer. Clients without a token (e.g. Claude's connector) receive a `401` whose `WWW-Authenticate` challenge points at the RFC 9728 discovery document at `/.well-known/oauth-protected-resource/v2/mcp` for v2 or `/.well-known/oauth-protected-resource/mcp` for v1, from which they discover the zernio.com authorization server and run the OAuth flow. The pre-FastMCP discovery path (`/.well-known/oauth-protected-resource`) permanently redirects to the canonical document, so clients holding the old URL keep working.
 
 ## Security
 
@@ -146,7 +156,7 @@ The server is an OAuth 2.0 **resource server** (FastMCP's resource-server model)
 - No shared credentials or server-wide API keys
 - Browser requests are checked against an Origin allowlist for DNS-rebinding protection (extend with `MCP_ALLOWED_ORIGINS`)
 - Health check, server info, and OAuth discovery endpoints are public (no auth required)
-- The MCP endpoints (`/mcp`, `/sse`, `/chatgpt`, `/v2/mcp`) require authentication
+- The MCP endpoints (`/v2/mcp` and `/v2/chatgpt` for API v2, plus legacy `/mcp`, `/sse` and `/chatgpt`) require authentication
 
 ## Get Your Zernio API Key
 
