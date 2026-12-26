@@ -679,6 +679,13 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateAppStoreListing": OperationSpec(
         method="PATCH", path="/accounts/{accountId}/apps/{appId}/listing"
     ),
+    "listAppStoreProductPageTests": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/product-page-tests"
+    ),
+    "getAppStoreProductPageTest": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}",
+    ),
     "getGoogleBusinessLocation": OperationSpec(
         method="GET", path="/accounts/{accountId}/locations/{locationId}"
     ),

@@ -10786,6 +10786,64 @@ class AppStoreNamespace:
             ),
         )
 
+    def list_app_store_product_page_tests(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreProductPageTestsResponse:
+        return cast(
+            "t.ListAppStoreProductPageTestsResponse",
+            self._transport.send(
+                operation_id="listAppStoreProductPageTests",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_product_page_tests(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreProductPageTestsResponse:
+        return cast(
+            "t.ListAppStoreProductPageTestsResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreProductPageTests",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def get_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageTestResponse:
+        return cast(
+            "t.GetAppStoreProductPageTestResponse",
+            self._transport.send(
+                operation_id="getAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageTestResponse:
+        return cast(
+            "t.GetAppStoreProductPageTestResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                options=options,
+            ),
+        )
+
 
 class GoogleBusinessNamespace:
     def __init__(self, transport: Transport) -> None:

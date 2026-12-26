@@ -4183,6 +4183,55 @@ class AppStoreListing(TypedDict, total=False):
     namesEditable: Required[bool]
 
 
+class AppStoreProductPageTestTreatmentsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    appIconName: Required[str | None]
+    promotedAt: Required[str | None]
+
+
+class AppStoreProductPageTest(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    platform: Required[str | None]
+    state: Required[str]
+    trafficProportion: Required[float | None]
+    reviewRequired: Required[bool]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    treatments: Required[list[AppStoreProductPageTestTreatmentsItem]]
+
+
+class AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem(
+    TypedDict, total=False
+):
+    locale: Required[str]
+    screenshotDisplayTypes: Required[list[str]]
+    previewTypes: Required[list[str]]
+
+
+class AppStoreProductPageTestWithLocalizationsTreatmentsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    appIconName: Required[str | None]
+    promotedAt: Required[str | None]
+    localizations: Required[
+        list[AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem]
+    ]
+
+
+class AppStoreProductPageTestWithLocalizations(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    platform: Required[str | None]
+    state: Required[str]
+    trafficProportion: Required[float | None]
+    reviewRequired: Required[bool]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    treatments: Required[list[AppStoreProductPageTestWithLocalizationsTreatmentsItem]]
+
+
 class GoogleBusinessLocationDetails(TypedDict, total=False):
     locationId: Required[str]
     fetchedAt: Required[str]
@@ -27919,6 +27968,10 @@ class UpdateAppStoreListingBody(TypedDict, total=False):
     whatsNew: str
 
 
+class ListAppStoreProductPageTestsResponse(TypedDict, total=False):
+    data: Required[list[AppStoreProductPageTest]]
+
+
 class GetGoogleBusinessLocationQuery(TypedDict, total=False):
     fields: str
     refresh: bool
@@ -42946,6 +42999,7 @@ ListCalendarEventInstancesItem: TypeAlias = CalendarEvent
 CreateCalendarEventRsvpResponse: TypeAlias = CalendarEvent
 GetAppStoreListingResponse: TypeAlias = AppStoreListing
 UpdateAppStoreListingResponse: TypeAlias = AppStoreListing
+GetAppStoreProductPageTestResponse: TypeAlias = AppStoreProductPageTestWithLocalizations
 GetGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 UpdateGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 ListGoogleBusinessMediaQuery: TypeAlias = ListOAuthAppsQuery
@@ -44927,6 +44981,11 @@ __all__ = [
     "AppStoreListingLiveOption1",
     "AppStoreListingLiveOption1TextsItem",
     "AppStoreListingNamesItem",
+    "AppStoreProductPageTest",
+    "AppStoreProductPageTestTreatmentsItem",
+    "AppStoreProductPageTestWithLocalizations",
+    "AppStoreProductPageTestWithLocalizationsTreatmentsItem",
+    "AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
     "AppleAdsBudgetOrder",
@@ -47277,6 +47336,7 @@ __all__ = [
     "GetAppMetricsQuery",
     "GetAppMetricsResponse",
     "GetAppStoreListingResponse",
+    "GetAppStoreProductPageTestResponse",
     "GetAssetGroupResponse",
     "GetAudienceResponse",
     "GetAudienceSyncResponse",
@@ -48124,6 +48184,7 @@ __all__ = [
     "ListApiKeysItem",
     "ListApiKeysQuery",
     "ListApiKeysResponse",
+    "ListAppStoreProductPageTestsResponse",
     "ListAssetGroupsQuery",
     "ListAssetGroupsResponse",
     "ListAudienceSyncsItem",
