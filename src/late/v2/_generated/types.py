@@ -3197,6 +3197,7 @@ class MessagingProfileCommandsOption1Item(TypedDict, total=False):
 
 class MessagingProfile(TypedDict, total=False):
     platform: Required[Literal["facebook", "instagram", "telegram"]]
+    warnings: list[str]
     menu: list[MessagingProfileMenuOption1Item] | None
     getStarted: MessagingProfileGetStartedOption1 | None
     greeting: list[MessagingProfileGreetingOption1Item] | None
