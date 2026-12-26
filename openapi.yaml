@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261226.103957"
+  version: "1.20261226.123654"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -124315,6 +124315,8 @@ paths:
 
         By default it provisions the whole hierarchy (campaign, ad set, ad).
 
+        A top-level field this endpoint does not accept does not fail the request: the response lists it in `ignoredFields`, with a `warnings` entry, and nothing is applied from it.
+
         ### Attach shape (Meta)
 
         Send `adSetId` to put the ad under an EXISTING ad set instead, so that ad set keeps its learning phase.
@@ -124951,6 +124953,14 @@ paths:
                         status: { type: string, enum: [validated, skipped, unverified] }
                         reason: { type: string, description: 'Why the node was skipped (it already exists with adSetId), why Meta could not dry-run it (on unverified), or what the dry run could not check (on validated).' }
                   message: { type: string }
+                  ignoredFields:
+                    type: array
+                    items: { type: string }
+                    description: 'Top-level request fields this endpoint does not accept. Nothing is applied from them.'
+                  warnings:
+                    type: array
+                    items: { type: string }
+                    description: Present with `ignoredFields` and names the ignored fields.
         '201':
           description: Ad created
           content:
@@ -124965,6 +124975,10 @@ paths:
                   managedReview:
                     allOf: [{ $ref: '#/components/schemas/ManagedAdReview' }]
                     description: 'Only on an ad account opened with `POST /v1/connect/{platform}/zernio-managed`: the boost is created paused and waits for the Zernio check. The decision arrives as `ad.review.approved` or `ad.review.rejected`.'
+                  ignoredFields:
+                    type: array
+                    items: { type: string }
+                    description: 'Top-level request fields this endpoint does not accept. Nothing is applied from them.'
                   warnings:
                     type: array
                     items: { type: string }
@@ -124975,6 +124989,7 @@ paths:
                       - **`activation_failed:` (Meta):** Meta refused the final switch to ACTIVE of the campaign, ad set or ad this boost created. Nothing was deleted and `message` says not everything is ACTIVE.
                       - **`activation_failed:` content:** names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
                       - **`replayed_paused:`:** a retry without Idempotency-Key inside the 10-minute dedup window found the stored ad PAUSED although it asks for ACTIVE. Carries the same status calls.
+                      - **`Ignored fields`:** names the request fields this endpoint does not accept, listed in `ignoredFields`.
         '400':
           x-summary: "Required fields are missing, values are invalid, or the platform rejected validation: fix the request and resend."
           description: 'Missing required fields or invalid values, `validateOnly: true` outside Meta, `dryRun` sent, or a Meta validateOnly validation failure (verbatim)'

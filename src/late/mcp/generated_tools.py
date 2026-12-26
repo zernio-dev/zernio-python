@@ -13364,6 +13364,8 @@ def register_generated_tools(mcp, _get_client):
 
             By default it provisions the whole hierarchy (campaign, ad set, ad).
 
+            A top-level field this endpoint does not accept does not fail the request: the response lists it in `ignoredFields`, with a `warnings` entry, and nothing is applied from it.
+
             ### Attach shape (Meta)
 
             Send `adSetId` to put the ad under an EXISTING ad set instead, so that ad set keeps its learning phase.
@@ -13376,11 +13378,7 @@ def register_generated_tools(mcp, _get_client):
 
             `accountId` may be a Facebook, Instagram or Meta ads (business login) connection.
 
-            A business-login connection has no posting account, so pass the post as `platformPostId` (Facebook `pageId_postId` or an Instagram media id). A Zernio `postId` is a 400 there.
-
-            ### X
-
-            `accountId` may be the posting X account or its X Ads connection: either ...
+            A business-login connection has no posting account, so pass the post as `platformPostId` ...
 
             Platforms: meta, tiktok, linkedin, pinterest, x, reddit
 
