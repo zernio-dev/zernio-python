@@ -25,7 +25,8 @@ https://api.zernio.com/v2 with your bearer.
   create_post, delete_post, list_conversations, list_conversation_messages,
   send_message, list_post_comments, create_comment_reply, get_post_metrics,
   get_account_metrics, create_media_upload, complete_media_upload, get_job,
-  managed ad accounts (list_managed_ad_accounts, open_managed_ad_account,
+  managed ad accounts (list_managed_businesses, create_managed_business,
+  list_managed_ad_accounts, open_managed_ad_account, get_managed_ad_account,
   get_managed_ad_budget), creator campaigns (list_creator_campaigns,
   create_creator_campaign, invite_creator_campaign_participant), iMessage
   senders (list_imessage_senders, order_imessage_sender,
