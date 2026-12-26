@@ -34229,11 +34229,9 @@ def register_generated_tools(mcp, _get_client):
 
         ### Warning: webhook delivery moves to Zernio
 
-        Connecting subscribes your own Meta app to this WABA with an override callback that redirects its webhook delivery to Zernio.
+        Zernio requests a callback override for your Meta app's subscription to this WABA. Once it succeeds, events for this WABA go to Zernio immediately and stop reaching that app's previous callback.
 
-        This WABA's events stop reaching any callback URL you had configured before, immediately and with no overlap window.
-
-        Do not unsubscribe your app from the WABA afterward: that also cuts off Zernio's delivery, and ...
+        Do not unsubscribe your app from the WABA afterward: that also cuts off Zernio's delivery, and recovery requires calling this endpoint again.
 
         Args:
             profile_id: Your Zernio profile ID (required)
@@ -34241,7 +34239,7 @@ def register_generated_tools(mcp, _get_client):
             waba_id: WhatsApp Business Account ID from Meta (required)
             phone_number_id: Phone Number ID from Meta WhatsApp Manager (required)
             pin: The 6-digit two-step verification PIN set on the number. Required if you enabled two-step verification for it, otherwise Meta rejects the Cloud API registration with error 133005 and the number cannot send messages.
-            oauth_app_id: Your own WhatsApp OAuth app (see /v1/connect/oauth-apps) holding the Meta app the access token belongs to. The WABA's webhooks then go to that app's own callback URL and every delivery is checked against its app secret. Without it, deliveries come to Zernio's shared Meta webhook."""
+            oauth_app_id: The issuing WhatsApp app's Zernio ID (see /v1/connect/oauth-apps). Zernio verifies webhook signatures with that app's secret. Without oauthAppId, Zernio authenticates the callback with a signed WABA-specific URL and filters events by WABA ID without verifying the Meta app's body signature."""
         client = _get_client()
         try:
             response = client.connect.connect_whats_app_credentials(
