@@ -2,19 +2,20 @@
 Example: Publish a post with Zernio SDK.
 """
 
-import os
 from datetime import datetime, timedelta, timezone
 
 from zernio import Zernio
 
 
 def main() -> None:
-    client = Zernio(api_key=os.getenv("ZERNIO_API_KEY", ""))
+    client = Zernio()
 
     # 1. Get your connected accounts
     print("Fetching accounts...")
-    accounts_response = client.v2.accounts.list_accounts(query={"platform": "twitter"})
-    accounts = accounts_response.get("data", [])
+    accounts_response = client.v2.accounts.list_accounts(
+        query={"platform": "twitter", "status": "connected"}
+    )
+    accounts = [a for a in accounts_response["data"] if not a["needsReconnection"]]
 
     if not accounts:
         print("No X accounts connected. Connect an account at https://zernio.com")
@@ -40,7 +41,7 @@ def main() -> None:
     print(f"\n\u2705 Post created!")
     print(f"   ID: {post['id']}")
     print(f"   Status: {post['status']}")
-    print(f"   Scheduled: {scheduled_time.strftime('%Y-%m-%d %H:%M')}")
+    print(f"   Scheduled: {scheduled_time.strftime('%Y-%m-%d %H:%M')} UTC")
 
 
 if __name__ == "__main__":

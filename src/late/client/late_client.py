@@ -122,8 +122,11 @@ class Zernio(TrackingClient):
         >>> posts = client.v2.posts.list_posts(query={"status": "scheduled"})
         >>> conversations = client.v2.conversations.list_conversations()
         >>> reviews = client.v2.reviews.list_reviews()
-        >>> async with Zernio() as client:
-        ...     posts = await client.v2.posts.alist_posts()
+        >>> import asyncio
+        >>> async def list_posts():
+        ...     async with Zernio() as client:
+        ...         return await client.v2.posts.alist_posts()
+        >>> posts = asyncio.run(list_posts())
     """
 
     def __init__(

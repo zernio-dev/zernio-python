@@ -2,6 +2,8 @@
 
 ## API v2 (`/v2/mcp`)
 
+For a new connection, add `https://mcp.zernio.com/v2/mcp` as a remote connector and sign in. Ask for a list of connected accounts to check the connection. See the [HTTP guide](HTTP_DEPLOYMENT.md) for client examples.
+
 `https://mcp.zernio.com/v2/mcp` serves the Zernio API v2 (`https://api.zernio.com/v2`) with the same sign-in as `/mcp` (an API key or a Zernio OAuth access token as the bearer).
 
 - `tools/list` holds 42 pinned operations (posts, profiles, accounts, conversations, comments, metrics, jobs, media, upload links, managed ad accounts, creator campaigns, iMessage, email, WhatsApp templates and broadcasts, feedback) named after their operationId in snake_case, plus `search_operations` and `call_operation`.
@@ -44,7 +46,7 @@ Add this configuration:
   "mcpServers": {
     "late": {
       "command": "uvx",
-      "args": ["--from", "getlate[mcp]", "late-mcp"],
+      "args": ["--from", "zernio-sdk[mcp]", "late-mcp"],
       "env": {
         "LATE_API_KEY": "your_api_key_here"
       }
@@ -69,7 +71,7 @@ Done! Ask Claude things like:
 If you prefer pip over uvx:
 
 ```bash
-pip install getlate[mcp]
+pip install "zernio-sdk[mcp]"
 ```
 
 ```json
@@ -125,6 +127,6 @@ An unknown name in `?tools=` makes `tools/list` fail with the closest real names
 
 ## Legacy remote access (HTTP)
 
-The remote MCP server speaks **Streamable HTTP** (`POST /mcp`) — the modern single-endpoint transport supported by all current MCP clients. It survives idle timeouts on proxies and bridges like `mcp-remote`. The legacy SSE transport is retired: `GET /sse` answers 410 with the `/mcp` URL, and `/sse` serves Streamable HTTP for clients that saved the old URL.
+The remote MCP server speaks **Streamable HTTP** (`POST /mcp`), the modern single-endpoint transport supported by all current MCP clients. It survives idle timeouts on proxies and bridges like `mcp-remote`. The legacy SSE transport is retired: `GET /sse` answers 410 with the `/mcp` URL, and `/sse` serves Streamable HTTP for clients that saved the old URL.
 
 For deployment and client setup, see the [HTTP Deployment Guide](HTTP_DEPLOYMENT.md).

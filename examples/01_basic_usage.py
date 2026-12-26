@@ -14,7 +14,7 @@ from zernio import Zernio
 
 def main() -> None:
     # Initialize client
-    api_key = os.getenv("ZERNIO_API_KEY")
+    api_key = os.getenv("ZERNIO_API_KEY") or os.getenv("LATE_API_KEY")
     if not api_key:
         print("Set ZERNIO_API_KEY environment variable")
         return

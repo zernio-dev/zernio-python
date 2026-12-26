@@ -15,7 +15,7 @@ from late.pipelines import CSVSchedulerPipeline
 
 
 def main() -> None:
-    api_key = os.getenv("LATE_API_KEY")
+    api_key = os.getenv("LATE_API_KEY") or os.getenv("ZERNIO_API_KEY")
     if not api_key:
         print("Set LATE_API_KEY environment variable")
         return
@@ -37,6 +37,7 @@ def main() -> None:
         if not r.success:
             print(f"  Row {r.row}: {r.error}")
 
+    # Replace the sample account IDs and past dates with real IDs and future times first.
     # If all valid, schedule for real
     # if failed == 0:
     #     print("\n=== Scheduling Posts ===")

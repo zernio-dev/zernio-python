@@ -26,33 +26,38 @@ pip install zernio-sdk
 
 ## Quick Start
 
-Set `ZERNIO_API_KEY` and use `client.v2` for new code. This example saves a draft for a connected X account. Responses are dictionaries with the API's field names.
+Set the `ZERNIO_API_KEY` environment variable and use `client.v2` for new code. This example saves a draft for a connected X account. Responses are dictionaries with the API's field names.
 
 ```python
 from zernio import Zernio
 
 client = Zernio()
-page = client.v2.accounts.list_accounts(query={"platform": "twitter", "limit": 1})
-if not page["data"]:
-    raise SystemExit("Connect an X account first")
+accounts = client.v2.accounts.list_accounts_all(
+    query={"platform": "twitter", "status": "connected"}
+)
+account = next((a for a in accounts if not a["needsReconnection"]), None)
+if account is None:
+    raise SystemExit("Connect or reconnect an X account first")
 
 post = client.v2.posts.create_post(body={
     "content": "Hello from Zernio!",
-    "platforms": [{"platform": "twitter", "accountId": page["data"][0]["id"]}],
+    "platforms": [{"platform": "twitter", "accountId": account["id"]}],
     "isDraft": True,
 })
 print(post["id"], post["status"])
 ```
 
-To schedule, replace `isDraft` with `scheduledFor` set to a future ISO timestamp. For immediate publishing, use `publishNow: True` and check the job with `client.v2.wait_for_job("job_post_" + post["id"])`.
+To schedule, replace `"isDraft": True` with `"scheduledFor"` set to a future ISO 8601 timestamp with a time zone. To publish immediately, replace `"isDraft": True` with `"publishNow": True` and check the job with `client.v2.wait_for_job("job_post_" + post["id"])`.
 
 ### Send a conversion
 
-Use a real profile ID and the original event time in Unix seconds. Reuse the browser event ID for the same conversion. Reuse the idempotency key on retries of this request. A queued response confirms acceptance, not delivery. The older `client.track()` helper still uses API v1.
+This example needs ads access. Set the environment variables below with your profile ID, the original event time in Unix seconds, and the buyer's email address. Reuse the browser event ID for the same conversion. Reuse the idempotency key on retries of this request. A queued response confirms acceptance, not delivery. The older `client.track()` helper still uses API v1.
 
 ```python
 import os
+from zernio import Zernio
 
+client = Zernio()
 result = client.v2.tracking.create_tracking_events(
     body={
         "profileId": os.environ["ZERNIO_PROFILE_ID"],
@@ -76,7 +81,10 @@ See the [v2 operations](https://zernio.com/openapi-v2.json) for request fields a
 
 The same client and API key reach v2 under `client.v2`, at `https://api.zernio.com/v2`. Namespaces follow the v2 tags in snake_case (`client.v2.accounts`, `client.v2.api_keys`) and method names are the v2 operation ids in snake_case, as in v1 (`listPosts` is `list_posts`). Every method has an async twin with an `a` prefix (`await client.v2.posts.alist_posts()`).
 
+Set `VIDEO_URL` to a publicly accessible video URL to try media preparation.
+
 ```python
+import os
 from zernio import Zernio
 from zernio.v2 import ZernioV2Error, ZernioV2JobError
 
@@ -89,7 +97,7 @@ for post in client.v2.posts.list_posts_all(query={"status": "scheduled"}):
 
 try:
     job = client.v2.media.create_media_preparation(
-        body={"url": "https://example.com/video.mp4", "target": "instagram"}
+        body={"url": os.environ["VIDEO_URL"], "target": "instagram"}
     )
     finished = client.v2.wait_for_job(job, timeout=120)
     print(finished["result"])
@@ -112,7 +120,10 @@ except ZernioV2Error as error:
 ### Call controls: retries, deadline, attempts and request ids
 
 ```python
+from zernio import Zernio
 from zernio.v2 import AttemptEvent, ResponseInfo
+
+client = Zernio()
 
 def log_attempt(event: AttemptEvent) -> None:
     print(event.operation_id, event.attempt, event.status, event.reason, event.wait_seconds)
@@ -153,6 +164,8 @@ client = Zernio()  # reads ZERNIO_API_KEY env var
 Both `from zernio import ...` and `from late import ...` work identically. The `LATE_API_KEY` environment variable is also still supported as a fallback when `ZERNIO_API_KEY` is not set.
 
 ## SDK Reference
+
+For new integrations, use [API v2](https://docs.zernio.com/sdks/python). The following table covers the legacy v1 client only.
 
 ### Posts
 | Method | Description |
@@ -2061,7 +2074,7 @@ Both `from zernio import ...` and `from late import ...` work identically. The `
 The SDK includes a Model Context Protocol (MCP) server for integration with Claude Desktop. See [MCP documentation](https://docs.zernio.com/mcp/setup) for setup instructions.
 
 ```bash
-pip install zernio-sdk[mcp]
+pip install "zernio-sdk[mcp]"
 ```
 
 For new MCP setups, connect to `https://mcp.zernio.com/v2/mcp`.

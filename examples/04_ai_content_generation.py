@@ -1,5 +1,5 @@
 """
-AI Content Generation example.
+AI Content Generation example. Install with pip install "zernio-sdk[ai]" for OpenAI.
 
 This example demonstrates:
 - Using the ContentGenerator with OpenAI
@@ -15,7 +15,7 @@ from late.ai import ContentGenerator, GenerateRequest
 
 
 async def main() -> None:
-    zernio_key = os.getenv("ZERNIO_API_KEY")
+    zernio_key = os.getenv("ZERNIO_API_KEY") or os.getenv("LATE_API_KEY")
     openai_key = os.getenv("OPENAI_API_KEY")
 
     if not zernio_key:

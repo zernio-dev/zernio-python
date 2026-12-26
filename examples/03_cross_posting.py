@@ -15,7 +15,7 @@ from late.pipelines import CrossPosterPipeline, PlatformConfig
 
 
 async def main() -> None:
-    api_key = os.getenv("ZERNIO_API_KEY")
+    api_key = os.getenv("ZERNIO_API_KEY") or os.getenv("LATE_API_KEY")
     if not api_key:
         print("Set ZERNIO_API_KEY environment variable")
         return
@@ -23,8 +23,8 @@ async def main() -> None:
     client = Zernio(api_key=api_key)
 
     # Get available accounts
-    accounts = client.v2.accounts.list_accounts()
-    account_list = accounts.get("data", [])
+    accounts = client.v2.accounts.list_accounts(query={"status": "connected"})
+    account_list = [a for a in accounts["data"] if not a["needsReconnection"]]
 
     if len(account_list) < 2:
         print("Need at least 2 connected accounts for cross-posting")
