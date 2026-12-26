@@ -22212,13 +22212,24 @@ class FinishedPostEditJobResultOption1(TypedDict, total=False):
     updatedFields: Required[list[str]]
 
 
+class FinishedPostEditJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    writeMayHaveCompleted: bool
+
+
+class FinishedPostEditJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: FinishedPostEditJobErrorsItemDetails
+
+
 class FinishedPostEditJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["post_edit"]]
     result: Required[FinishedPostEditJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedPostEditJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -23845,13 +23856,24 @@ class PostEditJobResultOption1(TypedDict, total=False):
     updatedFields: Required[list[str]]
 
 
+class PostEditJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    writeMayHaveCompleted: bool
+
+
+class PostEditJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: PostEditJobErrorsItemDetails
+
+
 class PostEditJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["post_edit"]]
     result: Required[PostEditJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[PostEditJobErrorsItem]]
 
 
 class PostPin(TypedDict, total=False):
@@ -35731,6 +35753,7 @@ class CreateSmsRegistrationBodyTollFree(TypedDict, total=False):
     entityType: Literal[
         "PRIVATE_PROFIT", "PUBLIC_PROFIT", "NON_PROFIT", "GOVERNMENT", "SOLE_PROPRIETOR"
     ]
+    doingBusinessAs: str
     privacyPolicyLink: str
     termsAndConditionsLink: str
     optInKeyword: str
@@ -47098,6 +47121,8 @@ __all__ = [
     "FinishedPostBulkUploadJobResultOption1RateLimitedAccountsItem",
     "FinishedPostBulkValidationJob",
     "FinishedPostEditJob",
+    "FinishedPostEditJobErrorsItem",
+    "FinishedPostEditJobErrorsItemDetails",
     "FinishedPostEditJobResultOption1",
     "FinishedPostUnpublishJob",
     "FinishedPostUnpublishJobResultOption1",
@@ -49031,6 +49056,8 @@ __all__ = [
     "PostDeleteFilters",
     "PostDeleteJobRequest",
     "PostEditJob",
+    "PostEditJobErrorsItem",
+    "PostEditJobErrorsItemDetails",
     "PostEditJobResultOption1",
     "PostFailedWebhook",
     "PostImportJobRequest",
