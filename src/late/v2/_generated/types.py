@@ -14757,7 +14757,7 @@ class Review(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
     accountId: Required[str]
-    platform: Required[Literal["googlebusiness", "facebook"]]
+    platform: Required[Literal["googlebusiness", "facebook", "appstoreconnect"]]
     locationId: Required[str]
     rating: Required[int | None]
     recommendation: Required[Literal["positive", "negative"] | None]
@@ -36094,7 +36094,7 @@ class ListReviewsQuery(TypedDict, total=False):
     minRating: int
     maxRating: int
     hasReply: bool
-    platform: Literal["googlebusiness", "facebook"]
+    platform: Literal["googlebusiness", "facebook", "appstoreconnect"]
     recommendation: Literal["positive", "negative"]
     include: str
 
