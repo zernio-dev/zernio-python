@@ -1270,7 +1270,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: (required)
-            purge: Skip the grace period and delete the connection and inbox history, including WhatsApp chats. Workspace posts and some other data remain. Also applies during the grace period. Only true or false is accepted."""
+            purge: Skip the grace period and delete the connection and inbox history, including WhatsApp chats. Also queues redaction of eligible comment automation logs. Identifiers, workspace posts and other records remain. Accepts true or false, including during the grace period."""
         client = _get_client()
         try:
             response = client.accounts.delete_account(
