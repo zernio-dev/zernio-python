@@ -10786,6 +10786,42 @@ class AppStoreNamespace:
             ),
         )
 
+    def get_app_store_listing_media(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreListingMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreListingMediaResponse:
+        return cast(
+            "t.GetAppStoreListingMediaResponse",
+            self._transport.send(
+                operation_id="getAppStoreListingMedia",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_listing_media(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreListingMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreListingMediaResponse:
+        return cast(
+            "t.GetAppStoreListingMediaResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreListingMedia",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
     def list_app_store_product_page_tests(
         self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
     ) -> t.ListAppStoreProductPageTestsResponse:
