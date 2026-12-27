@@ -1,5 +1,5 @@
-name: Publish both Python packages
-description: Build once, check both quotas, retry the same files, then tag the tested commit.
+name: Publish eligible Python packages
+description: Check each quota independently and tag verified uploads.
 inputs:
   password:
     required: true
@@ -11,39 +11,45 @@ runs:
   using: composite
   steps:
     - name: Build and verify both distributions
+      id: quota
       shell: bash
       run: |
         python3 scripts/build_dist.py
         python3 scripts/check_dist.py
         python3 scripts/release.py preflight
 
-    - name: Record the pending release
-      if: inputs.push == 'true'
-      shell: bash
-      run: git push origin "HEAD:$GITHUB_REF_NAME"
-
-    - name: Publish and confirm both wheels and both source archives
+    - name: Track full projects without blocking other uploads
+      if: steps.quota.outputs.full != ''
       shell: bash
       env:
-        UV_PUBLISH_TOKEN: ${{ inputs.password }}
-      run: |
-        for attempt in 1 2 3; do
-          if uv publish --check-url https://pypi.org/simple dist/late_sdk-* &&
-             uv publish --check-url https://pypi.org/simple dist/zernio_sdk-* &&
-             python3 scripts/release.py verify; then
-            exit 0
-          fi
-          echo "::warning::Could not confirm all four PyPI files on attempt $attempt"
-          if [[ $attempt -lt 3 ]]; then sleep $((attempt * 30)); fi
-        done
-        exit 1
+        PROJECTS: ${{ steps.quota.outputs.full }}
+      run: python3 scripts/release.py warn
 
-    - name: Create GitHub release after both uploads
+    - name: Record the pending release and its selected projects
+      if: inputs.push == 'true' && steps.quota.outputs.ready != ''
       shell: bash
+      env:
+        VERSION: ${{ steps.quota.outputs.version }}
+        PROJECTS: ${{ steps.quota.outputs.ready }}
       run: |
-        version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
-        gh release create "v$version" dist/*.whl dist/*.tar.gz --target "$(git rev-parse HEAD)" \
-          --title "v$version" --generate-notes --notes "Install zernio-sdk==$version or late-sdk==$version."
+        git commit -m "chore: prepare SDK v$VERSION" -m "PyPI-Projects: $PROJECTS"
+        git push origin "HEAD:$GITHUB_REF_NAME"
+
+    - name: Upload and verify each selected wheel and source archive
+      id: upload
+      if: steps.quota.outputs.ready != ''
+      shell: bash
+      env:
+        PROJECTS: ${{ steps.quota.outputs.ready }}
+        UV_PUBLISH_TOKEN: ${{ inputs.password }}
+      run: python3 scripts/release.py publish
+
+    - name: Tag only the verified distributions
+      if: steps.upload.outputs.published != ''
+      shell: bash
+      env:
+        PROJECTS: ${{ steps.upload.outputs.published }}
+      run: python3 scripts/release.py release
 
     - name: Alert on incomplete release
       if: failure()

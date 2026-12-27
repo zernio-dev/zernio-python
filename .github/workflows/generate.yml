@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Check for unpublished SDK changes (same gates as automatic runs)"
+        description: "Check for unpublished SDK changes now, bypassing the automatic interval"
         required: false
         default: false
         type: boolean
@@ -66,6 +66,7 @@ jobs:
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
+      RELEASE_INTERVAL_HOURS: ${{ vars.RELEASE_INTERVAL_HOURS }}
       LATE_LIMIT_GIB: ${{ vars.LATE_LIMIT_GIB }}
       ZERNIO_LIMIT_GIB: ${{ vars.ZERNIO_LIMIT_GIB }}
 
@@ -80,7 +81,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
-      - name: Check for an interrupted release and enforce hourly spacing
+      - name: Check for an interrupted release and apply the automatic release interval
         id: plan
         run: python3 scripts/release.py plan
 
@@ -193,9 +194,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pyproject.toml uv.lock src openapi.yaml README.md
-          git commit -m "chore: prepare SDK v$version"
 
-      - name: Publish the pair
+      - name: Publish projects with available space
         if: steps.changes.outputs.changed == 'true' || steps.plan.outputs.mode == 'resume'
         uses: ./.github/actions/publish
         with:

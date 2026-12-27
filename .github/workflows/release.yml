@@ -17,6 +17,7 @@ jobs:
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
+      RELEASE_INTERVAL_HOURS: ${{ vars.RELEASE_INTERVAL_HOURS }}
       LATE_LIMIT_GIB: ${{ vars.LATE_LIMIT_GIB }}
       ZERNIO_LIMIT_GIB: ${{ vars.ZERNIO_LIMIT_GIB }}
 
@@ -70,13 +71,7 @@ jobs:
           LAST_TAG: ${{ steps.plan.outputs.tag }}
         run: python3 scripts/release.py changes
 
-      - name: Require a later retry for a manual release inside the hour
-        if: steps.plan.outputs.mode == 'defer'
-        run: |
-          echo "::error::Previous release is less than an hour old. Re-run after the hour."
-          exit 1
-
-      - name: Publish the pair
+      - name: Publish projects with available space
         if: steps.changes.outputs.changed == 'true' || steps.plan.outputs.mode == 'resume'
         uses: ./.github/actions/publish
         with:

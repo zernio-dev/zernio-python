@@ -1,4 +1,4 @@
-"""Release decisions for CI (Python 3.11+). No registry writes here."""
+"""Coordinate independent PyPI uploads for the two release workflows."""
 
 import ast
 import hashlib
@@ -6,8 +6,9 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import tomllib
@@ -45,20 +46,34 @@ def changed(tag):
     )
 
 
-def plan(version, tag, released_at, now):
+def plan(version, tag, released_at, now, *, manual=False, interval_hours=24):
     # After an interrupted upload, retry the same commit, even if develop
-    # already contains new work. Never allocate another patch over a partial pair.
+    # already contains new work. A completed tag covers exactly the projects
+    # published for that version, even when only one project had room.
     commit = git(
         "log", "-1", "--format=%H", "-G", "^version = ", "--", "pyproject.toml"
     )
     if (
         git("show", "-s", "--format=%s", commit) == f"chore: prepare SDK v{version}"
         and tag != f"v{version}"
+        and not git("tag", "--list", f"v{version}")
     ):
         return "resume", commit
-    if (now - released_at).total_seconds() < 3600:
+    if manual:
+        return "generate", ""
+    hours = int(interval_hours or 24)
+    if hours <= 0:
+        raise ValueError("RELEASE_INTERVAL_HOURS must be a positive integer")
+    if now - released_at < timedelta(hours=hours):
         return "defer", ""
     return "generate", ""
+
+
+PROJECTS = ("zernio-sdk", "late-sdk")
+
+
+class QuotaFull(ValueError):
+    """Only a confirmed project storage limit permits skipping an upload."""
 
 
 def check_files(project, releases, version, files, limit, verify=False):
@@ -77,28 +92,182 @@ def check_files(project, releases, version, files, limit, verify=False):
         else:
             needed += path.stat().st_size
     if needed and used + needed > limit:
-        raise ValueError(
-            f"{project} needs {needed} bytes, only {limit - used} available. Check PyPI quota and the repository limit variable."
+        raise QuotaFull(
+            f"{project} needs {needed} bytes, only {max(limit - used, 0)} available. Check PyPI quota and the repository limit variable."
         )
     print(f"{project} {version}: {used} bytes stored, {needed} to upload")
 
 
-def check_pair(version, verify):
-    for project in ("late-sdk", "zernio-sdk"):
-        base = project.replace("-", "_") + "-" + version
-        files = [Path("dist", base + ext) for ext in (".tar.gz", "-py3-none-any.whl")]
-        limit = int(os.environ.get(project.split("-")[0].upper() + "_LIMIT_GIB") or 10)
-        with urllib.request.urlopen(
-            f"https://pypi.org/pypi/{project}/json", timeout=30
-        ) as response:
-            check_files(
-                project,
-                json.load(response)["releases"],
-                version,
-                files,
-                limit * 2**30,
-                verify,
+def artifacts(project, version):
+    base = project.replace("-", "_") + "-" + version
+    return [Path("dist", base + ext) for ext in (".tar.gz", "-py3-none-any.whl")]
+
+
+def check_project(project, version, *, verify=False):
+    limit = int(os.environ.get(project.split("-")[0].upper() + "_LIMIT_GIB") or 10)
+    with urllib.request.urlopen(
+        f"https://pypi.org/pypi/{project}/json", timeout=30
+    ) as response:
+        check_files(
+            project,
+            json.load(response)["releases"],
+            version,
+            artifacts(project, version),
+            limit * 2**30,
+            verify,
+        )
+
+
+def intended_projects(version):
+    # The generated commit records the original preflight decision. A quota
+    # increase during an interrupted run must not add an older, skipped pin.
+    if git("show", "-s", "--format=%s", "HEAD") == f"chore: prepare SDK v{version}":
+        saved = git(
+            "show", "-s", "--format=%(trailers:key=PyPI-Projects,valueonly)", "HEAD"
+        )
+        if saved:
+            return project_list(saved)
+    return PROJECTS
+
+
+def project_list(names):
+    projects = names.split()
+    if not projects or not set(projects) <= set(PROJECTS):
+        raise ValueError("Expected known SDK project names")
+    return projects
+
+
+def preflight(version, projects):
+    ready, full = [], []
+    for project in projects:
+        try:
+            check_project(project, version)
+        except QuotaFull as exc:
+            print(f"::warning::{exc} Skipping {project} {version}.")
+            full.append(project)
+        else:
+            ready.append(project)
+    return ready, full
+
+
+def quota_issue(project, *, full):
+    # The shared workflow concurrency group serializes this lookup and create.
+    title = f"PyPI project storage full: {project}"
+    try:
+        issues = json.loads(
+            subprocess.check_output(
+                [
+                    "gh",
+                    "issue",
+                    "list",
+                    "--state",
+                    "open",
+                    "--search",
+                    f'in:title "{title}"',
+                    "--json",
+                    "number,title,author",
+                ]
             )
+        )
+        match = next(
+            (
+                i
+                for i in issues
+                if i["title"] == title
+                and (i.get("author") or {}).get("login")
+                in ("app/github-actions", "github-actions[bot]", "github-actions")
+            ),
+            None,
+        )
+        if full and not match:
+            variable = project.split("-")[0].upper() + "_LIMIT_GIB"
+            subprocess.run(
+                [
+                    "gh",
+                    "issue",
+                    "create",
+                    "--title",
+                    title,
+                    "--body",
+                    f"PyPI lacks space for {project}. Check its quota and set {variable} to the approved total. "
+                    "The next new version with room will publish automatically. Skipped versions will not be backfilled.",
+                ],
+                check=True,
+            )
+        elif not full and match:
+            subprocess.run(["gh", "issue", "close", str(match["number"])], check=True)
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
+        # A GitHub issue outage must not suppress an otherwise valid upload.
+        print(f"::warning::Could not update the quota issue for {project}: {exc}")
+
+
+def publish_project(project, version):
+    for attempt in range(1, 4):
+        result = subprocess.run(
+            [
+                "uv",
+                "publish",
+                "--check-url",
+                "https://pypi.org/simple",
+                *artifacts(project, version),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        # PyPI can still reject the upload if the configured limit is stale.
+        if (
+            result.returncode
+            and "project size too large" in (result.stdout + result.stderr).lower()
+        ):
+            raise QuotaFull(f"PyPI rejected {project} {version} for project storage")
+        if not result.returncode:
+            try:
+                check_project(project, version, verify=True)
+                return
+            except (OSError, ValueError, KeyError) as exc:
+                print(f"::warning::Could not verify {project} {version}: {exc}")
+        print(f"::warning::Could not confirm {project} {version} on attempt {attempt}")
+        if attempt < 3:
+            time.sleep(30 * attempt)
+    raise RuntimeError(
+        f"Upload or verification failed for {project} {version} after three attempts"
+    )
+
+
+def publish(version, projects):
+    published = []
+    for project in projects:
+        try:
+            publish_project(project, version)
+        except QuotaFull as exc:
+            print(f"::warning::{exc}. Skipping this project.")
+            quota_issue(project, full=True)
+        else:
+            published.append(project)
+            quota_issue(project, full=False)
+    return published
+
+
+def create_release(version, projects):
+    files = [path for project in projects for path in artifacts(project, version)]
+    pins = " or ".join(f"{project}=={version}" for project in projects)
+    subprocess.run(
+        [
+            "gh",
+            "release",
+            "create",
+            f"v{version}",
+            *files,
+            "--target",
+            git("rev-parse", "HEAD"),
+            "--title",
+            f"v{version}",
+            "--generate-notes",
+            "--notes",
+            f"Install {pins}.",
+        ],
+        check=True,
+    )
 
 
 def output(**values):
@@ -121,13 +290,24 @@ def main(command):
             tag,
             datetime.fromisoformat(release["publishedAt"]),
             datetime.now(timezone.utc),
+            manual=os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch",
+            interval_hours=os.environ.get("RELEASE_INTERVAL_HOURS"),
         )
         print(f"Latest release {tag}, mode: {mode}")
         output(mode=mode, commit=commit, tag=tag, version=version)
     elif command == "changes":
         output(changed=str(changed(os.environ["LAST_TAG"])).lower())
-    elif command in ("preflight", "verify"):
-        check_pair(version, command == "verify")
+    elif command == "preflight":
+        ready, full = preflight(version, intended_projects(version))
+        output(version=version, ready=" ".join(ready), full=" ".join(full))
+    elif command == "warn":
+        for project in project_list(os.environ["PROJECTS"]):
+            quota_issue(project, full=True)
+    elif command == "publish":
+        published = publish(version, project_list(os.environ["PROJECTS"]))
+        output(published=" ".join(published))
+    elif command == "release":
+        create_release(version, project_list(os.environ["PROJECTS"]))
     else:
         raise ValueError(command)
 
