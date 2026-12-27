@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261227.15540"
+  version: "1.20261227.92120"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -16042,7 +16042,7 @@ components:
                   properties:
                     type: { type: string, enum: [pause, activate, adjust_budget, adjust_bid, adjust_target, reallocate_budget, duplicate, edit_name] }
                     status: { type: string, enum: [done, skipped, failed], description: "Action result.\n\n- `skipped`: the action could not or need not apply (already paused or active, budget at its limit, a budget that is unknown, not daily or set at another level, no live ads, or a permanent refusal from the platform).\n- `failed`: it errored and will be retried on the next run." }
-                    reason: { type: [string, "null"], description: "Why the action was skipped or failed, or the platform's message. Null when done.\n\nSkipped: `already_paused`, `already_active`, `at_limit`, `budget_unknown`, `budget_not_daily`, `budget_level_mismatch`, `no_live_ads`, `budget_shared`, `portfolio_bid_strategy`, `unsupported_bid_strategy`, `no_target_cpa`, `no_target_roas`.\n\n`daily_limit_reached`: held back by the action's `maxChangesPerDay`. `ads_allowance_exceeded`: a reactivation or budget increase for a team past its free live-ads allowance.\n\n`reallocation_incomplete` (failed): a receiver left alone because a giver's cut did not apply, tried again next run." }
+                    reason: { type: [string, "null"], description: "Why the action was skipped or failed, or the platform's message. Null when done.\n\nSkipped: `already_paused`, `already_active`, `at_limit`, `budget_unknown`, `budget_not_daily`, `budget_level_mismatch`, `no_live_ads`, `budget_shared`, `portfolio_bid_strategy`, `unsupported_bid_strategy`, `no_target_cpa`, `no_target_roas`.\n\n`daily_limit_reached`: held back by the action's `maxChangesPerDay`. `ads_allowance_exceeded`: a reactivation or budget increase for a team past its free live-ads allowance. `account_suspended`: a reactivation, copy, increase or budget move while the account is suspended.\n\n`reallocation_incomplete` (failed): a receiver left alone because a giver's cut did not apply, tried again next run." }
                     previousDailyBudget: { type: [number, "null"], description: "On `adjust_budget`, the daily budget before the change, in the ad account currency. Null otherwise." }
                     newDailyBudget: { type: [number, "null"], description: "On `adjust_budget`, the daily budget after the change. Null when nothing changed." }
                     previousName: { type: [string, "null"], description: "On `edit_name`, the object's name before the change. Null otherwise." }
