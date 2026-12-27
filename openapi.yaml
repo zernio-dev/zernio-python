@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261226.183125"
+  version: "1.20261227.10344"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -1024,7 +1024,7 @@ tags:
 
       - US: $150 when we submit it to the carriers, $750 when it goes live, then $160/mo month to month from go-live (nothing monthly during carrier review).
       - Other markets: $150 when filed, then $75/mo from go-live.
-      - Messages (sent and received): 1.5x carrier cost.
+      - Messages cost the same to send and receive. US prices start at $0.0098 per rich text and $0.024 per rich media message. Other markets vary by destination.
 
       Set `smsFallbackFrom` to one of your SMS-enabled numbers and phones without RCS get the message as SMS.
   - name: iMessage
@@ -15053,7 +15053,7 @@ components:
         transferredAt: { type: [string, "null"], format: date-time, description: "When the call was blind-transferred (POST /v1/voice/calls/{id}/transfer)." }
         durationSeconds: { type: integer }
         endReason: { type: string, enum: [hangup, no_answer, rejected, meta_rejected, error], description: "Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls." }
-        hangupCause: { type: [string, "null"], description: "Raw carrier hangup cause behind endReason (e.g. normal_clearing, not_found, time_limit). The actual motive when endReason is a coarse bucket." }
+        hangupCause: { type: [string, "null"], description: "The specific reason the call ended, such as normal_clearing, not_found or time_limit. Use it when endReason is too general." }
         sipHangupCause: { type: [string, "null"], description: "SIP response code that ended the call, when SIP-signalled (e.g. '403', '488'). The real failure reason for SIP legs." }
         callErrors:
           type: array
@@ -15077,6 +15077,9 @@ components:
               at: { type: string, format: date-time }
         billing:
           type: object
+          # The API drawer uses example and the docs renderer uses examples.
+          example: &callBillingExample { billableCostUSD: 0, totalCostUSD: 0, currency: USD }
+          examples: [*callBillingExample]
           properties:
             metaMinutes: { type: number }
             telnyxSeconds: { type: number }
@@ -15134,7 +15137,7 @@ components:
       type: object
       description: |
         Webhook payload for the `call.ended` event. Fires on call hangup
-        with the duration and a zero-markup billing breakdown.
+        with the duration and a breakdown of call charges.
       required: [id, event, call, account, timestamp]
       properties:
         test:
@@ -15162,7 +15165,7 @@ components:
             endedAt: { type: string, format: date-time }
             durationSeconds: { type: integer }
             endReason: { type: string, enum: [hangup, no_answer, rejected, meta_rejected, error], description: "Why the call ended. `rejected`: the other party declined or was busy. `meta_rejected`: WhatsApp refused to place an outbound WhatsApp call before the person was rung, usually because they have not allowed calls from your business or the number cannot take business calls." }
-            hangupCause: { type: [string, "null"], description: "Raw carrier hangup cause behind endReason (e.g. normal_clearing, call_rejected, not_found). Null when the carrier reported none." }
+            hangupCause: { type: [string, "null"], description: "The specific reason the call ended, such as normal_clearing, call_rejected or not_found. Null when no reason was reported." }
             sipHangupCause: { type: [string, "null"], description: "SIP response code that ended the call when SIP-signalled (e.g. '403', '486', '603'). endReason collapses all three to 'rejected' (except a Meta refusal, which is `meta_rejected`), so this is what separates a refused destination from a busy line. Null on non-SIP legs." }
             isVoicemail: { type: boolean, description: 'True when the inbound call was handled by voicemail, whether scheduled or because the forward did not connect.' }
             callErrors:
@@ -34018,11 +34021,11 @@ webhooks:
       operationId: onCallEnded
       summary: Call ended event
       description: |
-        A phone or WhatsApp call ended; carries duration, end reason and a zero-markup cost breakdown.
+        A phone or WhatsApp call ended. Includes duration, end reason and call charges.
 
         ### Payload notes
 
-        `durationSeconds`; `endReason` is `hangup`, `no_answer`, `rejected` or `error`; `call.billing` holds Meta cost, Telnyx cost, recording surcharge and total. Costs are pass-through, with no margin.
+        Read `durationSeconds` and `endReason` (`hangup`, `no_answer`, `rejected` or `error`). `call.billing.billableCostUSD` is the Zernio charge. Meta bills its WhatsApp fees separately.
 
         ### When it fires
 
@@ -34054,7 +34057,7 @@ webhooks:
                 to: '+15555550100'
                 contactId: 507f1f77bcf86cd799439016
                 conversationId: 507f1f77bcf86cd799439014
-                startedAt: '2026-01-14T10:00:00.000Z'
+                startedAt: '2026-01-15T09:57:55.000Z'
                 endedAt: '2026-01-15T10:00:00.000Z'
                 durationSeconds: 125
                 endReason: hangup
@@ -34063,11 +34066,9 @@ webhooks:
                 isVoicemail: false
                 callErrors: []
                 billing:
-                  metaCostUSD: 0.01
-                  telnyxCostUSD: 0.02
-                  recordingCostUSD: 0
-                  billableCostUSD: 0.02
-                  totalCostUSD: 0.03
+                  metaCostUSD: 0
+                  billableCostUSD: 0.0252
+                  totalCostUSD: 0.0252
               account:
                 id: 507f1f77bcf86cd799439011
                 accountId: 507f1f77bcf86cd799439011
@@ -89815,9 +89816,7 @@ paths:
       tags: [WhatsApp Calling]
       summary: Estimate per-minute cost
       description: |
-        Returns a zero-markup estimated cost for an outbound call to the
-        given destination, broken down by Meta + Telnyx + recording line
-        items. Costs are pass-through, no margin applied.
+        Estimates an outbound WhatsApp call. Use `breakdown.billableCostUSD` for the Zernio charge, including optional recording at $0.004 per minute. Meta bills its outbound minutes separately.
       security:
         - bearerAuth: []
       parameters:
@@ -89830,6 +89829,10 @@ paths:
           description: Estimate
           content:
             application/json:
+              example:
+                destinationCountry: IN
+                perMinuteUsd: 0.0453
+                breakdown: { metaMinutes: 10, metaCostUSD: 0.053, billableCostUSD: 0.40, totalCostUSD: 0.453 }
               schema:
                 type: object
                 properties:
@@ -90264,30 +90267,16 @@ paths:
       tags: [Voice]
       summary: Estimate call cost
       description: |
-        Pre-call cost estimate for an outbound phone call, placed through the Voice API or through a [SIP trunk](/platforms/voice/integrations/elevenlabs).
-
-        Rates come from the carrier's live price list. The carrier prices a route by the caller ID, so pass the number you will call from (`from` or `fromNumberId`).
-
-        - **Caller-ID rates.** A caller in the destination country gets local rates. EEA callers get cheaper rates to EEA destinations, and some caller prefixes pay a surcharge. `rates.*.origination` names the band used.
-        - **Mobile and landline.** `rates.mobile` and `rates.landline` are quoted separately, with every network the carrier lists. `lineType` says which one `to` is, and `perMinuteUsd` follows it.
-        - **Trunk or Voice API.** Trunk calls bill twice the carrier rate. Voice API calls add a $0.002/min call-control fee before the markup, plus optional forward, recording and transcription legs.
-
-        `via` defaults to `trunk` when the caller number is attached to a SIP trunk (or `trunkId` is passed), and to `voice` otherwise. For trunk calls, `trunk` reports whether the trunk's limits would refuse the call.
-
-        `trunk.maxDestinationRateUsd` is compared with the carrier's rate for the route, which is half the billed rate. Isle of Man, Jersey and Guernsey numbers on +44 count as their own countries for the whitelist.
-
-        The dialed network cannot be known from the number, so the invoice can differ within the `minPerMinuteUsd` to `maxPerMinuteUsd` range. The real cost comes from the settled carrier record after the call.
-
-        PSTN calls have no separate Meta bill, so `totalCostUSD` equals `billableCostUSD`.
+        Quote an outbound call with `to` and `from` or `fromNumberId`. Voice API calls include $0.004 per minute per leg for call control. SIP trunks skip this fee. Check `trunk.wouldBlock` for restrictions. The final price depends on the destination network.
       security:
         - bearerAuth: []
       parameters:
         - { name: to, in: query, required: true, schema: { type: string }, description: "Destination number, E.164 (leading + optional)." }
-        - { name: from, in: query, schema: { type: string }, description: "Caller ID the call would present, E.164. Picks the carrier's caller-ID rates, and prices a trunk call when the number is attached to a SIP trunk. A verified Branded Calling number calling the US adds the per-call surcharge." }
+        - { name: from, in: query, schema: { type: string }, description: "Caller ID in E.164 format. Determines the route price and selects trunk pricing when attached to a SIP trunk. A verified Branded Calling number calling the US adds the per-call surcharge." }
         - { name: fromNumberId, in: query, schema: { type: string }, description: "Id of one of your numbers to use as the caller ID, instead of `from`." }
         - { name: trunkId, in: query, schema: { type: string }, description: "SIP trunk the call goes through. Prices it as a trunk call and checks that trunk's limits. Without `from`, a number attached to the trunk is the caller ID." }
         - { name: via, in: query, schema: { type: string, enum: [trunk, voice] }, description: "Force trunk or Voice API pricing. Defaults from the caller number, see above. `trunk` without a caller ID quotes the dearest caller band." }
-        - { name: forwardTo, in: query, schema: { type: string }, description: "Voice API only. Destination the call bridges to: `tel:+E164`, `sip:...` or `wss://...`. Defaults to the dialing number's configured forward. A `tel:` destination adds a second carrier leg to the quote. Encode the `+` as `%2B`." }
+        - { name: forwardTo, in: query, schema: { type: string }, description: "Voice API only. Overrides the number's forwarding setting. A `sip:` leg adds $0.004 per minute. A `tel:` leg adds its route rate plus $0.004 per minute. A `wss://` stream adds no leg. Encode `+` as `%2B`." }
         - { name: minutes, in: query, schema: { type: integer, minimum: 1, maximum: 120, default: 1 } }
         - { name: recording, in: query, schema: { type: boolean }, description: Voice API only. }
         - { name: transcription, in: query, schema: { type: boolean }, description: Voice API only. }
@@ -90296,6 +90285,12 @@ paths:
           description: Estimate
           content:
             application/json:
+              example:
+                via: voice
+                destinationCountry: US
+                minutes: 1
+                perMinuteUsd: 0.014
+                breakdown: { billableCostUSD: 0.014, totalCostUSD: 0.014 }
               schema:
                 type: object
                 properties:
@@ -90324,7 +90319,7 @@ paths:
                     properties:
                       id: { type: [string, "null"], description: "Trunk the limits were read from. Null when none was resolved and the defaults apply." }
                       limitsSource: { type: string, enum: [trunk, default] }
-                      maxDestinationRateUsd: { type: [number, "null"], description: "Per-minute cap, compared with the carrier's rate for the route (half the billed rate). Default 0.30, null when the trunk has no cap." }
+                      maxDestinationRateUsd: { type: [number, "null"], description: "Route limit in USD per minute. Default 0.30, null for no cap. Check `rateCheck` for the result and `perMinuteUsd` for the price." }
                       destinationWhitelisted: { type: boolean, description: "Whether destinationCountry is on the trunk's whitelist. The default whitelist is every country Zernio sells numbers in." }
                       rateCheck: { type: string, enum: [under, partial, over], description: "`partial` means some of the destination's networks are above the cap and calls to them are refused." }
                       outboundEnabled: { type: [boolean, "null"], description: "False while outbound is paused for an unfunded balance. Null with default limits." }
@@ -90335,9 +90330,9 @@ paths:
                   breakdown:
                     type: object
                     properties:
-                      telnyxCostUSD: { type: number, description: "Raw Telnyx cost: carrierCostUSD plus callControlCostUSD." }
-                      carrierCostUSD: { type: number, description: "Raw carrier cost of the legs, without call control." }
-                      callControlCostUSD: { type: number, description: "Voice API call-control fee, part of telnyxCostUSD. 0 on trunk calls." }
+                      telnyxCostUSD: { type: number, description: "Connection subtotal for reference. Use billableCostUSD for the quoted charge." }
+                      carrierCostUSD: { type: number, description: "Routing component of the connection subtotal, excluding call control." }
+                      callControlCostUSD: { type: number, description: "Call control component of the connection subtotal. Zero on SIP trunks." }
                       recordingCostUSD: { type: number }
                       transcriptionCostUSD: { type: number }
                       brandedCallUSD: { type: number, description: 'Branded Calling surcharge, 0 unless `from` is a verified branded number calling a US destination.' }
@@ -95387,7 +95382,7 @@ paths:
                       properties:
                         code: { type: string, description: ISO 3166-1 alpha-2 }
                         tier: { type: integer, enum: [1, 2, 3, 4] }
-                        monthlyCents: { type: integer, description: "Price a NEW number in this country costs per month, in cents, for the default (first) type. 1.5x the carrier's monthly cost, rounded up to a whole dollar, minimum $3." }
+                        monthlyCents: { type: integer, description: "Monthly price in cents for a new number of the default (first) type. See types for each option. Prices range from $3 to $30 per month." }
                         needsKyc: { type: boolean }
                         callsAvailable: { type: boolean, description: "Regular phone (PSTN) calling on the number, inbound + outbound. Available on every offerable country." }
                         whatsappAvailable: { type: boolean, description: "WhatsApp can be enabled on at least one number type from this country; types[].whatsappAvailable says which." }
@@ -95901,7 +95896,7 @@ paths:
                       properties:
                         code: { type: string, description: ISO 3166-1 alpha-2 }
                         tier: { type: integer, enum: [1, 2, 3, 4] }
-                        monthlyCents: { type: integer, description: "Price a NEW number in this country costs per month, in cents, for the default (first) type. 1.5x the carrier's monthly cost, rounded up to a whole dollar, minimum $3." }
+                        monthlyCents: { type: integer, description: "Monthly price in cents for a new number of the default (first) type. See types for each option. Prices range from $3 to $30 per month." }
                         needsKyc: { type: boolean }
                         outboundCallingAvailable: { type: boolean }
         '401': { $ref: '#/components/responses/Unauthorized' }
