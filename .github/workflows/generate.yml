@@ -169,6 +169,7 @@ jobs:
           uv run ruff format src/late/mcp/generated_tools.py || true
 
       - name: Run tests
+        timeout-minutes: 20
         if: needs.version-line.outputs.mode == 'generate'
         run: uv run pytest tests -v --tb=short
 
