@@ -1,9 +1,10 @@
-"""Coordinate independent PyPI uploads for the two release workflows."""
+"""Coordinate independent PyPI uploads from develop."""
 
 import ast
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -70,6 +71,37 @@ def plan(version, tag, released_at, now, *, manual=False, interval_hours=24):
 
 
 PROJECTS = ("zernio-sdk", "late-sdk")
+RELEASE_REF = "refs/heads/develop"
+
+
+def registry(project):
+    with urllib.request.urlopen(
+        f"https://pypi.org/pypi/{project}/json", timeout=30
+    ) as response:
+        return json.load(response)
+
+
+def version_parts(version):
+    if not re.fullmatch(r"v?[0-9]+[.][0-9]+[.][0-9]+", version):
+        raise ValueError(f"Expected a stable SDK version, got {version!r}")
+    return tuple(map(int, version.removeprefix("v").split(".")))
+
+
+def next_version(local):
+    # The latest GitHub release by date need not be the highest numeric tag.
+    versions = [version_parts(local)]
+    for tag in git("tag", "--list").splitlines():
+        if re.fullmatch(r"v?[0-9]+[.][0-9]+[.][0-9]+", tag):
+            versions.append(version_parts(tag))
+    for project in PROJECTS:
+        data = registry(project)
+        versions.append(version_parts(data["info"]["version"]))
+        # Also avoid occupied pins above the advertised latest (e.g. yanks).
+        for name, files in data["releases"].items():
+            if files and re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", name):
+                versions.append(version_parts(name))
+    major, minor, patch = max(versions)
+    return f"{major}.{minor}.{patch + 1}"
 
 
 class QuotaFull(ValueError):
@@ -105,17 +137,14 @@ def artifacts(project, version):
 
 def check_project(project, version, *, verify=False):
     limit = int(os.environ.get(project.split("-")[0].upper() + "_LIMIT_GIB") or 10)
-    with urllib.request.urlopen(
-        f"https://pypi.org/pypi/{project}/json", timeout=30
-    ) as response:
-        check_files(
-            project,
-            json.load(response)["releases"],
-            version,
-            artifacts(project, version),
-            limit * 2**30,
-            verify,
-        )
+    check_files(
+        project,
+        registry(project)["releases"],
+        version,
+        artifacts(project, version),
+        limit * 2**30,
+        verify,
+    )
 
 
 def intended_projects(version):
@@ -277,6 +306,10 @@ def output(**values):
 
 
 def main(command):
+    # Guard the CLI too, including the upload, tag and issue commands.
+    if os.environ.get("GITHUB_REF") != RELEASE_REF:
+        print("::notice::Skipping Python SDK publication. Only develop can release.")
+        return
     version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
     if command == "plan":
         release = json.loads(
@@ -294,7 +327,32 @@ def main(command):
             interval_hours=os.environ.get("RELEASE_INTERVAL_HOURS"),
         )
         print(f"Latest release {tag}, mode: {mode}")
-        output(mode=mode, commit=commit, tag=tag, version=version)
+        # A retry is tied to the tested commit, including any files already on PyPI.
+        proposed = next_version(version) if mode == "generate" else version
+        line = version_parts(proposed)[:2]
+        approval = (
+            line != version_parts(tag)[:2]
+            or version_parts(version)[:2] != version_parts(tag)[:2]
+        )
+        if approval and mode != "defer":
+            print(
+                f"::warning::Release line change ({tag}, local {version}, proposed {proposed}) requires approval."
+            )
+        output(
+            mode=mode,
+            commit=commit or git("rev-parse", "HEAD"),
+            tag=tag,
+            version=proposed,
+            approval=str(approval and mode != "defer").lower(),
+        )
+    elif command == "next":
+        # Re-read tags and registries after generation and tests, before building.
+        candidate = next_version(version)
+        if version_parts(candidate)[:2] != version_parts(os.environ["PROPOSED"])[:2]:
+            raise ValueError(
+                "The release line changed during generation. Run again for approval."
+            )
+        print(candidate)
     elif command == "changes":
         output(changed=str(changed(os.environ["LAST_TAG"])).lower())
     elif command == "preflight":

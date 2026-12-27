@@ -1,4 +1,4 @@
-"""Offline regression checks for the two publishing workflows (Python 3.11+)."""
+"""Offline regression checks for the develop release workflow (Python 3.11+)."""
 
 import hashlib
 import io
@@ -21,6 +21,149 @@ class ReleaseTests(unittest.TestCase):
         capture = patch("sys.stdout", self.log)
         capture.start()
         self.addCleanup(capture.stop)
+
+    def test_non_develop_events_stop_before_any_side_effect(self):
+        for ref in ("refs/heads/main", "refs/heads/topic", "refs/tags/develop"):
+            for event in (
+                "push",
+                "workflow_dispatch",
+                "repository_dispatch",
+                "schedule",
+            ):
+                with (
+                    self.subTest(ref=ref, event=event),
+                    patch.dict(os.environ, GITHUB_REF=ref, GITHUB_EVENT_NAME=event),
+                    patch.object(release.subprocess, "run") as run,
+                    patch.object(release.subprocess, "check_output") as lookup,
+                    patch.object(release, "registry") as registry,
+                    patch.object(release, "output") as output,
+                ):
+                    for command in (
+                        "plan",
+                        "next",
+                        "changes",
+                        "preflight",
+                        "warn",
+                        "publish",
+                        "release",
+                    ):
+                        release.main(command)
+                    run.assert_not_called()
+                    lookup.assert_not_called()
+                    registry.assert_not_called()
+                    output.assert_not_called()
+                    self.assertIn("Only develop can release", self.log.getvalue())
+
+    def planned_release(self, branch, event, *, local, tag, age, zernio, late):
+        now = datetime.now(timezone.utc)
+        last = json.dumps({"tagName": tag, "publishedAt": (now - age).isoformat()})
+
+        def git(command, *_args):
+            return {
+                "log": "sha",
+                "show": "ordinary commit",
+                "tag": tag,
+                "rev-parse": "sha",
+            }[command]
+
+        def registry(project):
+            latest = zernio if project == "zernio-sdk" else late
+            return {"info": {"version": latest}, "releases": {}}
+
+        with (
+            patch.dict(
+                os.environ,
+                GITHUB_REF=f"refs/heads/{branch}",
+                GITHUB_EVENT_NAME=event,
+                RELEASE_INTERVAL_HOURS="24",
+            ),
+            patch.object(
+                Path, "read_text", return_value=f'[project]\nversion="{local}"'
+            ),
+            patch.object(release, "git", side_effect=git),
+            patch.object(release.subprocess, "check_output", return_value=last),
+            patch.object(release, "registry", side_effect=registry),
+            patch.object(release, "output") as output,
+        ):
+            release.main("plan")
+            return output.call_args.kwargs if output.called else None
+
+    def test_main_first_develop_skips_occupied_pin(self):
+        # A legacy main release already took 481 while develop still says 480.
+        state = {
+            "local": "1.6.480",
+            "tag": "v1.6.481",
+            "age": timedelta(days=2),
+            "zernio": "1.6.481",
+            "late": "1.6.478",
+        }
+        self.assertIsNone(self.planned_release("main", "push", **state))
+        for event in ("schedule", "repository_dispatch", "push", "workflow_dispatch"):
+            plan = self.planned_release("develop", event, **state)
+            self.assertEqual((plan["mode"], plan["version"]), ("generate", "1.6.482"))
+
+    def test_develop_first_main_cannot_reserve_the_next_patch(self):
+        state = {
+            "local": "1.6.481",
+            "tag": "v1.6.481",
+            "age": timedelta(hours=1),
+            "zernio": "1.6.481",
+            "late": "1.6.478",
+        }
+        self.assertEqual(
+            self.planned_release("develop", "push", **state)["mode"], "defer"
+        )
+        for event in ("push", "workflow_dispatch"):
+            self.assertIsNone(
+                self.planned_release("main", event, **dict(state, local="1.6.482"))
+            )
+        manual = self.planned_release("develop", "workflow_dispatch", **state)
+        self.assertEqual((manual["mode"], manual["version"]), ("generate", "1.6.482"))
+        state["age"] = timedelta(hours=25)
+        scheduled = self.planned_release("develop", "schedule", **state)
+        self.assertEqual(
+            (scheduled["mode"], scheduled["version"]), ("generate", "1.6.482")
+        )
+
+    def test_numeric_max_of_tags_registries_and_local(self):
+        for local, tag, zernio, late, expected in (
+            ("1.6.480", "v1.6.481", "1.6.482", "1.6.478", "1.6.483"),
+            ("1.6.480", "v1.6.481", "1.6.480", "1.6.500", "1.6.501"),
+            ("1.6.480", "v1.10.9", "1.9.99", "1.6.478", "1.10.10"),
+            ("2.0.0", "v1.6.481", "1.6.481", "1.6.478", "2.0.1"),
+        ):
+            with (
+                self.subTest(expected=expected),
+                patch.object(release, "git", return_value=f"{tag}\nv1.6.99\nother"),
+                patch.object(
+                    release,
+                    "registry",
+                    side_effect=[
+                        {"info": {"version": version}, "releases": {}}
+                        for version in (zernio, late)
+                    ],
+                ),
+            ):
+                self.assertEqual(release.next_version(local), expected)
+
+    def test_new_registry_pin_during_generation_advances_patch(self):
+        with (
+            patch.dict(os.environ, GITHUB_REF="refs/heads/develop", PROPOSED="1.6.481"),
+            patch.object(
+                Path, "read_text", return_value='[project]\nversion="1.6.480"'
+            ),
+            patch.object(release, "git", return_value="v1.6.480"),
+            patch.object(
+                release,
+                "registry",
+                return_value={
+                    "info": {"version": "1.6.480"},
+                    "releases": {"1.6.481": [{"size": 1}]},
+                },
+            ),
+        ):
+            release.main("next")
+            self.assertEqual(self.log.getvalue().strip(), "1.6.482")
 
     def test_project_version_is_not_a_change(self):
         def project(version, name="late-sdk"):

@@ -33,7 +33,7 @@ runs:
         PROJECTS: ${{ steps.quota.outputs.ready }}
       run: |
         git commit -m "chore: prepare SDK v$VERSION" -m "PyPI-Projects: $PROJECTS"
-        git push origin "HEAD:$GITHUB_REF_NAME"
+        git push origin HEAD:refs/heads/develop
 
     - name: Upload and verify each selected wheel and source archive
       id: upload
