@@ -164,7 +164,14 @@ async def _app_font(request: Request) -> Response:
 
 
 def add_app_resource(mcp: FastMCP, *, uri: str, bundle: str) -> None:
-    html = (_DIR / bundle / "mcp-app.html").read_text(encoding="utf-8")
+    archive = _DIR / "bundles.json.xz"
+    if archive.exists():
+        import lzma
+
+        with lzma.open(archive) as stream:
+            html = json.load(stream)[bundle]
+    else:
+        html = (_DIR / bundle / "mcp-app.html").read_text(encoding="utf-8")
     mcp.add_resource(
         TextResource(
             uri=uri,

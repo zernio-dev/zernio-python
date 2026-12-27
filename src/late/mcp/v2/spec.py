@@ -76,6 +76,13 @@ def load_spec() -> LoadedSpec:
 
 
 def read_snapshot() -> JsonObject:
+    archive = SNAPSHOT_PATH.with_suffix(".xz")
+    if archive.exists():
+        import lzma
+
+        with lzma.open(archive) as stream:
+            packed: JsonObject = json.load(stream)
+        return packed
     with gzip.open(SNAPSHOT_PATH, "rb") as snapshot:
         document: JsonObject = json.load(snapshot)
     return document

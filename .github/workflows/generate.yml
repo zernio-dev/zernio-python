@@ -1,48 +1,62 @@
 name: Regenerate
 
 on:
+  # Branch pushes get an explicit notice on non-release branches. Ignore tags.
+  push:
+    branches: ["**"]
+
   # Triggered by the API repository when OpenAPI spec changes
   repository_dispatch:
     types: [openapi-updated]
 
-  # Allow manual trigger
+  # Catch up after a burst even if there is no further dispatch.
+  schedule:
+    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       release:
-        description: "Publish a patch release even when OpenAPI specs have no diff"
+        description: "Check for unpublished SDK changes now, bypassing the automatic interval"
         required: false
         default: false
         type: boolean
 
+# A non-release notice must never displace a queued develop run.
 concurrency:
-  group: regenerate-sdk-python
+  group: ${{ github.ref == 'refs/heads/develop' && 'regenerate-sdk-python' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
+  skip:
+    if: github.ref != 'refs/heads/develop'
+    name: No publication outside develop
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice::Skipping Python SDK publication. Only develop can release."
+
   version-line:
-    name: Check the release line
+    if: github.ref == 'refs/heads/develop'
+    name: Plan release from develop
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     outputs:
-      changed: ${{ steps.compare.outputs.changed }}
+      mode: ${{ steps.plan.outputs.mode }}
+      commit: ${{ steps.plan.outputs.commit }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      changed: ${{ steps.plan.outputs.approval }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
-      - id: compare
+          # Resolve the current tip after waiting for the previous release.
+          ref: develop
+          fetch-depth: 0
+      - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          REPO_VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
-          RELEASED_VERSION=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName | sed 's/^v//')
-          REPO_LINE=$(echo "$REPO_VERSION" | cut -d. -f1-2)
-          RELEASED_LINE=$(echo "$RELEASED_VERSION" | cut -d. -f1-2)
-          echo "repo $REPO_VERSION (line $REPO_LINE), latest release $RELEASED_VERSION (line $RELEASED_LINE)"
-          if [ "$REPO_LINE" = "$RELEASED_LINE" ]; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
-            echo "::warning::pyproject.toml moves the release line from $RELEASED_LINE to $REPO_LINE: publishing waits for an approval in the sdk-release-line environment."
-          fi
+          RELEASE_INTERVAL_HOURS: ${{ vars.RELEASE_INTERVAL_HOURS }}
+        run: python3 scripts/release.py plan
 
   approve-version-line:
     name: Approve the new release line
@@ -55,22 +69,28 @@ jobs:
 
   generate:
     needs: [version-line, approve-version-line]
-    if: always() && needs.version-line.result == 'success' && (needs.approve-version-line.result == 'success' || needs.approve-version-line.result == 'skipped')
+    if: >-
+      always() && github.ref == 'refs/heads/develop' &&
+      needs.version-line.result == 'success' &&
+      (needs.version-line.outputs.mode == 'generate' || needs.version-line.outputs.mode == 'resume') &&
+      (needs.approve-version-line.result == 'success' || needs.approve-version-line.result == 'skipped')
     name: Regenerate from OpenAPI
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATE_LIMIT_GIB: ${{ vars.LATE_LIMIT_GIB }}
+      ZERNIO_LIMIT_GIB: ${{ vars.ZERNIO_LIMIT_GIB }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # Explicit ref: for repository_dispatch, the default github.sha is
-          # resolved at dispatch time, so a run queued behind another run
-          # checks out a tip that misses the earlier push and then conflicts.
-          ref: ${{ github.ref_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # Use the exact approved develop tip or the interrupted release commit.
+          ref: ${{ needs.version-line.outputs.commit }}
           fetch-depth: 0
 
       - name: Install uv
@@ -79,18 +99,22 @@ jobs:
           version: "latest"
 
       - name: Set up Python
+        if: needs.version-line.outputs.mode == 'generate'
         run: uv python install 3.11
 
       - name: Install dependencies
+        if: needs.version-line.outputs.mode == 'generate'
         run: uv sync --all-extras
 
       - name: Fetch latest OpenAPI spec
+        if: needs.version-line.outputs.mode == 'generate'
         run: |
           curl -f --retry 5 --retry-delay 2 --retry-all-errors --max-time 60 -o openapi.yaml https://zernio.com/openapi.yaml
           echo "Fetched OpenAPI spec:"
           head -20 openapi.yaml
 
       - name: Fetch latest OpenAPI v2 spec
+        if: needs.version-line.outputs.mode == 'generate'
         id: v2spec
         env:
           V2_SPEC_URL: ${{ github.event.client_payload.v2Url || 'https://zernio.com/openapi-v2.yaml' }}
@@ -105,34 +129,39 @@ jobs:
           fi
 
       - name: Generate resources
+        if: needs.version-line.outputs.mode == 'generate'
         run: |
           echo "Starting resource generation..."
           uv run python scripts/generate_resources.py
           echo "Resource generation complete."
 
       - name: Generate models
+        if: needs.version-line.outputs.mode == 'generate'
         run: |
           echo "Starting model generation..."
-          uv run python scripts/generate_models.py || echo "Model generation skipped (requires local docs repo)"
+          uv run python scripts/generate_models.py
           echo "Model generation complete."
 
       - name: Generate MCP tools
+        if: needs.version-line.outputs.mode == 'generate'
         run: |
           echo "Starting MCP tool generation..."
           uv run --with pyyaml python scripts/generate_mcp_tools.py
           echo "MCP tool generation complete."
 
       - name: Generate v2 client
-        if: steps.v2spec.outputs.available == 'true'
+        if: needs.version-line.outputs.mode == 'generate' && steps.v2spec.outputs.available == 'true'
         run: uv run python scripts/generate_v2.py
 
       - name: Generate README SDK Reference
+        if: needs.version-line.outputs.mode == 'generate'
         run: |
           echo "Starting README SDK Reference generation..."
           uv run python scripts/generate_readme_reference.py
           echo "README SDK Reference generation complete."
 
       - name: Run linter (fix formatting)
+        if: needs.version-line.outputs.mode == 'generate'
         run: |
           uv run ruff check --fix src/late/resources/_generated/ || true
           uv run ruff format src/late/resources/_generated/ || true
@@ -140,125 +169,35 @@ jobs:
           uv run ruff format src/late/mcp/generated_tools.py || true
 
       - name: Run tests
+        if: needs.version-line.outputs.mode == 'generate'
         run: uv run pytest tests -v --tb=short
 
-      - name: Check for changes
+      - name: Compare packaged code with the last release
+        if: needs.version-line.outputs.mode == 'generate'
         id: changes
-        run: |
-          git add -A
-          if git diff --staged --quiet; then
-            echo "has_changes=false" >> $GITHUB_OUTPUT
-          else
-            echo "has_changes=true" >> $GITHUB_OUTPUT
-            echo "Changes detected:"
-            git diff --staged --name-only
-          fi
-
-      - name: Bump version and commit
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        id: version
         env:
-          HAS_CHANGES: ${{ steps.changes.outputs.has_changes }}
+          LAST_TAG: ${{ needs.version-line.outputs.tag }}
         run: |
+          git add src
+          python3 scripts/release.py changes
+
+      - name: Prepare the patch without pushing an untested build
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          PROPOSED: ${{ needs.version-line.outputs.version }}
+        run: |
+          git fetch origin --tags develop
+          version=$(python3 scripts/release.py next)
+          sed -i "s/^version = .*/version = \"$version\"/" pyproject.toml
+          sed -i "s/^__version__ = .*/__version__ = \"$version\"/" src/late/__init__.py
+          uv lock
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml uv.lock src openapi.yaml README.md
 
-          # Get current version
-          CURRENT_VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
-          echo "Current version: $CURRENT_VERSION"
-
-          # Bump patch version
-          IFS='.' read -ra VERSION_PARTS <<< "$CURRENT_VERSION"
-          MAJOR="${VERSION_PARTS[0]}"
-          MINOR="${VERSION_PARTS[1]}"
-          PATCH="${VERSION_PARTS[2]}"
-          NEW_PATCH=$((PATCH + 1))
-          NEW_VERSION="$MAJOR.$MINOR.$NEW_PATCH"
-          echo "New version: $NEW_VERSION"
-
-          # Update version in pyproject.toml
-          sed -i "s/version = \"$CURRENT_VERSION\"/version = \"$NEW_VERSION\"/" pyproject.toml
-
-          # Also update __init__.py if it has a version
-          sed -i "s/__version__ = \".*\"/__version__ = \"$NEW_VERSION\"/" src/late/__init__.py || true
-
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-
-          # Stage all changes
-          git add -A
-
-          # Commit
-          if [ "$HAS_CHANGES" = "true" ]; then
-            git commit -m "chore: regenerate from OpenAPI spec
-
-          - Auto-generated SDK updates
-          - Version: $NEW_VERSION"
-          else
-            git commit -m "chore: release v$NEW_VERSION"
-          fi
-          # Retry with rebase to survive concurrent dispatches that land
-          # back-to-back pushes to the same branch. Rebase onto the branch this
-          # run is on (github.ref_name), not a hardcoded one.
-          for attempt in 1 2 3; do
-            if git push; then break; fi
-            echo "Push attempt $attempt failed; rebasing and retrying..."
-            git pull --rebase -X theirs origin "${{ github.ref_name }}"
-            sleep $((attempt * 5))
-          done
-
-      - name: Build package
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        run: uv build
-
-      - name: Create GitHub Release
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.new_version }}
-          name: v${{ steps.version.outputs.new_version }}
-          files: dist/*
-          generate_release_notes: true
-          body: |
-            ## ${{ steps.changes.outputs.has_changes == 'true' && 'Auto-generated SDK Update' || 'SDK Release' }}
-
-            ${{ steps.changes.outputs.has_changes == 'true' && 'This release was automatically generated from the latest OpenAPI spec.' || format('Manual patch release published from `{0}`.', github.ref_name) }}
-
-            This package is published under two names:
-
-            ```bash
-            pip install late-sdk==${{ steps.version.outputs.new_version }}
-            # or
-            pip install zernio-sdk==${{ steps.version.outputs.new_version }}
-            ```
-
-      - name: Publish zernio-sdk to PyPI
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish projects with available space
+        if: steps.changes.outputs.changed == 'true' || needs.version-line.outputs.mode == 'resume'
+        uses: ./.github/actions/publish
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
-          skip-existing: true
-
-      - name: Swap package name to late-sdk
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        run: |
-          python3 -c "
-          import re
-          with open('pyproject.toml', 'r') as f:
-              content = f.read()
-          content = re.sub(r'name = \"zernio-sdk\"', 'name = \"late-sdk\"', content)
-          with open('pyproject.toml', 'w') as f:
-              f.write(content)
-          "
-
-      - name: Build as late-sdk
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        run: |
-          rm -rf dist/
-          uv build
-
-      - name: Publish late-sdk to PyPI
-        if: steps.changes.outputs.has_changes == 'true' || inputs.release == true
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          skip-existing: true
+          push: ${{ steps.changes.outputs.changed }}

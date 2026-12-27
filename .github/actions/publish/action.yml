@@ -1,0 +1,64 @@
+name: Publish eligible Python packages
+description: Check each quota independently and tag verified uploads.
+inputs:
+  password:
+    required: true
+    description: PyPI upload credential
+  push:
+    default: "false"
+    description: Push a new generated commit before uploading
+runs:
+  using: composite
+  steps:
+    - name: Build and verify both distributions
+      id: quota
+      shell: bash
+      run: |
+        python3 scripts/build_dist.py
+        python3 scripts/check_dist.py
+        python3 scripts/release.py preflight
+
+    - name: Track full projects without blocking other uploads
+      if: steps.quota.outputs.full != ''
+      shell: bash
+      env:
+        PROJECTS: ${{ steps.quota.outputs.full }}
+      run: python3 scripts/release.py warn
+
+    - name: Record the pending release and its selected projects
+      if: inputs.push == 'true' && steps.quota.outputs.ready != ''
+      shell: bash
+      env:
+        VERSION: ${{ steps.quota.outputs.version }}
+        PROJECTS: ${{ steps.quota.outputs.ready }}
+      run: |
+        git commit -m "chore: prepare SDK v$VERSION" -m "PyPI-Projects: $PROJECTS"
+        git push origin HEAD:refs/heads/develop
+
+    - name: Upload and verify each selected wheel and source archive
+      id: upload
+      if: steps.quota.outputs.ready != ''
+      shell: bash
+      env:
+        PROJECTS: ${{ steps.quota.outputs.ready }}
+        UV_PUBLISH_TOKEN: ${{ inputs.password }}
+      run: python3 scripts/release.py publish
+
+    - name: Tag only the verified distributions
+      if: steps.upload.outputs.published != ''
+      shell: bash
+      env:
+        PROJECTS: ${{ steps.upload.outputs.published }}
+      run: python3 scripts/release.py release
+
+    - name: Alert on incomplete release
+      if: failure()
+      shell: bash
+      run: |
+        title="Python SDK publication failed"
+        url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        echo "::error::$title. Check both projects and retry the same commit. $url"
+        issue=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq '.[0].number // empty')
+        if [[ -z "$issue" ]]; then
+          gh issue create --title "$title" --body "Check both PyPI projects before releasing another version. Failed run $url"
+        fi
