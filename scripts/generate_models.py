@@ -50,6 +50,7 @@ def main() -> int:
         "--input-file-type",
         "openapi",
         "--use-double-quotes",
+        "--disable-timestamp",
         "--target-python-version",
         "3.10",
         "--use-annotated",

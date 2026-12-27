@@ -1,0 +1,58 @@
+name: Publish both Python packages
+description: Build once, check both quotas, retry the same files, then tag the tested commit.
+inputs:
+  password:
+    required: true
+    description: PyPI upload credential
+  push:
+    default: "false"
+    description: Push a new generated commit before uploading
+runs:
+  using: composite
+  steps:
+    - name: Build and verify both distributions
+      shell: bash
+      run: |
+        python3 scripts/build_dist.py
+        python3 scripts/check_dist.py
+        python3 scripts/release.py preflight
+
+    - name: Record the pending release
+      if: inputs.push == 'true'
+      shell: bash
+      run: git push origin "HEAD:$GITHUB_REF_NAME"
+
+    - name: Publish and confirm both wheels and both source archives
+      shell: bash
+      env:
+        UV_PUBLISH_TOKEN: ${{ inputs.password }}
+      run: |
+        for attempt in 1 2 3; do
+          if uv publish --check-url https://pypi.org/simple dist/late_sdk-* &&
+             uv publish --check-url https://pypi.org/simple dist/zernio_sdk-* &&
+             python3 scripts/release.py verify; then
+            exit 0
+          fi
+          echo "::warning::Could not confirm all four PyPI files on attempt $attempt"
+          if [[ $attempt -lt 3 ]]; then sleep $((attempt * 30)); fi
+        done
+        exit 1
+
+    - name: Create GitHub release after both uploads
+      shell: bash
+      run: |
+        version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+        gh release create "v$version" dist/*.whl dist/*.tar.gz --target "$(git rev-parse HEAD)" \
+          --title "v$version" --generate-notes --notes "Install zernio-sdk==$version or late-sdk==$version."
+
+    - name: Alert on incomplete release
+      if: failure()
+      shell: bash
+      run: |
+        title="Python SDK publication failed"
+        url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        echo "::error::$title. Check both projects and retry the same commit. $url"
+        issue=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq '.[0].number // empty')
+        if [[ -z "$issue" ]]; then
+          gh issue create --title "$title" --body "Check both PyPI projects before releasing another version. Failed run $url"
+        fi
