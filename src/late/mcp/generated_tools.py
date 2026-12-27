@@ -57094,10 +57094,8 @@ def register_generated_tools(mcp, _get_client):
         """Look up carrier + line type
 
         Carrier name and line type (mobile / landline / voip / toll-free) for a
-        number, plus `smsReachable`. Use it to
-        validate recipients before sending. Each lookup is billed by the
-        carrier-data provider, so call it explicitly (e.g. pre-validating an
-        opt-in list), not on every send.
+        number, plus `smsReachable`. Zernio does not charge for lookups.
+        Use this endpoint to validate an opt-in list before sending.
 
         Args:
             number: Number to look up (E.164; formatting is normalized). (required)"""
@@ -60543,8 +60541,7 @@ def register_generated_tools(mcp, _get_client):
         total message counts, with an optional breakdown by UTC day or by
         number. Defaults to the last 30 days.
 
-        Volumes only, deliberately: SMS cost is carrier-rated asynchronously
-        and billed to your invoice, so per-message cost is not available here.
+        This endpoint returns message counts only.
         Calling usage (GET /v1/usage/calls) does include billable cost.
 
         ### Per profile

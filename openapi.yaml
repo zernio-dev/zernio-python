@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261227.10344"
+  version: "1.20261227.15540"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -15084,11 +15084,11 @@ components:
             metaMinutes: { type: number }
             telnyxSeconds: { type: number }
             transcriptionSeconds: { type: number }
-            transcriptionCostUSD: { type: number }
+            transcriptionCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
             metaCostUSD: { type: number, description: 'WhatsApp channel only. Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.' }
-            telnyxCostUSD: { type: number }
-            recordingCostUSD: { type: number }
-            billableCostUSD: { type: number, description: 'Amount Zernio bills you = telephony leg + recording + transcription (excludes any Meta portion).' }
+            telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+            recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+            billableCostUSD: { type: number, description: 'The amount Zernio charges you. Meta bills its fees separately.' }
             totalCostUSD: { type: number, description: 'Full cost incl. any Meta portion you pay directly. Display only.' }
             currency: { type: string }
         createdAt: { type: string, format: date-time }
@@ -15188,10 +15188,10 @@ components:
               type: object
               properties:
                 metaCostUSD: { type: number, description: 'Meta per-minute charge. Billed by Meta DIRECTLY to your WhatsApp Business Account payment method (your separate Meta invoice). Zernio does NOT charge this. Display only.' }
-                telnyxCostUSD: { type: number }
-                recordingCostUSD: { type: number }
-                billableCostUSD: { type: number, description: 'The amount Zernio bills you = Telnyx leg + recording. Excludes Meta (billed by Meta directly).' }
-                totalCostUSD: { type: number, description: 'Full economic cost incl. the Meta portion you pay directly (Meta + Telnyx + recording). Display only, not the Zernio-billed amount.' }
+                telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                billableCostUSD: { type: number, description: 'The amount Zernio charges you. Meta bills its fees separately.' }
+                totalCostUSD: { type: number, description: 'Combined total of the Zernio charge and any fees billed directly by Meta.' }
         account: { $ref: '#/components/schemas/InboxWebhookAccount' }
         timestamp:
           type: string
@@ -52419,8 +52419,7 @@ paths:
         total message counts, with an optional breakdown by UTC day or by
         number. Defaults to the last 30 days.
 
-        Volumes only, deliberately: SMS cost is carrier-rated asynchronously
-        and billed to your invoice, so per-message cost is not available here.
+        This endpoint returns message counts only.
         Calling usage (GET /v1/usage/calls) does include billable cost.
 
         ### Per profile
@@ -89728,9 +89727,9 @@ paths:
                           type: object
                           properties:
                             metaCostUSD: { type: number, description: 'Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.' }
-                            telnyxCostUSD: { type: number }
-                            recordingCostUSD: { type: number }
-                            billableCostUSD: { type: number, description: 'Amount Zernio bills you = Telnyx leg + recording (excludes Meta).' }
+                            telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                            recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                            billableCostUSD: { type: number, description: 'The amount Zernio charges you. Meta bills its fees separately.' }
                             totalCostUSD: { type: number, description: 'Full cost incl. the Meta portion you pay directly. Display only.' }
                             currency: { type: string }
                   nextCursor: { type: [string, "null"], format: date-time, description: Pass as `before` for the next page; null on the last page. }
@@ -89843,9 +89842,9 @@ paths:
                     properties:
                       metaMinutes: { type: integer }
                       metaCostUSD: { type: number, description: 'Estimated Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.' }
-                      telnyxCostUSD: { type: number }
-                      recordingCostUSD: { type: number }
-                      billableCostUSD: { type: number, description: 'Estimated amount Zernio bills you = Telnyx leg + recording (excludes Meta).' }
+                      telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                      recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                      billableCostUSD: { type: number, description: 'Estimated Zernio charge for the requested minutes. Meta bills its fees separately.' }
                       totalCostUSD: { type: number, description: 'Estimated full cost incl. the Meta portion you pay directly. Display only.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
@@ -90333,8 +90332,8 @@ paths:
                       telnyxCostUSD: { type: number, description: "Connection subtotal for reference. Use billableCostUSD for the quoted charge." }
                       carrierCostUSD: { type: number, description: "Routing component of the connection subtotal, excluding call control." }
                       callControlCostUSD: { type: number, description: "Call control component of the connection subtotal. Zero on SIP trunks." }
-                      recordingCostUSD: { type: number }
-                      transcriptionCostUSD: { type: number }
+                      recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                      transcriptionCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
                       brandedCallUSD: { type: number, description: 'Branded Calling surcharge, 0 unless `from` is a verified branded number calling a US destination.' }
                       billableCostUSD: { type: number, description: What Zernio bills for the call. }
                       totalCostUSD: { type: number, description: Equals billableCostUSD (no separate Meta bill on PSTN); kept for shape parity with the WhatsApp estimate. }
@@ -91835,10 +91834,8 @@ paths:
       summary: Look up carrier + line type
       description: |
         Carrier name and line type (mobile / landline / voip / toll-free) for a
-        number, plus `smsReachable`. Use it to
-        validate recipients before sending. Each lookup is billed by the
-        carrier-data provider, so call it explicitly (e.g. pre-validating an
-        opt-in list), not on every send.
+        number, plus `smsReachable`. Zernio does not charge for lookups.
+        Use this endpoint to validate an opt-in list before sending.
       security:
         - bearerAuth: []
       parameters:
