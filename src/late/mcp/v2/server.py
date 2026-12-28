@@ -57,6 +57,7 @@ from late.mcp.v2.structured import (
     StructuredErrorsMiddleware,
     structured_answer,
 )
+from late.mcp.v2.upload_fields import with_upload_fields
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Container, Sequence
@@ -255,6 +256,7 @@ class Executor:
         shape: Shape | None = None,
     ) -> object:
         arguments = with_body_fields_folded(operation, arguments)
+        arguments = with_upload_fields(operation, arguments)
         self.check(operation, arguments)
         request, response = await self._send(operation, arguments)
         return answer_of(response, request, shape=shape)

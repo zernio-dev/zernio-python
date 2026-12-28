@@ -26,7 +26,23 @@ from pydantic import ValidationError as PydanticValidationError
 PRESIGNED_URL_TOOL = "media_get_media_presigned_url"
 _UPLOAD_FIELDS = ("filename", "content_type")
 
-# Extension -> content type. Only types the tool's enum holds are ever used.
+# Other names agents send for the upload's fields.
+UPLOAD_ALIASES = {
+    "file_name": "filename",
+    "name": "filename",
+    "mime_type": "content_type",
+    "mimeType": "content_type",
+    "mime": "content_type",
+    "file_type": "content_type",
+    "fileType": "content_type",
+    "type": "content_type",
+    "file_size": "size",
+    "fileSize": "size",
+    "file_size_bytes": "size",
+    "size_bytes": "size",
+}
+
+# Extension -> content type. Only types the operation accepts are ever used.
 _BY_EXTENSION = {
     "jpg": "image/jpeg",
     "jpeg": "image/jpeg",
@@ -49,6 +65,14 @@ _BY_EXTENSION = {
     "wav": "audio/wav",
     "srt": "application/x-subrip",
     "vtt": "text/vtt",
+    "txt": "text/plain",
+    "zip": "application/zip",
+    "doc": "application/msword",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xls": "application/vnd.ms-excel",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "ppt": "application/vnd.ms-powerpoint",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 }
 
 
