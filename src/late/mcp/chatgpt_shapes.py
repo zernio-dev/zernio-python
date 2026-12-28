@@ -10,6 +10,7 @@ from mcp.types import TextContent, ToolAnnotations
 from pydantic import BaseModel, Field
 
 from late.mcp.media_items import media_item
+from late.mcp.middleware.well_formed_output import well_formed_value
 
 POSTS_PAGE_SIZE_MAX = 50
 DAY_NAMES = [
@@ -179,7 +180,9 @@ class BestTimes(BaseModel):
 def tool_result(model: BaseModel, summary: str) -> ToolResult:
     return ToolResult(
         content=[TextContent(type="text", text=summary)],
-        structured_content=model.model_dump(mode="json", exclude_none=True),
+        structured_content=well_formed_value(
+            model.model_dump(mode="json", exclude_none=True)
+        ),
     )
 
 

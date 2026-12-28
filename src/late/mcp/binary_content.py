@@ -17,6 +17,7 @@ from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
 from mcp.types import ImageContent, TextContent
 
+from .middleware.well_formed_output import well_formed
 from .response_format import MAX_RESULT_CHARS
 
 if TYPE_CHECKING:
@@ -133,6 +134,7 @@ def _unreadable_reason(mime_type: str) -> str:
 
 
 def _result(text: str, *blocks: ContentBlock) -> ToolResult:
+    text = well_formed(text)
     return ToolResult(
         content=[TextContent(type="text", text=text), *blocks],
         structured_content={"result": text},
