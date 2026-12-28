@@ -36,6 +36,8 @@ from late.mcp.v2.help_tools import HELP_TOOLS, register_help_tools
 from late.mcp.v2.hubspot import HUBSPOT_INSTRUCTIONS, hubspot_surface, hubspot_tools
 from late.mcp.v2.input_schema import (
     InputSchemas,
+    errors_without_input,
+    problems_of,
     tool_name,
     top_level_arguments,
     with_body_fields_folded,
@@ -235,7 +237,9 @@ def oauth_meta(operation: Operation) -> JsonObject | None:
 
 
 class InvalidArgumentsError(EnvelopeError):
-    pass
+    def __init__(self, envelope: JsonObject, *, invalid_arguments: str) -> None:
+        super().__init__(envelope)
+        self.invalid_arguments = invalid_arguments
 
 
 class Executor:
@@ -262,14 +266,15 @@ class Executor:
         return answer_of(response, request, shape=shape)
 
     def check(self, operation: Operation, arguments: JsonObject) -> None:
-        problems = self.schemas.problems(operation.operation_id, arguments)
-        if problems:
+        errors = self.schemas.errors(operation.operation_id, arguments)
+        if errors:
             raise InvalidArgumentsError(
                 {
                     "code": "invalid_arguments",
                     "message": f"The arguments do not match {operation.operation_id}; nothing was sent.",
-                    "issues": problems,
-                }
+                    "issues": problems_of(errors),
+                },
+                invalid_arguments=errors_without_input(errors),
             )
 
     async def read(self, operation: Operation, arguments: JsonObject) -> object:
@@ -570,7 +575,8 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         except InvalidArgumentsError as exc:
             schema = executor.schemas.schema(operation.operation_id)
             raise InvalidArgumentsError(
-                {**exc.envelope, "arguments": top_level_arguments(schema)}
+                {**exc.envelope, "arguments": top_level_arguments(schema)},
+                invalid_arguments=exc.invalid_arguments,
             ) from exc
 
     register_help_tools(server, spec=spec, bearer=lambda: caller_bearer())
