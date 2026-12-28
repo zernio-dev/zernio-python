@@ -38,6 +38,7 @@ from late.mcp.v2.input_schema import (
     InputSchemas,
     errors_without_input,
     problems_of,
+    required_arguments,
     tool_name,
     top_level_arguments,
     with_body_fields_folded,
@@ -265,6 +266,9 @@ class Executor:
         request, response = await self._send(operation, arguments)
         return answer_of(response, request, shape=shape)
 
+    def required_arguments(self, operation_id: str) -> list[str]:
+        return required_arguments(self.schemas.schema(operation_id))
+
     def check(self, operation: Operation, arguments: JsonObject) -> None:
         errors = self.schemas.errors(operation.operation_id, arguments)
         if errors:
@@ -321,13 +325,14 @@ def search_rows(
     body: object,
     *,
     known: Container[str],
+    required: Callable[[str], list[str]],
     reachable: Callable[[object], bool] = lambda _operation_id: True,
 ) -> JsonObject:
     rows = body.get("data") if isinstance(body, dict) else None
     if not isinstance(rows, list):
         return {"data": []}
     compact = [
-        _search_row(row, known=known)
+        _search_row(row, known=known, required=required)
         for row in rows
         if isinstance(row, dict) and reachable(row.get("operationId"))
     ]
@@ -338,10 +343,15 @@ def search_rows(
     return answer
 
 
-def _search_row(row: JsonObject, *, known: Container[str]) -> JsonObject:
+def _search_row(
+    row: JsonObject, *, known: Container[str], required: Callable[[str], list[str]]
+) -> JsonObject:
     compact = {name: row.get(name) for name in _SEARCH_ROW_FIELDS}
-    if row.get("operationId") not in known:
+    operation_id = row.get("operationId")
+    if operation_id not in known:
         compact["callable"] = False
+    elif needed := required(str(operation_id)):
+        compact["required"] = needed
     return compact
 
 
@@ -499,7 +509,8 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
         name=SEARCH_OPERATIONS_TOOL,
         description=(
             "Find any Zernio API v2 operation by words in its name, summary, path or tag. "
-            "Answers operationId, method, path, summary and costClass; run one with call_operation."
+            "Answers operationId, method, path, summary, costClass and the required arguments; "
+            "run one with call_operation."
         ),
         annotations=ToolAnnotations(
             title="Search API operations",
@@ -527,6 +538,7 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
             search_rows(
                 body_of(response),
                 known=spec.operations,
+                required=executor.required_arguments,
                 reachable=caller_reaches_operation(spec),
             )
         )
