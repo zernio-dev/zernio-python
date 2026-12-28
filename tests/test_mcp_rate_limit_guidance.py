@@ -17,6 +17,7 @@ from late.client.exceptions import LateAPIError
 from late.mcp.chatgpt_server import API_BASE, chatgpt_mcp
 from late.mcp.middleware.tool_telemetry import _error_fields
 from late.mcp.server import mcp
+from late.mcp.v2 import server as v2_server
 
 API_LIMIT = (
     "Limit of 120 requests per 30 s reached for campaign-analytics reads. "
@@ -154,3 +155,37 @@ async def test_chatgpt_tools_are_told_how_long_to_wait() -> None:
 
     assert result.is_error
     assert result.content[0].text.startswith(f"{API_LIMIT} Wait 12 seconds before calling this again")
+
+
+@pytest.mark.parametrize(
+    ("details", "headers", "step"),
+    [
+        (
+            {"quotaExhausted": True, "resetsAt": "2026-12-29T08:00:00Z"},
+            {},
+            "Wait until 2026-12-29T08:00:00Z before calling this again.",
+        ),
+        (
+            {"resetsAt": "2026-12-29T08:00:00Z"},
+            {"Retry-After": "60"},
+            "Wait 60 seconds before calling this again; an earlier call fails the same way.",
+        ),
+        (
+            {},
+            {},
+            "Wait before calling this again; an immediate retry fails the same way.",
+        ),
+    ],
+)
+async def test_v2_says_when_a_limit_resets(monkeypatch, details, headers, step) -> None:
+    monkeypatch.setattr(v2_server, "caller_bearer", lambda: "sk_test")
+    error = {"code": "rate_limited", "message": "Quota spent", "details": details}
+    with respx.mock as router:
+        router.route().mock(
+            return_value=httpx.Response(429, json={"error": error}, headers=headers)
+        )
+        async with Client(v2_server.v2_mcp) as client:
+            result = await client.call_tool("list_posts", {}, raise_on_error=False)
+
+    assert result.is_error
+    assert result.structured_content["next"] == step
