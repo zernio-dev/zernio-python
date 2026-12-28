@@ -21,6 +21,7 @@ _COMPONENT_REF = "#/components/schemas/"
 _DEFS_REF = "#/$defs/"
 _MAX_PROBLEMS = 10
 _MAX_PROBLEM_CHARS = 300
+_FIELD_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_-]{0,63}")
 _DESTINATIONS_PROPERTY = "platforms"
 _SLIM_DESTINATION_DESCRIPTION = (
     "One destination: platform and accountId, plus that platform's own fields "
@@ -257,7 +258,9 @@ class InputSchemas:
     def listed_schema(self, operation_id: str) -> JsonObject:
         return build_listed_schema(self._spec.operations[operation_id], self._spec)
 
-    def problems(self, operation_id: str, arguments: JsonObject) -> list[JsonObject]:
+    def errors(
+        self, operation_id: str, arguments: JsonObject
+    ) -> list[ValidationError]:
         validator = self._validator_of(operation_id)
         leaves = [
             leaf
@@ -265,10 +268,7 @@ class InputSchemas:
             for leaf in _leaves(error)
         ]
         errors = sorted(leaves, key=lambda error: [str(p) for p in error.absolute_path])
-        return [
-            _problem(error.absolute_path, error.message)
-            for error in errors[:_MAX_PROBLEMS]
-        ]
+        return errors[:_MAX_PROBLEMS]
 
     def _build(self, operation_id: str) -> JsonObject:
         return build_input_schema(self._spec.operations[operation_id], self._spec)
@@ -296,6 +296,40 @@ def _leaves(error: ValidationError) -> list[ValidationError]:
     if len(matching) != 1:
         return [error]
     return [leaf for sub_error in matching[0] for leaf in _leaves(sub_error)]
+
+
+def problems_of(errors: Iterable[ValidationError]) -> list[JsonObject]:
+    return [_problem(error.absolute_path, error.message) for error in errors]
+
+
+def errors_without_input(errors: Iterable[ValidationError]) -> str:
+    """Which fields failed and how, for the logs: never a value, and no key
+    that does not look like a field name, since a caller can send any text."""
+    found: dict[str, None] = {}
+    for error in errors:
+        path = [
+            "*" if isinstance(part, int) else _loggable(part)
+            for part in error.absolute_path
+        ]
+        for name in _named_fields(error):
+            found[f"{'.'.join([*path, *name]) or '(arguments)'}: {error.validator}"] = (
+                None
+            )
+    return ", ".join(found)
+
+
+def _named_fields(error: ValidationError) -> list[list[str]]:
+    sent = error.instance if isinstance(error.instance, dict) else {}
+    if error.validator == "required":
+        return [[name] for name in error.validator_value if name not in sent]
+    if error.validator == "additionalProperties":
+        known = error.schema.get("properties", {})
+        return [[_loggable(name)] for name in sent if name not in known]
+    return [[]]
+
+
+def _loggable(name: str) -> str:
+    return name if _FIELD_NAME.fullmatch(name) else "(other)"
 
 
 def _problem(path: Iterable[str | int], message: str) -> JsonObject:

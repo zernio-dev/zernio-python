@@ -172,6 +172,10 @@ def _error_fields(exc: Exception) -> dict[str, Any]:
     if isinstance(cause.__cause__, PydanticValidationError):
         cause = cause.__cause__
     fields: dict[str, Any] = {"error_type": type(cause).__name__}
+    # A v2 operation's own schema check names the fields it refused.
+    invalid_arguments = getattr(exc, "invalid_arguments", None)
+    if isinstance(invalid_arguments, str):
+        return {"error_type": type(exc).__name__, "invalid_arguments": invalid_arguments}
     if isinstance(cause, LateAPIError):
         fields["status_code"] = cause.status_code
         fields.update(_api_error_detail_fields(cause))
