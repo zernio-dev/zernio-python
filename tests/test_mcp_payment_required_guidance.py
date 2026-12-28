@@ -9,8 +9,13 @@ import respx
 from fastmcp import Client
 
 from late.client.exceptions import LateAPIError
-from late.mcp.middleware.payment_required import payment_required_message
+from late.mcp.middleware.payment_required import (
+    ASK_BILLING_MANAGER,
+    payment_required_message,
+)
 from late.mcp.server import mcp
+from late.mcp.v2 import server as v2_server
+from late.mcp.v2.chatgpt import v2_chatgpt_mcp
 
 CONNECT = "https://api.test.com/v1/connect/instagram"
 TOOL_ARGS = {"platform": "instagram", "profile_id": "507f1f77bcf86cd799439011"}
@@ -95,3 +100,67 @@ async def test_other_api_errors_keep_their_message() -> None:
 
 def test_a_402_with_nothing_to_act_on_keeps_the_plain_error() -> None:
     assert payment_required_message(LateAPIError("Payment required", status_code=402, details={"error": "Payment required"})) is None
+
+
+LINK_STEP = f"Do not retry yet. Give the user this link: {DASHBOARD_URL} "
+
+
+async def _v2_error(monkeypatch, server, tool: str, details: dict[str, object]):
+    monkeypatch.setattr(v2_server, "caller_bearer", lambda: "sk_test")
+    refusal = {"code": "payment_required", "message": MESSAGE, "details": details}
+    with respx.mock as router:
+        router.route().mock(return_value=httpx.Response(402, json={"error": refusal}))
+        async with Client(server) as client:
+            result = await client.call_tool(tool, {}, raise_on_error=False)
+    assert result.is_error
+    return result
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {"dashboardUrl": DASHBOARD_URL, "canAddCard": True},
+        {"dashboardUrl": DASHBOARD_URL},
+        {
+            "dashboardUrl": DASHBOARD_URL,
+            "nextAction": {"type": "open_dashboard", "url": DASHBOARD_URL, "hint": ""},
+        },
+    ],
+)
+async def test_v2_hands_over_the_dashboard_link(monkeypatch, details) -> None:
+    result = await _v2_error(monkeypatch, v2_server.v2_mcp, "list_posts", details)
+
+    assert result.structured_content["next"].startswith(LINK_STEP)
+    assert result.structured_content["details"] == details
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {"dashboardUrl": DASHBOARD_URL, "canAddCard": False},
+        {
+            "dashboardUrl": DASHBOARD_URL,
+            "nextAction": {"type": "ask_billing_manager", "roles": [], "hint": ""},
+        },
+    ],
+)
+async def test_v2_says_who_can_fix_it_when_the_caller_cannot(
+    monkeypatch, details
+) -> None:
+    result = await _v2_error(monkeypatch, v2_server.v2_mcp, "list_posts", details)
+
+    assert result.structured_content["next"] == ASK_BILLING_MANAGER
+
+
+async def test_v2_adds_no_step_to_a_402_that_names_none(monkeypatch) -> None:
+    result = await _v2_error(monkeypatch, v2_server.v2_mcp, "list_posts", {})
+
+    assert "next" not in result.structured_content
+
+
+async def test_the_v2_chatgpt_server_hands_over_the_link_too(monkeypatch) -> None:
+    result = await _v2_error(
+        monkeypatch, v2_chatgpt_mcp, "list_posts", {"dashboardUrl": DASHBOARD_URL}
+    )
+
+    assert LINK_STEP in result.content[0].text
