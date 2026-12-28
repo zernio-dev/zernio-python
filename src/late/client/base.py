@@ -176,12 +176,29 @@ _LONG_RUNNING_POST_PATH_PATTERN = re.compile(
     r"/v1/(?:ads/(?:ad-sets/|campaigns/)?[^/]+/duplicate|posts/[^/]+/retry)"
 )
 _LONG_RUNNING_UPDATE_PREFIX = "/v1/ads/"
+_POST_PATH = re.compile(r"/v1/posts(?:/[^/]+)?")
+
+
+def _copies_media(method: str, path: str, data: dict[str, Any] | None) -> bool:
+    """Whether the API copies the post's files before it answers: a video of a
+    few GB takes over a minute."""
+    if method not in ("POST", "PUT") or not _POST_PATH.fullmatch(path):
+        return False
+    if not isinstance(data, dict):
+        return False
+    targets = data.get("platforms")
+    return bool(data.get("mediaItems")) or any(
+        isinstance(target, dict) and target.get("customMedia")
+        for target in (targets if isinstance(targets, list) else ())
+    )
 
 
 def _runs_long_inside_request(
     method: str, path: str, data: dict[str, Any] | None
 ) -> bool:
     if isinstance(data, dict) and data.get("publishNow"):
+        return True
+    if _copies_media(method, path, data):
         return True
     if method == "POST":
         return path in _LONG_RUNNING_POST_PATHS or bool(
@@ -232,7 +249,8 @@ class BaseClient:
             max_retries: Maximum retries for failed requests (default: 3)
             publish_timeout: Timeout in seconds for writes that do their work
                               inside the request and can outlast `timeout`:
-                              publishNow creates and updates, post retries, ad
+                              publishNow creates and updates, creates and
+                              updates of posts with media, post retries, ad
                               creates, updates and duplicates, ad video uploads
                               and media prepares
                               (default: 300)
