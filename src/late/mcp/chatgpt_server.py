@@ -26,7 +26,7 @@ from fastmcp.tools import ToolResult
 from mcp.types import CallToolRequestParams
 from pydantic import BeforeValidator, Field
 
-from late.client.base import _retry_after_seconds
+from late.client.base import _check_path, _retry_after_seconds
 from late.mcp.auth import build_auth_provider, forget_rejected_token
 from late.mcp.chatgpt_shapes import (
     AD_PLATFORMS,
@@ -225,6 +225,7 @@ async def _api_with_status(
     if_lost: str | None = None,
     keep_free: float = 0.0,
 ) -> tuple[int, Any]:
+    _check_path(path)
     bearer = _bearer()
     headers = {
         "Authorization": f"Bearer {bearer}",

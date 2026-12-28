@@ -12,7 +12,11 @@ from urllib.parse import quote
 
 import httpx
 
-from late.client.base import _retry_after_seconds, _unsendable_header_message
+from late.client.base import (
+    _retry_after_seconds,
+    _unsendable_header_message,
+    _unsendable_id_message,
+)
 from late.client.exceptions import LateAPIError
 from late.mcp.auth import forget_rejected_token
 from late.mcp.middleware.rate_limit import wait_hint
@@ -105,7 +109,11 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
             continue
         if parameter["in"] == "path":
             path = path.replace(
-                "{" + parameter["name"] + "}", quote(str(value), safe="")
+                "{" + parameter["name"] + "}",
+                quote(
+                    _sendable_id(str(value), argument=argument_name(parameter)),
+                    safe="",
+                ),
             )
         elif parameter["in"] == "query":
             params[parameter["name"]] = value
@@ -128,6 +136,15 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
         idempotency_key=idempotency_key,
         starts_run=operation.starts_run,
     )
+
+
+def _sendable_id(value: str, *, argument: str) -> str:
+    problem = _unsendable_id_message(value)
+    if problem is not None:
+        raise EnvelopeError(
+            {"code": INVALID_ARGUMENTS, "message": problem, "param": argument}
+        )
+    return value
 
 
 def _sendable_header(name: str, value: str, *, argument: str) -> str:

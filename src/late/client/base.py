@@ -121,6 +121,33 @@ def _unsendable_header_message(name: str, value: str) -> str | None:
     )
 
 
+# The characters httpx refuses in a URL.
+_CONTROL_CHAR = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def _unsendable_id_message(value: str) -> str | None:
+    bad = _CONTROL_CHAR.search(value)
+    if bad is None:
+        return None
+    return (
+        f"An id in this call has {bad.group()!r} at position {bad.start()}. Ids cannot "
+        "contain line breaks, tabs or other control characters. Nothing was sent; "
+        "send the id again without them."
+    )
+
+
+def _check_path(path: str) -> None:
+    """Raise LateValidationError when an id in ``path`` holds a control character.
+
+    httpx raised an InvalidURL that gave a position in the whole URL, which
+    the caller never sees.
+    """
+    for segment in path.split("/"):
+        message = _unsendable_id_message(segment)
+        if message is not None:
+            raise LateValidationError(message)
+
+
 def _with_request_id(headers: dict[str, str] | None) -> dict[str, str]:
     merged = dict(headers or {})
     for name, value in merged.items():
@@ -376,6 +403,7 @@ class BaseClient:
         # copies this dict per attempt rather than mutating it, so one assignment
         # here is genuinely reused. setdefault keeps a caller-supplied id.
         kwargs["headers"] = _with_request_id(kwargs.get("headers"))
+        _check_path(path)
 
         for attempt in range(self.max_retries):
             try:
@@ -612,6 +640,7 @@ class BaseClient:
             request_headers = self._merge_headers(base, request_headers)
             kwargs.setdefault("timeout", self.timeout)
         kwargs["headers"] = _with_request_id(request_headers)
+        _check_path(path)
         request_url = self._async_request_url(path)
 
         for attempt in range(self.max_retries):
