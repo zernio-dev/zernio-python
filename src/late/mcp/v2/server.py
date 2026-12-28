@@ -25,6 +25,7 @@ from late.mcp.middleware import (
     WellFormedOutputTransform,
 )
 from late.mcp.middleware.feedback_source import with_feedback_source_in_body
+from late.mcp.requested_tools import closest_names
 from late.mcp.token_access import (
     HideUnreachableToolsMiddleware,
     allows_any_group,
@@ -243,15 +244,37 @@ class InvalidArgumentsError(EnvelopeError):
         self.invalid_arguments = invalid_arguments
 
 
+def _folded(name: str) -> str:
+    return name.replace("_", "").lower()
+
+
 class Executor:
     def __init__(self, spec: LoadedSpec) -> None:
         self.spec = spec
         self.schemas = InputSchemas(spec)
         self._by_name = {tool_name(op_id): op_id for op_id in spec.operations}
+        self._by_folded: dict[str, str | None] = {}
+        for op_id in spec.operations:
+            folded = _folded(op_id)
+            self._by_folded[folded] = None if folded in self._by_folded else op_id
 
     def resolve(self, name: str) -> Operation | None:
-        operation_id = name if name in self.spec.operations else self._by_name.get(name)
+        """The operation by its id or tool name, ignoring case and underscores
+        when that leaves only one."""
+        operation_id = (
+            name
+            if name in self.spec.operations
+            else self._by_name.get(name) or self._by_folded.get(_folded(name))
+        )
         return self.spec.operations.get(operation_id) if operation_id else None
+
+    def closest(self, name: str) -> list[str]:
+        """Operations spelled like ``name`` that start with the same verb, so a
+        read never suggests a delete."""
+        guess = tool_name(name)
+        verb = guess.split("_")[0]
+        same_verb = [known for known in self._by_name if known.split("_")[0] == verb]
+        return [self._by_name[found] for found in closest_names(guess, same_verb)]
 
     async def run(
         self,
@@ -572,13 +595,15 @@ def build_v2_server(spec: LoadedSpec) -> FastMCP:
     ) -> ToolResult:
         operation = executor.resolve(operation_id)
         if operation is None:
+            closest = executor.closest(operation_id)
+            suggestion = f"Closest: {', '.join(closest)}. " if closest else ""
             raise EnvelopeError(
                 {
                     "code": "unknown_operation",
                     "message": f"Unknown operation {operation_id!r}: this server's copy "
                     "of the v2 spec does not have it.",
                     "param": "operationId",
-                    "next": "Find operations with search_operations; rows marked "
+                    "next": f"{suggestion}Find operations with search_operations; rows marked "
                     "callable: false are newer than this copy.",
                 }
             )

@@ -943,6 +943,47 @@ async def test_an_unknown_operation_answers_an_error_envelope_with_a_code():
     assert json.loads(_text(result)) == result.structured_content
 
 
+@pytest.mark.parametrize(
+    ("guess", "suggested"),
+    [
+        ("getInsightMetrics", "getInsightsMetrics"),
+        ("listComments", "listPostComments"),
+        ("listInboxConversations", "listConversations"),
+    ],
+)
+async def test_an_unknown_operation_names_the_closest_ones(guess, suggested):
+    result = await _call("call_operation", {"operation_id": guess})
+    step = result.structured_content["next"]
+    assert step.startswith("Closest: ")
+    assert suggested in step
+    assert "search_operations" in step
+
+
+def test_a_suggestion_starts_with_the_same_verb():
+    closest = server.Executor(SPEC).closest("getCommentAutomation")
+    assert "getAutomation" in closest
+    assert all(name.startswith("get") for name in closest)
+
+
+async def test_an_unknown_operation_like_no_other_only_points_to_the_search():
+    result = await _call("call_operation", {"operation_id": "zzz"})
+    assert result.structured_content["next"].startswith("Find operations with")
+
+
+@pytest.mark.parametrize(
+    "guess", ["createYoutubeVideoEdit", "create_youtube_video_edit"]
+)
+def test_an_operation_is_found_whatever_its_case(guess):
+    operation = server.Executor(SPEC).resolve(guess)
+    assert operation is not None
+    assert operation.operation_id == "createYouTubeVideoEdit"
+
+
+def test_no_two_operations_differ_only_by_case_or_underscores():
+    names = [name.replace("_", "").lower() for name in SPEC.operations]
+    assert len(names) == len(set(names))
+
+
 async def test_a_failure_that_is_not_an_api_error_still_answers_an_envelope():
     result = await _call("list_postz", {})
     assert result.is_error
