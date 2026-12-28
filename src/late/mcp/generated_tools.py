@@ -1091,7 +1091,7 @@ def register_generated_tools(mcp, _get_client):
         - When that default page cuts the list, the response also carries a `warning` and the headers `X-Result-Truncated: true` and `X-Result-Limit: 25`.
         - At most 1 year between `fromDate` and `toDate`. A longer range is cut to the year before `toDate`: `dateRange.from` shows where the data starts and the response carries a `warning`.
 
-        The newer way to read this is `GET /v1/metrics/accounts` with `metrics=followers,followersGrowth` and the granularity you need.
+        The newer way to read this is `GET /v1/metrics/accounts` with `metrics=followers` and the granularity you need. `followersGrowth` works with `granularity=total` only.
 
         Args:
             account_ids: Comma-separated list of up to 25 account IDs. Optional: without it, the response pages through all your accounts.
@@ -13402,7 +13402,8 @@ def register_generated_tools(mcp, _get_client):
                 ad_set_id: Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.
 
         - Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400.
-        - TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates. Goal and budget are inherited from the Smart+ campaign; a regular ad group is rejected with a 400.
+        - TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates.
+        - TikTok: goal and budget are inherited from the Smart+ campaign, or from its ad group when the budget lives there. A regular ad group is rejected with a 400.
                 existing_campaign_id: TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId or smartPlus. On Meta use POST /v1/ads/create with existingCampaignId.
                 identity_id: TikTok only. The identity the ad runs as (the profile shown on the ad), from GET /v1/ads/tiktok-identities. Default: the connected TikTok account's own identity. Must be authorized on the advertiser or the call fails naming the available ones.
                 identity_type: TikTok only. Type of identityId; resolved from the advertiser's identity list when omitted.
@@ -13464,7 +13465,7 @@ def register_generated_tools(mcp, _get_client):
         - TikTok: HOUSING, EMPLOYMENT and CREDIT, sent as the campaign's `special_industries` (TikTok requires one for these ads aimed at the US or Canada). Other values return 400.
         - TikTok targeting: a 400 names the field for ZIP codes (`targeting.locations.zips`), gender, ages under 18 (`targeting.ageMin`), interest keywords (`keyword:` ids in `targeting.interests`) and hashtag behaviors.
         - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group targets 18+.
-        - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus` or `existingCampaignId`.
+        - TikTok sets the category when the campaign is created, so it is a 400 with `existingCampaignId`.
         - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400.
                 special_ad_category_country: Meta (metaads) only. 2-letter ISO country codes the special ad category applies to. Requires specialAdCategories to be set (400 otherwise).
                 regional_regulated_categories: Meta only. Regional regulation categories required when the ad set targets certain countries (e.g. AUSTRALIA_FINSERV, AUSTRALIA_UNIVERSAL, BRAZIL_REGULATION, INDIA_FINSERV, MALAYSIA_UNIVERSAL, SINGAPORE_UNIVERSAL, TAIWAN_FINSERV, TAIWAN_UNIVERSAL, THAILAND_UNIVERSAL, US_SECURITIES_LICENSING). Forwarded to the ad set.
@@ -13535,7 +13536,9 @@ def register_generated_tools(mcp, _get_client):
 
         A Smart+ Spark ad uses a dynamic CTA portfolio, sent as ad_configuration.call_to_action_id (TikTok accepts no named call to action there). Zernio creates one per ad account and reuses it; `callToAction` is rejected with a 400 on this path.
 
-        TikTok bids for a Smart+ ad itself: any `bidStrategy` other than LOWEST_COST_WITHOUT_CAP, or a `bidAmount`, is rejected with a 400.
+        `bidStrategy` works as on a regular TikTok boost; LOWEST_COST_WITH_MIN_ROAS needs goal `conversions` and a daily budget. With `adSetId` the ad group keeps its bid, so a bid is rejected with a 400.
+
+        The budget lives on the campaign, or on the ad group with `budgetLevel: adset`.
                 spark_posts: TikTok Smart+ only (requires `smartPlus: true`; a 400 on other platforms). Several Spark posts as creatives of ONE Smart+ ad, each with its own post code. Replaces `platformPostId` + `sparkAuthCode`. TikTok allows 1-50 per ad, and posts from different creators can mix. - Without `adSetId`: creates campaign + ad group + one ad carrying all of them. - With `adSetId`: creates one new ad with all of them in that ad group. Each item is an object with keys: platformPostId (string, required) - TikTok post (item) id.; sparkAuthCode (string, required) - That post's Spark code.
                 promo_codes: TikTok Smart+ Web Conversions only (requires `smartPlus: true`, goal `conversions`). Promo codes or offers TikTok highlights on the ad (Ads Manager's "Add promo code or offer"). - A promo code needs shoppers to enter it at checkout. - An entry without `promoCode` is an offer applied automatically. Rejected with a 400 on other platforms and on Lead Generation campaigns. Each item is an object with keys: discountType (one of: PERCENTAGE, CASH; required); discountValue (number, required) - PERCENTAGE: integer 1-100. CASH: amount greater than 0 in discountCurrency.; discountCurrency (string) - ISO 4217; required for CASH.; promoCode (string) - Code entered at checkout; omit for an automatic offer.; minimumPurchaseType (one of: QUANTITY, SUBTOTAL); minimumPurchaseValue (number) - Required with minimumPurchaseType; QUANTITY is an integer >= 0, SUBTOTAL an amount > 0.; minimumPurchaseCurrency (string) - ISO 4217; required for SUBTOTAL.
                 promoted_object: Meta, TikTok and Reddit. What the conversion ad set optimizes toward, so a boost of an existing organic post can run for a conversion instead of only engagement or traffic. Required when `goal` is `conversions` (Meta also `lead_conversion`); ignored on goals that do not optimize for a conversion. - Meta: `pixelId` + `customEventType` (a commerce event such as PURCHASE under `conversions`, a leads-class event such as LEAD under `lead_conversion`), or `customConversionId` for a Custom Conversion, or `customEventType: OTHER` + `customEventStr` for a pixel custom event. - Meta: becomes the ad set `promoted_object`; without it Meta rejects the ad set ("Please select a promoted object", subcode 1815430). With `adSetId` the existing ad set already carries it. - TikTok: BOTH `pixelId` and `customEventType` are required. TikTok refuses a conversion ad group with no pixel ("Please select a pixel") or with a pixel but no event ("Select a pixel event."). - TikTok: combine freely with `platformPostId` + `sparkAuthCode`; the pixel lives on the ad group and the Spark item on the creative. - Reddit: every ad group carries a pixel, whatever the goal. `pixelId` picks it (default: the ad account's first pixel; 422 when the account has none). - Reddit: `conversions` requires `customEventType` (PURCHASE, LEAD, COMPLETE_REGISTRATION, SIGN_UP, ADD_TO_CART, PAGE_VISIT, VIEW_CONTENT or CONTENT_VIEW), and the pixel must already have received that event (422 otherwise). `lead_generation` needs the pixel to have received Lead. Object with keys: pixelId (string) - Meta Pixel id, TikTok Pixel (numeric id or the alphanumeric pixel code from Events Manager, resolved for you), or Reddit pixel id.; customEventType (string) - Meta: standard pixel event (PURCHASE, LEAD, ...) or OTHER with customEventStr. TikTok: optimization_event code (e.g. ON_WEB_ORDER, SHOPPING, FORM) or the ...; customEventStr (string) - Meta only. Pixel custom event name as it appears in Events Manager; requires customEventType OTHER.; customConversionId (string) - Meta only. Custom Conversion to optimize against, instead of pixelId + customEventType.
@@ -13581,7 +13584,7 @@ def register_generated_tools(mcp, _get_client):
 
         - LinkedIn: a creative held off is created DRAFT, because LinkedIn refuses PAUSED on a creative until its review is APPROVED. A DRAFT creative is not submitted for review and cannot serve; it reads `paused`. Resuming the ad (PUT /v1/ads/{adId}/status `active`) switches it ACTIVE, which starts the review.
         - X: returns a 400. A promoted post has no switch of its own, so hold the line item with `adSetStatus`.
-                budget_level: Meta only, same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset. Not allowed with adSetId.
+                budget_level: Meta, and TikTok with `smartPlus` (where omitted means campaign). Same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset on Meta. Not allowed with adSetId.
                 attribution_spec: Meta only. Ad-set attribution windows, same shape as POST /v1/ads/create. Applied on OUTCOME_SALES, OUTCOME_LEADS and OUTCOME_APP_PROMOTION campaigns (conversions, lead_conversion, lead_generation, app_promotion); other objectives keep Meta's default. Not allowed with adSetId. Each item is an object with keys: eventType (one of: CLICK_THROUGH, VIEW_THROUGH, ENGAGED_VIDEO_VIEW; required); windowDays (one of: 1, 7, 28; required)
                 bodies: Meta only. Extra primary-text options Meta rotates on the boosted post (asset_feed_spec.bodies with DEGREES_OF_FREEDOM). The post keeps its own text as one of the options. Works for Facebook posts and Instagram media.
 
@@ -13599,7 +13602,7 @@ def register_generated_tools(mcp, _get_client):
         - Then it falls back to a new Facebook video in a new Page post, which does not show the original post's likes and comments.
 
         The response reports which in `instagramVideoFallback`. Messaging boosts never use the unlinked copy. `false` skips every fallback and returns Meta's error.
-                smart_targeting: TikTok only (a 400 elsewhere). TikTok Smart Targeting on the ad group: `audience` is TikTok's `smart_audience_enabled`, `interestsBehaviors` its `smart_interest_behavior_enabled`. When on, TikTok may deliver beyond the selected audiences or interests. Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available with smartPlus or when attaching to an existing ad set (adSetId). Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off. Object with keys: audience (boolean) - TikTok smart_audience_enabled.; interestsBehaviors (boolean) - TikTok smart_interest_behavior_enabled.
+                smart_targeting: TikTok only (a 400 elsewhere). TikTok Smart Targeting on the ad group: `audience` is TikTok's `smart_audience_enabled`, `interestsBehaviors` its `smart_interest_behavior_enabled`. When on, TikTok may deliver beyond the selected audiences or interests. Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available when attaching to an existing ad set (adSetId). Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off. Object with keys: audience (boolean) - TikTok smart_audience_enabled.; interestsBehaviors (boolean) - TikTok smart_interest_behavior_enabled.
                 optimization_goal: Ad-set optimization goal override. Meta, or TikTok with `goal: video_views`.
 
         **TikTok**: ENGAGED_VIEW (6-second Focused View, the default) or ENGAGED_VIEW_FIFTEEN (15-second views), both billed per view (CPV). Any other value is a 400.
@@ -14432,7 +14435,7 @@ def register_generated_tools(mcp, _get_client):
         - `conversions`: requires `promotedObject.customEventType`; the pixel must already have received that event (see AdPromotedObject).
         - `lead_generation`: sends people to `linkUrl` and optimizes toward the pixel's Lead event, which the pixel must already have received. Reddit retired native lead forms on September 30, 2026, so `leadGenFormId` returns 400.
         - `video_views`: needs a `video` (422 otherwise); `optimizationGoal` picks VIDEO_VIEW_6S (default) or VIDEO_VIEW_15S.
-                smart_targeting: TikTok only (a 400 elsewhere). TikTok Smart Targeting on the ad group. When on, TikTok may deliver beyond the selected audiences or interests. - `audience`: TikTok's `smart_audience_enabled`. - `interestsBehaviors`: TikTok's `smart_interest_behavior_enabled`. Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available with smartPlus or when attaching to an existing ad set (adSetId). Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off. Object with keys: audience (boolean) - TikTok smart_audience_enabled.; interestsBehaviors (boolean) - TikTok smart_interest_behavior_enabled.
+                smart_targeting: TikTok only (a 400 elsewhere). TikTok Smart Targeting on the ad group. When on, TikTok may deliver beyond the selected audiences or interests. - `audience`: TikTok's `smart_audience_enabled`. - `interestsBehaviors`: TikTok's `smart_interest_behavior_enabled`. Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available when attaching to an existing ad set (adSetId). Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off. Object with keys: audience (boolean) - TikTok smart_audience_enabled.; interestsBehaviors (boolean) - TikTok smart_interest_behavior_enabled.
                 optimization_goal: Explicit optimization goal. Supported on:
 
         - **TikTok** with goal video_views: ENGAGED_VIEW (the 6-second default) or ENGAGED_VIEW_FIFTEEN; both bill per view.
@@ -14566,7 +14569,9 @@ def register_generated_tools(mcp, _get_client):
 
         Meta requires the budget at exactly one level, never both. Ignored on the Meta attach shape (`adSetId`), which inherits the existing budget.
 
-        Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign. Other platforms ignore it.
+        Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign.
+
+        TikTok reads it with `smartPlus: true`, where omitted means `campaign`. Other platforms ignore it.
                 currency: ISO 4217 currency code matching the ad account's currency (e.g. `USD`). Meta only. Optional: Zernio resolves it from the ad account when omitted. The value selects the minor-unit exponent Zernio converts budget/bid amounts by before calling Meta (most currencies are cents; zero-decimal currencies like JPY/KRW are sent as-is).
                 headline: Ad headline. Required for Meta, Google, Pinterest, LinkedIn, OpenAI Ads and Reddit Ads on legacy + attach shapes (for multi-creative, skip it and use `creatives[].headline`). Ignored for TikTok.
 
@@ -14787,7 +14792,7 @@ def register_generated_tools(mcp, _get_client):
         - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences
           (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group
           targets 18+.
-        - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus`,
+        - TikTok sets the category when the campaign is created, so it is a 400 with
           `existingCampaignId` or `adSetId`.
         - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's
           `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400. Reddit sets it at
@@ -14905,7 +14910,7 @@ def register_generated_tools(mcp, _get_client):
         - **Google:** not deprecated (this flat field is Google's only shape), applied to the campaign this call creates. LOWEST_COST_WITHOUT_CAP = Maximize Conversions. COST_CAP + bidAmount = Target CPA. LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor = Target ROAS; without roasAverageFloor, Maximize Conversion Value with no target ROAS (400 on Demand Gen).
         - **Google, continued:** LOWEST_COST_WITH_BID_CAP + bidAmount = Maximize Clicks with a CPC ceiling; without bidAmount, Maximize Clicks with no ceiling. portfolioBidStrategyId attaches a portfolio strategy instead. Omitted, the campaign falls back to a goal-based default.
         - **TikTok:** flat field, applied to the new ad group. LOWEST_COST_WITHOUT_CAP or omitted = automatic bidding (`BID_TYPE_NO_BID`). LOWEST_COST_WITH_BID_CAP or COST_CAP + `bidAmount` = `BID_TYPE_CUSTOM` with `bid_price` set to that amount. On goal `video_views` with a custom bid, `bid_display_mode` is sent as `CPV` automatically.
-        - **TikTok, Smart+:** `smartPlus` accepts only LOWEST_COST_WITHOUT_CAP or no `bidStrategy`; any other strategy returns 400.
+        - **TikTok, Smart+:** same as TikTok. LOWEST_COST_WITH_MIN_ROAS needs goal `conversions` and a daily budget (400 otherwise).
                 bid_amount: Deprecated: send it inside `platformSpecificData` instead (Meta today; TikTok's nested shape is planned). The flat field keeps working during the deprecation window; sending both shapes returns a 400.
 
         Bid cap in WHOLE currency units (USD: 5 = $5.00; JPY: 100 = ¥100). Required when `bidStrategy` is `LOWEST_COST_WITH_BID_CAP` or `COST_CAP`, except on Google, where `LOWEST_COST_WITH_BID_CAP` without it is Maximize Clicks with no CPC ceiling.
@@ -14971,7 +14976,7 @@ def register_generated_tools(mcp, _get_client):
         Ads (`POST /v1/ads/boost`) always use `TT_USER` regardless
         of this field, because TikTok requires the original organic
         post's author identity for Spark.
-                smart_plus: TikTok only. Creates the ad as a TikTok Upgraded Smart+ campaign: TikTok automates targeting, bidding and delivery. Supported goals:
+                smart_plus: TikTok only. Creates the ad as a TikTok Upgraded Smart+ campaign. TikTok automates targeting, bidding and placements unless you set them. Supported goals:
 
         - `conversions`: Smart+ Web Conversions.
         - `lead_generation`: Smart+ Lead Generation with a website form on `linkUrl` (TikTok Instant Forms not supported).
@@ -14979,13 +14984,13 @@ def register_generated_tools(mcp, _get_client):
 
         The web goals require `promotedObject.pixelId` AND `promotedObject.customEventType`; `app_promotion` requires `promotedObject.applicationId` instead.
 
-        Targeting works like on any TikTok ad (defaults to `countries: ["US"]` when omitted), and TikTok automates delivery within it.
+        Targeting works like on any TikTok ad (defaults to `countries: ["US"]` when omitted), and TikTok automates delivery within it. Ages, gender, interests, behaviors, included audiences, income or `smartTargeting` switch the ad group to TikTok's manual targeting mode, so they are applied.
 
-        The budget lives on the Smart+ campaign (Campaign Budget Optimization). A `lifetime` budget without `endDate` ends 7 days after it starts. Smart+ needs `goal` sent; it is never inferred.
+        The budget lives on the Smart+ campaign (Campaign Budget Optimization), or on the ad group with `budgetLevel: adset`. A `lifetime` budget without `endDate` ends 7 days after it starts. Smart+ needs `goal` sent; it is never inferred.
 
         **Adding a creative to an existing Smart+ ad group.** With `adSetId` (an ad group of an Upgraded Smart+ campaign), the uploaded video (`imageUrl`) and `body` become one more Smart+ ad in that ad group, under `identityType` / `identityId`.
 
-        - The campaign keeps its goal, budget and bid, so `goal`, `promotedObject` and the budget fields are not needed. Targeting stays the ad group's (`smartTargeting` returns 400).
+        - The goal, budget and bid stay as they are on the campaign or its ad group, so `goal`, `promotedObject` and the budget fields are not needed. Targeting stays the ad group's (`smartTargeting` returns 400).
         - `linkUrl` is required unless the campaign is `app_promotion`, where the app is the destination and `linkUrl` is not used. Ad groups that use a TikTok Instant Form are not supported.
         - An ad group outside a Smart+ campaign returns 400 on `adSetId`.
         - `status: PAUSED` leaves the new ad paused. `validateOnly` is not supported with `adSetId`.
@@ -36316,6 +36321,14 @@ def register_generated_tools(mcp, _get_client):
         """Delete contact
 
         Permanently deletes a contact and all associated channels.
+
+        Conversations and messages stay until you delete them separately.
+
+        Within seven days, we clear personal details from earlier comment automation logs and runs that match the contact’s platform ID and the original account in this workspace. Later comments create new records.
+
+        We include deleted automations that we can still link to the account. Older logs without an account ID and records whose automation has lost that link stay unchanged.
+
+        This clears names, usernames, comment and reply text, follower details, collected email and phone numbers, and free text in errors and skip reasons. IDs, counts, billing, delivery records and tracked links remain. Links may contain personal data. Accounts stay connected and rules that prevent duplicate replies still apply.
 
         Args:
             contact_id: (required)"""
@@ -61271,7 +61284,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Estimate call cost
 
-        Quote an outbound call with `to` and `from` or `fromNumberId`. Voice API calls include $0.004 per minute per leg for call control. SIP trunks skip this fee. Check `trunk.wouldBlock` for restrictions. The final price depends on the destination network.
+        Quote an outbound call with `to` and `from` or `fromNumberId`. Each amount shows your price. Voice API calls include $0.004 per minute per leg for call control. SIP trunks skip this fee. Check `trunk.wouldBlock` for restrictions. The final price depends on the destination network.
 
         Args:
             to: Destination number, E.164 (leading + optional). (required)
@@ -64881,7 +64894,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Estimate per-minute cost
 
-        Estimates an outbound WhatsApp call. Use `breakdown.billableCostUSD` for the Zernio charge, including optional recording at $0.004 per minute. Meta bills its outbound minutes separately.
+        Estimate an outbound WhatsApp call. Each amount shows your price. Read `breakdown.billableCostUSD` for the Zernio charge, including optional recording at $0.004 per minute. Meta bills its outbound minutes separately.
 
         Args:
             account_id: (required)

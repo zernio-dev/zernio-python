@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261227.92120"
+  version: "1.20261228.94003"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -248,7 +248,7 @@ x-documentation:
     - `managed_ads.application.approved` - An application for ad accounts by Zernio is approved.
     - `managed_ads.application.rejected` - An application for ad accounts by Zernio is rejected, with the reason.
     - `managed_ads.account.opened` - Google or Meta created an ad account Zernio owns for the business.
-    - `managed_ads.account.ready` - An ad account by Zernio can run ads: connected, billing set up, nothing waiting on verification.
+    - `managed_ads.account.ready` - The ad account is open and billing is set up. Google may still request advertiser verification.
     - `managed_ads.account.failed` - An ad account by Zernio could not be created at the network (`failureReason: provisioning_failed`).
     - `managed_ads.account.paused` - An ad account by Zernio stopped delivering; `pauseReason` is `balance`, `cap`, `instant_ramp`, `fleet_limit`, `guard`, `policy`, `customer` or `suspended`.
     - `managed_ads.account.resumed` - A paused ad account by Zernio delivers again.
@@ -15084,10 +15084,10 @@ components:
             metaMinutes: { type: number }
             telnyxSeconds: { type: number }
             transcriptionSeconds: { type: number }
-            transcriptionCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+            transcriptionCostUSD: { type: number, description: 'Your price for transcription.' }
             metaCostUSD: { type: number, description: 'WhatsApp channel only. Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.' }
-            telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
-            recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+            telnyxCostUSD: { type: number, description: 'Your price for the connection.' }
+            recordingCostUSD: { type: number, description: 'Your price for recording.' }
             billableCostUSD: { type: number, description: 'The amount Zernio charges you. Meta bills its fees separately.' }
             totalCostUSD: { type: number, description: 'Full cost incl. any Meta portion you pay directly. Display only.' }
             currency: { type: string }
@@ -15137,7 +15137,7 @@ components:
       type: object
       description: |
         Webhook payload for the `call.ended` event. Fires on call hangup
-        with the duration and a breakdown of call charges.
+        with the duration and a breakdown of what you pay.
       required: [id, event, call, account, timestamp]
       properties:
         test:
@@ -15188,8 +15188,8 @@ components:
               type: object
               properties:
                 metaCostUSD: { type: number, description: 'Meta per-minute charge. Billed by Meta DIRECTLY to your WhatsApp Business Account payment method (your separate Meta invoice). Zernio does NOT charge this. Display only.' }
-                telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
-                recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                telnyxCostUSD: { type: number, description: 'Your charge for everything except recording and separate Meta fees.' }
+                recordingCostUSD: { type: number, description: 'Your price for recording.' }
                 billableCostUSD: { type: number, description: 'The amount Zernio charges you. Meta bills its fees separately.' }
                 totalCostUSD: { type: number, description: 'Combined total of the Zernio charge and any fees billed directly by Meta.' }
         account: { $ref: '#/components/schemas/InboxWebhookAccount' }
@@ -18790,7 +18790,8 @@ components:
 
             Rules:
 
-            - A 400 with `smartPlus: true` (Smart+ picks its own placements) and with `adSetId` (change an existing ad group with PUT /v1/ads/ad-sets/{adSetId}).
+            - With `smartPlus: true`, omitting it runs `conversions` on TikTok only and leaves the other goals to TikTok.
+            - A 400 with `adSetId` (change an existing ad group with PUT /v1/ads/ad-sets/{adSetId}).
             - `targeting.behaviors` works only with TikTok as the sole placement, so it takes only `["PLACEMENT_TIKTOK"]` (400 otherwise). Without this field, behaviors still pin the ad group to TikTok.
             - TikTok may refuse a placement for an objective (Product Sales runs on TikTok only); its error is returned as is.
     AppLovinAdsPlatformData:
@@ -35909,7 +35910,7 @@ webhooks:
       operationId: onManagedAdsAccountOpened
       summary: Ad account opened event
       description: |
-        Google or Meta created an ad account Zernio owns for the business. It runs ads once `managed_ads.account.ready` fires.
+        Google or Meta created an ad account Zernio owns for the business. Billing may still be in progress.
 
         ### When it fires
 
@@ -35951,11 +35952,11 @@ webhooks:
       operationId: onManagedAdsAccountReady
       summary: Ad account ready event
       description: |
-        An ad account by Zernio can run ads: it is connected (`accountId`), billing is set up, and on Google no advertiser verification waits on the business.
+        The ad account is connected (`accountId`) and billing is set up. Google may still request advertiser verification.
 
         ### When it fires
 
-        Once per ad account, from whichever of those steps finishes last (often `managed_ads.verification.verified` on Google). Each event comes from the one place its state changes, and is sent once per state.
+        Once per account when the connection and billing are ready and no known verification request blocks opening. If the business needs to take action later, we send `managed_ads.verification.action_needed`.
 
         ### Deduplication
 
@@ -35978,7 +35979,7 @@ webhooks:
                 accountId: 507f1f77bcf86cd799439011
                 profileId: 507f1f77bcf86cd799439012
                 reasonCode: account_ready
-                reason: 'The ad account is ready: billing is set up and nothing waits on verification. Ads can run.'
+                reason: 'The ad account is open and billing is set up. Google may still ask you to verify the advertiser. We will notify you through managed_ads.verification.action_needed if you need to act.'
                 account:
                   name: Acme Coffee Ltd
                   status: active
@@ -56325,7 +56326,7 @@ paths:
         - When that default page cuts the list, the response also carries a `warning` and the headers `X-Result-Truncated: true` and `X-Result-Limit: 25`.
         - At most 1 year between `fromDate` and `toDate`. A longer range is cut to the year before `toDate`: `dateRange.from` shows where the data starts and the response carries a `warning`.
 
-        The newer way to read this is `GET /v1/metrics/accounts` with `metrics=followers,followersGrowth` and the granularity you need.
+        The newer way to read this is `GET /v1/metrics/accounts` with `metrics=followers` and the granularity you need. `followersGrowth` works with `granularity=total` only.
       parameters:
         - name: accountIds
           in: query
@@ -89727,8 +89728,8 @@ paths:
                           type: object
                           properties:
                             metaCostUSD: { type: number, description: 'Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.' }
-                            telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
-                            recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                            telnyxCostUSD: { type: number, description: 'Your price for the connection.' }
+                            recordingCostUSD: { type: number, description: 'Your price for recording.' }
                             billableCostUSD: { type: number, description: 'The amount Zernio charges you. Meta bills its fees separately.' }
                             totalCostUSD: { type: number, description: 'Full cost incl. the Meta portion you pay directly. Display only.' }
                             currency: { type: string }
@@ -89815,7 +89816,7 @@ paths:
       tags: [WhatsApp Calling]
       summary: Estimate per-minute cost
       description: |
-        Estimates an outbound WhatsApp call. Use `breakdown.billableCostUSD` for the Zernio charge, including optional recording at $0.004 per minute. Meta bills its outbound minutes separately.
+        Estimate an outbound WhatsApp call. Each amount shows your price. Read `breakdown.billableCostUSD` for the Zernio charge, including optional recording at $0.004 per minute. Meta bills its outbound minutes separately.
       security:
         - bearerAuth: []
       parameters:
@@ -89841,9 +89842,9 @@ paths:
                     type: object
                     properties:
                       metaMinutes: { type: integer }
-                      metaCostUSD: { type: number, description: 'Estimated Meta per-minute charge, billed by Meta directly to your WABA. Display only; not billed by Zernio.' }
-                      telnyxCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
-                      recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                      metaCostUSD: { type: number, description: 'Estimated amount Meta bills separately to your WhatsApp Business Account.' }
+                      telnyxCostUSD: { type: number, description: 'Your price for the connection.' }
+                      recordingCostUSD: { type: number, description: 'Your price for recording.' }
                       billableCostUSD: { type: number, description: 'Estimated Zernio charge for the requested minutes. Meta bills its fees separately.' }
                       totalCostUSD: { type: number, description: 'Estimated full cost incl. the Meta portion you pay directly. Display only.' }
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -90266,7 +90267,7 @@ paths:
       tags: [Voice]
       summary: Estimate call cost
       description: |
-        Quote an outbound call with `to` and `from` or `fromNumberId`. Voice API calls include $0.004 per minute per leg for call control. SIP trunks skip this fee. Check `trunk.wouldBlock` for restrictions. The final price depends on the destination network.
+        Quote an outbound call with `to` and `from` or `fromNumberId`. Each amount shows your price. Voice API calls include $0.004 per minute per leg for call control. SIP trunks skip this fee. Check `trunk.wouldBlock` for restrictions. The final price depends on the destination network.
       security:
         - bearerAuth: []
       parameters:
@@ -90308,7 +90309,7 @@ paths:
                       next: { type: integer }
                   rates:
                     type: object
-                    description: "Billed per-minute rates for each line type at this destination. Null where the carrier publishes none."
+                    description: "Your price per minute for each line type at this destination. Null when unavailable."
                     properties:
                       mobile: { $ref: '#/components/schemas/VoiceCallLineRates' }
                       landline: { $ref: '#/components/schemas/VoiceCallLineRates' }
@@ -90318,7 +90319,7 @@ paths:
                     properties:
                       id: { type: [string, "null"], description: "Trunk the limits were read from. Null when none was resolved and the defaults apply." }
                       limitsSource: { type: string, enum: [trunk, default] }
-                      maxDestinationRateUsd: { type: [number, "null"], description: "Route limit in USD per minute. Default 0.30, null for no cap. Check `rateCheck` for the result and `perMinuteUsd` for the price." }
+                      maxDestinationRateUsd: { type: [number, "null"], description: "Your route limit in USD per minute. Null for no cap. Check rateCheck for the result." }
                       destinationWhitelisted: { type: boolean, description: "Whether destinationCountry is on the trunk's whitelist. The default whitelist is every country Zernio sells numbers in." }
                       rateCheck: { type: string, enum: [under, partial, over], description: "`partial` means some of the destination's networks are above the cap and calls to them are refused." }
                       outboundEnabled: { type: [boolean, "null"], description: "False while outbound is paused for an unfunded balance. Null with default limits." }
@@ -90329,11 +90330,11 @@ paths:
                   breakdown:
                     type: object
                     properties:
-                      telnyxCostUSD: { type: number, description: "Connection subtotal for reference. Use billableCostUSD for the quoted charge." }
-                      carrierCostUSD: { type: number, description: "Routing component of the connection subtotal, excluding call control." }
-                      callControlCostUSD: { type: number, description: "Call control component of the connection subtotal. Zero on SIP trunks." }
-                      recordingCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
-                      transcriptionCostUSD: { type: number, description: 'Component amount. Read billableCostUSD for the Zernio charge.' }
+                      telnyxCostUSD: { type: number, description: "Your connection subtotal, including routing and call control. Count it once." }
+                      carrierCostUSD: { type: number, description: "Your routing charge, included in telnyxCostUSD." }
+                      callControlCostUSD: { type: number, description: "Your call control charge, included in telnyxCostUSD. Zero on SIP trunks." }
+                      recordingCostUSD: { type: number, description: 'Your price for recording.' }
+                      transcriptionCostUSD: { type: number, description: 'Your price for transcription.' }
                       brandedCallUSD: { type: number, description: 'Branded Calling surcharge, 0 unless `from` is a verified branded number calling a US destination.' }
                       billableCostUSD: { type: number, description: What Zernio bills for the call. }
                       totalCostUSD: { type: number, description: Equals billableCostUSD (no separate Meta bill on PSTN); kept for shape parity with the WhatsApp estimate. }
@@ -90343,7 +90344,7 @@ paths:
         '403': { $ref: '#/components/responses/ResourceGroupForbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
-        '503': { description: The carrier price list is unavailable. Retry shortly. }
+        '503': { description: Call estimates are unavailable. Retry shortly. }
 
   /v1/voice/calls/web:
     post:
@@ -100581,7 +100582,16 @@ paths:
       x-oauth-scopes: ["automations:write"]
       operationId: deleteContact
       summary: Delete contact
-      description: Permanently deletes a contact and all associated channels.
+      description: |-
+        Permanently deletes a contact and all associated channels.
+
+        Conversations and messages stay until you delete them separately.
+
+        Within seven days, we clear personal details from earlier comment automation logs and runs that match the contact’s platform ID and the original account in this workspace. Later comments create new records.
+
+        We include deleted automations that we can still link to the account. Older logs without an account ID and records whose automation has lost that link stay unchanged.
+
+        This clears names, usernames, comment and reply text, follower details, collected email and phone numbers, and free text in errors and skip reasons. IDs, counts, billing, delivery records and tracked links remain. Links may contain personal data. Accounts stay connected and rules that prevent duplicate replies still apply.
       tags: [Contacts]
       parameters:
         - { name: contactId, in: path, required: true, schema: { type: string } }
@@ -110950,7 +110960,7 @@ paths:
                         - **`null`:** returns the ad group to automatic placements.
                         - **Omitted:** placements are left as they are.
 
-                        A 400 on a Smart+ ad group, which picks its own placements. The response echoes it as `placements`. TikTok refuses placements other than TikTok alone on an ad group with behavior targeting; its error is returned as is. Read the current value from `nativeSettings` on `GET /v1/ads/ad-sets?adSetId=...&live=true`.
+                        A 400 on a Smart+ ad group, whose placements are only set when it is created. The response echoes it as `placements`. TikTok refuses placements other than TikTok alone on an ad group with behavior targeting; its error is returned as is. Read the current value from `nativeSettings` on `GET /v1/ads/ad-sets?adSetId=...&live=true`.
                     optimizationGoal:
                       type: string
                       description: |
@@ -124407,7 +124417,7 @@ paths:
                 campaignName: { type: string, maxLength: 255, description: "Exact name for the campaign this boost provisions. Omitted keeps the default `<name> - Campaign`. Every platform: on LinkedIn it names the campaign group. Ignored on the Meta attach shape (`adSetId`), which creates no campaign." }
                 adSetName: { type: string, maxLength: 255, description: "Exact name for the ad-group level this boost provisions. Omitted keeps the default `<name> - Ad Group`. Meta: ad set; TikTok, Pinterest: ad group; X: line item; LinkedIn: the campaign under the campaign group. Ignored on the Meta attach shape." }
                 goal: { type: string, enum: [engagement, traffic, awareness, video_views, lead_generation, conversions, app_promotion], description: "Available goals vary by platform. Meta (Facebook/Instagram) and TikTok support all 7. LinkedIn supports all except app_promotion. X supports engagement, traffic, awareness, video_views, app_promotion. Pinterest supports only engagement, traffic, awareness, video_views. Reddit supports traffic, awareness, video_views, lead_generation and conversions." }
-                adSetId: { type: string, description: "Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.\n\n- Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400.\n- TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates. Goal and budget are inherited from the Smart+ campaign; a regular ad group is rejected with a 400." }
+                adSetId: { type: string, description: "Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.\n\n- Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400.\n- TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates.\n- TikTok: goal and budget are inherited from the Smart+ campaign, or from its ad group when the budget lives there. A regular ad group is rejected with a 400." }
                 existingCampaignId: { type: string, description: "TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId or smartPlus. On Meta use POST /v1/ads/create with existingCampaignId." }
                 identityId: { type: string, description: "TikTok only. The identity the ad runs as (the profile shown on the ad), from GET /v1/ads/tiktok-identities. Default: the connected TikTok account's own identity. Must be authorized on the advertiser or the call fails naming the available ones." }
                 identityType: { type: string, enum: [TT_USER, CUSTOMIZED_USER, BC_AUTH_TT], description: "TikTok only. Type of identityId; resolved from the advertiser's identity list when omitted." }
@@ -124610,7 +124620,7 @@ paths:
                     - TikTok: HOUSING, EMPLOYMENT and CREDIT, sent as the campaign's `special_industries` (TikTok requires one for these ads aimed at the US or Canada). Other values return 400.
                     - TikTok targeting: a 400 names the field for ZIP codes (`targeting.locations.zips`), gender, ages under 18 (`targeting.ageMin`), interest keywords (`keyword:` ids in `targeting.interests`) and hashtag behaviors.
                     - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group targets 18+.
-                    - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus` or `existingCampaignId`.
+                    - TikTok sets the category when the campaign is created, so it is a 400 with `existingCampaignId`.
                     - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400.
                   items: { type: string, enum: [HOUSING, EMPLOYMENT, CREDIT, FINANCIAL_PRODUCTS_SERVICES, ISSUES_ELECTIONS_POLITICS, ONLINE_GAMBLING_AND_GAMING] }
                 specialAdCategoryCountry:
@@ -124691,7 +124701,7 @@ paths:
                     TikTok-only. Spark Code (the creator's `auth_code`) authorizing cross-creator Spark Ads: the advertiser can boost a video owned by a DIFFERENT TikTok account. Maps to `auth_code` on the creative entry of /v2/ad/create/.
 
                     Without it, boosts are limited to videos owned by the same account running the ads (same-BC creators only). The creator generates the code in their TikTok app's Promote settings and shares it with the advertiser.
-                smartPlus: { type: boolean, description: "TikTok only. Run the Spark post in a Smart+ campaign instead of a regular one: goal `conversions` = Smart+ Web Conversions, `lead_generation` = Smart+ Lead Generation. Rejected with a 400 on other platforms.\n\n**Requires:**\n\n- `sparkAuthCode`: the Smart+ ad runs the post under the identity created by redeeming its Spark code. A Business Center-owned post is not accepted.\n- `promotedObject.pixelId` + `customEventType`.\n\n`app_promotion` is not available on a Spark post.\n\nA Smart+ Spark ad uses a dynamic CTA portfolio, sent as ad_configuration.call_to_action_id (TikTok accepts no named call to action there). Zernio creates one per ad account and reuses it; `callToAction` is rejected with a 400 on this path.\n\nTikTok bids for a Smart+ ad itself: any `bidStrategy` other than LOWEST_COST_WITHOUT_CAP, or a `bidAmount`, is rejected with a 400." }
+                smartPlus: { type: boolean, description: "TikTok only. Run the Spark post in a Smart+ campaign instead of a regular one: goal `conversions` = Smart+ Web Conversions, `lead_generation` = Smart+ Lead Generation. Rejected with a 400 on other platforms.\n\n**Requires:**\n\n- `sparkAuthCode`: the Smart+ ad runs the post under the identity created by redeeming its Spark code. A Business Center-owned post is not accepted.\n- `promotedObject.pixelId` + `customEventType`.\n\n`app_promotion` is not available on a Spark post.\n\nA Smart+ Spark ad uses a dynamic CTA portfolio, sent as ad_configuration.call_to_action_id (TikTok accepts no named call to action there). Zernio creates one per ad account and reuses it; `callToAction` is rejected with a 400 on this path.\n\n`bidStrategy` works as on a regular TikTok boost; LOWEST_COST_WITH_MIN_ROAS needs goal `conversions` and a daily budget. With `adSetId` the ad group keeps its bid, so a bid is rejected with a 400.\n\nThe budget lives on the campaign, or on the ad group with `budgetLevel: adset`." }
                 sparkPosts:
                   type: array
                   minItems: 1
@@ -124819,7 +124829,7 @@ paths:
                 budgetLevel:
                   type: string
                   enum: [adset, campaign]
-                  description: 'Meta only, same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset. Not allowed with adSetId.'
+                  description: 'Meta, and TikTok with `smartPlus` (where omitted means campaign). Same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset on Meta. Not allowed with adSetId.'
                 attributionSpec:
                   type: array
                   minItems: 1
@@ -124864,7 +124874,7 @@ paths:
                   description: |
                     TikTok only (a 400 elsewhere). TikTok Smart Targeting on the ad group: `audience` is TikTok's `smart_audience_enabled`, `interestsBehaviors` its `smart_interest_behavior_enabled`. When on, TikTok may deliver beyond the selected audiences or interests.
 
-                    Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available with smartPlus or when attaching to an existing ad set (adSetId).
+                    Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available when attaching to an existing ad set (adSetId).
 
                     Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off.
                   properties:
@@ -125732,7 +125742,7 @@ paths:
                     - `audience`: TikTok's `smart_audience_enabled`.
                     - `interestsBehaviors`: TikTok's `smart_interest_behavior_enabled`.
 
-                    Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available with smartPlus or when attaching to an existing ad set (adSetId).
+                    Available on Video views, Traffic, Lead generation, App install, Web conversion and Community interaction. Not available when attaching to an existing ad set (adSetId).
 
                     Only the flags you send are written. An unwritten flag reads back null in `nativeSettings`, so send `false` explicitly to be able to verify it is off.
                   properties:
@@ -125915,7 +125925,9 @@ paths:
 
                     Meta requires the budget at exactly one level, never both. Ignored on the Meta attach shape (`adSetId`), which inherits the existing budget.
 
-                    Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign. Other platforms ignore it.
+                    Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign.
+
+                    TikTok reads it with `smartPlus: true`, where omitted means `campaign`. Other platforms ignore it.
                 currency: { type: string, minLength: 3, maxLength: 3, description: "ISO 4217 currency code matching the ad account's currency (e.g. `USD`). Meta only. Optional: Zernio resolves it from the ad account when omitted. The value selects the minor-unit exponent Zernio converts budget/bid amounts by before calling Meta (most currencies are cents; zero-decimal currencies like JPY/KRW are sent as-is)." }
                 headline: { type: string, description: "Ad headline. Required for Meta, Google, Pinterest, LinkedIn, OpenAI Ads and Reddit Ads on legacy + attach shapes (for multi-creative, skip it and use `creatives[].headline`). Ignored for TikTok.\n\nMax length: Meta=255, Google=30, Pinterest=100, LinkedIn=400, OpenAI=50 (min 3), Reddit=300.\n\n- LinkedIn: the ad's headline (the bold text on the creative); for traffic ads, the link card title.\n- OpenAI Ads: the chat card's title.\n- Reddit: the promoted post's title.\n- X: the website card title (needs imageUrl and linkUrl, max 70)." }
                 longHeadline: { type: string, maxLength: 90, description: "Google Display only. Defaults to `headline` if omitted. On LinkedIn, reused as the optional secondary description text on traffic (link) ads; omitted if not provided." }
@@ -126339,7 +126351,7 @@ paths:
                     - TikTok also refuses Smart Targeting (`smartTargeting`) and lookalike audiences
                       (`targeting.audienceInclude` / `targeting.audienceExclude`). Without an age, the ad group
                       targets 18+.
-                    - TikTok sets the category when the campaign is created, so it is a 400 with `smartPlus`,
+                    - TikTok sets the category when the campaign is created, so it is a 400 with
                       `existingCampaignId` or `adSetId`.
                     - Reddit: HOUSING, EMPLOYMENT and CREDIT, sent as the new campaign's
                       `special_ad_categories: [HOUSING_EMPLOYMENT_CREDIT]`. Other values return 400. Reddit sets it at
@@ -126727,7 +126739,7 @@ paths:
                     - **Google:** not deprecated (this flat field is Google's only shape), applied to the campaign this call creates. LOWEST_COST_WITHOUT_CAP = Maximize Conversions. COST_CAP + bidAmount = Target CPA. LOWEST_COST_WITH_MIN_ROAS + roasAverageFloor = Target ROAS; without roasAverageFloor, Maximize Conversion Value with no target ROAS (400 on Demand Gen).
                     - **Google, continued:** LOWEST_COST_WITH_BID_CAP + bidAmount = Maximize Clicks with a CPC ceiling; without bidAmount, Maximize Clicks with no ceiling. portfolioBidStrategyId attaches a portfolio strategy instead. Omitted, the campaign falls back to a goal-based default.
                     - **TikTok:** flat field, applied to the new ad group. LOWEST_COST_WITHOUT_CAP or omitted = automatic bidding (`BID_TYPE_NO_BID`). LOWEST_COST_WITH_BID_CAP or COST_CAP + `bidAmount` = `BID_TYPE_CUSTOM` with `bid_price` set to that amount. On goal `video_views` with a custom bid, `bid_display_mode` is sent as `CPV` automatically.
-                    - **TikTok, Smart+:** `smartPlus` accepts only LOWEST_COST_WITHOUT_CAP or no `bidStrategy`; any other strategy returns 400.
+                    - **TikTok, Smart+:** same as TikTok. LOWEST_COST_WITH_MIN_ROAS needs goal `conversions` and a daily budget (400 otherwise).
                 bidAmount:
                   type: number
                   deprecated: true
@@ -126878,7 +126890,7 @@ paths:
                 smartPlus:
                   type: boolean
                   description: |
-                    TikTok only. Creates the ad as a TikTok Upgraded Smart+ campaign: TikTok automates targeting, bidding and delivery. Supported goals:
+                    TikTok only. Creates the ad as a TikTok Upgraded Smart+ campaign. TikTok automates targeting, bidding and placements unless you set them. Supported goals:
 
                     - `conversions`: Smart+ Web Conversions.
                     - `lead_generation`: Smart+ Lead Generation with a website form on `linkUrl` (TikTok Instant Forms not supported).
@@ -126886,13 +126898,13 @@ paths:
 
                     The web goals require `promotedObject.pixelId` AND `promotedObject.customEventType`; `app_promotion` requires `promotedObject.applicationId` instead.
 
-                    Targeting works like on any TikTok ad (defaults to `countries: ["US"]` when omitted), and TikTok automates delivery within it.
+                    Targeting works like on any TikTok ad (defaults to `countries: ["US"]` when omitted), and TikTok automates delivery within it. Ages, gender, interests, behaviors, included audiences, income or `smartTargeting` switch the ad group to TikTok's manual targeting mode, so they are applied.
 
-                    The budget lives on the Smart+ campaign (Campaign Budget Optimization). A `lifetime` budget without `endDate` ends 7 days after it starts. Smart+ needs `goal` sent; it is never inferred.
+                    The budget lives on the Smart+ campaign (Campaign Budget Optimization), or on the ad group with `budgetLevel: adset`. A `lifetime` budget without `endDate` ends 7 days after it starts. Smart+ needs `goal` sent; it is never inferred.
 
                     **Adding a creative to an existing Smart+ ad group.** With `adSetId` (an ad group of an Upgraded Smart+ campaign), the uploaded video (`imageUrl`) and `body` become one more Smart+ ad in that ad group, under `identityType` / `identityId`.
 
-                    - The campaign keeps its goal, budget and bid, so `goal`, `promotedObject` and the budget fields are not needed. Targeting stays the ad group's (`smartTargeting` returns 400).
+                    - The goal, budget and bid stay as they are on the campaign or its ad group, so `goal`, `promotedObject` and the budget fields are not needed. Targeting stays the ad group's (`smartTargeting` returns 400).
                     - `linkUrl` is required unless the campaign is `app_promotion`, where the app is the destination and `linkUrl` is not used. Ad groups that use a TikTok Instant Form are not supported.
                     - An ad group outside a Smart+ campaign returns 400 on `adSetId`.
                     - `status: PAUSED` leaves the new ad paused. `validateOnly` is not supported with `adSetId`.
