@@ -6,6 +6,8 @@ response, so the client never receives it while the call looks successful.
 FastMCP 4 serializes a tool's return value inside the tool, before middleware
 runs, and fails the call on it: WellFormedOutputTransform repairs the value
 first, WellFormedOutputMiddleware repairs error messages and other results.
+A ToolResult serializes its structured content when it is built, before either
+can act: code that builds one from API text repairs it with well_formed_value.
 """
 
 import functools
@@ -33,14 +35,15 @@ def well_formed(text: str) -> str:
     return text
 
 
-def _well_formed_value(value: Any) -> Any:
+def well_formed_value(value: Any) -> Any:
+    """Applies well_formed to every string of a JSON-like value."""
     if isinstance(value, str):
         return well_formed(value)
     if isinstance(value, list):
-        return [_well_formed_value(item) for item in value]
+        return [well_formed_value(item) for item in value]
     if isinstance(value, dict):
         return {
-            _well_formed_value(key): _well_formed_value(item)
+            well_formed_value(key): well_formed_value(item)
             for key, item in value.items()
         }
     return value
@@ -56,7 +59,7 @@ def _well_formed_result(result: ToolResult) -> ToolResult:
     return result.model_copy(
         update={
             "content": content,
-            "structured_content": _well_formed_value(result.structured_content),
+            "structured_content": well_formed_value(result.structured_content),
         }
     )
 
@@ -84,13 +87,13 @@ def _returning_well_formed(fn: Callable[..., Any]) -> Callable[..., Any]:
 
         @functools.wraps(fn)
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
-            return _well_formed_value(await fn(*args, **kwargs))
+            return well_formed_value(await fn(*args, **kwargs))
 
         return async_wrapper
 
     @functools.wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        return _well_formed_value(fn(*args, **kwargs))
+        return well_formed_value(fn(*args, **kwargs))
 
     return wrapper
 

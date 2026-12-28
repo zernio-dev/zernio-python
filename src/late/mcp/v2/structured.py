@@ -9,6 +9,7 @@ from fastmcp.tools import ToolResult
 from mcp.types import CallToolRequestParams, TextContent
 from pydantic import ValidationError as PydanticValidationError
 
+from late.mcp.middleware.well_formed_output import well_formed, well_formed_value
 from late.mcp.response_format import format_payload
 
 if TYPE_CHECKING:
@@ -46,7 +47,7 @@ def structured_of(text: str) -> JsonObject:
 
 
 def structured_answer(value: object) -> ToolResult:
-    text = format_payload(value)
+    text = well_formed(format_payload(value))
     return ToolResult(
         content=[TextContent(type="text", text=text)],
         structured_content=structured_of(text),
@@ -60,7 +61,7 @@ def text_answer(text: str) -> ToolResult:
 def failed_answer(exc: ToolError) -> ToolResult:
     return ToolResult(
         content=[TextContent(type="text", text=str(exc))],
-        structured_content=envelope_of(exc),
+        structured_content=well_formed_value(envelope_of(exc)),
         is_error=True,
     )
 

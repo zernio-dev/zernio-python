@@ -8,6 +8,8 @@ from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
 from mcp.types import TextContent, ToolAnnotations
 
+from late.mcp.middleware.well_formed_output import well_formed_value
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -205,7 +207,10 @@ def tool_registrars(
 
 def screen(view: str, data: Any, *, text: str, args: dict[str, Any]) -> ToolResult:
     return ToolResult(
-        content=text, structured_content={"view": view, "data": data, "args": args}
+        content=text,
+        structured_content=well_formed_value(
+            {"view": view, "data": data, "args": args}
+        ),
     )
 
 
