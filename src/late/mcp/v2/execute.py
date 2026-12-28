@@ -363,6 +363,12 @@ def _api_error(response: httpx.Response) -> LateAPIError:
     )
 
 
+def _resets_at(error: JsonObject) -> str | None:
+    details = error.get("details")
+    resets_at = details.get("resetsAt") if isinstance(details, dict) else None
+    return resets_at if isinstance(resets_at, str) else None
+
+
 def _payment_step(error: JsonObject) -> str | None:
     details = error.get("details")
     if not isinstance(details, dict):
@@ -389,7 +395,7 @@ def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonOb
     answer: JsonObject = {"status": response.status_code, **compact}
     if response.status_code == 429:
         retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
-        answer["next"] = wait_hint(retry_after)
+        answer["next"] = wait_hint(retry_after, resets_at=_resets_at(error))
     elif response.status_code == 402:
         step = _payment_step(error)
         if step is not None:
