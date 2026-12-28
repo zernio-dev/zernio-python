@@ -7,7 +7,8 @@ import json
 import pickle
 import uuid
 from datetime import datetime, timezone
-from typing import Any
+from types import ModuleType, SimpleNamespace
+from typing import TYPE_CHECKING, Any
 
 import httpx
 import pytest
@@ -22,6 +23,9 @@ from late import (
 )
 from late.client import track as track_module
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 BASE = "https://zernio.com/api"
 EVENTS_URL = f"{BASE}/v1/events"
 PROFILE = "66a1f0c2a4b9d3e8f1a2b3c4"
@@ -35,14 +39,24 @@ def client() -> Zernio:
 
 @pytest.fixture(autouse=True)
 def no_sleep(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Records the sleeps of track() alone: replacing time.sleep itself would
+    also count, and speed up, whatever else runs in the process."""
     slept: list[float] = []
-    monkeypatch.setattr(track_module.time, "sleep", slept.append)
 
     async def fake_async_sleep(seconds: float) -> None:
         slept.append(seconds)
 
-    monkeypatch.setattr(track_module.asyncio, "sleep", fake_async_sleep)
+    monkeypatch.setattr(
+        track_module, "time", _with_sleep(track_module.time, slept.append)
+    )
+    monkeypatch.setattr(
+        track_module, "asyncio", _with_sleep(track_module.asyncio, fake_async_sleep)
+    )
     return slept
+
+
+def _with_sleep(module: ModuleType, sleep: Callable[..., Any]) -> SimpleNamespace:
+    return SimpleNamespace(**{**vars(module), "sleep": sleep})
 
 
 def sent_body(route: respx.Route, call: int = 0) -> dict[str, Any]:
@@ -609,7 +623,9 @@ class TestErrors:
         with caplog.at_level("WARNING", logger="late.track"):
             client.track("Lead", profile_id=PROFILE, event_id="e1")
 
-        assert [r.getMessage() for r in caplog.records] == [
+        # caplog holds every logger's records, not only those of late.track.
+        logged = [r.getMessage() for r in caplog.records if r.name == "late.track"]
+        assert logged == [
             "track e1: No rule took it",
             "track e1: metaads destination px_1 did not take the event: Invalid parameter",
             "track e1: tiktokads destination tt_1 did not take the event: 2 failed",
