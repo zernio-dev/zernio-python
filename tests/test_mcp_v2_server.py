@@ -498,6 +498,35 @@ async def test_search_operations_marks_only_operations_missing_from_the_spec():
 
 
 @respx.mock
+async def test_search_operations_names_what_a_call_cannot_leave_out():
+    found = ["listAutomations", "createWebhookTest", "queryMetaAds", "listPosts"]
+    respx.get(f"{API}/operations").mock(
+        return_value=httpx.Response(
+            200, json={"data": [{"operationId": name} for name in [*found, "createFoo"]]}
+        )
+    )
+    result = await _call("search_operations", {"query": "o"})
+    rows = {row["operationId"]: row for row in json.loads(_text(result))["data"]}
+
+    [kind] = rows["listAutomations"]["required"]
+    assert kind.startswith("kind (") and "comment" in kind and " | " in kind
+    assert rows["createWebhookTest"]["required"] == ["webhookId", "body (event)"]
+    assert "body.accountId" in rows["queryMetaAds"]["required"]
+    assert "required" not in rows["listPosts"]
+    assert "required" not in rows["createFoo"]
+
+
+def test_every_operation_can_say_what_it_requires():
+    executor = server.Executor(SPEC)
+    for operation_id in SPEC.operations:
+        listed = executor.required_arguments(operation_id)
+        schema = executor.schemas.schema(operation_id)
+        assert {name.split(".")[0].split(" ")[0] for name in listed} == set(
+            schema.get("required", ())
+        )
+
+
+@respx.mock
 async def test_call_operation_refuses_arguments_that_do_not_match_and_sends_nothing():
     route = respx.get(url__startswith=API).mock(return_value=httpx.Response(200))
     missing = await _call(
