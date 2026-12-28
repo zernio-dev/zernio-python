@@ -19,6 +19,7 @@ from late.client.base import (
 )
 from late.client.exceptions import LateAPIError
 from late.mcp.auth import forget_rejected_token
+from late.mcp.middleware.payment_required import billing_step
 from late.mcp.middleware.rate_limit import wait_hint
 from late.mcp.response_format import format_payload
 from late.mcp.user_agent import mcp_user_agent
@@ -362,6 +363,20 @@ def _api_error(response: httpx.Response) -> LateAPIError:
     )
 
 
+def _payment_step(error: JsonObject) -> str | None:
+    details = error.get("details")
+    if not isinstance(details, dict):
+        return None
+    action = details.get("nextAction")
+    asks_manager = (
+        isinstance(action, dict) and action.get("type") == "ask_billing_manager"
+    )
+    return billing_step(
+        may_fix=False if asks_manager else details.get("canAddCard"),
+        dashboard_url=details.get("dashboardUrl"),
+    )
+
+
 def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonObject:
     error = _error_of(response)
     compact: JsonObject = {
@@ -375,6 +390,10 @@ def error_envelope(response: httpx.Response, request: PreparedRequest) -> JsonOb
     if response.status_code == 429:
         retry_after = _retry_after_seconds(response.headers.get("Retry-After"))
         answer["next"] = wait_hint(retry_after)
+    elif response.status_code == 402:
+        step = _payment_step(error)
+        if step is not None:
+            answer["next"] = step
     elif request.starts_run and error.get("retryable") is True:
         answer["next"] = _CHECK_RUNS_FIRST
         if error.get("code") == "idempotency_conflict":

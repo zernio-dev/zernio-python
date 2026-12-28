@@ -32,20 +32,25 @@ def _may_fix(body: dict[str, Any]) -> bool | None:
     return None
 
 
+def billing_step(*, may_fix: bool | None, dashboard_url: object) -> str | None:
+    """What to do about a 402, or None when it names no way forward."""
+    if may_fix is False:
+        return ASK_BILLING_MANAGER
+    if isinstance(dashboard_url, str) and dashboard_url:
+        return (
+            f"Do not retry yet. Give the user this link: {dashboard_url} "
+            "Retry once they have done what it asks; never fill in a card form yourself."
+        )
+    return None
+
+
 def payment_required_message(error: LateAPIError) -> str | None:
     """The tool error for a 402 that carries a way forward; None for any other error."""
     if error.status_code != 402:
         return None
     body = error.details
-    dashboard_url = body.get("dashboard_url") if isinstance(body.get("dashboard_url"), str) else None
-    if _may_fix(body) is False:
-        step = ASK_BILLING_MANAGER
-    elif dashboard_url:
-        step = (
-            f"Do not retry yet. Give the user this link: {dashboard_url} "
-            "Retry once they have done what it asks; never fill in a card form yourself."
-        )
-    else:
+    step = billing_step(may_fix=_may_fix(body), dashboard_url=body.get("dashboard_url"))
+    if step is None:
         return None
     return f"Error: {LateAPIError.__str__(error).rstrip('.')}. {step}"
 
