@@ -90,6 +90,7 @@ from .middleware import (
     WellFormedOutputMiddleware,
     WellFormedOutputTransform,
 )
+from .middleware.presigned_upload import PRESIGNED_URL_TOOL, UPLOAD_ALIASES
 from .requested_tools import (
     ALL_TOOLS,
     MAX_TOOL_SUGGESTIONS,
@@ -682,20 +683,7 @@ _ARGUMENT_ALIASES: dict[str, dict[str, str]] = {
         **dict.fromkeys(_DATE_TO, "date_to"),
         "query": "search",
     },
-    "media_get_media_presigned_url": {
-        "file_name": "filename",
-        "name": "filename",
-        "mime_type": "content_type",
-        "mimeType": "content_type",
-        "mime": "content_type",
-        "file_type": "content_type",
-        "fileType": "content_type",
-        "type": "content_type",
-        "file_size": "size",
-        "fileSize": "size",
-        "file_size_bytes": "size",
-        "size_bytes": "size",
-    },
+    PRESIGNED_URL_TOOL: UPLOAD_ALIASES,
 }
 
 mcp.add_middleware(WellFormedOutputMiddleware())
