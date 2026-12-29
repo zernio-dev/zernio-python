@@ -398,6 +398,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "updateDefaultAccountDestination": OperationSpec(
         method="PATCH", path="/accounts/{accountId}/destinations/default"
     ),
+    "updateAccountDestination": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/destinations/{destinationId}"
+    ),
     "listBusinessAgentFaqs": OperationSpec(
         method="GET", path="/accounts/{accountId}/business-agent/faqs"
     ),
@@ -672,6 +675,147 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="POST",
         path="/calendars/events/{eventId}/rsvps",
         idempotency_required=True,
+    ),
+    "getAppStoreListing": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/listing"
+    ),
+    "updateAppStoreListing": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/apps/{appId}/listing"
+    ),
+    "getAppStoreListingMedia": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/listing/media"
+    ),
+    "uploadAppStoreListingMedia": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/listing/media",
+        idempotency_required=True,
+    ),
+    "listAppStoreReviewSummaries": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/review-summaries"
+    ),
+    "addAppStoreListingLocale": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/listing/locales",
+        idempotency_required=True,
+    ),
+    "removeAppStoreListingLocale": OperationSpec(
+        method="DELETE",
+        path="/accounts/{accountId}/apps/{appId}/listing/locales/{locale}",
+    ),
+    "listAppStoreVersions": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/versions"
+    ),
+    "createAppStoreVersion": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/versions",
+        idempotency_required=True,
+    ),
+    "getAppStoreAnalytics": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/analytics"
+    ),
+    "getAppStoreVersion": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/versions/{versionId}"
+    ),
+    "updateAppStoreVersion": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/apps/{appId}/versions/{versionId}"
+    ),
+    "listAppStoreVersionBuilds": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/apps/{appId}/versions/{versionId}/builds",
+    ),
+    "submitAppStoreVersion": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/versions/{versionId}/submission",
+        idempotency_required=True,
+    ),
+    "cancelAppStoreVersionSubmission": OperationSpec(
+        method="DELETE",
+        path="/accounts/{accountId}/apps/{appId}/versions/{versionId}/submission",
+    ),
+    "getAppStorePhasedRelease": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/apps/{appId}/versions/{versionId}/phased-release",
+    ),
+    "createAppStorePhasedRelease": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/versions/{versionId}/phased-release",
+        idempotency_required=True,
+    ),
+    "updateAppStorePhasedRelease": OperationSpec(
+        method="PATCH",
+        path="/accounts/{accountId}/apps/{appId}/versions/{versionId}/phased-release",
+    ),
+    "listAppStoreProductPageTests": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/product-page-tests"
+    ),
+    "createAppStoreProductPageTest": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests",
+        idempotency_required=True,
+    ),
+    "getAppStoreProductPageTest": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}",
+    ),
+    "updateAppStoreProductPageTest": OperationSpec(
+        method="PATCH",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}",
+    ),
+    "createAppStoreTestTreatment": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}/treatments",
+        idempotency_required=True,
+    ),
+    "updateAppStoreTestTreatment": OperationSpec(
+        method="PATCH",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}/treatments/{treatmentId}",
+    ),
+    "deleteAppStoreTestTreatment": OperationSpec(
+        method="DELETE",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}/treatments/{treatmentId}",
+    ),
+    "addAppStoreTestTreatmentLocale": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}/treatments/{treatmentId}/locales",
+        idempotency_required=True,
+    ),
+    "removeAppStoreTestTreatmentLocale": OperationSpec(
+        method="DELETE",
+        path="/accounts/{accountId}/apps/{appId}/product-page-tests/{testId}/treatments/{treatmentId}/locales/{locale}",
+    ),
+    "listAppStoreProductPages": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/product-pages"
+    ),
+    "getAppStoreProductPage": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/product-pages/{pageId}"
+    ),
+    "updateAppStoreProductPage": OperationSpec(
+        method="PATCH", path="/accounts/{accountId}/apps/{appId}/product-pages/{pageId}"
+    ),
+    "getAppStoreSearchKeywords": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/search-keywords"
+    ),
+    "getAppStoreListingSearchKeywords": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/listing/search-keywords"
+    ),
+    "getAppStoreProductPageSearchKeywords": OperationSpec(
+        method="GET",
+        path="/accounts/{accountId}/apps/{appId}/product-pages/{pageId}/search-keywords",
+    ),
+    "listAppStoreInAppEvents": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/in-app-events"
+    ),
+    "createAppStoreInAppEvent": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/apps/{appId}/in-app-events",
+        idempotency_required=True,
+    ),
+    "getAppStoreInAppEvent": OperationSpec(
+        method="GET", path="/accounts/{accountId}/apps/{appId}/in-app-events/{eventId}"
+    ),
+    "updateAppStoreInAppEvent": OperationSpec(
+        method="PATCH",
+        path="/accounts/{accountId}/apps/{appId}/in-app-events/{eventId}",
     ),
     "getGoogleBusinessLocation": OperationSpec(
         method="GET", path="/accounts/{accountId}/locations/{locationId}"
@@ -1987,6 +2131,7 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/metrics/inbox", cursor="query"
     ),
     "getAppMetrics": OperationSpec(method="GET", path="/metrics/apps"),
+    "getAttributionMetrics": OperationSpec(method="GET", path="/metrics/attribution"),
     "queryGoogleAnalytics": OperationSpec(
         method="POST", path="/metrics/platform-queries/google-analytics", cursor="body"
     ),

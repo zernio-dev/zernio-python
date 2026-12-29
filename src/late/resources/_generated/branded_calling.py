@@ -238,6 +238,7 @@ class BrandedCallingResource:
         self,
         id: str,
         *,
+        resubmit: bool | None = None,
         display_name: str | None = None,
         call_reasons: list[str] | None = None,
         logo_url: str | None = None,
@@ -249,6 +250,7 @@ class BrandedCallingResource:
         """Edit or resubmit a caller identity"""
         payload = self._build_body(
             {
+                "resubmit": resubmit,
                 "displayName": display_name,
                 "callReasons": call_reasons,
                 "logoUrl": logo_url,
@@ -451,6 +453,7 @@ class BrandedCallingResource:
         self,
         id: str,
         *,
+        resubmit: bool | None = None,
         display_name: str | None = None,
         call_reasons: list[str] | None = None,
         logo_url: str | None = None,
@@ -462,6 +465,7 @@ class BrandedCallingResource:
         """Edit or resubmit a caller identity (async)"""
         payload = self._build_body(
             {
+                "resubmit": resubmit,
                 "displayName": display_name,
                 "callReasons": call_reasons,
                 "logoUrl": logo_url,

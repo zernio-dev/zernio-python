@@ -2091,7 +2091,7 @@ class Meta7(BaseModel):
     """
     stale: bool
     """
-    True when the platform refused the refresh and the answer is the last stored copy.
+    True when the platform refused the refresh and the answer is the last stored copy, or when Zernio reused a recent copy of a YouTube demographics or video retention report from an overlapping window. Repeating the same window on YouTube can reuse its saved report with stale false.
     """
 
 
@@ -16984,6 +16984,19 @@ class CallRecord(BaseModel):
     transcriptionLanguage: TranscriptionLanguage | None = None
     startedAt: AwareDatetime | None = None
     answeredAt: AwareDatetime | None = None
+    """
+    Outbound calls: when the person answered. With `amd`, when the detection result arrived, so it is later than the pickup, and null if the call ended first. Always null on inbound calls.
+    """
+    bridgeStartedAt: AwareDatetime | None = None
+    """
+    When Zernio started connecting the two sides, after any greeting or recording notice. Null if the call ended before that, and on inbound WhatsApp calls without a notice. It can be set on a call whose connection failed, whose forward destination did not pick up, or that went to voicemail.
+
+    Outbound calls without a greeting or notice: set once the connection request succeeds, null if it fails. Browser calls: when the person answered, or when the greeting or notice ended; null if the call ended before that.
+    """
+    transferStartedAt: AwareDatetime | None = None
+    """
+    Internal marker, not a transfer you asked for (that is `transferredAt`). Outbound calls: the same moment as `answeredAt`, or when your browser joined on a browser call. Inbound calls: set only when one of several ringing browsers picks up. Use `bridgeStartedAt` for when the bridge started.
+    """
     endedAt: AwareDatetime | None = None
     transferredAt: AwareDatetime | None = None
     """
@@ -19419,11 +19432,11 @@ class ApiChangelogEntry(BaseModel):
     """
     title: str | None = None
     """
-    The change in a few words, for example `Delete inbox conversations`. Null on older entries.
+    The change in a few words, for example `Delete inbox conversations`. Null on any entry published without one, recent entries included: read `message` when it is null.
     """
     summary: str | None = None
     """
-    One or two plain sentences on what changed and why it matters. Null when `title` is.
+    One or two plain sentences on what changed and why it matters. Null on any entry published without one, normally together with `title`.
     """
     message: str
     """
@@ -28860,7 +28873,7 @@ class Platform49(BaseModel):
 
 class PostRetryRequest(BaseModel):
     """
-    Optional. Omit the body to retry every failed or pending platform of the post.
+    Optional. Omit the body to retry every failed or pending platform of the post, or only the failed ones while the post is `publishing`.
     """
 
     platforms: Annotated[List[Platform49] | None, Field(min_length=1)] = None
@@ -37828,6 +37841,10 @@ class Metrics6(BaseModel):
     """
     Apple Ads bidding keywords only: new paid subscriptions (trial conversions, direct subscriptions and intro offers) RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.
     """
+    lifetimeRevenue: float | None = None
+    """
+    Apple Ads bidding keywords only: what the customers RevenueCat attributes to the keyword, first bought in the same window, have paid to date (renewals added, refunds taken off), in the ad account currency, from RevenueCat purchase events; null without a RevenueCat row or without any such customer.
+    """
 
 
 class AdKeywordListItem(AdKeyword):
@@ -43112,12 +43129,11 @@ class CtwaAdRequestBody(BaseModel):
     """
     currency: Annotated[str | None, Field(max_length=3, min_length=3)] = None
     """
-    ISO 4217 currency code matching the ad account's currency
-    (e.g. `USD`). Optional: Zernio resolves it from the ad account
-    when omitted. The value selects the minor-unit exponent Zernio
-    converts budget/bid amounts by before calling Meta (most
-    currencies are cents; zero-decimal currencies like JPY/KRW are
-    sent as-is).
+    ISO 4217 currency code of the ad account. Optional. Amounts are
+    always read in the ad account's currency, taken from Meta; a
+    currency that would convert them differently (one zero-decimal
+    like JPY, the other not) is a 400. Ignored with `adSetId`, which
+    sends no amount.
 
     """
     startDate: str | None = None
@@ -48275,7 +48291,9 @@ class AdTreeCampaign(BaseModel):
 
     Set by ads sync, so the key is absent on other platforms and on TikTok campaigns not synced since this field shipped.
 
-    On Smart+ objects Zernio can pause, resume, rename, delete and change the budget of the campaign and ad set, and pause or resume an ad. Other edits answer 422 and belong in TikTok Ads Manager.
+    On Smart+ objects Zernio can pause, resume, rename, delete and change the budget of the campaign and ad set, and pause, resume or rename an ad.
+
+    The ad set's targeting and bid amount and the ad's text and video can change too. Other edits answer 422 and belong in TikTok Ads Manager.
     """
     advertisingChannelType: str | None = None
     """

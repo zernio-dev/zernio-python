@@ -13404,7 +13404,11 @@ def register_generated_tools(mcp, _get_client):
         - Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400.
         - TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates.
         - TikTok: goal and budget are inherited from the Smart+ campaign, or from its ad group when the budget lives there. A regular ad group is rejected with a 400.
-                existing_campaign_id: TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId or smartPlus. On Meta use POST /v1/ads/create with existingCampaignId.
+                existing_campaign_id: TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId.
+
+        In a Smart+ campaign the ad group is Smart+, needs a Spark code and takes the campaign's budget when it has one.
+
+        On Meta use POST /v1/ads/create with existingCampaignId.
                 identity_id: TikTok only. The identity the ad runs as (the profile shown on the ad), from GET /v1/ads/tiktok-identities. Default: the connected TikTok account's own identity. Must be authorized on the advertiser or the call fails naming the available ones.
                 identity_type: TikTok only. Type of identityId; resolved from the advertiser's identity list when omitted.
                 budget_amount: Budget in whole currency units, the same flat field as POST /v1/ads/create. Required unless adSetId is set. Minimum varies: TikTok=$20, Pinterest=$5, others=$1
@@ -13417,7 +13421,7 @@ def register_generated_tools(mcp, _get_client):
                 destination_type: Meta only. Ad-set destination_type: where the click LANDS, as opposed to instagramAccountId which is who the ad runs as. Independent of plain link CTAs and their goal. A messaging callToAction selects its destination automatically; an explicit destinationType must then match. Lead ads use ON_AD.
                 whatsapp_phone_number: Meta WhatsApp only. E.164 number already paired with the Page. Omit to use the default pairing. Requires WHATSAPP_MESSAGE callToAction. Stored as creative.whatsappPhoneNumber on the ad.
                 workflow_id: Meta messaging boosts only (callToAction MESSAGE_PAGE, WHATSAPP_MESSAGE or INSTAGRAM_MESSAGE). A workflow in the account's profile, started in the conversation a click on the ad opens. Stored on the ad. 400 without a messaging callToAction or on another platform, 404 when no such workflow exists in the profile.
-                currency: ISO 4217 currency code matching the ad account's currency. Meta only. Optional: Zernio resolves it from the ad account when omitted. The value selects the minor-unit exponent Zernio converts budget/bid amounts by before calling Meta (most currencies are cents; zero-decimal currencies like JPY/KRW are sent as-is).
+                currency: ISO 4217 currency code of the ad account. Optional. On Meta, amounts are always read in the ad account's currency, taken from Meta; a currency that would convert them differently (one zero-decimal like JPY, the other not) is a 400. Ignored on Meta with `adSetId`, which sends no amount.
                 start_date: Ad-set start time (ISO 8601, e.g. "2026-06-10T09:00:00Z"), mapped to the ad set's `start_time`. When omitted the ad starts delivering immediately. On Meta, TikTok, X, Pinterest and Reddit a value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone. Same field as on POST /v1/ads/create.
                 end_date: Ad-set end time (ISO 8601). Required for lifetime budgets. Same field as on POST /v1/ads/create.
 
@@ -14514,7 +14518,7 @@ def register_generated_tools(mcp, _get_client):
 
         - Advertiser: `message` names its currency when TikTok returns it.
         - Identity: `identityId` is authorized on the advertiser (the `identity` node). `message` names the identity and type the ad would run as.
-        - `existingCampaignId`: exists and is not an Upgraded Smart+ campaign.
+        - `existingCampaignId`: exists, and `goal` fits when it is a Smart+ campaign.
         - Pixel and optimization event resolve on the advertiser, and the schedule and targeting build.
         - Not checked (marked `unverified` with the reason): the video (format, size, length, cover), the ad group as TikTok would create it (the budget minimum for the advertiser currency, location and audience ids, bid), a new campaign, and TikTok's review of the ad text, call to action and landing page.
         - A Brand Identity a real create would make from `brandIdentity` is not made: the `identity` node is `unverified`.
@@ -14572,7 +14576,7 @@ def register_generated_tools(mcp, _get_client):
         Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign.
 
         TikTok reads it with `smartPlus: true`, where omitted means `campaign`. Other platforms ignore it.
-                currency: ISO 4217 currency code matching the ad account's currency (e.g. `USD`). Meta only. Optional: Zernio resolves it from the ad account when omitted. The value selects the minor-unit exponent Zernio converts budget/bid amounts by before calling Meta (most currencies are cents; zero-decimal currencies like JPY/KRW are sent as-is).
+                currency: ISO 4217 currency code of the ad account. Optional. On Meta, amounts are always read in the ad account's currency, taken from Meta; a currency that would convert them differently (one zero-decimal like JPY, the other not) is a 400. Ignored on Meta with `adSetId`, which sends no amount.
                 headline: Ad headline. Required for Meta, Google, Pinterest, LinkedIn, OpenAI Ads and Reddit Ads on legacy + attach shapes (for multi-creative, skip it and use `creatives[].headline`). Ignored for TikTok.
 
         Max length: Meta=255, Google=30, Pinterest=100, LinkedIn=400, OpenAI=50 (min 3), Reddit=300.
@@ -14668,7 +14672,7 @@ def register_generated_tools(mcp, _get_client):
 
         - Apple Ads: `adSetId` is the ad group ID, and the ad opens a custom product page, so `platformSpecificData.productPageId` is required and every other field of the ad group or its campaign returns 400. The ad group then stops showing the app's default product page.
 
-        - TikTok: `adSetId` is the ad group ID; the new ad inherits the ad group's bid, budget and targeting. For an ad group of an Upgraded Smart+ campaign, also send `smartPlus: true` (see `smartPlus`).
+        - TikTok: `adSetId` is the ad group ID; the new ad inherits the ad group's bid, budget and targeting. In an ad group of an Upgraded Smart+ campaign the ad is added as a Smart+ ad, with or without `smartPlus: true` (see `smartPlus`).
         - LinkedIn: `adSetId` is the LinkedIn Campaign ID (numeric). We attach a new Creative to that Campaign, so its `platformSpecificData` bidding, targeting, budget and schedule are inherited (passing those fields returns 400).
         - Reddit Ads: `adSetId` is the AD GROUP id. Only the post and the ad are created; the ad group keeps its budget, schedule, targeting, bid and optimization. `goal` is not required. An ad group of another ad account returns 404.
         - Reddit Ads, rejected with 400: `budgetAmount`, `budgetType`, `startDate`, `endDate`, targeting fields, `promotedObject`, `tracking.pixelId` and `optimizationGoal`.
@@ -14683,7 +14687,7 @@ def register_generated_tools(mcp, _get_client):
         - Demand Gen ad group settings return 400: geo, languages, `demandGen.channels`/`audience`/`audienceId`/ `adGroupName`.
                 existing_campaign_id: Create the new objects under this EXISTING campaign instead of creating a new one. Supported on Meta, Google Ads, LinkedIn, TikTok, Reddit Ads, Microsoft Ads and Apple Ads. Mutually exclusive with `adSetId`.
 
-        - TikTok: creates the ad group and the ad under this campaign. The campaign is neither created nor activated, and its objective must fit `goal`. Not with `smartPlus`.
+        - TikTok: creates the ad group and the ad under this campaign. The campaign is neither created nor activated, and its objective must fit `goal`. In a Smart+ campaign the ad group is Smart+, with or without `smartPlus: true`, and a budget set on the campaign replaces the one you send.
         - Meta: adds the new ad set under this campaign (multi-ad-set audience testing). Its budget matches the campaign's mode: for a CBO campaign (campaign-level budget) omit `budgetAmount`/`budgetType`, since the campaign owns the budget; for an ABO campaign pass them (they go on the new ad set).
         - Meta with `creatives[]`: the new ad set gets one ad per entry.
         - LinkedIn: creates a new Campaign (and its Creative) under this EXISTING CampaignGroup.
@@ -23206,6 +23210,7 @@ def register_generated_tools(mcp, _get_client):
     )
     def branded_calling_update_branded_calling_identity(
         id: str,
+        resubmit: bool | None = None,
         display_name: str | None = None,
         call_reasons: list[str] | None = None,
         logo_url: str | None = None,
@@ -23216,13 +23221,18 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Edit or resubmit a caller identity
 
-        Allowed while the identity is `requested`, `changes_requested` or `rejected`.
+        Edit the identity while it is `requested`, `changes_requested` or `rejected`.
         Answering a change request (send `reviewAnswers` keyed by point id, and any
         edited fields) puts it back in review. On a carrier rejection the edits are
         applied at the carrier and the identity is resubmitted straight away.
 
+        If the identity is `expired`, send only `{\"resubmit\": true}`. The carrier
+        reviews the same identity and eligible attached numbers again. The identity
+        returns to `in_review`. You cannot edit it during resubmission.
+
         Args:
             id: (required)
+            resubmit: Send only `true`, with no other fields, to resubmit an expired identity without edits.
             display_name: Shown on the callee's screen. No emoji.
             call_reasons: 1 to 10 reasons you call, each up to 64 characters. Pick from GET /v1/branded-calling/call-reasons to skip manual vetting.
             logo_url: HTTPS URL of a PNG, JPEG, WebP or SVG logo. Zernio converts it to the 256x256 BMP the carriers require and hosts it.
@@ -23234,6 +23244,7 @@ def register_generated_tools(mcp, _get_client):
         try:
             response = client.branded_calling.update_branded_calling_identity(
                 id=id,
+                resubmit=resubmit,
                 display_name=display_name,
                 call_reasons=call_reasons,
                 logo_url=logo_url,
@@ -46754,6 +46765,8 @@ def register_generated_tools(mcp, _get_client):
 
         Media URLs are temporary, and fields Meta does not return come back as null, never omitted.
 
+        Lookups count ...
+
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
             username: Instagram handle to look up, with or without the leading @. Case-insensitive. (required)
@@ -48328,18 +48341,18 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Prepare media for a platform
 
-        Turn any image or video into a version the target platform accepts, using the same per-platform processing Zernio runs before publishing.
+        Turn any image or video into a version the target platform accepts.
 
         Each team can prepare up to 60 files per hour; past that the endpoint answers 429 with `retryAfterSeconds`.
 
         ### Video, per target
 
-        - `instagram`, `facebook_reel`: re-encode to H.264 Main 4.1, 30 fps, 1080 wide (HDR sources only get the size step, so they are not flattened to SDR).
+        - `instagram`, `facebook_reel`: always re-encode an SDR video, even one that already complies, to H.264 Main 4.1, 30 fps and at most 1080 wide. HDR sources only get the size step, to keep the HDR. Publishing first sends an Instagram Reel of up to 300 MB without re-encoding it.
         - `instagram_story`: re-encodes a video over 100MB, or one that is not MP4 or MOV, to fit 60 seconds and 100MB.
         - `facebook_story`: reframes anything wider than 9:16 onto a 1080x1920 canvas with a blurred background (Facebook otherwise publishes such stories with 0 seconds of video and no error).
         - `threads`: re-encodes to the conservative H.264 Baseline profile Threads processes reliably.
         - `bluesky`: re-encodes to 1080 wide and at most 180 seconds, then compresses under 50MB if the result is still larger.
-        - `telegram`: compresses to 50MB and moves the index to the ...
+        - ...
 
         Args:
             url: Public http(s) URL of the image or video. (required)
@@ -48503,9 +48516,11 @@ def register_generated_tools(mcp, _get_client):
 
             ### X limitation
 
-            X has replaced traditional DMs with encrypted \"X Chat\" for many accounts. Messages sent or received through encrypted X Chat are not accessible via X's API (the /2/dm_events endpoint only returns legacy unencrypted DMs).
+            X has replaced traditional DMs with encrypted \"X Chat\" for many accounts. Zernio does not return encrypted X Chat messages: it reads X's legacy DM endpoints, which only return unencrypted DMs.
 
-            This means some X conversations may show only outgoing messages or appear empty. This is an X platform limitation that affects all third-party applications. See X's docs ...
+            This means some X conversations may show only outgoing messages or appear empty. X serves encrypted chats through its separate X Chat API, which Zernio does not use.
+
+            ### Instagram and Facebook ...
 
             Args:
                 profile_id: Filter by profile ID
@@ -49972,12 +49987,11 @@ def register_generated_tools(mcp, _get_client):
         Required unless `adSetId` is set (the ad set owns it) or
         `existingCampaignId` names a campaign with a campaign budget.
                 budget_type: Required unless `adSetId` is set or `existingCampaignId` names a campaign with a campaign budget. `lifetime` requires `endDate`.
-                currency: ISO 4217 currency code matching the ad account's currency
-        (e.g. `USD`). Optional: Zernio resolves it from the ad account
-        when omitted. The value selects the minor-unit exponent Zernio
-        converts budget/bid amounts by before calling Meta (most
-        currencies are cents; zero-decimal currencies like JPY/KRW are
-        sent as-is).
+                currency: ISO 4217 currency code of the ad account. Optional. Amounts are
+        always read in the ad account's currency, taken from Meta; a
+        currency that would convert them differently (one zero-decimal
+        like JPY, the other not) is a 400. Ignored with `adSetId`, which
+        sends no amount.
                 start_date: When the ad set starts delivering. ISO 8601 date or date-time. A
         value with an offset (`2027-01-15T10:00:00+01:00`, `...Z`) is used
         as is; one without an offset (`2027-01-15T10:00:00`) is read in the
@@ -50582,12 +50596,11 @@ def register_generated_tools(mcp, _get_client):
         Required unless `adSetId` is set (the ad set owns it) or
         `existingCampaignId` names a campaign with a campaign budget.
                 budget_type: Required unless `adSetId` is set or `existingCampaignId` names a campaign with a campaign budget. `lifetime` requires `endDate`.
-                currency: ISO 4217 currency code matching the ad account's currency
-        (e.g. `USD`). Optional: Zernio resolves it from the ad account
-        when omitted. The value selects the minor-unit exponent Zernio
-        converts budget/bid amounts by before calling Meta (most
-        currencies are cents; zero-decimal currencies like JPY/KRW are
-        sent as-is).
+                currency: ISO 4217 currency code of the ad account. Optional. Amounts are
+        always read in the ad account's currency, taken from Meta; a
+        currency that would convert them differently (one zero-decimal
+        like JPY, the other not) is a 400. Ignored with `adSetId`, which
+        sends no amount.
                 start_date: When the ad set starts delivering. ISO 8601 date or date-time. A
         value with an offset (`2027-01-15T10:00:00+01:00`, `...Z`) is used
         as is; one without an offset (`2027-01-15T10:00:00`) is read in the
@@ -51110,12 +51123,11 @@ def register_generated_tools(mcp, _get_client):
         Required unless `adSetId` is set (the ad set owns it) or
         `existingCampaignId` names a campaign with a campaign budget.
                 budget_type: Required unless `adSetId` is set or `existingCampaignId` names a campaign with a campaign budget. `lifetime` requires `endDate`.
-                currency: ISO 4217 currency code matching the ad account's currency
-        (e.g. `USD`). Optional: Zernio resolves it from the ad account
-        when omitted. The value selects the minor-unit exponent Zernio
-        converts budget/bid amounts by before calling Meta (most
-        currencies are cents; zero-decimal currencies like JPY/KRW are
-        sent as-is).
+                currency: ISO 4217 currency code of the ad account. Optional. Amounts are
+        always read in the ad account's currency, taken from Meta; a
+        currency that would convert them differently (one zero-decimal
+        like JPY, the other not) is a 400. Ignored with `adSetId`, which
+        sends no amount.
                 start_date: When the ad set starts delivering. ISO 8601 date or date-time. A
         value with an offset (`2027-01-15T10:00:00+01:00`, `...Z`) is used
         as is; one without an offset (`2027-01-15T10:00:00`) is read in the
@@ -51667,7 +51679,7 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Read live account or post insights from the platform
 
-        Reads insights the platform computes and Zernio does not store (page views, profile visits, watch time, audience demographics...), live from the platform, for one account or one of its posts (`platformPostId`).
+        Reads insights the platform computes (page views, profile visits, watch time, audience demographics...), live from the platform except for reused YouTube reports (below), for one account or one of its posts (`platformPostId`).
 
         Platforms: Facebook, Instagram, LinkedIn, TikTok, YouTube, Pinterest, Google Business and Google Search Console. Another platform answers 400 on `accountId`, a disconnected account 401 `account_disconnected`, and a platform error the platform's own code under `platformError`.
 
@@ -51678,7 +51690,7 @@ def register_generated_tools(mcp, _get_client):
 
         Google Search Console answers clicks, impressions, ctr (0 to 1) and position (1 is the top), final days only:
 
-        - Without groupBy: ...
+        - ...
 
         Args:
             account_id: One account id. (required)
@@ -52492,7 +52504,7 @@ def register_generated_tools(mcp, _get_client):
                 claim_id: Keyless calls only: a `claimId` from a keyless GET /v1/phone-numbers/available. The 401 then carries a `claimUrl` for that exact number. Ignored when an API key is sent.
                 phone_number: One exact number to buy, in E.164, taken from GET /v1/phone-numbers/available.
 
-        Hard constraint: when it is no longer available (bought by someone else, or WhatsApp's buy-time check rejects it), the purchase fails with 409 code PHONE_NUMBER_UNAVAILABLE instead of assigning another number. Search again and pick another.
+        If the number is gone, the purchase fails with 409 PHONE_NUMBER_UNAVAILABLE. On instant usage-based orders, the same code applies if you requested WhatsApp now or later and WhatsApp refuses your pick before activation. Nothing was bought. Pick another number.
 
         Only for countries and types that activate instantly: a regulated one (202 kyc_required) returns 400 when phoneNumber is set.
                 connect_whatsapp: A phone number is the unit; WhatsApp is one optional feature. Omitted defaults to the WhatsApp provisioning path.
@@ -52501,7 +52513,7 @@ def register_generated_tools(mcp, _get_client):
                 wants_sms: SMS capability is per-number, not per-country. Pass true to provision from the SMS-capable inventory pool so the number can actually text (see also GET /v1/phone-numbers/available with sms=true, and smsAvailable on GET /v1/phone-numbers/countries).
                 wants_whatsapp: Declare WhatsApp intent on a STANDALONE purchase (connectWhatsapp:false). The number still activates and bills immediately.
 
-        If WhatsApp's buy-time check rejects the assigned number, it is automatically swapped for a WhatsApp-eligible one during the purchase, instead of being delivered with WhatsApp unavailable.
+        If WhatsApp refuses an auto-assigned number, we try another. On instant usage-based orders with an exact phoneNumber, refusal before activation returns 409 PHONE_NUMBER_UNAVAILABLE.
 
         Ignored on the WhatsApp provisioning path (connectWhatsapp omitted or true), which always delivers a WhatsApp-verified number.
                 purchase_intent_id: Optional idempotency key. Send the same value when retrying a purchase: if a number was already bought under this key, the API returns { status: "already_purchased", numberId, phoneNumber, profileId } instead of provisioning a second number. Generate a fresh key for each genuinely new purchase.
@@ -65823,7 +65835,7 @@ def register_generated_tools(mcp, _get_client):
                 profile_id: Profile to associate the number with (required)
                 country: ISO 3166-1 alpha-2 country for the number (default US). International numbers require usage-based billing. Tier 3/4 countries return 202 { status: "kyc_required", kycUrl }. See GET /v1/whatsapp/phone-numbers/countries.
         The number is ordered once KYC is submitted: send it with POST /v1/phone-numbers/kyc, or give your customer a hosted form link from POST /v1/phone-numbers/kyc/share.
-                phone_number: One exact number to buy, in E.164, taken from GET /v1/phone-numbers/available. Fails with 409 code PHONE_NUMBER_UNAVAILABLE when it is no longer available.
+                phone_number: One exact number to buy, in E.164, taken from GET /v1/phone-numbers/available. Fails with 409 code PHONE_NUMBER_UNAVAILABLE when it is no longer available or when WhatsApp refuses your pick before activation on an instant usage-based WhatsApp order.
                 purchase_intent_id: Optional idempotency key. Send the same value when retrying a purchase: if a number was already bought under this key, the API returns { status: "already_purchased", numberId, phoneNumber } instead of provisioning a second number. Generate a fresh key for each genuinely new purchase.
                 allow_multiple: Any second purchase within 10 minutes of a previous one is rejected with 409 code PURCHASE_VELOCITY as duplicate protection. Pass true to confirm the additional purchase is intentional (e.g. bulk provisioning)."""
         client = _get_client()

@@ -31,6 +31,7 @@ class YouTubeVideoEditOptions(TypedDict, total=False):
     thumbnailUrl: str
     madeForKids: bool
     containsSyntheticMedia: bool
+    isPaidPartnership: bool
     defaultLanguage: str
     defaultAudioLanguage: str
     localizations: dict[str, YouTubeVideoEditOptionsLocalizationsValue]
@@ -3732,6 +3733,7 @@ class DestinationPlaylist(TypedDict, total=False):
     privacy: Required[str]
     itemCount: Required[float]
     thumbnailUrl: Required[str | None]
+    podcastStatus: Required[Literal["enabled", "disabled"] | None]
 
 
 class DestinationSubredditRulesItem(TypedDict, total=False):
@@ -4155,6 +4157,322 @@ class CalendarEvent(TypedDict, total=False):
     updatedAt: Required[str | None]
 
 
+class AppStoreListingLiveOption1TextsItem(TypedDict, total=False):
+    locale: Required[str]
+    description: Required[str | None]
+    keywords: Required[str | None]
+    promotionalText: Required[str | None]
+    whatsNew: Required[str | None]
+
+
+class AppStoreListingLiveOption1(TypedDict, total=False):
+    versionString: Required[str]
+    state: Required[str]
+    texts: Required[list[AppStoreListingLiveOption1TextsItem]]
+
+
+class AppStoreListingNamesItem(TypedDict, total=False):
+    locale: Required[str]
+    name: Required[str | None]
+    subtitle: Required[str | None]
+
+
+class AppStoreListing(TypedDict, total=False):
+    appId: Required[str]
+    live: Required[AppStoreListingLiveOption1 | None]
+    editable: Required[AppStoreListingLiveOption1 | None]
+    names: Required[list[AppStoreListingNamesItem]]
+    namesEditable: Required[bool]
+
+
+class AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItemScreenshotsItem(
+    TypedDict, total=False
+):
+    fileName: Required[str | None]
+    url: Required[str | None]
+    width: Required[int | None]
+    height: Required[int | None]
+    state: Required[str | None]
+
+
+class AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItem(
+    TypedDict, total=False
+):
+    displayType: Required[str]
+    screenshots: Required[
+        list[
+            AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItemScreenshotsItem
+        ]
+    ]
+
+
+class AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItemPreviewsItem(
+    TypedDict, total=False
+):
+    fileName: Required[str | None]
+    videoUrl: Required[str | None]
+    mimeType: Required[str | None]
+    previewFrameTimeCode: Required[str | None]
+    posterUrl: Required[str | None]
+    state: Required[str | None]
+
+
+class AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItem(
+    TypedDict, total=False
+):
+    previewType: Required[str]
+    previews: Required[
+        list[AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItemPreviewsItem]
+    ]
+
+
+class AppStoreListingMediaVersionOption1LocalesItem(TypedDict, total=False):
+    locale: Required[str]
+    screenshotSets: Required[
+        list[AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItem]
+    ]
+    previewSets: Required[
+        list[AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItem]
+    ]
+
+
+class AppStoreListingMediaVersionOption1(TypedDict, total=False):
+    versionString: Required[str]
+    state: Required[str]
+    locales: Required[list[AppStoreListingMediaVersionOption1LocalesItem]]
+
+
+class AppStoreListingMedia(TypedDict, total=False):
+    appId: Required[str]
+    version: Required[AppStoreListingMediaVersionOption1 | None]
+
+
+class UploadedAppStoreMedia(TypedDict, total=False):
+    id: Required[str]
+    fileName: Required[str]
+    state: Required[str | None]
+
+
+class AppStoreReviewSummary(TypedDict, total=False):
+    territory: Required[str | None]
+    locale: Required[str | None]
+    text: Required[str]
+    createdAt: Required[str | None]
+
+
+class AppStoreVersion(TypedDict, total=False):
+    id: Required[str]
+    versionString: Required[str]
+    state: Required[str]
+    copyright: Required[str | None]
+    releaseType: Required[str | None]
+    earliestReleaseDate: Required[str | None]
+
+
+class AppStoreAnalyticsTotals(TypedDict, total=False):
+    impressions: Required[int]
+    pageViews: Required[int]
+    totalDownloads: Required[int]
+    firstTimeDownloads: Required[int]
+    redownloads: Required[int]
+    installs: Required[int]
+    deletions: Required[int]
+
+
+class AppStoreAnalyticsRowsItem(TypedDict, total=False):
+    impressions: Required[int]
+    pageViews: Required[int]
+    totalDownloads: Required[int]
+    firstTimeDownloads: Required[int]
+    redownloads: Required[int]
+    installs: Required[int]
+    deletions: Required[int]
+    key: Required[str]
+
+
+class AppStoreAnalytics(TypedDict, total=False):
+    processedThrough: Required[str | None]
+    coveredFrom: Required[str | None]
+    totals: Required[AppStoreAnalyticsTotals]
+    rows: Required[list[AppStoreAnalyticsRowsItem]]
+
+
+class AppStoreVersionForReviewBuildOption1(TypedDict, total=False):
+    id: Required[str]
+    buildNumber: Required[str]
+    uploadedAt: Required[str | None]
+    expired: Required[bool]
+    processingState: Required[str | None]
+    usesNonExemptEncryption: Required[bool | None]
+
+
+class AppStoreVersionForReviewReviewDetailsOption1(TypedDict, total=False):
+    contactFirstName: Required[str | None]
+    contactLastName: Required[str | None]
+    contactPhone: Required[str | None]
+    contactEmail: Required[str | None]
+    demoAccountRequired: Required[bool | None]
+    demoAccountName: Required[str | None]
+    hasDemoAccountPassword: Required[bool]
+    notes: Required[str | None]
+
+
+class AppStoreVersionForReview(TypedDict, total=False):
+    id: Required[str]
+    versionString: Required[str]
+    state: Required[str]
+    copyright: Required[str | None]
+    releaseType: Required[str | None]
+    earliestReleaseDate: Required[str | None]
+    build: Required[AppStoreVersionForReviewBuildOption1 | None]
+    reviewDetails: Required[AppStoreVersionForReviewReviewDetailsOption1 | None]
+
+
+class AppStoreVersionSubmission(TypedDict, total=False):
+    state: Required[str]
+    submittedAt: Required[str | None]
+
+
+class AppStorePhasedRelease(TypedDict, total=False):
+    state: Required[str]
+    startedAt: Required[str | None]
+    currentDay: Required[int | None]
+    totalPausedDays: Required[int | None]
+
+
+class AppStoreProductPageTestTreatmentsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    appIconName: Required[str | None]
+    promotedAt: Required[str | None]
+
+
+class AppStoreProductPageTest(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    platform: Required[str | None]
+    state: Required[str]
+    trafficProportion: Required[float | None]
+    reviewRequired: Required[bool]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    treatments: Required[list[AppStoreProductPageTestTreatmentsItem]]
+
+
+class AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem(
+    TypedDict, total=False
+):
+    locale: Required[str]
+    screenshotDisplayTypes: Required[list[str]]
+    previewTypes: Required[list[str]]
+
+
+class AppStoreProductPageTestWithLocalizationsTreatmentsItem(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    appIconName: Required[str | None]
+    promotedAt: Required[str | None]
+    localizations: Required[
+        list[AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem]
+    ]
+
+
+class AppStoreProductPageTestWithLocalizations(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    platform: Required[str | None]
+    state: Required[str]
+    trafficProportion: Required[float | None]
+    reviewRequired: Required[bool]
+    startDate: Required[str | None]
+    endDate: Required[str | None]
+    treatments: Required[list[AppStoreProductPageTestWithLocalizationsTreatmentsItem]]
+
+
+class AppStoreProductPageVersionsItem(TypedDict, total=False):
+    id: Required[str]
+    version: Required[str]
+    state: Required[str]
+    deepLink: Required[str | None]
+
+
+class AppStoreProductPage(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    url: Required[str | None]
+    visible: Required[bool]
+    versions: Required[list[AppStoreProductPageVersionsItem]]
+
+
+class AppStoreProductPageWithTextsLiveOption1TextsItem(TypedDict, total=False):
+    locale: Required[str]
+    promotionalText: Required[str | None]
+
+
+class AppStoreProductPageWithTextsLiveOption1(TypedDict, total=False):
+    id: Required[str]
+    version: Required[str]
+    state: Required[str]
+    deepLink: Required[str | None]
+    texts: Required[list[AppStoreProductPageWithTextsLiveOption1TextsItem]]
+
+
+class AppStoreProductPageWithTexts(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str]
+    url: Required[str | None]
+    visible: Required[bool]
+    live: Required[AppStoreProductPageWithTextsLiveOption1 | None]
+    editable: Required[AppStoreProductPageWithTextsLiveOption1 | None]
+
+
+class AppStoreSearchKeywords(TypedDict, total=False):
+    keywords: Required[list[str]]
+
+
+class AppStoreVersionSearchKeywordsVersionOption1LocalesItem(TypedDict, total=False):
+    locale: Required[str]
+    keywords: Required[list[str]]
+
+
+class AppStoreVersionSearchKeywordsVersionOption1(TypedDict, total=False):
+    versionString: Required[str]
+    state: Required[str]
+    locales: Required[list[AppStoreVersionSearchKeywordsVersionOption1LocalesItem]]
+
+
+class AppStoreVersionSearchKeywords(TypedDict, total=False):
+    version: Required[AppStoreVersionSearchKeywordsVersionOption1 | None]
+
+
+class AppStoreInAppEventTerritorySchedulesItem(TypedDict, total=False):
+    territories: Required[list[str]]
+    publishStart: Required[str | None]
+    eventStart: Required[str | None]
+    eventEnd: Required[str | None]
+
+
+class AppStoreInAppEventTextsItem(TypedDict, total=False):
+    locale: Required[str]
+    name: Required[str | None]
+    shortDescription: Required[str | None]
+    longDescription: Required[str | None]
+
+
+class AppStoreInAppEvent(TypedDict, total=False):
+    id: Required[str]
+    referenceName: Required[str]
+    state: Required[str]
+    badge: Required[str | None]
+    deepLink: Required[str | None]
+    purchaseRequirement: Required[str | None]
+    primaryLocale: Required[str | None]
+    priority: Required[str | None]
+    purpose: Required[str | None]
+    territorySchedules: Required[list[AppStoreInAppEventTerritorySchedulesItem]]
+    texts: Required[list[AppStoreInAppEventTextsItem]]
+
+
 class GoogleBusinessLocationDetails(TypedDict, total=False):
     locationId: Required[str]
     fetchedAt: Required[str]
@@ -4540,6 +4858,15 @@ class AdAccountAdRequestDynamicCreative(TypedDict, total=False):
     adFormat: Literal["SINGLE_IMAGE", "CAROUSEL_IMAGE", "SINGLE_VIDEO"]
 
 
+class AdAccountAdRequestPlacementAssetsRulesItemCarouselCardsItem(
+    TypedDict, total=False
+):
+    imageUrl: Required[str]
+    headline: str
+    description: str
+    linkUrl: str
+
+
 class AdAccountAdRequestPlacementAssetsRulesItem(TypedDict, total=False):
     imageUrl: Literal[""] | str
     videoUrl: Literal[""] | str
@@ -4549,6 +4876,7 @@ class AdAccountAdRequestPlacementAssetsRulesItem(TypedDict, total=False):
     body: str
     description: str
     placements: Required[AdAccountAdRequestTargetingPlacements]
+    carouselCards: list[AdAccountAdRequestPlacementAssetsRulesItemCarouselCardsItem]
 
 
 class AdAccountAdRequestPlacementAssets(TypedDict, total=False):
@@ -4557,6 +4885,9 @@ class AdAccountAdRequestPlacementAssets(TypedDict, total=False):
     defaultVideoId: str
     defaultThumbnailUrl: Literal[""] | str
     rules: Required[list[AdAccountAdRequestPlacementAssetsRulesItem]]
+    defaultCarouselCards: list[
+        AdAccountAdRequestPlacementAssetsRulesItemCarouselCardsItem
+    ]
 
 
 class AdAccountAdRequestTranslationsItem(TypedDict, total=False):
@@ -5028,6 +5359,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     creatives: list[AdAccountAdRequestCreativesItem]
     fundingInstrumentId: str
     destinationType: Literal["FACEBOOK_PAGE", "INSTAGRAM_PROFILE"]
+    attributionCountType: Literal["ALL_CONVERSIONS", "FIRST_CONVERSION"]
     authorizationCategory: Literal[
         "POLITICAL", "POLITICAL_WITH_DIGITALLY_CREATED_MEDIA"
     ]
@@ -5066,7 +5398,7 @@ class LeadFormRequestOption1CustomDisclaimerCheckboxesItem(TypedDict, total=Fals
 class LeadFormRequestOption1CustomDisclaimer(TypedDict, total=False):
     title: Required[str]
     body: Required[str]
-    checkboxes: Required[list[LeadFormRequestOption1CustomDisclaimerCheckboxesItem]]
+    checkboxes: list[LeadFormRequestOption1CustomDisclaimerCheckboxesItem]
 
 
 class LeadFormRequestOption1(TypedDict, total=False):
@@ -5458,6 +5790,25 @@ class AdAccountMessagingAdRequestCreativesItem(TypedDict, total=False):
     optimizeCardOrder: bool
 
 
+class AdAccountMessagingAdRequestPlacementAssetsRulesItem(TypedDict, total=False):
+    imageUrl: Literal[""] | str
+    videoUrl: Literal[""] | str
+    videoId: str
+    thumbnailUrl: Literal[""] | str
+    headline: str
+    body: str
+    description: str
+    placements: Required[AdAccountAdRequestTargetingPlacements]
+
+
+class AdAccountMessagingAdRequestPlacementAssets(TypedDict, total=False):
+    defaultImageUrl: Literal[""] | str
+    defaultVideoUrl: Literal[""] | str
+    defaultVideoId: str
+    defaultThumbnailUrl: Literal[""] | str
+    rules: Required[list[AdAccountMessagingAdRequestPlacementAssetsRulesItem]]
+
+
 class AdAccountMessagingAdRequest(TypedDict, total=False):
     destinations: list[Literal["messenger", "whatsapp", "instagram", "call"]]
     preset: Literal["click_to_whatsapp"]
@@ -5497,7 +5848,7 @@ class AdAccountMessagingAdRequest(TypedDict, total=False):
     whatsappPhoneNumber: str
     pageId: str
     creatives: list[AdAccountMessagingAdRequestCreativesItem]
-    placementAssets: AdAccountAdRequestPlacementAssets
+    placementAssets: AdAccountMessagingAdRequestPlacementAssets
     retryOnServerError: bool
     workflowId: str
     adSetId: str
@@ -6252,6 +6603,11 @@ class AdDeliveryIssueWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class AdStatusChangedWebhookDataProfile(TypedDict, total=False):
+    id: Required[str]
+    externalId: Required[str | None]
+
+
 class AdStatusChangedWebhookDataObjectOption2(TypedDict, total=False):
     id: Required[str]
     type: Required[Literal["ad_status_change"]]
@@ -6262,6 +6618,7 @@ class AdStatusChangedWebhookDataObjectOption2(TypedDict, total=False):
 
 class AdStatusChangedWebhookData(TypedDict, total=False):
     accountId: Required[str]
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[AdStatusChange | AdStatusChangedWebhookDataObjectOption2]
     legId: str
 
@@ -6343,6 +6700,7 @@ class LeadReceivedWebhookDataObjectOption2(TypedDict, total=False):
 
 
 class LeadReceivedWebhookData(TypedDict, total=False):
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Lead | LeadReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -7550,6 +7908,7 @@ class ManagedAdAccountResource(TypedDict, total=False):
             "paused_by_dashboard",
             "paused_by_api",
             "paused_by_customer",
+            "paused_spend_review",
             "network_suspended",
             "closing_stopping_delivery",
             "closing_settling",
@@ -7751,6 +8110,7 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
             "paused_by_dashboard",
             "paused_by_api",
             "paused_by_customer",
+            "paused_spend_review",
             "network_suspended",
             "closing_stopping_delivery",
             "closing_settling",
@@ -7986,6 +8346,7 @@ class AdCreateJobResultOption1(TypedDict, total=False):
     adSetId: Required[str | None]
     platformAdSetId: Required[str | None]
     managedReview: AdCreateJobResultOption1ManagedReview
+    warnings: list[str]
 
 
 class AdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
@@ -8505,6 +8866,7 @@ class ManagedAdAccount(TypedDict, total=False):
             "paused_by_dashboard",
             "paused_by_api",
             "paused_by_customer",
+            "paused_spend_review",
             "network_suspended",
             "closing_stopping_delivery",
             "closing_settling",
@@ -8762,6 +9124,7 @@ class AdKeywordMetricsOption1(TypedDict, total=False):
     revenue: float | None
     trials: float | None
     paidSubscriptions: float | None
+    lifetimeRevenue: float | None
 
 
 class AdKeyword(TypedDict, total=False):
@@ -9887,6 +10250,13 @@ class CampaignTargetingLocationsItem(TypedDict, total=False):
     countryCode: Required[str | None]
 
 
+class CampaignTargetingCustomLocationsOption1Item(TypedDict, total=False):
+    latitude: Required[float]
+    longitude: Required[float]
+    radius: Required[float]
+    distanceUnit: Required[Literal["mile", "kilometer"]]
+
+
 class CampaignTargetingLanguagesItem(TypedDict, total=False):
     code: Required[str]
     id: Required[str]
@@ -9897,6 +10267,7 @@ class CampaignTargeting(TypedDict, total=False):
     campaignId: Required[str]
     devices: Required[list[CampaignTargetingDevicesItem]]
     locations: Required[list[CampaignTargetingLocationsItem]]
+    customLocations: Required[list[CampaignTargetingCustomLocationsOption1Item] | None]
     excludedLocations: Required[list[CampaignTargetingLocationsItem]]
     excludedLocationsEditable: Required[bool]
     languages: Required[list[CampaignTargetingLanguagesItem]]
@@ -9914,6 +10285,7 @@ class ChangedCampaignTargeting(TypedDict, total=False):
     campaignId: Required[str]
     devices: Required[list[CampaignTargetingDevicesItem]]
     locations: Required[list[CampaignTargetingLocationsItem]]
+    customLocations: Required[list[CampaignTargetingCustomLocationsOption1Item] | None]
     excludedLocations: Required[list[CampaignTargetingLocationsItem]]
     excludedLocationsEditable: Required[bool]
     languages: Required[list[CampaignTargetingLanguagesItem]]
@@ -11006,6 +11378,40 @@ class AppMetrics(TypedDict, total=False):
     appStoreRevenue: Required[AppMetricsAppStoreRevenueOption1 | None]
     readAt: Required[str]
     stale: Required[bool]
+
+
+class AttributionMetricsTotals(TypedDict, total=False):
+    impressions: Required[float]
+    clicks: Required[float]
+    installs: Required[float]
+    sessions: Required[float]
+    loyalUsers: Required[float]
+    revenue: Required[float | None]
+    cost: Required[float | None]
+
+
+class AttributionMetricsCampaignsItem(TypedDict, total=False):
+    impressions: Required[float]
+    clicks: Required[float]
+    installs: Required[float]
+    sessions: Required[float]
+    loyalUsers: Required[float]
+    revenue: Required[float | None]
+    cost: Required[float | None]
+    mediaSource: Required[str]
+    platform: Required[str | None]
+    campaign: Required[str]
+
+
+class AttributionMetrics(TypedDict, total=False):
+    appId: Required[str]
+    appName: Required[str]
+    currency: Required[str]
+    fromDate: Required[str]
+    toDate: Required[str]
+    readAt: Required[str | None]
+    totals: Required[AttributionMetricsTotals]
+    campaigns: Required[list[AttributionMetricsCampaignsItem]]
 
 
 class GoogleAnalyticsMetadata(TypedDict, total=False):
@@ -14462,6 +14868,7 @@ class CommentUpdatedWebhookDataObjectOption2(TypedDict, total=False):
 class CommentUpdatedWebhookData(TypedDict, total=False):
     change: Required[Literal["edited", "hidden", "unhidden"]]
     post: Required[CommentUpdatedWebhookDataPost]
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Comment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
@@ -14478,6 +14885,7 @@ class CommentUpdatedWebhook(TypedDict, total=False):
 
 class CommentDeletedWebhookData(TypedDict, total=False):
     post: Required[CommentUpdatedWebhookDataPost]
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[DeletedComment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
@@ -14515,6 +14923,7 @@ class CommentReceivedWebhookData(TypedDict, total=False):
     post: Required[CommentUpdatedWebhookDataPost]
     isLive: Literal[True]
     ad: CommentReceivedWebhookDataAd
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Comment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
@@ -14602,6 +15011,7 @@ class MentionReceivedWebhookDataObjectOption2(TypedDict, total=False):
 
 
 class MentionReceivedWebhookData(TypedDict, total=False):
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[StoredMention | MentionReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -16482,6 +16892,8 @@ Call = TypedDict(
         "transcriptionLanguage": 'Required[Literal["auto", "en", "es"]]',
         "startedAt": "Required[str | None]",
         "answeredAt": "Required[str | None]",
+        "bridgeStartedAt": "Required[str | None]",
+        "transferStartedAt": "Required[str | None]",
         "transferredAt": "Required[str | None]",
         "endedAt": "Required[str | None]",
         "durationSeconds": "Required[float | None]",
@@ -16926,7 +17338,9 @@ class MessageReceivedWebhookData(TypedDict, total=False):
     zernioMessageId: Required[str]
     conversation: Required[MessageEventConversation]
     attribution: Required[MessageSendAttribution]
+    workflowTap: WorkflowButtonTap
     metadata: dict[str, JsonValue]
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -16952,8 +17366,21 @@ class MessageSendAttribution(TypedDict, total=False):
     automationId: Required[str | None]
     workflowId: Required[str | None]
     executionId: Required[str | None]
+    nodeId: str
     broadcastId: Required[str | None]
     sequenceId: Required[str | None]
+
+
+class WorkflowButtonTapButton(TypedDict, total=False):
+    payload: Required[str]
+    title: Required[str | None]
+
+
+class WorkflowButtonTap(TypedDict, total=False):
+    workflowId: Required[str]
+    executionId: Required[str]
+    nodeId: Required[str | None]
+    button: Required[WorkflowButtonTapButton]
 
 
 class MessageAttachmentsItem(TypedDict, total=False):
@@ -17050,6 +17477,7 @@ class MessageSentWebhookData(TypedDict, total=False):
     metadata: dict[str, JsonValue]
     pricing: JsonValue
     billingConversation: JsonValue
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17069,6 +17497,7 @@ class MessageDeliveredWebhookData(TypedDict, total=False):
     conversation: Required[MessageEventConversation]
     pricing: JsonValue
     billingConversation: JsonValue
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17099,6 +17528,7 @@ class MessagePlayedWebhookData(TypedDict, total=False):
     playedAt: Required[str]
     pricing: JsonValue
     billingConversation: JsonValue
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17117,6 +17547,7 @@ class MessageHeldWebhookData(TypedDict, total=False):
     zernioMessageId: Required[str]
     conversation: Required[MessageEventConversation]
     heldAt: Required[str]
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17144,6 +17575,7 @@ class MessageFailedWebhook(TypedDict, total=False):
 class MessageEditedWebhookData(TypedDict, total=False):
     zernioMessageId: Required[str]
     conversation: Required[MessageEventConversation]
+    profile: AdStatusChangedWebhookDataProfile
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -20944,6 +21376,7 @@ class YouTubePlatformOptions(TypedDict, total=False):
     madeForKids: bool
     firstComment: str
     containsSyntheticMedia: bool
+    isPaidPartnership: bool
     notifySubscribers: bool
     categoryId: str
     playlistId: str
@@ -21706,6 +22139,7 @@ class YouTubePostEditOptions(TypedDict, total=False):
     thumbnailUrl: str
     madeForKids: bool
     containsSyntheticMedia: bool
+    isPaidPartnership: bool
     defaultLanguage: str
     defaultAudioLanguage: str
     localizations: dict[str, YouTubeVideoEditOptionsLocalizationsValue]
@@ -22651,6 +23085,7 @@ class FinishedAdCreateJobResultOption1(TypedDict, total=False):
     adSetId: Required[str | None]
     platformAdSetId: Required[str | None]
     managedReview: FinishedAdCreateJobResultOption1ManagedReview
+    warnings: list[str]
 
 
 class FinishedAdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
@@ -23410,6 +23845,7 @@ class YouTubePlatformOptionsOutput(TypedDict, total=False):
     madeForKids: bool
     firstComment: str
     containsSyntheticMedia: bool
+    isPaidPartnership: bool
     notifySubscribers: bool
     categoryId: str
     playlistId: str
@@ -26220,6 +26656,13 @@ class CreateConnectionBodyOption24(TypedDict, total=False):
 
 
 class CreateConnectionBodyOption25(TypedDict, total=False):
+    platform: Required[Literal["appsflyer"]]
+    profileId: str
+    apiToken: Required[str]
+    name: str
+
+
+class CreateConnectionBodyOption26(TypedDict, total=False):
     platform: Required[
         Literal[
             "tiktok",
@@ -26269,7 +26712,7 @@ class CreateConnectionBodyOption25(TypedDict, total=False):
     phoneHandoff: bool
 
 
-class CreateConnectionBodyOption26(TypedDict, total=False):
+class CreateConnectionBodyOption27(TypedDict, total=False):
     platform: Required[Literal["bluesky"]]
     profileId: str
     reconnectAccountId: str
@@ -26284,14 +26727,14 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
     phoneHandoff: bool
 
 
-class CreateConnectionBodyOption27(TypedDict, total=False):
+class CreateConnectionBodyOption28(TypedDict, total=False):
     platform: Required[Literal["telegram"]]
     profileId: str
     chatId: str
     purpose: Literal["notifications"]
 
 
-class CreateConnectionBodyOption28(TypedDict, total=False):
+class CreateConnectionBodyOption29(TypedDict, total=False):
     platform: Required[Literal["discord"]]
     profileId: str
     reconnectAccountId: str
@@ -26321,7 +26764,7 @@ class CreateConnectionBodyOption28(TypedDict, total=False):
     fromAccountId: str
 
 
-class CreateConnectionBodyOption29(TypedDict, total=False):
+class CreateConnectionBodyOption30(TypedDict, total=False):
     platform: Required[Literal["googlebusiness"]]
     profileId: str
     reconnectAccountId: str
@@ -26362,7 +26805,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
     allowNoLocation: bool
 
 
-class CreateConnectionBodyOption30(TypedDict, total=False):
+class CreateConnectionBodyOption31(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
     profileId: str
     reconnectAccountId: str
@@ -26401,7 +26844,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     pageId: str
 
 
-class CreateConnectionBodyOption31(TypedDict, total=False):
+class CreateConnectionBodyOption32(TypedDict, total=False):
     platform: Required[Literal["google", "microsoft"]]
     profileId: str
     reconnectAccountId: str
@@ -26442,7 +26885,15 @@ class CreateConnectionBodyOption31(TypedDict, total=False):
     loginHint: str
 
 
-class CreateConnectionBodyOption32(TypedDict, total=False):
+class CreateConnectionBodyOption33BusinessPrefill(TypedDict, total=False):
+    name: Required[str]
+    email: Required[str]
+    website: Required[str]
+    country: Required[str]
+    phone: str
+
+
+class CreateConnectionBodyOption33(TypedDict, total=False):
     platform: Required[Literal["whatsapp"]]
     profileId: str
     reconnectAccountId: str
@@ -26460,6 +26911,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
     onboarding: Literal["api", "business_app"]
     signup: Literal["hosted"]
     language: Literal["en", "es", "pt-BR"]
+    businessPrefill: CreateConnectionBodyOption33BusinessPrefill
     welcome: bool
     brandName: str
     primaryColor: str
@@ -26467,7 +26919,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
 
 
-class CreateConnectionBodyOption33(TypedDict, total=False):
+class CreateConnectionBodyOption34(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     profileId: str
     reconnectAccountId: str
@@ -26506,7 +26958,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     forceReauth: bool
 
 
-class CreateConnectionBodyOption34(TypedDict, total=False):
+class CreateConnectionBodyOption35(TypedDict, total=False):
     platform: Required[Literal["slack"]]
     profileId: str
     reconnectAccountId: str
@@ -26537,7 +26989,7 @@ class CreateConnectionBodyOption34(TypedDict, total=False):
     purpose: Literal["notifications"]
 
 
-class CreateConnectionBodyOption35(TypedDict, total=False):
+class CreateConnectionBodyOption36(TypedDict, total=False):
     platform: Required[
         Literal[
             "googleanalytics",
@@ -26567,7 +27019,7 @@ class CreateConnectionBodyOption35(TypedDict, total=False):
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
 
 
-class CreateConnectionBodyOption36(TypedDict, total=False):
+class CreateConnectionBodyOption37(TypedDict, total=False):
     platform: Required[Literal["wordpress"]]
     profileId: str
     reconnectAccountId: str
@@ -26577,7 +27029,7 @@ class CreateConnectionBodyOption36(TypedDict, total=False):
     applicationPassword: str
 
 
-class CreateConnectionBodyOption37(TypedDict, total=False):
+class CreateConnectionBodyOption38(TypedDict, total=False):
     platform: Required[Literal["webflow"]]
     profileId: str
     reconnectAccountId: str
@@ -26585,7 +27037,7 @@ class CreateConnectionBodyOption37(TypedDict, total=False):
     siteToken: str
 
 
-class CreateConnectionBodyOption38(TypedDict, total=False):
+class CreateConnectionBodyOption39(TypedDict, total=False):
     platform: Required[Literal["shopify"]]
     profileId: str
     shop: Required[str]
@@ -26593,7 +27045,7 @@ class CreateConnectionBodyOption38(TypedDict, total=False):
     redirectUrl: str
 
 
-class CreateConnectionBodyOption39(TypedDict, total=False):
+class CreateConnectionBodyOption40(TypedDict, total=False):
     platform: Required[Literal["wechat"]]
     profileId: str
     reconnectAccountId: str
@@ -26604,7 +27056,7 @@ class CreateConnectionBodyOption39(TypedDict, total=False):
     displayName: str
 
 
-class CreateConnectionBodyOption40(TypedDict, total=False):
+class CreateConnectionBodyOption41(TypedDict, total=False):
     platform: Required[Literal["email"]]
     profileId: str
     reconnectAccountId: str
@@ -26613,7 +27065,7 @@ class CreateConnectionBodyOption40(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption41(TypedDict, total=False):
+class CreateConnectionBodyOption42(TypedDict, total=False):
     platform: Required[Literal["linkedinads", "pinterestads"]]
     profileId: str
     accountId: str
@@ -26631,7 +27083,7 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption42(TypedDict, total=False):
+class CreateConnectionBodyOption43(TypedDict, total=False):
     platform: Required[Literal["metaads"]]
     profileId: str
     accountId: str
@@ -26654,7 +27106,7 @@ class CreateConnectionBodyOption42(TypedDict, total=False):
     permissionLevel: Literal["full", "advertise"]
 
 
-class CreateConnectionBodyOption43(TypedDict, total=False):
+class CreateConnectionBodyOption44(TypedDict, total=False):
     platform: Required[Literal["tiktokads"]]
     profileId: str
     redirectUrl: str
@@ -26670,7 +27122,7 @@ class CreateConnectionBodyOption43(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption44(TypedDict, total=False):
+class CreateConnectionBodyOption45(TypedDict, total=False):
     platform: Required[Literal["xads"]]
     profileId: str
     redirectUrl: str
@@ -26686,7 +27138,7 @@ class CreateConnectionBodyOption44(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption45(TypedDict, total=False):
+class CreateConnectionBodyOption46(TypedDict, total=False):
     platform: Required[Literal["googleads"]]
     profileId: str
     redirectUrl: str
@@ -26701,7 +27153,7 @@ class CreateConnectionBodyOption45(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption46(TypedDict, total=False):
+class CreateConnectionBodyOption47(TypedDict, total=False):
     platform: Required[Literal["redditads"]]
     profileId: str
     redirectUrl: str
@@ -26715,7 +27167,7 @@ class CreateConnectionBodyOption46(TypedDict, total=False):
     adAccountIds: list[str]
 
 
-class CreateConnectionBodyOption47(TypedDict, total=False):
+class CreateConnectionBodyOption48(TypedDict, total=False):
     platform: Required[Literal["microsoftads"]]
     profileId: str
     redirectUrl: str
@@ -26731,7 +27183,7 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption48(TypedDict, total=False):
+class CreateConnectionBodyOption49(TypedDict, total=False):
     platform: Required[Literal["snapchatads"]]
     profileId: str
     redirectUrl: str
@@ -26749,7 +27201,7 @@ class CreateConnectionBodyOption48(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption49(TypedDict, total=False):
+class CreateConnectionBodyOption50(TypedDict, total=False):
     platform: Required[Literal["appleads"]]
     profileId: str
     redirectUrl: str
@@ -27299,6 +27751,15 @@ class UpdateDefaultAccountDestinationBody(TypedDict, total=False):
     id: Required[str]
     name: str
     googleAccountId: str
+
+
+class UpdateAccountDestinationBody(TypedDict, total=False):
+    kind: Required[Literal["playlist"]]
+    name: str
+    description: str
+    privacy: Literal["private", "public", "unlisted"]
+    podcastStatus: Literal["enabled", "disabled"]
+    imageCoverUrl: str
 
 
 class ListBusinessAgentFaqsResponse(TypedDict, total=False):
@@ -27879,6 +28340,253 @@ class CreateCalendarEventRsvpBody(TypedDict, total=False):
     status: Required[Literal["accepted", "declined", "tentative"]]
     comment: str
     sendResponse: bool
+
+
+class UpdateAppStoreListingBody(TypedDict, total=False):
+    locale: Required[str]
+    name: str
+    subtitle: str
+    promotionalText: str
+    description: str
+    keywords: str
+    whatsNew: str
+
+
+class GetAppStoreListingMediaQuery(TypedDict, total=False):
+    version: Literal["live", "editable"]
+    locale: str
+
+
+class UploadAppStoreListingMediaBody(TypedDict, total=False):
+    locale: Required[str]
+    displayType: Literal[
+        "APP_IPHONE_67",
+        "APP_IPHONE_61",
+        "APP_IPHONE_65",
+        "APP_IPHONE_58",
+        "APP_IPHONE_55",
+        "APP_IPHONE_47",
+        "APP_IPHONE_40",
+        "APP_IPHONE_35",
+        "APP_IPAD_PRO_3GEN_129",
+        "APP_IPAD_PRO_3GEN_11",
+        "APP_IPAD_PRO_129",
+        "APP_IPAD_105",
+        "APP_IPAD_97",
+        "APP_DESKTOP",
+        "APP_WATCH_ULTRA",
+        "APP_WATCH_SERIES_10",
+        "APP_WATCH_SERIES_7",
+        "APP_WATCH_SERIES_4",
+        "APP_WATCH_SERIES_3",
+        "APP_APPLE_TV",
+        "APP_APPLE_VISION_PRO",
+        "IMESSAGE_APP_IPHONE_67",
+        "IMESSAGE_APP_IPHONE_61",
+        "IMESSAGE_APP_IPHONE_65",
+        "IMESSAGE_APP_IPHONE_58",
+        "IMESSAGE_APP_IPHONE_55",
+        "IMESSAGE_APP_IPHONE_47",
+        "IMESSAGE_APP_IPHONE_40",
+        "IMESSAGE_APP_IPAD_PRO_3GEN_129",
+        "IMESSAGE_APP_IPAD_PRO_3GEN_11",
+        "IMESSAGE_APP_IPAD_PRO_129",
+        "IMESSAGE_APP_IPAD_105",
+        "IMESSAGE_APP_IPAD_97",
+    ]
+    previewType: Literal[
+        "IPHONE_67",
+        "IPHONE_61",
+        "IPHONE_65",
+        "IPHONE_58",
+        "IPHONE_55",
+        "IPHONE_47",
+        "IPHONE_40",
+        "IPHONE_35",
+        "IPAD_PRO_3GEN_129",
+        "IPAD_PRO_3GEN_11",
+        "IPAD_PRO_129",
+        "IPAD_105",
+        "IPAD_97",
+        "DESKTOP",
+        "APPLE_TV",
+        "APPLE_VISION_PRO",
+    ]
+    url: Required[str]
+    fileName: str
+    previewFrameTimeCode: str
+
+
+class ListAppStoreReviewSummariesQuery(TypedDict, total=False):
+    territory: str
+
+
+class ListAppStoreReviewSummariesResponse(TypedDict, total=False):
+    data: Required[list[AppStoreReviewSummary]]
+
+
+class AddAppStoreListingLocaleBody(TypedDict, total=False):
+    locale: Required[str]
+    name: Required[str]
+    subtitle: str
+    promotionalText: str
+    description: str
+    keywords: str
+    whatsNew: str
+
+
+class ListAppStoreVersionsResponse(TypedDict, total=False):
+    data: Required[list[AppStoreVersion]]
+
+
+class CreateAppStoreVersionBody(TypedDict, total=False):
+    versionString: Required[str]
+    copyright: str
+    releaseType: Literal["MANUAL", "AFTER_APPROVAL", "SCHEDULED"]
+    earliestReleaseDate: str
+
+
+class GetAppStoreAnalyticsQuery(TypedDict, total=False):
+    fromDate: Required[str]
+    toDate: Required[str]
+    groupBy: Literal["day", "territory", "sourceType", "pageType"]
+
+
+class UpdateAppStoreVersionBodyReviewDetails(TypedDict, total=False):
+    contactFirstName: str | None
+    contactLastName: str | None
+    contactPhone: str | None
+    contactEmail: str | None
+    demoAccountRequired: bool
+    demoAccountName: str | None
+    demoAccountPassword: str | None
+    notes: str | None
+
+
+class UpdateAppStoreVersionBody(TypedDict, total=False):
+    buildId: str
+    reviewDetails: UpdateAppStoreVersionBodyReviewDetails
+
+
+class ListAppStoreVersionBuildsResponse(TypedDict, total=False):
+    data: Required[list[AppStoreBuild]]
+
+
+class UpdateAppStorePhasedReleaseBody(TypedDict, total=False):
+    state: Required[Literal["ACTIVE", "PAUSED", "COMPLETE"]]
+
+
+class ListAppStoreProductPageTestsResponse(TypedDict, total=False):
+    data: Required[list[AppStoreProductPageTest]]
+
+
+class CreateAppStoreProductPageTestBody(TypedDict, total=False):
+    name: Required[str]
+    trafficProportion: Required[int]
+
+
+class UpdateAppStoreProductPageTestBody(TypedDict, total=False):
+    name: str
+    trafficProportion: int
+    started: bool
+
+
+class CreateAppStoreTestTreatmentBody(TypedDict, total=False):
+    name: Required[str]
+    appIconName: str
+
+
+class UpdateAppStoreTestTreatmentBody(TypedDict, total=False):
+    name: str
+    appIconName: str | None
+
+
+class AddAppStoreTestTreatmentLocaleBody(TypedDict, total=False):
+    locale: Required[str]
+
+
+class ListAppStoreProductPagesResponse(TypedDict, total=False):
+    data: Required[list[AppStoreProductPage]]
+
+
+class UpdateAppStoreProductPageBody(TypedDict, total=False):
+    name: str
+    visible: bool
+    locale: str
+    promotionalText: str
+
+
+class GetAppStoreSearchKeywordsQuery(TypedDict, total=False):
+    locale: str
+
+
+class ListAppStoreInAppEventsResponse(TypedDict, total=False):
+    data: Required[list[AppStoreInAppEvent]]
+
+
+class CreateAppStoreInAppEventBodyTerritorySchedulesItem(TypedDict, total=False):
+    territories: Required[list[str]]
+    publishStart: Required[str]
+    eventStart: Required[str]
+    eventEnd: Required[str]
+
+
+class CreateAppStoreInAppEventBody(TypedDict, total=False):
+    referenceName: Required[str]
+    badge: (
+        Literal[
+            "LIVE_EVENT",
+            "PREMIERE",
+            "CHALLENGE",
+            "COMPETITION",
+            "NEW_SEASON",
+            "MAJOR_UPDATE",
+            "SPECIAL_EVENT",
+        ]
+        | None
+    )
+    deepLink: str | None
+    purchaseRequirement: str | None
+    primaryLocale: str
+    priority: Literal["HIGH", "NORMAL"]
+    purpose: Literal[
+        "APPROPRIATE_FOR_ALL_USERS",
+        "ATTRACT_NEW_USERS",
+        "KEEP_ACTIVE_USERS_INFORMED",
+        "BRING_BACK_LAPSED_USERS",
+    ]
+    territorySchedules: list[CreateAppStoreInAppEventBodyTerritorySchedulesItem]
+
+
+class UpdateAppStoreInAppEventBody(TypedDict, total=False):
+    referenceName: str
+    badge: (
+        Literal[
+            "LIVE_EVENT",
+            "PREMIERE",
+            "CHALLENGE",
+            "COMPETITION",
+            "NEW_SEASON",
+            "MAJOR_UPDATE",
+            "SPECIAL_EVENT",
+        ]
+        | None
+    )
+    deepLink: str | None
+    purchaseRequirement: str | None
+    primaryLocale: str
+    priority: Literal["HIGH", "NORMAL"]
+    purpose: Literal[
+        "APPROPRIATE_FOR_ALL_USERS",
+        "ATTRACT_NEW_USERS",
+        "KEEP_ACTIVE_USERS_INFORMED",
+        "BRING_BACK_LAPSED_USERS",
+    ]
+    territorySchedules: list[CreateAppStoreInAppEventBodyTerritorySchedulesItem]
+    locale: str
+    name: str
+    shortDescription: str
+    longDescription: str
 
 
 class GetGoogleBusinessLocationQuery(TypedDict, total=False):
@@ -31905,6 +32613,7 @@ class UpdateCampaignTargetingBody(TypedDict, total=False):
     audienceInclude: list[str] | None
     audienceExclude: list[str] | None
     audienceMode: Literal["observation", "targeting"]
+    customLocations: list[CampaignTargetingCustomLocationsOption1Item]
 
 
 class ListAssetGroupsQuery(TypedDict, total=False):
@@ -32472,7 +33181,7 @@ class UpdateAdBodyCreative(TypedDict, total=False):
     videoId: str
     existingCreativeId: str
     leadGenFormId: str
-    placementAssets: AdAccountAdRequestPlacementAssets
+    placementAssets: AdAccountMessagingAdRequestPlacementAssets
     caption: str
     platformPostId: str
     sparkAuthCode: str
@@ -32770,6 +33479,16 @@ class GetAppMetricsQuery(TypedDict, total=False):
 
 class GetAppMetricsResponse(TypedDict, total=False):
     data: Required[AppMetrics]
+
+
+class GetAttributionMetricsQuery(TypedDict, total=False):
+    accountId: Required[str]
+    appId: str
+    days: float
+
+
+class GetAttributionMetricsResponse(TypedDict, total=False):
+    data: Required[AttributionMetrics]
 
 
 class QueryGoogleAnalyticsBodyOption1DateRangesItem(TypedDict, total=False):
@@ -35057,6 +35776,7 @@ class UpdateBrandedCallingIdentityBody(TypedDict, total=False):
     logoUrl: str
     authorizer: CheckBrandedCallingIdentityBodyAuthorizer
     references: CheckBrandedCallingIdentityBodyReferences
+    resubmit: bool
     reviewAnswers: dict[str, UpdateBrandedCallingIdentityBodyReviewAnswersValue]
     reviewNote: str
 
@@ -40295,6 +41015,7 @@ class CreateTrackingEventsBodyEventsItem(TypedDict, total=False):
     currency: str
     sourceUrl: str
     campaign: DiscordPlatformOptionsPollAnswersItemPollMediaEmoji
+    callStartTime: float
     items: list[CreateTrackingEventsBodyEventsItemItemsItem]
     actionSource: Literal[
         "web",
@@ -40887,6 +41608,7 @@ class CreateConversionsBodyEventsItemOption1(TypedDict, total=False):
     currency: str
     sourceUrl: str
     campaign: DiscordPlatformOptionsPollAnswersItemPollMediaEmoji
+    callStartTime: float
     items: list[CreateTrackingEventsBodyEventsItemItemsItem]
     actionSource: Literal[
         "web",
@@ -41372,7 +42094,7 @@ class CreateTrackingConversionActionBody(TypedDict, total=False):
     adAccountId: Required[str]
     connectionId: str
     name: Required[str]
-    type: Required[Literal["WEBPAGE", "UPLOAD_CLICKS", "AD_CALL"]]
+    type: Required[Literal["WEBPAGE", "UPLOAD_CLICKS", "UPLOAD_CALLS", "AD_CALL"]]
     phoneCallDurationSeconds: int
     category: Literal[
         "DEFAULT",
@@ -41891,6 +42613,7 @@ AccountDestination: TypeAlias = (
 BusinessAgentEvalRun: TypeAlias = dict[str, JsonValue]
 BusinessAgentEvaluations: TypeAlias = BusinessAgentEvalSummaries
 FacebookBlockedUser: TypeAlias = DefaultDestination
+AppStoreBuild: TypeAlias = AppStoreVersionForReviewBuildOption1
 GoogleBusinessFoodMenu: TypeAlias = dict[str, JsonValue]
 GoogleBusinessVoiceOfMerchantState: TypeAlias = dict[str, JsonValue]
 GoogleBusinessVerificationOption: TypeAlias = dict[str, JsonValue]
@@ -42711,6 +43434,7 @@ CreateConnectionBody: TypeAlias = (
     | CreateConnectionBodyOption47
     | CreateConnectionBodyOption48
     | CreateConnectionBodyOption49
+    | CreateConnectionBodyOption50
 )
 CreateConnectionResponse: TypeAlias = Connection
 GetWhatsAppSdkConfigResponse: TypeAlias = WhatsAppSdkConfig
@@ -42812,6 +43536,7 @@ CreateAccountDestinationBody: TypeAlias = (
 )
 CreateAccountDestinationResponse: TypeAlias = AccountDestination
 UpdateDefaultAccountDestinationResponse: TypeAlias = DefaultDestination
+UpdateAccountDestinationResponse: TypeAlias = AccountDestination
 CreateBusinessAgentFaqResponse: TypeAlias = BusinessAgentFaq
 GetBusinessAgentFaqResponse: TypeAlias = BusinessAgentFaq
 UpdateBusinessAgentFaqBody: TypeAlias = CreateBusinessAgentFaqBody
@@ -42906,6 +43631,45 @@ DeleteCalendarEventResponse: TypeAlias = DeletedResource
 ListCalendarEventInstancesResponse: TypeAlias = ListCalendarEventsResponse
 ListCalendarEventInstancesItem: TypeAlias = CalendarEvent
 CreateCalendarEventRsvpResponse: TypeAlias = CalendarEvent
+GetAppStoreListingResponse: TypeAlias = AppStoreListing
+UpdateAppStoreListingResponse: TypeAlias = AppStoreListing
+GetAppStoreListingMediaResponse: TypeAlias = AppStoreListingMedia
+UploadAppStoreListingMediaResponse: TypeAlias = UploadedAppStoreMedia
+AddAppStoreListingLocaleResponse: TypeAlias = AppStoreListing
+CreateAppStoreVersionResponse: TypeAlias = AppStoreVersion
+GetAppStoreAnalyticsResponse: TypeAlias = AppStoreAnalytics
+GetAppStoreVersionResponse: TypeAlias = AppStoreVersionForReview
+UpdateAppStoreVersionResponse: TypeAlias = AppStoreVersionForReview
+SubmitAppStoreVersionResponse: TypeAlias = AppStoreVersionSubmission
+GetAppStorePhasedReleaseResponse: TypeAlias = AppStorePhasedRelease
+CreateAppStorePhasedReleaseResponse: TypeAlias = AppStorePhasedRelease
+UpdateAppStorePhasedReleaseResponse: TypeAlias = AppStorePhasedRelease
+CreateAppStoreProductPageTestResponse: TypeAlias = (
+    AppStoreProductPageTestWithLocalizations
+)
+GetAppStoreProductPageTestResponse: TypeAlias = AppStoreProductPageTestWithLocalizations
+UpdateAppStoreProductPageTestResponse: TypeAlias = (
+    AppStoreProductPageTestWithLocalizations
+)
+CreateAppStoreTestTreatmentResponse: TypeAlias = (
+    AppStoreProductPageTestWithLocalizations
+)
+UpdateAppStoreTestTreatmentResponse: TypeAlias = (
+    AppStoreProductPageTestWithLocalizations
+)
+AddAppStoreTestTreatmentLocaleResponse: TypeAlias = (
+    AppStoreProductPageTestWithLocalizations
+)
+GetAppStoreProductPageResponse: TypeAlias = AppStoreProductPageWithTexts
+UpdateAppStoreProductPageResponse: TypeAlias = AppStoreProductPageWithTexts
+GetAppStoreSearchKeywordsResponse: TypeAlias = AppStoreSearchKeywords
+GetAppStoreListingSearchKeywordsQuery: TypeAlias = GetAppStoreListingMediaQuery
+GetAppStoreListingSearchKeywordsResponse: TypeAlias = AppStoreVersionSearchKeywords
+GetAppStoreProductPageSearchKeywordsQuery: TypeAlias = GetAppStoreListingMediaQuery
+GetAppStoreProductPageSearchKeywordsResponse: TypeAlias = AppStoreVersionSearchKeywords
+CreateAppStoreInAppEventResponse: TypeAlias = AppStoreInAppEvent
+GetAppStoreInAppEventResponse: TypeAlias = AppStoreInAppEvent
+UpdateAppStoreInAppEventResponse: TypeAlias = AppStoreInAppEvent
 GetGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 UpdateGoogleBusinessLocationResponse: TypeAlias = GoogleBusinessLocationDetails
 ListGoogleBusinessMediaQuery: TypeAlias = ListOAuthAppsQuery
@@ -44644,6 +45408,7 @@ __all__ = [
     "AdAccountAdRequestNetworkSettings",
     "AdAccountAdRequestPlacementAssets",
     "AdAccountAdRequestPlacementAssetsRulesItem",
+    "AdAccountAdRequestPlacementAssetsRulesItemCarouselCardsItem",
     "AdAccountAdRequestPlatformSpecificDataOption1",
     "AdAccountAdRequestPlatformSpecificDataOption1InvoiceDetail",
     "AdAccountAdRequestPromotedObject",
@@ -44682,6 +45447,8 @@ __all__ = [
     "AdAccountFinanceFundingSourceOption1",
     "AdAccountMessagingAdRequest",
     "AdAccountMessagingAdRequestCreativesItem",
+    "AdAccountMessagingAdRequestPlacementAssets",
+    "AdAccountMessagingAdRequestPlacementAssetsRulesItem",
     "AdAccountMessagingAdRequestWelcomeMessage",
     "AdAccountMessagingAdRequestWelcomeMessageQuickRepliesItem",
     "AdAccountRfPrediction",
@@ -44813,6 +45580,7 @@ __all__ = [
     "AdStatusChangedWebhook",
     "AdStatusChangedWebhookData",
     "AdStatusChangedWebhookDataObjectOption2",
+    "AdStatusChangedWebhookDataProfile",
     "AdUpdatedWebhook",
     "AdUpdatedWebhookData",
     "AdValidation",
@@ -44822,6 +45590,10 @@ __all__ = [
     "AdVideoProcessedWebhookDataObjectOption2",
     "AdVideoUploadJob",
     "AdVideoUploadJobResultOption1",
+    "AddAppStoreListingLocaleBody",
+    "AddAppStoreListingLocaleResponse",
+    "AddAppStoreTestTreatmentLocaleBody",
+    "AddAppStoreTestTreatmentLocaleResponse",
     "AddAudienceUsersBody",
     "AddAudienceUsersBodyUsersItem",
     "AddAudienceUsersBodyUsersItemConsent",
@@ -44883,6 +45655,45 @@ __all__ = [
     "AppMetricsChurnMonthsItem",
     "AppMetricsDaysItem",
     "AppMetricsMrr",
+    "AppStoreAnalytics",
+    "AppStoreAnalyticsRowsItem",
+    "AppStoreAnalyticsTotals",
+    "AppStoreBuild",
+    "AppStoreInAppEvent",
+    "AppStoreInAppEventTerritorySchedulesItem",
+    "AppStoreInAppEventTextsItem",
+    "AppStoreListing",
+    "AppStoreListingLiveOption1",
+    "AppStoreListingLiveOption1TextsItem",
+    "AppStoreListingMedia",
+    "AppStoreListingMediaVersionOption1",
+    "AppStoreListingMediaVersionOption1LocalesItem",
+    "AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItem",
+    "AppStoreListingMediaVersionOption1LocalesItemPreviewSetsItemPreviewsItem",
+    "AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItem",
+    "AppStoreListingMediaVersionOption1LocalesItemScreenshotSetsItemScreenshotsItem",
+    "AppStoreListingNamesItem",
+    "AppStorePhasedRelease",
+    "AppStoreProductPage",
+    "AppStoreProductPageTest",
+    "AppStoreProductPageTestTreatmentsItem",
+    "AppStoreProductPageTestWithLocalizations",
+    "AppStoreProductPageTestWithLocalizationsTreatmentsItem",
+    "AppStoreProductPageTestWithLocalizationsTreatmentsItemLocalizationsItem",
+    "AppStoreProductPageVersionsItem",
+    "AppStoreProductPageWithTexts",
+    "AppStoreProductPageWithTextsLiveOption1",
+    "AppStoreProductPageWithTextsLiveOption1TextsItem",
+    "AppStoreReviewSummary",
+    "AppStoreSearchKeywords",
+    "AppStoreVersion",
+    "AppStoreVersionForReview",
+    "AppStoreVersionForReviewBuildOption1",
+    "AppStoreVersionForReviewReviewDetailsOption1",
+    "AppStoreVersionSearchKeywords",
+    "AppStoreVersionSearchKeywordsVersionOption1",
+    "AppStoreVersionSearchKeywordsVersionOption1LocalesItem",
+    "AppStoreVersionSubmission",
     "AppealSmsRegistrationBody",
     "AppealSmsRegistrationResponse",
     "AppleAdsBudgetOrder",
@@ -44936,6 +45747,9 @@ __all__ = [
     "AssignTrackingTagUserBody",
     "AssignTrackingTagUserQuery",
     "AssignTrackingTagUserResponse",
+    "AttributionMetrics",
+    "AttributionMetricsCampaignsItem",
+    "AttributionMetricsTotals",
     "AudienceSync",
     "AudienceSyncAudiencesItem",
     "Automation",
@@ -45425,6 +46239,7 @@ __all__ = [
     "CampaignSubmissionSparkCodeUpdatedWebhook",
     "CampaignSubmissionSparkCodeUpdatedWebhookData",
     "CampaignTargeting",
+    "CampaignTargetingCustomLocationsOption1Item",
     "CampaignTargetingDevicesItem",
     "CampaignTargetingLanguagesItem",
     "CampaignTargetingLocationsItem",
@@ -45813,6 +46628,16 @@ __all__ = [
     "CreateAdsSyncResponse",
     "CreateApiKeyBody",
     "CreateApiKeyResponse",
+    "CreateAppStoreInAppEventBody",
+    "CreateAppStoreInAppEventBodyTerritorySchedulesItem",
+    "CreateAppStoreInAppEventResponse",
+    "CreateAppStorePhasedReleaseResponse",
+    "CreateAppStoreProductPageTestBody",
+    "CreateAppStoreProductPageTestResponse",
+    "CreateAppStoreTestTreatmentBody",
+    "CreateAppStoreTestTreatmentResponse",
+    "CreateAppStoreVersionBody",
+    "CreateAppStoreVersionResponse",
     "CreateAssetGroupAssetsBody",
     "CreateAssetGroupAssetsBodyUnlinkItem",
     "CreateAssetGroupAssetsQuery",
@@ -46006,6 +46831,7 @@ __all__ = [
     "CreateConnectionBodyOption31",
     "CreateConnectionBodyOption32",
     "CreateConnectionBodyOption33",
+    "CreateConnectionBodyOption33BusinessPrefill",
     "CreateConnectionBodyOption34",
     "CreateConnectionBodyOption35",
     "CreateConnectionBodyOption36",
@@ -46024,6 +46850,7 @@ __all__ = [
     "CreateConnectionBodyOption48",
     "CreateConnectionBodyOption49",
     "CreateConnectionBodyOption5",
+    "CreateConnectionBodyOption50",
     "CreateConnectionBodyOption6",
     "CreateConnectionBodyOption7",
     "CreateConnectionBodyOption8",
@@ -47232,7 +48059,25 @@ __all__ = [
     "GetApiKeyResponse",
     "GetAppMetricsQuery",
     "GetAppMetricsResponse",
+    "GetAppStoreAnalyticsQuery",
+    "GetAppStoreAnalyticsResponse",
+    "GetAppStoreInAppEventResponse",
+    "GetAppStoreListingMediaQuery",
+    "GetAppStoreListingMediaResponse",
+    "GetAppStoreListingResponse",
+    "GetAppStoreListingSearchKeywordsQuery",
+    "GetAppStoreListingSearchKeywordsResponse",
+    "GetAppStorePhasedReleaseResponse",
+    "GetAppStoreProductPageResponse",
+    "GetAppStoreProductPageSearchKeywordsQuery",
+    "GetAppStoreProductPageSearchKeywordsResponse",
+    "GetAppStoreProductPageTestResponse",
+    "GetAppStoreSearchKeywordsQuery",
+    "GetAppStoreSearchKeywordsResponse",
+    "GetAppStoreVersionResponse",
     "GetAssetGroupResponse",
+    "GetAttributionMetricsQuery",
+    "GetAttributionMetricsResponse",
     "GetAudienceResponse",
     "GetAudienceSyncResponse",
     "GetAutomationApprovalResponse",
@@ -48079,6 +48924,13 @@ __all__ = [
     "ListApiKeysItem",
     "ListApiKeysQuery",
     "ListApiKeysResponse",
+    "ListAppStoreInAppEventsResponse",
+    "ListAppStoreProductPageTestsResponse",
+    "ListAppStoreProductPagesResponse",
+    "ListAppStoreReviewSummariesQuery",
+    "ListAppStoreReviewSummariesResponse",
+    "ListAppStoreVersionBuildsResponse",
+    "ListAppStoreVersionsResponse",
     "ListAssetGroupsQuery",
     "ListAssetGroupsResponse",
     "ListAudienceSyncsItem",
@@ -49607,6 +50459,7 @@ __all__ = [
     "StorefrontProduct",
     "StorefrontProductPriceRange",
     "StorefrontProductVariantsItem",
+    "SubmitAppStoreVersionResponse",
     "SubmitPhoneNumberKycBody",
     "SubmitPhoneNumberKycBodyReviewAdvisoriesItem",
     "SubmitPhoneNumberKycResponse",
@@ -49774,6 +50627,8 @@ __all__ = [
     "UnscheduledBlogArticlesFailedItem",
     "UnshareTrackingTagQuery",
     "UpdateAccountBody",
+    "UpdateAccountDestinationBody",
+    "UpdateAccountDestinationResponse",
     "UpdateAccountGroupBody",
     "UpdateAccountGroupResponse",
     "UpdateAccountResponse",
@@ -49885,6 +50740,21 @@ __all__ = [
     "UpdateAiProviderResponse",
     "UpdateAiProvidersBody",
     "UpdateAiProvidersResponse",
+    "UpdateAppStoreInAppEventBody",
+    "UpdateAppStoreInAppEventResponse",
+    "UpdateAppStoreListingBody",
+    "UpdateAppStoreListingResponse",
+    "UpdateAppStorePhasedReleaseBody",
+    "UpdateAppStorePhasedReleaseResponse",
+    "UpdateAppStoreProductPageBody",
+    "UpdateAppStoreProductPageResponse",
+    "UpdateAppStoreProductPageTestBody",
+    "UpdateAppStoreProductPageTestResponse",
+    "UpdateAppStoreTestTreatmentBody",
+    "UpdateAppStoreTestTreatmentResponse",
+    "UpdateAppStoreVersionBody",
+    "UpdateAppStoreVersionBodyReviewDetails",
+    "UpdateAppStoreVersionResponse",
     "UpdateAssetGroupBody",
     "UpdateAssetGroupListingGroupFiltersBody",
     "UpdateAssetGroupListingGroupFiltersQuery",
@@ -50200,6 +51070,8 @@ __all__ = [
     "UpdateWorkspaceResponse",
     "UpdatedConversation",
     "UpdatedMessage",
+    "UploadAppStoreListingMediaBody",
+    "UploadAppStoreListingMediaResponse",
     "UploadFileBody",
     "UploadFileResponse",
     "UploadPhoneNumberKycDocumentBody",
@@ -50209,6 +51081,7 @@ __all__ = [
     "UploadPhoneNumberPortInDocumentResponse",
     "UploadRcsAssetBody",
     "UploadRcsAssetResponse",
+    "UploadedAppStoreMedia",
     "UpsertStoreMarketingActivityBody",
     "UpsertStoreMarketingActivityBodyBudget",
     "UpsertStoreMarketingActivityBodyUtm",
@@ -50388,6 +51261,8 @@ __all__ = [
     "WonDealsBackfillJob",
     "WonDealsBackfillJobResultOption1Option1",
     "WonDealsBackfillJobResultOption1Option2",
+    "WorkflowButtonTap",
+    "WorkflowButtonTapButton",
     "WorkflowRunCompletedWebhook",
     "WorkflowRunFailedWebhook",
     "WorkflowRunStartedWebhook",

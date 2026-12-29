@@ -6752,6 +6752,42 @@ class AccountsNamespace:
             ),
         )
 
+    def update_account_destination(
+        self,
+        *,
+        account_id: str,
+        destination_id: str,
+        body: t.UpdateAccountDestinationBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAccountDestinationResponse:
+        return cast(
+            "t.UpdateAccountDestinationResponse",
+            self._transport.send(
+                operation_id="updateAccountDestination",
+                path={"accountId": account_id, "destinationId": destination_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_account_destination(
+        self,
+        *,
+        account_id: str,
+        destination_id: str,
+        body: t.UpdateAccountDestinationBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAccountDestinationResponse:
+        return cast(
+            "t.UpdateAccountDestinationResponse",
+            await self._transport.asend(
+                operation_id="updateAccountDestination",
+                path={"accountId": account_id, "destinationId": destination_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def update_ad_identity(
         self,
         *,
@@ -10716,6 +10752,1361 @@ class CalendarEventsNamespace:
             await self._transport.asend(
                 operation_id="createCalendarEventRsvp",
                 path={"eventId": event_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+
+class AppStoreNamespace:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def get_app_store_listing(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAppStoreListingResponse:
+        return cast(
+            "t.GetAppStoreListingResponse",
+            self._transport.send(
+                operation_id="getAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_listing(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetAppStoreListingResponse:
+        return cast(
+            "t.GetAppStoreListingResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def update_app_store_listing(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.UpdateAppStoreListingBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreListingResponse:
+        return cast(
+            "t.UpdateAppStoreListingResponse",
+            self._transport.send(
+                operation_id="updateAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_listing(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.UpdateAppStoreListingBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreListingResponse:
+        return cast(
+            "t.UpdateAppStoreListingResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreListing",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_app_store_listing_media(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreListingMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreListingMediaResponse:
+        return cast(
+            "t.GetAppStoreListingMediaResponse",
+            self._transport.send(
+                operation_id="getAppStoreListingMedia",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_listing_media(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreListingMediaQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreListingMediaResponse:
+        return cast(
+            "t.GetAppStoreListingMediaResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreListingMedia",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def upload_app_store_listing_media(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.UploadAppStoreListingMediaBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UploadAppStoreListingMediaResponse:
+        return cast(
+            "t.UploadAppStoreListingMediaResponse",
+            self._transport.send(
+                operation_id="uploadAppStoreListingMedia",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupload_app_store_listing_media(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.UploadAppStoreListingMediaBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UploadAppStoreListingMediaResponse:
+        return cast(
+            "t.UploadAppStoreListingMediaResponse",
+            await self._transport.asend(
+                operation_id="uploadAppStoreListingMedia",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_app_store_review_summaries(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.ListAppStoreReviewSummariesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAppStoreReviewSummariesResponse:
+        return cast(
+            "t.ListAppStoreReviewSummariesResponse",
+            self._transport.send(
+                operation_id="listAppStoreReviewSummaries",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_review_summaries(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.ListAppStoreReviewSummariesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAppStoreReviewSummariesResponse:
+        return cast(
+            "t.ListAppStoreReviewSummariesResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreReviewSummaries",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def add_app_store_listing_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.AddAppStoreListingLocaleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AddAppStoreListingLocaleResponse:
+        return cast(
+            "t.AddAppStoreListingLocaleResponse",
+            self._transport.send(
+                operation_id="addAppStoreListingLocale",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aadd_app_store_listing_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.AddAppStoreListingLocaleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AddAppStoreListingLocaleResponse:
+        return cast(
+            "t.AddAppStoreListingLocaleResponse",
+            await self._transport.asend(
+                operation_id="addAppStoreListingLocale",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def remove_app_store_listing_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        locale: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="removeAppStoreListingLocale",
+            path={"accountId": account_id, "appId": app_id, "locale": locale},
+            options=options,
+        )
+
+    async def aremove_app_store_listing_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        locale: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="removeAppStoreListingLocale",
+            path={"accountId": account_id, "appId": app_id, "locale": locale},
+            options=options,
+        )
+
+    def list_app_store_versions(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreVersionsResponse:
+        return cast(
+            "t.ListAppStoreVersionsResponse",
+            self._transport.send(
+                operation_id="listAppStoreVersions",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_versions(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreVersionsResponse:
+        return cast(
+            "t.ListAppStoreVersionsResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreVersions",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def create_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.CreateAppStoreVersionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreVersionResponse:
+        return cast(
+            "t.CreateAppStoreVersionResponse",
+            self._transport.send(
+                operation_id="createAppStoreVersion",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.CreateAppStoreVersionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreVersionResponse:
+        return cast(
+            "t.CreateAppStoreVersionResponse",
+            await self._transport.asend(
+                operation_id="createAppStoreVersion",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_app_store_analytics(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreAnalyticsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreAnalyticsResponse:
+        return cast(
+            "t.GetAppStoreAnalyticsResponse",
+            self._transport.send(
+                operation_id="getAppStoreAnalytics",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_analytics(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreAnalyticsQuery,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreAnalyticsResponse:
+        return cast(
+            "t.GetAppStoreAnalyticsResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreAnalytics",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreVersionResponse:
+        return cast(
+            "t.GetAppStoreVersionResponse",
+            self._transport.send(
+                operation_id="getAppStoreVersion",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreVersionResponse:
+        return cast(
+            "t.GetAppStoreVersionResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreVersion",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    def update_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        body: t.UpdateAppStoreVersionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreVersionResponse:
+        return cast(
+            "t.UpdateAppStoreVersionResponse",
+            self._transport.send(
+                operation_id="updateAppStoreVersion",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        body: t.UpdateAppStoreVersionBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreVersionResponse:
+        return cast(
+            "t.UpdateAppStoreVersionResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreVersion",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_app_store_version_builds(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAppStoreVersionBuildsResponse:
+        return cast(
+            "t.ListAppStoreVersionBuildsResponse",
+            self._transport.send(
+                operation_id="listAppStoreVersionBuilds",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_version_builds(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAppStoreVersionBuildsResponse:
+        return cast(
+            "t.ListAppStoreVersionBuildsResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreVersionBuilds",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    def submit_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.SubmitAppStoreVersionResponse:
+        return cast(
+            "t.SubmitAppStoreVersionResponse",
+            self._transport.send(
+                operation_id="submitAppStoreVersion",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    async def asubmit_app_store_version(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.SubmitAppStoreVersionResponse:
+        return cast(
+            "t.SubmitAppStoreVersionResponse",
+            await self._transport.asend(
+                operation_id="submitAppStoreVersion",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    def cancel_app_store_version_submission(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="cancelAppStoreVersionSubmission",
+            path={"accountId": account_id, "appId": app_id, "versionId": version_id},
+            options=options,
+        )
+
+    async def acancel_app_store_version_submission(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="cancelAppStoreVersionSubmission",
+            path={"accountId": account_id, "appId": app_id, "versionId": version_id},
+            options=options,
+        )
+
+    def get_app_store_phased_release(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStorePhasedReleaseResponse:
+        return cast(
+            "t.GetAppStorePhasedReleaseResponse",
+            self._transport.send(
+                operation_id="getAppStorePhasedRelease",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_phased_release(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStorePhasedReleaseResponse:
+        return cast(
+            "t.GetAppStorePhasedReleaseResponse",
+            await self._transport.asend(
+                operation_id="getAppStorePhasedRelease",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    def create_app_store_phased_release(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStorePhasedReleaseResponse:
+        return cast(
+            "t.CreateAppStorePhasedReleaseResponse",
+            self._transport.send(
+                operation_id="createAppStorePhasedRelease",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    async def acreate_app_store_phased_release(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStorePhasedReleaseResponse:
+        return cast(
+            "t.CreateAppStorePhasedReleaseResponse",
+            await self._transport.asend(
+                operation_id="createAppStorePhasedRelease",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                options=options,
+            ),
+        )
+
+    def update_app_store_phased_release(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        body: t.UpdateAppStorePhasedReleaseBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStorePhasedReleaseResponse:
+        return cast(
+            "t.UpdateAppStorePhasedReleaseResponse",
+            self._transport.send(
+                operation_id="updateAppStorePhasedRelease",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_phased_release(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        version_id: str,
+        body: t.UpdateAppStorePhasedReleaseBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStorePhasedReleaseResponse:
+        return cast(
+            "t.UpdateAppStorePhasedReleaseResponse",
+            await self._transport.asend(
+                operation_id="updateAppStorePhasedRelease",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "versionId": version_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    def list_app_store_product_page_tests(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreProductPageTestsResponse:
+        return cast(
+            "t.ListAppStoreProductPageTestsResponse",
+            self._transport.send(
+                operation_id="listAppStoreProductPageTests",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_product_page_tests(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreProductPageTestsResponse:
+        return cast(
+            "t.ListAppStoreProductPageTestsResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreProductPageTests",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def create_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.CreateAppStoreProductPageTestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreProductPageTestResponse:
+        return cast(
+            "t.CreateAppStoreProductPageTestResponse",
+            self._transport.send(
+                operation_id="createAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.CreateAppStoreProductPageTestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreProductPageTestResponse:
+        return cast(
+            "t.CreateAppStoreProductPageTestResponse",
+            await self._transport.asend(
+                operation_id="createAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageTestResponse:
+        return cast(
+            "t.GetAppStoreProductPageTestResponse",
+            self._transport.send(
+                operation_id="getAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageTestResponse:
+        return cast(
+            "t.GetAppStoreProductPageTestResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                options=options,
+            ),
+        )
+
+    def update_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        body: t.UpdateAppStoreProductPageTestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreProductPageTestResponse:
+        return cast(
+            "t.UpdateAppStoreProductPageTestResponse",
+            self._transport.send(
+                operation_id="updateAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_product_page_test(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        body: t.UpdateAppStoreProductPageTestBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreProductPageTestResponse:
+        return cast(
+            "t.UpdateAppStoreProductPageTestResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreProductPageTest",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def create_app_store_test_treatment(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        body: t.CreateAppStoreTestTreatmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreTestTreatmentResponse:
+        return cast(
+            "t.CreateAppStoreTestTreatmentResponse",
+            self._transport.send(
+                operation_id="createAppStoreTestTreatment",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_app_store_test_treatment(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        body: t.CreateAppStoreTestTreatmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreTestTreatmentResponse:
+        return cast(
+            "t.CreateAppStoreTestTreatmentResponse",
+            await self._transport.asend(
+                operation_id="createAppStoreTestTreatment",
+                path={"accountId": account_id, "appId": app_id, "testId": test_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_app_store_test_treatment(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        body: t.UpdateAppStoreTestTreatmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreTestTreatmentResponse:
+        return cast(
+            "t.UpdateAppStoreTestTreatmentResponse",
+            self._transport.send(
+                operation_id="updateAppStoreTestTreatment",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "testId": test_id,
+                    "treatmentId": treatment_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_test_treatment(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        body: t.UpdateAppStoreTestTreatmentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreTestTreatmentResponse:
+        return cast(
+            "t.UpdateAppStoreTestTreatmentResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreTestTreatment",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "testId": test_id,
+                    "treatmentId": treatment_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    def delete_app_store_test_treatment(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="deleteAppStoreTestTreatment",
+            path={
+                "accountId": account_id,
+                "appId": app_id,
+                "testId": test_id,
+                "treatmentId": treatment_id,
+            },
+            options=options,
+        )
+
+    async def adelete_app_store_test_treatment(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="deleteAppStoreTestTreatment",
+            path={
+                "accountId": account_id,
+                "appId": app_id,
+                "testId": test_id,
+                "treatmentId": treatment_id,
+            },
+            options=options,
+        )
+
+    def add_app_store_test_treatment_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        body: t.AddAppStoreTestTreatmentLocaleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AddAppStoreTestTreatmentLocaleResponse:
+        return cast(
+            "t.AddAppStoreTestTreatmentLocaleResponse",
+            self._transport.send(
+                operation_id="addAppStoreTestTreatmentLocale",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "testId": test_id,
+                    "treatmentId": treatment_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aadd_app_store_test_treatment_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        body: t.AddAppStoreTestTreatmentLocaleBody,
+        **options: Unpack[CallOptions],
+    ) -> t.AddAppStoreTestTreatmentLocaleResponse:
+        return cast(
+            "t.AddAppStoreTestTreatmentLocaleResponse",
+            await self._transport.asend(
+                operation_id="addAppStoreTestTreatmentLocale",
+                path={
+                    "accountId": account_id,
+                    "appId": app_id,
+                    "testId": test_id,
+                    "treatmentId": treatment_id,
+                },
+                body=body,
+                options=options,
+            ),
+        )
+
+    def remove_app_store_test_treatment_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        locale: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        self._transport.send(
+            operation_id="removeAppStoreTestTreatmentLocale",
+            path={
+                "accountId": account_id,
+                "appId": app_id,
+                "testId": test_id,
+                "treatmentId": treatment_id,
+                "locale": locale,
+            },
+            options=options,
+        )
+
+    async def aremove_app_store_test_treatment_locale(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        test_id: str,
+        treatment_id: str,
+        locale: str,
+        **options: Unpack[CallOptions],
+    ) -> None:
+        await self._transport.asend(
+            operation_id="removeAppStoreTestTreatmentLocale",
+            path={
+                "accountId": account_id,
+                "appId": app_id,
+                "testId": test_id,
+                "treatmentId": treatment_id,
+                "locale": locale,
+            },
+            options=options,
+        )
+
+    def list_app_store_product_pages(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreProductPagesResponse:
+        return cast(
+            "t.ListAppStoreProductPagesResponse",
+            self._transport.send(
+                operation_id="listAppStoreProductPages",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_product_pages(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreProductPagesResponse:
+        return cast(
+            "t.ListAppStoreProductPagesResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreProductPages",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def get_app_store_product_page(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        page_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageResponse:
+        return cast(
+            "t.GetAppStoreProductPageResponse",
+            self._transport.send(
+                operation_id="getAppStoreProductPage",
+                path={"accountId": account_id, "appId": app_id, "pageId": page_id},
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_product_page(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        page_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageResponse:
+        return cast(
+            "t.GetAppStoreProductPageResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreProductPage",
+                path={"accountId": account_id, "appId": app_id, "pageId": page_id},
+                options=options,
+            ),
+        )
+
+    def update_app_store_product_page(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        page_id: str,
+        body: t.UpdateAppStoreProductPageBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreProductPageResponse:
+        return cast(
+            "t.UpdateAppStoreProductPageResponse",
+            self._transport.send(
+                operation_id="updateAppStoreProductPage",
+                path={"accountId": account_id, "appId": app_id, "pageId": page_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_product_page(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        page_id: str,
+        body: t.UpdateAppStoreProductPageBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreProductPageResponse:
+        return cast(
+            "t.UpdateAppStoreProductPageResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreProductPage",
+                path={"accountId": account_id, "appId": app_id, "pageId": page_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_app_store_search_keywords(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreSearchKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreSearchKeywordsResponse:
+        return cast(
+            "t.GetAppStoreSearchKeywordsResponse",
+            self._transport.send(
+                operation_id="getAppStoreSearchKeywords",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_search_keywords(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreSearchKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreSearchKeywordsResponse:
+        return cast(
+            "t.GetAppStoreSearchKeywordsResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreSearchKeywords",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_app_store_listing_search_keywords(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreListingSearchKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreListingSearchKeywordsResponse:
+        return cast(
+            "t.GetAppStoreListingSearchKeywordsResponse",
+            self._transport.send(
+                operation_id="getAppStoreListingSearchKeywords",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_listing_search_keywords(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        query: t.GetAppStoreListingSearchKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreListingSearchKeywordsResponse:
+        return cast(
+            "t.GetAppStoreListingSearchKeywordsResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreListingSearchKeywords",
+                path={"accountId": account_id, "appId": app_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def get_app_store_product_page_search_keywords(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        page_id: str,
+        query: t.GetAppStoreProductPageSearchKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageSearchKeywordsResponse:
+        return cast(
+            "t.GetAppStoreProductPageSearchKeywordsResponse",
+            self._transport.send(
+                operation_id="getAppStoreProductPageSearchKeywords",
+                path={"accountId": account_id, "appId": app_id, "pageId": page_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_product_page_search_keywords(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        page_id: str,
+        query: t.GetAppStoreProductPageSearchKeywordsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreProductPageSearchKeywordsResponse:
+        return cast(
+            "t.GetAppStoreProductPageSearchKeywordsResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreProductPageSearchKeywords",
+                path={"accountId": account_id, "appId": app_id, "pageId": page_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_app_store_in_app_events(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreInAppEventsResponse:
+        return cast(
+            "t.ListAppStoreInAppEventsResponse",
+            self._transport.send(
+                operation_id="listAppStoreInAppEvents",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    async def alist_app_store_in_app_events(
+        self, *, account_id: str, app_id: str, **options: Unpack[CallOptions]
+    ) -> t.ListAppStoreInAppEventsResponse:
+        return cast(
+            "t.ListAppStoreInAppEventsResponse",
+            await self._transport.asend(
+                operation_id="listAppStoreInAppEvents",
+                path={"accountId": account_id, "appId": app_id},
+                options=options,
+            ),
+        )
+
+    def create_app_store_in_app_event(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.CreateAppStoreInAppEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreInAppEventResponse:
+        return cast(
+            "t.CreateAppStoreInAppEventResponse",
+            self._transport.send(
+                operation_id="createAppStoreInAppEvent",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def acreate_app_store_in_app_event(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        body: t.CreateAppStoreInAppEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.CreateAppStoreInAppEventResponse:
+        return cast(
+            "t.CreateAppStoreInAppEventResponse",
+            await self._transport.asend(
+                operation_id="createAppStoreInAppEvent",
+                path={"accountId": account_id, "appId": app_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def get_app_store_in_app_event(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        event_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreInAppEventResponse:
+        return cast(
+            "t.GetAppStoreInAppEventResponse",
+            self._transport.send(
+                operation_id="getAppStoreInAppEvent",
+                path={"accountId": account_id, "appId": app_id, "eventId": event_id},
+                options=options,
+            ),
+        )
+
+    async def aget_app_store_in_app_event(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        event_id: str,
+        **options: Unpack[CallOptions],
+    ) -> t.GetAppStoreInAppEventResponse:
+        return cast(
+            "t.GetAppStoreInAppEventResponse",
+            await self._transport.asend(
+                operation_id="getAppStoreInAppEvent",
+                path={"accountId": account_id, "appId": app_id, "eventId": event_id},
+                options=options,
+            ),
+        )
+
+    def update_app_store_in_app_event(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        event_id: str,
+        body: t.UpdateAppStoreInAppEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreInAppEventResponse:
+        return cast(
+            "t.UpdateAppStoreInAppEventResponse",
+            self._transport.send(
+                operation_id="updateAppStoreInAppEvent",
+                path={"accountId": account_id, "appId": app_id, "eventId": event_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_app_store_in_app_event(
+        self,
+        *,
+        account_id: str,
+        app_id: str,
+        event_id: str,
+        body: t.UpdateAppStoreInAppEventBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateAppStoreInAppEventResponse:
+        return cast(
+            "t.UpdateAppStoreInAppEventResponse",
+            await self._transport.asend(
+                operation_id="updateAppStoreInAppEvent",
+                path={"accountId": account_id, "appId": app_id, "eventId": event_id},
                 body=body,
                 options=options,
             ),
@@ -26219,6 +27610,26 @@ class MetricsNamespace:
             "t.GetAppMetricsResponse",
             await self._transport.asend(
                 operation_id="getAppMetrics", query=query, options=options
+            ),
+        )
+
+    def get_attribution_metrics(
+        self, *, query: t.GetAttributionMetricsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetAttributionMetricsResponse:
+        return cast(
+            "t.GetAttributionMetricsResponse",
+            self._transport.send(
+                operation_id="getAttributionMetrics", query=query, options=options
+            ),
+        )
+
+    async def aget_attribution_metrics(
+        self, *, query: t.GetAttributionMetricsQuery, **options: Unpack[CallOptions]
+    ) -> t.GetAttributionMetricsResponse:
+        return cast(
+            "t.GetAttributionMetricsResponse",
+            await self._transport.asend(
+                operation_id="getAttributionMetrics", query=query, options=options
             ),
         )
 
@@ -47289,6 +48700,7 @@ class V2Namespaces:
         self.files = FilesNamespace(transport)
         self.calendars = CalendarsNamespace(transport)
         self.calendar_events = CalendarEventsNamespace(transport)
+        self.app_store = AppStoreNamespace(transport)
         self.google_business = GoogleBusinessNamespace(transport)
         self.ads = AdsNamespace(transport)
         self.metrics = MetricsNamespace(transport)

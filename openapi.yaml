@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261228.94003"
+  version: "1.20261229.94532"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -158,12 +158,18 @@ x-documentation:
 
     ## Rate Limits
 
-    API request throughput is rate-limited per minute on a sliding window. Limits scale with your team's total connected accounts (including active ad accounts by Zernio):
+    API keys share a sliding one-minute window per workspace. Connected accounts, including active ad accounts by Zernio, set the base rate.
 
-    - **0 to 2 accounts** (free tier): 60 req/min
+    - **0 to 2 accounts**: 60 req/min
     - **3 to 1,000 accounts**: 600 req/min
     - **1,001 to 10,000 accounts**: 0.6 req/min per account (1,200 at 2,000, 6,000 at 10,000)
     - **Past 10,000 accounts**: 0.3 req/min more per account, with no ceiling (10,500 at 25,000)
+
+    On usage pricing, paid workspaces in good standing get double their base API limit after 50,000 billed outbound messages in 30 days. The increase stops at 1,200 requests per minute.
+
+    We check hourly after messages are billed. The increase lasts seven days and renews while at least 25,000 billed messages remain in the last 30 days.
+
+    Free messages, failed sends and polling do not count. Higher account limits and custom rates stay unchanged.
 
     Legacy AppSumo lifetime tiers get a flat 600 req/min regardless of tier.
 
@@ -5043,7 +5049,7 @@ components:
               description: First day the platform may still revise or have missing. Post insights only; null on account insights and when every day is final.
             stale:
               type: boolean
-              description: True when the platform refused the refresh and the answer is the last stored copy.
+              description: 'True when the platform refused the refresh and the answer is the last stored copy, or when Zernio reused a recent copy of a YouTube demographics or video retention report from an overlapping window. Repeating the same window on YouTube can reuse its saved report with stale false.'
         retentionCurve:
           $ref: '#/components/schemas/InsightRetentionCurve'
           description: With include=retentionCurve on a YouTube video.
@@ -7418,12 +7424,11 @@ components:
           minLength: 3
           maxLength: 3
           description: |
-            ISO 4217 currency code matching the ad account's currency
-            (e.g. `USD`). Optional: Zernio resolves it from the ad account
-            when omitted. The value selects the minor-unit exponent Zernio
-            converts budget/bid amounts by before calling Meta (most
-            currencies are cents; zero-decimal currencies like JPY/KRW are
-            sent as-is).
+            ISO 4217 currency code of the ad account. Optional. Amounts are
+            always read in the ad account's currency, taken from Meta; a
+            currency that would convert them differently (one zero-decimal
+            like JPY, the other not) is a 400. Ignored with `adSetId`, which
+            sends no amount.
         startDate:
           type: string
           description: |
@@ -15048,7 +15053,9 @@ components:
         transcriptionEnabled: { type: boolean }
         transcriptionLanguage: { type: string, enum: [auto, en, es] }
         startedAt: { type: string, format: date-time }
-        answeredAt: { type: [string, "null"], format: date-time }
+        answeredAt: { type: [string, "null"], format: date-time, description: 'Outbound calls: when the person answered. With `amd`, when the detection result arrived, so it is later than the pickup, and null if the call ended first. Always null on inbound calls.' }
+        bridgeStartedAt: { type: [string, "null"], format: date-time, description: "When Zernio started connecting the two sides, after any greeting or recording notice. Null if the call ended before that, and on inbound WhatsApp calls without a notice. It can be set on a call whose connection failed, whose forward destination did not pick up, or that went to voicemail.\n\nOutbound calls without a greeting or notice: set once the connection request succeeds, null if it fails. Browser calls: when the person answered, or when the greeting or notice ended; null if the call ended before that." }
+        transferStartedAt: { type: [string, "null"], format: date-time, description: 'Internal marker, not a transfer you asked for (that is `transferredAt`). Outbound calls: the same moment as `answeredAt`, or when your browser joined on a browser call. Inbound calls: set only when one of several ringing browsers picks up. Use `bridgeStartedAt` for when the bridge started.' }
         endedAt: { type: [string, "null"], format: date-time }
         transferredAt: { type: [string, "null"], format: date-time, description: "When the call was blind-transferred (POST /v1/voice/calls/{id}/transfer)." }
         durationSeconds: { type: integer }
@@ -16837,8 +16844,8 @@ components:
             - Ads platform: `meta-ads`, `google-ads`, `tiktok-ads`, `linkedin-ads`, `pinterest-ads`, `x-ads`.
             - Area: `ads`, `publishing`, `inbox`, `telephony`, `commerce`, `analytics`, `webhooks`, `general`.
           example: [whatsapp, inbox]
-        title: { type: [string, "null"], description: 'The change in a few words, for example `Delete inbox conversations`. Null on older entries.' }
-        summary: { type: [string, "null"], description: 'One or two plain sentences on what changed and why it matters. Null when `title` is.' }
+        title: { type: [string, "null"], description: 'The change in a few words, for example `Delete inbox conversations`. Null on any entry published without one, recent entries included: read `message` when it is null.' }
+        summary: { type: [string, "null"], description: 'One or two plain sentences on what changed and why it matters. Null on any entry published without one, normally together with `title`.' }
         message: { type: string, description: 'The details in Markdown: endpoints, fields and how to use them.' }
         publishedAt: { type: string, format: date-time }
         specVersion: { type: [string, "null"], description: 'The `info.version` of the OpenAPI spec the entry describes, when known.' }
@@ -23360,7 +23367,7 @@ components:
           type: string
     PostRetryRequest:
       type: object
-      description: 'Optional. Omit the body to retry every failed or pending platform of the post.'
+      description: 'Optional. Omit the body to retry every failed or pending platform of the post, or only the failed ones while the post is `publishing`.'
       properties:
         platforms:
           type: array
@@ -26630,7 +26637,7 @@ components:
         platformAdAccountName: { type: [string, "null"], description: "Human-readable advertiser/account name from the platform. Refreshed on every sync." }
         accountId: { type: string }
         profileId: { type: string, description: 'Profile the row belongs to: the profile of its owning connection (`accountId`); when that connection no longer exists, the requested profile (`profileId` filter) that reaches the row ad account, else the profile of the oldest connection of the row owner that reaches it.' }
-        isSmartPlus: { type: boolean, description: "TikTok only. true when the campaign is an Upgraded Smart+ campaign (TikTok lists it on /smart_plus/campaign/get/), false when it is not.\n\nSet by ads sync, so the key is absent on other platforms and on TikTok campaigns not synced since this field shipped.\n\nOn Smart+ objects Zernio can pause, resume, rename, delete and change the budget of the campaign and ad set, and pause or resume an ad. Other edits answer 422 and belong in TikTok Ads Manager." }
+        isSmartPlus: { type: boolean, description: "TikTok only. true when the campaign is an Upgraded Smart+ campaign (TikTok lists it on /smart_plus/campaign/get/), false when it is not.\n\nSet by ads sync, so the key is absent on other platforms and on TikTok campaigns not synced since this field shipped.\n\nOn Smart+ objects Zernio can pause, resume, rename, delete and change the budget of the campaign and ad set, and pause, resume or rename an ad.\n\nThe ad set's targeting and bid amount and the ad's text and video can change too. Other edits answer 422 and belong in TikTok Ads Manager." }
         advertisingChannelType:
           type: [string, "null"]
           description: "Google-only. Raw campaign.advertising_channel_type (SEARCH, PERFORMANCE_MAX, LOCAL_SERVICES, VIDEO, DEMAND_GEN, DISPLAY, SHOPPING, ...). Serving surface, distinct from platformObjective (advertiser intent). Null/absent for non-Google platforms."
@@ -29338,6 +29345,7 @@ components:
                 revenue: { type: [number, "null"], description: 'Apple Ads bidding keywords only: the revenue RevenueCat attributes to the keyword over the same window, in the account currency; null without a RevenueCat row.' }
                 trials: { type: [number, "null"], description: 'Apple Ads bidding keywords only: new trials RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.' }
                 paidSubscriptions: { type: [number, "null"], description: 'Apple Ads bidding keywords only: new paid subscriptions (trial conversions, direct subscriptions and intro offers) RevenueCat attributes to the keyword over the same window; null without a RevenueCat row.' }
+                lifetimeRevenue: { type: [number, "null"], description: 'Apple Ads bidding keywords only: what the customers RevenueCat attributes to the keyword, first bought in the same window, have paid to date (renewals added, refunds taken off), in the ad account currency, from RevenueCat purchase events; null without a RevenueCat row or without any such customer.' }
     AdScheduleWindow:
       type: object
       description: 'One ad schedule window as Google stores it. Half-open: it is exclusive of the end minute, so 09:00-12:00 and 12:00-17:00 are adjacent, not overlapping.'
@@ -42323,7 +42331,7 @@ paths:
         - Metrics
       summary: Read live account or post insights from the platform
       description: |-
-        Reads insights the platform computes and Zernio does not store (page views, profile visits, watch time, audience demographics...), live from the platform, for one account or one of its posts (`platformPostId`).
+        Reads insights the platform computes (page views, profile visits, watch time, audience demographics...), live from the platform except for reused YouTube reports (below), for one account or one of its posts (`platformPostId`).
 
         Platforms: Facebook, Instagram, LinkedIn, TikTok, YouTube, Pinterest, Google Business and Google Search Console. Another platform answers 400 on `accountId`, a disconnected account 401 `account_disconnected`, and a platform error the platform's own code under `platformError`.
 
@@ -42341,7 +42349,7 @@ paths:
 
         Without `fromDate` and `toDate` it reads the last 30 days; the window is at most 551 days. `GET /v1/metrics/catalog?entity=insights&platform=...` lists each platform's metrics. Metrics the platform cannot answer for this account are listed in `meta.unavailableMetrics` instead of failing the request.
 
-        Each request calls the platform: read each account every few minutes at most. These reads share the `account-insights` cap and the 120 reads per hour of one account.
+        Requests call the platform, except when Zernio reuses a saved YouTube report: read each account every few minutes at most. These reads share the `account-insights` cap and the 120 reads per hour of one account.
       parameters:
         - name: accountId
           in: query
@@ -53497,7 +53505,7 @@ paths:
             - `code`: `duplicate_content`, or `idempotency_conflict` for the `Idempotency-Key` case above
             - `details.accountId`: the account that already has this content
             - `details.platform`: the platform that already has this content
-            - `details.existingPostId`: Zernio `_id` of the original post
+            - `details.existingPostId`: Zernio `_id` of the original post. Missing while an identical request is still being saved
 
             To intentionally re-post identical content within 24h, vary the content fingerprint (change the caption, swap a media item, or use a different account). To avoid 409s caused by retry loops, set a unique `x-request-id` per logical request. See `parameters.x-request-id` above.
 
@@ -54471,6 +54479,7 @@ paths:
         Immediately retries publishing a failed or partial post and returns the updated post with a per-platform result.
 
         - Without a body, every failed or pending platform is retried.
+        - On a `publishing` post, only the failed platforms are retried, and the waiting ones are left alone. Listing a waiting one in `platforms` answers 400 `invalid_resource_state` and retries nothing.
         - Pass `platforms` to retry only some of them, for example the one platform that failed on a partial post. Platforms not listed are left alone.
         - Prefer this over creating the post again, which posts a second time to the platforms that already published.
         - If a platform's error says the post may already be live, check the profile before retrying: a retry sends the post again and can publish it twice.
@@ -54543,7 +54552,7 @@ paths:
 
             - `ACCOUNT_NOTIFICATION_ONLY`: the account of a platform is connected for notifications only (`purpose=notifications`) and cannot publish. Reconnect it without the purpose, then retry.
             - `invalid_field_value`: the post has no platform matching an entry of `platforms`.
-            - `invalid_resource_state`: the matching platform is not failed or pending (for example it already published).
+            - `invalid_resource_state`: the matching platform is not failed or pending (for example it already published), or it is still waiting on a `publishing` post, where only failed platforms can be retried. Nothing is retried, even if a failed platform is listed too.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -54578,6 +54587,8 @@ paths:
         '409':
           description: |-
             The post is currently publishing, or another post with identical content is already active for the account within 24 hours (`details` carries `platform`, `accountId` and `existingPostId`). The post was not changed.
+
+            Failed platforms of a publishing post are retried, without this 409, when the others are only waiting for a later time, or for their account to be reconnected or unparked.
 
             `account_parked`: the account is parked. Unpark it in the dashboard or with `POST /v2/accounts/unpark`, then retry (https://docs.zernio.com/guides/connecting-accounts#parking).
           content:
@@ -71823,6 +71834,8 @@ paths:
         `likeCount` is null when the owner hides like counts.
 
         Media URLs are temporary, and fields Meta does not return come back as null, never omitted.
+
+        Lookups count toward your workspace's [rate limit](https://docs.zernio.com/guides/rate-limits). Meta's [Platform Rate Limits](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/) also apply.
       parameters:
         - name: accountId
           in: path
@@ -81943,9 +81956,9 @@ paths:
 
         ### X limitation
 
-        X has replaced traditional DMs with encrypted "X Chat" for many accounts. Messages sent or received through encrypted X Chat are not accessible via X's API (the /2/dm_events endpoint only returns legacy unencrypted DMs).
+        X has replaced traditional DMs with encrypted "X Chat" for many accounts. Zernio does not return encrypted X Chat messages: it reads X's legacy DM endpoints, which only return unencrypted DMs.
 
-        This means some X conversations may show only outgoing messages or appear empty. This is an X platform limitation that affects all third-party applications. See X's docs on encrypted messaging for more details.
+        This means some X conversations may show only outgoing messages or appear empty. X serves encrypted chats through its separate X Chat API, which Zernio does not use.
 
         ### Instagram and Facebook pre-connect history
 
@@ -83130,7 +83143,7 @@ paths:
 
         - **Reddit**: threads are paginated client-side because Reddit's API has no per-thread cursor. Very long threads may be upstream-truncated by Reddit's inbox/sent windows (~100 most-recent items each); this is a Reddit platform limitation.
         - **Instagram and Facebook**: conversations include history from before the account was connected, replayed from Meta. See below.
-        - **X**: X's encrypted "X Chat" messages are not accessible via the API. Conversations where the other participant uses encrypted X Chat may only show your outgoing messages. See the list conversations endpoint for more details.
+        - **X**: Zernio does not return encrypted "X Chat" messages. Conversations where the other participant uses encrypted X Chat may only show your outgoing messages. See the list conversations endpoint for more details.
 
         The Meta replay covers the 500 most recent messages per conversation: a longer thread keeps its newest 500 and older messages are not retrievable. Messages that arrived after the account was connected are unaffected. Replayed messages are stored as already read and emit no webhooks.
 
@@ -92540,10 +92553,14 @@ paths:
       tags: [Branded Calling]
       summary: Edit or resubmit a caller identity
       description: |
-        Allowed while the identity is `requested`, `changes_requested` or `rejected`.
+        Edit the identity while it is `requested`, `changes_requested` or `rejected`.
         Answering a change request (send `reviewAnswers` keyed by point id, and any
         edited fields) puts it back in review. On a carrier rejection the edits are
         applied at the carrier and the identity is resubmitted straight away.
+
+        If the identity is `expired`, send only `{"resubmit": true}`. The carrier
+        reviews the same identity and eligible attached numbers again. The identity
+        returns to `in_review`. You cannot edit it during resubmission.
       security:
         - bearerAuth: []
       parameters:
@@ -92554,7 +92571,11 @@ paths:
           application/json:
             schema:
               type: object
+              example: { resubmit: true }
               properties:
+                resubmit:
+                  type: boolean
+                  description: 'Send only `true`, with no other fields, to resubmit an expired identity without edits.'
                 displayName: { type: string, minLength: 1, maxLength: 35, description: 'Shown on the callee''s screen. No emoji.' }
                 callReasons: { type: array, minItems: 1, maxItems: 10, items: { type: string, maxLength: 64 }, description: '1 to 10 reasons you call, each up to 64 characters. Pick from GET /v1/branded-calling/call-reasons to skip manual vetting.' }
                 logoUrl: { type: string, description: 'HTTPS URL of a PNG, JPEG, WebP or SVG logo. Zernio converts it to the 256x256 BMP the carriers require and hosts it.' }
@@ -95143,7 +95164,7 @@ paths:
                   description: |
                     One exact number to buy, in E.164, taken from GET /v1/phone-numbers/available.
 
-                    Hard constraint: when it is no longer available (bought by someone else, or WhatsApp's buy-time check rejects it), the purchase fails with 409 code PHONE_NUMBER_UNAVAILABLE instead of assigning another number. Search again and pick another.
+                    If the number is gone, the purchase fails with 409 PHONE_NUMBER_UNAVAILABLE. On instant usage-based orders, the same code applies if you requested WhatsApp now or later and WhatsApp refuses your pick before activation. Nothing was bought. Pick another number.
 
                     Only for countries and types that activate instantly: a regulated one (202 kyc_required) returns 400 when phoneNumber is set.
                 connectWhatsapp:
@@ -95168,7 +95189,7 @@ paths:
                   description: |
                     Declare WhatsApp intent on a STANDALONE purchase (connectWhatsapp:false). The number still activates and bills immediately.
 
-                    If WhatsApp's buy-time check rejects the assigned number, it is automatically swapped for a WhatsApp-eligible one during the purchase, instead of being delivered with WhatsApp unavailable.
+                    If WhatsApp refuses an auto-assigned number, we try another. On instant usage-based orders with an exact phoneNumber, refusal before activation returns 409 PHONE_NUMBER_UNAVAILABLE.
 
                     Ignored on the WhatsApp provisioning path (connectWhatsapp omitted or true), which always delivers a WhatsApp-verified number.
                 purchaseIntentId:
@@ -95756,7 +95777,7 @@ paths:
                   description: >
                     One exact number to buy, in E.164, taken from GET
                     /v1/phone-numbers/available. Fails with 409 code
-                    PHONE_NUMBER_UNAVAILABLE when it is no longer available.
+                    PHONE_NUMBER_UNAVAILABLE when it is no longer available or when WhatsApp refuses your pick before activation on an instant usage-based WhatsApp order.
                 purchaseIntentId:
                   type: string
                   maxLength: 100
@@ -102823,7 +102844,8 @@ paths:
         - The tap starts that workflow directly, without matching its keyword or first-message condition.
         - A tap on a workflow that is waiting on `wait_for_reply` in that conversation answers that wait and resumes the run.
         - A tap on a different active workflow starts it and exits the other live runs.
-        - Stale or invalid targets still do nothing.
+        - A tap for a paused or invalid target does nothing.
+        - A tap after the workflow was deleted can start another active workflow whose keywords match the button title.
 
         The initial comment DM alone does not start the workflow: the recipient must tap.
 
@@ -124418,7 +124440,7 @@ paths:
                 adSetName: { type: string, maxLength: 255, description: "Exact name for the ad-group level this boost provisions. Omitted keeps the default `<name> - Ad Group`. Meta: ad set; TikTok, Pinterest: ad group; X: line item; LinkedIn: the campaign under the campaign group. Ignored on the Meta attach shape." }
                 goal: { type: string, enum: [engagement, traffic, awareness, video_views, lead_generation, conversions, app_promotion], description: "Available goals vary by platform. Meta (Facebook/Instagram) and TikTok support all 7. LinkedIn supports all except app_promotion. X supports engagement, traffic, awareness, video_views, app_promotion. Pinterest supports only engagement, traffic, awareness, video_views. Reddit supports traffic, awareness, video_views, lead_generation and conversions." }
                 adSetId: { type: string, description: "Meta, or TikTok with `smartPlus: true`. Attach the boosted post to this existing ad set instead of creating a campaign.\n\n- Meta: the ad set then owns budget, schedule and targeting; sending those too is a 400.\n- TikTok: the id is an existing Smart+ ad group. The post is added as one more Spark ad (up to 30 per ad group), under the identity its `sparkAuthCode` creates.\n- TikTok: goal and budget are inherited from the Smart+ campaign, or from its ad group when the budget lives there. A regular ad group is rejected with a 400." }
-                existingCampaignId: { type: string, description: "TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId or smartPlus. On Meta use POST /v1/ads/create with existingCampaignId." }
+                existingCampaignId: { type: string, description: "TikTok only. Create the ad group and the Spark ad under this existing TikTok campaign instead of creating a new campaign. The campaign keeps its own status and objective (the objective must fit `goal`). Cannot be combined with adSetId.\n\nIn a Smart+ campaign the ad group is Smart+, needs a Spark code and takes the campaign's budget when it has one.\n\nOn Meta use POST /v1/ads/create with existingCampaignId." }
                 identityId: { type: string, description: "TikTok only. The identity the ad runs as (the profile shown on the ad), from GET /v1/ads/tiktok-identities. Default: the connected TikTok account's own identity. Must be authorized on the advertiser or the call fails naming the available ones." }
                 identityType: { type: string, enum: [TT_USER, CUSTOMIZED_USER, BC_AUTH_TT], description: "TikTok only. Type of identityId; resolved from the advertiser's identity list when omitted." }
                 budgetAmount: { type: number, description: "Budget in whole currency units, the same flat field as POST /v1/ads/create. Required unless adSetId is set. Minimum varies: TikTok=$20, Pinterest=$5, others=$1" }
@@ -124436,7 +124458,7 @@ paths:
                 destinationType: { type: string, enum: [INSTAGRAM_PROFILE, WEBSITE, ON_AD, MESSENGER, WHATSAPP, INSTAGRAM_DIRECT], description: "Meta only. Ad-set destination_type: where the click LANDS, as opposed to instagramAccountId which is who the ad runs as. Independent of plain link CTAs and their goal. A messaging callToAction selects its destination automatically; an explicit destinationType must then match. Lead ads use ON_AD." }
                 whatsappPhoneNumber: { type: string, pattern: '^\+[1-9]\d{6,14}$', description: 'Meta WhatsApp only. E.164 number already paired with the Page. Omit to use the default pairing. Requires WHATSAPP_MESSAGE callToAction. Stored as creative.whatsappPhoneNumber on the ad.' }
                 workflowId: { type: string, pattern: '^[a-fA-F0-9]{24}$', description: 'Meta messaging boosts only (callToAction MESSAGE_PAGE, WHATSAPP_MESSAGE or INSTAGRAM_MESSAGE). A workflow in the account''s profile, started in the conversation a click on the ad opens. Stored on the ad. 400 without a messaging callToAction or on another platform, 404 when no such workflow exists in the profile.' }
-                currency: { type: string, minLength: 3, maxLength: 3, example: USD, description: "ISO 4217 currency code matching the ad account's currency. Meta only. Optional: Zernio resolves it from the ad account when omitted. The value selects the minor-unit exponent Zernio converts budget/bid amounts by before calling Meta (most currencies are cents; zero-decimal currencies like JPY/KRW are sent as-is)." }
+                currency: { type: string, minLength: 3, maxLength: 3, example: USD, description: "ISO 4217 currency code of the ad account. Optional. On Meta, amounts are always read in the ad account's currency, taken from Meta; a currency that would convert them differently (one zero-decimal like JPY, the other not) is a 400. Ignored on Meta with `adSetId`, which sends no amount." }
                 startDate:
                   type: string
                   format: date-time
@@ -124990,6 +125012,7 @@ paths:
                       - **With instagramVideoFallback:** one line saying how the Instagram video was boosted.
                       - **`activation_failed:` (Meta):** Meta refused the final switch to ACTIVE of the campaign, ad set or ad this boost created. Nothing was deleted and `message` says not everything is ACTIVE.
                       - **`activation_failed:` content:** names what was kept PAUSED and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
+                      - **`tiktok_daily_budget_is_weekly_average:`** (TikTok): Zernio created the request as Smart+, where TikTok can spend up to 125% of the daily budget on one day.
                       - **`replayed_paused:`:** a retry without Idempotency-Key inside the 10-minute dedup window found the stored ad PAUSED although it asks for ACTIVE. Carries the same status calls.
                       - **`Ignored fields`:** names the request fields this endpoint does not accept, listed in `ignoredFields`.
         '400':
@@ -125858,7 +125881,7 @@ paths:
 
                     - Advertiser: `message` names its currency when TikTok returns it.
                     - Identity: `identityId` is authorized on the advertiser (the `identity` node). `message` names the identity and type the ad would run as.
-                    - `existingCampaignId`: exists and is not an Upgraded Smart+ campaign.
+                    - `existingCampaignId`: exists, and `goal` fits when it is a Smart+ campaign.
                     - Pixel and optimization event resolve on the advertiser, and the schedule and targeting build.
                     - Not checked (marked `unverified` with the reason): the video (format, size, length, cover), the ad group as TikTok would create it (the budget minimum for the advertiser currency, location and audience ids, bid), a new campaign, and TikTok's review of the ad text, call to action and landing page.
                     - A Brand Identity a real create would make from `brandIdentity` is not made: the `identity` node is `unverified`.
@@ -125928,7 +125951,7 @@ paths:
                     Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign.
 
                     TikTok reads it with `smartPlus: true`, where omitted means `campaign`. Other platforms ignore it.
-                currency: { type: string, minLength: 3, maxLength: 3, description: "ISO 4217 currency code matching the ad account's currency (e.g. `USD`). Meta only. Optional: Zernio resolves it from the ad account when omitted. The value selects the minor-unit exponent Zernio converts budget/bid amounts by before calling Meta (most currencies are cents; zero-decimal currencies like JPY/KRW are sent as-is)." }
+                currency: { type: string, minLength: 3, maxLength: 3, description: "ISO 4217 currency code of the ad account. Optional. On Meta, amounts are always read in the ad account's currency, taken from Meta; a currency that would convert them differently (one zero-decimal like JPY, the other not) is a 400. Ignored on Meta with `adSetId`, which sends no amount." }
                 headline: { type: string, description: "Ad headline. Required for Meta, Google, Pinterest, LinkedIn, OpenAI Ads and Reddit Ads on legacy + attach shapes (for multi-creative, skip it and use `creatives[].headline`). Ignored for TikTok.\n\nMax length: Meta=255, Google=30, Pinterest=100, LinkedIn=400, OpenAI=50 (min 3), Reddit=300.\n\n- LinkedIn: the ad's headline (the bold text on the creative); for traffic ads, the link card title.\n- OpenAI Ads: the chat card's title.\n- Reddit: the promoted post's title.\n- X: the website card title (needs imageUrl and linkUrl, max 70)." }
                 longHeadline: { type: string, maxLength: 90, description: "Google Display only. Defaults to `headline` if omitted. On LinkedIn, reused as the optional secondary description text on traffic (link) ads; omitted if not provided." }
                 body: { type: string, description: "Required on legacy + attach shapes.\n\n- X: the tweet text (max 280 chars including a ~24-char URL when `linkUrl` is set).\n- LinkedIn: the post commentary (the intro text shown above the ad).\n- OpenAI Ads: the chat card's body text.\n- Reddit: the promoted post's body. Optional on image, video and carousel ads, required on text ads.\n\nMax: Google=90, Pinterest=500, OpenAI=100." }
@@ -126060,7 +126083,7 @@ paths:
 
                     - Apple Ads: `adSetId` is the ad group ID, and the ad opens a custom product page, so `platformSpecificData.productPageId` is required and every other field of the ad group or its campaign returns 400. The ad group then stops showing the app's default product page.
 
-                    - TikTok: `adSetId` is the ad group ID; the new ad inherits the ad group's bid, budget and targeting. For an ad group of an Upgraded Smart+ campaign, also send `smartPlus: true` (see `smartPlus`).
+                    - TikTok: `adSetId` is the ad group ID; the new ad inherits the ad group's bid, budget and targeting. In an ad group of an Upgraded Smart+ campaign the ad is added as a Smart+ ad, with or without `smartPlus: true` (see `smartPlus`).
                     - LinkedIn: `adSetId` is the LinkedIn Campaign ID (numeric). We attach a new Creative to that Campaign, so its `platformSpecificData` bidding, targeting, budget and schedule are inherited (passing those fields returns 400).
                     - Reddit Ads: `adSetId` is the AD GROUP id. Only the post and the ad are created; the ad group keeps its budget, schedule, targeting, bid and optimization. `goal` is not required. An ad group of another ad account returns 404.
                     - Reddit Ads, rejected with 400: `budgetAmount`, `budgetType`, `startDate`, `endDate`, targeting fields, `promotedObject`, `tracking.pixelId` and `optimizationGoal`.
@@ -126078,7 +126101,7 @@ paths:
                   description: |
                     Create the new objects under this EXISTING campaign instead of creating a new one. Supported on Meta, Google Ads, LinkedIn, TikTok, Reddit Ads, Microsoft Ads and Apple Ads. Mutually exclusive with `adSetId`.
 
-                    - TikTok: creates the ad group and the ad under this campaign. The campaign is neither created nor activated, and its objective must fit `goal`. Not with `smartPlus`.
+                    - TikTok: creates the ad group and the ad under this campaign. The campaign is neither created nor activated, and its objective must fit `goal`. In a Smart+ campaign the ad group is Smart+, with or without `smartPlus: true`, and a budget set on the campaign replaces the one you send.
                     - Meta: adds the new ad set under this campaign (multi-ad-set audience testing). Its budget matches the campaign's mode: for a CBO campaign (campaign-level budget) omit `budgetAmount`/`budgetType`, since the campaign owns the budget; for an ABO campaign pass them (they go on the new ad set).
                     - Meta with `creatives[]`: the new ad set gets one ad per entry.
                     - LinkedIn: creates a new Campaign (and its Creative) under this EXISTING CampaignGroup.
@@ -127201,9 +127224,10 @@ paths:
                         type: array
                         items: { type: string }
                         description: |
-                          Meta and Google Search, present only when needed. The create itself succeeded.
+                          Meta, Google Search and TikTok, present only when needed. The create itself succeeded.
 
                           - Google Search: a `business_name_not_attached:`, `business_logo_not_attached:` or `business_identity_not_attached:` entry names the `businessName` or `images.logo` left off the new campaign and quotes the reason (Google's refusal, a logo that fails the checks, a name over 25 characters, or a create joining an existing campaign).
+                          - `tiktok_daily_budget_is_weekly_average:` (TikTok): Zernio created the request as Smart+, where TikTok can spend up to 125% of the daily budget on one day.
 
                           An `activation_failed:` entry means Meta refused the final switch to ACTIVE. The entry names what was kept PAUSED (the ad, plus its ad set or campaign when Meta refused those) and what was switched ACTIVE, and quotes Meta's error and the status calls that switch the PAUSED ones on later.
 
@@ -146424,13 +146448,13 @@ paths:
       tags: [Media]
       summary: Prepare media for a platform
       description: |
-        Turn any image or video into a version the target platform accepts, using the same per-platform processing Zernio runs before publishing.
+        Turn any image or video into a version the target platform accepts.
 
         Each team can prepare up to 60 files per hour; past that the endpoint answers 429 with `retryAfterSeconds`.
 
         ### Video, per target
 
-        - `instagram`, `facebook_reel`: re-encode to H.264 Main 4.1, 30 fps, 1080 wide (HDR sources only get the size step, so they are not flattened to SDR).
+        - `instagram`, `facebook_reel`: always re-encode an SDR video, even one that already complies, to H.264 Main 4.1, 30 fps and at most 1080 wide. HDR sources only get the size step, to keep the HDR. Publishing first sends an Instagram Reel of up to 300 MB without re-encoding it.
         - `instagram_story`: re-encodes a video over 100MB, or one that is not MP4 or MOV, to fit 60 seconds and 100MB.
         - `facebook_story`: reframes anything wider than 9:16 onto a 1080x1920 canvas with a blurred background (Facebook otherwise publishes such stories with 0 seconds of video and no error).
         - `threads`: re-encodes to the conservative H.264 Baseline profile Threads processes reliably.
@@ -146447,7 +146471,7 @@ paths:
 
         ### Result
 
-        When the file already complies, `changed` is false and `url` is the input URL (after redirects). Otherwise `url` points to the prepared file in Zernio storage, kept under the same retention as uploaded media.
+        When nothing needed to change, `changed` is false and `url` is the input URL (after redirects). Otherwise `url` points to the prepared file in Zernio storage, kept under the same retention as uploaded media.
 
         The request is synchronous: a long video can take a few minutes.
 
