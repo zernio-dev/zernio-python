@@ -872,6 +872,62 @@ async def test_a_slow_create_answers_in_its_first_attempt():
     assert route.call_count == 1
 
 
+_VIDEO = [{"type": "video", "url": "https://cdn.test.com/long.mp4"}]
+_WITH_CUSTOM_MEDIA = {
+    "platforms": [{"platform": "tiktok", "accountId": "a", "customMedia": _VIDEO}]
+}
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    "operation_id,arguments,seconds",
+    [
+        ("createPost", {"body": {"mediaItems": _VIDEO}}, execute.MEDIA_COPY_SECONDS),
+        ("createPost", {"body": _WITH_CUSTOM_MEDIA}, execute.MEDIA_COPY_SECONDS),
+        (
+            "updatePost",
+            {"postId": "p1", "body": {"mediaItems": _VIDEO}},
+            execute.MEDIA_COPY_SECONDS,
+        ),
+        ("createPost", {"body": {"content": "Hi"}}, execute.TOTAL_BUDGET_SECONDS),
+        (
+            "updatePost",
+            {"postId": "p1", "body": {"mediaItems": []}},
+            execute.REQUEST_TIMEOUT_SECONDS,
+        ),
+        (
+            "validatePost",
+            {"body": {"mediaItems": _VIDEO}},
+            execute.REQUEST_TIMEOUT_SECONDS,
+        ),
+    ],
+)
+async def test_only_a_post_with_media_waits_for_the_copy(
+    operation_id, arguments, seconds
+):
+    route = respx.route().mock(return_value=httpx.Response(200, json={}))
+    request = execute.prepare_request(SPEC.operations[operation_id], arguments)
+    await execute.send(request, bearer="sk_test", clock=_Clock())
+    assert route.calls.last.request.extensions["timeout"]["read"] == seconds
+
+
+@respx.mock
+async def test_an_update_with_media_that_times_out_is_not_sent_again():
+    clock = _Clock()
+
+    def timing_out(request: httpx.Request) -> httpx.Response:
+        clock.now += 60.0
+        raise httpx.ReadTimeout("slow", request=request)
+
+    route = respx.patch(f"{API}/posts/p1").mock(side_effect=timing_out)
+    request = execute.prepare_request(
+        SPEC.operations["updatePost"], {"postId": "p1", "body": {"mediaItems": _VIDEO}}
+    )
+    with pytest.raises(Exception, match="may have been applied"):
+        await execute.send(request, bearer="sk_test", clock=clock)
+    assert route.call_count == 1
+
+
 @respx.mock
 async def test_api_errors_are_logged_with_their_status_and_code(caplog):
     respx.get(f"{API}/posts/p1").mock(

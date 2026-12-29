@@ -179,17 +179,23 @@ _LONG_RUNNING_UPDATE_PREFIX = "/v1/ads/"
 _POST_PATH = re.compile(r"/v1/posts(?:/[^/]+)?")
 
 
-def _copies_media(method: str, path: str, data: dict[str, Any] | None) -> bool:
-    """Whether the API copies the post's files before it answers: a video of a
-    few GB takes over a minute."""
-    if method not in ("POST", "PUT") or not _POST_PATH.fullmatch(path):
-        return False
+def _has_media(data: object) -> bool:
     if not isinstance(data, dict):
         return False
     targets = data.get("platforms")
     return bool(data.get("mediaItems")) or any(
         isinstance(target, dict) and target.get("customMedia")
         for target in (targets if isinstance(targets, list) else ())
+    )
+
+
+def _copies_media(method: str, path: str, data: dict[str, Any] | None) -> bool:
+    """Whether the API copies the post's files before it answers: a video of a
+    few GB takes over a minute."""
+    return (
+        method in ("POST", "PUT")
+        and _POST_PATH.fullmatch(path) is not None
+        and _has_media(data)
     )
 
 
