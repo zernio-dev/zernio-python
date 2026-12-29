@@ -13,6 +13,8 @@ from urllib.parse import quote
 import httpx
 
 from late.client.base import (
+    BaseClient,
+    _has_media,
     _retry_after_seconds,
     _unsendable_header_message,
     _unsendable_id_message,
@@ -39,6 +41,10 @@ API_URL_ENV = "ZERNIO_V2_API_URL"
 DEFAULT_API_URL = "https://api.zernio.com/v2"
 REQUEST_TIMEOUT_SECONDS = 30.0
 TOTAL_BUDGET_SECONDS = 55.0
+# The API copies a post's files before it answers: over a minute for a video of
+# a few GB.
+MEDIA_COPY_SECONDS = BaseClient.DEFAULT_PUBLISH_TIMEOUT
+_MEDIA_COPYING_OPERATIONS = frozenset({"createPost", "updatePost"})
 MIN_ATTEMPT_SECONDS = 5.0
 MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT_SECONDS = 10.0
@@ -76,6 +82,7 @@ class PreparedRequest:
     body: object = None
     idempotency_key: str | None = None
     starts_run: bool = False
+    copies_media: bool = False
 
     @property
     def replay_safe(self) -> bool:
@@ -86,11 +93,15 @@ class PreparedRequest:
         return self.replay_safe and not self.starts_run
 
     @property
+    def total_seconds(self) -> float:
+        return MEDIA_COPY_SECONDS if self.copies_media else TOTAL_BUDGET_SECONDS
+
+    @property
     def attempt_seconds(self) -> float:
         # Cutting a keyed write early gains nothing: while the first run holds
         # the key, the replay is refused with a 409.
-        if self.idempotency_key is not None:
-            return TOTAL_BUDGET_SECONDS
+        if self.idempotency_key is not None or self.copies_media:
+            return self.total_seconds
         return REQUEST_TIMEOUT_SECONDS
 
 
@@ -128,14 +139,17 @@ def prepare_request(operation: Operation, arguments: JsonObject) -> PreparedRequ
         headers["Idempotency-Key"] = _sendable_header(
             "Idempotency-Key", idempotency_key, argument=IDEMPOTENCY_ARGUMENT
         )
+    body = arguments.get(BODY_ARGUMENT)
     return PreparedRequest(
         method=operation.method,
         path=path,
         params=params,
         headers=headers,
-        body=arguments.get(BODY_ARGUMENT),
+        body=body,
         idempotency_key=idempotency_key,
         starts_run=operation.starts_run,
+        copies_media=operation.operation_id in _MEDIA_COPYING_OPERATIONS
+        and _has_media(body),
     )
 
 
@@ -174,7 +188,7 @@ async def send(
         "User-Agent": mcp_user_agent(),
         **request.headers,
     }
-    deadline = clock() + TOTAL_BUDGET_SECONDS
+    deadline = clock() + request.total_seconds
     async with httpx.AsyncClient(base_url=api_url()) as client:
         attempt = 1
         while True:
