@@ -995,6 +995,20 @@ def generate_tool_handler(
 
     # Docstring - strip trailing whitespace from all lines
     doc_lines = build_tool_description_lines(summary, description, platforms or [], params)
+    if tool_name == "connect_get_connect_url":
+        # Agents often supply the hosted page's default language for ordinary
+        # social sign-ins. Keep WhatsApp's own signup validation intact.
+        params = [
+            {**p, "sdk_value": 'language if platform == "whatsapp" else None'}
+            if p["name"] == "language" else p
+            for p in params
+        ]
+        doc_lines[1:1] = [
+            "",
+            "Use language only for WhatsApp with signup=hosted. If standard sign-in returns authUrl, "
+            "ask the account owner to open it and approve access. Verify the intended "
+            "account with accounts_list using the same profile_id and platform before reporting success.",
+        ]
     if idempotency_scope:
         doc_lines.extend(["", SAME_ARGUMENTS_IDEMPOTENT_NOTE])
     if params:
