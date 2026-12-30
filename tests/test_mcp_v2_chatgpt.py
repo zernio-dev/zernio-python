@@ -182,6 +182,8 @@ async def test_list_social_accounts_hides_ad_accounts_and_flags_disconnected_one
 
     accounts = result.structured_content["accounts"]
     assert [a["id"] for a in accounts] == ["acc_tw", "acc_ig"]
+    assert "1 of 2 connected" in result.content[0].text
+    assert "https://zernio.com/dashboard/connections" in result.content[0].text
     assert accounts[1]["status"] == "needs_reconnection"
     assert set(accounts[0]) <= {
         "id",
@@ -857,3 +859,40 @@ async def test_chatgpt_operation_tools_answer_text_only():
     result = await _call("list_conversations", {})
     assert not result.is_error
     assert result.structured_content is None
+
+
+@respx.mock
+async def test_list_social_accounts_empty_links_to_connections_and_rechecks():
+    respx.get(f"{API}/accounts").mock(
+        return_value=httpx.Response(200, json={"data": []})
+    )
+
+    result = await _call("list_social_accounts", {})
+
+    assert result.structured_content["accounts"] == []
+    text = result.content[0].text
+    assert "https://zernio.com/dashboard/connections" in text
+    assert "list_social_accounts" in text
+
+
+@respx.mock
+async def test_list_social_accounts_platform_filter_never_implies_empty_workspace():
+    respx.get(f"{API}/accounts").mock(
+        return_value=httpx.Response(200, json={"data": []})
+    )
+    result = await _call("list_social_accounts", {"platform": "instagram"})
+    text = result.content[0].text
+    assert "platform" in text and "without" in text
+    assert "https://zernio.com/dashboard/connections" in text
+    assert "No social accounts found" not in text
+
+
+@respx.mock
+async def test_list_social_accounts_all_connected_has_no_setup_link():
+    respx.get(f"{API}/accounts").mock(
+        return_value=httpx.Response(200, json={"data": [_account("acc_tw", "twitter")]})
+    )
+    result = await _call("list_social_accounts", {})
+    text = result.content[0].text
+    assert "1 of 1 connected" in text
+    assert "dashboard/connections" not in text

@@ -480,7 +480,11 @@ async def list_social_accounts(
         platform=platform.lower() if platform else None, cursor=cursor
     )
     accounts = [_shape_account(a) for a in rows]
-    return accounts_result(SocialAccountList(accounts=accounts, next_cursor=next_cursor))
+    return accounts_result(
+        SocialAccountList(accounts=accounts, next_cursor=next_cursor),
+        platform=platform,
+        cursor=cursor,
+    )
 
 
 @chatgpt_mcp.tool(
