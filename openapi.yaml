@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261229.94532"
+  version: "1.20261230.82543"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -26040,7 +26040,7 @@ components:
             type: { type: string, enum: [daily, lifetime] }
             daily: { type: number, description: "LinkedIn and X only. The daily budget (LinkedIn: the parent campaign's `dailyBudget`; X: the line item's, or the campaign's when the line item has none). Both allow a daily AND a lifetime budget together, which `amount`/`type` cannot express (daily wins there); read `daily` and `lifetime` to see both." }
             lifetime: { type: number, description: "LinkedIn and X only. The lifetime total (LinkedIn: the parent campaign's `totalBudget`; X: `total_budget_amount_local_micro`, for example the `lifetimeBudgetCap` of a boost), readable even when a daily budget is also set." }
-            pacing: { type: string, description: "LinkedIn only. The campaign's `pacingStrategy`: how fast LinkedIn may spend the budget. Typically LINEAR or ACCELERATED; the list is open." }
+            pacing: { type: string, description: "LinkedIn only. The campaign's `pacingStrategy`: how LinkedIn spreads the budget. `LIFETIME` optimizes delivery over the campaign's whole run. Absent when LinkedIn reports none; the list is open." }
         metrics:
           anyOf:
             - $ref: '#/components/schemas/AdMetrics'
@@ -26450,7 +26450,7 @@ components:
             type: { type: string, enum: [daily, lifetime] }
             daily: { type: number, description: "LinkedIn and X only. The daily budget (LinkedIn: the campaign's `dailyBudget`; X: the line item's `daily_budget_amount_local_micro`). Both allow a daily AND a lifetime budget together, which `amount`/`type` cannot express (daily wins there); read `daily` and `lifetime` to see both." }
             lifetime: { type: number, description: "LinkedIn and X only. The lifetime total (LinkedIn: the campaign's `totalBudget`; X: the line item's `total_budget_amount_local_micro`), readable even when a daily budget is also set." }
-            pacing: { type: string, description: "LinkedIn only. The campaign's `pacingStrategy`: how fast LinkedIn may spend the budget. Typically LINEAR or ACCELERATED; the list is open." }
+            pacing: { type: string, description: "LinkedIn only. The campaign's `pacingStrategy`: how LinkedIn spreads the budget. `LIFETIME` optimizes delivery over the campaign's whole run. Absent when LinkedIn reports none; the list is open." }
         adSetBudget:
           type: [object, "null"]
           description: Ad-set-level budget (ABO). Null for CBO campaigns where the budget is set on the campaign.
@@ -27909,7 +27909,7 @@ components:
             type: { type: string, enum: [comment.keyword, comment.live, story.reply, story.mention], description: '`comment.keyword` for a comment on a post or reel. The `comment.received` event starts an event automation, not comment to DM.' }
             profileId: { type: string }
             accountId: { type: string, description: 'The account it answers on, on the profile. It cannot change once saved.' }
-            platformPostId: { type: [string, 'null'], description: 'The platform post or story it answers, or the Meta ad id when targetType is ad. Null answers every one. One active automation per post.' }
+            platformPostId: { type: [string, 'null'], description: 'The platform post or story it answers, or the Meta ad id when targetType is ad. With platformPostId and postId both null, it answers every one on the account. Null with a postId: it answers nothing until that post publishes. One active automation per post.' }
             targetType: { type: string, enum: [post, ad], default: post, description: 'ad: platformPostId is a Meta ad id, an ad of the profile ad accounts running on this account, and a comment on any post of that ad answers: its placement and dynamic creative variants, its story and its Instagram media. comment.keyword on Instagram and Facebook only.' }
             postId: { type: [string, 'null'], description: A Zernio post. A scheduled one is answered once it publishes. }
             postTitle: { type: [string, 'null'] }
@@ -31694,8 +31694,8 @@ components:
           description: '`requested` while it opens (see `waitingFor`), `open` once ads can run, `failed` when it could not be opened, `paused` while you paused it, `suspended` while the network disabled it, `settling` from a close until its final charge, `closed` after.'
         waitingFor:
           type: [string, "null"]
-          enum: [enrollment, capacity, provisioning, null]
-          description: 'While `requested`: `enrollment` (the workspace''s application is not approved yet), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.'
+          enum: [enrollment, capacity, provisioning, funding, null]
+          description: 'While `requested`: `enrollment` (the workspace''s application is not approved yet), `funding` (add the amount in `message` to open the saved request), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.'
         reason: { type: [string, "null"], description: 'The sentence to show. Null while open with nothing to say.' }
         message: { type: [string, "null"], description: 'Same as `reason`.' }
         takingLonger: { type: boolean, description: 'True when opening takes longer than usual; `message` says so.' }
@@ -31853,7 +31853,7 @@ components:
                   eventName: { type: string }
                   reason: { type: string }
             reason: { type: string, description: 'With `not_connected`: why.' }
-        waitingFor: { type: string, enum: [enrollment, capacity, provisioning], description: '`enrollment`: the workspace''s application is not approved yet. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.' }
+        waitingFor: { type: string, enum: [enrollment, capacity, provisioning, funding], description: '`enrollment`: the workspace''s application is not approved yet. `funding`: the request is saved. Add the amount in `message` to open the account automatically. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.' }
         takingLonger: { type: boolean, description: 'True when opening takes longer than usual; `message` says so.' }
         message: { type: string, description: 'The sentence to show.' }
         enrollment:
@@ -60181,14 +60181,16 @@ paths:
       x-platforms: [meta, google]
       summary: Open an ad account by Zernio
       description: |
-        "Create an ad account with Zernio": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your USD balance. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+        "Create an ad account with Zernio": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your USD balance. Reuse your `Idempotency-Key` for retries.
+
+        For 24 hours after a funding wait, a keyless retry for the same workspace, business, profile, platform and account name returns the same account, even after it opens. Use a new key or a different name to request another account.
 
         Accounts default to `USD`. Workspaces enabled for multi-currency can also open `EUR` or `GBP` accounts (immutable after creation, settled against your USD balance at 0% pass-through using the locked daily ECB reference rate).
 
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
-        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the business's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its `state` is `open`.
+        - 202 `state: requested`: check `waitingFor` for `enrollment` (pending approval), `funding` (add the amount in `message`), `capacity` (waiting for room) or `provisioning` (being created). Follow the saved account with `GET /v1/ads/budget` until its `state` is `open`.
 
         On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
 
@@ -60236,7 +60238,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/OpenedManagedAdAccount'
         '202':
-          description: The account was requested and opens on its own
+          description: 'The request is saved. When `waitingFor` is `funding`, add the amount in `message`. The account opens automatically without another request.'
           content:
             application/json:
               schema:
@@ -82183,13 +82185,13 @@ paths:
     post:
       x-resource-group: "messages"
       x-oauth-scopes: ["messaging:write"]
-      x-platforms: [twitter, bluesky, reddit, whatsapp, sms, slack, imessage, google, microsoft, imap]
+      x-platforms: [twitter, bluesky, reddit, whatsapp, sms, slack, googlechat, imessage, google, microsoft, imap]
       operationId: createInboxConversation
       summary: Create conversation
       description: |
         Start a direct message conversation with a user. If a conversation with that recipient already exists, the message is added to the existing thread.
 
-        Supported platforms: X, Bluesky, Reddit, WhatsApp, SMS, Slack, iMessage, and email (Google, Microsoft and IMAP accounts). Other platforms return PLATFORM_NOT_SUPPORTED.
+        Supported platforms: X, Bluesky, Reddit, WhatsApp, SMS, Slack, Google Chat, iMessage, and email (Google, Microsoft and IMAP accounts). Other platforms return PLATFORM_NOT_SUPPORTED.
 
         ### Email (Google, Microsoft, IMAP)
 
@@ -82321,6 +82323,7 @@ paths:
                     - X: the numeric user ID.
                     - WhatsApp and SMS: the recipient phone number in international format (digits, country code included).
                     - Slack: the workspace member id (e.g. U01ABCDEF).
+                    - Google Chat: the person's email address, or their Google Chat user (users/123).
                     - iMessage: a phone number in international format with the leading +, or an iMessage email.
                 participantUsername:
                   type: string
@@ -83934,6 +83937,7 @@ paths:
                     - WhatsApp: the wamid.
                     - Telegram: the Telegram message ID (message.platformMessageId on webhooks, and `id` on each entry of the list-messages endpoint).
                     - Slack: threads the reply (thread_ts) instead of quoting.
+                    - Google Chat: answers in the thread of that message instead of quoting.
                     - Facebook Messenger: the mid of the message to quote (message.platformMessageId), sent as Meta's reply_to. It can be a message the Page or the person sent.
                     - Instagram: no send-side quote replies. The message is sent without a quote and the successful response includes a warnings entry with code ignored_field and param replyTo.
                     - Other platforms without send-side reply support ignore this field.
@@ -84036,6 +84040,7 @@ paths:
                     - WhatsApp: pass the wamid.
                     - Telegram: the Telegram message ID (delivered as message.platformMessageId on webhooks, and as `id` on each entry of the list-messages endpoint).
                     - Slack: threads the reply (thread_ts) instead of quoting.
+                    - Google Chat: answers in the thread of that message instead of quoting.
                     - Facebook Messenger: the mid of the message to quote (message.platformMessageId), sent as Meta's reply_to. It can be a message the Page or the person sent.
                     - Instagram: no send-side quote replies. The message is sent without a quote, and the successful response includes a warnings entry with code ignored_field and param replyTo.
                     - Other platforms without send-side reply support ignore this field.
@@ -84136,7 +84141,11 @@ paths:
                       - DIRECT_SEND_NOT_ELIGIBLE and DIRECT_SEND_BLOCKED: the WhatsApp Business Account needs Meta to grant or restore Direct Send access.
                       - DIRECT_SEND_LIMITED: temporary; Meta lifts it on its own.
                       - platform_api_error: the platform itself rejected the send (see platformError).
-                    enum: [PLATFORM_LIMITATION, MISSING_PARTICIPANT, INVALID_TEMPLATE_HEADER, DIRECT_SEND_NOT_ELIGIBLE, DIRECT_SEND_LIMITED, DIRECT_SEND_BLOCKED, platform_api_error]
+                      - invalid_field_value: a field of the request is not valid (see param), such as a TikTok image whose attachmentUrl cannot be downloaded. Nothing was sent.
+                    enum: [invalid_field_value, PLATFORM_LIMITATION, MISSING_PARTICIPANT, INVALID_TEMPLATE_HEADER, DIRECT_SEND_NOT_ELIGIBLE, DIRECT_SEND_LIMITED, DIRECT_SEND_BLOCKED, platform_api_error]
+                  param:
+                    type: string
+                    description: "The request field at fault, when one is (e.g. attachmentUrl)."
                   platform:
                     type: string
                     description: "Present alongside code platform_api_error. The platform that rejected the send (e.g. instagram, facebook, whatsapp, tiktok)."
@@ -84215,10 +84224,11 @@ paths:
                 - $ref: '#/components/schemas/ApiKeyRateLimitError'
         '503': { $ref: '#/components/responses/TemporarilyUnavailable' }
         '502':
-          x-summary: "The WhatsApp template could not be looked up (nothing sent), the platform failed upstream, or Meta answered a WhatsApp, Facebook or Instagram send with a server error and the message may have been delivered."
+          x-summary: "The WhatsApp template could not be looked up (nothing sent), the platform failed upstream, or Meta (WhatsApp, Facebook, Instagram) or TikTok did not confirm the send and the message may have been delivered."
           description: |
             - The WhatsApp account has no Business Account ID, or the platform returned an upstream failure (a template with no approved variant in that language is a 400). No WhatsApp template message is sent when definition lookup fails.
             - A WhatsApp, Facebook or Instagram send that Meta answers with a server error (5xx, e.g. WhatsApp code 131000) is a `502` `platform_api_error` that may have reached the recipient: Meta did not say whether it was delivered.
+            - A TikTok send that TikTok does not confirm, or answers with a server error, is also a `502` `platform_api_error` that may have reached the recipient. When TikTok did not get the message, the answer is a `503` instead.
             - Sending it again can deliver it twice, so retry only if a duplicate is acceptable. A retry with the same Idempotency-Key replays this `502` without sending, so a resend needs a new key.
           content:
             application/json:
@@ -86504,6 +86514,7 @@ paths:
 
             - `postId` is the literal `null` or `undefined` (code invalid_field_value, param postId);
             - on TikTok, `postId` does not resolve to a numeric TikTok video ID, e.g. a draft or still-processing post that only has a publish ID (code invalid_field_value, param postId);
+            - on Instagram, `postId` (or `commentId`) is not an id, e.g. a link or a path (code invalid_field_value, param postId or commentId);
             - the postId belongs to a Meta ad creative / ad ID rather than an organic post (code USE_AD_COMMENTS_ENDPOINT; the response includes `adId` and `adCommentsUrl`);
             - the upstream platform rejected the request (type platform_error, code platform_api_error; the provider's payload is in platformError).
 
@@ -109615,7 +109626,7 @@ paths:
                     source status per-entity. Duplicating an ACTIVE
                     campaign this way starts a second front of spend.
                 startTime: { type: string, format: date-time, description: "Reschedule the copied hierarchy's start (ISO 8601). TikTok defaults to a start a few minutes after the copy.\n\n- Meta and TikTok: a value without an offset (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS` or `YYYY-MM-DDTHH:MM:SS`) is read in the ad account timezone.\n- LinkedIn: ad accounts carry no timezone, so it is read as UTC.\n- Google: the date is used as a whole day in the customer timezone." }
-                endTime: { type: string, format: date-time, description: "Reschedule the copied hierarchy's end, read like `startTime`; a date-only end runs to 23:59:59 local. Defaults to the source's end." }
+                endTime: { type: string, format: date-time, description: "Reschedule the copied hierarchy's end, read like `startTime`; a date-only end runs to 23:59:59 local. Defaults to the source's end.\n\nOn LinkedIn each copied campaign keeps the end date of its original. If the original has none, or it is before the copy starts, the copy gets the group's end date, or none if the group has none.\n\nIf the group's end date is before the start too, send `endTime`, otherwise the copy is refused." }
                 renameStrategy:
                   type: string
                   enum: [DEEP_RENAME, ONLY_TOP_LEVEL_RENAME, NO_RENAME]
@@ -110158,7 +110169,7 @@ paths:
                             type: { type: string, enum: [daily, lifetime] }
                             daily: { type: number, description: "LinkedIn and X only. The daily budget (LinkedIn: the campaign's `dailyBudget`; X: the line item's `daily_budget_amount_local_micro`). Both allow a daily AND a lifetime budget together, which `amount`/`type` cannot express (daily wins there); read `daily` and `lifetime` to see both." }
                             lifetime: { type: number, description: "LinkedIn and X only. The lifetime total (LinkedIn: the campaign's `totalBudget`; X: the line item's `total_budget_amount_local_micro`), readable even when a daily budget is also set." }
-                            pacing: { type: string, description: "LinkedIn only. The campaign's `pacingStrategy`: how fast LinkedIn may spend the budget. Typically LINEAR or ACCELERATED; the list is open." }
+                            pacing: { type: string, description: "LinkedIn only. The campaign's `pacingStrategy`: how LinkedIn spreads the budget. `LIFETIME` optimizes delivery over the campaign's whole run. Absent when LinkedIn reports none; the list is open." }
                         schedule:
                           type: [object, "null"]
                           description: "The ad set's own flight dates, as synced from the platform. On LinkedIn this is the campaign's `runSchedule`. Null when the platform reports none."
@@ -129071,7 +129082,7 @@ paths:
             - Meta CDN links are signed and expire: download what you need before each item's `expires_at`.
             - `media` and `destination_urls` are `null` when Meta would not render the snapshot for that ad. `media` is `[]` for a text-only ad, `destination_urls` is `[]` for an ad with no outbound link (lead forms, messages).
             - Every ad is rendered in a browser, so responses take several seconds longer, and `limit` is capped at 25 (`limit` > 25 is a 400).
-            - With a `fields` override, include `ad_snapshot_url` or no row gets `media` or `destination_urls`.
+            - With a `fields` override that leaves out `ad_snapshot_url`, rows carry it anyway: the media is rendered from it.
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 }, description: "Rows per page, up to 100 on Meta. LinkedIn and `includeMedia=true` accept at most 25 (400 above that)." }
         - { name: after, in: query, schema: { type: string }, description: "paging.after of the previous page." }
       responses:

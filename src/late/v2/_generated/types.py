@@ -5151,6 +5151,7 @@ class AdAccountAdRequestCreativesItem(TypedDict, total=False):
         AdAccountAdRequestCreativesItemAudioOption1
         | AdAccountAdRequestCreativesItemAudioOption2
     )
+    additionalImageUrls: list[str]
 
 
 class AdAccountAdRequestAppCampaign(TypedDict, total=False):
@@ -5356,6 +5357,7 @@ class AdAccountAdRequest(TypedDict, total=False):
     isSkadnetworkAttribution: bool
     campaignAttribution: Literal["AEM", "SKADNETWORK"]
     leadGenFormId: str
+    additionalImageUrls: list[str]
     creatives: list[AdAccountAdRequestCreativesItem]
     fundingInstrumentId: str
     destinationType: Literal["FACEBOOK_PAGE", "INSTAGRAM_PROFILE"]
@@ -5616,7 +5618,8 @@ class AdAccountCreativeTestRequestBudgetOption2(TypedDict, total=False):
 class AdAccountCreativeTestRequest(TypedDict, total=False):
     adSetId: Required[str]
     name: Required[str]
-    creatives: Required[list[AdAccountCreativeTestRequestCreativesItem]]
+    creatives: list[AdAccountCreativeTestRequestCreativesItem]
+    adIds: list[str]
     budget: Required[
         AdAccountCreativeTestRequestBudgetOption1
         | AdAccountCreativeTestRequestBudgetOption2
@@ -6619,6 +6622,7 @@ class AdStatusChangedWebhookDataObjectOption2(TypedDict, total=False):
 class AdStatusChangedWebhookData(TypedDict, total=False):
     accountId: Required[str]
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[AdStatusChange | AdStatusChangedWebhookDataObjectOption2]
     legId: str
 
@@ -6631,6 +6635,13 @@ class AdStatusChangedWebhook(TypedDict, total=False):
     data: Required[AdStatusChangedWebhookData]
     dataTruncated: Literal[True]
     test: Literal[True]
+
+
+class WebhookEventAccount(TypedDict, total=False):
+    id: Required[str]
+    platform: Required[str]
+    username: Required[str]
+    displayName: Required[str | None]
 
 
 class AdStatusChangeErrorOption1(TypedDict, total=False):
@@ -7768,6 +7779,7 @@ class OpenedManagedAdAccountOption1Account(TypedDict, total=False):
             "linkedinads",
             "pinterestads",
             "snapchatads",
+            "tiktokads",
         ]
     ]
     adAccountId: Required[str | None]
@@ -7871,6 +7883,7 @@ class ManagedAdAccountResource(TypedDict, total=False):
             "linkedinads",
             "pinterestads",
             "snapchatads",
+            "tiktokads",
         ]
     ]
     name: Required[str]
@@ -8055,6 +8068,7 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
             "linkedinads",
             "pinterestads",
             "snapchatads",
+            "tiktokads",
         ]
     ]
     name: Required[str]
@@ -8080,6 +8094,7 @@ class ManagedAdBudgetAccountsItem(TypedDict, total=False):
         ManagedAdBudgetAccountsItemDailyBudgetLimitOption1 | None
     ]
     transition: Required[Literal["switching_on", "switching_off"] | None]
+    accountApproval: Literal["pending", "approved"]
     state: Required[
         Literal[
             "requested", "open", "failed", "paused", "suspended", "settling", "closed"
@@ -8332,6 +8347,8 @@ class AdChange(TypedDict, total=False):
 class AdCreateJobResultOption1AdsItem(TypedDict, total=False):
     adId: Required[str]
     platformAdId: Required[str | None]
+    name: str | None
+    platformCampaignStatus: str | None
 
 
 class AdCreateJobResultOption1ManagedReview(TypedDict, total=False):
@@ -8357,10 +8374,13 @@ class AdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
 
 class AdCreateJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
+    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    retryAfterSeconds: float
     stage: Literal[
         "media", "campaign", "adset", "creative", "ad", "activation", "other"
     ]
     createdObjects: list[AdCreateJobErrorsItemDetailsCreatedObjectsItem]
+    unconfirmedWrite: ErrorErrorDetailsOption9UnconfirmedWrite | None
 
 
 class AdCreateJobErrorsItem(TypedDict, total=False):
@@ -8381,6 +8401,7 @@ class AdCreateJob(TypedDict, total=False):
 class AdSetListItemBudgetOption1(TypedDict, total=False):
     amount: float
     type: Literal["daily", "lifetime"]
+    pacing: str
 
 
 class AdSetListItemLearningOption1(TypedDict, total=False):
@@ -8713,6 +8734,13 @@ class ManagedAdAccountPagePageConnectionLinkedinApproval(TypedDict, total=False)
     instructions: Required[str]
 
 
+class ManagedAdAccountPagePageConnectionIdentityApproval(TypedDict, total=False):
+    type: Required[Literal["connect_account", "approve_account", "wait"]]
+    handle: Required[str | None]
+    instructions: Required[str]
+    url: Required[str | None]
+
+
 class ManagedAdAccountPagePageConnection(TypedDict, total=False):
     status: Required[Literal["none", "pending", "approved", "failed"]]
     pageId: Required[str | None]
@@ -8733,6 +8761,7 @@ class ManagedAdAccountPagePageConnection(TypedDict, total=False):
     checkedAt: Required[str | None]
     pickedAutomatically: Required[bool]
     linkedinApproval: ManagedAdAccountPagePageConnectionLinkedinApproval
+    identityApproval: ManagedAdAccountPagePageConnectionIdentityApproval
 
 
 class ManagedAdAccountPageCandidatesItem(TypedDict, total=False):
@@ -8818,6 +8847,7 @@ class ManagedAdAccount(TypedDict, total=False):
             "linkedinads",
             "pinterestads",
             "snapchatads",
+            "tiktokads",
         ]
     ]
     platformAdAccountId: Required[str | None]
@@ -8928,6 +8958,16 @@ class LiveAdSet(TypedDict, total=False):
     adSchedule: JsonValue
     regionalRegulatedCategories: list[str] | None
     regionalRegulationIdentities: dict[str, str] | None
+
+
+class AdAccountCharge(TypedDict, total=False):
+    type: Required[
+        Literal["charge", "funding", "refund", "chargeback", "chargeback_reversal"]
+    ]
+    occurredAt: Required[str]
+    amount: Required[float | None]
+    currency: Required[str | None]
+    transactionId: Required[str | None]
 
 
 class AdPresetWelcomeMessage(TypedDict, total=False):
@@ -9690,7 +9730,7 @@ class CreativeTestJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["creative_test_create"]]
     result: Required[CreativeTestJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[AdCreateJobErrorsItem]]
 
 
 class AdAccountCreativeTestCellsItem(TypedDict, total=False):
@@ -10017,13 +10057,25 @@ class AdCopyJobResultOption1(TypedDict, total=False):
     discovery: Required[Literal["triggered", "skipped", "failed"]]
 
 
+class AdCopyJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    retryAfterSeconds: float
+
+
+class AdCopyJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: AdCopyJobErrorsItemDetails
+
+
 class AdCopyJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["queued", "running", "succeeded", "failed"]]
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["ad_duplicate"]]
     result: Required[AdCopyJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[AdCopyJobErrorsItem]]
 
 
 class AdSetCopyJobResultOption1(TypedDict, total=False):
@@ -10039,7 +10091,7 @@ class AdSetCopyJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["ad_set_duplicate"]]
     result: Required[AdSetCopyJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[AdCopyJobErrorsItem]]
 
 
 class CampaignStatusChangeJobResultOption1Totals(TypedDict, total=False):
@@ -10070,7 +10122,7 @@ class CampaignStatusChangeJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["campaign_bulk_status"]]
     result: Required[CampaignStatusChangeJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[AdCopyJobErrorsItem]]
 
 
 class CampaignCopyJobResultOption1(TypedDict, total=False):
@@ -10088,7 +10140,7 @@ class CampaignCopyJob(TypedDict, total=False):
     progress: Required[AccountDisconnectJobProgress]
     type: Required[Literal["campaign_duplicate"]]
     result: Required[CampaignCopyJobResultOption1 | None]
-    errors: Required[list[AccountDisconnectJobErrorsItem]]
+    errors: Required[list[AdCopyJobErrorsItem]]
 
 
 class AdAudienceListItem(TypedDict, total=False):
@@ -14869,6 +14921,7 @@ class CommentUpdatedWebhookData(TypedDict, total=False):
     change: Required[Literal["edited", "hidden", "unhidden"]]
     post: Required[CommentUpdatedWebhookDataPost]
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Comment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
@@ -14886,6 +14939,7 @@ class CommentUpdatedWebhook(TypedDict, total=False):
 class CommentDeletedWebhookData(TypedDict, total=False):
     post: Required[CommentUpdatedWebhookDataPost]
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[DeletedComment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
@@ -14924,6 +14978,7 @@ class CommentReceivedWebhookData(TypedDict, total=False):
     isLive: Literal[True]
     ad: CommentReceivedWebhookDataAd
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Comment | CommentUpdatedWebhookDataObjectOption2]
     legId: str
 
@@ -15012,6 +15067,7 @@ class MentionReceivedWebhookDataObjectOption2(TypedDict, total=False):
 
 class MentionReceivedWebhookData(TypedDict, total=False):
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[StoredMention | MentionReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17337,10 +17393,12 @@ class MessageReceivedWebhookDataObjectOption2(TypedDict, total=False):
 class MessageReceivedWebhookData(TypedDict, total=False):
     zernioMessageId: Required[str]
     conversation: Required[MessageEventConversation]
+    sender: Required[MessageEventSender]
     attribution: Required[MessageSendAttribution]
     workflowTap: WorkflowButtonTap
     metadata: dict[str, JsonValue]
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17360,6 +17418,25 @@ class MessageEventConversation(TypedDict, total=False):
     platformConversationId: Required[str]
     participantId: Required[str | None]
     contactId: Required[str | None]
+
+
+class MessageEventSender(TypedDict, total=False):
+    id: Required[str]
+    name: Required[str | None]
+    username: str
+    picture: str
+    phoneNumber: str
+    businessScopedUserId: str
+    parentBusinessScopedUserId: str
+    whatsappUsername: str
+    instagramProfile: MessageSenderInstagramProfile
+
+
+class MessageSenderInstagramProfile(TypedDict, total=False):
+    isFollower: Required[bool | None]
+    isFollowing: Required[bool | None]
+    followerCount: Required[float | None]
+    isVerified: Required[bool | None]
 
 
 class MessageSendAttribution(TypedDict, total=False):
@@ -17473,11 +17550,13 @@ class Message(TypedDict, total=False):
 class MessageSentWebhookData(TypedDict, total=False):
     zernioMessageId: Required[str]
     conversation: Required[MessageEventConversation]
+    sender: Required[MessageEventSender]
     attribution: Required[MessageSendAttribution]
     metadata: dict[str, JsonValue]
     pricing: JsonValue
     billingConversation: JsonValue
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17498,6 +17577,7 @@ class MessageDeliveredWebhookData(TypedDict, total=False):
     pricing: JsonValue
     billingConversation: JsonValue
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17529,6 +17609,7 @@ class MessagePlayedWebhookData(TypedDict, total=False):
     pricing: JsonValue
     billingConversation: JsonValue
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17548,6 +17629,7 @@ class MessageHeldWebhookData(TypedDict, total=False):
     conversation: Required[MessageEventConversation]
     heldAt: Required[str]
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -17576,6 +17658,7 @@ class MessageEditedWebhookData(TypedDict, total=False):
     zernioMessageId: Required[str]
     conversation: Required[MessageEventConversation]
     profile: AdStatusChangedWebhookDataProfile
+    account: WebhookEventAccount
     object: Required[Message | MessageReceivedWebhookDataObjectOption2]
     legId: str
 
@@ -20954,6 +21037,13 @@ class Feedback(TypedDict, total=False):
     duplicate: Required[bool]
 
 
+class FeedbackStatus(TypedDict, total=False):
+    id: Required[str]
+    status: Required[
+        Literal["received", "planned", "in_progress", "completed", "declined"]
+    ]
+
+
 class ConnectedApp(TypedDict, total=False):
     id: Required[str]
     name: Required[str]
@@ -22697,13 +22787,25 @@ class FinishedAdCopyJobResultOption1(TypedDict, total=False):
     discovery: Required[Literal["triggered", "skipped", "failed"]]
 
 
+class FinishedAdCopyJobErrorsItemDetails(TypedDict, total=False):
+    platformError: dict[str, JsonValue]
+    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    retryAfterSeconds: float
+
+
+class FinishedAdCopyJobErrorsItem(TypedDict, total=False):
+    code: Required[str]
+    message: Required[str]
+    details: FinishedAdCopyJobErrorsItemDetails
+
+
 class FinishedAdCopyJob(TypedDict, total=False):
     id: Required[str]
     status: Required[Literal["succeeded", "failed"]]
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["ad_duplicate"]]
     result: Required[FinishedAdCopyJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedAdCopyJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -22721,7 +22823,7 @@ class FinishedAdSetCopyJob(TypedDict, total=False):
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["ad_set_duplicate"]]
     result: Required[FinishedAdSetCopyJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedAdCopyJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -22741,7 +22843,7 @@ class FinishedCampaignCopyJob(TypedDict, total=False):
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["campaign_duplicate"]]
     result: Required[FinishedCampaignCopyJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedAdCopyJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -22774,7 +22876,7 @@ class FinishedCampaignStatusChangeJob(TypedDict, total=False):
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["campaign_bulk_status"]]
     result: Required[FinishedCampaignStatusChangeJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedAdCopyJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -23071,6 +23173,8 @@ class FinishedMetricReportJob(TypedDict, total=False):
 class FinishedAdCreateJobResultOption1AdsItem(TypedDict, total=False):
     adId: Required[str]
     platformAdId: Required[str | None]
+    name: str | None
+    platformCampaignStatus: str | None
 
 
 class FinishedAdCreateJobResultOption1ManagedReview(TypedDict, total=False):
@@ -23094,12 +23198,22 @@ class FinishedAdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=Fa
     cleanup: Required[Literal["deleted", "left_behind", "kept"]]
 
 
+class FinishedAdCreateJobErrorsItemDetailsUnconfirmedWriteOption1(
+    TypedDict, total=False
+):
+    type: Required[Literal["campaign", "adset", "creative", "ad", "video", "image"]]
+    parentId: Required[str]
+
+
 class FinishedAdCreateJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
+    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    retryAfterSeconds: float
     stage: Literal[
         "media", "campaign", "adset", "creative", "ad", "activation", "other"
     ]
     createdObjects: list[FinishedAdCreateJobErrorsItemDetailsCreatedObjectsItem]
+    unconfirmedWrite: FinishedAdCreateJobErrorsItemDetailsUnconfirmedWriteOption1 | None
 
 
 class FinishedAdCreateJobErrorsItem(TypedDict, total=False):
@@ -23562,7 +23676,7 @@ class FinishedCreativeTestJob(TypedDict, total=False):
     progress: Required[FinishedExternalPostsSyncJobProgress]
     type: Required[Literal["creative_test_create"]]
     result: Required[FinishedCreativeTestJobResultOption1 | None]
-    errors: Required[list[FinishedExternalPostsSyncJobErrorsItem]]
+    errors: Required[list[FinishedAdCreateJobErrorsItem]]
     resultTruncated: Required[bool]
     resultSummary: Required[dict[str, float | bool] | None]
 
@@ -23690,6 +23804,7 @@ class TiktokPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23719,6 +23834,7 @@ class InstagramPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23776,6 +23892,7 @@ class FacebookPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23826,6 +23943,7 @@ class YoutubePostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23873,6 +23991,7 @@ class LinkedinPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23902,6 +24021,7 @@ class TwitterPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23931,6 +24051,7 @@ class ThreadsPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23960,6 +24081,7 @@ class PinterestPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -23989,6 +24111,7 @@ class RedditPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24018,6 +24141,7 @@ class BlueskyPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24047,6 +24171,7 @@ class GooglebusinessPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24076,6 +24201,7 @@ class TelegramPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24105,6 +24231,7 @@ class SnapchatPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24134,6 +24261,7 @@ class WhatsappPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24163,6 +24291,7 @@ class DiscordPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -24192,6 +24321,7 @@ class SlackPostLeg(TypedDict, total=False):
     publishedAt: Required[str | None]
     platformPostId: Required[str | None]
     platformPostUrl: Required[str | None]
+    publicPostUnconfirmed: bool
     customContent: Required[str | None]
     customMedia: Required[list[PostMediaItem]]
     error: Required[TiktokPostLegErrorOption1 | None]
@@ -26663,6 +26793,14 @@ class CreateConnectionBodyOption25(TypedDict, total=False):
 
 
 class CreateConnectionBodyOption26(TypedDict, total=False):
+    platform: Required[Literal["mintegralads"]]
+    profileId: str
+    accessKey: Required[str]
+    apiKey: Required[str]
+    name: str
+
+
+class CreateConnectionBodyOption27(TypedDict, total=False):
     platform: Required[
         Literal[
             "tiktok",
@@ -26712,7 +26850,7 @@ class CreateConnectionBodyOption26(TypedDict, total=False):
     phoneHandoff: bool
 
 
-class CreateConnectionBodyOption27(TypedDict, total=False):
+class CreateConnectionBodyOption28(TypedDict, total=False):
     platform: Required[Literal["bluesky"]]
     profileId: str
     reconnectAccountId: str
@@ -26727,14 +26865,14 @@ class CreateConnectionBodyOption27(TypedDict, total=False):
     phoneHandoff: bool
 
 
-class CreateConnectionBodyOption28(TypedDict, total=False):
+class CreateConnectionBodyOption29(TypedDict, total=False):
     platform: Required[Literal["telegram"]]
     profileId: str
     chatId: str
     purpose: Literal["notifications"]
 
 
-class CreateConnectionBodyOption29(TypedDict, total=False):
+class CreateConnectionBodyOption30(TypedDict, total=False):
     platform: Required[Literal["discord"]]
     profileId: str
     reconnectAccountId: str
@@ -26764,7 +26902,7 @@ class CreateConnectionBodyOption29(TypedDict, total=False):
     fromAccountId: str
 
 
-class CreateConnectionBodyOption30(TypedDict, total=False):
+class CreateConnectionBodyOption31(TypedDict, total=False):
     platform: Required[Literal["googlebusiness"]]
     profileId: str
     reconnectAccountId: str
@@ -26805,7 +26943,7 @@ class CreateConnectionBodyOption30(TypedDict, total=False):
     allowNoLocation: bool
 
 
-class CreateConnectionBodyOption31(TypedDict, total=False):
+class CreateConnectionBodyOption32(TypedDict, total=False):
     platform: Required[Literal["facebook"]]
     profileId: str
     reconnectAccountId: str
@@ -26844,7 +26982,7 @@ class CreateConnectionBodyOption31(TypedDict, total=False):
     pageId: str
 
 
-class CreateConnectionBodyOption32(TypedDict, total=False):
+class CreateConnectionBodyOption33(TypedDict, total=False):
     platform: Required[Literal["google", "microsoft"]]
     profileId: str
     reconnectAccountId: str
@@ -26885,7 +27023,7 @@ class CreateConnectionBodyOption32(TypedDict, total=False):
     loginHint: str
 
 
-class CreateConnectionBodyOption33BusinessPrefill(TypedDict, total=False):
+class CreateConnectionBodyOption34BusinessPrefill(TypedDict, total=False):
     name: Required[str]
     email: Required[str]
     website: Required[str]
@@ -26893,7 +27031,7 @@ class CreateConnectionBodyOption33BusinessPrefill(TypedDict, total=False):
     phone: str
 
 
-class CreateConnectionBodyOption33(TypedDict, total=False):
+class CreateConnectionBodyOption34(TypedDict, total=False):
     platform: Required[Literal["whatsapp"]]
     profileId: str
     reconnectAccountId: str
@@ -26911,7 +27049,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     onboarding: Literal["api", "business_app"]
     signup: Literal["hosted"]
     language: Literal["en", "es", "pt-BR"]
-    businessPrefill: CreateConnectionBodyOption33BusinessPrefill
+    businessPrefill: CreateConnectionBodyOption34BusinessPrefill
     welcome: bool
     brandName: str
     primaryColor: str
@@ -26919,7 +27057,7 @@ class CreateConnectionBodyOption33(TypedDict, total=False):
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
 
 
-class CreateConnectionBodyOption34(TypedDict, total=False):
+class CreateConnectionBodyOption35(TypedDict, total=False):
     platform: Required[Literal["instagram"]]
     profileId: str
     reconnectAccountId: str
@@ -26958,7 +27096,7 @@ class CreateConnectionBodyOption34(TypedDict, total=False):
     forceReauth: bool
 
 
-class CreateConnectionBodyOption35(TypedDict, total=False):
+class CreateConnectionBodyOption36(TypedDict, total=False):
     platform: Required[Literal["slack"]]
     profileId: str
     reconnectAccountId: str
@@ -26989,7 +27127,7 @@ class CreateConnectionBodyOption35(TypedDict, total=False):
     purpose: Literal["notifications"]
 
 
-class CreateConnectionBodyOption36(TypedDict, total=False):
+class CreateConnectionBodyOption37(TypedDict, total=False):
     platform: Required[
         Literal[
             "googleanalytics",
@@ -27019,7 +27157,7 @@ class CreateConnectionBodyOption36(TypedDict, total=False):
     welcomeTheme: UpdateConnectionSettingsBodyWelcomeScreenTheme
 
 
-class CreateConnectionBodyOption37(TypedDict, total=False):
+class CreateConnectionBodyOption38(TypedDict, total=False):
     platform: Required[Literal["wordpress"]]
     profileId: str
     reconnectAccountId: str
@@ -27029,7 +27167,7 @@ class CreateConnectionBodyOption37(TypedDict, total=False):
     applicationPassword: str
 
 
-class CreateConnectionBodyOption38(TypedDict, total=False):
+class CreateConnectionBodyOption39(TypedDict, total=False):
     platform: Required[Literal["webflow"]]
     profileId: str
     reconnectAccountId: str
@@ -27037,7 +27175,7 @@ class CreateConnectionBodyOption38(TypedDict, total=False):
     siteToken: str
 
 
-class CreateConnectionBodyOption39(TypedDict, total=False):
+class CreateConnectionBodyOption40(TypedDict, total=False):
     platform: Required[Literal["shopify"]]
     profileId: str
     shop: Required[str]
@@ -27045,7 +27183,7 @@ class CreateConnectionBodyOption39(TypedDict, total=False):
     redirectUrl: str
 
 
-class CreateConnectionBodyOption40(TypedDict, total=False):
+class CreateConnectionBodyOption41(TypedDict, total=False):
     platform: Required[Literal["wechat"]]
     profileId: str
     reconnectAccountId: str
@@ -27056,7 +27194,7 @@ class CreateConnectionBodyOption40(TypedDict, total=False):
     displayName: str
 
 
-class CreateConnectionBodyOption41(TypedDict, total=False):
+class CreateConnectionBodyOption42(TypedDict, total=False):
     platform: Required[Literal["email"]]
     profileId: str
     reconnectAccountId: str
@@ -27065,7 +27203,7 @@ class CreateConnectionBodyOption41(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption42(TypedDict, total=False):
+class CreateConnectionBodyOption43(TypedDict, total=False):
     platform: Required[Literal["linkedinads", "pinterestads"]]
     profileId: str
     accountId: str
@@ -27083,7 +27221,7 @@ class CreateConnectionBodyOption42(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption43(TypedDict, total=False):
+class CreateConnectionBodyOption44(TypedDict, total=False):
     platform: Required[Literal["metaads"]]
     profileId: str
     accountId: str
@@ -27106,7 +27244,7 @@ class CreateConnectionBodyOption43(TypedDict, total=False):
     permissionLevel: Literal["full", "advertise"]
 
 
-class CreateConnectionBodyOption44(TypedDict, total=False):
+class CreateConnectionBodyOption45(TypedDict, total=False):
     platform: Required[Literal["tiktokads"]]
     profileId: str
     redirectUrl: str
@@ -27122,7 +27260,7 @@ class CreateConnectionBodyOption44(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption45(TypedDict, total=False):
+class CreateConnectionBodyOption46(TypedDict, total=False):
     platform: Required[Literal["xads"]]
     profileId: str
     redirectUrl: str
@@ -27138,7 +27276,7 @@ class CreateConnectionBodyOption45(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption46(TypedDict, total=False):
+class CreateConnectionBodyOption47(TypedDict, total=False):
     platform: Required[Literal["googleads"]]
     profileId: str
     redirectUrl: str
@@ -27153,7 +27291,7 @@ class CreateConnectionBodyOption46(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption47(TypedDict, total=False):
+class CreateConnectionBodyOption48(TypedDict, total=False):
     platform: Required[Literal["redditads"]]
     profileId: str
     redirectUrl: str
@@ -27167,7 +27305,7 @@ class CreateConnectionBodyOption47(TypedDict, total=False):
     adAccountIds: list[str]
 
 
-class CreateConnectionBodyOption48(TypedDict, total=False):
+class CreateConnectionBodyOption49(TypedDict, total=False):
     platform: Required[Literal["microsoftads"]]
     profileId: str
     redirectUrl: str
@@ -27183,7 +27321,7 @@ class CreateConnectionBodyOption48(TypedDict, total=False):
     access: Literal["ads", "ads_read"]
 
 
-class CreateConnectionBodyOption49(TypedDict, total=False):
+class CreateConnectionBodyOption50(TypedDict, total=False):
     platform: Required[Literal["snapchatads"]]
     profileId: str
     redirectUrl: str
@@ -27201,7 +27339,7 @@ class CreateConnectionBodyOption49(TypedDict, total=False):
     name: str
 
 
-class CreateConnectionBodyOption50(TypedDict, total=False):
+class CreateConnectionBodyOption51(TypedDict, total=False):
     platform: Required[Literal["appleads"]]
     profileId: str
     redirectUrl: str
@@ -28954,6 +29092,7 @@ class OpenManagedAdAccountBody(TypedDict, total=False):
             "linkedinads",
             "pinterestads",
             "snapchatads",
+            "tiktokads",
         ]
     ]
     profileId: str
@@ -29020,6 +29159,7 @@ class CreateManagedAdsOnboardingBody(TypedDict, total=False):
             "linkedinads",
             "pinterestads",
             "snapchatads",
+            "tiktokads",
         ]
     ]
     timeZone: Required[str]
@@ -29115,6 +29255,7 @@ class ListAdAccountsQuery(TypedDict, total=False):
         "snapchat",
         "taboola",
         "apple",
+        "mintegral",
     ]
     adAccountId: str
     include: str
@@ -29216,6 +29357,7 @@ class ListAdAccountAdsQuery(TypedDict, total=False):
         "snapchat",
         "taboola",
         "apple",
+        "mintegral",
     ]
     campaignId: str
     adSetId: str
@@ -29362,6 +29504,7 @@ class ListAdAccountAdSetsQuery(TypedDict, total=False):
         "snapchat",
         "taboola",
         "apple",
+        "mintegral",
     ]
     campaignId: str
     adSetId: str
@@ -30442,6 +30585,19 @@ class ListAdAccountActivityQuery(TypedDict, total=False):
     objectId: str
 
 
+class ListAdAccountChargesQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    connectionId: str
+    since: str
+    until: str
+
+
+class ListAdAccountChargesResponse(TypedDict, total=False):
+    data: Required[list[AdAccountCharge]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
 class ListAdAccountValueRuleSetsQuery(TypedDict, total=False):
     limit: int
     cursor: str
@@ -30790,6 +30946,7 @@ class GetAdAccountHealthResponse(TypedDict, total=False):
     ready: Required[bool]
     blockers: Required[list[GetAdAccountHealthResponseBlockersItem]]
     checks: Required[list[GetAdAccountHealthResponseChecksItem]]
+    politicalAdsPageAuthorized: bool | None
     checkedAt: Required[str]
 
 
@@ -31597,6 +31754,7 @@ class ListAdAccountCampaignsQuery(TypedDict, total=False):
         "snapchat",
         "taboola",
         "apple",
+        "mintegral",
     ]
     campaignId: str
     adSetId: str
@@ -32135,6 +32293,7 @@ class GetAdAccountMetricsQuery(TypedDict, total=False):
         "snapchat",
         "taboola",
         "apple",
+        "mintegral",
     ]
     breakdowns: str
     connectionId: str
@@ -42523,8 +42682,9 @@ class ShareTrackingTagBody(TypedDict, total=False):
 
 
 class InstallTrackingTagBody(TypedDict, total=False):
-    adAccountId: Required[str]
+    adAccountId: str
     connectionId: str
+    accountId: str
     storeAccountId: Required[str]
     sidebarId: str
     verifyHomepage: bool
@@ -42569,6 +42729,12 @@ class InstallTrackingTagResponse(TypedDict, total=False):
     replacedTagId: Required[str | None]
     tags: Required[list[InstallTrackingTagResponseTagsOption1Item] | None]
     details: Required[InstallTrackingTagResponseDetails]
+
+
+class GetTrackingTagInstallQuery(TypedDict, total=False):
+    adAccountId: str
+    connectionId: str
+    accountId: str
 
 
 ConnectionRefusedOption: TypeAlias = ErrorErrorDetailsOption12FailedItem
@@ -43435,6 +43601,7 @@ CreateConnectionBody: TypeAlias = (
     | CreateConnectionBodyOption48
     | CreateConnectionBodyOption49
     | CreateConnectionBodyOption50
+    | CreateConnectionBodyOption51
 )
 CreateConnectionResponse: TypeAlias = Connection
 GetWhatsAppSdkConfigResponse: TypeAlias = WhatsAppSdkConfig
@@ -43918,6 +44085,7 @@ ListAdAccountLiveAdSetsQuery: TypeAlias = ListAdAccountLiveCampaignsQuery
 ListAdAccountLiveAdSetsItem: TypeAlias = LiveAdSet
 ListAdAccountActivityResponse: TypeAlias = ListAdAccountCreativesResponse
 ListAdAccountActivityItem: TypeAlias = JsonValue
+ListAdAccountChargesItem: TypeAlias = AdAccountCharge
 ListAdAccountValueRuleSetsItem: TypeAlias = ListAdAccountValueRuleSetsResponseDataItem
 CreateAdAccountValueRuleSetQuery: TypeAlias = CreateAdAccountAdQuery
 CreateAdAccountValueRuleSetResponse: TypeAlias = (
@@ -45001,6 +45169,7 @@ GetBillingDetailsResponse: TypeAlias = BillingDetails
 UpdateBillingDetailsResponse: TypeAlias = BillingDetails
 GetBillingInvoiceReceiptResponse: TypeAlias = BillingInvoiceReceipt
 CreateFeedbackResponse: TypeAlias = Feedback
+GetFeedbackResponse: TypeAlias = FeedbackStatus
 DeleteConnectedAppResponse: TypeAlias = RevokedConnectedApp
 ListSupportRunsItem: TypeAlias = SupportRun
 CreateSupportRunResponse: TypeAlias = StartedSupportRunJob
@@ -45234,9 +45403,8 @@ RemoveTrackingTagUserQuery: TypeAlias = GetTrackingDestinationQuery
 ListTrackingTagSharedAccountsQuery: TypeAlias = GetTrackingDestinationQuery
 ShareTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
 UnshareTrackingTagQuery: TypeAlias = GetTrackingDestinationQuery
-GetTrackingTagInstallQuery: TypeAlias = GetTrackingDestinationQuery
 GetTrackingTagInstallResponse: TypeAlias = InstallTrackingTagResponse
-RemoveTrackingTagInstallQuery: TypeAlias = GetTrackingDestinationQuery
+RemoveTrackingTagInstallQuery: TypeAlias = GetTrackingTagInstallQuery
 RemoveTrackingTagInstallResponse: TypeAlias = InstallTrackingTagResponse
 ProfilePayoutCardSetup: TypeAlias = EmbeddedPayoutCardSetup | HostedPayoutCardSetup
 SetupProfilePayoutCardResponse: TypeAlias = ProfilePayoutCardSetup
@@ -45437,6 +45605,7 @@ __all__ = [
     "AdAccountBoostRequestTargetingLocations",
     "AdAccountBoostRequestTracking",
     "AdAccountCampaignRequest",
+    "AdAccountCharge",
     "AdAccountCreativeTest",
     "AdAccountCreativeTestCellsItem",
     "AdAccountCreativeTestRequest",
@@ -45501,6 +45670,8 @@ __all__ = [
     "AdChangeSummaryTargetOption1",
     "AdChangeTargetOption1",
     "AdCopyJob",
+    "AdCopyJobErrorsItem",
+    "AdCopyJobErrorsItemDetails",
     "AdCopyJobResultOption1",
     "AdCreateJob",
     "AdCreateJobErrorsItem",
@@ -46831,8 +47002,8 @@ __all__ = [
     "CreateConnectionBodyOption31",
     "CreateConnectionBodyOption32",
     "CreateConnectionBodyOption33",
-    "CreateConnectionBodyOption33BusinessPrefill",
     "CreateConnectionBodyOption34",
+    "CreateConnectionBodyOption34BusinessPrefill",
     "CreateConnectionBodyOption35",
     "CreateConnectionBodyOption36",
     "CreateConnectionBodyOption37",
@@ -46851,6 +47022,7 @@ __all__ = [
     "CreateConnectionBodyOption49",
     "CreateConnectionBodyOption5",
     "CreateConnectionBodyOption50",
+    "CreateConnectionBodyOption51",
     "CreateConnectionBodyOption6",
     "CreateConnectionBodyOption7",
     "CreateConnectionBodyOption8",
@@ -47784,6 +47956,7 @@ __all__ = [
     "FacebookPostEditOptions",
     "FacebookPostLeg",
     "Feedback",
+    "FeedbackStatus",
     "FetchGoogleBusinessVerificationOptionsBody",
     "FetchGoogleBusinessVerificationOptionsResponse",
     "File",
@@ -47811,11 +47984,14 @@ __all__ = [
     "FinishedAdChangeConfirmationsJobResultOption1",
     "FinishedAdChangeConfirmationsJobResultOption1DataItem",
     "FinishedAdCopyJob",
+    "FinishedAdCopyJobErrorsItem",
+    "FinishedAdCopyJobErrorsItemDetails",
     "FinishedAdCopyJobResultOption1",
     "FinishedAdCreateJob",
     "FinishedAdCreateJobErrorsItem",
     "FinishedAdCreateJobErrorsItemDetails",
     "FinishedAdCreateJobErrorsItemDetailsCreatedObjectsItem",
+    "FinishedAdCreateJobErrorsItemDetailsUnconfirmedWriteOption1",
     "FinishedAdCreateJobResultOption1",
     "FinishedAdCreateJobResultOption1AdsItem",
     "FinishedAdCreateJobResultOption1ManagedReview",
@@ -48225,6 +48401,7 @@ __all__ = [
     "GetEventsSurveyAnswersResponse",
     "GetEventsSurveyAnswersResponseMeta",
     "GetEventsSurveyAnswersResponseMetaOtherOption1",
+    "GetFeedbackResponse",
     "GetFileQuery",
     "GetFileResponse",
     "GetForwardingRuleResponse",
@@ -48792,6 +48969,9 @@ __all__ = [
     "ListAdAccountCampaignsResponseMeta",
     "ListAdAccountCampaignsResponseMetaPreviousRange",
     "ListAdAccountCampaignsResponseMetaResultMetricsItem",
+    "ListAdAccountChargesItem",
+    "ListAdAccountChargesQuery",
+    "ListAdAccountChargesResponse",
     "ListAdAccountConversionActionsItem",
     "ListAdAccountConversionActionsQuery",
     "ListAdAccountConversionActionsResponse",
@@ -49540,6 +49720,7 @@ __all__ = [
     "ManagedAdAccountPageCandidatesItem",
     "ManagedAdAccountPageConnection",
     "ManagedAdAccountPagePageConnection",
+    "ManagedAdAccountPagePageConnectionIdentityApproval",
     "ManagedAdAccountPagePageConnectionLinkedinApproval",
     "ManagedAdAccountResource",
     "ManagedAdAccountStopDeliveryJob",
@@ -49681,6 +49862,7 @@ __all__ = [
     "MessageEditedWebhook",
     "MessageEditedWebhookData",
     "MessageEventConversation",
+    "MessageEventSender",
     "MessageFailedWebhook",
     "MessageHeldWebhook",
     "MessageHeldWebhookData",
@@ -49698,6 +49880,7 @@ __all__ = [
     "MessageReceivedWebhookDataObjectOption2",
     "MessageSearchHit",
     "MessageSendAttribution",
+    "MessageSenderInstagramProfile",
     "MessageSentWebhook",
     "MessageSentWebhookData",
     "MessageStoryReply",
@@ -51176,6 +51359,7 @@ __all__ = [
     "WebhookDeliveryBreakdown",
     "WebhookDeliveryBucket",
     "WebhookDeliveryStats",
+    "WebhookEventAccount",
     "WebhookSubscription",
     "WebhookSubscriptionOption1",
     "WebhookSubscriptionOption2",

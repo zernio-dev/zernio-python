@@ -1357,6 +1357,9 @@ OPERATIONS: dict[str, OperationSpec] = {
     "listAdAccountActivity": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/activity", cursor="query"
     ),
+    "listAdAccountCharges": OperationSpec(
+        method="GET", path="/ad-accounts/{adAccountId}/charges", cursor="query"
+    ),
     "listAdAccountValueRuleSets": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/value-rule-sets", cursor="query"
     ),
@@ -3975,6 +3978,7 @@ OPERATIONS: dict[str, OperationSpec] = {
         method="GET", path="/billing/invoices/{invoiceId}/receipt"
     ),
     "createFeedback": OperationSpec(method="POST", path="/feedback"),
+    "getFeedback": OperationSpec(method="GET", path="/feedback/{feedbackId}"),
     "listConnectedApps": OperationSpec(method="GET", path="/connected-apps"),
     "deleteConnectedApp": OperationSpec(
         method="DELETE", path="/connected-apps/{clientId}"

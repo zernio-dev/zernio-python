@@ -32103,7 +32103,7 @@ class Budget1(BaseModel):
     """
     pacing: str | None = None
     """
-    LinkedIn only. The campaign's `pacingStrategy`: how fast LinkedIn may spend the budget. Typically LINEAR or ACCELERATED; the list is open.
+    LinkedIn only. The campaign's `pacingStrategy`: how LinkedIn spreads the budget. `LIFETIME` optimizes delivery over the campaign's whole run. Absent when LinkedIn reports none; the list is open.
     """
 
 
@@ -32626,7 +32626,7 @@ class Budget2(BaseModel):
     """
     pacing: str | None = None
     """
-    LinkedIn only. The campaign's `pacingStrategy`: how fast LinkedIn may spend the budget. Typically LINEAR or ACCELERATED; the list is open.
+    LinkedIn only. The campaign's `pacingStrategy`: how LinkedIn spreads the budget. `LIFETIME` optimizes delivery over the campaign's whole run. Absent when LinkedIn reports none; the list is open.
     """
 
 
@@ -35604,7 +35604,7 @@ class Trigger6(BaseModel):
     """
     platformPostId: str | None = None
     """
-    The platform post or story it answers, or the Meta ad id when targetType is ad. Null answers every one. One active automation per post.
+    The platform post or story it answers, or the Meta ad id when targetType is ad. With platformPostId and postId both null, it answers every one on the account. Null with a postId: it answers nothing until that post publishes. One active automation per post.
     """
     targetType: TargetType = "post"
     """
@@ -42131,12 +42131,13 @@ class State3(str, Enum):
 
 class WaitingFor(Enum):
     """
-    While `requested`: `enrollment` (the workspace's application is not approved yet), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.
+    While `requested`: `enrollment` (the workspace's application is not approved yet), `funding` (add the amount in `message` to open the saved request), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.
     """
 
     ENROLLMENT = "enrollment"
     CAPACITY = "capacity"
     PROVISIONING = "provisioning"
+    FUNDING = "funding"
     NONE_TYPE_NONE = None
 
 
@@ -42151,7 +42152,7 @@ class ManagedAdAccountState(BaseModel):
     """
     waitingFor: WaitingFor
     """
-    While `requested`: `enrollment` (the workspace's application is not approved yet), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.
+    While `requested`: `enrollment` (the workspace's application is not approved yet), `funding` (add the amount in `message` to open the saved request), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.
     """
     reason: str | None = None
     """
@@ -42529,12 +42530,13 @@ class Conversions(BaseModel):
 
 class WaitingFor2(str, Enum):
     """
-    `enrollment`: the workspace's application is not approved yet. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.
+    `enrollment`: the workspace's application is not approved yet. `funding`: the request is saved. Add the amount in `message` to open the account automatically. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.
     """
 
     ENROLLMENT = "enrollment"
     CAPACITY = "capacity"
     PROVISIONING = "provisioning"
+    FUNDING = "funding"
 
 
 class Enrollment1(BaseModel):
@@ -42569,7 +42571,7 @@ class OpenedManagedAdAccount(BaseModel):
     """
     waitingFor: WaitingFor2 | None = None
     """
-    `enrollment`: the workspace's application is not approved yet. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.
+    `enrollment`: the workspace's application is not approved yet. `funding`: the request is saved. Add the amount in `message` to open the account automatically. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.
     """
     takingLonger: bool | None = None
     """
@@ -46675,7 +46677,7 @@ class Trigger2(BaseModel):
     """
     platformPostId: str | None = None
     """
-    The platform post or story it answers, or the Meta ad id when targetType is ad. Null answers every one. One active automation per post.
+    The platform post or story it answers, or the Meta ad id when targetType is ad. With platformPostId and postId both null, it answers every one on the account. Null with a postId: it answers nothing until that post publishes. One active automation per post.
     """
     targetType: TargetType = "post"
     """

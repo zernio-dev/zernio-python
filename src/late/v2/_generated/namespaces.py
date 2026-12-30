@@ -2773,7 +2773,7 @@ class TrackingNamespace:
         *,
         tag_id: str,
         store_account_id: str,
-        query: t.GetTrackingTagInstallQuery,
+        query: t.GetTrackingTagInstallQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.GetTrackingTagInstallResponse:
         return cast(
@@ -2791,7 +2791,7 @@ class TrackingNamespace:
         *,
         tag_id: str,
         store_account_id: str,
-        query: t.GetTrackingTagInstallQuery,
+        query: t.GetTrackingTagInstallQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.GetTrackingTagInstallResponse:
         return cast(
@@ -2809,7 +2809,7 @@ class TrackingNamespace:
         *,
         tag_id: str,
         store_account_id: str,
-        query: t.RemoveTrackingTagInstallQuery,
+        query: t.RemoveTrackingTagInstallQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.RemoveTrackingTagInstallResponse:
         return cast(
@@ -2827,7 +2827,7 @@ class TrackingNamespace:
         *,
         tag_id: str,
         store_account_id: str,
-        query: t.RemoveTrackingTagInstallQuery,
+        query: t.RemoveTrackingTagInstallQuery | None = None,
         **options: Unpack[CallOptions],
     ) -> t.RemoveTrackingTagInstallResponse:
         return cast(
@@ -18070,6 +18070,74 @@ class AdsNamespace:
             "AsyncIterator[t.ListAdAccountActivityItem]",
             self._transport.apaginate(
                 operation_id="listAdAccountActivity",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_charges(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountChargesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountChargesResponse:
+        return cast(
+            "t.ListAdAccountChargesResponse",
+            self._transport.send(
+                operation_id="listAdAccountCharges",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_ad_account_charges(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountChargesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListAdAccountChargesResponse:
+        return cast(
+            "t.ListAdAccountChargesResponse",
+            await self._transport.asend(
+                operation_id="listAdAccountCharges",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_ad_account_charges_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountChargesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListAdAccountChargesItem]:
+        return cast(
+            "Iterator[t.ListAdAccountChargesItem]",
+            self._transport.paginate(
+                operation_id="listAdAccountCharges",
+                path={"adAccountId": ad_account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_ad_account_charges_all(
+        self,
+        *,
+        ad_account_id: str,
+        query: t.ListAdAccountChargesQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListAdAccountChargesItem]:
+        return cast(
+            "AsyncIterator[t.ListAdAccountChargesItem]",
+            self._transport.apaginate(
+                operation_id="listAdAccountCharges",
                 path={"adAccountId": ad_account_id},
                 query=query,
                 options=options,
@@ -47342,6 +47410,30 @@ class FeedbackNamespace:
             "t.CreateFeedbackResponse",
             await self._transport.asend(
                 operation_id="createFeedback", body=body, options=options
+            ),
+        )
+
+    def get_feedback(
+        self, *, feedback_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetFeedbackResponse:
+        return cast(
+            "t.GetFeedbackResponse",
+            self._transport.send(
+                operation_id="getFeedback",
+                path={"feedbackId": feedback_id},
+                options=options,
+            ),
+        )
+
+    async def aget_feedback(
+        self, *, feedback_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetFeedbackResponse:
+        return cast(
+            "t.GetFeedbackResponse",
+            await self._transport.asend(
+                operation_id="getFeedback",
+                path={"feedbackId": feedback_id},
+                options=options,
             ),
         )
 

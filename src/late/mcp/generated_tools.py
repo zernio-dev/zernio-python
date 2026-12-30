@@ -3357,14 +3357,16 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Open an ad account by Zernio
 
-        \"Create an ad account with Zernio\": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your USD balance. Every call opens another account: send an `Idempotency-Key` to retry one safely.
+        \"Create an ad account with Zernio\": opens a Meta or Google ad account that Zernio owns and pays for, in the profile, funded from your USD balance. Reuse your `Idempotency-Key` for retries.
+
+        For 24 hours after a funding wait, a keyless retry for the same workspace, business, profile, platform and account name returns the same account, even after it opens. Use a new key or a different name to request another account.
 
         Accounts default to `USD`. Workspaces enabled for multi-currency can also open `EUR` or `GBP` accounts (immutable after creation, settled against your USD balance at 0% pass-through using the locked daily ECB reference rate).
 
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
-        - 202 `state: requested`: it opens on its own. `waitingFor` says why: `enrollment` (the business's application, `POST /v1/ads/managed/enrollment`, is not approved yet), `capacity` (the network has no room yet) or `provisioning` (being created, usually minutes). Follow it with `GET /v1/ads/budget` until its ...
+        - 202 `state: requested`: check `waitingFor` for `enrollment` (pending approval), `funding` (add the amount in ...
 
         Platforms (the platform parameter takes): metaads, googleads
 
@@ -10960,6 +10962,10 @@ def register_generated_tools(mcp, _get_client):
         - LinkedIn: ad accounts carry no timezone, so it is read as UTC.
         - Google: the date is used as a whole day in the customer timezone.
                 end_time: Reschedule the copied hierarchy's end, read like `startTime`; a date-only end runs to 23:59:59 local. Defaults to the source's end.
+
+        On LinkedIn each copied campaign keeps the end date of its original. If the original has none, or it is before the copy starts, the copy gets the group's end date, or none if the group has none.
+
+        If the group's end date is before the start too, send `endTime`, otherwise the copy is refused.
                 rename_strategy: Meta's native `rename_strategy` values:
 
         - `DEEP_RENAME`: renames the copied campaign and every copied child (ad sets, ads) with `renamePrefix` / `renameSuffix`.
@@ -17541,7 +17547,7 @@ def register_generated_tools(mcp, _get_client):
         - Meta CDN links are signed and expire: download what you need before each item's `expires_at`.
         - `media` and `destination_urls` are `null` when Meta would not render the snapshot for that ad. `media` is `[]` for a text-only ad, `destination_urls` is `[]` for an ad with no outbound link (lead forms, messages).
         - Every ad is rendered in a browser, so responses take several seconds longer, and `limit` is capped at 25 (`limit` > 25 is a 400).
-        - With a `fields` override, include `ad_snapshot_url` or no row gets `media` or `destination_urls`.
+        - With a `fields` override that leaves out `ad_snapshot_url`, rows carry it anyway: the media is rendered from it.
                 limit: Rows per page, up to 100 on Meta. LinkedIn and `includeMedia=true` accept at most 25 (400 above that).
                 after: paging.after of the previous page."""
         client = _get_client()
@@ -48602,7 +48608,7 @@ def register_generated_tools(mcp, _get_client):
 
             Start a direct message conversation with a user. If a conversation with that recipient already exists, the message is added to the existing thread.
 
-            Supported platforms: X, Bluesky, Reddit, WhatsApp, SMS, Slack, iMessage, and email (Google, Microsoft and IMAP accounts). Other platforms return PLATFORM_NOT_SUPPORTED.
+            Supported platforms: X, Bluesky, Reddit, WhatsApp, SMS, Slack, Google Chat, iMessage, and email (Google, Microsoft and IMAP accounts). Other platforms return PLATFORM_NOT_SUPPORTED.
 
             ### Email (Google, Microsoft, IMAP)
 
@@ -48616,9 +48622,9 @@ def register_generated_tools(mcp, _get_client):
 
             ### iMessage
 
-            Pass the recipient as participantId: a phone number in international format (+15551234567) or an ...
+            Pass the recipient as participantId: a phone number in international format ...
 
-            Platforms: twitter, bluesky, reddit, whatsapp, sms, slack, imessage, google, microsoft, imap
+            Platforms: twitter, bluesky, reddit, whatsapp, sms, slack, googlechat, imessage, google, microsoft, imap
 
             Args:
                 account_id: The account ID to send from (required)
@@ -48627,6 +48633,7 @@ def register_generated_tools(mcp, _get_client):
         - X: the numeric user ID.
         - WhatsApp and SMS: the recipient phone number in international format (digits, country code included).
         - Slack: the workspace member id (e.g. U01ABCDEF).
+        - Google Chat: the person's email address, or their Google Chat user (users/123).
         - iMessage: a phone number in international format with the leading +, or an iMessage email.
                 participant_username: Recipient handle/username, an X or Bluesky handle (with or without @) or a Reddit username (with or without u/). Resolved via lookup. Provide either this or participantId.
                 message: Text content of the message. At least one of message, attachment, or (for WhatsApp) templateName is required. Required when category is set (a Direct Send utility message is a text message). Required on email accounts.
