@@ -172,6 +172,8 @@ async def test_list_social_accounts_hides_ads_and_disabled_and_strips_internal_f
     result = await _call("list_social_accounts")
     accounts = result.structured_content["accounts"]
     assert [a["id"] for a in accounts] == ["acc_tw", "acc_ig", "acc_th"]
+    assert "2 of 3 connected" in result.content[0].text
+    assert "https://zernio.com/dashboard/connections" in result.content[0].text
     assert accounts[1]["status"] == "needs_reconnection"
     dumped = json.dumps(result.structured_content)
     assert (
@@ -857,3 +859,47 @@ async def test_an_api_401_evicts_the_cached_token_so_chatgpt_gets_a_401_and_refr
 )
 def test_media_items_only_type_what_the_extension_proves(url, expected):
     assert media_items_of([url]) == [expected]
+
+
+@respx.mock
+async def test_list_social_accounts_empty_links_to_connections_and_rechecks():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json={"accounts": []})
+    )
+
+    result = await _call("list_social_accounts")
+
+    assert result.structured_content["accounts"] == []
+    text = result.content[0].text
+    assert "https://zernio.com/dashboard/connections" in text
+    assert "list_social_accounts" in text
+
+
+@respx.mock
+async def test_list_social_accounts_empty_page_continues_before_suggesting_setup():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "accounts": [{"_id": "ad", "platform": "metaads"}],
+                "pagination": {"nextCursor": "page2"},
+            },
+        )
+    )
+    result = await _call("list_social_accounts")
+    text = result.content[0].text
+    assert "cursor=page2" in text
+    assert "0 of 0" not in text
+    assert "dashboard/connections" not in text
+    assert result.structured_content["next_cursor"] == "page2"
+
+
+@respx.mock
+async def test_list_social_accounts_empty_last_page_does_not_restart_setup():
+    respx.get(f"{API}/v1/accounts").mock(
+        return_value=httpx.Response(200, json={"accounts": []})
+    )
+    result = await _call("list_social_accounts", cursor="page2")
+    text = result.content[0].text
+    assert "No more" in text
+    assert "dashboard/connections" not in text

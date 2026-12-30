@@ -332,7 +332,9 @@ class ShapedTools:
         )
         accounts = [shape_account(r) for r in rows]
         return accounts_result(
-            SocialAccountList(accounts=accounts, next_cursor=next_cursor)
+            SocialAccountList(accounts=accounts, next_cursor=next_cursor),
+            platform=platform,
+            cursor=cursor,
         )
 
     async def list_posts(

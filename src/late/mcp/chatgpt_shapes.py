@@ -437,21 +437,45 @@ def profile_result(verified: dict[str, Any]) -> ToolResult:
     return tool_result(profile, f"Signed in to Zernio as {who}.")
 
 
-def accounts_result(listing: SocialAccountList) -> ToolResult:
+def accounts_result(
+    listing: SocialAccountList, *, platform: str | None, cursor: str | None
+) -> ToolResult:
     accounts, next_cursor = listing.accounts, listing.next_cursor
-    if not accounts and not next_cursor:
+    connections = "https://zernio.com/dashboard/connections"
+    verify = "Then run list_social_accounts again to check the account."
+    if not accounts:
+        if next_cursor:
+            return tool_result(
+                listing,
+                "No social accounts on this page. Continue with the same filters "
+                f"and cursor={next_cursor}.",
+            )
+        if cursor:
+            return tool_result(listing, "No more matching social accounts.")
+        if platform:
+            return tool_result(
+                listing,
+                "No matches for this platform. To see other networks, run "
+                "list_social_accounts without the platform filter. "
+                f"To add an account, sign in at {connections}. {verify}",
+            )
         return tool_result(
             listing,
-            "No connected social accounts match. Accounts are connected at zernio.com.",
+            f"No social accounts found. Choose a network and sign in at {connections}. {verify}",
         )
-    lines = [
-        f"- {a.platform} @{a.username or a.display_name or a.id} ({a.status}, id {a.id})"
+    connected = sum(a.status == "connected" for a in accounts)
+    lines = [f"Social accounts on this page ({connected} of {len(accounts)} connected)"]
+    lines.extend(
+        f"- {a.platform} @{a.username or a.display_name or a.id} ({a.status.replace('_', ' ')}, id {a.id})"
         for a in accounts
-    ]
-    more = f"\nMore accounts exist: pass cursor={next_cursor}." if next_cursor else ""
-    return tool_result(
-        listing, f"{len(accounts)} connected account(s):\n" + "\n".join(lines) + more
     )
+    if connected < len(accounts):
+        lines.append(
+            f"Reconnect accounts that need attention at {connections}. {verify}"
+        )
+    if next_cursor:
+        lines.append(f"More accounts exist: pass cursor={next_cursor}.")
+    return tool_result(listing, "\n".join(lines))
 
 
 def posts_result(listing: PostList, *, status: str | None, limit: int) -> ToolResult:
