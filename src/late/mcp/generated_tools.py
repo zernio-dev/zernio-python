@@ -30521,6 +30521,8 @@ def register_generated_tools(mcp, _get_client):
     ) -> str:
         """Get OAuth connect URL
 
+            Use language only for WhatsApp with signup=hosted. If standard sign-in returns authUrl, ask the account owner to open it and approve access. Verify the intended account with accounts_list using the same profile_id and platform before reporting success.
+
             Initiate an OAuth connection flow. Returns an authUrl to redirect the user to.
 
             **X on prepaid-balance billing:** connecting is free, but every X post is paid from the balance ($0.015, or $0.20 with a link). At a $0 balance, POST /v1/posts to X returns 402 `insufficient_balance` (or waits for funds when scheduled), so fund the balance before the first post.
@@ -30850,7 +30852,7 @@ def register_generated_tools(mcp, _get_client):
                 welcome=welcome,
                 welcome_theme=welcome_theme,
                 logo_url=logo_url,
-                language=language,
+                language=language if platform == "whatsapp" else None,
                 handoff=handoff,
             )
             return _format_response(response)
