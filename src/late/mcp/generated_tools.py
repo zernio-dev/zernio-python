@@ -362,7 +362,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ID of a connected Facebook account. (required)
-            limit: Page size.
+            limit: 1 to 100. Page size.
             cursor: The `nextCursor` of the previous page."""
         client = _get_client()
         try:
@@ -394,7 +394,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ID of a connected Facebook account. (required)
-            limit: Page size.
+            limit: 1 to 100. Page size.
             cursor: The `nextCursor` of the previous page."""
         client = _get_client()
         try:
@@ -1028,11 +1028,11 @@ def register_generated_tools(mcp, _get_client):
         filter of the request (with `status` lifted) in total and how many of those need a
         reconnection. Accepts `true` or `false` in any letter case; any other value returns 400.
                 page: Page number (1-based) for offset paging. Requires limit; omit page, limit and cursor for an unpaged listing (at most 500 accounts for an API key or OAuth app).
-                limit: Page size. With page, an offset page; alone or with cursor, a cursor page.
+                limit: 1 to 500. Page size. With page, an offset page; alone or with cursor, a cursor page.
          Omitted, one page of 100 is returned.
                 cursor: Opaque cursor from a previous response's `pagination.nextCursor`; returns the next page of `limit` accounts (500 when limit is omitted). A cursor we cannot parse returns 400. Cannot be combined with page.
                 profile_ids: Comma-separated profile IDs (up to 50) to preview, together with perProfile. The response then also carries `profileTotals`.
-                per_profile: Return a preview of each profile in profileIds: the newest account of every platform it has, topped up to at least N. Requires profileIds; cannot be combined with page, limit or cursor."""
+                per_profile: 1 to 24. Return a preview of each profile in profileIds: the newest account of every platform it has, topped up to at least N. Requires profileIds; cannot be combined with page, limit or cursor."""
         client = _get_client()
         try:
             response = client.accounts.list_accounts(
@@ -1462,7 +1462,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: (required)
-            limit: Page size. Values above the maximum return 400 rather than being clamped.
+            limit: 1 to 100. Page size. Values above the maximum return 400 rather than being clamped.
             cursor: `pagination.nextCursor` of the previous page, sent back unchanged. An unreadable cursor returns 400."""
         client = _get_client()
         try:
@@ -2091,7 +2091,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: (required)
             location_id: Override which location to query. If omitted, uses the account's selected location. Use GET /gmb-locations to list valid IDs.
-            page_size
+            page_size: 1 to 100.
             page_token"""
         client = _get_client()
         try:
@@ -3753,7 +3753,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             ad_id: Internal Zernio ad ID or indexed platform ad/post ID. (required)
             placement: Which side of the ad to return comments for. Omit to default to the Instagram side when present, else Facebook. Returns ad_not_commentable if the ad has no such placement.
-            limit
+            limit: 1 to 100.
             since: TikTok-only start date, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to 30 days before until. Maximum window is 30 days. Other ads ignore it.
             until: TikTok-only end date, as YYYY-MM-DD or an ISO 8601 date-time with Z or an offset (its UTC date is used). Defaults to today in UTC. Other ads ignore it.
             cursor: Pagination cursor from a previous response."""
@@ -4015,7 +4015,7 @@ def register_generated_tools(mcp, _get_client):
             since: Start of range (YYYY-MM-DD). Google: at most 28 days ago, the default.
             until: End of range (YYYY-MM-DD).
             object_id: Client-side filter to one object id (campaign, ad set / ad group or ad).
-            limit: Rows per page
+            limit: 1 to 200. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -4061,7 +4061,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             ad_account_id: Meta ad account id (act_<n>). (required)
             fields: Comma-separated Graph field override. Supports nested {} projections and Graph field modifiers, so a nested edge can be paged explicitly: without a .limit() modifier the expansion runs at the Meta default page size and the tail is dropped silently.
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -4145,7 +4145,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio Meta Ads, Facebook or Instagram SocialAccount ID. (required)
             ad_account_id: Meta ad account ID including the act_ prefix. Narrows identity resolution to the Instagram accounts reachable from this ad account.
             ig_user_id: Instagram identity to list. Must be one this connection can reach, otherwise the request is rejected with a 400.
-            limit: Number of posts to return per page.
+            limit: 1 to 100. Number of posts to return per page.
             after: Opaque Meta cursor from a previous response's paging.after."""
         client = _get_client()
         try:
@@ -4249,7 +4249,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -4450,7 +4450,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount id. For Meta, the posting or ads variant used to resolve the token. (required)
             ad_account_id: Meta ad account id (act_<n>), or the Google Ads customer id (digits only).
             customer_id: Google only. Alias of adAccountId, kept for existing callers.
-            limit: Meta only. Rows per page.
+            limit: 1 to 100. Meta only. Rows per page.
             after: Meta only. Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -4755,7 +4755,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             campaign_id: Platform campaign id. Exactly one of campaignId / adSetId.
             ad_set_id: Platform ad set id. Exactly one of campaignId / adSetId.
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -4871,7 +4871,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             ad_account_id: Meta ad account id (act_<n>). (required)
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page. Meta does not document paging on this edge; `after` comes back null when it omits cursors."""
         client = _get_client()
         try:
@@ -6860,7 +6860,7 @@ def register_generated_tools(mcp, _get_client):
         TikTok takes a single value: ACTIVE, PAUSED or DELETED. Pinterest takes ACTIVE, PAUSED
         and ARCHIVED (see the description).
                 level: Read only one level. Required with `after`. Both levels are read when omitted.
-                limit: Maximum rows per level in this response.
+                limit: 1 to 500. Maximum rows per level in this response.
                 after: Cursor from `paging.campaigns.after` or `paging.adSets.after` of a previous response. Requires `level` (and on TikTok the same `limit`)."""
         client = _get_client()
         try:
@@ -6965,7 +6965,7 @@ def register_generated_tools(mcp, _get_client):
             Args:
                 account_id: Id of the connection (`_id` in `GET /v1/accounts`) (required)
                 ad_account_id: Filter response to a single platform ad account ID (e.g. `act_123` for Meta, advertiser_id for TikTok). Returns at most one item.
-                limit: Clamp the returned `accounts[]` length. Useful for typeahead pickers on agency tokens with hundreds of advertisers.
+                limit: 1 to 1000. Clamp the returned `accounts[]` length. Useful for typeahead pickers on agency tokens with hundreds of advertisers.
                 in_scope_only: `true` returns only the ad accounts this connection accepts as `adAccountId` on the other /v1/ads endpoints, i.e. those inside its ad-account selection (every item then has `selected: true`).
 
         Without it, every ad account the login can reach is listed and `selected` flags selection membership. Exception: a Meta or TikTok connection with a selection lists unselected ad accounts only with `live=true`.
@@ -7096,7 +7096,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Only the business owning this account (matches managedAdAccountId or the connected ads accountId).
             profile_id: Only businesses linked to this profile.
             status: Only businesses with this application status.
-            limit
+            limit: 1 to 200.
             cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
@@ -7596,7 +7596,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Only reviews for this account (matches managedAdAccountId or the connected ads accountId).
             enrollment_id: Only reviews for accounts belonging to this business (enrollmentId).
             status: Only reviews with this status.
-            limit
+            limit: 1 to 200.
             cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
@@ -7725,7 +7725,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Only this account (matches managedAdAccountId or the connected ads accountId).
             profile_id: Only accounts in this profile.
             status: Only accounts with this lifecycle status.
-            limit
+            limit: 1 to 200.
             cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
@@ -7778,7 +7778,7 @@ def register_generated_tools(mcp, _get_client):
             currency
             enrollment_id: Only charges for accounts belonging to this business (enrollmentId).
             account_id: Only charges for this account (matches managedAdAccountId or the connected ads accountId).
-            limit
+            limit: 1 to 200.
             cursor: Opaque cursor from the previous response's pagination.nextCursor."""
         client = _get_client()
         try:
@@ -7825,7 +7825,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ads account id of the ad account by Zernio. (required)
-            monthly_cap_cents: The cap in USD cents ($1 to $1,000,000), or null to remove it. (required)"""
+            monthly_cap_cents: 100 to 100000000. The cap in USD cents ($1 to $1,000,000), or null to remove it. (required)"""
         client = _get_client()
         try:
             response = client.ad_accounts.set_managed_ad_account_monthly_cap(
@@ -8215,7 +8215,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             ad_account_id: Meta ad account id (act_<n>). (required)
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -8729,7 +8729,7 @@ def register_generated_tools(mcp, _get_client):
             to_date: Inclusive. At most 400 days after `fromDate`. (required)
             model: Attribution model your stored sales and leads count under. `last_click` (default) counts each event whole for the campaign it matched. The others split it across the campaigns of its earlier touches, so counts and revenue can be fractional. Uploads read the same under every model.
             campaign_ids: Comma-separated platform campaign ids, at most 500. Omit for all campaigns.
-            limit: Campaigns per page.
+            limit: 1 to 500. Campaigns per page.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -8973,8 +8973,8 @@ def register_generated_tools(mcp, _get_client):
         Platforms: meta, google, tiktok, linkedin, pinterest, x, reddit
 
         Args:
-            margin_percent: (required)
-            cost_per_order: Needs a marginPercent. Omitted: none."""
+            margin_percent: 0 to 100. (required)
+            cost_per_order: 0 to 1000000. Needs a marginPercent. Omitted: none."""
         client = _get_client()
         try:
             response = client.ad_campaign_results.set_campaign_result_profit(
@@ -9691,7 +9691,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             page: Page number (1-based)
-            limit
+            limit: 1 to 500.
             account_id: Account ID
             ad_account_id: Platform ad account ID (Google customer ID, Amazon profile ID or Apple Ads ad account ID). Mirrors the same filter on /v1/ads.
             profile_id: Profile ID
@@ -10311,7 +10311,7 @@ def register_generated_tools(mcp, _get_client):
             campaign_id: Numeric Google platform campaign id. (required)
             platform: Disambiguates the campaign id when the connection spans platforms.
             include_performance: Also return delivery by day of week and by hour. Costs one extra Google call.
-            window_days: Trailing window for the performance split. Ignored when fromDate and toDate are both given.
+            window_days: 1 to 90. Trailing window for the performance split. Ignored when fromDate and toDate are both given.
             from_date: Start of an explicit performance range (YYYY-MM-DD). Use together with toDate.
             to_date: End of an explicit performance range (YYYY-MM-DD). Must be on or after fromDate."""
         client = _get_client()
@@ -12134,7 +12134,7 @@ def register_generated_tools(mcp, _get_client):
             to_date: Inclusive end of the range (YYYY-MM-DD). Max 730-day range. (required)
             platform: Restrict to one platform.
             sort_by: Metric the ads are ranked by, highest first.
-            limit: How many ads to return."""
+            limit: 1 to 100. How many ads to return."""
         client = _get_client()
         try:
             response = client.ad_campaigns.list_ads_by_performance(
@@ -13088,9 +13088,9 @@ def register_generated_tools(mcp, _get_client):
             account_id: A tiktok or tiktokads account ID (required)
             ad_account_id: TikTok advertiser ID (required)
             include_deleted: Also return Smart+ ads deleted on TikTok (listed with `primary_status: STATUS_ALL`).
-            max_age_seconds: Freshness window in seconds. Reviews, refusals and the listing read within it are served without calling TikTok; older ones are still returned but read again, oldest first.
+            max_age_seconds: 600 to 86400. Freshness window in seconds. Reviews, refusals and the listing read within it are served without calling TikTok; older ones are still returned but read again, oldest first.
             page
-            page_size"""
+            page_size: 1 to 1000."""
         client = _get_client()
         try:
             response = client.ad_campaigns.list_tik_tok_smart_plus_reviews(
@@ -14751,8 +14751,8 @@ def register_generated_tools(mcp, _get_client):
         - **Meta:** cannot overlap with the same country in `countries` (Meta returns a "locations overlap" error). Drop the country or scope it to a different one.
         - **TikTok:** keys are numeric location ids and can be sent without `countries`.
                 regions: Region-level (state/province) geo targeting (Meta, Google and TikTok). Each region is targeted by the platform's opaque `key` (the region ID) which can be looked up via `GET /v1/ads/targeting/search?dimension=geo&q=<name>&countryCode=<ISO>`. An entry may also be the key alone as a plain string.
-                age_min
-                age_max
+                age_min: 13 to 65.
+                age_max: 13 to 65.
                 interests: Interest objects from /v1/ads/targeting/search?dimension=interest (or dimension=interestKeyword on TikTok). Each must include id and name. **TikTok:** - Bare numeric ids are interest categories (`interest_category_ids`). - Ids like `keyword:123456` from `dimension=interestKeyword` are additional interests (`interest_keyword_ids`). - Any other id returns 422 naming `targeting.interests`. - TikTok matches people who fit ANY selected interest, additional interest or behavior (one OR'd group). That group is ANDed with location, age, gender and the other dimensions. Each item is an object with keys: id (string, required); name (string, required)
                 zips: Postal/ZIP geo targeting. `key` is the platform's postal location ID from /v1/ads/targeting/search?dimension=geo&geoType=zip. Supported on Meta, Google, TikTok, Pinterest, X.
                 metros: DMA / metro-area geo targeting (Meta and TikTok). `key` is the platform's metro ID from /v1/ads/targeting/search?dimension=geo&geoType=metro (TikTok metros appear as type `metro`, e.g. the New York DMA).
@@ -15413,7 +15413,7 @@ def register_generated_tools(mcp, _get_client):
             platform: Only the changes on this ad platform, as the change names it (for example `facebook` or `google`).
             type: Only the changes of this type.
             created_by: Only the changes this user staged.
-            limit: How many changes to return.
+            limit: 1 to 100. How many changes to return.
             cursor: The `nextCursor` of the previous page, unchanged."""
         client = _get_client()
         try:
@@ -15846,7 +15846,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             ad_account_id: Meta ad account id (act_<n>). (required)
             fields: Comma-separated Graph field override. Supports nested {} projections and Graph field modifiers, so a nested edge can be paged explicitly: without a .limit() modifier the expansion runs at the Meta default page size and the tail is dropped silently.
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -16011,8 +16011,8 @@ def register_generated_tools(mcp, _get_client):
             creative_id: Platform creative id (required)
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             fields: Comma-separated Graph field override. Supports nested {} projections and Graph field modifiers, so a nested edge can be paged explicitly: without a .limit() modifier the expansion runs at the Meta default page size and the tail is dropped silently.
-            thumbnail_width: Width in pixels of the `thumbnail_url` rendering, forwarded to Meta as `thumbnail_width`. Without it Meta returns a 64x64 thumbnail.
-            thumbnail_height: Height in pixels of the `thumbnail_url` rendering, forwarded to Meta as `thumbnail_height`. Without it Meta returns a 64x64 thumbnail."""
+            thumbnail_width: 1 to 4096. Width in pixels of the `thumbnail_url` rendering, forwarded to Meta as `thumbnail_width`. Without it Meta returns a 64x64 thumbnail.
+            thumbnail_height: 1 to 4096. Height in pixels of the `thumbnail_url` rendering, forwarded to Meta as `thumbnail_height`. Without it Meta returns a 64x64 thumbnail."""
         client = _get_client()
         try:
             response = client.ad_creatives.get_ad_creative(
@@ -16165,7 +16165,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             ad_account_id: Meta ad account id (act_<n>). (required)
             fields: Comma-separated Graph field override. Supports nested {} projections and Graph field modifiers, so a nested edge can be paged explicitly: without a .limit() modifier the expansion runs at the Meta default page size and the tail is dropped silently.
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -16284,7 +16284,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Zernio SocialAccount id (posting or ads variant) used to resolve the Meta token. (required)
             ad_account_id: Meta ad account id (act_<n>). (required)
             fields: Comma-separated Graph field override. Supports nested {} projections and Graph field modifiers, so a nested edge can be paged explicitly: without a .limit() modifier the expansion runs at the Meta default page size and the tail is dropped silently.
-            limit: Rows per page
+            limit: 1 to 100. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -17023,7 +17023,7 @@ def register_generated_tools(mcp, _get_client):
             language_constant_id: Google languageConstant id (1000 = English).
             network
             include_adult_keywords
-            page_size
+            page_size: 1 to 10000.
             page_token: Cursor from paging.nextPageToken of the previous page."""
         client = _get_client()
         try:
@@ -17174,7 +17174,7 @@ def register_generated_tools(mcp, _get_client):
             dimensions: TikTok only (required there): 1-4 comma-separated TikTok dimensions (e.g. country_code, campaign_id, stat_time_day).
             metrics: TikTok only (required there): comma-separated TikTok metrics (e.g. reach,impressions,frequency,spend).
             page: TikTok only: page number.
-            page_size: TikTok only: rows per page.
+            page_size: 1 to 1000. TikTok only: rows per page.
             customer_id: Alias of adAccountId, kept for existing callers
             page_token: Google only: cursor from paging.nextPageToken of the previous page.
             level: Row granularity
@@ -17189,7 +17189,7 @@ def register_generated_tools(mcp, _get_client):
             from_date: Start of range (YYYY-MM-DD); requires toDate. Required on TikTok.
             to_date: End of range (YYYY-MM-DD); requires fromDate.
             time_increment: Days per row (1-90), monthly, or all_days.
-            limit: Rows per page
+            limit: 1 to 500. Rows per page
             after: Cursor from paging.after of the previous page."""
         client = _get_client()
         try:
@@ -17321,7 +17321,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             report_run_id: (required)
             account_id: Zernio SocialAccount id used to resolve the Meta token (must be the same connection that created the run). (required)
-            limit
+            limit: 1 to 500.
             after"""
         client = _get_client()
         try:
@@ -17448,7 +17448,7 @@ def register_generated_tools(mcp, _get_client):
             smart_plus_ad_ids: Comma-separated Smart+ ad ids to filter by (up to 100)
             ad_group_ids: Comma-separated ad group ids to filter by (up to 100)
             page
-            page_size"""
+            page_size: 1 to 1000."""
         client = _get_client()
         try:
             response = client.ad_insights.get_tik_tok_smart_plus_material_report(
@@ -17601,7 +17601,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Only rules on this ads connection.
             ad_account_id: Only rules watching this platform ad account.
-            limit
+            limit: 1 to 100.
             skip"""
         client = _get_client()
         try:
@@ -17681,7 +17681,7 @@ def register_generated_tools(mcp, _get_client):
             conditions: Object with keys: all (list of objects with keys metric, window, op, value, model, compareTo, of, required) (required)
             actions: Each item is an object with keys: type (one of: notify; required) - Send the `ad_rule.triggered` webhook, and the alert to every `send` destination.; send (list of objects with keys accountId, channelId) - Also send a short alert through accounts you connected: what matched, the values and what the rule did. Up to 5 destinations, checked when the rule is saved. ... (required)
             schedule: Leave it out to run every 60 minutes. Object with keys: everyMinutes (one of: 15, 30, 60, 180, 360, 720, 1440) - How often the rule runs, in minutes. Null on a rule that runs at set times.; times (list of objects with keys days, at) - Set weekly times in the ad account timezone, instead of an interval. A rule that changes ads needs a cooldown of at least the shortest gap between two times.; startsAt (string) - The rule runs from this time on.; endsAt (string) - The rule stops running after this time.; quietHours (object with keys from, to) - A daily window in the ad account timezone when the rule does not run, like `{ \"from\": \"22:00\", \"to\": \"06:00\" }`. It may wrap past midnight; the first run ...
-            cooldown_minutes: How long the rule leaves an object alone after acting on it.
+            cooldown_minutes: 0 to 43200. How long the rule leaves an object alone after acting on it.
             enabled"""
         client = _get_client()
         try:
@@ -17803,7 +17803,7 @@ def register_generated_tools(mcp, _get_client):
             type
             from_: ISO 8601 date-time, inclusive.
             to: ISO 8601 date-time, inclusive.
-            limit
+            limit: 1 to 100.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -17912,7 +17912,7 @@ def register_generated_tools(mcp, _get_client):
             conditions: Object with keys: all (list of objects with keys metric, window, op, value, model, compareTo, of, required)
             actions: Each item is an object with keys: type (one of: notify; required) - Send the `ad_rule.triggered` webhook, and the alert to every `send` destination.; send (list of objects with keys accountId, channelId) - Also send a short alert through accounts you connected: what matched, the values and what the rule did. Up to 5 destinations, checked when the rule is saved. ...
             schedule: Object with keys: everyMinutes (one of: 15, 30, 60, 180, 360, 720, 1440) - How often the rule runs, in minutes. Null on a rule that runs at set times.; times (list of objects with keys days, at) - Set weekly times in the ad account timezone, instead of an interval. A rule that changes ads needs a cooldown of at least the shortest gap between two times.; startsAt (string) - The rule runs from this time on.; endsAt (string) - The rule stops running after this time.; quietHours (object with keys from, to) - A daily window in the ad account timezone when the rule does not run, like `{ \"from\": \"22:00\", \"to\": \"06:00\" }`. It may wrap past midnight; the first run ...
-            cooldown_minutes
+            cooldown_minutes: 0 to 43200.
             enabled"""
         client = _get_client()
         try:
@@ -18004,7 +18004,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The connected ads account the rules run on. (required)
             ad_account_id: The platform ad account ID. (required)
-            limit
+            limit: 1 to 100.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -18041,7 +18041,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             rule_id: (required)
             state
-            limit
+            limit: 1 to 100.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -18071,7 +18071,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             rule_id: (required)
-            limit
+            limit: 1 to 100.
             skip"""
         client = _get_client()
         try:
@@ -18203,7 +18203,7 @@ def register_generated_tools(mcp, _get_client):
         Applies to `geo`, `interest`, `interestSuggestion`, `behavior`, `workPosition`, `workEmployer` and `workIndustry`.
 
         **Without it:** `behavior`, `workIndustry` and `interestSuggestion` use `en_US`; other searches use the language of the Facebook user who connected the account. `income` always uses `en_US`.
-                limit: Maximum results to return."""
+                limit: 1 to 100. Maximum results to return."""
         client = _get_client()
         try:
             response = client.ad_targeting.search_ad_targeting(
@@ -18608,7 +18608,7 @@ def register_generated_tools(mcp, _get_client):
                 cursor: Opaque cursor from a previous response's `nextCursor`. Omit it to start from
         now: the response is then an empty page carrying the feed's current position.
         Rejected with a `400` when malformed, or when older than the retention window.
-                limit: Page size. Out-of-range values are a 400, never a silent clamp.
+                limit: 1 to 100. Page size. Out-of-range values are a 400, never a silent clamp.
                 platform: Filter to a single platform (for example "youtube"). Omit for every platform.
                 profile_id: Filter by profile ID (default "all"). Must be a valid profile ID or "all"."""
         client = _get_client()
@@ -19622,8 +19622,8 @@ def register_generated_tools(mcp, _get_client):
             from_date: First day of the window (YYYY-MM-DD, inclusive). (required)
             to_date: Last day of the window (YYYY-MM-DD, inclusive). May equal fromDate. The window covers at most 366 days. (required)
             compare: Set to "previous_period" to also return previousTotals and previousFollowers for the window of the same length that ends the day before fromDate.
-            top_posts: How many top posts to return, ranked by engagement (likes, comments, shares and saves, the same sum as daily engagement).
-            recent_posts: How many of the most recently published posts to return."""
+            top_posts: 0 to 25. How many top posts to return, ranked by engagement (likes, comments, shares and saves, the same sum as daily engagement).
+            recent_posts: 0 to 25. How many of the most recently published posts to return."""
         client = _get_client()
         try:
             response = client.analytics.get_analytics_dashboard(
@@ -19989,7 +19989,7 @@ def register_generated_tools(mcp, _get_client):
             type: Which Google surface to read. Defaults to `web`. `webMultimodal` is Google Lens, Circle to Search and image uploads.
             dimension_filter_groups: Each item is an object with keys: groupType (one of: and); filters (list of objects with keys dimension, operator, expression); filterLists (list of objects with keys dimension, expressions) - Matches a row whose value is any of the expressions. A dimension goes in filters or in filterLists, not both.
             aggregation_type: byNewsShowcasePanel needs a NEWS_SHOWCASE searchAppearance filter and type discover or googleNews.
-            row_limit: Defaults to 1000.
+            row_limit: 1 to 25000. Defaults to 1000.
             start_row: Row offset for paging past `rowLimit`.
             data_state: `final` (default) leaves out the last two or three days; `all` includes them while Google is still filling them in; `hourly_all` is required with the `hour` dimension."""
         client = _get_client()
@@ -20197,7 +20197,7 @@ def register_generated_tools(mcp, _get_client):
             post_id: Id of an external post. Required unless `accountId` and `url` are both sent.
             account_id: Connected account the post belongs to. Send together with `url`.
             url: Public URL of the post on the platform. Send together with `accountId`.
-            tracking_days: How many days the window stays open.
+            tracking_days: 1 to 90. How many days the window stays open.
             requested_by: Free-form label for who asked for the window. It is stored and returned as given."""
         client = _get_client()
         try:
@@ -20236,7 +20236,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Only windows for this connected account.
             status: Only windows in this status.
-            limit: Page size.
+            limit: 1 to 200. Page size.
             skip: Number of windows to skip."""
         client = _get_client()
         try:
@@ -20331,7 +20331,7 @@ def register_generated_tools(mcp, _get_client):
             post_id: The post to read samples for. Accepts an external post id, a platform post id or a Zernio post id. (required)
             from_date: Earliest sample to return (ISO 8601).
             to_date: Latest sample to return (ISO 8601).
-            limit: Maximum number of samples."""
+            limit: 1 to 2000. Maximum number of samples."""
         client = _get_client()
         try:
             response = client.analytics.get_post_samples(
@@ -20406,11 +20406,11 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The connected account to list scores for. (required)
-            min_score: Only scores at or above this value.
-            max_score: Only scores at or below this value.
+            min_score: 0 to 100. Only scores at or above this value.
+            max_score: 0 to 100. Only scores at or below this value.
             from_: Only scores computed at or after this time (ISO 8601).
             to: Only scores computed at or before this time (ISO 8601).
-            limit: Page size.
+            limit: 1 to 200. Page size.
             skip: Number of scores to skip."""
         client = _get_client()
         try:
@@ -20851,7 +20851,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The ID of the LinkedIn organization account (required)
             urn: The LinkedIn post URN (required)
-            limit: Maximum number of reactions to return per page
+            limit: 1 to 100. Maximum number of reactions to return per page
             cursor: Offset-based pagination start index"""
         client = _get_client()
         try:
@@ -20928,7 +20928,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ID of a connected Facebook Page account. (required)
-            limit: Number of Page feed entries to scan. The Page's own posts are dropped from them.
+            limit: 1 to 100. Number of Page feed entries to scan. The Page's own posts are dropped from them.
             cursor: The `nextCursor` of the previous page."""
         client = _get_client()
         try:
@@ -20967,7 +20967,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ID of a connected Facebook account. (required)
-            limit: Page size.
+            limit: 1 to 50. Page size.
             cursor: The `nextCursor` of the previous page."""
         client = _get_client()
         try:
@@ -21267,7 +21267,7 @@ def register_generated_tools(mcp, _get_client):
                 ad_account_id: Only ad rules checking this platform ad account.
                 q: Only automations whose name contains this text, ignoring case. `%` and `_` match themselves.
                 kind: Only these kinds, comma separated: `ad_rule`, `event`, `scheduled`, `sequence`, `comment`, `workflow`.
-                limit
+                limit: 1 to 100.
                 cursor: `nextCursor` from the previous page, sent back unchanged with the same `q`, `kind`, `accountId` and `adAccountId`.
 
         Opaque: it holds the creation time and id of the page's last automation, and the next page is every kind's automations strictly older than it, so an automation created meanwhile never shifts or repeats a page."""
@@ -21378,7 +21378,7 @@ def register_generated_tools(mcp, _get_client):
             type: A change reads as the value it set, so budget changes filter as `ads.set_budget`.
             from_
             to
-            limit
+            limit: 1 to 100.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -21412,7 +21412,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             automation_id: (required)
-            limit
+            limit: 1 to 100.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -21447,7 +21447,7 @@ def register_generated_tools(mcp, _get_client):
             automation_id: (required)
             status
             since: Only runs started at or after this time.
-            limit
+            limit: 1 to 100.
             cursor: `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -21572,7 +21572,7 @@ def register_generated_tools(mcp, _get_client):
         The draft can instead be sent as `name` and an automation `graph` (`AutomationGraph`), previewed exactly as its own shape would be. A comment to DM or flow graph is refused (`not_supported`).
 
         Args:
-            limit: How many subjects to list, matches first. `evaluated` and `matched` always count them all.
+            limit: 1 to 500. How many subjects to list, matches first. `evaluated` and `matched` always count them all.
             body: Full request body as documented in the API reference. (required)"""
         client = _get_client()
         try:
@@ -21780,7 +21780,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             automation_id: (required)
-            limit: How many subjects to list, matches first. `evaluated` and `matched` always count them all."""
+            limit: 1 to 500. How many subjects to list, matches first. `evaluated` and `matched` always count them all."""
         client = _get_client()
         try:
             response = client.automations.preview_automation(
@@ -22192,7 +22192,7 @@ def register_generated_tools(mcp, _get_client):
                 account_id: The ads connection that reaches the ad account. (required)
                 ad_account_id: The platform's ad account id. (required)
                 paused: True stops every automation on this ad account; false lets them run again.
-                daily_raise_limit: The most automations may raise budgets on this ad account in any 24 hours, in the ad account's currency. A raise past it is cut to the room left.
+                daily_raise_limit: 0.01 to 100000000. The most automations may raise budgets on this ad account in any 24 hours, in the ad account's currency. A raise past it is cut to the room left.
 
         Send null to remove the limit."""
         client = _get_client()
@@ -22230,7 +22230,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             automation_id: (required)
             status: Only requests in this status.
-            limit: How many requests to return. There is no cursor; the newest come first."""
+            limit: 1 to 100. How many requests to return. There is no cursor; the newest come first."""
         client = _get_client()
         try:
             response = client.automations.list_automation_approvals(
@@ -22351,7 +22351,7 @@ def register_generated_tools(mcp, _get_client):
         The draft can instead be sent as `name` and an automation `graph` (`AutomationGraph`), replayed exactly as its own shape would be. A comment to DM or flow graph is refused (`not_supported`).
 
         Args:
-            days: How many whole days before today to replay. Today is not replayed.
+            days: 1 to 90. How many whole days before today to replay. Today is not replayed.
             body: Full request body as documented in the API reference. (required)"""
         client = _get_client()
         try:
@@ -22381,7 +22381,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             automation_id: (required)
-            days: How many whole days before today to replay. Today is not replayed."""
+            days: 1 to 90. How many whole days before today to replay. Today is not replayed."""
         client = _get_client()
         try:
             response = client.automations.backtest_automation(
@@ -24646,7 +24646,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: WhatsApp social account id (the number must be managed through the Cloud API). (required)
             before
             after
-            limit"""
+            limit: 1 to 100."""
         client = _get_client()
         try:
             response = client.business_agent.list_business_agent_ui_skills(
@@ -25069,11 +25069,11 @@ def register_generated_tools(mcp, _get_client):
             connector_id: (required)
             start_time: Unix seconds.
             end_time: Unix seconds.
-            limit
+            limit: 1 to 1000.
             tool_id
             include_stats: Add success rate and latency percentiles.
             summary_only: Aggregate failure patterns instead of entries.
-            top_n"""
+            top_n: 1 to 50."""
         client = _get_client()
         try:
             response = client.business_agent.get_business_agent_connector_logs(
@@ -25568,7 +25568,7 @@ def register_generated_tools(mcp, _get_client):
             ical_uid
             sort_order: Order by start time across the whole window. On Google, `desc` reads the window in full, so a window over 2,500 events answers 400; narrow `from` and `to`.
             cursor
-            limit
+            limit: 1 to 200.
             timezone: IANA zone the `start` and `end` offsets are rendered in. Default UTC."""
         client = _get_client()
         try:
@@ -25852,7 +25852,7 @@ def register_generated_tools(mcp, _get_client):
             to: (required)
             timezone: IANA zone the `start` and `end` offsets are rendered in.
             cursor
-            limit"""
+            limit: 1 to 200."""
         client = _get_client()
         try:
             response = client.calendar.list_calendar_event_instances(
@@ -25975,9 +25975,9 @@ def register_generated_tools(mcp, _get_client):
             participants: Each item is an object with keys: accountId (string, required); openHours (list of objects with keys days, timezone, start, end, exdates) (required)
             from_: (required)
             to: (required)
-            duration_minutes: (required)
-            interval_minutes
-            round_to: Rounds the first candidate slot up to this many minutes.
+            duration_minutes: 5 to 480. (required)
+            interval_minutes: 5 to 240.
+            round_to: 5 to 60. Rounds the first candidate slot up to this many minutes.
             buffer: Object with keys: before (integer); after (integer)
             default_open_hours: Each item is an object with keys: days (list of integer, required) - 0 = Sunday.; timezone (string, required); start (string, required); end (string, required); exdates (list of string) - Dates to exclude.
             method"""
@@ -26040,7 +26040,7 @@ def register_generated_tools(mcp, _get_client):
             number: Exact filter: calls involving this number (typically one of YOUR numbers, to scope history to a single line). E.164, leading + optional.
             search: Free-text match on the from/to numbers. Non-digits are stripped, so partial queries like `302` or `+1 302` work.
             before: Return calls with startedAt strictly before this instant (use the previous page's nextCursor).
-            limit"""
+            limit: 1 to 200."""
         client = _get_client()
         try:
             response = client.calls.list_calls(
@@ -26148,7 +26148,7 @@ def register_generated_tools(mcp, _get_client):
             platform: Only entries tagged with this platform or area slug (see `platforms` on the entry). One slug per request.
             before: Only entries published strictly before this instant. Pass the previous page's `nextCursor`.
             cursor: Same as `before`, for clients that send `nextCursor` back as `cursor`. `before` wins when both are set.
-            limit"""
+            limit: 1 to 100."""
         client = _get_client()
         try:
             response = client.changelog.list_changelog(
@@ -26331,7 +26331,7 @@ def register_generated_tools(mcp, _get_client):
                 link_tracking: Wrap link buttons in the DM in a tracked redirect so clicks are counted (Link Clicks / CTR). Pass false to send links exactly as written. Defaults to on.
                 click_tag: Optional tag applied to a contact when they click a tracked link (requires linkTracking). Lets you segment clickers for broadcasts/sequences.
                 dm_delay_seconds: Seconds to wait after the trigger before sending the DM. Omit or send 0 to reply immediately (the default). Max 86400 (24h). The trigger is still matched and deduplicated the moment the comment arrives, so a delay only moves when the response is sent.
-                comment_reply_delay_seconds: Seconds to wait before posting the public comment reply. Omit or send 0 to post it right after the DM (the default). The reply never goes out before the DM, so a value below dmDelaySeconds is raised to it. Ignored when trigger=story_reply, which has no public reply.
+                comment_reply_delay_seconds: 0 to 86400. Seconds to wait before posting the public comment reply. Omit or send 0 to post it right after the DM (the default). The reply never goes out before the DM, so a value below dmDelaySeconds is raised to it. Ignored when trigger=story_reply, which has no public reply.
                 also_match_in_dms: Also fire these keywords on a plain inbound DM, so the automation answers people who message the keyword instead of commenting it.
 
         - Requires at least one keyword (an empty list means 'match anything', which would answer every inbound message).
@@ -26340,7 +26340,7 @@ def register_generated_tools(mcp, _get_client):
                 audience: Object with keys: followerStatus (one of: any, follower, non_follower); minFollowerCount (integer) - Skip commenters with fewer followers than this. Omit for no size rule.; whenUnknown (one of: send, skip, verify) - What to do when Instagram will not reveal the follow relationship. - `send` (default): deliver the DM anyway (fails open). - `skip`: stay silent. - `verify`: ...; tapToUnlock (boolean) - Instagram only. Send `followGate.message` with its button to EVERY commenter and deliver the real DM when they tap it, with no follow check at any point. ...; gateEveryone (boolean) - Instagram only. Send the follow gate DM (`followGate.message` with its confirm button) to commenters already known to follow too, instead of the real DM. The ...
                 follow_gate: Object with keys: message (string) - Confirmation DM sent when whenUnknown=verify or tapToUnlock=true. The default copy asks for a follow under whenUnknown=verify and only for the tap under ...; buttonLabel (string) - Confirm button label. Defaults to \"I'm following\" (whenUnknown=verify) or \"Unlock\" (tapToUnlock).; profileButtonLabel (string) - Optional. When set, the follow gate DM and the not-following message with the confirm button also carry a URL button with this label that opens the connected ...; notFollowingMessage (string) - Sent to a commenter we know does not follow (followerStatus=follower), and after a confirm tap that does not unlock the DM. - When following would unlock it, ...; notFollowingButtonLabel (string) - Optional. Labels the confirm button on the not-following messages (the one sent to a known non-follower and every one after a tap that does not unlock the ...
                 repeat_policy: Object with keys: mode (one of: once, every_comment; required); cooldownHours (integer) - every_comment only (400 with once). Hours after a DM during which the same person is not DMed again.
-                dedupe_same_text_hours: Skip the DM when this recipient already received identical DM text (after personalisation) from this account, from any automation, within this many hours. The skip is logged with status skipped.
+                dedupe_same_text_hours: 1 to 8760. Skip the DM when this recipient already received identical DM text (after personalisation) from this account, from any automation, within this many hours. The skip is logged with status skipped.
                 public_reply_policy: 'after_dm' posts commentReply only after a successful DM. 'always' posts it whatever the audience rule, dedupe or DM outcome: the moment a comment matches, or after commentReplyDelaySeconds when set (raised to dmDelaySeconds, so it never precedes the DM attempt).
                 actions: Object with keys: likeComment (boolean) - Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews ...; hideComment (boolean) - Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.; sendCheckout (object with keys storeAccountId, productId, variantId, quantity, buttonLabel) - Build a live product checkout from a connected store and DM the untouched checkout link card. Pass null on PATCH to clear.
                 quick_replies: Opt-in quick-reply chips on the DM (up to 13). Chips do not render in Message Requests, where a first DM to a cold commenter lands, so prefer buttons for first contact. Mutually exclusive with buttons and template (400). Each item is an object with keys: title (string, required); payload (string, required) - Delivered back via the messaging webhook when tapped.; imageUrl (string)
@@ -26503,13 +26503,13 @@ def register_generated_tools(mcp, _get_client):
                 link_tracking: Wrap link buttons in a tracked redirect to count clicks. Pass false to send links untouched.
                 click_tag: Tag applied to a contact when they click a tracked link (requires linkTracking). Empty string clears it.
                 also_match_in_dms: Also fire these keywords on a plain inbound DM. Enabling it requires the automation to end up with at least one keyword (this request's keywords if you send them, otherwise the stored ones) and is rejected on story_reply automations.
-                dm_delay_seconds: Seconds to wait after the trigger before sending the DM. Send 0 to clear the delay and reply immediately.
-                comment_reply_delay_seconds: Seconds to wait before posting the public comment reply. Send 0 to clear it. The reply never goes out before the DM.
+                dm_delay_seconds: 0 to 86400. Seconds to wait after the trigger before sending the DM. Send 0 to clear the delay and reply immediately.
+                comment_reply_delay_seconds: 0 to 86400. Seconds to wait before posting the public comment reply. Send 0 to clear it. The reply never goes out before the DM.
                 audience: Object with keys: followerStatus (one of: any, follower, non_follower); minFollowerCount (integer) - Skip commenters with fewer followers than this. Omit for no size rule.; whenUnknown (one of: send, skip, verify) - What to do when Instagram will not reveal the follow relationship. - `send` (default): deliver the DM anyway (fails open). - `skip`: stay silent. - `verify`: ...; tapToUnlock (boolean) - Instagram only. Send `followGate.message` with its button to EVERY commenter and deliver the real DM when they tap it, with no follow check at any point. ...; gateEveryone (boolean) - Instagram only. Send the follow gate DM (`followGate.message` with its confirm button) to commenters already known to follow too, instead of the real DM. The ...
                 follow_gate: Object with keys: message (string) - Confirmation DM sent when whenUnknown=verify or tapToUnlock=true. The default copy asks for a follow under whenUnknown=verify and only for the tap under ...; buttonLabel (string) - Confirm button label. Defaults to \"I'm following\" (whenUnknown=verify) or \"Unlock\" (tapToUnlock).; profileButtonLabel (string) - Optional. When set, the follow gate DM and the not-following message with the confirm button also carry a URL button with this label that opens the connected ...; notFollowingMessage (string) - Sent to a commenter we know does not follow (followerStatus=follower), and after a confirm tap that does not unlock the DM. - When following would unlock it, ...; notFollowingButtonLabel (string) - Optional. Labels the confirm button on the not-following messages (the one sent to a known non-follower and every one after a tap that does not unlock the ...
                 is_active: false pauses the automation. true on a paused automation resumes it for comments posted from that moment: comments left while it was paused get no DM.
                 repeat_policy: Object with keys: mode (one of: once, every_comment; required); cooldownHours (integer) - every_comment only (400 with once). Hours after a DM during which the same person is not DMed again.
-                dedupe_same_text_hours: Skip the DM when this recipient already received identical DM text (after personalisation) from this account, from any automation, within this many hours. The skip is logged with status skipped. Send null to clear.
+                dedupe_same_text_hours: 1 to 8760. Skip the DM when this recipient already received identical DM text (after personalisation) from this account, from any automation, within this many hours. The skip is logged with status skipped. Send null to clear.
                 public_reply_policy: 'after_dm' posts commentReply only after a successful DM. 'always' posts it whatever the audience rule, dedupe or DM outcome: the moment a comment matches, or after commentReplyDelaySeconds when set (raised to dmDelaySeconds, so it never precedes the DM attempt).
                 actions: Object with keys: likeComment (boolean) - Like the comment as the account. Facebook always; Instagram only for accounts connected through Facebook Login and allowlisted for likes while Meta reviews ...; hideComment (boolean) - Hide the comment once the first DM has been attempted, so the private reply is never sent to an already hidden comment.; sendCheckout (object with keys storeAccountId, productId, variantId, quantity, buttonLabel) - Build a live product checkout from a connected store and DM the untouched checkout link card. Pass null on PATCH to clear.
                 quick_replies: Opt-in quick-reply chips on the DM (up to 13). Chips do not render in Message Requests, where a first DM to a cold commenter lands, so prefer buttons for first contact. Mutually exclusive with buttons and template (400). Send null to clear. Each item is an object with keys: title (string, required); payload (string, required) - Delivered back via the messaging webhook when tapped.; imageUrl (string)
@@ -26598,7 +26598,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             automation_id: (required)
             status: Filter by result status
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -26671,7 +26671,7 @@ def register_generated_tools(mcp, _get_client):
                 since: Posts created after this date
                 sort_by: Sort field
                 sort_order: Sort order
-                limit
+                limit: 1 to 100.
                 view: full returns every post as before. summary leaves out `picture` and cuts `content` to 280 characters, marking a cut caption with `contentTruncated: true`. Defaults to summary here; pass full for everything.
                 cursor: Pass back `pagination.nextCursor` of the previous page unchanged, with the same `sortBy` and `sortOrder`.
                 account_id: Filter by specific account ID.
@@ -26742,7 +26742,7 @@ def register_generated_tools(mcp, _get_client):
          (required)
                 account_id: (required)
                 subreddit: (Reddit only) Subreddit name
-                limit: Maximum number of comments to return
+                limit: 1 to 100. Maximum number of comments to return
                 cursor: Pagination cursor, returned by a previous call as `pagination.cursor`. This is the platform's own opaque paging value passed through verbatim: never construct, decode or validate it client-side.
                 comment_id: (Facebook, Instagram, Reddit and TikTok) Get replies to a specific comment. On Facebook and Instagram, the requested comment is returned in the top-level `comment` field and comments[] holds its replies.
                 view: `full` returns every comment as before. `summary` is a lighter page for agents and large polls:
@@ -27435,7 +27435,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 100.
             cursor
             created_after
             created_before
@@ -27831,7 +27831,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 50.
             cursor
             email
             phone
@@ -27914,7 +27914,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 100.
             cursor: Opaque cursor from a previous response. Omit for the first page.
             status
             query: Platform product search syntax (Shopify: title, vendor, product_type, tag, sku, handle, ...).
@@ -28169,7 +28169,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 100.
             cursor
             query: Platform collection search syntax (Shopify: title, handle, collection_type, ...)."""
         client = _get_client()
@@ -28994,7 +28994,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 100.
             cursor
             query: Platform search syntax, passed through."""
         client = _get_client()
@@ -29274,7 +29274,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 100.
             cursor
             query: Platform search syntax, passed through."""
         client = _get_client()
@@ -29327,7 +29327,7 @@ def register_generated_tools(mcp, _get_client):
             method: (required)
             type: (required)
             code: Required for method code.
-            percentage: For type percentage, e.g. 15 for 15%.
+            percentage: At most 100. For type percentage, e.g. 15 for 15%.
             amount: For type fixed_amount, a decimal in the store currency.
             applies_on_each_item: fixed_amount only: take the amount off each item instead of once per order.
             minimum_subtotal: Minimum order subtotal, a decimal in the store currency.
@@ -29425,7 +29425,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: (required)
             title
             code: Required for method code.
-            percentage: For type percentage, e.g. 15 for 15%.
+            percentage: At most 100. For type percentage, e.g. 15 for 15%.
             amount: For type fixed_amount, a decimal in the store currency.
             applies_on_each_item: fixed_amount only: take the amount off each item instead of once per order.
             minimum_subtotal: Minimum order subtotal, a decimal in the store currency.
@@ -29564,7 +29564,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: Connected store SocialAccount id. (required)
-            limit
+            limit: 1 to 100.
             cursor
             query: Platform search syntax, passed through."""
         client = _get_client()
@@ -29862,7 +29862,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: Connected store SocialAccount id. (required)
             type: Definition type from GET /v1/commerce/metaobject-definitions. (required)
-            limit
+            limit: 1 to 100.
             cursor"""
         client = _get_client()
         try:
@@ -30451,7 +30451,7 @@ def register_generated_tools(mcp, _get_client):
             platform: (required)
             account_id: Reconnect this existing account instead of adding a new one. It must belong to the profile and platform.
             login_method: Instagram only. instagram_login (the default) uses Instagram Login, facebook_login uses Facebook Login. A reconnect link keeps the method the account was connected with.
-            expires_in_days: Days until the link expires."""
+            expires_in_days: 1 to 30. Days until the link expires."""
         client = _get_client()
         try:
             response = client.connect.create_platform_invite(
@@ -32723,7 +32723,7 @@ def register_generated_tools(mcp, _get_client):
         Like every OAuth-app call, it needs the account owner or a full-access team member, on a session or a full-scope API key.
 
         Args:
-            limit
+            limit: 1 to 100.
             cursor: `pagination.nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -35420,7 +35420,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: The Zernio account ID (from /v1/accounts) (required)
             query: Free-text search (business name and address). Mutually exclusive with location.
             location: Partial Google Business Information location (e.g. title and storefrontAddress). Mutually exclusive with query. Object with keys: title (string, required); storefrontAddress (object)
-            page_size: Maximum matches to return. Google defaults to 3."""
+            page_size: 1 to 10. Maximum matches to return. Google defaults to 3."""
         client = _get_client()
         try:
             response = client.connect.search_google_business_locations(
@@ -36113,7 +36113,7 @@ def register_generated_tools(mcp, _get_client):
             platform
             group: A group id from GET /v1/contacts/groups, such as contactGroups/abc, folder:default or category:VIP. Returns the contacts the Google or Outlook contacts sync filed in that group on the account. Requires accountId. Memberships are not stored while content retention is off.
             is_subscribed
-            limit
+            limit: At most 200.
             skip"""
         client = _get_client()
         try:
@@ -36246,7 +36246,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: A Google or Microsoft account connected with the contacts or directory area. (required)
             q: What the user typed: a name or the start of an email address. (required)
-            limit"""
+            limit: 1 to 50."""
         client = _get_client()
         try:
             response = client.contacts.autocomplete_contacts(
@@ -36993,8 +36993,8 @@ def register_generated_tools(mcp, _get_client):
             category: conversion_action.category. Defaults to DEFAULT on create.
             counting_type: ONE_PER_CLICK counts one conversion per ad click (leads); MANY_PER_CLICK counts every one (purchases).
             default_currency: ISO 4217 currency of defaultValue (value_settings.default_currency_code).
-            click_through_lookback_window_days: Days after an ad click a conversion still counts.
-            view_through_lookback_window_days: Days after an ad view a view-through conversion still counts.
+            click_through_lookback_window_days: 1 to 90. Days after an ad click a conversion still counts.
+            view_through_lookback_window_days: 1 to 30. Days after an ad view a view-through conversion still counts.
             primary_for_goal: true = primary (counts toward bidding when its goal is biddable), false = secondary. Defaults to secondary for UPLOAD_CLICKS."""
         client = _get_client()
         try:
@@ -37191,8 +37191,8 @@ def register_generated_tools(mcp, _get_client):
             category: conversion_action.category. Defaults to DEFAULT on create.
             counting_type: ONE_PER_CLICK counts one conversion per ad click (leads); MANY_PER_CLICK counts every one (purchases).
             default_currency: ISO 4217 currency of defaultValue (value_settings.default_currency_code).
-            click_through_lookback_window_days: Days after an ad click a conversion still counts.
-            view_through_lookback_window_days: Days after an ad view a view-through conversion still counts.
+            click_through_lookback_window_days: 1 to 90. Days after an ad click a conversion still counts.
+            view_through_lookback_window_days: 1 to 30. Days after an ad view a view-through conversion still counts.
             primary_for_goal: true = primary (counts toward bidding when its goal is biddable), false = secondary."""
         client = _get_client()
         try:
@@ -37445,7 +37445,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             profile_id: The profile to list. Omit to cover every profile you can access.
-            limit
+            limit: 1 to 200.
             from_: Only events at or after this time (ISO 8601, on the event time).
             to: Only events before this time (ISO 8601, on the event time).
             event_name: Only events with this name, such as `Purchase`.
@@ -37558,7 +37558,7 @@ def register_generated_tools(mcp, _get_client):
             profile_id: The profile to read. Omit for every profile you can access.
             from_date: (required)
             to_date: Inclusive. At most 400 days after `fromDate`. (required)
-            limit"""
+            limit: 1 to 50."""
         client = _get_client()
         try:
             response = client.conversions.get_conversion_paths(
@@ -37596,7 +37596,7 @@ def register_generated_tools(mcp, _get_client):
             profile_id: The profile to read. Omit for every profile you can access.
             from_date: First day an answer was given. (required)
             to_date: Inclusive. At most 400 days after `fromDate`. (required)
-            limit: Name at most this many answers, most given first, and add up the rest in `other`. Omit for every answer."""
+            limit: 1 to 1000. Name at most this many answers, most given first, and add up the rest in `other`. Omit for every answer."""
         client = _get_client()
         try:
             response = client.conversions.get_survey_answers(
@@ -38148,7 +38148,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             profile_id
             tracking_status: Only the sites with this `trackingStatus`, for example `no_ad_account_linked` or `choose_ad_account` to find the sites that need action. A site Zernio has not evaluated yet matches none but `tag_not_installed`.
-            limit
+            limit: 1 to 100.
             cursor: `pagination.nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -39784,14 +39784,14 @@ def register_generated_tools(mcp, _get_client):
                 content_rules
                 starts_at
                 ends_at
-                tracking_days
+                tracking_days: 1 to 365.
                 tracking_from: `submission` (the default) counts `trackingDays` from when a post is submitted. `publish` counts them from when it went live: later views never count, and an older post is refused.
-                hold_days
+                hold_days: 0 to 90.
                 max_post_age_minutes: Optional maximum age in minutes of a post when it is submitted. Null or omitted (the default) accepts any age. Posts published before the campaign started are always refused.
                 settlement
                 branding: Object with keys: brandName (string); primaryColor (string); logoUrl (string); theme (object)
                 landing_url: The page creator tracking links open. Required unless `attribution` is `code`.
-                code_discount_percent: What each creator's discount code takes off an order. Required unless `attribution` is `link`.
+                code_discount_percent: 1 to 100. What each creator's discount code takes off an order. Required unless `attribution` is `link`.
                 auto_payout: Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily, on Mondays or every other Monday, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card. Object with keys: enabled (boolean, required); cadence (one of: weekly, daily, biweekly; required) - When the payout batch goes out, at 15:00 UTC. `weekly`: every Monday. `daily`: every day. `biweekly`: every other Monday, the Mondays an even number of whole ...
                 join_approval: manual holds creators who join through the open link as `pending` until you approve them. Personal invites are never held.
                 require_draft_approval: Creators upload a draft for review before publishing, and each submitted post must name an approved draft.
@@ -39799,7 +39799,7 @@ def register_generated_tools(mcp, _get_client):
 
         On any campaign creators can ask for free samples of its products (`sampleProductIds`). Changing it without `sampleProductIds` clears the sample products; null removes the store and the products.
                 sample_product_ids: Product ids in the store that creators can ask a free sample of. Each is read from the store and saved as `sampleProducts`; an unknown product answers 404 `product_not_found`. Needs a store, otherwise 400 `missing_required_field` (`param: storeAccountId`).
-                sample_content_due_days: Days after a sample is approved before a creator with no post since shows as owing content.
+                sample_content_due_days: 1 to 365. Days after a sample is approved before a creator with no post since shows as owing content.
                 creator_return_origins: Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).
 
         Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
@@ -39864,7 +39864,7 @@ def register_generated_tools(mcp, _get_client):
             status
             profile_id: Only campaigns in this profile.
             q: Only campaigns whose name or brand name contains this text, ignoring case.
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -39968,16 +39968,16 @@ def register_generated_tools(mcp, _get_client):
                 content_rules
                 starts_at
                 ends_at
-                tracking_days
+                tracking_days: 1 to 365.
                 tracking_from: `submission` counts `trackingDays` from when a post is submitted, `publish` from when it went live. Changes only while the campaign is a draft; once live it answers 409.
-                hold_days
+                hold_days: 0 to 90.
                 max_post_age_minutes: Null removes the limit.
                 settlement
                 economics: Object with keys: type (one of: cpm; required); metric (one of: views, engagements) - What the rate pays on. `engagements` counts the `engagementTypes` as each platform reports them, and `minViewsToEarn` then applies to engagements. Fixed once ...; engagementTypes (list of string) - With `metric: engagements`, the engagements that count. Missing means all four, and sending it on a views campaign answers 400. YouTube reports likes and ...; organicViewsOnly (boolean) - Count only organic views: views from ads the creator ran do not earn. Every campaign platform must be YouTube or X, which report ad views per post, or the ...; ratePer1kCents (integer, required); minViewsToEarn (integer, required) - The count a post must reach before it earns, in the campaign metric (views or engagements).; maxPayoutPerClipCents (integer); budgetCents (integer, required)
                 caps: Object with keys: maxParticipants (integer) - Invites and joins past this count answer 403.; maxSubmissionsPerParticipantPerDay (integer) - Posts one participant can submit to this campaign per UTC day, counting every submission whatever its status. The next submit that day answers 409 ...; maxAccountsPerParticipant (integer) - Accounts a participant can use in this campaign. Connecting a new account past it answers 400; only the first accounts connected, up to this count, can submit ...; maxXReadSpendCents (integer) - X campaigns only: what tracking X posts may cost in X reads, in cents. Unset means 5000 ($50). X bills one read per tracked post per UTC day, and you pay it ...; authenticityThreshold (number) - A submission whose authenticity score falls below this is flagged `low_authenticity`. It is never rejected automatically. Defaults to 40 on create, whether ...
                 branding: Object with keys: brandName (string); primaryColor (string); logoUrl (string); theme (object)
                 landing_url: The page creator tracking links open. Required unless `attribution` is `code`.
-                code_discount_percent: What each creator's discount code takes off an order. Required unless `attribution` is `link`.
+                code_discount_percent: 1 to 100. What each creator's discount code takes off an order. Required unless `attribution` is `link`.
                 auto_payout: Treasury campaigns only. Pays every ready creator at 15:00 UTC, daily, on Mondays or every other Monday, with one payout batch on your saved card, paid out 7 days later. A refused card charges nothing and we email you. Needs a money mover and a saved card. Object with keys: enabled (boolean, required); cadence (one of: weekly, daily, biweekly; required) - When the payout batch goes out, at 15:00 UTC. `weekly`: every Monday. `daily`: every day. `biweekly`: every other Monday, the Mondays an even number of whole ...
                 join_approval: manual holds creators who join through the open link as `pending` until you approve them. Personal invites are never held.
                 require_draft_approval: Creators upload a draft for review before publishing, and each submitted post must name an approved draft.
@@ -39985,7 +39985,7 @@ def register_generated_tools(mcp, _get_client):
 
         On any campaign creators can ask for free samples of its products (`sampleProductIds`). Changing it without `sampleProductIds` clears the sample products; null removes the store and the products.
                 sample_product_ids: Product ids in the store that creators can ask a free sample of. Each is read from the store and saved as `sampleProducts`; an unknown product answers 404 `product_not_found`. Needs a store, otherwise 400 `missing_required_field` (`param: storeAccountId`).
-                sample_content_due_days: Days after a sample is approved before a creator with no post since shows as owing content.
+                sample_content_due_days: 1 to 365. Days after a sample is approved before a creator with no post since shows as owing content.
                 creator_return_origins: Up to 5 origins a creator may be sent back to after connecting an account or setting up payouts (`returnUrl` on the creator portal endpoints).
 
         Each is `https://` plus a host and an optional port, with no path, for example `https://app.brand.com`. A `returnUrl` must match one exactly: same scheme, host and port. IP addresses, wildcards, usernames and `localhost` are refused.
@@ -40215,7 +40215,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             campaign_id: Campaign ID. (required)
             status
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -40597,7 +40597,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             campaign_id: Campaign ID. (required)
-            limit
+            limit: 1 to 100.
             skip"""
         client = _get_client()
         try:
@@ -40742,12 +40742,12 @@ def register_generated_tools(mcp, _get_client):
             participant_id
             flag
             platform
-            min_score
-            max_score
+            min_score: 0 to 100.
+            max_score: 0 to 100.
             q: Only submissions whose creator name or post link contains this text, ignoring case.
             sort: What to sort by. Posts with no value to sort by (not read yet, not scored) come last in either direction.
             order
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -40943,7 +40943,7 @@ def register_generated_tools(mcp, _get_client):
             campaign_id: Campaign ID. (required)
             status: Only drafts whose latest version is in this status. `submitted` is the review queue.
             participant_id: Only drafts of this participant.
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -41114,7 +41114,7 @@ def register_generated_tools(mcp, _get_client):
             campaign_id: Campaign ID. (required)
             status: Only requests in this status. `pending` is the review queue.
             participant_id: Only requests of this participant.
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -41348,7 +41348,7 @@ def register_generated_tools(mcp, _get_client):
             campaign_id: Campaign ID. (required)
             participant_id: List only this participant's entries.
             kind
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -41391,7 +41391,7 @@ def register_generated_tools(mcp, _get_client):
             campaign_id: Campaign ID. (required)
             participant_id: Only this creator's orders.
             status
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -41757,7 +41757,7 @@ def register_generated_tools(mcp, _get_client):
             token: A participant token or an open invite token. A malformed token answers 404 like an unknown one. (required)
             filename: (required)
             content_type: (required)
-            size: File size in bytes. Optional; over 500 MB answers 400."""
+            size: 0 to 524288000. File size in bytes. Optional; over 500 MB answers 400."""
         client = _get_client()
         try:
             response = client.creator_portal.presign_creator_draft_upload(
@@ -41938,7 +41938,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             token: A participant token or an open invite token. A malformed token answers 404 like an unknown one. (required)
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -42079,7 +42079,7 @@ def register_generated_tools(mcp, _get_client):
             phone: International number with its country code, for example `+14155550100`.
             properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
             include_raw: Also return the CRM's own record as `raw`.
-            limit
+            limit: 1 to 100.
             cursor: The `nextCursor` of the previous page, unchanged."""
         client = _get_client()
         try:
@@ -42339,7 +42339,7 @@ def register_generated_tools(mcp, _get_client):
             updated_since: Only deals changed at or after this time. HubSpot and Salesforce only.
             properties: Comma-separated native field names to return in `properties` (at most 50), for example `lifecyclestage,hs_lead_status` or `LeadSource,Industry__c`. On LeadConnector, a field of the record (`source`, `status`), or a custom field by id or key.
             include_raw: Also return the CRM's own record as `raw`.
-            limit
+            limit: 1 to 100.
             cursor: The `nextCursor` of the previous page, unchanged."""
         client = _get_client()
         try:
@@ -42476,7 +42476,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The connected HubSpot, Salesforce or LeadConnector account (`GET /v1/accounts?platform=hubspot`, `salesforce` or `gohighlevel`). (required)
             include_raw: Also return the CRM's own record as `raw`.
-            limit
+            limit: 1 to 100.
             cursor: The `nextCursor` of the previous page, unchanged."""
         client = _get_client()
         try:
@@ -42857,7 +42857,7 @@ def register_generated_tools(mcp, _get_client):
             guild_id: Discord guild snowflake ID (required)
             account_id: SocialAccount _id of the Discord account bound to this guild (required)
             name: (required)
-            color: Decimal color (0 = no color). 0xFF0000 red is 16711680.
+            color: 0 to 16777215. Decimal color (0 = no color). 0xFF0000 red is 16711680.
             hoist: Display members with this role separately in the member list
             mentionable: Allow anyone to @mention this role
             permissions: Permissions bitfield as a stringified integer"""
@@ -42907,7 +42907,7 @@ def register_generated_tools(mcp, _get_client):
             role_id: Discord role snowflake ID (required)
             account_id: SocialAccount _id of the Discord account bound to this guild (required)
             name
-            color
+            color: 0 to 16777215.
             hoist
             mentionable
             permissions: Permissions bitfield as a stringified integer"""
@@ -43017,7 +43017,7 @@ def register_generated_tools(mcp, _get_client):
             guild_id: (required)
             account_id: (required)
             query: Username or nickname prefix to match. (required)
-            limit"""
+            limit: 1 to 1000."""
         client = _get_client()
         try:
             response = client.discord.search_discord_guild_members(
@@ -43595,7 +43595,7 @@ def register_generated_tools(mcp, _get_client):
             search_query_native: The provider's own search syntax (Gmail search operators, Microsoft KQL). On Microsoft it cannot be combined with other filters or server-side ordering; those are applied to the page.
             sort_order
             cursor
-            limit"""
+            limit: 1 to 200."""
         client = _get_client()
         try:
             response = client.email.list_email_threads(
@@ -43745,7 +43745,7 @@ def register_generated_tools(mcp, _get_client):
             search_query_native
             sort_order
             cursor
-            limit"""
+            limit: 1 to 200."""
         client = _get_client()
         try:
             response = client.email.list_email_messages(
@@ -43894,7 +43894,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: The connected Google, Microsoft or IMAP account. (required)
             status
             cursor: `pagination.nextCursor` of the previous page.
-            limit"""
+            limit: 1 to 200."""
         client = _get_client()
         try:
             response = client.email.list_scheduled_emails(
@@ -44260,7 +44260,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The connected Google, Microsoft or IMAP account. (required)
-            limit
+            limit: 1 to 100.
             cursor"""
         client = _get_client()
         try:
@@ -45099,7 +45099,7 @@ def register_generated_tools(mcp, _get_client):
             folder_id: Provider folder id; omit for the root.
             q: Name search.
             cursor
-            limit"""
+            limit: 1 to 100."""
         client = _get_client()
         try:
             response = client.files.list_files(
@@ -45859,7 +45859,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Limit to one sender account
             status
             search: Matches the contact handle or name
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -46461,7 +46461,7 @@ def register_generated_tools(mcp, _get_client):
             profile_id
             platform
             source
-            limit: Cap on returned rows. Lower than the posting listing's 100 because each row triggers a social account lookup."""
+            limit: 1 to 50. Cap on returned rows. Lower than the posting listing's 100 because each row triggers a social account lookup."""
         client = _get_client()
         try:
             response = client.inbox_analytics.get_inbox_top_accounts(
@@ -46524,7 +46524,7 @@ def register_generated_tools(mcp, _get_client):
             platform
             account_id
             source
-            limit
+            limit: 1 to 100.
             page
             sort_by
             order"""
@@ -46620,7 +46620,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The Instagram account ID (required)
             include_expired: Also return archived stories that are no longer live, newest first after the live ones. Every item then carries `expired` and `metrics`.
-            limit: Maximum number of archived stories to read when `includeExpired=true` (live stories are always all returned)."""
+            limit: 1 to 500. Maximum number of archived stories to read when `includeExpired=true` (live stories are always all returned)."""
         client = _get_client()
         try:
             response = client.instagram.list_instagram_stories(
@@ -46778,7 +46778,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
             username: Instagram handle to look up, with or without the leading @. Case-insensitive. (required)
-            limit: How many of the most recent media to return."""
+            limit: 1 to 25. How many of the most recent media to return."""
         client = _get_client()
         try:
             response = client.instagram.get_instagram_business_discovery(
@@ -46824,7 +46824,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
             hashtag: One hashtag: letters, digits or "_", with or without the leading #. Case-insensitive. (required)
-            limit: How many media to return in each of topMedia and recentMedia."""
+            limit: 1 to 50. How many media to return in each of topMedia and recentMedia."""
         client = _get_client()
         try:
             response = client.instagram.search_instagram_hashtag(
@@ -46940,7 +46940,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
-            limit: Page size.
+            limit: 1 to 50. Page size.
             cursor: The `nextCursor` of the previous page."""
         client = _get_client()
         try:
@@ -46972,7 +46972,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: The ID of a connected Instagram account (Facebook Login). (required)
-            limit: Page size.
+            limit: 1 to 50. Page size.
             cursor: The `nextCursor` of the previous page."""
         client = _get_client()
         try:
@@ -47258,8 +47258,8 @@ def register_generated_tools(mcp, _get_client):
         Without it, every stored network is listed, and an accountId that is a LinkedIn ads connection switches to the live fetch.
                 q: Meta only. Case-insensitive text search over the lead's answers and the form name.
                 ad_account_id: LinkedIn only: the LinkedIn ad account id whose responses to read (owner-scoped finder).
-                limit
-                since: Unix seconds; only leads created at/after this timestamp. Millisecond timestamps return 400 with instructions to divide by 1000.
+                limit: 1 to 100.
+                since: 1 to 253402300799. Unix seconds; only leads created at/after this timestamp. Millisecond timestamps return 400 with instructions to divide by 1000.
                 cursor: Keyset cursor from a previous response's pagination.cursor (Meta: AdLead id; LinkedIn: numeric start offset)."""
         client = _get_client()
         try:
@@ -47497,7 +47497,7 @@ def register_generated_tools(mcp, _get_client):
         - Instagram account: uses the Page its ads run under (its own linked Page, else the Facebook or business-login Meta ads account on the same profile). (required)
                 ad_account_id: LinkedIn only: the LinkedIn ad account id (used to resolve the owning organization). Required for LinkedIn.
                 page_id: Meta only. Acts on this Facebook Page instead of the connection's default one, for a Facebook or Meta ads connection that manages several Pages (a business login, for example). Must be a Page the connection manages, else a 400. Omit it to use the default Page.
-                limit
+                limit: 1 to 100.
                 cursor"""
         client = _get_client()
         try:
@@ -47729,7 +47729,7 @@ def register_generated_tools(mcp, _get_client):
             form_id: (required)
             account_id: (required)
             page_id: Meta only. Reads a form on this Facebook Page instead of the connection's default one, with that Page's token. Must be a Page the connection manages, else a 400, and the form must belong to it, else a 404.
-            limit
+            limit: 1 to 100.
             cursor: The pagination.cursor of the previous page.
             since: Unix seconds."""
         client = _get_client()
@@ -47899,7 +47899,7 @@ def register_generated_tools(mcp, _get_client):
             kind
             reference_type
             reference_id
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -48414,7 +48414,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: Filter by account ID
             profile_id: Filter by profile ID
             sort_order: Sort order by publishedAt
-            limit
+            limit: 1 to 100.
             cursor: Cursor for pagination (ID of the last item from the previous page)"""
         client = _get_client()
         try:
@@ -48820,7 +48820,7 @@ def register_generated_tools(mcp, _get_client):
             profile_id: Filter by profile ID
             platform: Filter by platform (searchable platforms only)
             account_id: Filter by specific account ID
-            limit: Maximum number of conversations to return
+            limit: 1 to 50. Maximum number of conversations to return
             cursor: Opaque pagination cursor. Pass back pagination.nextCursor verbatim; do not construct one."""
         client = _get_client()
         try:
@@ -50022,8 +50022,8 @@ def register_generated_tools(mcp, _get_client):
         `excludedLocations`. Discoverable via
         `GET /v1/ads/targeting/search?dimension=geo&geoType=country_group`.
                 custom_locations: Point-radius geo (Meta `geo_locations.custom_locations`). Use for targeting a radius around a specific lat/long when no Meta city/region key fits. `distanceUnit` is required. Each item is an object with keys: latitude (number, required); longitude (number, required); radius (number, required); distanceUnit (one of: mile, kilometer; required); name (string); address (string)
-                age_min
-                age_max
+                age_min: 13 to 65.
+                age_max: 13 to 65.
                 interests: Each item is an object with keys: id (string, required); name (string)
                 audience_id: Custom audience ID to target.
                 placements: Manual ad placements on the shared ad set. Omit for automatic placements. When set, restricts delivery to the chosen surfaces, mapped onto the ad set's `targeting.{publisher_platforms, facebook_positions, instagram_positions, messenger_positions, audience_network_positions, threads_positions, whatsapp_positions, device_platforms}`. Enum membership is validated here. Meta additionally enforces co-selection rules and restricts which placements are eligible for click-to-WhatsApp ads, returning an actionable error which we surface. Object with keys: publisherPlatforms (list of string) - Top-level platforms to deliver on. A position field below is only honoured when its parent platform is included here.; facebookPositions (list of string); instagramPositions (list of string); messengerPositions (list of string); audienceNetworkPositions (list of string); threadsPositions (list of string); whatsappPositions (list of string); devicePlatforms (list of string) - Restrict by device. Omit to deliver on both mobile and desktop.
@@ -50631,8 +50631,8 @@ def register_generated_tools(mcp, _get_client):
         `excludedLocations`. Discoverable via
         `GET /v1/ads/targeting/search?dimension=geo&geoType=country_group`.
                 custom_locations: Point-radius geo (Meta `geo_locations.custom_locations`). Use for targeting a radius around a specific lat/long when no Meta city/region key fits. `distanceUnit` is required. Each item is an object with keys: latitude (number, required); longitude (number, required); radius (number, required); distanceUnit (one of: mile, kilometer; required); name (string); address (string)
-                age_min
-                age_max
+                age_min: 13 to 65.
+                age_max: 13 to 65.
                 interests: Each item is an object with keys: id (string, required); name (string)
                 audience_id: Custom audience ID to target.
                 placements: Manual ad placements on the shared ad set. Omit for automatic placements. When set, restricts delivery to the chosen surfaces, mapped onto the ad set's `targeting.{publisher_platforms, facebook_positions, instagram_positions, messenger_positions, audience_network_positions, threads_positions, whatsapp_positions, device_platforms}`. Enum membership is validated here. Meta additionally enforces co-selection rules and restricts which placements are eligible for click-to-WhatsApp ads, returning an actionable error which we surface. Object with keys: publisherPlatforms (list of string) - Top-level platforms to deliver on. A position field below is only honoured when its parent platform is included here.; facebookPositions (list of string); instagramPositions (list of string); messengerPositions (list of string); audienceNetworkPositions (list of string); threadsPositions (list of string); whatsappPositions (list of string); devicePlatforms (list of string) - Restrict by device. Omit to deliver on both mobile and desktop.
@@ -51158,8 +51158,8 @@ def register_generated_tools(mcp, _get_client):
         `excludedLocations`. Discoverable via
         `GET /v1/ads/targeting/search?dimension=geo&geoType=country_group`.
                 custom_locations: Point-radius geo (Meta `geo_locations.custom_locations`). Use for targeting a radius around a specific lat/long when no Meta city/region key fits. `distanceUnit` is required. Each item is an object with keys: latitude (number, required); longitude (number, required); radius (number, required); distanceUnit (one of: mile, kilometer; required); name (string); address (string)
-                age_min
-                age_max
+                age_min: 13 to 65.
+                age_max: 13 to 65.
                 interests: Each item is an object with keys: id (string, required); name (string)
                 audience_id: Custom audience ID to target.
                 placements: Manual ad placements on the shared ad set. Omit for automatic placements. When set, restricts delivery to the chosen surfaces, mapped onto the ad set's `targeting.{publisher_platforms, facebook_positions, instagram_positions, messenger_positions, audience_network_positions, threads_positions, whatsapp_positions, device_platforms}`. Enum membership is validated here. Meta additionally enforces co-selection rules and restricts which placements are eligible for click-to-WhatsApp ads, returning an actionable error which we surface. Object with keys: publisherPlatforms (list of string) - Top-level platforms to deliver on. A position field below is only honoured when its parent platform is included here.; facebookPositions (list of string); instagramPositions (list of string); messengerPositions (list of string); audienceNetworkPositions (list of string); threadsPositions (list of string); whatsappPositions (list of string); devicePlatforms (list of string) - Restrict by device. Omit to deliver on both mobile and desktop.
@@ -51710,7 +51710,7 @@ def register_generated_tools(mcp, _get_client):
             breakdown: With groupBy=demographic: comma-separated segments. Defaults to the platform's default segments.
             timeframe: Instagram demographics only. Defaults to this_month.
             cursor: With groupBy=keyword or a Search Console account: pagination.nextCursor of the previous page, sent with the same query.
-            limit: Search Console accounts only: rows per page. Defaults to 1,000.
+            limit: 1 to 25000. Search Console accounts only: rows per page. Defaults to 1,000.
             include: With platformPostId on YouTube: retentionCurve adds the audience retention curve.
             from_date: First day, inclusive (YYYY-MM-DD, UTC). Defaults to 30 days before toDate. The window is at most 551 days.
             to_date: Last day, inclusive (YYYY-MM-DD, UTC). Defaults to today."""
@@ -52648,7 +52648,7 @@ def register_generated_tools(mcp, _get_client):
             locality: A city name, matched against the numbering plan (accents and common aliases allowed) and searched by that city's area codes; a name no city of the plan matches returns no numbers. `areaCode` takes a city name too.
             contains: Pattern to match within the number
             sms: true narrows the pool to SMS-capable numbers. Each result still carries its full `features` list for per-number capability badging.
-            limit
+            limit: At most 100.
             masked: true returns the keyless shape (masked numbers with claimId and claimUrl) even when you send an API key, e.g. to hand a user a signup link for a number."""
         client = _get_client()
         try:
@@ -54678,7 +54678,7 @@ def register_generated_tools(mcp, _get_client):
             catalog_id: Meta product catalog ID (from GET /v1/ads/catalogs) (required)
             account_id: A facebook, instagram, metaads or whatsapp account ID (required)
             catalog_account_id: A facebook, instagram or metaads account whose Meta login carries catalog_management; its token performs the call instead of the account's own. catalog_management is pending Meta App Review, so your connections do not hold it yet
-            limit
+            limit: 1 to 100.
             after: Cursor from the previous page's `nextCursor`
             retailer_id: Only the product with this retailer id (your SKU)"""
         client = _get_client()
@@ -55423,7 +55423,7 @@ def register_generated_tools(mcp, _get_client):
             include_over_limit: When true, includes over-limit profiles (marked with isOverLimit: true).
             name: Exact-match filter on the profile name. Useful to recover a profile id after an ambiguous create (timeout followed by a 409 on retry).
             external_id: Exact-match filter on the externalId you set on the profile, to find the profile of one of your tenants without storing its Zernio id. Team members can each own a profile with the same externalId, so the result is a list.
-            limit: Page size. When limit or skip is present, the response includes total and skip (and echoes limit). Omitted, one page of 100 is returned.
+            limit: 1 to 1000. Page size. When limit or skip is present, the response includes total and skip (and echoes limit). Omitted, one page of 100 is returned.
             skip: Number of profiles to skip, applied after sorting and filtering."""
         client = _get_client()
         try:
@@ -55789,7 +55789,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             profile_id: (required)
             queue_id: Filter by specific queue ID. Omit to use the default queue.
-            count"""
+            count: 1 to 100."""
         client = _get_client()
         try:
             response = client.queue.preview_queue(
@@ -56288,7 +56288,7 @@ def register_generated_tools(mcp, _get_client):
             reach: Target unique reach. Exactly one of budgetAmount / reach.
             start_date: Campaign window start (must be in the future). (required)
             end_date: (required)
-            frequency_cap: Max impressions per person over the window.
+            frequency_cap: 1 to 90. Max impressions per person over the window.
             targeting: Canonical camelCase TargetingSpec (same shape as /v1/ads/create's `targeting`). Defaults to countries: [US].
             placements: Meta placements object (same shape as /v1/ads/create's `placements`)."""
         client = _get_client()
@@ -56441,7 +56441,7 @@ def register_generated_tools(mcp, _get_client):
             q: (required)
             restrict_sr
             sort
-            limit
+            limit: At most 100.
             after"""
         client = _get_client()
         try:
@@ -56484,7 +56484,7 @@ def register_generated_tools(mcp, _get_client):
             account_id: (required)
             subreddit
             sort
-            limit
+            limit: At most 100.
             after
             t"""
         client = _get_client()
@@ -56540,7 +56540,7 @@ def register_generated_tools(mcp, _get_client):
             post_id: Reddit post id, with or without the `t3_` prefix (as `id` or `fullname` on RedditPost). (required)
             account_id: An active Reddit account the request is made as. (required)
             sort
-            limit: Maximum number of top-level comments.
+            limit: At most 100. Maximum number of top-level comments.
             comment_id: Return only this comment and its replies, with or without the `t1_` prefix; pass an id from `more` to expand it."""
         client = _get_client()
         try:
@@ -56587,12 +56587,12 @@ def register_generated_tools(mcp, _get_client):
         Args:
             profile_id
             platform
-            min_rating: Reviews without a star rating (Facebook recommendations) never match.
-            max_rating: Reviews without a star rating (Facebook recommendations) never match.
+            min_rating: 1 to 5. Reviews without a star rating (Facebook recommendations) never match.
+            max_rating: 1 to 5. Reviews without a star rating (Facebook recommendations) never match.
             has_reply: Filter by reply status
             sort_by: rating puts reviews without a star rating last in both orders.
             sort_order
-            limit
+            limit: 1 to 50.
             cursor: Pass back pagination.nextCursor of the previous page unchanged, with the same sortBy and sortOrder.
             account_id: One account id, or several comma-separated."""
         client = _get_client()
@@ -57044,7 +57044,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: (required)
             query: Case-insensitive filter over display name and handle.
-            limit"""
+            limit: 1 to 2000."""
         client = _get_client()
         try:
             response = client.slack.list_slack_members(
@@ -57161,7 +57161,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             format
-            limit"""
+            limit: 1 to 5000."""
         client = _get_client()
         try:
             response = client.sms.list_sms_opt_outs(format=format, limit=limit)
@@ -57830,7 +57830,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             thread_id: The thread to list, as returned by `POST /v1/support/runs`. (required)
-            limit: Runs per page.
+            limit: 1 to 50. Runs per page.
             cursor: Pass `nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -57890,7 +57890,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             profile_id
             site_id
-            limit
+            limit: 1 to 100.
             cursor: `pagination.nextCursor` from the previous page."""
         client = _get_client()
         try:
@@ -58875,8 +58875,8 @@ def register_generated_tools(mcp, _get_client):
             enabled
             default_value
             currency: ISO 4217 code.
-            click_window_days
-            view_window_days
+            click_window_days: 1 to 365.
+            view_window_days: 0 to 365.
             url_contains: Fire only on pages whose URL contains this text (case-insensitive)."""
         client = _get_client()
         try:
@@ -58966,8 +58966,8 @@ def register_generated_tools(mcp, _get_client):
             enabled
             default_value
             currency: ISO 4217 code.
-            click_window_days
-            view_window_days
+            click_window_days: 1 to 365.
+            view_window_days: 0 to 365.
             url_contains: Fire only on pages whose URL contains this text (case-insensitive)."""
         client = _get_client()
         try:
@@ -59387,10 +59387,10 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             enabled: Turns auto top-up on or off. A rule switched off by failed charges stays off until the card is updated.
-            below_cents: The below amount, in cents: when the balance drops below this, auto top-up brings it back to toCents. At least $1.
-            to_cents: The back-to amount, in cents. At least $4 above belowCents, so at least $5.
-            monthly_limit_cents: Most auto top-up may add per calendar month (UTC), before tax. At least the back-to amount (toCents) while auto top-up is on. Null for no limit.
-            alert_below_cents: Email the billing owner once each time the balance drops below this. Null for no email.
+            below_cents: 100 to 9999600. The below amount, in cents: when the balance drops below this, auto top-up brings it back to toCents. At least $1.
+            to_cents: 500 to 10000000. The back-to amount, in cents. At least $4 above belowCents, so at least $5.
+            monthly_limit_cents: 500 to 10000000. Most auto top-up may add per calendar month (UTC), before tax. At least the back-to amount (toCents) while auto top-up is on. Null for no limit.
+            alert_below_cents: 0 to 10000000. Email the billing owner once each time the balance drops below this. Null for no email.
             consent_wording: The auto top-up line you showed the user, recorded as their consent: our line for the saved amounts (see getAutoRecharge), with or without VAT. Omit it to record our own line."""
         client = _get_client()
         try:
@@ -59434,7 +59434,7 @@ def register_generated_tools(mcp, _get_client):
         - `status: ...
 
         Args:
-            amount_cents: Amount to credit to your balance, in cents: $5 to $100,000. Tax is charged on top; no card fee. (required)
+            amount_cents: 500 to 10000000. Amount to credit to your balance, in cents: $5 to $100,000. Tax is charged on top; no card fee. (required)
             method: Only card is available. bank_transfer returns 400 "Bank transfers are not available yet." (required)
             payment_method_id: A saved card of the billing owner's (`pm_...`). Defaults to the default payment method.
             idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
@@ -59462,7 +59462,7 @@ def register_generated_tools(mcp, _get_client):
         """List top-ups
 
         Args:
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -59489,7 +59489,7 @@ def register_generated_tools(mcp, _get_client):
         Needs a full-access key or a signed-in session; a profile-scoped key answers 403.
 
         Args:
-            amount_cents: Amount to credit to your balance, in cents. (required)"""
+            amount_cents: 500 to 10000000. Amount to credit to your balance, in cents. (required)"""
         client = _get_client()
         try:
             response = client.treasury.preview_topup(amount_cents=amount_cents)
@@ -59526,7 +59526,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             funding_key: One per payment attempt. Resend the same body with the same key to read where it stands. (required)
-            amount_cents: Amount to credit to your balance, in cents: $5 to $100,000. Tax is charged on top. (required)
+            amount_cents: 500 to 10000000. Amount to credit to your balance, in cents: $5 to $100,000. Tax is charged on top. (required)
             expected_total_cents: The `totalCents` from `POST /v1/balance/top-ups/preview`. (required)"""
         client = _get_client()
         try:
@@ -59776,7 +59776,7 @@ def register_generated_tools(mcp, _get_client):
         """List transfers
 
         Args:
-            limit
+            limit: 1 to 200.
             skip"""
         client = _get_client()
         try:
@@ -60181,7 +60181,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: The account ID (required)
             query: X search query, max 512 characters. Operators are passed through unchanged; X rejects malformed queries with a 400. (required)
-            limit: Results per page. X requires a minimum of 10; values below 10 are rejected.
+            limit: 10 to 100. Results per page. X requires a minimum of 10; values below 10 are rejected.
             since_id: Only return tweets with an ID greater than (more recent than) this numeric tweet ID. Non-numeric values are rejected with 400.
             until_id: Only return tweets with an ID less than (older than) this numeric tweet ID. Non-numeric values are rejected with 400.
             start_time: Oldest UTC timestamp (ISO 8601, inclusive), within the last 7 days
@@ -60971,8 +60971,8 @@ def register_generated_tools(mcp, _get_client):
             to: E.164 phone number. WhatsApp only delivers to a phone number, never to a username. (required)
             from_: The number on your account to send from: an SMS-enabled number for `sms`, a connected WhatsApp number for `whatsapp`. Defaults to your only number on that channel.
             brand_name: Your app or business name, rendered in the SMS message. Defaults to your account name. Not shown on WhatsApp, where Meta fixes the message and shows your WhatsApp display name. Letters, numbers, and basic punctuation only.
-            code_length
-            ttl_minutes"""
+            code_length: 4 to 8.
+            ttl_minutes: 1 to 15."""
         client = _get_client()
         try:
             response = client.verify.create_verification(
@@ -61094,7 +61094,7 @@ def register_generated_tools(mcp, _get_client):
             transcription_language: 'auto' derives from the callee's country; 'en'/'es' force it.
             amd: Answering-machine detection; defers the bridge until human vs machine is known.
             voicemail_drop_message: Spoken to a detected machine, then hang up (implies `amd`). For outbound voicemail drops.
-            ring_timeout_seconds: Seconds to let the callee's phone ring before the call ends as no_answer. The destination carrier can end it sooner.
+            ring_timeout_seconds: 5 to 120. Seconds to let the callee's phone ring before the call ends as no_answer. The destination carrier can end it sooner.
             idempotency_key: Optional key you choose (e.g. a UUID), one per logical action, up to 255 characters. Sent as the Idempotency-Key header. If this call times out or the chat stops, retry with the same key: within 24 hours you get the original result instead of a second copy, or 409 while the first call is still processing (retry shortly). Use a new key for a new action."""
         client = _get_client()
         try:
@@ -61151,7 +61151,7 @@ def register_generated_tools(mcp, _get_client):
             direction
             number: Exact filter: calls involving this number (typically one of your DIDs). E.164, leading + optional.
             before
-            limit
+            limit: 1 to 200.
             profile_id: Only calls of this profile. Mutually exclusive with `externalId`. 404 when the profile is not in your team or outside a scoped key's profiles.
             external_id: Same as `profileId`, naming the profile by the `externalId` you set on it. 404 when none of your visible profiles carries it; 400 when two of them do."""
         client = _get_client()
@@ -61314,7 +61314,7 @@ def register_generated_tools(mcp, _get_client):
             trunk_id: SIP trunk the call goes through. Prices it as a trunk call and checks that trunk's limits. Without `from`, a number attached to the trunk is the caller ID.
             via: Force trunk or Voice API pricing. Defaults from the caller number, see above. `trunk` without a caller ID quotes the dearest caller band.
             forward_to: Voice API only. Overrides the number's forwarding setting. A `sip:` leg adds $0.004 per minute. A `tel:` leg adds its route rate plus $0.004 per minute. A `wss://` stream adds no leg. Encode `+` as `%2B`.
-            minutes
+            minutes: 1 to 120.
             recording: Voice API only.
             transcription: Voice API only."""
         client = _get_client()
@@ -61424,7 +61424,7 @@ def register_generated_tools(mcp, _get_client):
             credential_id: The WebRTC credential id returned by POST /v1/voice/calls/web (the registered browser). (required)
             from_number: Which of your voice-enabled numbers to call from (optional when you have one).
             record_override
-            ring_timeout_seconds: Seconds to let the callee's phone ring before the call ends as no_answer. The destination carrier can end it sooner."""
+            ring_timeout_seconds: 5 to 120. Seconds to let the callee's phone ring before the call ends as no_answer. The destination carrier can end it sooner."""
         client = _get_client()
         try:
             response = client.voice.dial_voice_web_call(
@@ -61581,7 +61581,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             label: Display name for the trunk. (required)
             sip_host: Fully-qualified hostname inbound calls are delivered to (e.g. sip.rtc.elevenlabs.io, sip.retellai.com). (required)
-            sip_port: Defaults to 5061 for tls, 5060 otherwise.
+            sip_port: 1 to 65535. Defaults to 5061 for tls, 5060 otherwise.
             transport: Signaling transport toward sipHost. Default tls (with SRTP media)."""
         client = _get_client()
         try:
@@ -62379,8 +62379,8 @@ def register_generated_tools(mcp, _get_client):
         The exception is the five-minute tail after a denylist change, where an already-queued event can still be delivered and logged.
 
         Args:
-            limit: Maximum number of logs to return
-            skip: Number of logs to skip (offset-based pagination)
+            limit: 1 to 100. Maximum number of logs to return
+            skip: 0 to 10000. Number of logs to skip (offset-based pagination)
             status: Filter by delivery outcome
             event: Filter by event type (e.g. post.published)
             webhook_id: Filter by webhook configuration ID
@@ -62692,7 +62692,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             webhook_id: Filter by webhook configuration ID
-            days: Number of days to look back"""
+            days: 1 to 90. Number of days to look back"""
         client = _get_client()
         try:
             response = client.webhooks.get_webhook_log_facets(
@@ -62727,7 +62727,7 @@ def register_generated_tools(mcp, _get_client):
             status: Filter by delivery outcome
             event: Filter by event type (e.g. post.published)
             webhook_id: Filter by webhook configuration ID
-            days: Number of days to look back
+            days: 1 to 90. Number of days to look back
             bucket_seconds: Bucket width in seconds (60 to 86400; 3600 is hourly, 86400 daily)"""
         client = _get_client()
         try:
@@ -62758,7 +62758,7 @@ def register_generated_tools(mcp, _get_client):
         Only the account owner or a full-access team member (and their full-access API keys) can call this. A profile-scoped or handed-over API key, or any other team member, gets 403. In a workspace, only the workspace's webhooks are listed.
 
         Args:
-            days: Number of days to look back"""
+            days: 1 to 90. Number of days to look back"""
         client = _get_client()
         try:
             response = client.webhooks.get_webhook_delivery_stats(days=days)
@@ -63835,7 +63835,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: WhatsApp account ID (required)
-            limit: Page size.
+            limit: 1 to 100. Page size.
             after: Cursor from a previous response's `nextCursor`."""
         client = _get_client()
         try:
@@ -63930,7 +63930,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: WhatsApp account ID (required)
-            limit: Maximum events to return"""
+            limit: 1 to 200. Maximum events to return"""
         client = _get_client()
         try:
             response = client.whatsapp.list_whats_app_account_events(
@@ -64019,7 +64019,7 @@ def register_generated_tools(mcp, _get_client):
 
         Args:
             account_id: WhatsApp account ID (required)
-            limit: Max groups to return
+            limit: At most 1024. Max groups to return
             after: Pagination cursor"""
         client = _get_client()
         try:
@@ -64587,7 +64587,7 @@ def register_generated_tools(mcp, _get_client):
             sip_auth_password: Stored encrypted, never returned by any endpoint.
             recording_enabled
             call_icon_countries
-            max_call_duration_seconds: Hard cap (seconds) on a forwarded call; the carrier hangs up both legs when it fires. Safety valve against dead-air billing when a destination hangs up but the signal is lost.
+            max_call_duration_seconds: 30 to 14400. Hard cap (seconds) on a forwarded call; the carrier hangs up both legs when it fires. Safety valve against dead-air billing when a destination hangs up but the signal is lost.
             forward_caller_id: Caller ID presented to the forward destination. caller = the WhatsApp user's number (sip: destinations only; ignored on tel: forwards). Fixes AI-agent trunks that reject seeing the business number call itself."""
         client = _get_client()
         try:
@@ -64644,7 +64644,7 @@ def register_generated_tools(mcp, _get_client):
             sip_auth_password
             recording_enabled
             call_icon_countries
-            max_call_duration_seconds: Hard cap (seconds) on forwarded calls; null clears the cap.
+            max_call_duration_seconds: 30 to 14400. Hard cap (seconds) on forwarded calls; null clears the cap.
             forward_caller_id: caller = present the WhatsApp user's number to the forward destination (sip: only)."""
         client = _get_client()
         try:
@@ -64827,7 +64827,7 @@ def register_generated_tools(mcp, _get_client):
             since
             until
             before: Return calls with startedAt strictly before this instant (use the previous page's nextCursor).
-            limit"""
+            limit: 1 to 200."""
         client = _get_client()
         try:
             response = client.whatsapp_calling.list_whats_app_calls(
@@ -64920,7 +64920,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: (required)
             to: (required)
-            minutes
+            minutes: 1 to 120.
             recording"""
         client = _get_client()
         try:
@@ -64991,7 +64991,7 @@ def register_generated_tools(mcp, _get_client):
             sip_auth_password: Stored encrypted, never returned by any endpoint.
             recording_enabled
             call_icon_countries
-            max_call_duration_seconds: Hard cap (seconds) on a forwarded call; the carrier hangs up both legs when it fires. Safety valve against dead-air billing when a destination hangs up but the signal is lost.
+            max_call_duration_seconds: 30 to 14400. Hard cap (seconds) on a forwarded call; the carrier hangs up both legs when it fires. Safety valve against dead-air billing when a destination hangs up but the signal is lost.
             forward_caller_id: Caller ID presented to the forward destination. caller = the WhatsApp user's number (sip: destinations only; ignored on tel: forwards). Fixes AI-agent trunks that reject seeing the business number call itself."""
         client = _get_client()
         try:
@@ -65045,7 +65045,7 @@ def register_generated_tools(mcp, _get_client):
             sip_auth_password
             recording_enabled
             call_icon_countries
-            max_call_duration_seconds: Hard cap (seconds) on forwarded calls; null clears the cap.
+            max_call_duration_seconds: 30 to 14400. Hard cap (seconds) on forwarded calls; null clears the cap.
             forward_caller_id: caller = present the WhatsApp user's number to the forward destination (sip: only)."""
         client = _get_client()
         try:
@@ -65642,7 +65642,7 @@ def register_generated_tools(mcp, _get_client):
         Args:
             account_id: WhatsApp account ID (required)
             flow_id: Scope to responses for this flow
-            limit: Max responses to return"""
+            limit: At most 200. Max responses to return"""
         client = _get_client()
         try:
             response = client.whatsapp_flows.list_whats_app_flow_responses(
@@ -65920,7 +65920,7 @@ def register_generated_tools(mcp, _get_client):
             prefix: Alias of areaCode, kept for existing callers
             locality: A city name, matched against the numbering plan (accents and common aliases allowed) and searched by that city's area codes; a name no city of the plan matches returns no numbers. `areaCode` takes a city name too.
             contains: Pattern to match within the number
-            limit"""
+            limit: At most 100."""
         client = _get_client()
         try:
             response = client.whatsapp_phone_numbers.search_available_whats_app_numbers(
@@ -67097,7 +67097,7 @@ def register_generated_tools(mcp, _get_client):
         Lists every workspace the key's owner belongs to, with their role in each: teams first by name, their Personal workspace last. Any key of the owner lists them all, whatever workspace that key acts in.
 
         Args:
-            limit: Page size.
+            limit: 1 to 200. Page size.
             skip: Number of workspaces to skip."""
         client = _get_client()
         try:

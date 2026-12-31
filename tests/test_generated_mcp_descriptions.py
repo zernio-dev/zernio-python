@@ -287,3 +287,44 @@ def test_the_upload_url_tool_steers_agents_to_the_right_media_path():
     assert "curl -T" in tool.description
     assert "Content-Type" in tool.description
     assert len(tool.description) < 1000
+
+
+def _described(generator, schema: dict[str, Any], description: str = "", operation_id: str = "probe") -> str:
+    operation = {
+        "parameters": [{"name": "limit", "in": "query", "schema": schema, "description": description}]
+    }
+    params = generator._with_number_ranges(operation_id, generator.extract_parameters(operation))
+    return params[0]["description"]
+
+
+@pytest.mark.parametrize(
+    ("schema", "description", "expected"),
+    [
+        ({"type": "integer", "minimum": 0, "maximum": 25}, "How many posts.", "0 to 25. How many posts."),
+        ({"type": "integer", "maximum": 200}, "", "At most 200."),
+        ({"type": "integer", "minimum": 1}, "Page size.", "Page size."),
+        ({"type": "integer", "minimum": 1, "maximum": 25000}, "Up to 25,000 rows.", "Up to 25,000 rows."),
+        ({"type": "integer", "minimum": 1, "maximum": 100}, "Costs 1000.", "1 to 100. Costs 1000."),
+    ],
+)
+def test_a_number_argument_opens_with_the_range_the_api_accepts(generator, schema, description, expected):
+    assert _described(generator, schema, description) == expected
+
+
+def test_a_clamped_page_size_keeps_its_own_maximum(generator):
+    operation_id = next(iter(generator.LISTING_PAGE_SIZES))
+    schema = {"type": "integer", "minimum": 1, "maximum": 500}
+
+    assert _described(generator, schema, "Page size.", operation_id) == "Page size."
+
+
+def test_chatgpt_sees_how_many_posts_the_dashboard_takes():
+    from late.mcp.chatgpt_tools import _ListedToolsOnly
+    from late.mcp.generated_tools import register_generated_tools
+
+    mcp = FastMCP("chatgpt")
+    register_generated_tools(_ListedToolsOnly(mcp, ["analytics_get_analytics_dashboard"]), lambda: None)
+    [tool] = asyncio.run(mcp.list_tools())
+
+    assert "top_posts: 0 to 25." in tool.description
+    assert "recent_posts: 0 to 25." in tool.description
