@@ -746,6 +746,37 @@ def _with_agent_view(operation_id: str, params: list[dict[str, Any]]) -> list[di
     )
 
 
+def _number_range(schema: dict[str, Any], spec: dict[str, Any] | None) -> dict[str, str]:
+    """The `range` entry of a parameter whose schema has a maximum, else nothing."""
+    resolved = _resolve_schema(schema, spec) or {}
+    maximum, minimum = resolved.get("maximum"), resolved.get("minimum")
+    if maximum is None:
+        return {}
+    return {"range": f"At most {maximum}." if minimum is None else f"{minimum} to {maximum}."}
+
+
+def _with_number_ranges(operation_id: str, params: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Open a parameter's description with the range the API accepts, unless the text names the maximum.
+
+    The generated signature types these as a plain int or float, so an agent only
+    learned the maximum from the 400. It goes first because the ChatGPT server keeps
+    the first 100 characters of each argument. Listings in LISTING_PAGE_SIZES clamp
+    `limit` themselves and state their own maximum.
+    """
+
+    def described(p: dict[str, Any]) -> str:
+        number_range = p.get("range")
+        description = (p["description"] or "").strip()
+        if not number_range or (p["name"] == "limit" and operation_id in LISTING_PAGE_SIZES):
+            return p["description"]
+        maximum = number_range.rstrip(".").split()[-1]
+        if re.search(rf"(?<![\d.]){re.escape(maximum)}(?!\.?\d)", description.replace(",", "")):
+            return p["description"]
+        return f"{number_range} {description}".strip()
+
+    return [{**p, "description": described(p)} for p in params]
+
+
 def _with_agent_descriptions(operation_id: str, params: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if operation_id not in AGENT_DESCRIPTIONS:
         return params
@@ -840,6 +871,7 @@ def _extract_parameters(
             "default": default_str,
             "description": _with_nested_fields(param.get("description", ""), param.get("schema", {}), spec),
             "sdk_name": sdk_name,
+            **_number_range(param.get("schema", {}), spec),
         })
 
     # Request body
@@ -894,6 +926,7 @@ def _extract_parameters(
                 "default": default_str,
                 "description": _with_nested_fields(prop_schema.get("description", ""), prop_schema, spec),
                 "sdk_name": sdk_name,
+                **_number_range(prop_schema, spec),
             })
 
     return params
@@ -1187,11 +1220,14 @@ def main() -> int:
                 # Human-readable title for the annotation. First line of the
                 # OpenAPI summary, capped so it stays a short label.
                 "title": summary.split("\n")[0].strip()[:80],
-                "params": _with_agent_descriptions(
+                "params": _with_number_ranges(
                     operation_id,
-                    _with_agent_view(
+                    _with_agent_descriptions(
                         operation_id,
-                        _with_page_size(operation_id, _with_bounded_limit(operation_id, extract_parameters(operation, spec, path_item))),
+                        _with_agent_view(
+                            operation_id,
+                            _with_page_size(operation_id, _with_bounded_limit(operation_id, extract_parameters(operation, spec, path_item))),
+                        ),
                     ),
                 ),
                 "idempotency_scope": tool_name if operation_id in SAME_ARGUMENTS_IDEMPOTENT_OPERATIONS else None,
