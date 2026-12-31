@@ -17064,6 +17064,64 @@ class AdsNamespace:
             ),
         )
 
+    def get_managed_ad_account_merchant_center_connection(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountMerchantCenterConnectionResponse:
+        return cast(
+            "t.GetManagedAdAccountMerchantCenterConnectionResponse",
+            self._transport.send(
+                operation_id="getManagedAdAccountMerchantCenterConnection",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    async def aget_managed_ad_account_merchant_center_connection(
+        self, *, managed_ad_account_id: str, **options: Unpack[CallOptions]
+    ) -> t.GetManagedAdAccountMerchantCenterConnectionResponse:
+        return cast(
+            "t.GetManagedAdAccountMerchantCenterConnectionResponse",
+            await self._transport.asend(
+                operation_id="getManagedAdAccountMerchantCenterConnection",
+                path={"managedAdAccountId": managed_ad_account_id},
+                options=options,
+            ),
+        )
+
+    def connect_managed_ad_account_merchant_center(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.ConnectManagedAdAccountMerchantCenterBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ConnectManagedAdAccountMerchantCenterResponse:
+        return cast(
+            "t.ConnectManagedAdAccountMerchantCenterResponse",
+            self._transport.send(
+                operation_id="connectManagedAdAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aconnect_managed_ad_account_merchant_center(
+        self,
+        *,
+        managed_ad_account_id: str,
+        body: t.ConnectManagedAdAccountMerchantCenterBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ConnectManagedAdAccountMerchantCenterResponse:
+        return cast(
+            "t.ConnectManagedAdAccountMerchantCenterResponse",
+            await self._transport.asend(
+                operation_id="connectManagedAdAccountMerchantCenter",
+                path={"managedAdAccountId": managed_ad_account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
     def get_ad_account_app_authorization(
         self,
         *,
@@ -31472,6 +31530,185 @@ class DiscordNamespace:
         )
 
 
+class RedditNamespace:
+    def __init__(self, transport: Transport) -> None:
+        self._transport = transport
+
+    def list_reddit_posts(
+        self,
+        *,
+        account_id: str,
+        query: t.ListRedditPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListRedditPostsResponse:
+        return cast(
+            "t.ListRedditPostsResponse",
+            self._transport.send(
+                operation_id="listRedditPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_reddit_posts(
+        self,
+        *,
+        account_id: str,
+        query: t.ListRedditPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListRedditPostsResponse:
+        return cast(
+            "t.ListRedditPostsResponse",
+            await self._transport.asend(
+                operation_id="listRedditPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_reddit_posts_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListRedditPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> Iterator[t.ListRedditPostsItem]:
+        return cast(
+            "Iterator[t.ListRedditPostsItem]",
+            self._transport.paginate(
+                operation_id="listRedditPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def alist_reddit_posts_all(
+        self,
+        *,
+        account_id: str,
+        query: t.ListRedditPostsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> AsyncIterator[t.ListRedditPostsItem]:
+        return cast(
+            "AsyncIterator[t.ListRedditPostsItem]",
+            self._transport.apaginate(
+                operation_id="listRedditPosts",
+                path={"accountId": account_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def list_reddit_post_comments(
+        self,
+        *,
+        account_id: str,
+        post_id: str,
+        query: t.ListRedditPostCommentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListRedditPostCommentsResponse:
+        return cast(
+            "t.ListRedditPostCommentsResponse",
+            self._transport.send(
+                operation_id="listRedditPostComments",
+                path={"accountId": account_id, "postId": post_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    async def alist_reddit_post_comments(
+        self,
+        *,
+        account_id: str,
+        post_id: str,
+        query: t.ListRedditPostCommentsQuery | None = None,
+        **options: Unpack[CallOptions],
+    ) -> t.ListRedditPostCommentsResponse:
+        return cast(
+            "t.ListRedditPostCommentsResponse",
+            await self._transport.asend(
+                operation_id="listRedditPostComments",
+                path={"accountId": account_id, "postId": post_id},
+                query=query,
+                options=options,
+            ),
+        )
+
+    def vote_on_reddit(
+        self,
+        *,
+        account_id: str,
+        body: t.VoteOnRedditBody,
+        **options: Unpack[CallOptions],
+    ) -> t.VoteOnRedditResponse:
+        return cast(
+            "t.VoteOnRedditResponse",
+            self._transport.send(
+                operation_id="voteOnReddit",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def avote_on_reddit(
+        self,
+        *,
+        account_id: str,
+        body: t.VoteOnRedditBody,
+        **options: Unpack[CallOptions],
+    ) -> t.VoteOnRedditResponse:
+        return cast(
+            "t.VoteOnRedditResponse",
+            await self._transport.asend(
+                operation_id="voteOnReddit",
+                path={"accountId": account_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def update_reddit_post_flair(
+        self,
+        *,
+        account_id: str,
+        post_id: str,
+        body: t.UpdateRedditPostFlairBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateRedditPostFlairResponse:
+        return cast(
+            "t.UpdateRedditPostFlairResponse",
+            self._transport.send(
+                operation_id="updateRedditPostFlair",
+                path={"accountId": account_id, "postId": post_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def aupdate_reddit_post_flair(
+        self,
+        *,
+        account_id: str,
+        post_id: str,
+        body: t.UpdateRedditPostFlairBody,
+        **options: Unpack[CallOptions],
+    ) -> t.UpdateRedditPostFlairResponse:
+        return cast(
+            "t.UpdateRedditPostFlairResponse",
+            await self._transport.asend(
+                operation_id="updateRedditPostFlair",
+                path={"accountId": account_id, "postId": post_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+
 class XNamespace:
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
@@ -36981,6 +37218,76 @@ class CommentsNamespace:
                 operation_id="unlikePost",
                 path={"accountId": account_id, "postId": post_id},
                 query=query,
+                options=options,
+            ),
+        )
+
+    def report_comment(
+        self,
+        *,
+        comment_id: str,
+        body: t.ReportCommentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ReportCommentResponse:
+        return cast(
+            "t.ReportCommentResponse",
+            self._transport.send(
+                operation_id="reportComment",
+                path={"commentId": comment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def areport_comment(
+        self,
+        *,
+        comment_id: str,
+        body: t.ReportCommentBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ReportCommentResponse:
+        return cast(
+            "t.ReportCommentResponse",
+            await self._transport.asend(
+                operation_id="reportComment",
+                path={"commentId": comment_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    def report_post(
+        self,
+        *,
+        account_id: str,
+        post_id: str,
+        body: t.ReportPostBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ReportPostResponse:
+        return cast(
+            "t.ReportPostResponse",
+            self._transport.send(
+                operation_id="reportPost",
+                path={"accountId": account_id, "postId": post_id},
+                body=body,
+                options=options,
+            ),
+        )
+
+    async def areport_post(
+        self,
+        *,
+        account_id: str,
+        post_id: str,
+        body: t.ReportPostBody,
+        **options: Unpack[CallOptions],
+    ) -> t.ReportPostResponse:
+        return cast(
+            "t.ReportPostResponse",
+            await self._transport.asend(
+                operation_id="reportPost",
+                path={"accountId": account_id, "postId": post_id},
+                body=body,
                 options=options,
             ),
         )
@@ -48800,6 +49107,7 @@ class V2Namespaces:
         self.blogs = BlogsNamespace(transport)
         self.operations = OperationsNamespace(transport)
         self.discord = DiscordNamespace(transport)
+        self.reddit = RedditNamespace(transport)
         self.x = XNamespace(transport)
         self.whatsapp = WhatsappNamespace(transport)
         self.phone_numbers = PhoneNumbersNamespace(transport)

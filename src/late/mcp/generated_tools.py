@@ -13594,7 +13594,9 @@ def register_generated_tools(mcp, _get_client):
 
         - LinkedIn: a creative held off is created DRAFT, because LinkedIn refuses PAUSED on a creative until its review is APPROVED. A DRAFT creative is not submitted for review and cannot serve; it reads `paused`. Resuming the ad (PUT /v1/ads/{adId}/status `active`) switches it ACTIVE, which starts the review.
         - X: returns a 400. A promoted post has no switch of its own, so hold the line item with `adSetStatus`.
-                budget_level: Meta, and TikTok with `smartPlus` (where omitted means campaign). Same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset on Meta. Not allowed with adSetId.
+                budget_level: Meta, and TikTok on Smart+ campaigns. Same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset on Meta. Not allowed with adSetId.
+
+        On TikTok, omitted means campaign with `smartPlus: true`, and adset when Zernio builds the boost as Smart+ on its own.
                 attribution_spec: Meta only. Ad-set attribution windows, same shape as POST /v1/ads/create. Applied on OUTCOME_SALES, OUTCOME_LEADS and OUTCOME_APP_PROMOTION campaigns (conversions, lead_conversion, lead_generation, app_promotion); other objectives keep Meta's default. Not allowed with adSetId. Each item is an object with keys: eventType (one of: CLICK_THROUGH, VIEW_THROUGH, ENGAGED_VIDEO_VIEW; required); windowDays (one of: 1, 7, 28; required)
                 bodies: Meta only. Extra primary-text options Meta rotates on the boosted post (asset_feed_spec.bodies with DEGREES_OF_FREEDOM). The post keeps its own text as one of the options. Works for Facebook posts and Instagram media.
 
@@ -14581,7 +14583,7 @@ def register_generated_tools(mcp, _get_client):
 
         Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign.
 
-        TikTok reads it with `smartPlus: true`, where omitted means `campaign`. Other platforms ignore it.
+        TikTok reads it on Smart+ campaigns. Omitted means `campaign` with `smartPlus: true`, and `adset` when Zernio builds the ad as Smart+ on its own. Other platforms ignore it.
                 currency: ISO 4217 currency code of the ad account. Optional. On Meta, amounts are always read in the ad account's currency, taken from Meta; a currency that would convert them differently (one zero-decimal like JPY, the other not) is a 400. Ignored on Meta with `adSetId`, which sends no amount.
                 headline: Ad headline. Required for Meta, Google, Pinterest, LinkedIn, OpenAI Ads and Reddit Ads on legacy + attach shapes (for multi-creative, skip it and use `creatives[].headline`). Ignored for TikTok.
 
@@ -18145,6 +18147,7 @@ def register_generated_tools(mcp, _get_client):
             "skill",
             "community",
             "conversationKeyword",
+            "adCategory",
         ] = "interest",
         geo_type: Literal[
             "all",
@@ -18195,6 +18198,7 @@ def register_generated_tools(mcp, _get_client):
         - `language`: resolves Google's targetable language_constant table (Google only).
         - `workPosition`/`workEmployer`/`workIndustry`: resolve Meta work demographics.
         - `industry`/`jobFunction`/`jobTitle`/`seniority`/`companySize`/`skill`: resolve LinkedIn B2B facets (LinkedIn only). `jobTitle` returns `urn:li:title:*` URNs for `targeting.jobTitles`.
+        - `adCategory`: resolves Spotify's ad categories for `platformSpecificData.category` (Spotify only).
                 geo_type: Only used when `dimension=geo`. The kind of location to resolve. `all` searches every type in one relevance-ranked call. Defaults to `city`.
                 country_code: ISO 3166-1 alpha-2 country code (e.g. NL) to scope a geo search.
                 ad_account_id: TikTok: the advertiser to search as, when the connection holds several, each with its own regions and catalogs; defaults to the first, and one the connection does not hold returns 400. Apple Ads: required, the Apple ad account id as `platformAdAccountId` shows it.
@@ -31029,7 +31033,9 @@ def register_generated_tools(mcp, _get_client):
                 headless: Enable headless mode (same-token platforms only)
                 force: Force a fresh OAuth even when an account already exists.
 
-        Normally the endpoint returns `alreadyConnected: true` whenever a connected account is found, keyed off its active state rather than token liveness. Set `force=true` to bypass that and always receive an `authUrl`. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.
+        Normally the endpoint returns `alreadyConnected: true` whenever a connected account is found, keyed off its active state rather than token liveness. On linkedin, a login without the ads permissions gets an `authUrl` instead.
+
+        Set `force=true` to skip that check and always receive an `authUrl`. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.
 
         An `alreadyConnected` response re-runs ad discovery and webhook subscriptions in the background at most once every 15 minutes per ads account (always when the call changes the ad-account scope), so it is not a sync trigger.
 
@@ -40073,8 +40079,12 @@ def register_generated_tools(mcp, _get_client):
         """Activate creator campaign
 
         Moves a `draft` or `paused` campaign to `active`, where creators can join and submit posts and
-        tracked views accrue earnings. Needs at least one platform and a budget above zero; any other
+        tracked views accrue earnings. Needs at least one platform and a budget above zero. Any other
         starting state answers 409.
+
+        At or after `endsAt`, activation and resume return 409 `invalid_resource_state`. To go live,
+        set a future end date or clear it with `endsAt: null`, then retry. To finish a paused campaign
+        without reopening submissions, approve or reject each `pending_review` post and close the campaign.
 
         On `per_post` and `retainer` campaigns the budget must cover at least one payout
         (`perApprovedPostCents`, or the first `viewBonuses` tier when `perApprovedPostCents` is `0`,
@@ -40102,8 +40112,8 @@ def register_generated_tools(mcp, _get_client):
     def creator_campaigns_pause_creator_campaign(campaign_id: str) -> str:
         """Pause creator campaign
 
-        Moves an `active` campaign to `paused`: no new submissions, and approvals answer 409 until the
-        campaign is activated again.
+        Moves an `active` campaign to `paused`. New submissions stop. Approvals return 409 unless
+        the campaign has reached `endsAt` and the post is `pending_review`. You can still reject posts.
 
         Args:
             campaign_id: Campaign ID. (required)"""
@@ -40129,9 +40139,11 @@ def register_generated_tools(mcp, _get_client):
 
         Closes an `active` or `paused` campaign for good and fires `creator_campaign.closed`. Open tracking windows are cancelled.
 
-        A pool campaign is split among participants at this moment by their approved eligible views. Closing a pool campaign therefore answers 409 while any post still awaits review.
+        Closing any campaign returns 409 while a post awaits review. At or after `endsAt`, you can approve or reject
+        `pending_review` posts and close a paused campaign without resuming it or changing its end date.
+        A pool campaign is split among participants at close by their approved eligible views.
 
-        A campaign also closes by itself once `endsAt` passed and every tracking window had its final read.
+        An active campaign also closes automatically once it reaches `endsAt`, no post awaits review and every tracking window has had its final read.
 
         Args:
             campaign_id: Campaign ID. (required)"""
@@ -40811,6 +40823,9 @@ def register_generated_tools(mcp, _get_client):
 
         Approves a `tracking` or `pending_review` submission of an active campaign and fires `campaign_submission.approved`.
 
+        A paused campaign also allows approval of `pending_review` posts at or after `endsAt`.
+        It stays paused and accepts no new submissions. Early approval of `tracking` posts requires an active campaign.
+
         The Zernio dashboard offers Approve only on `pending_review` (a post that needs a decision) and waits for `tracking` posts to get there. The API accepts `tracking` so an integration can approve early.
 
         ### Earnings
@@ -40821,7 +40836,7 @@ def register_generated_tools(mcp, _get_client):
 
         ### Errors
 
-        - 409: the submission is in any other state.
+        - 409: the campaign or submission is in any other state.
         - 409 (`invalid_resource_state`, \"This post is already approved in another campaign of yours.\"): the same post was approved in another of your campaigns, so one post never earns twice.
 
         Args:
@@ -65723,6 +65738,8 @@ def register_generated_tools(mcp, _get_client):
         """Get pricing analytics
 
             Message volume and approximate cost for one connected WhatsApp number. Read live from Meta's `pricing_analytics` on the WhatsApp Business Account and scoped to that account's phone number.
+
+            Meta withholds the cost of most numbers connected through Embedded Signup. `cost` is then null, and a query with COST in `metricTypes` can be refused with a 400.
 
             Meta's figures are approximate and can lag; Meta bills from its own invoice.
 

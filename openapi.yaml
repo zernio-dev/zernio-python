@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Zernio API
-  version: "1.20261230.82543"
+  version: "1.20261231.93501"
   description: |
     Marketing infrastructure for products and agents: posting, DMs and comments inbox,
     ads, analytics, white-label creator campaigns, SMS/WhatsApp/calls and conversions,
@@ -24782,7 +24782,7 @@ components:
       properties:
         id: { type: string, description: "The platform's opaque id. Use as a geo `key` (regions/cities/zips/metros) or an entity `id` (interests/behaviors) in TargetingSpec. A `country` result is the exception on every platform: its id is the ISO 3166-1 alpha-2 code, which is what `targeting.countries` takes." }
         name: { type: string, description: "Human-readable label." }
-        type: { type: string, description: "What the result is. Equals the requested dimension (interest, interestSuggestion, interestKeyword, behavior, hashtag, income, language, workPosition, workEmployer, workIndustry, industry, jobFunction, jobTitle, seniority, companySize, skill, community, conversationKeyword), or the location level for geo (country, region, city, zip, metro, ...)." }
+        type: { type: string, description: "What the result is. Equals the requested dimension (interest, interestSuggestion, interestKeyword, behavior, hashtag, income, language, workPosition, workEmployer, workIndustry, industry, jobFunction, jobTitle, seniority, companySize, skill, community, conversationKeyword, adCategory), or the location level for geo (country, region, city, zip, metro, ...)." }
         path: { type: array, items: { type: string }, description: "Optional breadcrumb of parent labels (e.g. ['United States', 'California', 'Los Angeles']). Disambiguates same-named results." }
         audienceSize: { type: [integer, "null"], description: "Optional estimated reachable users for this option, when the platform returns it." }
         status: { type: string, description: "TikTok `interestKeyword` and `hashtag` results only: TikTok's availability status. `EFFECTIVE` / `INEFFECTIVE` for additional interests, `ONLINE` / `OFFLINE` for hashtags. Only `EFFECTIVE` and `ONLINE` ids can be targeted." }
@@ -31695,7 +31695,7 @@ components:
         waitingFor:
           type: [string, "null"]
           enum: [enrollment, capacity, provisioning, funding, null]
-          description: 'While `requested`: `enrollment` (the workspace''s application is not approved yet), `funding` (add the amount in `message` to open the saved request), `capacity` (the network has no room for a new account yet) or `provisioning` (being created, usually minutes). Null otherwise.'
+          description: "While `requested`: `enrollment` (the workspace's application is not approved yet), `funding` (add the amount in `message` to open the saved request), `capacity` (queued, nothing needed now) or `provisioning` (being created, usually minutes). Null otherwise.\n\nWithout enough balance, `capacity` can change to `funding` when its turn comes."
         reason: { type: [string, "null"], description: 'The sentence to show. Null while open with nothing to say.' }
         message: { type: [string, "null"], description: 'Same as `reason`.' }
         takingLonger: { type: boolean, description: 'True when opening takes longer than usual; `message` says so.' }
@@ -31853,7 +31853,7 @@ components:
                   eventName: { type: string }
                   reason: { type: string }
             reason: { type: string, description: 'With `not_connected`: why.' }
-        waitingFor: { type: string, enum: [enrollment, capacity, provisioning, funding], description: '`enrollment`: the workspace''s application is not approved yet. `funding`: the request is saved. Add the amount in `message` to open the account automatically. `capacity`: the network has no room for a new account yet. `provisioning`: being created, usually minutes.' }
+        waitingFor: { type: string, enum: [enrollment, capacity, provisioning, funding], description: "`enrollment`: the workspace's application is not approved yet. `funding`: the request is saved. Add the amount in `message` to open the account automatically. `capacity`: queued, nothing needed now. `provisioning`: being created, usually minutes.\n\nWithout enough balance, `capacity` can change to `funding` when its turn comes." }
         takingLonger: { type: boolean, description: 'True when opening takes longer than usual; `message` says so.' }
         message: { type: string, description: 'The sentence to show.' }
         enrollment:
@@ -59778,11 +59778,13 @@ paths:
         The ads SocialAccount (metaads, linkedinads, pinterestads) reuses the OAuth token of the parent posting account, but only when:
 
         - an active parent exists, and
-        - for facebook and instagram, its stored token carries ads_management and ads_read (linkedin and pinterest need no extra scope).
+        - its login asked for the ads permissions: ads_management and ads_read for facebook and instagram, r_ads and rw_ads for linkedin, ads:read and ads:write for pinterest. A read-only ads connection needs only the read one.
 
         In that case no extra OAuth happens and the response is alreadyConnected: true.
 
         When no such parent exists, or the scopes are missing, the endpoint returns an authUrl and a full OAuth round trip is required.
+
+        The exception is a linkedin or pinterest ads account that already works: it keeps its own login and answers alreadyConnected, unless accountId names another posting account or scopes asks for more access than it has.
 
         Errors:
 
@@ -59987,7 +59989,9 @@ paths:
           description: |
             Force a fresh OAuth even when an account already exists.
 
-            Normally the endpoint returns `alreadyConnected: true` whenever a connected account is found, keyed off its active state rather than token liveness. Set `force=true` to bypass that and always receive an `authUrl`. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.
+            Normally the endpoint returns `alreadyConnected: true` whenever a connected account is found, keyed off its active state rather than token liveness. On linkedin, a login without the ads permissions gets an `authUrl` instead.
+
+            Set `force=true` to skip that check and always receive an `authUrl`. Completing the returned OAuth refreshes the stored token on the existing posting and ads accounts in place.
 
             An `alreadyConnected` response re-runs ad discovery and webhook subscriptions in the background at most once every 15 minutes per ads account (always when the call changes the ad-account scope), so it is not a sync trigger.
 
@@ -60190,7 +60194,7 @@ paths:
         Google Ads (`googleads`) is available to every workspace. Meta (`metaads`) is not offered yet and answers 404.
 
         - 201 `state: open`: the account is open. `account.accountId` is the ads account id to use with the other ads endpoints.
-        - 202 `state: requested`: check `waitingFor` for `enrollment` (pending approval), `funding` (add the amount in `message`), `capacity` (waiting for room) or `provisioning` (being created). Follow the saved account with `GET /v1/ads/budget` until its `state` is `open`.
+        - 202 `state: requested`: check `waitingFor` for `enrollment` (pending approval), `funding` (add the amount in `message`), `capacity` (queued, nothing needed now) or `provisioning` (being created). Follow the saved account with `GET /v1/ads/budget` until its `state` is `open`.
 
         On Meta, ads run as one of your Facebook Pages shared with Zernio's portfolio: `account.pageConnection` is that step (see `POST /v1/connect/metaads/zernio-managed/{managedAdAccountId}/page`).
 
@@ -94402,6 +94406,8 @@ paths:
       description: |
         Message volume and approximate cost for one connected WhatsApp number. Read live from Meta's `pricing_analytics` on the WhatsApp Business Account and scoped to that account's phone number.
 
+        Meta withholds the cost of most numbers connected through Embedded Signup. `cost` is then null, and a query with COST in `metricTypes` can be refused with a 400.
+
         Meta's figures are approximate and can lag; Meta bills from its own invoice.
 
         Meta limits how far back and how fine the data goes (for example HALF_HOUR only over short ranges), and answers out-of-range requests with an error.
@@ -94473,7 +94479,7 @@ paths:
                         pricingType: { type: [string, "null"], description: 'Set when dimensions includes PRICING_TYPE.' }
                         pricingCategory: { type: [string, "null"], description: 'Set when dimensions includes PRICING_CATEGORY.' }
                         volume: { type: [integer, "null"], description: Messages delivered. }
-                        cost: { type: [number, "null"], description: 'Approximate charge, in the currency given by `currency`.' }
+                        cost: { type: [number, "null"], description: 'Approximate charge, in the currency given by `currency`. Null when Meta withholds it.' }
               example:
                 accountId: '66e000000000000000000001'
                 phoneNumber: '34600000000'
@@ -94490,7 +94496,7 @@ paths:
 
             When Meta refuses:
 
-            - `error` carries Meta's own reason (for example "Too small time window to get monthly granularity data." or that COST is not shown for businesses billed through a partner).
+            - `error` carries Meta's own reason (for example "Too small time window to get monthly granularity data." or that COST is not shown for businesses billed through a partner, which alone does not prove that another company pays for the messages).
             - `code` is `invalid_field_value` and `platformError` holds Meta's raw error.
             - `param` is `granularity` when the range is too short for MONTHLY.
           content:
@@ -95306,7 +95312,7 @@ paths:
                   code: { type: string, enum: [PURCHASE_VELOCITY, AREA_CODE_UNAVAILABLE, PHONE_NUMBER_UNAVAILABLE, COUNTRY_OUT_OF_STOCK, NO_WHATSAPP_ELIGIBLE_NUMBER] }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '503':
-          description: 'The carrier could not take the order just now (code CARRIER_UNAVAILABLE); the number is not taken, retry the same request in a minute.'
+          description: 'We could not complete the order (code CARRIER_UNAVAILABLE). Retry the same request later.'
           content:
             application/json:
               schema:
@@ -95314,6 +95320,7 @@ paths:
                 properties:
                   error: { type: string }
                   code: { type: string, enum: [CARRIER_UNAVAILABLE] }
+                  retryable: { type: boolean, description: Always true for this response. }
         '202':
           description: Country requires end-user KYC before the number can be ordered.
           content:
@@ -95870,7 +95877,7 @@ paths:
                   code: { type: string, enum: [PURCHASE_VELOCITY, AREA_CODE_UNAVAILABLE, PHONE_NUMBER_UNAVAILABLE, COUNTRY_OUT_OF_STOCK, NO_WHATSAPP_ELIGIBLE_NUMBER] }
         '429': { $ref: '#/components/responses/ApiKeyRateLimited' }
         '503':
-          description: 'The carrier could not take the order just now (code CARRIER_UNAVAILABLE); the number is not taken, retry the same request in a minute.'
+          description: 'We could not complete the order (code CARRIER_UNAVAILABLE). Retry the same request later.'
           content:
             application/json:
               schema:
@@ -95878,6 +95885,7 @@ paths:
                 properties:
                   error: { type: string }
                   code: { type: string, enum: [CARRIER_UNAVAILABLE] }
+                  retryable: { type: boolean, description: Always true for this response. }
         '202':
           description: Country requires end-user KYC before the number can be ordered.
           content:
@@ -121696,6 +121704,10 @@ paths:
                     properties:
                       displayString: { type: string, description: "Human-readable payment method, e.g. 'Mastercard *4985'." }
                       type: { type: integer, description: "Meta funding source type code." }
+                  unavailableFields:
+                    type: array
+                    items: { type: string, enum: [fundingSource] }
+                    description: "Fields Meta refused to show this connection, so their value is unknown. fundingSource needs a login that manages the ad account. Absent when everything was read."
         '400': { description: "Invalid input, or Meta rejected the query", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '402': { $ref: '#/components/responses/AccountBillingRequired' }
@@ -122457,6 +122469,10 @@ paths:
                         properties:
                           displayString: { type: string }
                           type: { type: integer }
+                      unavailableFields:
+                        type: array
+                        items: { type: string, enum: [fundingSource] }
+                        description: "Fields Meta refused to show this connection, so their value is unknown. Absent when everything was read."
         '400':
           description: Unsupported platform (non-Meta account), invalid adAccountId, or Meta rejected the update
           content:
@@ -122674,7 +122690,7 @@ paths:
                       pricing: { type: [object, "null"], additionalProperties: true, description: 'The plan paid today compared with usage-based billing. Null when it cannot be read.' }
                   next_action:
                     type: object
-                    description: 'Returned when funding is needed before the approved account can open. Omitted for already-funded owners, internal-billing workspaces, and rejected applications. The one-day link is bound to the enrollment and billing owner; one top-up is accepted, with same-payment retries safe.'
+                    description: "Returned when funding is needed before the approved account can open. Omitted for already-funded owners, internal-billing workspaces, and rejected applications. The one-day link is bound to the enrollment and billing owner; one top-up is accepted, with same-payment retries safe.\n\nAlso omitted while new accounts are paused on every network the business asked for. The ad account's `message` then says it waits."
                     required: [type, url, reason]
                     properties:
                       type:
@@ -123431,6 +123447,7 @@ paths:
                             name: { type: [string, "null"], description: 'The ad''s name.' }
                             platform: { type: string, enum: [metaads, googleads] }
                             managedAdAccountId: { type: string }
+                            pauseReason: { type: [string, "null"], enum: [merchant_link_gone, vehicle_store_changed, vehicle_store_unreadable, vehicle_store_empty, null], description: 'Set when a vehicle ad is paused for something you fix in Merchant Center: `merchant_link_gone`, `vehicle_store_changed`, `vehicle_store_unreadable` or `vehicle_store_empty`. Null for any other pause and stage.' }
                             canEdit: { type: boolean, description: 'Whether customer edits to reviewed fields are allowed on this ad.' }
                             createdAt: { type: string, format: date-time }
                             decidedAt: { type: [string, "null"], format: date-time }
@@ -124862,7 +124879,10 @@ paths:
                 budgetLevel:
                   type: string
                   enum: [adset, campaign]
-                  description: 'Meta, and TikTok with `smartPlus` (where omitted means campaign). Same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset on Meta. Not allowed with adSetId.'
+                  description: |
+                    Meta, and TikTok on Smart+ campaigns. Same semantics as POST /v1/ads/create: campaign = Advantage campaign budget (CBO), the budget and bid strategy sit on the campaign and the ad set inherits them. Default adset on Meta. Not allowed with adSetId.
+
+                    On TikTok, omitted means campaign with `smartPlus: true`, and adset when Zernio builds the boost as Smart+ on its own.
                 attributionSpec:
                   type: array
                   minItems: 1
@@ -125961,7 +125981,7 @@ paths:
 
                     Google Demand Gen also reads it. A new Demand Gen campaign accepts only `campaign` or no value. With `existingCampaignId` or `adSetId`, omit it: the budget stays on the existing campaign.
 
-                    TikTok reads it with `smartPlus: true`, where omitted means `campaign`. Other platforms ignore it.
+                    TikTok reads it on Smart+ campaigns. Omitted means `campaign` with `smartPlus: true`, and `adset` when Zernio builds the ad as Smart+ on its own. Other platforms ignore it.
                 currency: { type: string, minLength: 3, maxLength: 3, description: "ISO 4217 currency code of the ad account. Optional. On Meta, amounts are always read in the ad account's currency, taken from Meta; a currency that would convert them differently (one zero-decimal like JPY, the other not) is a 400. Ignored on Meta with `adSetId`, which sends no amount." }
                 headline: { type: string, description: "Ad headline. Required for Meta, Google, Pinterest, LinkedIn, OpenAI Ads and Reddit Ads on legacy + attach shapes (for multi-creative, skip it and use `creatives[].headline`). Ignored for TikTok.\n\nMax length: Meta=255, Google=30, Pinterest=100, LinkedIn=400, OpenAI=50 (min 3), Reddit=300.\n\n- LinkedIn: the ad's headline (the bold text on the creative); for traffic ads, the link card title.\n- OpenAI Ads: the chat card's title.\n- Reddit: the promoted post's title.\n- X: the website card title (needs imageUrl and linkUrl, max 70)." }
                 longHeadline: { type: string, maxLength: 90, description: "Google Display only. Defaults to `headline` if omitted. On LinkedIn, reused as the optional secondary description text on traffic (link) ads; omitted if not provided." }
@@ -128711,6 +128731,7 @@ paths:
         - `industry`, `jobFunction`, `jobTitle`, `seniority`, `companySize`, `skill`: the LinkedIn-only B2B facets, whose URNs feed `TargetingSpec.industries`/`jobFunctions`/`jobTitles`/`seniorities`/`companySizes`/`skills`
         - `community`: Reddit only. Subreddits matching `q`. The id is the subreddit name for `TargetingSpec.communities` / `excludedCommunities`, `platformId` is Reddit's own id, and `audienceSize` its subscriber count when Reddit reports it
         - `conversationKeyword`: Reddit only. Reddit's keyword suggestions for the seed `q`. The id is the keyword for `TargetingSpec.conversationKeywords` / `excludedConversationKeywords`
+        - `adCategory`: Spotify only. Spotify's ad categories matching `q` (e.g. `apps` returns `Technology - Apps`, id `ADV_32_266`). The id goes in `platformSpecificData.category` of an ad that creates a Spotify ad set
 
         Availability of each dimension varies by platform. A dimension a platform cannot search returns a 400 naming `dimension`. It never falls back to another dimension, and every result's `type` is the requested dimension (or the geo level for `geo`).
 
@@ -128872,7 +128893,7 @@ paths:
       parameters:
         - { name: accountId, in: query, required: true, schema: { type: string }, description: "Account ID (a connected account on the target ad platform)." }
         - { name: q, in: query, required: true, schema: { type: string }, description: "Search query. For geo, the locality name only (no region/country suffix). For `interestSuggestion`, the interest names: comma-separated, or a JSON array of strings when a name contains a comma (a `q` starting with `[` is read as JSON)." }
-        - { name: dimension, in: query, required: false, schema: { type: string, enum: [geo, interest, interestSuggestion, interestKeyword, behavior, hashtag, income, language, workPosition, workEmployer, workIndustry, industry, jobFunction, jobTitle, seniority, companySize, skill, community, conversationKeyword], default: interest }, description: "What to search. Defaults to `interest` for backward compatibility with the deprecated /v1/ads/interests alias.\n\n- `geo`: resolves locations (scope further with `geoType`).\n- `interest`/`behavior`: resolve audience entities (`behavior` on Meta, TikTok and LinkedIn).\n- `interestSuggestion`: suggests interests related to the names in `q` (Meta only).\n- `interestKeyword`/`hashtag`: resolve TikTok additional interests and hashtags (TikTok only).\n- `income`: resolves the normalized income tiers.\n- `language`: resolves Google's targetable language_constant table (Google only).\n- `workPosition`/`workEmployer`/`workIndustry`: resolve Meta work demographics.\n- `industry`/`jobFunction`/`jobTitle`/`seniority`/`companySize`/`skill`: resolve LinkedIn B2B facets (LinkedIn only). `jobTitle` returns `urn:li:title:*` URNs for `targeting.jobTitles`." }
+        - { name: dimension, in: query, required: false, schema: { type: string, enum: [geo, interest, interestSuggestion, interestKeyword, behavior, hashtag, income, language, workPosition, workEmployer, workIndustry, industry, jobFunction, jobTitle, seniority, companySize, skill, community, conversationKeyword, adCategory], default: interest }, description: "What to search. Defaults to `interest` for backward compatibility with the deprecated /v1/ads/interests alias.\n\n- `geo`: resolves locations (scope further with `geoType`).\n- `interest`/`behavior`: resolve audience entities (`behavior` on Meta, TikTok and LinkedIn).\n- `interestSuggestion`: suggests interests related to the names in `q` (Meta only).\n- `interestKeyword`/`hashtag`: resolve TikTok additional interests and hashtags (TikTok only).\n- `income`: resolves the normalized income tiers.\n- `language`: resolves Google's targetable language_constant table (Google only).\n- `workPosition`/`workEmployer`/`workIndustry`: resolve Meta work demographics.\n- `industry`/`jobFunction`/`jobTitle`/`seniority`/`companySize`/`skill`: resolve LinkedIn B2B facets (LinkedIn only). `jobTitle` returns `urn:li:title:*` URNs for `targeting.jobTitles`.\n- `adCategory`: resolves Spotify's ad categories for `platformSpecificData.category` (Spotify only)." }
         - { name: geoType, in: query, required: false, schema: { type: string, enum: [all, country, country_group, region, city, subcity, neighborhood, place, zip, metro_area, geo_market], default: city }, description: "Only used when `dimension=geo`. The kind of location to resolve. `all` searches every type in one relevance-ranked call. Defaults to `city`." }
         - { name: countryCode, in: query, required: false, schema: { type: string, minLength: 2, maxLength: 2 }, description: "ISO 3166-1 alpha-2 country code (e.g. NL) to scope a geo search." }
         - { name: adAccountId, in: query, required: false, schema: { type: string }, description: "TikTok: the advertiser to search as, when the connection holds several, each with its own regions and catalogs; defaults to the first, and one the connection does not hold returns 400. Apple Ads: required, the Apple ad account id as `platformAdAccountId` shows it." }
@@ -147200,8 +147221,12 @@ paths:
       summary: Activate creator campaign
       description: |
         Moves a `draft` or `paused` campaign to `active`, where creators can join and submit posts and
-        tracked views accrue earnings. Needs at least one platform and a budget above zero; any other
+        tracked views accrue earnings. Needs at least one platform and a budget above zero. Any other
         starting state answers 409.
+
+        At or after `endsAt`, activation and resume return 409 `invalid_resource_state`. To go live,
+        set a future end date or clear it with `endsAt: null`, then retry. To finish a paused campaign
+        without reopening submissions, approve or reject each `pending_review` post and close the campaign.
 
         On `per_post` and `retainer` campaigns the budget must cover at least one payout
         (`perApprovedPostCents`, or the first `viewBonuses` tier when `perApprovedPostCents` is `0`,
@@ -147238,8 +147263,8 @@ paths:
       tags: [Creator Campaigns]
       summary: Pause creator campaign
       description: |
-        Moves an `active` campaign to `paused`: no new submissions, and approvals answer 409 until the
-        campaign is activated again.
+        Moves an `active` campaign to `paused`. New submissions stop. Approvals return 409 unless
+        the campaign has reached `endsAt` and the post is `pending_review`. You can still reject posts.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: campaignId
@@ -147274,9 +147299,11 @@ paths:
       description: |
         Closes an `active` or `paused` campaign for good and fires `creator_campaign.closed`. Open tracking windows are cancelled.
 
-        A pool campaign is split among participants at this moment by their approved eligible views. Closing a pool campaign therefore answers 409 while any post still awaits review.
+        Closing any campaign returns 409 while a post awaits review. At or after `endsAt`, you can approve or reject
+        `pending_review` posts and close a paused campaign without resuming it or changing its end date.
+        A pool campaign is split among participants at close by their approved eligible views.
 
-        A campaign also closes by itself once `endsAt` passed and every tracking window had its final read.
+        An active campaign also closes automatically once it reaches `endsAt`, no post awaits review and every tracking window has had its final read.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: campaignId
@@ -148141,6 +148168,9 @@ paths:
       description: |
         Approves a `tracking` or `pending_review` submission of an active campaign and fires `campaign_submission.approved`.
 
+        A paused campaign also allows approval of `pending_review` posts at or after `endsAt`.
+        It stays paused and accepts no new submissions. Early approval of `tracking` posts requires an active campaign.
+
         The Zernio dashboard offers Approve only on `pending_review` (a post that needs a decision) and waits for `tracking` posts to get there. The API accepts `tracking` so an integration can approve early.
 
         ### Earnings
@@ -148151,7 +148181,7 @@ paths:
 
         ### Errors
 
-        - 409: the submission is in any other state.
+        - 409: the campaign or submission is in any other state.
         - 409 (`invalid_resource_state`, "This post is already approved in another campaign of yours."): the same post was approved in another of your campaigns, so one post never earns twice.
       security: [{ bearerAuth: [] }]
       parameters:

@@ -3349,6 +3349,7 @@ class AccountCapabilitiesInboxComments(TypedDict, total=False):
                 "private_reply",
                 "edit",
                 "moderate",
+                "report",
             ]
         ]
     ]
@@ -3760,6 +3761,11 @@ class DestinationSubreddit(TypedDict, total=False):
     title: Required[str | None]
     url: Required[str | None]
     over18: Required[bool | None]
+    description: str
+    subscribers: float | None
+    type: str
+    allowImages: bool
+    allowVideos: bool
     rules: list[DestinationSubredditRulesItem]
     siteRules: list[str]
     flairs: list[DestinationSubredditFlairsItem]
@@ -5662,6 +5668,7 @@ class AdAccountBoostRequestTargeting(TypedDict, total=False):
     skills: list[str]
     placements: AdAccountAdRequestTargetingPlacements
     cities: list[AdAccountAdRequestCitiesItem]
+    zips: list[AdAccountAdRequestZipsItem]
     customLocations: list[AdAccountAdRequestCustomLocationsItem]
     gender: Literal["all", "male", "female"]
     interests: list[JsonValue]
@@ -7221,6 +7228,31 @@ class ManagedAdsVerificationFailedWebhook(TypedDict, total=False):
     test: Literal[True]
 
 
+class ManagedAdsPageConnectionRequiredWebhookData(TypedDict, total=False):
+    reasonCode: Required[
+        Literal[
+            "page_account_not_connected",
+            "page_several_accounts_connected",
+            "page_account_reconnect_required",
+            "page_account_in_use",
+        ]
+    ]
+    object: Required[
+        ManagedAdAccountResource | ManagedAdsAccountOpenedWebhookDataObjectOption2
+    ]
+    legId: str
+
+
+class ManagedAdsPageConnectionRequiredWebhook(TypedDict, total=False):
+    id: Required[str]
+    type: Required[Literal["managed_ads.page.connection_required"]]
+    apiVersion: Required[Literal[2]]
+    createdAt: Required[str]
+    data: Required[ManagedAdsPageConnectionRequiredWebhookData]
+    dataTruncated: Literal[True]
+    test: Literal[True]
+
+
 class ManagedAdsPagePendingWebhookDataPageNextActionOption1Option1(
     TypedDict, total=False
 ):
@@ -7262,6 +7294,7 @@ class ManagedAdsPagePendingWebhookDataPageLinkedinApproval(TypedDict, total=Fals
 class ManagedAdsPagePendingWebhookDataPage(TypedDict, total=False):
     status: Required[Literal["pending", "approved", "failed"]]
     pageId: Required[str]
+    handle: str
     instagramAccountId: Required[str | None]
     waitingFor: Required[
         Literal["facebook_permission", "business_settings_approval", "page_portfolio"]
@@ -7287,6 +7320,7 @@ class ManagedAdsPagePendingWebhookData(TypedDict, total=False):
             "page_portfolio_required",
             "page_business_settings_approval_required",
             "page_linkedin_approval_required",
+            "page_account_approval_required",
         ]
     ]
     page: Required[ManagedAdsPagePendingWebhookDataPage]
@@ -7943,6 +7977,7 @@ class ManagedAdAccountResource(TypedDict, total=False):
     canKeep: Required[bool]
     canPause: Required[bool]
     canResume: Required[bool]
+    accountApproval: Literal["pending", "approved"]
 
 
 class ManagedAdsOnboardingEnrollment(TypedDict, total=False):
@@ -8356,6 +8391,11 @@ class AdCreateJobResultOption1ManagedReview(TypedDict, total=False):
     reason: Required[str | None]
 
 
+class AdCreateJobResultOption1UnconfirmedWritesItem(TypedDict, total=False):
+    type: Required[Literal["campaign", "adset", "creative", "ad"]]
+    parentId: Required[str]
+
+
 class AdCreateJobResultOption1(TypedDict, total=False):
     ads: Required[list[AdCreateJobResultOption1AdsItem]]
     campaignId: Required[str | None]
@@ -8364,6 +8404,7 @@ class AdCreateJobResultOption1(TypedDict, total=False):
     platformAdSetId: Required[str | None]
     managedReview: AdCreateJobResultOption1ManagedReview
     warnings: list[str]
+    unconfirmedWrites: list[AdCreateJobResultOption1UnconfirmedWritesItem]
 
 
 class AdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
@@ -8374,7 +8415,13 @@ class AdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
 
 class AdCreateJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
-    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    refusalCode: str
+    reason: Literal[
+        "ad_account_busy",
+        "ad_account_write_cap",
+        "tiktok_account_approval_required",
+        "linkedin_page_approval_required",
+    ]
     retryAfterSeconds: float
     stage: Literal[
         "media", "campaign", "adset", "creative", "ad", "activation", "other"
@@ -8667,6 +8714,15 @@ class ManagedAdReview(TypedDict, total=False):
     ]
     message: Required[str]
     expectedBy: Required[str | None]
+    pauseReason: Required[
+        Literal[
+            "merchant_link_gone",
+            "vehicle_store_changed",
+            "vehicle_store_unreadable",
+            "vehicle_store_empty",
+        ]
+        | None
+    ]
     canEdit: Required[bool]
     requestedStatus: Required[Literal["active", "paused"] | None]
     createdAt: Required[str]
@@ -8760,6 +8816,7 @@ class ManagedAdAccountPagePageConnection(TypedDict, total=False):
     approvedAt: Required[str | None]
     checkedAt: Required[str | None]
     pickedAutomatically: Required[bool]
+    approvedHandle: str
     linkedinApproval: ManagedAdAccountPagePageConnectionLinkedinApproval
     identityApproval: ManagedAdAccountPagePageConnectionIdentityApproval
 
@@ -9144,6 +9201,16 @@ class AdAccountFinance(TypedDict, total=False):
     syncedAt: Required[str]
 
 
+class AdAccountFinanceRefresh(TypedDict, total=False):
+    currency: Required[str]
+    balance: Required[float]
+    amountSpent: Required[float]
+    spendCap: Required[float | None]
+    fundingSource: Required[AdAccountFinanceFundingSourceOption1 | None]
+    syncedAt: Required[str]
+    unavailableFields: list[Literal["fundingSource"]]
+
+
 class AdKeywordQuality(TypedDict, total=False):
     score: Required[float | None]
     expectedCtr: Required[Literal["BELOW_AVERAGE", "AVERAGE", "ABOVE_AVERAGE"] | None]
@@ -9165,6 +9232,8 @@ class AdKeywordMetricsOption1(TypedDict, total=False):
     trials: float | None
     paidSubscriptions: float | None
     lifetimeRevenue: float | None
+    appsflyerInstalls: float | None
+    appsflyerRevenue: float | None
 
 
 class AdKeyword(TypedDict, total=False):
@@ -9722,6 +9791,7 @@ class CreativeTestJobResultOption1(TypedDict, total=False):
     testId: Required[str]
     adIds: Required[list[str]]
     cells: Required[list[CreativeTestJobResultOption1CellsItem]]
+    unconfirmedWrites: list[AdCreateJobResultOption1UnconfirmedWritesItem]
 
 
 class CreativeTestJob(TypedDict, total=False):
@@ -10059,7 +10129,13 @@ class AdCopyJobResultOption1(TypedDict, total=False):
 
 class AdCopyJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
-    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    refusalCode: str
+    reason: Literal[
+        "ad_account_busy",
+        "ad_account_write_cap",
+        "tiktok_account_approval_required",
+        "linkedin_page_approval_required",
+    ]
     retryAfterSeconds: float
 
 
@@ -14136,6 +14212,53 @@ class DiscordDirectMessage(TypedDict, total=False):
     userId: Required[str]
 
 
+class RedditPost(TypedDict, total=False):
+    id: Required[str]
+    fullname: Required[str]
+    title: str
+    author: str
+    subreddit: str
+    url: str
+    permalink: str
+    selftext: str
+    createdUtc: float
+    score: float
+    numComments: float
+    over18: bool
+    stickied: bool
+    flairText: Required[str | None]
+    isGallery: Required[bool]
+    galleryImages: list[str]
+
+
+class RedditComment(TypedDict, total=False):
+    id: Required[str]
+    fullname: Required[str]
+    parentId: Required[str]
+    author: Required[str]
+    body: Required[str]
+    permalink: Required[str]
+    createdUtc: Required[float]
+    score: Required[float]
+    numReplies: Required[float]
+    depth: Required[float]
+    isSubmitter: Required[bool]
+    edited: Required[bool]
+    stickied: Required[bool]
+    distinguished: Required[str | None]
+
+
+class RedditVote(TypedDict, total=False):
+    thingId: Required[str]
+    direction: Required[Literal[1, 0, -1]]
+
+
+class RedditPostFlair(TypedDict, total=False):
+    postId: Required[str]
+    flairId: Required[str]
+    text: Required[str | None]
+
+
 class XTweetAuthor(TypedDict, total=False):
     id: Required[str]
     username: str
@@ -14391,6 +14514,7 @@ class PhoneNumberWithEndUserPaymentHoldOption1(TypedDict, total=False):
 class PhoneNumberWithEndUser(TypedDict, total=False):
     id: Required[str]
     phoneNumber: Required[str]
+    requestedPhoneNumber: Required[str | None]
     label: Required[str | None]
     status: Required[
         Literal[
@@ -14534,6 +14658,7 @@ class PhoneNumberRegulatory(TypedDict, total=False):
 class PhoneNumber(TypedDict, total=False):
     id: Required[str]
     phoneNumber: Required[str]
+    requestedPhoneNumber: Required[str | None]
     label: Required[str | None]
     status: Required[
         Literal[
@@ -15169,6 +15294,28 @@ class PostLike(TypedDict, total=False):
     likeUri: str
     alreadyReacted: bool
     reactionType: str
+
+
+class CommentReport(TypedDict, total=False):
+    commentId: Required[str]
+    platform: Required[str]
+    reason: Required[
+        Literal[
+            "spam", "misleading", "sexual", "harassment", "hate", "violence", "other"
+        ]
+    ]
+    reportId: str
+
+
+class PostReport(TypedDict, total=False):
+    postId: Required[str]
+    platform: Required[str]
+    reason: Required[
+        Literal[
+            "spam", "misleading", "sexual", "harassment", "hate", "violence", "other"
+        ]
+    ]
+    reportId: str
 
 
 class StoredMention(TypedDict, total=False):
@@ -17463,6 +17610,7 @@ class WorkflowButtonTap(TypedDict, total=False):
 class MessageAttachmentsItem(TypedDict, total=False):
     id: str
     type: Required[str]
+    originalType: str
     url: str
     refreshUrl: str
     name: str
@@ -18021,6 +18169,7 @@ class ConversationReferralOutput(TypedDict, total=False):
 class MessageOutputAttachmentsItem(TypedDict, total=False):
     id: str
     type: Required[str]
+    originalType: str
     url: str
     refreshUrl: str
     name: str
@@ -22789,7 +22938,13 @@ class FinishedAdCopyJobResultOption1(TypedDict, total=False):
 
 class FinishedAdCopyJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
-    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    refusalCode: str
+    reason: Literal[
+        "ad_account_busy",
+        "ad_account_write_cap",
+        "tiktok_account_approval_required",
+        "linkedin_page_approval_required",
+    ]
     retryAfterSeconds: float
 
 
@@ -23182,6 +23337,11 @@ class FinishedAdCreateJobResultOption1ManagedReview(TypedDict, total=False):
     reason: Required[str | None]
 
 
+class FinishedAdCreateJobResultOption1UnconfirmedWritesItem(TypedDict, total=False):
+    type: Required[Literal["campaign", "adset", "creative", "ad"]]
+    parentId: Required[str]
+
+
 class FinishedAdCreateJobResultOption1(TypedDict, total=False):
     ads: Required[list[FinishedAdCreateJobResultOption1AdsItem]]
     campaignId: Required[str | None]
@@ -23190,6 +23350,7 @@ class FinishedAdCreateJobResultOption1(TypedDict, total=False):
     platformAdSetId: Required[str | None]
     managedReview: FinishedAdCreateJobResultOption1ManagedReview
     warnings: list[str]
+    unconfirmedWrites: list[FinishedAdCreateJobResultOption1UnconfirmedWritesItem]
 
 
 class FinishedAdCreateJobErrorsItemDetailsCreatedObjectsItem(TypedDict, total=False):
@@ -23207,7 +23368,13 @@ class FinishedAdCreateJobErrorsItemDetailsUnconfirmedWriteOption1(
 
 class FinishedAdCreateJobErrorsItemDetails(TypedDict, total=False):
     platformError: dict[str, JsonValue]
-    reason: Literal["ad_account_busy", "ad_account_write_cap"]
+    refusalCode: str
+    reason: Literal[
+        "ad_account_busy",
+        "ad_account_write_cap",
+        "tiktok_account_approval_required",
+        "linkedin_page_approval_required",
+    ]
     retryAfterSeconds: float
     stage: Literal[
         "media", "campaign", "adset", "creative", "ad", "activation", "other"
@@ -23668,6 +23835,7 @@ class FinishedCreativeTestJobResultOption1(TypedDict, total=False):
     testId: Required[str]
     adIds: Required[list[str]]
     cells: Required[list[FinishedCreativeTestJobResultOption1CellsItem]]
+    unconfirmedWrites: list[FinishedAdCreateJobResultOption1UnconfirmedWritesItem]
 
 
 class FinishedCreativeTestJob(TypedDict, total=False):
@@ -29562,6 +29730,7 @@ class SearchAdAccountTargetingQuery(TypedDict, total=False):
             "skill",
             "community",
             "conversationKeyword",
+            "adCategory",
         ]
     ]
     geoType: Literal[
@@ -30504,6 +30673,46 @@ class StartManagedAdAccountMerchantCenterResponse(TypedDict, total=False):
     merchantCenter: Required[
         StartManagedAdAccountMerchantCenterResponseMerchantCenterOption1 | None
     ]
+
+
+class GetManagedAdAccountMerchantCenterConnectionResponseConnectionOption1(
+    TypedDict, total=False
+):
+    status: Required[
+        Literal["waiting_for_invitation", "linking", "connected", "disconnected"]
+    ]
+    merchantId: Required[str]
+    googleAdsCustomerId: Required[str]
+    websiteUrl: Required[str]
+    connectedAt: Required[str | None]
+    message: Required[str | None]
+
+
+class GetManagedAdAccountMerchantCenterConnectionResponse(TypedDict, total=False):
+    connection: Required[
+        GetManagedAdAccountMerchantCenterConnectionResponseConnectionOption1 | None
+    ]
+
+
+class ConnectManagedAdAccountMerchantCenterBody(TypedDict, total=False):
+    merchantId: Required[str]
+    confirmSeparateMerchantCenter: Required[Literal[True]]
+
+
+class ConnectManagedAdAccountMerchantCenterResponseConnection(TypedDict, total=False):
+    status: Required[
+        Literal["waiting_for_invitation", "linking", "connected", "disconnected"]
+    ]
+    merchantId: Required[str]
+    googleAdsCustomerId: Required[str]
+    websiteUrl: Required[str]
+    connectedAt: Required[str | None]
+    message: Required[str | None]
+    canReadVehicles: Required[bool | None]
+
+
+class ConnectManagedAdAccountMerchantCenterResponse(TypedDict, total=False):
+    connection: Required[ConnectManagedAdAccountMerchantCenterResponseConnection]
 
 
 class CreateManagedAdReviewDisputeBody(TypedDict, total=False):
@@ -34452,6 +34661,42 @@ class SendDiscordDirectMessageBody(TypedDict, total=False):
     tts: bool
 
 
+class ListRedditPostsQuery(TypedDict, total=False):
+    limit: int
+    cursor: str
+    search: str
+    subreddit: str
+    sort: Literal["hot", "new", "top", "rising", "relevance", "comments"]
+    period: Literal["hour", "day", "week", "month", "year", "all"]
+
+
+class ListRedditPostsResponse(TypedDict, total=False):
+    data: Required[list[RedditPost]]
+    pagination: Required[ProfileLookupOption1Pagination]
+
+
+class ListRedditPostCommentsQuery(TypedDict, total=False):
+    limit: int
+    sort: Literal["new", "top", "best", "controversial", "old", "qa"]
+    commentId: str
+
+
+class ListRedditPostCommentsResponseMeta(TypedDict, total=False):
+    post: Required[RedditPost | None]
+    more: Required[list[str]]
+
+
+class ListRedditPostCommentsResponse(TypedDict, total=False):
+    data: Required[list[RedditComment]]
+    meta: Required[ListRedditPostCommentsResponseMeta]
+
+
+class UpdateRedditPostFlairBody(TypedDict, total=False):
+    subreddit: Required[str]
+    flairId: Required[str]
+    text: str
+
+
 class SearchXTweetsQuery(TypedDict, total=False):
     query: Required[str]
     limit: int
@@ -36934,6 +37179,15 @@ class LikePostBody(TypedDict, total=False):
 
 class UnlikePostQuery(TypedDict, total=False):
     likeUri: str
+
+
+class ReportCommentBody(TypedDict, total=False):
+    reason: Required[
+        Literal[
+            "spam", "misleading", "sexual", "harassment", "hate", "violence", "other"
+        ]
+    ]
+    details: str
 
 
 class ListMentionsQuery(TypedDict, total=False):
@@ -39449,6 +39703,7 @@ class CreateWebhookBody(TypedDict, total=False):
                 "campaign_payout_batch.failed",
                 "campaign_payout_batch.expired",
                 "creator_campaign.auto_payout_failed",
+                "managed_ads.page.connection_required",
                 "managed_ads.page.pending",
                 "managed_ads.page.approved",
                 "managed_ads.page.failed",
@@ -39712,6 +39967,7 @@ class UpdateWebhookBody(TypedDict, total=False):
             "campaign_payout_batch.failed",
             "campaign_payout_batch.expired",
             "creator_campaign.auto_payout_failed",
+            "managed_ads.page.connection_required",
             "managed_ads.page.pending",
             "managed_ads.page.approved",
             "managed_ads.page.failed",
@@ -39970,6 +40226,7 @@ class CreateWebhookTestBody(TypedDict, total=False):
         "campaign_payout_batch.failed",
         "campaign_payout_batch.expired",
         "creator_campaign.auto_payout_failed",
+        "managed_ads.page.connection_required",
         "managed_ads.page.pending",
         "managed_ads.page.approved",
         "managed_ads.page.failed",
@@ -44155,7 +44412,7 @@ GetAdAccountResponse: TypeAlias = AdAccount
 UpdateAdAccountQuery: TypeAlias = CreateAdAccountAdQuery
 UpdateAdAccountResponse: TypeAlias = UpdateAdAccountResponseOption1 | AdChange
 CreateAdAccountFinanceRefreshQuery: TypeAlias = ValidateAdAccountCreativeQuery
-CreateAdAccountFinanceRefreshResponse: TypeAlias = AdAccountFinance
+CreateAdAccountFinanceRefreshResponse: TypeAlias = AdAccountFinanceRefresh
 GetAdAccountHealthQuery: TypeAlias = ValidateAdAccountCreativeQuery
 CreateAdAccountHealthCheckQuery: TypeAlias = ValidateAdAccountCreativeQuery
 CreateAdAccountHealthCheckResponse: TypeAlias = GetAdAccountHealthResponse
@@ -44683,6 +44940,10 @@ DeleteDiscordMessageResponse: TypeAlias = DeleteBusinessAgentFaqResponse
 CrosspostDiscordMessageResponse: TypeAlias = DiscordMessage
 CreateDiscordThreadResponse: TypeAlias = DiscordThread
 SendDiscordDirectMessageResponse: TypeAlias = DiscordDirectMessage
+ListRedditPostsItem: TypeAlias = RedditPost
+VoteOnRedditBody: TypeAlias = RedditVote
+VoteOnRedditResponse: TypeAlias = RedditVote
+UpdateRedditPostFlairResponse: TypeAlias = RedditPostFlair
 SearchXTweetsItem: TypeAlias = XTweet
 GetXTweetResponse: TypeAlias = XTweet
 RetweetXTweetResponse: TypeAlias = XRetweet
@@ -44835,6 +45096,9 @@ UpdateCommentResponse: TypeAlias = ChangedComment
 DeleteCommentQuery: TypeAlias = CreateCommentReplyQuery
 LikePostResponse: TypeAlias = PostLike
 UnlikePostResponse: TypeAlias = PostLike
+ReportCommentResponse: TypeAlias = CommentReport
+ReportPostBody: TypeAlias = ReportCommentBody
+ReportPostResponse: TypeAlias = PostReport
 ListMentionsItem: TypeAlias = StoredMention
 SyncMentionsResponse: TypeAlias = MentionsSyncJob
 CreateMentionReplyBody: TypeAlias = DiscordPlatformOptionsPollQuestion
@@ -45614,6 +45878,7 @@ __all__ = [
     "AdAccountCreativeTestRequestCreativesItem",
     "AdAccountFinance",
     "AdAccountFinanceFundingSourceOption1",
+    "AdAccountFinanceRefresh",
     "AdAccountMessagingAdRequest",
     "AdAccountMessagingAdRequestCreativesItem",
     "AdAccountMessagingAdRequestPlacementAssets",
@@ -45680,6 +45945,7 @@ __all__ = [
     "AdCreateJobResultOption1",
     "AdCreateJobResultOption1AdsItem",
     "AdCreateJobResultOption1ManagedReview",
+    "AdCreateJobResultOption1UnconfirmedWritesItem",
     "AdCreatedWebhook",
     "AdCreatedWebhookData",
     "AdCreatedWebhookDataObjectOption2",
@@ -46489,6 +46755,7 @@ __all__ = [
     "CommentReceivedWebhook",
     "CommentReceivedWebhookData",
     "CommentReceivedWebhookDataAd",
+    "CommentReport",
     "CommentUpdatedWebhook",
     "CommentUpdatedWebhookData",
     "CommentUpdatedWebhookDataObjectOption2",
@@ -46528,6 +46795,9 @@ __all__ = [
     "ConnectImapMailboxBodyImap",
     "ConnectImapMailboxResponse",
     "ConnectInvite",
+    "ConnectManagedAdAccountMerchantCenterBody",
+    "ConnectManagedAdAccountMerchantCenterResponse",
+    "ConnectManagedAdAccountMerchantCenterResponseConnection",
     "ConnectedApp",
     "Connection",
     "ConnectionAccessCode",
@@ -47995,6 +48265,7 @@ __all__ = [
     "FinishedAdCreateJobResultOption1",
     "FinishedAdCreateJobResultOption1AdsItem",
     "FinishedAdCreateJobResultOption1ManagedReview",
+    "FinishedAdCreateJobResultOption1UnconfirmedWritesItem",
     "FinishedAdMessagingJob",
     "FinishedAdSetCopyJob",
     "FinishedAdSetCopyJobResultOption1",
@@ -48446,6 +48717,8 @@ __all__ = [
     "GetLogTimeseriesResponseMeta",
     "GetManagedAccountMerchantCenterResponse",
     "GetManagedAccountPageResponse",
+    "GetManagedAdAccountMerchantCenterConnectionResponse",
+    "GetManagedAdAccountMerchantCenterConnectionResponseConnectionOption1",
     "GetManagedAdAccountMerchantCenterResponse",
     "GetManagedAdAccountPageResponse",
     "GetManagedAdAccountResponse",
@@ -49502,6 +49775,12 @@ __all__ = [
     "ListRcsAgentsResponse",
     "ListRcsBrandsResponse",
     "ListRcsTestDevicesResponse",
+    "ListRedditPostCommentsQuery",
+    "ListRedditPostCommentsResponse",
+    "ListRedditPostCommentsResponseMeta",
+    "ListRedditPostsItem",
+    "ListRedditPostsQuery",
+    "ListRedditPostsResponse",
     "ListResultMetricsResponse",
     "ListReviewsItem",
     "ListReviewsQuery",
@@ -49797,6 +50076,8 @@ __all__ = [
     "ManagedAdsOnboardingEnrollment",
     "ManagedAdsPageApprovedWebhook",
     "ManagedAdsPageApprovedWebhookData",
+    "ManagedAdsPageConnectionRequiredWebhook",
+    "ManagedAdsPageConnectionRequiredWebhookData",
     "ManagedAdsPageFailedWebhook",
     "ManagedAdsPageFailedWebhookData",
     "ManagedAdsPagePendingWebhook",
@@ -50086,6 +50367,7 @@ __all__ = [
     "PostRecycledWebhook",
     "PostRecycling",
     "PostRecyclingUpdate",
+    "PostReport",
     "PostScheduledWebhook",
     "PostScheduledWebhookData",
     "PostScheduledWebhookDataObjectOption2",
@@ -50232,11 +50514,15 @@ __all__ = [
     "ReadKeywordHistoricalMetricsBody",
     "ReadKeywordHistoricalMetricsQuery",
     "ReadKeywordHistoricalMetricsResponse",
+    "RedditComment",
     "RedditDestination",
     "RedditDestinationToCheck",
     "RedditPlatformOptions",
+    "RedditPost",
     "RedditPostEdit",
+    "RedditPostFlair",
     "RedditPostLeg",
+    "RedditVote",
     "ReferralReceivedWebhook",
     "ReferralReceivedWebhookData",
     "RefreshManagedAccountPageInstagramResponse",
@@ -50304,6 +50590,10 @@ __all__ = [
     "ReplaceStoreMenuResponse",
     "ReplyToEmailMessageBody",
     "ReplyToEmailMessageResponse",
+    "ReportCommentBody",
+    "ReportCommentResponse",
+    "ReportPostBody",
+    "ReportPostResponse",
     "RequestAdChangeApprovalResponse",
     "RequestCreatorCampaignDraftRevisionBody",
     "RequestCreatorCampaignDraftRevisionBodyCommentsItem",
@@ -51171,6 +51461,8 @@ __all__ = [
     "UpdateQueueResponse",
     "UpdateRcsAgentBody",
     "UpdateRcsAgentResponse",
+    "UpdateRedditPostFlairBody",
+    "UpdateRedditPostFlairResponse",
     "UpdateResultsSettingsBody",
     "UpdateResultsSettingsBodyProfit",
     "UpdateResultsSettingsResponse",
@@ -51352,6 +51644,8 @@ __all__ = [
     "VideoTranscript",
     "VideoTranscriptAvailableTracksItem",
     "VideoTranscriptCuesItem",
+    "VoteOnRedditBody",
+    "VoteOnRedditResponse",
     "WeChatIpAllowlist",
     "WeChatServerSetup",
     "Webhook",

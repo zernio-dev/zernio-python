@@ -1236,6 +1236,14 @@ OPERATIONS: dict[str, OperationSpec] = {
         path="/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center",
         idempotency_required=True,
     ),
+    "getManagedAdAccountMerchantCenterConnection": OperationSpec(
+        method="GET",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center/connection",
+    ),
+    "connectManagedAdAccountMerchantCenter": OperationSpec(
+        method="POST",
+        path="/ads/managed-ad-accounts/{managedAdAccountId}/merchant-center/connection",
+    ),
     "getAdAccountAppAuthorization": OperationSpec(
         method="GET", path="/ad-accounts/{adAccountId}/app-authorizations/{appId}"
     ),
@@ -2451,6 +2459,18 @@ OPERATIONS: dict[str, OperationSpec] = {
     "sendDiscordDirectMessage": OperationSpec(
         method="POST", path="/channels/discord/{accountId}/dms"
     ),
+    "listRedditPosts": OperationSpec(
+        method="GET", path="/channels/reddit/{accountId}/posts", cursor="query"
+    ),
+    "listRedditPostComments": OperationSpec(
+        method="GET", path="/channels/reddit/{accountId}/posts/{postId}/comments"
+    ),
+    "voteOnReddit": OperationSpec(
+        method="POST", path="/channels/reddit/{accountId}/votes"
+    ),
+    "updateRedditPostFlair": OperationSpec(
+        method="PATCH", path="/channels/reddit/{accountId}/posts/{postId}/flair"
+    ),
     "searchXTweets": OperationSpec(
         method="GET", path="/channels/x/{accountId}/search", cursor="query"
     ),
@@ -3005,6 +3025,14 @@ OPERATIONS: dict[str, OperationSpec] = {
     ),
     "unlikePost": OperationSpec(
         method="DELETE", path="/accounts/{accountId}/posts/{postId}/like"
+    ),
+    "reportComment": OperationSpec(
+        method="POST", path="/comments/{commentId}/reports", idempotency_required=True
+    ),
+    "reportPost": OperationSpec(
+        method="POST",
+        path="/accounts/{accountId}/posts/{postId}/reports",
+        idempotency_required=True,
     ),
     "listMentions": OperationSpec(method="GET", path="/mentions", cursor="query"),
     "syncMentions": OperationSpec(
