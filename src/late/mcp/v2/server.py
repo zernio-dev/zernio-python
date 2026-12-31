@@ -192,6 +192,12 @@ def caller_bearer() -> str:
 
 def describe(operation: Operation) -> str:
     lines = [operation.summary.rstrip(".") + "."]
+    if operation.operation_id == "getPostMetrics":
+        lines[0] = (
+            "Read post metrics by id, daily for one post, or list by accountId or profileId. "
+            "Across all profiles list only synced posts using syncStatus=synced by date "
+            "or a metric sort like sort=likes-desc. For groupBy=dayOfWeek,hour, omit both."
+        )
     if operation.pagination == "cursor":
         lines.append(
             "Paginated: pass pagination.nextCursor as cursor with the same filters."
