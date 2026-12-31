@@ -353,13 +353,12 @@ def _argument_problem(error: ValidationError) -> JsonObject:
         path[:2] != [BODY_ARGUMENT, _DESTINATIONS_PROPERTY]
         or len(path) < 3
         or not isinstance(path[2], int)
+        or (len(path) == 3 and error.schema.get("type") != "object")
     ):
         return _problem(path, error.message)
 
-    if len(path) == 3 and not isinstance(error.instance, dict):
-        if error.validator == "type":
-            return _problem(path, "Expected a destination object.")
-        return _problem(path, "Specify platform and accountId for this destination.")
+    if len(path) == 3 and error.validator == "type":
+        return _problem(path, "Expected a destination object.")
 
     if len(path) == 3 and error.validator == "oneOf":
         choices = [
@@ -371,20 +370,29 @@ def _argument_problem(error: ValidationError) -> JsonObject:
         ]
         if choices:
             return _problem([*path, "platform"], "Use one of " + ", ".join(choices))
-        if "platform" not in error.instance:
+        if not isinstance(error.instance, dict) or "platform" not in error.instance:
+            needs_account = bool(error.context) and all(
+                "accountId" in child.schema.get("required", ())
+                for child in error.context
+            )
+            if not isinstance(error.instance, dict):
+                fields = "platform and accountId" if needs_account else "platform"
+                return _problem(path, f"Specify {fields} for this destination.")
+            suffix = " alongside accountId" if needs_account else ""
             return _problem(
-                [*path, "platform"],
-                "Specify the destination platform alongside accountId.",
+                [*path, "platform"], f"Specify the destination platform{suffix}."
             )
 
     if error.validator == "additionalProperties" and path[3:] in (
         [],
         ["platformOptions"],
     ):
-        fields = list(error.schema.get("properties", {}))
-        if fields:
-            names = ", ".join(fields[:_MAX_LISTED_FIELDS])
-            return _problem(path, f"{error.message}. Supported fields include {names}.")
+        fields = list(error.schema.get("properties", {}))[:_MAX_LISTED_FIELDS]
+        while fields:
+            message = f"{error.message}. Supported fields include {', '.join(fields)}."
+            if len(message) <= _MAX_PROBLEM_CHARS:
+                return _problem(path, message)
+            fields.pop()
     return _problem(path, error.message)
 
 

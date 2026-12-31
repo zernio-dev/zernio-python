@@ -760,6 +760,58 @@ async def test_a_platform_field_the_full_schema_refuses_is_named_and_nothing_is_
 
 
 @pytest.mark.parametrize(
+    "operation", ["createCreatorCampaign", "updateCreatorCampaign"]
+)
+@respx.mock
+async def test_campaign_platforms_expect_strings(operation):
+    body = {"platforms": ["x"]}
+    arguments = {"body": body}
+    if operation == "createCreatorCampaign":
+        body.update(
+            profileId="p1",
+            name="Launch",
+            brandName="Example",
+            economics={"type": "commission", "budgetCents": 1000},
+        )
+        route = respx.post(f"{API}/creator-campaigns")
+    else:
+        arguments["campaignId"] = "c1"
+        route = respx.patch(f"{API}/creator-campaigns/c1")
+    route.respond(200, json={"id": "c1"})
+    args = {"operation_id": operation, "arguments": arguments}
+    result = await _call("call_operation", args)
+    assert result.is_error
+    issue = result.structured_content["issues"][0]
+    assert issue["path"] == "body.platforms.0"
+    assert "twitter" in issue["message"]
+    assert "accountId" not in issue["message"]
+    assert route.call_count == 0
+
+    body["platforms"] = ["twitter"]
+    assert not (await _call("call_operation", args)).is_error
+    assert route.call_count == 1
+    assert json.loads(route.calls[0].request.content) == body
+
+
+@pytest.mark.parametrize("invalid", [{}, "twitter"])
+@respx.mock
+async def test_validate_post_platform_needs_no_account(invalid):
+    route = respx.post(f"{API}/posts/validations").respond(200, json={"valid": True})
+    body = {"platforms": [invalid]}
+    args = {"operation_id": "validatePost", "arguments": {"body": body}}
+    result = await _call("call_operation", args)
+    assert result.is_error
+    assert "platform" in result.structured_content["issues"][0]["message"]
+    assert "accountId" not in _text(result)
+    assert route.call_count == 0
+
+    body["platforms"] = [{"platform": "twitter"}]
+    assert not (await _call("call_operation", args)).is_error
+    assert route.call_count == 1
+    assert json.loads(route.calls[0].request.content) == body
+
+
+@pytest.mark.parametrize(
     "extra, expected",
     [
         ({"platformSpecificData": {"privacyStatus": "private"}}, "platformOptions"),
@@ -777,7 +829,17 @@ async def test_destination_settings_name_supported_fields_without_sending(
     issue = result.structured_content["issues"][0]
     assert issue["path"].startswith("body.platforms.0")
     assert next(iter(extra.get("platformOptions", extra))) in issue["message"]
-    assert expected in issue["message"]
+    schema = (
+        "TikTokPlatformOptions" if "platformOptions" in extra else "tiktokDestination"
+    )
+    names = (
+        issue["message"]
+        .split("Supported fields include ")[1]
+        .removesuffix(".")
+        .split(", ")
+    )
+    assert expected in names
+    assert set(names) <= SPEC.schemas[schema]["properties"].keys()
     assert "private" not in issue["message"]
     assert "replyToTweetId" not in issue["message"]
     assert len(issue["message"]) <= 300
@@ -814,6 +876,7 @@ async def test_malformed_destination_does_not_repeat_the_post(destination):
     result = await _call("create_post", {"body": {"platforms": [destination]}})
     assert result.is_error
     assert "platform" in result.structured_content["issues"][0]["message"]
+    assert "accountId" in result.structured_content["issues"][0]["message"]
     assert "draft text" not in _text(result)
     assert route.call_count == 0
 
