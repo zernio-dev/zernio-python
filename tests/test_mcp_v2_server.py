@@ -759,6 +759,65 @@ async def test_a_platform_field_the_full_schema_refuses_is_named_and_nothing_is_
     assert route.call_count == 0
 
 
+@pytest.mark.parametrize(
+    "extra, expected",
+    [
+        ({"platformSpecificData": {"privacyStatus": "private"}}, "platformOptions"),
+        ({"platformOptions": {"privacyStatus": "private"}}, "privacyLevel"),
+    ],
+)
+@respx.mock
+async def test_destination_settings_name_supported_fields_without_sending(
+    extra, expected
+):
+    route = respx.post(f"{API}/posts").mock(return_value=httpx.Response(201))
+    destination = {"platform": "tiktok", "accountId": "a1", **extra}
+    result = await _call("create_post", {"body": {"platforms": [destination]}})
+    assert result.is_error
+    issue = result.structured_content["issues"][0]
+    assert issue["path"].startswith("body.platforms.0")
+    assert next(iter(extra.get("platformOptions", extra))) in issue["message"]
+    assert expected in issue["message"]
+    assert "private" not in issue["message"]
+    assert "replyToTweetId" not in issue["message"]
+    assert len(issue["message"]) <= 300
+    assert route.call_count == 0
+
+
+@respx.mock
+async def test_destination_platform_error_points_to_the_right_item_and_can_be_fixed():
+    route = respx.post(f"{API}/posts").mock(
+        return_value=httpx.Response(201, json={"id": "p1"})
+    )
+    first = {"platform": "instagram", "accountId": "a1"}
+    second = {"platform": "x", "accountId": "a2", "customContent": "draft text"}
+    body = {"content": "hi", "platforms": [first, second]}
+    args = {"operation_id": "createPost", "arguments": {"body": body}}
+    result = await _call("call_operation", args)
+    assert result.is_error
+    assert json.loads(_text(result)) == result.structured_content
+    issue = result.structured_content["issues"][0]
+    assert issue["path"] == "body.platforms.1.platform"
+    assert "twitter" in issue["message"]
+    assert "draft text" not in _text(result)
+    assert route.call_count == 0
+    second["platform"] = "twitter"
+    assert not (await _call("call_operation", args)).is_error
+    assert route.call_count == 1
+    assert json.loads(route.calls[0].request.content) == body
+
+
+@pytest.mark.parametrize("destination", ["draft text", {"customContent": "draft text"}])
+@respx.mock
+async def test_malformed_destination_does_not_repeat_the_post(destination):
+    route = respx.post(f"{API}/posts").mock(return_value=httpx.Response(201))
+    result = await _call("create_post", {"body": {"platforms": [destination]}})
+    assert result.is_error
+    assert "platform" in result.structured_content["issues"][0]["message"]
+    assert "draft text" not in _text(result)
+    assert route.call_count == 0
+
+
 @respx.mock
 async def test_a_provider_429_on_a_write_without_a_key_is_not_resent():
     route = respx.patch(f"{API}/posts/p1").mock(

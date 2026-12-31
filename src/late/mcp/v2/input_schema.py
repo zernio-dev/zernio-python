@@ -342,7 +342,50 @@ def _leaves(error: ValidationError) -> list[ValidationError]:
 
 
 def problems_of(errors: Iterable[ValidationError]) -> list[JsonObject]:
-    return [_problem(error.absolute_path, error.message) for error in errors]
+    return [_argument_problem(error) for error in errors]
+
+
+def _argument_problem(error: ValidationError) -> JsonObject:
+    # tools/list omits the per-platform branches to fit the tool budget.
+    # On a refusal, surface only the relevant part of the full schema.
+    path = list(error.absolute_path)
+    if (
+        path[:2] != [BODY_ARGUMENT, _DESTINATIONS_PROPERTY]
+        or len(path) < 3
+        or not isinstance(path[2], int)
+    ):
+        return _problem(path, error.message)
+
+    if len(path) == 3 and not isinstance(error.instance, dict):
+        if error.validator == "type":
+            return _problem(path, "Expected a destination object.")
+        return _problem(path, "Specify platform and accountId for this destination.")
+
+    if len(path) == 3 and error.validator == "oneOf":
+        choices = [
+            child.validator_value
+            for child in error.context
+            if child.validator == "const"
+            and isinstance(child.validator_value, str)
+            and list(child.relative_path) == ["platform"]
+        ]
+        if choices:
+            return _problem([*path, "platform"], "Use one of " + ", ".join(choices))
+        if "platform" not in error.instance:
+            return _problem(
+                [*path, "platform"],
+                "Specify the destination platform alongside accountId.",
+            )
+
+    if error.validator == "additionalProperties" and path[3:] in (
+        [],
+        ["platformOptions"],
+    ):
+        fields = list(error.schema.get("properties", {}))
+        if fields:
+            names = ", ".join(fields[:_MAX_LISTED_FIELDS])
+            return _problem(path, f"{error.message}. Supported fields include {names}.")
+    return _problem(path, error.message)
 
 
 def errors_without_input(errors: Iterable[ValidationError]) -> str:
