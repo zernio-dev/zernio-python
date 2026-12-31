@@ -19,6 +19,19 @@ import sys
 from pathlib import Path
 
 
+def _read_blank_urls_as_none(source: str) -> str:
+    """Type optional URLs as OptionalUrl, so an empty string from the API is None."""
+    source = source.replace("AnyUrl | None", "OptionalUrl")
+    if "OptionalUrl" not in source:
+        return source
+    first_class = source.index("\n\n\nclass ")
+    return (
+        source[:first_class]
+        + "\n\nfrom ..optional_url import OptionalUrl  # noqa: TC001"
+        + source[first_class:]
+    )
+
+
 def main() -> int:
     """Generate models from OpenAPI spec."""
     # Paths
@@ -85,6 +98,8 @@ def main() -> int:
         print("Error: datamodel-code-generator not found.")
         print("Install it with: pip install datamodel-code-generator")
         return 1
+
+    output_file.write_text(_read_blank_urls_as_none(output_file.read_text()))
 
     # Create __init__.py to export all models
     init_file = output_dir / "__init__.py"

@@ -18,6 +18,8 @@ from pydantic import (
     RootModel,
 )
 
+from ..optional_url import OptionalUrl  # noqa: TC001
+
 
 class Kind(str, Enum):
     ACCOUNT = "account"
@@ -2513,11 +2515,11 @@ class Setup1(BaseModel):
 
     type: Type | None = None
     dnsRecord: DnsRecord | None = None
-    adminConsoleUrl: AnyUrl | None = None
+    adminConsoleUrl: OptionalUrl = None
     clientId: str | None = None
     scopes: List[str] | None = None
     directoryScope: str | None = None
-    adminConsentUrl: AnyUrl | None = None
+    adminConsentUrl: OptionalUrl = None
     applicationPermissions: List[str] | None = None
     steps: List[str] | None = None
 
@@ -2617,7 +2619,7 @@ class Auth(BaseModel):
     kind: Kind3 | None = None
     label: Annotated[str | None, Field(examples=["App-specific password"])] = None
     why: str | None = None
-    helpUrl: AnyUrl | None = None
+    helpUrl: OptionalUrl = None
     steps: List[str] | None = None
     note: str | None = None
 
@@ -2629,7 +2631,7 @@ class Id(str, Enum):
 class PreflightItem(BaseModel):
     id: Id | None = None
     text: str | None = None
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
 
 
 class Server(str, Enum):
@@ -3865,7 +3867,7 @@ class ConnectHandoffLink(BaseModel):
     """
     Pass to `GET /v1/connect/handoffs/{handoffId}`.
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Short link to encode in the QR code. It opens the welcome screen on the phone.
     """
@@ -4583,11 +4585,11 @@ class Consent2(BaseModel):
     """
     The opt-in wording people agree to.
     """
-    callToActionUrl: AnyUrl | None = None
+    callToActionUrl: OptionalUrl = None
     """
     Required for WEBSITE opt-in.
     """
-    callToActionMediaUrl: AnyUrl | None = None
+    callToActionMediaUrl: OptionalUrl = None
     """
     Screenshot of the opt-in. Required for WEBSITE and MOBILE_APP opt-in.
     """
@@ -4827,7 +4829,7 @@ class RcsMedia(BaseModel):
     """
     Public image or video URL.
     """
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     Max 100 KB.
     """
@@ -5083,11 +5085,11 @@ class MetaCatalogProductInput(BaseModel):
     """
     name: Annotated[str | None, Field(max_length=200)] = None
     description: Annotated[str | None, Field(max_length=9999)] = None
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Product page
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     additionalImageUrls: List[AnyUrl] | None = None
     price: float | None = None
     """
@@ -5413,7 +5415,7 @@ class PrivacyPolicy(BaseModel):
     Only when `fields` asks for it by this name. The default answer has it inside `legal_content`.
     """
 
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     link_text: str | None = None
 
 
@@ -5423,7 +5425,7 @@ class TrackingParameter(BaseModel):
 
 
 class PrivacyPolicy1(BaseModel):
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     link_text: str | None = None
 
 
@@ -5469,7 +5471,7 @@ class ThankYouPage(BaseModel):
     body: str | None = None
     button_text: str | None = None
     button_type: Annotated[str | None, Field(examples=["VIEW_WEBSITE"])] = None
-    website_url: AnyUrl | None = None
+    website_url: OptionalUrl = None
     enable_messenger: bool | None = None
     status: str | None = None
     lead_gen_use_case: str | None = None
@@ -5542,8 +5544,8 @@ class MetaLeadForm(BaseModel):
     """
     Only when `fields` asks for it by this name. The default answer has it inside `legal_content`.
     """
-    privacy_policy_url: AnyUrl | None = None
-    follow_up_action_url: AnyUrl | None = None
+    privacy_policy_url: OptionalUrl = None
+    follow_up_action_url: OptionalUrl = None
     follow_up_action_text: str | None = None
     question_page_custom_headline: str | None = None
     is_optimized_for_quality: bool | None = None
@@ -5611,7 +5613,7 @@ class ReviewReply(BaseModel):
 
 
 class Photo(BaseModel):
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
 
 
 class GoogleBusinessReview(BaseModel):
@@ -5919,7 +5921,7 @@ class Video(BaseModel):
     Video card, sent as the card's `video_id`. Needs `url` or `id`. On validateOnly only `id` works, since `url` needs an upload first.
     """
 
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Video file uploaded to the ad account.
     """
@@ -5927,7 +5929,7 @@ class Video(BaseModel):
     """
     A video already on the ad account.
     """
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     The card's poster. Defaults to Meta's auto-generated thumbnail.
     """
@@ -5938,7 +5940,7 @@ class MessagingCarouselCard(BaseModel):
     One card of a messaging ad carousel (Meta link_data.child_attachments). Every card opens the same conversation, so a card has no link of its own. Exactly one of `imageUrl` or `video` (a 400 otherwise).
     """
 
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Image card. Uploaded to the ad account and sent as the card image_hash (by URL on validateOnly).
     """
@@ -5988,7 +5990,7 @@ class Video1(BaseModel):
 
     """
 
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Public URL of the video to upload. Provide either `url` or `id`.
     """
@@ -5996,7 +5998,7 @@ class Video1(BaseModel):
     """
     Reuse a video already uploaded to this ad account (list them with GET /v1/ads/videos) instead of re-uploading. Wins over `url`. Provide either `url` or `id`. Meta: a video still processing is waited on for up to 30 s, then answered 409 `invalid_resource_state` (poll GET /v1/ads/videos/{videoId}).
     """
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     OPTIONAL: when omitted, the poster is auto-generated from
     Meta's own preferred video thumbnail. When Meta produces no
@@ -6052,7 +6054,7 @@ class Video2(BaseModel):
 
     """
 
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Public URL of the video to upload. Provide either `url` or `id`.
     """
@@ -6060,7 +6062,7 @@ class Video2(BaseModel):
     """
     Reuse a video already uploaded to this ad account (list them with GET /v1/ads/videos) instead of re-uploading. Wins over `url`. Provide either `url` or `id`. Meta: a video still processing is waited on for up to 30 s, then answered 409 `invalid_resource_state` (poll GET /v1/ads/videos/{videoId}).
     """
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     OPTIONAL: when omitted, the poster is auto-generated
     from Meta's own preferred video thumbnail. When Meta
@@ -7495,7 +7497,7 @@ class OAuthClientRegistration(BaseModel):
     """
     Space-separated scopes the client may request.
     """
-    logo_uri: AnyUrl | None = None
+    logo_uri: OptionalUrl = None
     """
     Present when the logo was kept (see the request field).
     """
@@ -7503,7 +7505,7 @@ class OAuthClientRegistration(BaseModel):
     """
     Shown once. Authenticates DELETE on registration_client_uri (RFC 7592). Absent on a shared client.
     """
-    registration_client_uri: AnyUrl | None = None
+    registration_client_uri: OptionalUrl = None
     """
     https://zernio.com/api/oauth/register/{client_id}. Absent on a shared client.
     """
@@ -8190,7 +8192,7 @@ class CommerceMessageRef3(BaseModel):
     """
     Optional checkout identifier from the store.
     """
-    checkoutUrl: AnyUrl | None = None
+    checkoutUrl: OptionalUrl = None
     """
     Direct checkout or continue URL returned by the store. Sent verbatim, never rewritten or wrapped.
     """
@@ -8202,7 +8204,7 @@ class CommerceMessageRef3(BaseModel):
     """
     Optional card subtitle or total summary (max 80 characters).
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Optional product or checkout header image URL.
     """
@@ -8249,7 +8251,7 @@ class CommentAutomationQuickReply(BaseModel):
     """
     Delivered back via the messaging webhook when tapped.
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
 
 
 class CommentAutomationStats(BaseModel):
@@ -8474,7 +8476,7 @@ class DmButton(BaseModel):
     """
     Button label (20 chars max)
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Target URL (required when type is url)
     """
@@ -8509,7 +8511,7 @@ class Type31(str, Enum):
 class Button(BaseModel):
     type: Type31
     title: Annotated[str, Field(max_length=20)]
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Target URL (required when type is url)
     """
@@ -8528,7 +8530,7 @@ class CommentAutomationTemplateElement(BaseModel):
     """
     Card description, e.g. the price or a short pitch (80 chars max).
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Publicly reachable http(s) image rendered large above the card.
     """
@@ -8565,7 +8567,7 @@ class WhatsAppTemplateButton(BaseModel):
     """
     Visible button label. Required for all types except copy_code (whose label is fixed by WhatsApp) and otp (omit it and WhatsApp supplies its own label, localized to the template language; an English label on a non-English template is rejected).
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Required when type is URL
     """
@@ -8811,7 +8813,7 @@ class FoodMenu(BaseModel):
     """
     Cuisine types (e.g. AMERICAN, ITALIAN, JAPANESE)
     """
-    sourceUrl: AnyUrl | None = None
+    sourceUrl: OptionalUrl = None
     """
     URL of the original menu source
     """
@@ -8948,7 +8950,7 @@ class YouTubeVideoRetentionResponse(BaseModel):
 class ScopeStatus2(BaseModel):
     hasAnalyticsScope: Annotated[bool | None, Field(examples=[False])] = None
     requiresReauthorization: Annotated[bool | None, Field(examples=[True])] = None
-    reauthorizeUrl: AnyUrl | None = None
+    reauthorizeUrl: OptionalUrl = None
     """
     URL to redirect user for reauthorization
     """
@@ -9623,7 +9625,7 @@ class Webhook1(BaseModel):
     """
     Webhook name (for identification)
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Webhook endpoint URL
     """
@@ -9745,7 +9747,7 @@ class WebhookLog(BaseModel):
     """
     true when the delivery was a sample fired by POST /v1/webhooks/test with an event, not a real event. Absent otherwise.
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Destination URL the webhook was delivered to
     """
@@ -10602,7 +10604,7 @@ class Account8(BaseModel):
     """
     The platform-side account/ad-account ID (e.g. Meta ad account ID).
     """
-    profilePicture: AnyUrl | None = None
+    profilePicture: OptionalUrl = None
     """
     URL of the account's profile picture, or null when the account has none.
     """
@@ -16588,7 +16590,7 @@ class Error1(BaseModel):
     """
     Platform's extended detail for `code` (WhatsApp: Meta's `error_data.details`), when the platform sent one. Absent on SMS.
     """
-    href: AnyUrl | None = None
+    href: OptionalUrl = None
     """
     Link to the platform's documentation for `code`, when the platform sent one.
     """
@@ -20819,7 +20821,7 @@ class FacebookSettings(BaseModel):
     - Facebook truncates name at ~35 chars and description at ~30 chars on render; longer strings are accepted.
 
     """
-    carouselLink: AnyUrl | None = None
+    carouselLink: OptionalUrl = None
     """
     Optional top-level "See more" destination shown on the carousel end card. Defaults to the first card's link when omitted. Only used together with carouselCards.
 
@@ -21010,11 +21012,11 @@ class InstagramPlatformData(BaseModel):
     """
     Millisecond offset from video start for the Reel cover frame. Ignored when instagramThumbnail or reelCover is provided. Defaults to 0.
     """
-    instagramThumbnail: AnyUrl | None = None
+    instagramThumbnail: OptionalUrl = None
     """
     Custom cover image URL for Instagram Reels (JPG or PNG, publicly accessible). Overrides thumbOffset when provided. Also accepted as reelCover (alias). The cover cannot be changed after publishing because Meta only allows comment_enabled to be updated on published Instagram media.
     """
-    reelCover: AnyUrl | None = None
+    reelCover: OptionalUrl = None
     """
     Alias for instagramThumbnail. If both are provided, instagramThumbnail takes priority.
     """
@@ -22035,7 +22037,7 @@ class AppLovinAdsPlatformData(BaseModel):
     """
     iOS APP campaigns. Required.
     """
-    websiteUrl: AnyUrl | None = None
+    websiteUrl: OptionalUrl = None
     """
     WEB campaigns. Required unless linkUrl is sent.
     """
@@ -22144,7 +22146,7 @@ class Card2(BaseModel):
     """
     Card title. Falls back to the ad-level headline.
     """
-    landingUrl: AnyUrl | None = None
+    landingUrl: OptionalUrl = None
     """
     Per-card click destination. LinkedIn requires one on every
     card; the ad-level `linkUrl` backfills cards that omit it.
@@ -22206,13 +22208,13 @@ class Spotlight(BaseModel):
     Button label text.
     """
     landingUrl: AnyUrl
-    logoUrl: AnyUrl | None = None
+    logoUrl: OptionalUrl = None
     organizationName: str | None = None
     showMemberProfilePhoto: bool | None = None
     """
     Defaults to true.
     """
-    backgroundImageUrl: AnyUrl | None = None
+    backgroundImageUrl: OptionalUrl = None
     """
     Custom background. Replaces the description and the profile photo.
     """
@@ -22268,7 +22270,7 @@ class Follower(BaseModel):
     headline: Headline
     description: Description
     callToAction: CallToAction1
-    logoUrl: AnyUrl | None = None
+    logoUrl: OptionalUrl = None
     organizationName: str | None = None
     showMemberProfilePhoto: bool | None = None
     """
@@ -22319,7 +22321,7 @@ class Jobs(BaseModel):
     )
     headline: Headline1
     buttonLabel: ButtonLabel
-    logoUrl: AnyUrl | None = None
+    logoUrl: OptionalUrl = None
     organizationName: str | None = None
     showMemberProfilePhoto: bool | None = None
     """
@@ -22341,7 +22343,7 @@ class TextAd(BaseModel):
     headline: Annotated[str, Field(max_length=25)]
     description: Annotated[str, Field(max_length=75)]
     landingUrl: AnyUrl
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Optional 100x100 image.
     """
@@ -22356,7 +22358,7 @@ class Button1(BaseModel):
     """
     Continues the conversation at this message. Exactly one of nextMessageId or url.
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Opens this landing page. Exactly one of nextMessageId or url.
     """
@@ -22851,7 +22853,7 @@ class PageType(str, Enum):
 
 class LandingPage(BaseModel):
     pageType: PageType
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
 
 
 class Ad5(BaseModel):
@@ -23017,11 +23019,11 @@ class PinterestPlatformData(BaseModel):
     """
     Target section inside the board. Optional; the pin lands on the board itself when omitted. Pinterest rejects the pin if the section does not belong to boardId, so send both together.
     """
-    link: AnyUrl | None = None
+    link: OptionalUrl = None
     """
     Destination link (pin URL)
     """
-    coverImageUrl: AnyUrl | None = None
+    coverImageUrl: OptionalUrl = None
     """
     Optional cover image for video pins
     """
@@ -23221,7 +23223,7 @@ class Offer(BaseModel):
     Offer details for OFFER posts. Optional, and so is each of its fields: only the fields you set are sent to Google. Ignored on other post types.
     """
 
-    redeemOnlineUrl: AnyUrl | None = None
+    redeemOnlineUrl: OptionalUrl = None
     """
     URL where the offer can be redeemed online
     """
@@ -23383,7 +23385,7 @@ class TikTokPlatformData(BaseModel):
     """
     Optional for video posts. Timestamp in milliseconds to select which frame to use as thumbnail (defaults to 1000ms/1 second). Ignored when the videoCoverImageUrl image becomes the cover, and used when Zernio skips that image (see videoCoverImageUrl).
     """
-    videoCoverImageUrl: AnyUrl | None = None
+    videoCoverImageUrl: OptionalUrl = None
     """
     Optional for video posts. URL of a custom thumbnail image (JPG, PNG, or WebP, max 20MB). Any downloadable URL works: we rehost it ourselves. Overrides videoCoverTimestampMs when provided.
 
@@ -23519,7 +23521,7 @@ class RedditPlatformData(BaseModel):
     """
     Post title. Defaults to the first line of content, truncated to 300 characters.
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     URL for link posts. If provided (and forceSelf is not true), creates a link post instead of a text post.
     """
@@ -23562,7 +23564,7 @@ class RedditPlatformData(BaseModel):
     """
     When true (and nativeVideo is active), submits the video as a silent videogif (kind=videogif). Use for short looping clips without audio.
     """
-    videoPosterUrl: AnyUrl | None = None
+    videoPosterUrl: OptionalUrl = None
     """
     Optional poster/thumbnail image URL for native video posts. If omitted, the first frame of the video is extracted and used automatically.
     """
@@ -24522,7 +24524,7 @@ class ScheduledEmail(BaseModel):
 class Attachment3(BaseModel):
     filename: str
     contentType: str
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Fetched at send time. Exactly one of `url` or `base64`.
     """
@@ -24624,7 +24626,7 @@ class Kind10(str, Enum):
 class EmailAttachmentInput(BaseModel):
     filename: str
     contentType: str
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Fetched at send time. Exactly one of `url` or `base64`.
     """
@@ -24986,7 +24988,7 @@ class Provider9(str, Enum):
 
 class Conferencing1(BaseModel):
     provider: Provider9 | None = None
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
 
 
 class Status71(str, Enum):
@@ -27169,7 +27171,7 @@ class ConnectedApp(BaseModel):
     """
     Name the client declared at registration. Registration is open, so this is self-declared and not verified.
     """
-    logoUri: AnyUrl | None = None
+    logoUri: OptionalUrl = None
     """
     Logo the client registered (`logo_uri`), kept only when it is a public https URL on the same site as every non-loopback redirect URI. Null when it registered none.
     """
@@ -28122,7 +28124,7 @@ class PlatformAnalytics(BaseModel):
     """
     Sync state of analytics for this platform
     """
-    platformPostUrl: AnyUrl | None = None
+    platformPostUrl: OptionalUrl = None
     errorMessage: str | None = None
     """
     Failure detail:
@@ -28247,11 +28249,11 @@ class Type69(str, Enum):
 
 class MediaItem3(BaseModel):
     type: Type69 | None = None
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     'Direct URL to the media file. Null when the platform withholds it: check mediaStatus before downloading. Instagram omits the video file for Reels it flags as containing copyrighted material (its docs name audio as the usual cause), so type stays "video" while the file is permanently unreachable.'
     """
-    thumbnail: AnyUrl | None = None
+    thumbnail: OptionalUrl = None
     """
     Thumbnail URL (same as url for images). Still present when url is null.
     """
@@ -28293,7 +28295,7 @@ class AnalyticsSinglePostResponse(BaseModel):
     analytics: PostAnalytics | None = None
     platformAnalytics: List[PlatformAnalytics] | None = None
     platform: str | None = None
-    platformPostUrl: AnyUrl | None = None
+    platformPostUrl: OptionalUrl = None
     isExternal: bool | None = None
     syncStatus: SyncStatus2 | None = None
     """
@@ -28307,7 +28309,7 @@ class AnalyticsSinglePostResponse(BaseModel):
     """
     The X accounts of this post whose analytics sync does not run: synced numbers stay as of the last read, and a pending X entry stays pending. Absent when there are none.
     """
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     Cover image URL. A Facebook, Instagram or TikTok cover whose signed CDN link is still valid is served as that link, which expires (Meta `oe=`, TikTok `x-expires=`): download the image rather than storing the link.
 
@@ -28358,11 +28360,11 @@ class MediaType6(str, Enum):
 
 class MediaItem4(BaseModel):
     type: Type69 | None = None
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     Direct URL to the media
     """
-    thumbnail: AnyUrl | None = None
+    thumbnail: OptionalUrl = None
     """
     Thumbnail URL (same as url for images)
     """
@@ -28389,7 +28391,7 @@ class Post10(BaseModel):
     analytics: PostAnalytics | None = None
     platforms: List[PlatformAnalytics] | None = None
     platform: str | None = None
-    platformPostUrl: AnyUrl | None = None
+    platformPostUrl: OptionalUrl = None
     isExternal: bool | None = None
     isAd: bool | None = None
     """
@@ -28401,7 +28403,7 @@ class Post10(BaseModel):
 
     """
     profileId: str | None = None
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     Cover image URL. A Facebook, Instagram or TikTok cover whose signed CDN link is still valid is served as that link, which expires (Meta `oe=`, TikTok `x-expires=`): download the image rather than storing the link.
 
@@ -29078,7 +29080,7 @@ class Type71(str, Enum):
 
 class UploadedFile(BaseModel):
     type: Type71 | None = None
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     filename: str | None = None
     size: int | None = None
     mimeType: str | None = None
@@ -29096,7 +29098,7 @@ class Status79(str, Enum):
 
 class UploadTokenResponse(BaseModel):
     token: str | None = None
-    uploadUrl: AnyUrl | None = None
+    uploadUrl: OptionalUrl = None
     expiresAt: AwareDatetime | None = None
     status: Status79 | None = None
 
@@ -30366,7 +30368,7 @@ class AdPromotedObject(BaseModel):
     """
     App ID. Required for `goal: app_promotion`.
     """
-    objectStoreUrl: AnyUrl | None = None
+    objectStoreUrl: OptionalUrl = None
     """
     App Store / Play Store listing URL. Required for `goal: app_promotion`.
     """
@@ -30902,11 +30904,11 @@ class Placements1(BaseModel):
 
 
 class Rule1(BaseModel):
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Image mode. The image to deliver for this rule's placements.
     """
-    videoUrl: AnyUrl | None = None
+    videoUrl: OptionalUrl = None
     """
     Video mode. The video to deliver for this rule's placements. Each rule needs this or `videoId`.
     """
@@ -30914,7 +30916,7 @@ class Rule1(BaseModel):
     """
     Video mode. ID of a video already on the ad account, used for this rule instead of uploading `videoUrl`. Wins over `videoUrl`. A video still processing after 30 seconds returns 409.
     """
-    thumbnailUrl: AnyUrl | None = None
+    thumbnailUrl: OptionalUrl = None
     """
     Video mode (optional). Poster image for this rule's video; auto-generated when omitted.
     """
@@ -30954,11 +30956,11 @@ class MetaPlacementAssets(BaseModel):
 
     """
 
-    defaultImageUrl: AnyUrl | None = None
+    defaultImageUrl: OptionalUrl = None
     """
     Image mode. Catch-all image for any placement no rule matches. Required in image mode (Meta mandates a default rule).
     """
-    defaultVideoUrl: AnyUrl | None = None
+    defaultVideoUrl: OptionalUrl = None
     """
     Video mode. Catch-all video for any placement no rule matches. Video mode requires this or `defaultVideoId`.
     """
@@ -30966,7 +30968,7 @@ class MetaPlacementAssets(BaseModel):
     """
     Video mode. ID of a video already on the ad account, used as the catch-all instead of uploading `defaultVideoUrl`. Wins over `defaultVideoUrl`. A video still processing after 30 seconds returns 409.
     """
-    defaultThumbnailUrl: AnyUrl | None = None
+    defaultThumbnailUrl: OptionalUrl = None
     """
     Video mode (optional). Poster image for the default video; Meta auto-generates one when omitted.
     """
@@ -31219,7 +31221,7 @@ class SitelinkAsset(BaseModel):
     linkText: Annotated[str | None, Field(max_length=25, min_length=1)] = None
     description1: Annotated[str | None, Field(max_length=35)] = None
     description2: Annotated[str | None, Field(max_length=35)] = None
-    linkUrl: AnyUrl | None = None
+    linkUrl: OptionalUrl = None
     """
     Alias for finalUrls with one URL. Do not supply both.
     """
@@ -31309,15 +31311,15 @@ class Images1(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    landscape: AnyUrl | None = None
+    landscape: OptionalUrl = None
     """
     1.91:1.
     """
-    square: AnyUrl | None = None
+    square: OptionalUrl = None
     """
     1:1.
     """
-    portrait: AnyUrl | None = None
+    portrait: OptionalUrl = None
     """
     4:5.
     """
@@ -31328,7 +31330,7 @@ class CarouselCard1(BaseModel):
         extra="forbid",
     )
     headline: Annotated[str, Field(max_length=40)]
-    finalUrl: AnyUrl | None = None
+    finalUrl: OptionalUrl = None
     """
     Defaults to demandGen.finalUrl.
     """
@@ -31432,7 +31434,7 @@ class GoogleDemandGenUpdate(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    finalUrl: AnyUrl | None = None
+    finalUrl: OptionalUrl = None
     businessName: Annotated[str | None, Field(max_length=25)] = None
     headlines: Annotated[List[Headline2] | None, Field(max_length=5, min_length=1)] = (
         None
@@ -31584,7 +31586,7 @@ class GooglePmaxAssetGroupUpdate(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    finalUrl: AnyUrl | None = None
+    finalUrl: OptionalUrl = None
     """
     Replaces the asset group's final URL.
     """
@@ -31681,7 +31683,7 @@ class GoogleAssetGroupAssetLink(BaseModel):
     """
     Text assets link as HEADLINE, LONG_HEADLINE, DESCRIPTION or BUSINESS_NAME.
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Public http(s) image. Links as an image role or LOGO / LANDSCAPE_LOGO.
     """
@@ -42832,7 +42834,7 @@ class OAuthApp(BaseModel):
     Set this callback URL and verify token on the app's webhook product (Page for Facebook, Instagram for Instagram) and subscribe the listed fields. Zernio checks each delivery against your app secret.
 
     """
-    sharedWebhookUrl: AnyUrl | None = None
+    sharedWebhookUrl: OptionalUrl = None
     """
     TikTok only: set this as the webhook callback URL in your TikTok developer app. TikTok uses it to report when a video finishes publishing; Zernio also checks the publish status itself, so posting works without it. Null on other platforms.
     """
@@ -42891,7 +42893,7 @@ class Creative(BaseModel):
     """
     Primary text shown above the image / video.
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Image asset. Mutually exclusive with this entry's
     `video`. Required if neither `video` nor an existing post reference is supplied.
@@ -43046,7 +43048,7 @@ class CtwaAdRequestBody(BaseModel):
     Also accepted per entry in `creatives[]`. Not allowed with an existing post creative.
 
     """
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     """
     Image asset for single-creative shape. Mutually exclusive
     with `video` and with `creatives[]`. Required on the
@@ -43702,7 +43704,7 @@ class Account7(BaseModel):
     """
     IMAP mailboxes: why polling stopped, or replaced when a Google or Microsoft account took over the mailbox. Shopify stores: app_uninstalled when the merchant uninstalled the Zernio app.
     """
-    reconnectUrl: AnyUrl | None = None
+    reconnectUrl: OptionalUrl = None
     """
     IMAP mailboxes only: a hosted link, valid seven days, that reconnects the same account in place. An unreachable server can recover automatically.
     """
@@ -44771,7 +44773,7 @@ class MediaItem(BaseModel):
     """
     Optional when the item names a connected file (`fileId`): inferred from the file's MIME type.
     """
-    url: AnyUrl | None = None
+    url: OptionalUrl = None
     """
     A media item with a null, missing or empty url is dropped, unless it names a connected file with `fileId` + `accountId`.
 
@@ -44816,11 +44818,11 @@ class MediaItem(BaseModel):
     """
     Optional MIME type (e.g. image/jpeg, video/mp4)
     """
-    thumbnail: AnyUrl | None = None
+    thumbnail: OptionalUrl = None
     """
     Optional custom thumbnail/cover image URL for videos. Supported for Facebook video posts, Facebook Reels, YouTube videos and Shorts, and LinkedIn video posts. Max 50 MB on YouTube (JPEG, PNG or GIF) and 10 MB elsewhere, JPG/PNG recommended.
     """
-    instagramThumbnail: AnyUrl | None = None
+    instagramThumbnail: OptionalUrl = None
     """
     Custom cover image URL for Instagram Reels. Can also be set via platformSpecificData.instagramThumbnail or platformSpecificData.reelCover. Resolution order: this field > platformSpecificData.instagramThumbnail > platformSpecificData.reelCover > platformSpecificData.thumbnailUrl (legacy).
     """
@@ -45576,7 +45578,7 @@ class XApiPricing(BaseModel):
     Always 0%, because Zernio does not mark up X API rates.
     """
     source: Annotated[
-        AnyUrl | None, Field(examples=["https://developer.x.com/#pricing"])
+        OptionalUrl, Field(examples=["https://developer.x.com/#pricing"])
     ] = None
     lastVerified: date_aliased | None = None
     """
@@ -46122,7 +46124,7 @@ class Asset(BaseModel):
     Google's policy review of this asset in this group (asset_group_asset.policy_summary). Fields are null and policyTopics empty when Google has not reviewed it.
     """
     text: str | None = None
-    imageUrl: AnyUrl | None = None
+    imageUrl: OptionalUrl = None
     youtubeVideoId: str | None = None
 
 
@@ -46932,7 +46934,7 @@ class ConversionEvent(BaseModel):
     """
     Item-level detail for ecommerce events.
     """
-    sourceUrl: AnyUrl | None = None
+    sourceUrl: OptionalUrl = None
     """
     URL where the conversion originated (used by Meta).
     """
@@ -47576,7 +47578,7 @@ class CreateCreatorCampaignRequest(BaseModel):
     """
     settlement: Settlement3 = "none"
     branding: CreatorCampaignBranding | None = None
-    landingUrl: AnyUrl | None = None
+    landingUrl: OptionalUrl = None
     """
     The page creator tracking links open. Required unless `attribution` is `code`.
     """
@@ -47626,7 +47628,7 @@ class CreateCreatorCampaignRequest(BaseModel):
     """
     Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.
     """
-    creatorPortalUrl: AnyUrl | None = None
+    creatorPortalUrl: OptionalUrl = None
     """
     Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).
     """
@@ -47679,7 +47681,7 @@ class UpdateCreatorCampaignRequest(BaseModel):
     """
     caps: CreatorCampaignCaps | None = None
     branding: CreatorCampaignBranding | None = None
-    landingUrl: AnyUrl | None = None
+    landingUrl: OptionalUrl = None
     """
     The page creator tracking links open. Required unless `attribution` is `code`.
     """
@@ -47729,7 +47731,7 @@ class UpdateCreatorCampaignRequest(BaseModel):
     """
     Set false when you run your own creator area. Our join and link recovery pages then only say the campaign runs on your site, linking to `creatorPortalUrl`, so creators cannot connect, submit or set up payouts there. The creator portal endpoints keep working.
     """
-    creatorPortalUrl: AnyUrl | None = None
+    creatorPortalUrl: OptionalUrl = None
     """
     Your creator area, linked from our join pages while `hostedJoinPage` is false. Must be on one of `creatorReturnOrigins`, otherwise 400 `invalid_field_value` (`param: creatorPortalUrl`).
     """
