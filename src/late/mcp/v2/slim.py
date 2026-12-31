@@ -211,6 +211,8 @@ def listed_with_agent_defaults(operation_id: str, schema: JsonObject) -> JsonObj
     limit = DEFAULT_LIMITS.get(operation_id)
     if limit is not None and isinstance(properties.get(LIMIT_ARGUMENT), dict):
         properties[LIMIT_ARGUMENT] = _limit_schema(properties[LIMIT_ARGUMENT], limit)
+    if operation_id == "getPostMetrics":
+        _describe_post_metrics(properties)
     if operation_id in SLIM_VIEWS:
         properties[VIEW_ARGUMENT] = {
             "type": "string",
@@ -219,6 +221,40 @@ def listed_with_agent_defaults(operation_id: str, schema: JsonObject) -> JsonObj
             "description": _VIEW_DESCRIPTION,
         }
     return {**schema, "properties": properties}
+
+
+def _describe_post_metrics(properties: JsonObject) -> None:
+    # The bundled snapshot predates the all-profile list restriction.
+    profile = properties.get("profileId")
+    if (
+        isinstance(profile, dict)
+        and profile.get("description")
+        == "One profile id. Without it and without any other id the answer covers every profile you can read."
+    ):
+        properties["profileId"] = {
+            **profile,
+            "description": (
+                "One profile id. For a list by date across all profiles, "
+                "omit all ids and pass syncStatus=synced."
+            ),
+        }
+
+    # Name each field once only if the catalog offers both directions for every field.
+    sort = properties.get("sort")
+    if not isinstance(sort, dict):
+        return
+    prefix, _, choices = str(sort.get("description", "")).partition("Values: ")
+    if prefix != "A sort from the catalog, such as published-desc or likes-desc. ":
+        return
+    values = choices.removesuffix(".").split(", ")
+    names = dict.fromkeys(value.rpartition("-")[0] for value in values)
+    if all(names) and set(values) == {
+        f"{name}-{direction}" for name in names for direction in ("asc", "desc")
+    }:
+        properties["sort"] = {
+            **sort,
+            "description": "Add -asc or -desc (e.g. likes-desc) to " + ", ".join(names),
+        }
 
 
 def _limit_schema(schema: JsonObject, limit: int) -> JsonObject:

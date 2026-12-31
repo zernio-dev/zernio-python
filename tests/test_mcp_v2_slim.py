@@ -9,7 +9,7 @@ from fastmcp import Client
 
 from late.mcp.v2 import execute, server
 from late.mcp.v2.server import PINNED_OPERATIONS, v2_mcp
-from late.mcp.v2.slim import DEFAULT_LIMITS, SLIM_VIEWS
+from late.mcp.v2.slim import DEFAULT_LIMITS, SLIM_VIEWS, listed_with_agent_defaults
 from late.mcp.v2.spec import index_spec, read_snapshot
 
 API = execute.DEFAULT_API_URL
@@ -409,3 +409,67 @@ async def test_a_view_other_than_slim_or_full_is_refused_and_nothing_is_sent():
     assert result.is_error
     assert 'view must be "slim" or "full"' in result.content[0].text
     assert route.call_count == 0
+
+
+async def test_post_metrics_explain_all_profile_lists_before_the_first_call():
+    async with Client(v2_mcp) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+    posts = tools["get_post_metrics"]
+    assert "syncStatus=synced" in posts.description
+    assert "sort=likes-desc" in posts.description
+    assert "groupBy=dayOfWeek,hour" in posts.description
+    assert "accountId or profileId" in posts.description
+    assert "syncStatus=synced" not in tools["get_account_metrics"].description
+
+
+async def test_post_metrics_profile_hint_does_not_promise_an_unfiltered_list():
+    fields = (await _listed())["get_post_metrics"]["properties"]
+    hint = fields["profileId"]["description"]
+    assert "syncStatus=synced" in hint
+    assert "without any other id" not in hint
+    assert "default" not in fields["syncStatus"]
+
+
+@pytest.mark.parametrize(
+    "filters",
+    [
+        {"syncStatus": "synced"},
+        {"sort": "likes-desc"},
+        {"profileId": "p1"},
+        {"accountId": "a1"},
+        {"groupBy": "dayOfWeek,hour"},
+    ],
+)
+@respx.mock
+async def test_post_metrics_send_only_the_chosen_filters(filters):
+    route = respx.get(f"{API}/metrics/posts").respond(200, json={"data": []})
+    await _call("get_post_metrics", filters)
+    assert route.call_count == 1
+    assert dict(route.calls[0].request.url.params) == {**filters, "limit": "20"}
+
+
+def test_post_metrics_preserve_current_profile_guidance():
+    hint = "Use syncStatus=synced without any other id to list all profiles by date."
+    field = {"type": "string", "description": hint}
+    schema = {"properties": {"profileId": field}}
+    listed = listed_with_agent_defaults("getPostMetrics", schema)
+    assert listed["properties"]["profileId"]["description"] == hint
+
+
+def test_post_metrics_sort_hint_preserves_every_direction_and_new_sorts():
+    schema = server.Executor(SPEC).schemas.listed_schema("getPostMetrics")
+    original = schema["properties"]["sort"]["description"]
+    listed = listed_with_agent_defaults("getPostMetrics", schema)
+    hint = listed["properties"]["sort"]["description"]
+    assert len(hint) < 300
+    assert "-asc" in hint and "-desc" in hint and "likes-desc" in hint
+    fields = hint.split(" to ")[-1].rstrip(".").split(", ")
+    assert {f"{name}-{order}" for name in fields for order in ("asc", "desc")} == set(
+        original.split("Values: ")[1].rstrip(".").split(", ")
+    )
+    assert schema["properties"]["sort"]["description"] == original
+
+    unpaired = {"description": original.replace("views-asc, ", "")}
+    newer = {"properties": {"sort": unpaired}}
+    updated = listed_with_agent_defaults("getPostMetrics", newer)
+    assert updated["properties"]["sort"] == unpaired
