@@ -19,14 +19,18 @@ DROPPED = [
 ]
 
 
-@pytest.fixture
-def client(monkeypatch) -> Late:
+@pytest.fixture(autouse=True)
+def skip_backoff(monkeypatch) -> None:
     monkeypatch.setattr(time, "sleep", lambda _: None)
 
     async def no_wait(_: float) -> None:
         return None
 
     monkeypatch.setattr(asyncio, "sleep", no_wait)
+
+
+@pytest.fixture
+def client() -> Late:
     return Late(api_key="test_api_key", base_url="https://api.test.com")
 
 
@@ -34,6 +38,40 @@ def client(monkeypatch) -> Late:
 def api():
     with respx.mock as router:
         yield router.route()
+
+
+@pytest.mark.parametrize("use_async", [False, True], ids=["sync", "async"])
+@pytest.mark.parametrize("max_retries, attempts", [(0, 1), (1, 1), (3, 3)])
+@pytest.mark.parametrize("succeeds", [True, False], ids=["success", "failure"])
+async def test_v1_request_attempts(api_key, use_async, max_retries, attempts, succeeds):
+    calls = 0
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if succeeds and calls == attempts:
+            return httpx.Response(200, json={"ok": True})
+        raise httpx.ReadError("connection reset", request=request)
+
+    transport = httpx.MockTransport(handle)
+    client = Late(
+        api_key=api_key,
+        max_retries=max_retries,
+        transport=transport,
+        async_transport=transport,
+    )
+
+    async def read():
+        if use_async:
+            return await client._aget("/v1/posts")
+        return client._get("/v1/posts")
+
+    if succeeds:
+        assert await read() == {"ok": True}
+    else:
+        with pytest.raises(LateConnectionError, match="connection reset"):
+            await read()
+    assert calls == attempts
 
 
 @pytest.mark.parametrize("dropped", DROPPED)
