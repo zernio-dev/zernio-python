@@ -262,7 +262,7 @@ class BaseClient:
             api_key: Late API key for authentication
             base_url: Base URL for the API (default: https://zernio.com/api)
             timeout: Request timeout in seconds (default: 30)
-            max_retries: Maximum retries for failed requests (default: 3)
+            max_retries: Maximum total attempts (default: 3). Zero sends once.
             publish_timeout: Timeout in seconds for writes that do their work
                               inside the request and can outlast `timeout`:
                               publishNow creates and updates, creates and
@@ -439,7 +439,7 @@ class BaseClient:
         kwargs["headers"] = _with_request_id(kwargs.get("headers"))
         _check_path(path)
 
-        for attempt in range(self.max_retries):
+        for attempt in range(1 if self.max_retries == 0 else self.max_retries):
             try:
                 response = client.request(method, path, **kwargs)
                 return self._handle_response(response)
@@ -686,7 +686,7 @@ class BaseClient:
         _check_path(path)
         request_url = self._async_request_url(path)
 
-        for attempt in range(self.max_retries):
+        for attempt in range(1 if self.max_retries == 0 else self.max_retries):
             try:
                 if (
                     self._async_client_override is not None
