@@ -19626,8 +19626,8 @@ def register_generated_tools(mcp, _get_client):
             from_date: First day of the window (YYYY-MM-DD, inclusive). (required)
             to_date: Last day of the window (YYYY-MM-DD, inclusive). May equal fromDate. The window covers at most 366 days. (required)
             compare: Set to "previous_period" to also return previousTotals and previousFollowers for the window of the same length that ends the day before fromDate.
-            top_posts: 0 to 25. How many top posts to return, ranked by engagement (likes, comments, shares and saves, the same sum as daily engagement).
-            recent_posts: 0 to 25. How many of the most recently published posts to return."""
+            top_posts: 0 to 25. Higher values return 25. How many top posts to return, ranked by engagement (likes, comments, shares and saves, the same sum as daily engagement).
+            recent_posts: 0 to 25. Higher values return 25. How many of the most recently published posts to return."""
         client = _get_client()
         try:
             response = client.analytics.get_analytics_dashboard(
@@ -19636,8 +19636,8 @@ def register_generated_tools(mcp, _get_client):
                 from_date=from_date,
                 to_date=to_date,
                 compare=compare,
-                top_posts=top_posts,
-                recent_posts=recent_posts,
+                top_posts=min(top_posts, 25),
+                recent_posts=min(recent_posts, 25),
             )
             return _format_response(response)
         except Exception as e:
