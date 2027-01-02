@@ -328,3 +328,22 @@ def test_chatgpt_sees_how_many_posts_the_dashboard_takes():
 
     assert "top_posts: 0 to 25." in tool.description
     assert "recent_posts: 0 to 25." in tool.description
+
+
+@pytest.mark.parametrize(("asked", "sent"), [(50, 25), (25, 25), (0, 0)])
+def test_the_dashboard_lowers_a_post_count_above_the_maximum(asked, sent):
+    from late.mcp.generated_tools import register_generated_tools
+
+    client = Mock()
+    client.analytics.get_analytics_dashboard.return_value = {}
+    mcp = FastMCP("probe")
+    register_generated_tools(mcp, lambda: client)
+    asyncio.run(
+        mcp.call_tool(
+            "analytics_get_analytics_dashboard",
+            {"from_date": "2026-12-01", "to_date": "2026-12-31", "top_posts": asked, "recent_posts": asked},
+        )
+    )
+
+    sent_arguments = client.analytics.get_analytics_dashboard.call_args.kwargs
+    assert (sent_arguments["top_posts"], sent_arguments["recent_posts"]) == (sent, sent)

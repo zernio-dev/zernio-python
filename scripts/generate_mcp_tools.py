@@ -69,6 +69,12 @@ LISTING_PAGE_SIZES = {
     "getAnalytics": (20, 40),
 }
 
+# How many posts to return. Agents ask for more than the maximum even when the
+# description states it, so these are lowered to it instead of failing the call.
+CAPPED_COUNTS = {
+    "getAnalyticsDashboard": ("top_posts", "recent_posts"),
+}
+
 AGENT_VIEWS = {
     "getAnalytics": "summary",
     "listAds": "summary",
@@ -777,6 +783,23 @@ def _with_number_ranges(operation_id: str, params: list[dict[str, Any]]) -> list
     return [{**p, "description": described(p)} for p in params]
 
 
+def _with_capped_counts(operation_id: str, params: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    names = CAPPED_COUNTS.get(operation_id, ())
+    for name in set(names) - {p["name"] for p in params if p.get("range")}:
+        print(f"Warning: {operation_id} has no `{name}` parameter with a maximum; it is not capped.", file=sys.stderr)
+
+    def capped(p: dict[str, Any]) -> dict[str, Any]:
+        number_range = p["range"]
+        maximum = number_range.rstrip(".").split()[-1]
+        return {
+            **p,
+            "sdk_value": f"min({p['name']}, {maximum})",
+            "range": f"{number_range} Higher values return {maximum}.",
+        }
+
+    return [capped(p) if p["name"] in names and p.get("range") else p for p in params]
+
+
 def _with_agent_descriptions(operation_id: str, params: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if operation_id not in AGENT_DESCRIPTIONS:
         return params
@@ -1226,7 +1249,10 @@ def main() -> int:
                         operation_id,
                         _with_agent_view(
                             operation_id,
-                            _with_page_size(operation_id, _with_bounded_limit(operation_id, extract_parameters(operation, spec, path_item))),
+                            _with_capped_counts(
+                                operation_id,
+                                _with_page_size(operation_id, _with_bounded_limit(operation_id, extract_parameters(operation, spec, path_item))),
+                            ),
                         ),
                     ),
                 ),
